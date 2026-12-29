@@ -1,0 +1,1295 @@
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/api/ArchiveCommand.java b/org.eclipse.jgit/src/org/eclipse/jgit/api/ArchiveCommand.java
+index 81b3611..11470d7 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/api/ArchiveCommand.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/api/ArchiveCommand.java
+@@ -90,7 +90,7 @@ public class ArchiveCommand extends GitCommand<OutputStream> {
+ 	 * @param <T>
+ 	 *            type representing an archive being created.
+ 	 */
+-	public static interface Format<T extends Closeable> {
++	public static interface Format {
+ 		/**
+ 		 * Start a new archive. Entries can be included in the archive using the
+ 		 * putEntry method, and then the archive should be closed using its
+@@ -102,7 +102,7 @@ public static interface Format<T extends Closeable> {
+ 		 * @throws IOException
+ 		 *             thrown by the underlying output stream for I/O errors
+ 		 */
+-		T createArchiveOutputStream(OutputStream s) throws IOException;
++		Closeable createArchiveOutputStream(OutputStream s) throws IOException;
+ 
+ 		/**
+ 		 * Start a new archive. Entries can be included in the archive using the
+@@ -120,7 +120,7 @@ public static interface Format<T extends Closeable> {
+ 		 *             thrown by the underlying output stream for I/O errors
+ 		 * @since 4.0
+ 		 */
+-		T createArchiveOutputStream(OutputStream s, Map<String, Object> o)
++		Closeable createArchiveOutputStream(OutputStream s, Map<String, Object> o)
+ 				throws IOException;
+ 
+ 		/**
+@@ -143,7 +143,7 @@ T createArchiveOutputStream(OutputStream s, Map<String, Object> o)
+ 		 *             thrown by the underlying output stream for I/O errors
+ 		 * @since 4.7
+ 		 */
+-		void putEntry(T out, ObjectId tree, String path, FileMode mode,
++		void putEntry(Closeable out, ObjectId tree, String path, FileMode mode,
+ 				ObjectLoader loader) throws IOException;
+ 
+ 		/**
+@@ -187,11 +187,11 @@ public String getFormat() {
+ 	}
+ 
+ 	private static class FormatEntry {
+-		final Format<?> format;
++		final Format format;
+ 		/** Number of times this format has been registered. */
+ 		final int refcnt;
+ 
+-		public FormatEntry(Format<?> format, int refcnt) {
++		public FormatEntry(Format format, int refcnt) {
+ 			if (format == null)
+ 				throw new NullPointerException();
+ 			this.format = format;
+@@ -251,7 +251,7 @@ else if (newValue == null)
+ 	 *              A different archival format with that name was
+ 	 *              already registered.
+ 	 */
+-	public static void registerFormat(String name, Format<?> fmt) {
++	public static void registerFormat(String name, Format fmt) {
+ 		if (fmt == null)
+ 			throw new NullPointerException();
+ 
+@@ -298,11 +298,11 @@ public static void unregisterFormat(String name) {
+ 		} while (!replace(formats, name, old, entry));
+ 	}
+ 
+-	private static Format<?> formatBySuffix(String filenameSuffix)
++	private static Format formatBySuffix(String filenameSuffix)
+ 			throws UnsupportedFormatException {
+ 		if (filenameSuffix != null)
+ 			for (FormatEntry entry : formats.values()) {
+-				Format<?> fmt = entry.format;
++				Format fmt = entry.format;
+ 				for (String sfx : fmt.suffixes())
+ 					if (filenameSuffix.endsWith(sfx))
+ 						return fmt;
+@@ -310,7 +310,7 @@ private static Format<?> formatBySuffix(String filenameSuffix)
+ 		return lookupFormat("tar"); //$NON-NLS-1$
+ 	}
+ 
+-	private static Format<?> lookupFormat(String formatName) throws UnsupportedFormatException {
++	private static Format lookupFormat(String formatName) throws UnsupportedFormatException {
+ 		FormatEntry entry = formats.get(formatName);
+ 		if (entry == null)
+ 			throw new UnsupportedFormatException(formatName);
+@@ -338,11 +338,11 @@ public ArchiveCommand(Repository repo) {
+ 		setCallable(false);
+ 	}
+ 
+-	private <T extends Closeable> OutputStream writeArchive(Format<T> fmt) {
++	private OutputStream writeArchive(Format fmt) {
+ 		try {
+ 			try (TreeWalk walk = new TreeWalk(repo);
+ 					RevWalk rw = new RevWalk(walk.getObjectReader());
+-					T outa = fmt.createArchiveOutputStream(out,
++					Closeable outa = fmt.createArchiveOutputStream(out,
+ 							formatOptions)) {
+ 				String pfx = prefix == null ? "" : prefix; //$NON-NLS-1$
+ 				MutableObjectId idBuf = new MutableObjectId();
+@@ -395,7 +395,7 @@ private <T extends Closeable> OutputStream writeArchive(Format<T> fmt) {
+ 	public OutputStream call() throws GitAPIException {
+ 		checkCallable();
+ 
+-		Format<?> fmt;
++		Format fmt;
+ 		if (format == null)
+ 			fmt = formatBySuffix(suffix);
+ 		else
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/api/GarbageCollectCommand.java b/org.eclipse.jgit/src/org/eclipse/jgit/api/GarbageCollectCommand.java
+index a16be79..4372e24 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/api/GarbageCollectCommand.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/api/GarbageCollectCommand.java
+@@ -20,8 +20,6 @@
+ import org.eclipse.jgit.api.errors.GitAPIException;
+ import org.eclipse.jgit.api.errors.JGitInternalException;
+ import org.eclipse.jgit.internal.JGitText;
+-import org.eclipse.jgit.internal.storage.dfs.DfsGarbageCollector;
+-import org.eclipse.jgit.internal.storage.dfs.DfsRepository;
+ import org.eclipse.jgit.internal.storage.file.FileRepository;
+ import org.eclipse.jgit.internal.storage.file.GC;
+ import org.eclipse.jgit.internal.storage.file.GC.RepoStatistics;
+@@ -239,12 +237,6 @@ public Properties call() throws GitAPIException {
+ 						| ExecutionException e) {
+ 					throw new JGitInternalException(JGitText.get().gcFailed, e);
+ 				}
+-			} else if (repo instanceof DfsRepository) {
+-				DfsGarbageCollector gc =
+-					new DfsGarbageCollector((DfsRepository) repo);
+-				gc.setPackConfig(pconfig);
+-				gc.pack(monitor);
+-				return new Properties();
+ 			} else {
+ 				throw new UnsupportedOperationException(MessageFormat.format(
+ 						JGitText.get().unsupportedGC,
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/api/InitCommand.java b/org.eclipse.jgit/src/org/eclipse/jgit/api/InitCommand.java
+index 2fb2eed..ed4f43c 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/api/InitCommand.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/api/InitCommand.java
+@@ -64,7 +64,7 @@ public class InitCommand implements Callable<Git> {
+ 	@Override
+ 	public Git call() throws GitAPIException {
+ 		try {
+-			BaseRepositoryBuilder<?, ? extends Repository> builder = repositoryBuilderFactory != null
++			BaseRepositoryBuilder builder = repositoryBuilderFactory != null
+ 					? Objects.requireNonNull(repositoryBuilderFactory.get())
+ 					: new RepositoryBuilder();
+ 			if (bare)
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/api/MergeCommand.java b/org.eclipse.jgit/src/org/eclipse/jgit/api/MergeCommand.java
+index a79fbf7..8f8fd0f 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/api/MergeCommand.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/api/MergeCommand.java
+@@ -335,7 +335,7 @@ public MergeResult call() throws GitAPIException, NoHeadException,
+ 				Merger merger = mergeStrategy.newMerger(repo);
+ 				merger.setProgressMonitor(monitor);
+ 				boolean noProblems;
+-				Map<String, org.eclipse.jgit.merge.MergeResult<?>> lowLevelResults = null;
++				Map<String, org.eclipse.jgit.merge.MergeResult> lowLevelResults = null;
+ 				Map<String, MergeFailureReason> failingPaths = null;
+ 				List<String> unmergedPaths = null;
+ 				if (merger instanceof ResolveMerger resolveMerger) {
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/api/MergeResult.java b/org.eclipse.jgit/src/org/eclipse/jgit/api/MergeResult.java
+index 0fa11f2..042fc18 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/api/MergeResult.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/api/MergeResult.java
+@@ -259,7 +259,7 @@ public boolean isSuccessful() {
+ 	public MergeResult(ObjectId newHead, ObjectId base,
+ 			ObjectId[] mergedCommits, MergeStatus mergeStatus,
+ 			MergeStrategy mergeStrategy,
+-			Map<String, org.eclipse.jgit.merge.MergeResult<?>> lowLevelResults) {
++			Map<String, org.eclipse.jgit.merge.MergeResult> lowLevelResults) {
+ 		this(newHead, base, mergedCommits, mergeStatus, mergeStrategy,
+ 				lowLevelResults, null);
+ 	}
+@@ -288,7 +288,7 @@ public MergeResult(ObjectId newHead, ObjectId base,
+ 	public MergeResult(ObjectId newHead, ObjectId base,
+ 			ObjectId[] mergedCommits, MergeStatus mergeStatus,
+ 			MergeStrategy mergeStrategy,
+-			Map<String, org.eclipse.jgit.merge.MergeResult<?>> lowLevelResults,
++			Map<String, org.eclipse.jgit.merge.MergeResult> lowLevelResults,
+ 			String description) {
+ 		this(newHead, base, mergedCommits, mergeStatus, mergeStrategy,
+ 				lowLevelResults, null, description);
+@@ -321,7 +321,7 @@ public MergeResult(ObjectId newHead, ObjectId base,
+ 	public MergeResult(ObjectId newHead, ObjectId base,
+ 			ObjectId[] mergedCommits, MergeStatus mergeStatus,
+ 			MergeStrategy mergeStrategy,
+-			Map<String, org.eclipse.jgit.merge.MergeResult<?>> lowLevelResults,
++			Map<String, org.eclipse.jgit.merge.MergeResult> lowLevelResults,
+ 			Map<String, MergeFailureReason> failingPaths, String description) {
+ 		this.newHead = newHead;
+ 		this.mergedCommits = mergedCommits;
+@@ -331,7 +331,7 @@ public MergeResult(ObjectId newHead, ObjectId base,
+ 		this.description = description;
+ 		this.failingPaths = failingPaths;
+ 		if (lowLevelResults != null)
+-			for (Map.Entry<String, org.eclipse.jgit.merge.MergeResult<?>> result : lowLevelResults
++			for (Map.Entry<String, org.eclipse.jgit.merge.MergeResult> result : lowLevelResults
+ 					.entrySet())
+ 				addConflict(result.getKey(), result.getValue());
+ 	}
+@@ -436,7 +436,7 @@ public void addConflict(String path, int[][] conflictingRanges) {
+ 	 * @param lowLevelResult
+ 	 *            a {@link org.eclipse.jgit.merge.MergeResult}
+ 	 */
+-	public void addConflict(String path, org.eclipse.jgit.merge.MergeResult<?> lowLevelResult) {
++	public void addConflict(String path, org.eclipse.jgit.merge.MergeResult lowLevelResult) {
+ 		if (!lowLevelResult.containsConflicts())
+ 			return;
+ 		if (conflicts == null)
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/api/TransportCommand.java b/org.eclipse.jgit/src/org/eclipse/jgit/api/TransportCommand.java
+index 30f1bc9..6cabf31 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/api/TransportCommand.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/api/TransportCommand.java
+@@ -26,7 +26,7 @@
+  * @param <T>
+  *            the return type of the {@code GitCommand}'s {@code call()} method
+  */
+-public abstract class TransportCommand<C extends GitCommand, T> extends
++public abstract class TransportCommand<C extends GitCommand<T>, T> extends
+ 		GitCommand<T> {
+ 
+ 	/**
+@@ -133,7 +133,7 @@ protected C configure(Transport transport) {
+ 	 *            a {@link org.eclipse.jgit.api.TransportCommand} object.
+ 	 * @return {@code this}
+ 	 */
+-	protected C configure(TransportCommand childCommand) {
++	protected <D extends GitCommand<U>, U> C configure(TransportCommand<D, U> childCommand) {
+ 		childCommand.setCredentialsProvider(credentialsProvider);
+ 		childCommand.setTimeout(timeout);
+ 		childCommand.setTransportConfigCallback(transportConfigCallback);
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/dircache/DirCacheEntry.java b/org.eclipse.jgit/src/org/eclipse/jgit/dircache/DirCacheEntry.java
+index 6ebde79..012b0f9 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/dircache/DirCacheEntry.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/dircache/DirCacheEntry.java
+@@ -386,6 +386,31 @@ void write(OutputStream os, DirCacheVersion version, DirCacheEntry previous)
+ 		}
+ 	}
+ 
++	private DirCacheEntry(byte[] path, byte[] info) {
++		this.path = path;
++		this.info = info;
++		infoOffset = 0;
++	}
++
++	/**
++	 * Create an entry that says only that a file will be added.
++	 *
++	 * @param path
++	 *            path of the file
++	 * @return the entry, with the id of an empty blob
++	 */
++	public static DirCacheEntry createIntentToAdd(String path) {
++		DirCacheEntry entry = new DirCacheEntry(path);
++		byte[] info = new byte[INFO_LEN_EXTENDED];
++		System.arraycopy(entry.info, 0, info, 0, INFO_LEN);
++		info[P_FLAGS] |= (byte) EXTENDED;
++		NB.encodeInt16(info, P_FLAGS2, INTENT_TO_ADD >>> 16);
++		DirCacheEntry result = new DirCacheEntry(entry.path, info);
++		result.setFileMode(FileMode.REGULAR_FILE);
++		result.setObjectId(Constants.EMPTY_BLOB_ID);
++		return result;
++	}
++
+ 	/**
+ 	 * Is it possible for this entry to be accidentally assumed clean?
+ 	 * <p>
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/errors/BinaryBlobException.java b/org.eclipse.jgit/src/org/eclipse/jgit/errors/BinaryBlobException.java
+index 768931c..58a1214 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/errors/BinaryBlobException.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/errors/BinaryBlobException.java
+@@ -22,9 +22,4 @@ public class BinaryBlobException extends Exception {
+ 	 * Construct a BinaryBlobException.
+ 	 */
+ 	public BinaryBlobException() {}
+-
+-	@Override
+-	public synchronized Throwable fillInStackTrace() {
+-		return this;
+-	}
+ }
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/errors/SearchForReuseTimeout.java b/org.eclipse.jgit/src/org/eclipse/jgit/errors/SearchForReuseTimeout.java
+index 402a850..16110c3 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/errors/SearchForReuseTimeout.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/errors/SearchForReuseTimeout.java
+@@ -34,9 +34,4 @@ public SearchForReuseTimeout(Duration timeout) {
+ 		super(MessageFormat.format(JGitText.get().searchForReuseTimeout,
+ 				Long.valueOf(timeout.getSeconds())));
+ 	}
+-
+-	@Override
+-	public synchronized Throwable fillInStackTrace() {
+-		return this;
+-	}
+ }
+\ No newline at end of file
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/events/ListenerList.java b/org.eclipse.jgit/src/org/eclipse/jgit/events/ListenerList.java
+index 92a2277..22b6842 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/events/ListenerList.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/events/ListenerList.java
+@@ -95,11 +95,11 @@ public <T extends RepositoryListener> ListenerHandle addListener(
+ 	 *            the event to deliver.
+ 	 */
+ 	@SuppressWarnings("unchecked")
+-	public void dispatch(RepositoryEvent event) {
++	public <T extends RepositoryListener> void dispatch(RepositoryEvent<T> event) {
+ 		List<ListenerHandle> list = lists.get(event.getListenerType());
+ 		if (list != null) {
+ 			for (ListenerHandle handle : list)
+-				event.dispatch(handle.listener);
++				event.dispatch((T) handle.listener);
+ 		}
+ 	}
+ 
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/RefDirectory.java b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/RefDirectory.java
+index 867cfc0..f83a15a 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/RefDirectory.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/RefDirectory.java
+@@ -453,7 +453,7 @@ public ReflogReader getReflogReader(Ref ref) throws IOException {
+ 
+ 	@SuppressWarnings("unchecked")
+ 	private RefList<Ref> upcast(RefList<? extends Ref> loose) {
+-		return (RefList<Ref>) loose;
++		return RefList.of(loose);
+ 	}
+ 
+ 	private class LooseScanner {
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/SnapshottingRefDirectory.java b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/SnapshottingRefDirectory.java
+index 1dc5776..58fcb22 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/SnapshottingRefDirectory.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/SnapshottingRefDirectory.java
+@@ -201,35 +201,35 @@ private static class SnapshotRefDirectoryUpdate extends RefDirectoryUpdate {
+ 
+ 		@Override
+ 		public Result forceUpdate() throws IOException {
+-			return invalidateSnapshotOnError(super::forceUpdate,
++			return invalidateSnapshotOnError(this::superForceUpdate,
+ 					getRefDatabase());
+ 		}
+ 
+ 		@Override
+ 		public Result update() throws IOException {
+-			return invalidateSnapshotOnError(super::update, getRefDatabase());
++			return invalidateSnapshotOnError(this::superUpdate, getRefDatabase());
+ 		}
+ 
+ 		@Override
+ 		public Result update(RevWalk walk) throws IOException {
+-			return invalidateSnapshotOnError(super::update, walk,
++			return invalidateSnapshotOnError(this::superUpdate, walk,
+ 					getRefDatabase());
+ 		}
+ 
+ 		@Override
+ 		public Result delete() throws IOException {
+-			return invalidateSnapshotOnError(super::delete, getRefDatabase());
++			return invalidateSnapshotOnError(this::superDelete, getRefDatabase());
+ 		}
+ 
+ 		@Override
+ 		public Result delete(RevWalk walk) throws IOException {
+-			return invalidateSnapshotOnError(super::delete, walk,
++			return invalidateSnapshotOnError(this::superDelete, walk,
+ 					getRefDatabase());
+ 		}
+ 
+ 		@Override
+ 		public Result link(String target) throws IOException {
+-			return invalidateSnapshotOnError(super::link, target,
++			return invalidateSnapshotOnError(this::superLink, target,
+ 					getRefDatabase());
+ 		}
+ 
+@@ -252,6 +252,30 @@ protected void doAfterLocking(String name) {
+ 		public SnapshottingRefDirectory getRefDatabase() {
+ 			return (SnapshottingRefDirectory) super.getRefDatabase();
+ 		}
++
++		private Result superDelete() throws IOException {
++			return super.delete();
++		}
++
++		private Result superDelete(RevWalk walk) throws IOException {
++			return super.delete(walk);
++		}
++
++		private Result superForceUpdate() throws IOException {
++			return super.forceUpdate();
++		}
++
++		private Result superLink(String target) throws IOException {
++			return super.link(target);
++		}
++
++		private Result superUpdate() throws IOException {
++			return super.update();
++		}
++
++		private Result superUpdate(RevWalk walk) throws IOException {
++			return super.update(walk);
++		}
+ 	}
+ 
+ 	private static class SnapshotRefDirectoryRename extends RefDirectoryRename {
+@@ -262,13 +286,17 @@ private static class SnapshotRefDirectoryRename extends RefDirectoryRename {
+ 
+ 		@Override
+ 		public RefUpdate.Result rename() throws IOException {
+-			return invalidateSnapshotOnError(super::rename, getRefDirectory());
++			return invalidateSnapshotOnError(this::superRename, getRefDirectory());
+ 		}
+ 
+ 		@Override
+ 		public SnapshottingRefDirectory getRefDirectory() {
+ 			return (SnapshottingRefDirectory) super.getRefDirectory();
+ 		}
++
++		private RefUpdate.Result superRename() throws IOException {
++			return super.rename();
++		}
+ 	}
+ 
+ 	private static class SnapshotPackedBatchRefUpdate
+@@ -285,10 +313,15 @@ private static class SnapshotPackedBatchRefUpdate
+ 		@Override
+ 		public void execute(RevWalk walk, ProgressMonitor monitor,
+ 				List<String> options) throws IOException {
+-			invalidateSnapshotOnError(super::execute,
++			invalidateSnapshotOnError(this::superExecute,
+ 					walk, monitor, options, getRefDatabase());
+ 		}
+ 
++		private void superExecute(RevWalk walk, ProgressMonitor monitor,
++				List<String> options) throws IOException {
++			super.execute(walk, monitor, options);
++		}
++
+ 		@Override
+ 		public void execute(RevWalk walk, ProgressMonitor monitor)
+ 				throws IOException {
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/WindowCache.java b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/WindowCache.java
+index 9c60d36..2667b18 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/WindowCache.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/WindowCache.java
+@@ -32,7 +32,6 @@
+ import org.eclipse.jgit.internal.JGitText;
+ import org.eclipse.jgit.storage.file.WindowCacheConfig;
+ import org.eclipse.jgit.storage.file.WindowCacheStats;
+-import org.eclipse.jgit.util.Monitoring;
+ 
+ /**
+  * Caches slices of a {@link org.eclipse.jgit.internal.storage.file.Pack} in
+@@ -533,9 +532,6 @@ else if (eb < 4)
+ 	}
+ 
+ 	private WindowCache publishMBeanIfNeeded() {
+-		if (publishMBean.getAndSet(false)) {
+-			Monitoring.registerMBean(mbean, "block_cache"); //$NON-NLS-1$
+-		}
+ 		return this;
+ 	}
+ 
+@@ -692,7 +688,7 @@ private ByteWindow scan(Entry n, Pack pack, long position) {
+ 		return null;
+ 	}
+ 
+-	private void hit(PageRef r) {
++	private <V> void hit(PageRef<V> r) {
+ 		// We don't need to be 100% accurate here. Its sufficient that at least
+ 		// one thread performs the increment. Any other concurrent access at
+ 		// exactly the same time can simply use the same clock value.
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/internal/util/Optionally.java b/org.eclipse.jgit/src/org/eclipse/jgit/internal/util/Optionally.java
+index 270b760..77526c4 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/internal/util/Optionally.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/internal/util/Optionally.java
+@@ -96,11 +96,6 @@ public Optional<T> getOptional() {
+ 		}
+ 	}
+ 
+-	/**
+-	 * The empty Optionally
+-	 */
+-	public static final Optionally<?> EMPTY = new Empty<>();
+-
+ 	/**
+ 	 * Get empty Optionally
+ 	 *
+@@ -110,7 +105,7 @@ public Optional<T> getOptional() {
+ 	 */
+ 	@SuppressWarnings("unchecked")
+ 	public static <T> Optionally<T> empty() {
+-		return (Optionally<T>) EMPTY;
++		return new Empty<>();
+ 	}
+ 
+ 	/**
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/lib/BaseRepositoryBuilder.java b/org.eclipse.jgit/src/org/eclipse/jgit/lib/BaseRepositoryBuilder.java
+index 168d874..7e36efa 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/lib/BaseRepositoryBuilder.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/lib/BaseRepositoryBuilder.java
+@@ -60,7 +60,7 @@
+  * @see RepositoryBuilder
+  * @see FileRepositoryBuilder
+  */
+-public class BaseRepositoryBuilder<B extends BaseRepositoryBuilder, R extends Repository> {
++public class BaseRepositoryBuilder {
+ 	private static boolean isSymRef(byte[] ref) {
+ 		if (ref.length < 9)
+ 			return false;
+@@ -154,7 +154,7 @@ static File getSymRef(File workTree, File dotGit, FS fs)
+ 	 *            the abstraction.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B setFS(FS fs) {
++	public BaseRepositoryBuilder setFS(FS fs) {
+ 		this.fs = fs;
+ 		return self();
+ 	}
+@@ -179,7 +179,7 @@ public FS getFS() {
+ 	 *            {@code GIT_DIR}, the repository meta directory.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B setGitDir(File gitDir) {
++	public BaseRepositoryBuilder setGitDir(File gitDir) {
+ 		this.gitDir = gitDir;
+ 		this.config = null;
+ 		return self();
+@@ -202,7 +202,7 @@ public File getGitDir() {
+ 	 * @return {@code this} (for chaining calls).
+ 	 * @since 7.0
+ 	 */
+-	public B setGitCommonDir(File gitCommonDir) {
++	public BaseRepositoryBuilder setGitCommonDir(File gitCommonDir) {
+ 		this.gitCommonDir = gitCommonDir;
+ 		this.config = null;
+ 		return self();
+@@ -226,7 +226,7 @@ public File getGitCommonDir() {
+ 	 *            repository's object files are stored.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B setObjectDirectory(File objectDirectory) {
++	public BaseRepositoryBuilder setObjectDirectory(File objectDirectory) {
+ 		this.objectDirectory = objectDirectory;
+ 		return self();
+ 	}
+@@ -250,7 +250,7 @@ public File getObjectDirectory() {
+ 	 *            another objects directory to search after the standard one.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B addAlternateObjectDirectory(File other) {
++	public BaseRepositoryBuilder addAlternateObjectDirectory(File other) {
+ 		if (other != null) {
+ 			if (alternateObjectDirectories == null) {
+ 				alternateObjectDirectories = new ArrayList<>();
+@@ -271,7 +271,7 @@ public B addAlternateObjectDirectory(File other) {
+ 	 *            collection's contents is copied to an internal list.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B addAlternateObjectDirectories(Collection<File> inList) {
++	public BaseRepositoryBuilder addAlternateObjectDirectories(Collection<File> inList) {
+ 		if (inList != null) {
+ 			for (File path : inList)
+ 				addAlternateObjectDirectory(path);
+@@ -290,7 +290,7 @@ public B addAlternateObjectDirectories(Collection<File> inList) {
+ 	 *            array's contents is copied to an internal list.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B addAlternateObjectDirectories(File[] inList) {
++	public BaseRepositoryBuilder addAlternateObjectDirectories(File[] inList) {
+ 		if (inList != null) {
+ 			for (File path : inList)
+ 				addAlternateObjectDirectory(path);
+@@ -318,7 +318,7 @@ public File[] getAlternateObjectDirectories() {
+ 	 *
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B setBare() {
++	public BaseRepositoryBuilder setBare() {
+ 		setIndexFile(null);
+ 		setWorkTree(null);
+ 		bare = true;
+@@ -342,7 +342,7 @@ public boolean isBare() {
+ 	 *            after being built.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B setMustExist(boolean mustExist) {
++	public BaseRepositoryBuilder setMustExist(boolean mustExist) {
+ 		this.mustExist = mustExist;
+ 		return self();
+ 	}
+@@ -363,7 +363,7 @@ public boolean isMustExist() {
+ 	 *            {@code GIT_WORK_TREE}, the working directory of the checkout.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B setWorkTree(File workTree) {
++	public BaseRepositoryBuilder setWorkTree(File workTree) {
+ 		this.workTree = workTree;
+ 		return self();
+ 	}
+@@ -388,7 +388,7 @@ public File getWorkTree() {
+ 	 *            {@code GIT_INDEX_FILE}, the index file location.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B setIndexFile(File indexFile) {
++	public BaseRepositoryBuilder setIndexFile(File indexFile) {
+ 		this.indexFile = indexFile;
+ 		return self();
+ 	}
+@@ -416,7 +416,7 @@ public File getIndexFile() {
+ 	 *
+ 	 * @since 5.11
+ 	 */
+-	public B setInitialBranch(String branch) throws InvalidRefNameException {
++	public BaseRepositoryBuilder setInitialBranch(String branch) throws InvalidRefNameException {
+ 		if (StringUtils.isEmptyOrNull(branch)) {
+ 			this.initialBranch = Constants.MASTER;
+ 		} else {
+@@ -452,7 +452,7 @@ public B setInitialBranch(String branch) throws InvalidRefNameException {
+ 	 * @return {@code this} (for chaining calls).
+ 	 * @since 8.0
+ 	 */
+-	public B setRefStorageFormat(String format) {
++	public BaseRepositoryBuilder setRefStorageFormat(String format) {
+ 		this.refStorageFormat = format;
+ 		return self();
+ 	}
+@@ -468,7 +468,7 @@ public B setRefStorageFormat(String format) {
+ 	 * @return {@code this} (for chaining calls).
+ 	 * @since 8.0
+ 	 */
+-	public B setRefStorageFormat(RefStorageFormat format) {
++	public BaseRepositoryBuilder setRefStorageFormat(RefStorageFormat format) {
+ 		return setRefStorageFormat(
+ 				format != null ? format.toConfigValue() : null);
+ 	}
+@@ -493,7 +493,7 @@ public String getRefStorageFormat() {
+ 	 *
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B readEnvironment() {
++	public BaseRepositoryBuilder readEnvironment() {
+ 		return readEnvironment(SystemReader.getInstance());
+ 	}
+ 
+@@ -509,7 +509,7 @@ public B readEnvironment() {
+ 	 *            the SystemReader abstraction to access the environment.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B readEnvironment(SystemReader sr) {
++	public BaseRepositoryBuilder readEnvironment(SystemReader sr) {
+ 		if (getGitDir() == null) {
+ 			String val = sr.getenv(GIT_DIR_KEY);
+ 			if (val != null)
+@@ -570,7 +570,7 @@ public B readEnvironment(SystemReader sr) {
+ 	 *            a path to stop searching at; its parent will not be searched.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B addCeilingDirectory(File root) {
++	public BaseRepositoryBuilder addCeilingDirectory(File root) {
+ 		if (root != null) {
+ 			if (ceilingDirectories == null) {
+ 				ceilingDirectories = new ArrayList<>();
+@@ -591,7 +591,7 @@ public B addCeilingDirectory(File root) {
+ 	 *            contents is copied to an internal list.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B addCeilingDirectories(Collection<File> inList) {
++	public BaseRepositoryBuilder addCeilingDirectories(Collection<File> inList) {
+ 		if (inList != null) {
+ 			for (File path : inList)
+ 				addCeilingDirectory(path);
+@@ -610,7 +610,7 @@ public B addCeilingDirectories(Collection<File> inList) {
+ 	 *            copied to an internal list.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B addCeilingDirectories(File[] inList) {
++	public BaseRepositoryBuilder addCeilingDirectories(File[] inList) {
+ 		if (inList != null) {
+ 			for (File path : inList)
+ 				addCeilingDirectory(path);
+@@ -631,7 +631,7 @@ public B addCeilingDirectories(File[] inList) {
+ 	 *
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B findGitDir() {
++	public BaseRepositoryBuilder findGitDir() {
+ 		if (getGitDir() == null)
+ 			findGitDir(new File("").getAbsoluteFile()); //$NON-NLS-1$
+ 		return self();
+@@ -652,7 +652,7 @@ public B findGitDir() {
+ 	 *            directory to begin searching in.
+ 	 * @return {@code this} (for chaining calls).
+ 	 */
+-	public B findGitDir(File current) {
++	public BaseRepositoryBuilder findGitDir(File current) {
+ 		if (getGitDir() == null) {
+ 			FS tryFS = safeFS();
+ 			while (current != null) {
+@@ -696,7 +696,7 @@ public B findGitDir(File current) {
+ 	 *             the repository could not be accessed to configure the rest of
+ 	 *             the builder's parameters.
+ 	 */
+-	public B setup() throws IllegalArgumentException, IOException {
++	public BaseRepositoryBuilder setup() throws IllegalArgumentException, IOException {
+ 		requireGitDirOrWorkTree();
+ 		setupGitDir();
+ 		setupCommonDir();
+@@ -722,8 +722,8 @@ public B setup() throws IllegalArgumentException, IOException {
+ 	 *             the builder's parameters.
+ 	 */
+ 	@SuppressWarnings({ "unchecked", "resource" })
+-	public R build() throws IOException {
+-		R repo = (R) new FileRepository(setup());
++	public Repository build() throws IOException {
++		Repository repo = new FileRepository(setup());
+ 		if (isMustExist() && !repo.getObjectDatabase().exists())
+ 			throw new RepositoryNotFoundException(getGitDir());
+ 		return repo;
+@@ -930,7 +930,7 @@ protected FS safeFS() {
+ 	 * @return {@code this}
+ 	 */
+ 	@SuppressWarnings("unchecked")
+-	protected final B self() {
+-		return (B) this;
++	protected final BaseRepositoryBuilder self() {
++		return this;
+ 	}
+ }
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/lib/Config.java b/org.eclipse.jgit/src/org/eclipse/jgit/lib/Config.java
+index db34f54..a7cb77f 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/lib/Config.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/lib/Config.java
+@@ -907,7 +907,7 @@ public <T> T get(SectionParser<T> parser) {
+ 	 *            parser used to obtain the configuration object.
+ 	 * @see #get(SectionParser)
+ 	 */
+-	public void uncache(SectionParser<?> parser) {
++	public <T> void uncache(SectionParser<T> parser) {
+ 		state.get().cache.remove(parser);
+ 	}
+ 
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/lib/Repository.java b/org.eclipse.jgit/src/org/eclipse/jgit/lib/Repository.java
+index 5b21e9f..c84fdef 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/lib/Repository.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/lib/Repository.java
+@@ -58,6 +58,7 @@
+ import org.eclipse.jgit.events.IndexChangedListener;
+ import org.eclipse.jgit.events.ListenerList;
+ import org.eclipse.jgit.events.RepositoryEvent;
++import org.eclipse.jgit.events.RepositoryListener;
+ import org.eclipse.jgit.internal.JGitText;
+ import org.eclipse.jgit.revwalk.RevBlob;
+ import org.eclipse.jgit.revwalk.RevCommit;
+@@ -173,7 +174,7 @@ public ListenerList getListenerList() {
+ 	 * @param event
+ 	 *            the event to deliver.
+ 	 */
+-	public void fireEvent(RepositoryEvent<?> event) {
++	public <T extends RepositoryListener> void fireEvent(RepositoryEvent<T> event) {
+ 		event.setRepository(this);
+ 		myListeners.dispatch(event);
+ 		globalListeners.dispatch(event);
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/lib/RepositoryBuilder.java b/org.eclipse.jgit/src/org/eclipse/jgit/lib/RepositoryBuilder.java
+index e6d8143..5ebf724 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/lib/RepositoryBuilder.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/lib/RepositoryBuilder.java
+@@ -34,6 +34,6 @@
+  * @see org.eclipse.jgit.storage.file.FileRepositoryBuilder
+  */
+ public class RepositoryBuilder extends
+-		BaseRepositoryBuilder<RepositoryBuilder, Repository> {
++		BaseRepositoryBuilder {
+ 	// Empty implementation, everything is inherited.
+ }
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/lib/RepositoryBuilderFactory.java b/org.eclipse.jgit/src/org/eclipse/jgit/lib/RepositoryBuilderFactory.java
+index fc12516..a38173a 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/lib/RepositoryBuilderFactory.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/lib/RepositoryBuilderFactory.java
+@@ -22,6 +22,6 @@
+  * @since 5.6
+  */
+ public interface RepositoryBuilderFactory extends
+-		Supplier<BaseRepositoryBuilder<? extends BaseRepositoryBuilder, ? extends Repository>> {
++		Supplier<BaseRepositoryBuilder> {
+ 	// Empty
+ }
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeAlgorithm.java b/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeAlgorithm.java
+index d0d4d36..a875ae4 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeAlgorithm.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeAlgorithm.java
+@@ -102,13 +102,13 @@ private static boolean isEndEdit(Edit edit) {
+ 	 *            the second sequence to be merged
+ 	 * @return the resulting content
+ 	 */
+-	public <S extends Sequence> MergeResult<S> merge(
++	public <S extends Sequence> MergeResult merge(
+ 			SequenceComparator<S> cmp, S base, S ours, S theirs) {
+ 		List<S> sequences = new ArrayList<>(3);
+ 		sequences.add(base);
+ 		sequences.add(ours);
+ 		sequences.add(theirs);
+-		MergeResult<S> result = new MergeResult<>(sequences);
++		MergeResult result = new MergeResult(sequences);
+ 
+ 		if (ours.size() == 0) {
+ 			if (theirs.size() != 0) {
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeFormatter.java b/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeFormatter.java
+index 079db4a..f1f0ac0 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeFormatter.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeFormatter.java
+@@ -46,7 +46,7 @@ public class MergeFormatter {
+ 	 *             if an IO error occurred
+ 	 * @since 5.2
+ 	 */
+-	public void formatMerge(OutputStream out, MergeResult<RawText> res,
++	public void formatMerge(OutputStream out, MergeResult res,
+ 			List<String> seqName, Charset charset) throws IOException {
+ 		new MergeFormatterPass(out, res, seqName, charset).formatMerge();
+ 	}
+@@ -75,7 +75,7 @@ public void formatMerge(OutputStream out, MergeResult<RawText> res,
+ 	 * @since 6.7
+ 	 */
+ 	public void formatMergeDiff3(OutputStream out,
+-			MergeResult<RawText> res, List<String> seqName, Charset charset)
++			MergeResult res, List<String> seqName, Charset charset)
+ 			throws IOException {
+ 		new MergeFormatterPass(out, res, seqName, charset, true).formatMerge();
+ 	}
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeFormatterPass.java b/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeFormatterPass.java
+index 5e80b5f..03637f3 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeFormatterPass.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeFormatterPass.java
+@@ -23,7 +23,7 @@ class MergeFormatterPass {
+ 
+ 	private final EolAwareOutputStream out;
+ 
+-	private final MergeResult<RawText> res;
++	private final MergeResult res;
+ 
+ 	private final List<String> seqName;
+ 
+@@ -50,7 +50,7 @@ class MergeFormatterPass {
+ 	 * @param charset
+ 	 *            the character set used when writing conflict metadata
+ 	 */
+-	MergeFormatterPass(OutputStream out, MergeResult<RawText> res,
++	MergeFormatterPass(OutputStream out, MergeResult res,
+ 			List<String> seqName, Charset charset) {
+ 		this(out, res, seqName, charset, false);
+ 	}
+@@ -71,7 +71,7 @@ class MergeFormatterPass {
+ 	 * @param writeBase
+ 	 *            base's contribution should be written in conflicts
+ 	 */
+-	MergeFormatterPass(OutputStream out, MergeResult<RawText> res,
++	MergeFormatterPass(OutputStream out, MergeResult res,
+ 			List<String> seqName, Charset charset, boolean writeBase) {
+ 		this.out = new EolAwareOutputStream(out);
+ 		this.res = res;
+@@ -85,7 +85,7 @@ void formatMerge() throws IOException {
+ 		boolean missingNewlineAtEnd = false;
+ 		for (MergeChunk chunk : res) {
+ 			if (!isBase(chunk) || writeBase) {
+-				RawText seq = res.getSequences().get(chunk.getSequenceIndex());
++				RawText seq = (RawText) res.getSequences().get(chunk.getSequenceIndex());
+ 				writeConflictMetadata(chunk);
+ 				// the lines with conflict-metadata are written. Now write the
+ 				// chunk
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeResult.java b/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeResult.java
+index acf9553..420b347 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeResult.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/merge/MergeResult.java
+@@ -34,8 +34,8 @@
+  * @param <S>
+  *            type of sequence.
+  */
+-public class MergeResult<S extends Sequence> implements Iterable<MergeChunk> {
+-	private final List<S> sequences;
++public class MergeResult implements Iterable<MergeChunk> {
++	private final List<? extends Sequence> sequences;
+ 
+ 	final IntList chunks = new IntList();
+ 
+@@ -50,7 +50,7 @@ public class MergeResult<S extends Sequence> implements Iterable<MergeChunk> {
+ 	 *            modified anymore during the lifetime of this
+ 	 *            {@link org.eclipse.jgit.merge.MergeResult}.
+ 	 */
+-	public MergeResult(List<S> sequences) {
++	public MergeResult(List<? extends Sequence> sequences) {
+ 		this.sequences = sequences;
+ 	}
+ 
+@@ -91,7 +91,7 @@ public void add(int srcIdx, int begin, int end, ConflictState conflictState) {
+ 	 * @return the common predecessor at position 0 followed by the merged
+ 	 *         sequences.
+ 	 */
+-	public List<S> getSequences() {
++	public List<? extends Sequence> getSequences() {
+ 		return sequences;
+ 	}
+ 
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/merge/ResolveMerger.java b/org.eclipse.jgit/src/org/eclipse/jgit/merge/ResolveMerger.java
+index 5ca36a7..e50acf9 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/merge/ResolveMerger.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/merge/ResolveMerger.java
+@@ -822,7 +822,7 @@ public enum MergeFailureReason {
+ 	 *
+ 	 * @since 3.4
+ 	 */
+-	protected Map<String, MergeResult<? extends Sequence>> mergeResults = new HashMap<>();
++	protected Map<String, MergeResult> mergeResults = new HashMap<>();
+ 
+ 	/**
+ 	 * Paths for which the merge failed altogether.
+@@ -1223,7 +1223,7 @@ protected boolean processEntry(CanonicalTreeParser base,
+ 				addConflict(base, ours, theirs);
+ 				unmergedPaths.add(tw.getPathString());
+ 				mergeResults.put(tw.getPathString(),
+-						new MergeResult<>(Collections.emptyList()));
++						new MergeResult(Collections.emptyList()));
+ 			}
+ 			return true;
+ 		}
+@@ -1326,7 +1326,7 @@ protected boolean processEntry(CanonicalTreeParser base,
+ 				return true;
+ 			} else if (gitLinkMerging) {
+ 				addConflict(base, ours, theirs);
+-				MergeResult<SubmoduleConflict> result = createGitLinksMergeResult(
++				MergeResult result = createGitLinksMergeResult(
+ 						base, ours, theirs);
+ 				result.setContainsConflicts(true);
+ 				mergeResults.put(tw.getPathString(), result);
+@@ -1355,7 +1355,7 @@ protected boolean processEntry(CanonicalTreeParser base,
+ 				}
+ 				// add the conflicting path to merge result
+ 				String currentPath = tw.getPathString();
+-				MergeResult<RawText> result = new MergeResult<>(
++				MergeResult result = new MergeResult(
+ 						Collections.emptyList());
+ 				result.setContainsConflicts(true);
+ 				mergeResults.put(currentPath, result);
+@@ -1370,7 +1370,7 @@ protected boolean processEntry(CanonicalTreeParser base,
+ 				return false;
+ 			}
+ 
+-			MergeResult<RawText> result = null;
++			MergeResult result = null;
+ 			boolean hasSymlink = FileMode.SYMLINK.equals(modeO)
+ 					|| FileMode.SYMLINK.equals(modeT);
+ 
+@@ -1412,7 +1412,7 @@ protected boolean processEntry(CanonicalTreeParser base,
+ 				}
+ 				return true;
+ 			default:
+-				result = new MergeResult<>(Collections.emptyList());
++				result = new MergeResult(Collections.emptyList());
+ 				result.setContainsConflicts(true);
+ 				break;
+ 			}
+@@ -1454,7 +1454,7 @@ protected boolean processEntry(CanonicalTreeParser base,
+ 					add(tw.getRawPath(), ours, DirCacheEntry.STAGE_0, EPOCH, 0);
+ 				} else if (gitLinkMerging) {
+ 					addConflict(base, ours, theirs);
+-					MergeResult<SubmoduleConflict> result = createGitLinksMergeResult(
++					MergeResult result = createGitLinksMergeResult(
+ 							base, ours, theirs);
+ 					result.setContainsConflicts(true);
+ 					mergeResults.put(tw.getPathString(), result);
+@@ -1464,17 +1464,17 @@ protected boolean processEntry(CanonicalTreeParser base,
+ 							& FileMode.TYPE_MASK) == FileMode.TYPE_SYMLINK;
+ 					// Content merge strategy does not apply to delete-modify
+ 					// conflicts!
+-					MergeResult<RawText> result;
++					MergeResult result;
+ 					if (isSymLink) {
+ 						// No need to do a content merge
+-						result = new MergeResult<>(Collections.emptyList());
++						result = new MergeResult(Collections.emptyList());
+ 						result.setContainsConflicts(true);
+ 					} else {
+ 						try {
+ 							result = contentMerge(base, ours, theirs,
+ 									attributes, ContentMergeStrategy.CONFLICT);
+ 						} catch (BinaryBlobException e) {
+-							result = new MergeResult<>(Collections.emptyList());
++							result = new MergeResult(Collections.emptyList());
+ 							result.setContainsConflicts(true);
+ 						}
+ 					}
+@@ -1529,10 +1529,10 @@ protected boolean processEntry(CanonicalTreeParser base,
+ 		return true;
+ 	}
+ 
+-	private static MergeResult<SubmoduleConflict> createGitLinksMergeResult(
++	private static MergeResult createGitLinksMergeResult(
+ 			CanonicalTreeParser base, CanonicalTreeParser ours,
+ 			CanonicalTreeParser theirs) {
+-		return new MergeResult<>(Arrays.asList(
++		return new MergeResult(Arrays.asList(
+ 				new SubmoduleConflict(
+ 						base == null ? null : base.getEntryObjectId()),
+ 				new SubmoduleConflict(
+@@ -1564,7 +1564,7 @@ private static MergeResult<SubmoduleConflict> createGitLinksMergeResult(
+ 	 * @throws IOException
+ 	 *             if an IO error occurred
+ 	 */
+-	private MergeResult<RawText> contentMerge(CanonicalTreeParser base,
++	private MergeResult contentMerge(CanonicalTreeParser base,
+ 			CanonicalTreeParser ours, CanonicalTreeParser theirs,
+ 			MergeAttributes attributes, ContentMergeStrategy strategy)
+ 			throws BinaryBlobException, IOException {
+@@ -1666,7 +1666,7 @@ private boolean isWorktreeDirty(WorkingTreeIterator work,
+ 	 */
+ 	private void updateIndex(CanonicalTreeParser base,
+ 			CanonicalTreeParser ours, CanonicalTreeParser theirs,
+-			MergeResult<RawText> result, Attributes attributes)
++			MergeResult result, Attributes attributes)
+ 			throws IOException {
+ 		TemporaryBuffer rawMerged = null;
+ 		try {
+@@ -1727,7 +1727,7 @@ private File writeMergedFile(TemporaryBuffer rawMerged,
+ 		return of;
+ 	}
+ 
+-	private TemporaryBuffer doMerge(MergeResult<RawText> result)
++	private TemporaryBuffer doMerge(MergeResult result)
+ 			throws IOException {
+ 		TemporaryBuffer.LocalFile buf = new TemporaryBuffer.LocalFile(
+ 				db != null ? nonNullRepo().getDirectory() : null, workTreeUpdater.getInCoreFileSizeLimit());
+@@ -1875,7 +1875,7 @@ public Map<String, DirCacheEntry> getToBeCheckedOut() {
+ 	 *
+ 	 * @return the mergeResults
+ 	 */
+-	public Map<String, MergeResult<? extends Sequence>> getMergeResults() {
++	public Map<String, MergeResult> getMergeResults() {
+ 		return mergeResults;
+ 	}
+ 
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/patch/CombinedFileHeader.java b/org.eclipse.jgit/src/org/eclipse/jgit/patch/CombinedFileHeader.java
+index e29af61..bde0807 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/patch/CombinedFileHeader.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/patch/CombinedFileHeader.java
+@@ -42,8 +42,8 @@ public class CombinedFileHeader extends FileHeader {
+ 
+ 	@Override
+ 	@SuppressWarnings("unchecked")
+-	public List<? extends CombinedHunkHeader> getHunks() {
+-		return (List<CombinedHunkHeader>) super.getHunks();
++	public List<? extends HunkHeader> getHunks() {
++		return super.getHunks();
+ 	}
+ 
+ 	/**
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/storage/file/FileRepositoryBuilder.java b/org.eclipse.jgit/src/org/eclipse/jgit/storage/file/FileRepositoryBuilder.java
+index d476a0d..59ac54a 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/storage/file/FileRepositoryBuilder.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/storage/file/FileRepositoryBuilder.java
+@@ -38,7 +38,7 @@
+  * </pre>
+  */
+ public class FileRepositoryBuilder extends
+-		BaseRepositoryBuilder<FileRepositoryBuilder, Repository> {
++		BaseRepositoryBuilder {
+ 	/**
+ 	 * {@inheritDoc}
+ 	 * <p>
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/storage/file/WindowCacheStats.java b/org.eclipse.jgit/src/org/eclipse/jgit/storage/file/WindowCacheStats.java
+index 668b92c..8862497 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/storage/file/WindowCacheStats.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/storage/file/WindowCacheStats.java
+@@ -11,7 +11,6 @@
+ 
+ import java.util.Map;
+ 
+-import javax.management.MXBean;
+ 
+ import org.eclipse.jgit.internal.storage.file.WindowCache;
+ 
+@@ -20,7 +19,6 @@
+  *
+  * @since 4.11
+  */
+-@MXBean
+ public interface WindowCacheStats {
+ 
+ 	/**
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/submodule/SubmoduleWalk.java b/org.eclipse.jgit/src/org/eclipse/jgit/submodule/SubmoduleWalk.java
+index 105cba7..bbca5c3 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/submodule/SubmoduleWalk.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/submodule/SubmoduleWalk.java
+@@ -261,7 +261,7 @@ public static Repository getSubmoduleRepository(final File parent,
+ 	 * @since 5.6
+ 	 */
+ 	public static Repository getSubmoduleRepository(File parent, String path,
+-			FS fs, BaseRepositoryBuilder<?, ? extends Repository> builder)
++			FS fs, BaseRepositoryBuilder builder)
+ 			throws IOException {
+ 		File subWorkTree = new File(parent, path);
+ 		if (!subWorkTree.isDirectory()) {
+@@ -664,7 +664,7 @@ public void setBuilderFactory(RepositoryBuilderFactory factory) {
+ 		this.factory = factory;
+ 	}
+ 
+-	private BaseRepositoryBuilder<?, ? extends Repository> getBuilder() {
++	private BaseRepositoryBuilder getBuilder() {
+ 		return factory != null ? factory.get() : new RepositoryBuilder();
+ 	}
+ 
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/transport/ReceiveCommand.java b/org.eclipse.jgit/src/org/eclipse/jgit/transport/ReceiveCommand.java
+index bfc75f0..e52e0f8 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/transport/ReceiveCommand.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/transport/ReceiveCommand.java
+@@ -114,8 +114,8 @@ public enum Result {
+ 	public static List<ReceiveCommand> filter(Iterable<ReceiveCommand> in,
+ 			Result want) {
+ 		List<ReceiveCommand> r;
+-		if (in instanceof Collection)
+-			r = new ArrayList<>(((Collection<?>) in).size());
++		if (in instanceof Collection<ReceiveCommand> all)
++			r = new ArrayList<>(all.size());
+ 		else
+ 			r = new ArrayList<>();
+ 		for (ReceiveCommand cmd : in) {
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/transport/Transport.java b/org.eclipse.jgit/src/org/eclipse/jgit/transport/Transport.java
+index f6def25..1bea661 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/transport/Transport.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/transport/Transport.java
+@@ -83,7 +83,6 @@ public enum Operation {
+ 		// Registration goes backwards in order of priority.
+ 		register(TransportLocal.PROTO_LOCAL);
+ 		register(TransportBundleFile.PROTO_BUNDLE);
+-		register(TransportAmazonS3.PROTO_S3);
+ 		register(TransportGitAnon.PROTO_GIT);
+ 		register(TransportSftp.PROTO_SFTP);
+ 		register(TransportHttp.PROTO_FTP);
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/transport/TransportGitAnon.java b/org.eclipse.jgit/src/org/eclipse/jgit/transport/TransportGitAnon.java
+index 43b3f6c..1df405c 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/transport/TransportGitAnon.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/transport/TransportGitAnon.java
+@@ -40,7 +40,7 @@
+  * source projects, as there are no authentication or authorization overheads.
+  */
+ class TransportGitAnon extends TcpTransport implements PackTransport {
+-	static final int GIT_PORT = Daemon.DEFAULT_PORT;
++	static final int GIT_PORT = 9418;
+ 
+ 	static final TransportProtocol PROTO_GIT = new TransportProtocol() {
+ 		@Override
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/transport/UploadPack.java b/org.eclipse.jgit/src/org/eclipse/jgit/transport/UploadPack.java
+index 4aa4e1f..aae1b9b 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/transport/UploadPack.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/transport/UploadPack.java
+@@ -805,7 +805,7 @@ public void upload(InputStream input, OutputStream output,
+ 			throw err;
+ 		} catch (IOException | RuntimeException | Error err) {
+ 			if (rawOut != null) {
+-				String msg = err instanceof PackProtocolException
++				String msg = (Throwable) err instanceof PackProtocolException
+ 						? err.getMessage()
+ 						: JGitText.get().internalServerError;
+ 				try {
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/treewalk/WorkingTreeIterator.java b/org.eclipse.jgit/src/org/eclipse/jgit/treewalk/WorkingTreeIterator.java
+index 6879b03..8362e87 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/treewalk/WorkingTreeIterator.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/treewalk/WorkingTreeIterator.java
+@@ -92,7 +92,7 @@ public abstract class WorkingTreeIterator extends AbstractTreeIterator {
+ 	private static final int MAX_EXCEPTION_TEXT_SIZE = 10 * 1024;
+ 
+ 	/** An empty entry array, suitable for {@link #init(Entry[])}. */
+-	protected static final Entry[] EOF = {};
++	protected static final Entry[] EOF_ENTRIES = {};
+ 
+ 	/** Size we perform file IO in if we have to read and hash a file. */
+ 	static final int BUFFER_SIZE = 2048;
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/util/RefList.java b/org.eclipse.jgit/src/org/eclipse/jgit/util/RefList.java
+index 350ec76..17d2e46 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/util/RefList.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/util/RefList.java
+@@ -38,8 +38,6 @@
+  *            the type of reference being stored in the collection.
+  */
+ public class RefList<T extends Ref> implements Iterable<Ref> {
+-	private static final RefList<Ref> EMPTY = new RefList<>(new Ref[0], 0);
+-
+ 	/**
+ 	 * Create an empty unmodifiable reference list.
+ 	 *
+@@ -49,7 +47,18 @@ public class RefList<T extends Ref> implements Iterable<Ref> {
+ 	 */
+ 	@SuppressWarnings("unchecked")
+ 	public static <T extends Ref> RefList<T> emptyList() {
+-		return (RefList<T>) EMPTY;
++		return new RefList<>(new Ref[0], 0);
++	}
++
++	/**
++	 * The same references as another list.
++	 *
++	 * @param other
++	 *            the list
++	 * @return a list of the type
++	 */
++	public static RefList<Ref> of(RefList<? extends Ref> other) {
++		return new RefList<>(other.list, other.cnt);
+ 	}
+ 
+ 	final Ref[] list;
+@@ -414,7 +423,7 @@ public void add(T ref) {
+ 		 *            another builder
+ 		 * @since 5.4
+ 		 */
+-		public void addAll(Builder other) {
++		public void addAll(Builder<T> other) {
+ 			addAll(other.list, 0, other.size);
+ 		}
+ 
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/util/RefMap.java b/org.eclipse.jgit/src/org/eclipse/jgit/util/RefMap.java
+index a4d1fd5..a5123a2 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/util/RefMap.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/util/RefMap.java
+@@ -114,9 +114,9 @@ public RefMap() {
+ 	public RefMap(String prefix, RefList<? extends Ref> packed,
+ 			RefList<? extends Ref> loose, RefList<? extends Ref> resolved) {
+ 		this.prefix = prefix;
+-		this.packed = (RefList<Ref>) packed;
+-		this.loose = (RefList<Ref>) loose;
+-		this.resolved = (RefList<Ref>) resolved;
++		this.packed = RefList.of(packed);
++		this.loose = RefList.of(loose);
++		this.resolved = RefList.of(resolved);
+ 	}
+ 
+ 	@Override
+@@ -396,9 +396,9 @@ public int hashCode() {
+ 
+ 		@Override
+ 		public boolean equals(Object obj) {
+-			if (obj instanceof Map.Entry) {
+-				final Object key = ((Map.Entry) obj).getKey();
+-				final Object val = ((Map.Entry) obj).getValue();
++			if (obj instanceof Ent entry) {
++				final Object key = entry.getKey();
++				final Object val = entry.getValue();
+ 				if (key instanceof String && val instanceof Ref) {
+ 					final Ref r = (Ref) val;
+ 					if (r.getName().equals(ref.getName())) {
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/util/SimpleLruCache.java b/org.eclipse.jgit/src/org/eclipse/jgit/util/SimpleLruCache.java
+index a715a26..04ae559 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/util/SimpleLruCache.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/util/SimpleLruCache.java
+@@ -207,10 +207,10 @@ private void purge() {
+ 		// don't try to compete if another thread already has the lock
+ 		if (lock.tryLock()) {
+ 			try {
+-				List<Entry> entriesToPurge = new ArrayList<>(map.values());
++				List<Entry<K, V>> entriesToPurge = new ArrayList<>(map.values());
+ 				// copy access times to avoid other threads interfere with
+ 				// sorting
+-				for (Entry e : entriesToPurge) {
++				for (Entry<K, V> e : entriesToPurge) {
+ 					e.copyAccessTime();
+ 				}
+ 				Collections.sort(entriesToPurge,
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/util/time/ProposedTimestamp.java b/org.eclipse.jgit/src/org/eclipse/jgit/util/time/ProposedTimestamp.java
+index a20eaaf..e5e8bb9 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/util/time/ProposedTimestamp.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/util/time/ProposedTimestamp.java
+@@ -13,7 +13,6 @@
+ import static java.util.concurrent.TimeUnit.MICROSECONDS;
+ import static java.util.concurrent.TimeUnit.MILLISECONDS;
+ 
+-import java.sql.Timestamp;
+ import java.time.Duration;
+ import java.time.Instant;
+ import java.util.Date;
+@@ -134,18 +133,6 @@ public Instant instant() {
+ 		return Instant.ofEpochSecond(secs, nanos);
+ 	}
+ 
+-	/**
+-	 * Get time since epoch, with up to microsecond resolution.
+-	 *
+-	 * @return time since epoch, with up to microsecond resolution.
+-	 *
+-	 * @deprecated Use instant() instead
+-	 */
+-	@Deprecated(since = "7.2")
+-	public Timestamp timestamp() {
+-		return Timestamp.from(instant());
+-	}
+-
+ 	/**
+ 	 * Get time since epoch, with up to millisecond resolution.
+ 	 *

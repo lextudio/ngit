@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>0.4.0-preview.1</Version>
+    <Description>A git that runs in the process of its caller and needs no installation: the commands of git over LeXtudio.NGit.</Description>
+    <PackageTags>git ngit ios</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>annotations</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../NGit/NGit.csproj" />
+    <None Include="LICENSE;README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
