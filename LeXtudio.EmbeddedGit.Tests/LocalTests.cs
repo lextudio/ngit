@@ -111,7 +111,6 @@ public sealed class LocalTests : IDisposable
 	public void DoesNotGrow()
 	{
 		Prepare();
-		using var process = System.Diagnostics.Process.GetCurrentProcess();
 		long before = 0;
 		for (int i = 0; i < 1500; i++) {
 			if (i == 300)
@@ -121,13 +120,9 @@ public sealed class LocalTests : IDisposable
 			workspace.Do("work", "log", "-n1");
 			workspace.Run("work", ["show", "nothing"]);
 		}
-		Assert.InRange(Memory() - before, long.MinValue, 12 << 20);
+		Assert.InRange(Memory() - before, long.MinValue, 2 << 20);
 
-		long Memory()
-		{
-			GC.Collect();
-			process.Refresh();
-			return process.WorkingSet64;
-		}
+		// What is still in use. The memory of the process also has what the collector keeps for later.
+		static long Memory() => GC.GetTotalMemory(forceFullCollection: true);
 	}
 }

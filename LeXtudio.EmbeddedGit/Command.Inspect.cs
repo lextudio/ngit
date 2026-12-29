@@ -425,8 +425,8 @@ partial class Command
 			string? answer = question switch {
 				"--show-toplevel" => root == null ? throw Fail(128, "fatal: this operation must be run in a work tree") : root[..^1],
 				"--show-prefix" => ToRepositoryPath(".") is { Length: > 0 } folder ? folder + "/" : "",
-				"--git-dir" or "--absolute-git-dir" => repository.GetDirectory().GetPath(),
-				"--git-common-dir" => repository.GetCommonDirectory().GetPath(),
+				"--git-dir" or "--absolute-git-dir" => ToSlashes(repository.GetDirectory().GetPath()),
+				"--git-common-dir" => ToSlashes(repository.GetCommonDirectory().GetPath()),
 				"--is-inside-work-tree" => root == null ? "false" : "true",
 				"--" => null,
 				_ when question.StartsWith('-') => throw Fail(129, $"error: option `{question}' is not known here"),

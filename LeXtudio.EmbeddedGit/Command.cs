@@ -295,7 +295,7 @@ sealed partial class Command(Run run, GitHost host, string folder) : IDisposable
 	{
 		Close();
 		opened = repository;
-		root = repository.IsBare() ? null : repository.GetWorkTree().GetPath().TrimEnd('/') + "/";
+		root = repository.IsBare() ? null : ToSlashes(repository.GetWorkTree().GetPath()).TrimEnd('/') + "/";
 		parser = new(repository);
 	}
 

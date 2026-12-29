@@ -27,7 +27,7 @@ partial class Command
 		try {
 			return repository.LockDirCache();
 		} catch (NGit.Errors.LockFailedException) {
-			throw Fail(128, $"fatal: Unable to create '{repository.GetIndexFile().GetPath()}.lock': File exists.");
+			throw Fail(128, $"fatal: Unable to create '{ToSlashes(repository.GetIndexFile().GetPath())}.lock': File exists.");
 		}
 	}
 
