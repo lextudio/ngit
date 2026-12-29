@@ -1,0 +1,514 @@
+/*
+ * Copyright (C) 2013, CloudBees, Inc. and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Api;
+
+using Sharpen;
+using AbbrevConfig = NGit.AbbrevConfig;
+using Constants = NGit.Constants;
+using FileNameMatcher = NGit.Fnmatch.FileNameMatcher;
+using JGitInternalException = NGit.Api.Errors.JGitInternalException;
+using JGitText = NGit.Internal.JGitText;
+using ObjectId = NGit.ObjectId;
+using Ref = NGit.Ref;
+using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
+using Repository = NGit.Repository;
+using RevCommit = NGit.Revwalk.RevCommit;
+using RevFlag = NGit.Revwalk.RevFlag;
+using RevFlagSet = NGit.Revwalk.RevFlagSet;
+using RevTag = NGit.Revwalk.RevTag;
+using RevWalk = NGit.Revwalk.RevWalk;
+using TypedConfigGetter = NGit.TypedConfigGetter;
+
+/*
+ * Given a commit, show the most recent tag that is reachable from a commit.
+ *
+ * @since 3.2
+ */
+public class DescribeCommand : GitCommand<string> {
+	private readonly RevWalk w;
+
+	/*
+	 * Commit to describe.
+	 */
+	private RevCommit target;
+
+	/*
+	 * How many tags we'll consider as candidates.
+	 * This can only go up to the number of flags JGit can support in a walk,
+	 * which is 24.
+	 */
+	private int maxCandidates = 10;
+
+	/*
+	 * Whether to always use long output format or not.
+	 */
+	private bool longDesc;
+
+	/*
+	 * Pattern matchers to be applied to tags under consideration.
+	 */
+	private List<FileNameMatcher> matchers = new ArrayList<FileNameMatcher>();
+
+	/*
+	 * Pattern matchers to be applied to tags for exclusion.
+	 */
+	private List<FileNameMatcher> excludeMatchers = new ArrayList<FileNameMatcher>();
+
+	/*
+	 * Whether to use all refs in the refs/ namespace
+	 */
+	private bool useAll;
+
+	/*
+	 * Whether to use all tags (incl. lightweight) or not.
+	 */
+	private bool useTags;
+
+	/*
+	 * Whether to show a uniquely abbreviated commit hash as a fallback or not.
+	 */
+	private bool always;
+
+	/*
+	 * The prefix length to use when abbreviating a commit hash.
+	 */
+	private int abbrev = TypedConfigGetter.UNSET_INT;
+
+	/*
+	 * Constructor for DescribeCommand.
+	 *
+	 * @param repo
+	 *            the {@link org.eclipse.jgit.lib.Repository}
+	 */
+	protected internal DescribeCommand(Repository repo) : base(repo) {
+		Init_();
+		w = new RevWalk(repo);
+		w.SetRetainBody(false);
+	}
+
+	/*
+	 * Sets the commit to be described.
+	 *
+	 * @param target
+	 * 		A non-null object ID to be described.
+	 * @return {@code this}
+	 * @throws MissingObjectException
+	 *             the supplied commit does not exist.
+	 * @throws IncorrectObjectTypeException
+	 *             the supplied id is not a commit or an annotated tag.
+	 * @throws java.io.IOException
+	 *             a pack file or loose object could not be read.
+	 */
+	public virtual DescribeCommand SetTarget(ObjectId target) {
+		this.target = w.ParseCommit(target);
+		return this;
+	}
+
+	/*
+	 * Sets the commit to be described.
+	 *
+	 * @param rev
+	 *            Commit ID, tag, branch, ref, etc. See
+	 *            {@link org.eclipse.jgit.lib.Repository#resolve(String)} for
+	 *            allowed syntax.
+	 * @return {@code this}
+	 * @throws IncorrectObjectTypeException
+	 *             the supplied id is not a commit or an annotated tag.
+	 * @throws org.eclipse.jgit.api.errors.RefNotFoundException
+	 *             the given rev didn't resolve to any object.
+	 * @throws java.io.IOException
+	 *             a pack file or loose object could not be read.
+	 */
+	public virtual DescribeCommand SetTarget(string rev) {
+		ObjectId id = repo.Resolve(rev);
+		if (id == null) {
+			throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, rev));
+		}
+		return SetTarget(id);
+	}
+
+	/*
+	 * Determine whether always to use the long format or not. When set to
+	 * <code>true</code> the long format is used even the commit matches a tag.
+	 *
+	 * @param longDesc
+	 *            <code>true</code> if always the long format should be used.
+	 * @return {@code this}
+	 * @see <a
+	 *      href="https://www.kernel.org/pub/software/scm/git/docs/git-describe.html"
+	 *      >Git documentation about describe</a>
+	 * @since 4.0
+	 */
+	public virtual DescribeCommand SetLong(bool longDesc) {
+		this.longDesc = longDesc;
+		return this;
+	}
+
+	/*
+	 * Instead of using only the annotated tags, use any ref found in refs/
+	 * namespace. This option enables matching any known branch,
+	 * remote-tracking branch, or lightweight tag.
+	 *
+	 * @param all
+	 *            <code>true</code> enables matching any ref found in refs/
+	 *            like setting option --all in c git
+	 * @return {@code this}
+	 * @since 5.10
+	 */
+	public virtual DescribeCommand SetAll(bool all) {
+		this.useAll = all;
+		return this;
+	}
+
+	/*
+	 * Instead of using only the annotated tags, use any tag found in refs/tags
+	 * namespace. This option enables matching lightweight (non-annotated) tags
+	 * or not.
+	 *
+	 * @param tags
+	 *            <code>true</code> enables matching lightweight (non-annotated)
+	 *            tags like setting option --tags in c git
+	 * @return {@code this}
+	 * @since 5.0
+	 */
+	public virtual DescribeCommand SetTags(bool tags) {
+		this.useTags = tags;
+		return this;
+	}
+
+	/*
+	 * Always describe the commit by eventually falling back to a uniquely
+	 * abbreviated commit hash if no other name matches.
+	 *
+	 * @param always
+	 *            <code>true</code> enables falling back to a uniquely
+	 *            abbreviated commit hash
+	 * @return {@code this}
+	 * @since 5.4
+	 */
+	public virtual DescribeCommand SetAlways(bool always) {
+		this.always = always;
+		return this;
+	}
+
+	/*
+	 * Sets the prefix length to use when abbreviating an object SHA-1.
+	 *
+	 * @param abbrev
+	 *            minimum length of the abbreviated string. Must be in the range
+	 *            [{@value AbbrevConfig#MIN_ABBREV},
+	 *            {@value Constants#OBJECT_ID_STRING_LENGTH}].
+	 * @return {@code this}
+	 * @since 6.1
+	 */
+	public virtual DescribeCommand SetAbbrev(int abbrev) {
+		if (abbrev == 0) {
+			this.abbrev = 0;
+		}
+		else {
+			this.abbrev = AbbrevConfig.CapAbbrev(abbrev);
+		}
+		return this;
+	}
+
+	private string LongDescription(Ref tag, int depth, ObjectId tip) {
+		if (abbrev == 0) {
+			return FormatRefName(tag.GetName());
+		}
+		return Strings.Format("%s-%d-g%s", FormatRefName(tag.GetName()), Integer.ValueOf(depth), w.GetObjectReader().Abbreviate(tip, abbrev).Name());
+	}
+
+	/*
+	 * Sets one or more {@code glob(7)} patterns that tags must match to be
+	 * considered. If multiple patterns are provided, tags only need match one
+	 * of them.
+	 *
+	 * @param patterns
+	 *            the {@code glob(7)} pattern or patterns
+	 * @return {@code this}
+	 * @throws org.eclipse.jgit.errors.InvalidPatternException
+	 *             if the pattern passed in was invalid.
+	 * @see <a href=
+	 *      "https://www.kernel.org/pub/software/scm/git/docs/git-describe.html"
+	 *      >Git documentation about describe</a>
+	 * @since 4.9
+	 */
+	public virtual DescribeCommand SetMatch(params string[] patterns) {
+		foreach (string p in patterns) {
+			matchers.Add(new FileNameMatcher(p, null));
+		}
+		return this;
+	}
+
+	/*
+	 * Sets one or more {@code glob(7)} patterns that tags must not match to be
+	 * considered. If multiple patterns are provided, they will all be applied.
+	 *
+	 * @param patterns
+	 *            the {@code glob(7)} pattern or patterns
+	 * @return {@code this}
+	 * @throws org.eclipse.jgit.errors.InvalidPatternException
+	 *             if the pattern passed in was invalid.
+	 * @see <a href=
+	 *      "https://www.kernel.org/pub/software/scm/git/docs/git-describe.html"
+	 *      >Git documentation about describe</a>
+	 * @since 7.2
+	 */
+	public virtual DescribeCommand SetExclude(params string[] patterns) {
+		foreach (string p in patterns) {
+			excludeMatchers.Add(new FileNameMatcher(p, null));
+		}
+		return this;
+	}
+
+	internal sealed class Comparator_1 : Comparator<Ref> {
+		internal Comparator_1(DescribeCommand outer_) {
+			this.outer_ = outer_;
+		}
+
+		public int Compare(Ref o1, Ref o2) {
+			try {
+				return TagDate(o2).CompareTo(TagDate(o1));
+			}
+			catch (System.IO.IOException e) {
+				return 0;
+			}
+		}
+
+		internal Instant TagDate(Ref tag) {
+			RevTag t = outer_.w.ParseTag(tag.GetObjectId());
+			outer_.w.ParseBody(t);
+			return t.GetTaggerIdent().GetWhenAsInstant();
+		}
+
+		internal readonly DescribeCommand outer_;
+	}
+
+	private Comparator<Ref> TAG_TIE_BREAKER;
+
+	private Optional<Ref> GetBestMatch(List<Ref> tags) {
+		if (tags == null || tags.IsEmpty()) {
+			return Optional.Empty<Ref>();
+		}
+		else if (matchers.IsEmpty() && excludeMatchers.IsEmpty()) {
+			Collections.Sort<Ref>(tags, TAG_TIE_BREAKER);
+			return Optional.Of<Ref>(tags.Get(0));
+		}
+		Stream<Ref> matchingTags;
+		if (!matchers.IsEmpty()) {
+			// Find the first tag that matches in the stream of all tags
+			// filtered by matchers ordered by tie break order
+			matchingTags = Stream.Empty<Ref>();
+			foreach (FileNameMatcher matcher in matchers) {
+				Stream<Ref> m = tags.Stream().Filter(new PredicateLambda<Ref>((tag) => {
+					matcher.Append(FormatRefName(tag.GetName()));
+					bool result = matcher.IsMatch();
+					matcher.Reset();
+					return result;
+				}));
+				matchingTags = Stream.Of<Stream<Ref>>(matchingTags, m).FlatMap<Ref>(new FunctionLambda<Stream<Ref>, Stream<Ref>>((i) => i));
+			}
+		}
+		else {
+			// If there are no matchers, there are only excluders
+			// Assume all tags match for now before applying excluders
+			matchingTags = tags.Stream();
+		}
+		foreach (FileNameMatcher matcher in excludeMatchers) {
+			matchingTags = matchingTags.Filter(new PredicateLambda<Ref>((tag) => {
+				matcher.Append(FormatRefName(tag.GetName()));
+				bool result = matcher.IsMatch();
+				matcher.Reset();
+				return !result;
+			}));
+		}
+		return matchingTags.Sorted(TAG_TIE_BREAKER).FindFirst();
+	}
+
+	private ObjectId GetObjectIdFromRef(Ref r) {
+		try {
+			ObjectId key = repo.GetRefDatabase().Peel(r).GetPeeledObjectId();
+			if (key == null) {
+				key = r.GetObjectId();
+			}
+			return key;
+		}
+		catch (System.IO.IOException e) {
+			throw new JGitInternalException(e.Message, e);
+		}
+	}
+
+	internal class Candidate_2 {
+		internal readonly Ref tag;
+
+		internal readonly RevFlag flag;
+
+		/*
+		 * This field counts number of commits that are reachable from
+		 * the tip but not reachable from the tag.
+		 */
+		internal int depth;
+
+		internal Candidate_2(DescribeCommand outer_, RevFlagSet val_allFlags, RevCommit commit, Ref tag) {
+			this.outer_ = outer_;
+			this.val_allFlags = val_allFlags;
+			this.tag = tag;
+			this.flag = outer_.w.NewFlag(tag.GetName());
+			// we'll mark all the nodes reachable from this tag accordingly
+			val_allFlags.Add(flag);
+			outer_.w.Carry(flag);
+			commit.Add(flag);
+			// As of this writing, JGit carries a flag from a child to its parents
+			// right before RevWalk.next() returns, so all the flags that are added
+			// must be manually carried to its parents. If that gets fixed,
+			// this will be unnecessary.
+			commit.Carry(flag);
+		}
+
+		/*
+		 * Does this tag contain the given commit?
+		 */
+		internal virtual bool Reaches(RevCommit c) {
+			return c.Has(flag);
+		}
+
+		internal virtual string Describe(ObjectId tip) {
+			return outer_.LongDescription(tag, depth, tip);
+		}
+
+		internal readonly RevFlagSet val_allFlags;
+
+		internal readonly DescribeCommand outer_;
+	}
+
+	/*
+	 * {@inheritDoc}
+	 * <p>
+	 * Describes the specified commit. Target defaults to HEAD if no commit was
+	 * set explicitly.
+	 */
+	public override string Call() {
+		try {
+			CheckCallable();
+			if (target == null) {
+				SetTarget(Constants.HEAD);
+			}
+			if (abbrev == TypedConfigGetter.UNSET_INT) {
+				abbrev = AbbrevConfig.ParseFromConfig(repo).Get();
+			}
+			Collection<Ref> tagList = repo.GetRefDatabase().GetRefsByPrefix(useAll ? Constants.R_REFS : Constants.R_TAGS);
+			Map<ObjectId, List<Ref>> tags = tagList.Stream().Filter(new PredicateLambda<Ref>((a0_) => this.FilterLightweightTags(a0_))).Collect<Map<ObjectId, List<Ref>>, object>(Collectors.GroupingBy<Ref, ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => this.GetObjectIdFromRef(a0_))));
+			// combined flags of all the candidate instances
+			RevFlagSet allFlags = new RevFlagSet();
+			List<Candidate_2> candidates = new ArrayList<Candidate_2>();
+			// all the candidates we find
+			// is the target already pointing to a suitable tag? if so, we are done!
+			Optional<Ref> bestMatch = GetBestMatch(tags.Get(target));
+			if (bestMatch.IsPresent()) {
+				return longDesc ? LongDescription(bestMatch.Get(), 0, target) : FormatRefName(bestMatch.Get().GetName());
+			}
+			w.MarkStart(target);
+			int seen = 0;
+			// commit seen thus far
+			RevCommit c;
+			while ((c = w.Next()) != null) {
+				if (!c.HasAny(allFlags)) {
+					// if a tag already dominates this commit,
+					// then there's no point in picking a tag on this commit
+					// since the one that dominates it is always more preferable
+					bestMatch = GetBestMatch(tags.Get(c));
+					if (bestMatch.IsPresent()) {
+						Candidate_2 cd = new Candidate_2(this, allFlags, c, bestMatch.Get());
+						candidates.Add(cd);
+						cd.depth = seen;
+					}
+				}
+				// if the newly discovered commit isn't reachable from a tag that we've seen
+				// it counts toward the total depth.
+				foreach (Candidate_2 cd in candidates) {
+					if (!cd.Reaches(c)) {
+						cd.depth++;
+					}
+				}
+				// if we have search going for enough tags, we will start
+				// closing down. JGit can only give us a finite number of bits,
+				// so we can't track all tags even if we wanted to.
+				if (candidates.Size() >= maxCandidates) {
+					break;
+				}
+				// TODO: if all the commits in the queue of RevWalk has allFlags
+				// there's no point in continuing search as we'll not discover any more
+				// tags. But RevWalk doesn't expose this.
+				seen++;
+			}
+			// at this point we aren't adding any more tags to our search,
+			// but we still need to count all the depths correctly.
+			while ((c = w.Next()) != null) {
+				if (c.HasAll(allFlags)) {
+					// no point in visiting further from here, so cut the search here
+					foreach (RevCommit p in c.GetParents()) {
+						p.Add(RevFlag.SEEN);
+					}
+				}
+				else {
+					foreach (Candidate_2 cd in candidates) {
+						if (!cd.Reaches(c)) {
+							cd.depth++;
+						}
+					}
+				}
+			}
+			// if all the nodes are dominated by all the tags, the walk stops
+			if (candidates.IsEmpty()) {
+				return always ? w.GetObjectReader().Abbreviate(target, AbbrevConfig.CapAbbrev(abbrev)).Name() : null;
+			}
+			Candidate_2 best = Collections.Min(candidates, new ComparatorLambda<Candidate_2>((o1, o2) => o1.depth - o2.depth));
+			return best.Describe(target);
+		}
+		catch (System.IO.IOException e) {
+			throw new JGitInternalException(e.Message, e);
+		}
+		finally {
+			SetCallable(false);
+			w.Close();
+		}
+	}
+
+	/*
+	 * Removes the refs/ or refs/tags prefix from tag names
+	 * @param name the name of the tag
+	 * @return the tag name with its prefix removed
+	 */
+	private string FormatRefName(string name) {
+		return name.StartsWithOrdinal(Constants.R_TAGS) ? name.Substring(Constants.R_TAGS.Length) : name.Substring(Constants.R_REFS.Length);
+	}
+
+	/*
+	 * Whether we use lightweight tags or not for describe Candidates
+	 *
+	 * @param ref
+	 *            reference under inspection
+	 * @return true if it should be used for describe or not regarding
+	 *         {@link org.eclipse.jgit.api.DescribeCommand#useTags}
+	 */
+	private bool FilterLightweightTags(Ref @ref) {
+		ObjectId id = @ref.GetObjectId();
+		try {
+			return this.useAll || this.useTags || (id != null && (w.ParseTag(id) != null));
+		}
+		catch (System.IO.IOException e) {
+			return false;
+		}
+	}
+
+	private void Init_() {
+		TAG_TIE_BREAKER = new Comparator_1(this);
+	}
+}

@@ -1,293 +1,399 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2008, 2022 Marek Zawirski <marek.zawirski@gmail.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Transport;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System;
-using System.Collections.Generic;
-using System.IO;
-using NGit;
-using NGit.Errors;
-using NGit.Internal;
-using NGit.Revwalk;
-using NGit.Transport;
 using Sharpen;
+using AbortedByHookException = NGit.Api.Errors.AbortedByHookException;
+using Constants = NGit.Constants;
+using JGitText = NGit.Internal.JGitText;
+using MissingObjectException = NGit.Errors.MissingObjectException;
+using ObjectId = NGit.ObjectId;
+using PrePushHook = NGit.Hooks.PrePushHook;
+using ProgressMonitor = NGit.ProgressMonitor;
+using Ref = NGit.Ref;
+using RevCommit = NGit.Revwalk.RevCommit;
+using RevObject = NGit.Revwalk.RevObject;
+using RevWalk = NGit.Revwalk.RevWalk;
+using TransportException = NGit.Errors.TransportException;
 
-namespace NGit.Transport
-{
-	/// <summary>Class performing push operation on remote repository.</summary>
-	/// <remarks>Class performing push operation on remote repository.</remarks>
-	/// <seealso cref="Transport.Push(NGit.ProgressMonitor, System.Collections.Generic.ICollection{E})
-	/// 	">Transport.Push(NGit.ProgressMonitor, System.Collections.Generic.ICollection&lt;E&gt;)
-	/// 	</seealso>
-	internal class PushProcess
-	{
-		/// <summary>
-		/// Task name for
-		/// <see cref="NGit.ProgressMonitor">NGit.ProgressMonitor</see>
-		/// used during opening connection.
-		/// </summary>
-		internal static readonly string PROGRESS_OPENING_CONNECTION = JGitText.Get().openingConnection;
+/*
+ * Class performing push operation on remote repository.
+ *
+ * @see Transport#push(ProgressMonitor, Collection, OutputStream)
+ */
+internal class PushProcess {
+	/* Task name for {@link ProgressMonitor} used during opening connection. */
+	internal static readonly string PROGRESS_OPENING_CONNECTION = JGitText.Get().openingConnection;
 
-		/// <summary>Transport used to perform this operation.</summary>
-		/// <remarks>Transport used to perform this operation.</remarks>
-		private readonly NGit.Transport.Transport transport;
+	/* Transport used to perform this operation. */
+	private readonly Transport transport;
 
-		/// <summary>Push operation connection created to perform this operation</summary>
-		private PushConnection connection;
+	/* Push operation connection created to perform this operation */
+	private PushConnection connection;
 
-		/// <summary>Refs to update on remote side.</summary>
-		/// <remarks>Refs to update on remote side.</remarks>
-		private readonly IDictionary<string, RemoteRefUpdate> toPush;
+	/* Refs to update on remote side. */
+	private readonly Map<string, RemoteRefUpdate> toPush;
 
-		/// <summary>Revision walker for checking some updates properties.</summary>
-		/// <remarks>Revision walker for checking some updates properties.</remarks>
-		private readonly RevWalk walker;
+	/* Revision walker for checking some updates properties. */
+	private readonly RevWalk walker;
 
-		/// <summary>Create process for specified transport and refs updates specification.</summary>
-		/// <remarks>Create process for specified transport and refs updates specification.</remarks>
-		/// <param name="transport">
-		/// transport between remote and local repository, used to create
-		/// connection.
-		/// </param>
-		/// <param name="toPush">specification of refs updates (and local tracking branches).
-		/// 	</param>
-		/// <exception cref="NGit.Errors.TransportException">NGit.Errors.TransportException</exception>
-		internal PushProcess(NGit.Transport.Transport transport, ICollection<RemoteRefUpdate
-			> toPush)
-		{
-			this.walker = new RevWalk(transport.local);
-			this.transport = transport;
-			this.toPush = new Dictionary<string, RemoteRefUpdate>();
-			foreach (RemoteRefUpdate rru in toPush)
-			{
-				if (this.toPush.Put(rru.GetRemoteName(), rru) != null)
-				{
-					throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRemoteRefUpdateIsIllegal
-						, rru.GetRemoteName()));
-				}
+	/* an outputstream to write messages to */
+	private readonly OutputStream @out;
+
+	/* A list of option strings associated with this push */
+	private List<string> pushOptions;
+
+	private readonly PrePushHook prePush;
+
+	/*
+	 * Create process for specified transport and refs updates specification.
+	 *
+	 * @param transport
+	 *            transport between remote and local repository, used to create
+	 *            connection.
+	 * @param toPush
+	 *            specification of refs updates (and local tracking branches).
+	 * @param prePush
+	 *            {@link PrePushHook} to run after the remote advertisement has
+	 *            been gotten
+	 * @throws TransportException
+	 *             if a protocol error occurred during push/fetch
+	 */
+	internal PushProcess(Transport transport, Collection<RemoteRefUpdate> toPush, PrePushHook prePush) : this(transport, toPush, prePush, null) {
+	}
+
+	/*
+	 * Create process for specified transport and refs updates specification.
+	 *
+	 * @param transport
+	 *            transport between remote and local repository, used to create
+	 *            connection.
+	 * @param toPush
+	 *            specification of refs updates (and local tracking branches).
+	 * @param prePush
+	 *            {@link PrePushHook} to run after the remote advertisement has
+	 *            been gotten
+	 * @param out
+	 *            OutputStream to write messages to
+	 * @throws TransportException
+	 *             if a protocol error occurred during push/fetch
+	 */
+	internal PushProcess(Transport transport, Collection<RemoteRefUpdate> toPush, PrePushHook prePush, OutputStream @out) {
+		this.walker = new RevWalk(transport.local);
+		this.transport = transport;
+		this.toPush = new LinkedHashMap<string, RemoteRefUpdate>();
+		this.prePush = prePush;
+		this.@out = @out;
+		this.pushOptions = transport.GetPushOptions();
+		foreach (RemoteRefUpdate rru in toPush) {
+			if (this.toPush.Put(rru.GetRemoteName(), rru) != null) {
+				throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRemoteRefUpdateIsIllegal, rru.GetRemoteName()));
 			}
 		}
+	}
 
-		/// <summary>
-		/// Perform push operation between local and remote repository - set remote
-		/// refs appropriately, send needed objects and update local tracking refs.
-		/// </summary>
-		/// <remarks>
-		/// Perform push operation between local and remote repository - set remote
-		/// refs appropriately, send needed objects and update local tracking refs.
-		/// <p>
-		/// When
-		/// <see cref="Transport.IsDryRun()">Transport.IsDryRun()</see>
-		/// is true, result of this operation is
-		/// just estimation of real operation result, no real action is performed.
-		/// </remarks>
-		/// <param name="monitor">progress monitor used for feedback about operation.</param>
-		/// <returns>result of push operation with complete status description.</returns>
-		/// <exception cref="System.NotSupportedException">when push operation is not supported by provided transport.
-		/// 	</exception>
-		/// <exception cref="NGit.Errors.TransportException">
-		/// when some error occurred during operation, like I/O, protocol
-		/// error, or local database consistency error.
-		/// </exception>
-		internal virtual PushResult Execute(ProgressMonitor monitor)
-		{
-			try
-			{
-				monitor.BeginTask(PROGRESS_OPENING_CONNECTION, ProgressMonitor.UNKNOWN);
-				PushResult res = new PushResult();
-				connection = transport.OpenPush();
-				try
-				{
-					res.SetAdvertisedRefs(transport.GetURI(), connection.GetRefsMap());
-					res.SetRemoteUpdates(toPush);
-					monitor.EndTask();
-					IDictionary<string, RemoteRefUpdate> preprocessed = PrepareRemoteUpdates();
-					if (transport.IsDryRun())
-					{
-						ModifyUpdatesForDryRun();
+	/*
+	 * Perform push operation between local and remote repository - set remote
+	 * refs appropriately, send needed objects and update local tracking refs.
+	 * <p>
+	 * When {@link Transport#isDryRun()} is true, result of this operation is
+	 * just estimation of real operation result, no real action is performed.
+	 *
+	 * @param monitor
+	 *            progress monitor used for feedback about operation.
+	 * @return result of push operation with complete status description.
+	 * @throws NotSupportedException
+	 *             when push operation is not supported by provided transport.
+	 * @throws TransportException
+	 *             when some error occurred during operation, like I/O, protocol
+	 *             error, or local database consistency error.
+	 */
+	internal virtual PushResult Execute(ProgressMonitor monitor) {
+		try {
+			monitor.BeginTask(PROGRESS_OPENING_CONNECTION, ProgressMonitor.UNKNOWN);
+			PushResult res = new PushResult();
+			connection = transport.OpenPush();
+			try {
+				res.SetAdvertisedRefs(transport.GetURI(), connection.GetRefsMap());
+				res.peerUserAgent = connection.GetPeerUserAgent();
+				monitor.EndTask();
+				Map<string, RemoteRefUpdate> expanded = ExpandMatching();
+				toPush.Clear();
+				toPush.PutAll(expanded);
+				res.SetRemoteUpdates(toPush);
+				Map<string, RemoteRefUpdate> preprocessed = PrepareRemoteUpdates();
+				List<RemoteRefUpdate> willBeAttempted = preprocessed.Values().Stream().Filter(new PredicateLambda<RemoteRefUpdate>((u) => {
+					switch (u.GetStatus().Ordinal()) {
+					case 6 /* NON_EXISTING */:
+					case 3 /* REJECTED_NODELETE */:
+					case 2 /* REJECTED_NONFASTFORWARD */:
+					case 5 /* REJECTED_OTHER_REASON */:
+					case 4 /* REJECTED_REMOTE_CHANGED */:
+					case 1 /* UP_TO_DATE */:
+						return false;
+					default:
+						return true;
 					}
-					else
-					{
-						if (!preprocessed.IsEmpty())
-						{
-							connection.Push(monitor, preprocessed);
+				})).Collect<List<RemoteRefUpdate>, object>(Collectors.ToList<RemoteRefUpdate>());
+				if (!willBeAttempted.IsEmpty()) {
+					if (prePush != null) {
+						try {
+							prePush.SetRefs(willBeAttempted);
+							prePush.SetDryRun(transport.IsDryRun());
+							prePush.Call();
+						}
+						catch (AbortedByHookException e) {
+							throw new TransportException(e.Message, e);
+						}
+						catch (System.IO.IOException e) {
+							throw new TransportException(e.Message, e);
 						}
 					}
 				}
-				finally
-				{
-					connection.Close();
-					res.AddMessages(connection.GetMessages());
+				if (transport.IsDryRun()) {
+					ModifyUpdatesForDryRun();
 				}
-				if (!transport.IsDryRun())
-				{
-					UpdateTrackingRefs();
+				else if (!preprocessed.IsEmpty()) {
+					connection.Push(monitor, preprocessed, @out);
 				}
-				foreach (RemoteRefUpdate rru in toPush.Values)
-				{
-					TrackingRefUpdate tru = rru.GetTrackingRefUpdate();
-					if (tru != null)
-					{
-						res.Add(tru);
-					}
-				}
-				return res;
 			}
-			finally
-			{
-				walker.Release();
+			finally {
+				connection.Close();
+				res.AddMessages(connection.GetMessages());
+			}
+			if (!transport.IsDryRun()) {
+				UpdateTrackingRefs();
+			}
+			foreach (RemoteRefUpdate rru in toPush.Values()) {
+				TrackingRefUpdate tru = rru.GetTrackingRefUpdate();
+				if (tru != null) {
+					res.Add(tru);
+				}
+			}
+			return res;
+		}
+		finally {
+			walker.Close();
+		}
+	}
+
+	private Map<string, RemoteRefUpdate> PrepareRemoteUpdates() {
+		bool atomic = transport.IsPushAtomic();
+		Map<string, RemoteRefUpdate> result = new LinkedHashMap<string, RemoteRefUpdate>();
+		foreach (RemoteRefUpdate rru in toPush.Values()) {
+			Ref advertisedRef = connection.GetRef(rru.GetRemoteName());
+			ObjectId advertisedOld = null;
+			if (advertisedRef != null) {
+				advertisedOld = advertisedRef.GetObjectId();
+			}
+			if (advertisedOld == null) {
+				advertisedOld = ObjectId.ZeroId();
+			}
+			if (rru.GetNewObjectId().Equals(advertisedOld)) {
+				if (rru.IsDelete()) {
+					// ref does exist neither locally nor remotely
+					rru.SetStatus(RemoteRefUpdate.Status.NON_EXISTING);
+				}
+				else {
+					// same object - nothing to do
+					rru.SetStatus(RemoteRefUpdate.Status.UP_TO_DATE);
+				}
+				continue;
+			}
+			// caller has explicitly specified expected old object id, while it
+			// has been changed in the mean time - reject
+			if (rru.IsExpectingOldObjectId() && !rru.GetExpectedOldObjectId().Equals(advertisedOld)) {
+				rru.SetStatus(RemoteRefUpdate.Status.REJECTED_REMOTE_CHANGED);
+				if (atomic) {
+					return RejectAll();
+				}
+				continue;
+			}
+			if (!rru.IsExpectingOldObjectId()) {
+				rru.SetExpectedOldObjectId(advertisedOld);
+			}
+			// create ref (hasn't existed on remote side) and delete ref
+			// are always fast-forward commands, feasible at this level
+			if (advertisedOld.Equals(ObjectId.ZeroId()) || rru.IsDelete()) {
+				rru.SetFastForward(true);
+				result.Put(rru.GetRemoteName(), rru);
+				continue;
+			}
+			bool fastForward = IsFastForward(advertisedOld, rru.GetNewObjectId());
+			rru.SetFastForward(fastForward);
+			if (!fastForward && !rru.IsForceUpdate()) {
+				rru.SetStatus(RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD);
+				if (atomic) {
+					return RejectAll();
+				}
+			}
+			else {
+				result.Put(rru.GetRemoteName(), rru);
 			}
 		}
+		return result;
+	}
 
-		/// <exception cref="NGit.Errors.TransportException"></exception>
-		private IDictionary<string, RemoteRefUpdate> PrepareRemoteUpdates()
-		{
-			IDictionary<string, RemoteRefUpdate> result = new Dictionary<string, RemoteRefUpdate
-				>();
-			foreach (RemoteRefUpdate rru in toPush.Values)
-			{
-				Ref advertisedRef = connection.GetRef(rru.GetRemoteName());
-				ObjectId advertisedOld = (advertisedRef == null ? ObjectId.ZeroId : advertisedRef
-					.GetObjectId());
-				if (rru.GetNewObjectId().Equals(advertisedOld))
-				{
-					if (rru.IsDelete())
-					{
-						// ref does exist neither locally nor remotely
-						rru.SetStatus(RemoteRefUpdate.Status.NON_EXISTING);
-					}
-					else
-					{
-						// same object - nothing to do
-						rru.SetStatus(RemoteRefUpdate.Status.UP_TO_DATE);
-					}
+	/*
+	 * Determines whether an update from {@code oldOid} to {@code newOid} is a
+	 * fast-forward update:
+	 * <ul>
+	 * <li>both old and new must be commits, AND</li>
+	 * <li>both of them must be known to us and exist in the repository,
+	 * AND</li>
+	 * <li>the old commit must be an ancestor of the new commit.</li>
+	 * </ul>
+	 *
+	 * @param oldOid
+	 *            {@link ObjectId} of the old commit
+	 * @param newOid
+	 *            {@link ObjectId} of the new commit
+	 * @return {@code true} if the update fast-forwards, {@code false} otherwise
+	 * @throws TransportException
+	 *             if a protocol error occurred during push/fetch
+	 */
+	private bool IsFastForward(ObjectId oldOid, ObjectId newOid) {
+		try {
+			RevObject oldRev = walker.ParseAny(oldOid);
+			RevObject newRev = walker.ParseAny(newOid);
+			if (!(oldRev is RevCommit) || !(newRev is RevCommit) || !walker.IsMergedInto((RevCommit)oldRev, (RevCommit)newRev)) {
+				return false;
+			}
+		}
+		catch (MissingObjectException x) {
+			return false;
+		}
+		catch (System.Exception x) when (!Sharpen.Throwables.IsError(x)) {
+			throw new TransportException(transport.GetURI(), MessageFormat.Format(JGitText.Get().readingObjectsFromLocalRepositoryFailed, x.Message), x);
+		}
+		return true;
+	}
+
+	/*
+	 * Expands all placeholder {@link RemoteRefUpdate}s for "matching"
+	 * {@link RefSpec}s ":" in {@link #toPush} and returns the resulting map in
+	 * which the placeholders have been replaced by their expansion.
+	 *
+	 * @return a new map of {@link RemoteRefUpdate}s keyed by remote name
+	 * @throws TransportException
+	 *             if the expansion results in duplicate updates
+	 */
+	private Map<string, RemoteRefUpdate> ExpandMatching() {
+		Map<string, RemoteRefUpdate> result = new LinkedHashMap<string, RemoteRefUpdate>();
+		bool hadMatch = false;
+		foreach (RemoteRefUpdate update in toPush.Values()) {
+			if (update.IsMatching()) {
+				if (hadMatch) {
+					throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRemoteRefUpdateIsIllegal, ":"));
+					//$NON-NLS-1$
+				}
+				ExpandMatching(result, update);
+				hadMatch = true;
+			}
+			else if (result.Put(update.GetRemoteName(), update) != null) {
+				throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRemoteRefUpdateIsIllegal, update.GetRemoteName()));
+			}
+		}
+		return result;
+	}
+
+	/*
+	 * Expands the placeholder {@link RemoteRefUpdate} {@code match} for a
+	 * "matching" {@link RefSpec} ":" or "+:" and puts the expansion into the
+	 * given map {@code updates}.
+	 *
+	 * @param updates
+	 *            map to put the expansion in
+	 * @param match
+	 *            the placeholder {@link RemoteRefUpdate} to expand
+	 *
+	 * @throws TransportException
+	 *             if the expansion results in duplicate updates, or the local
+	 *             branches cannot be determined
+	 */
+	private void ExpandMatching(Map<string, RemoteRefUpdate> updates, RemoteRefUpdate match) {
+		try {
+			Map<string, Ref> advertisement = connection.GetRefsMap();
+			Collection<RefSpec> fetchSpecs = match.GetFetchSpecs();
+			bool forceUpdate = match.IsForceUpdate();
+			foreach (Ref local in transport.local.GetRefDatabase().GetRefsByPrefix(Constants.R_HEADS)) {
+				if (local.IsSymbolic()) {
 					continue;
 				}
-				// caller has explicitly specified expected old object id, while it
-				// has been changed in the mean time - reject
-				if (rru.IsExpectingOldObjectId() && !rru.GetExpectedOldObjectId().Equals(advertisedOld
-					))
-				{
-					rru.SetStatus(RemoteRefUpdate.Status.REJECTED_REMOTE_CHANGED);
+				string name = local.GetName();
+				Ref advertised = advertisement.Get(name);
+				if (advertised == null || advertised.IsSymbolic()) {
 					continue;
 				}
-				// create ref (hasn't existed on remote side) and delete ref
-				// are always fast-forward commands, feasible at this level
-				if (advertisedOld.Equals(ObjectId.ZeroId) || rru.IsDelete())
-				{
-					rru.SetFastForward(true);
-					result.Put(rru.GetRemoteName(), rru);
+				ObjectId oldOid = advertised.GetObjectId();
+				if (oldOid == null || ObjectId.ZeroId().Equals(oldOid)) {
 					continue;
 				}
-				// check for fast-forward:
-				// - both old and new ref must point to commits, AND
-				// - both of them must be known for us, exist in repository, AND
-				// - old commit must be ancestor of new commit
-				bool fastForward = true;
-				try
-				{
-					RevObject oldRev = walker.ParseAny(advertisedOld);
-					RevObject newRev = walker.ParseAny(rru.GetNewObjectId());
-					if (!(oldRev is RevCommit) || !(newRev is RevCommit) || !walker.IsMergedInto((RevCommit
-						)oldRev, (RevCommit)newRev))
-					{
-						fastForward = false;
-					}
+				ObjectId newOid = local.GetObjectId();
+				if (newOid == null || ObjectId.ZeroId().Equals(newOid)) {
+					continue;
 				}
-				catch (MissingObjectException)
-				{
-					fastForward = false;
-				}
-				catch (Exception x)
-				{
-					throw new TransportException(transport.GetURI(), MessageFormat.Format(JGitText.Get
-						().readingObjectsFromLocalRepositoryFailed, x.Message), x);
-				}
-				rru.SetFastForward(fastForward);
-				if (!fastForward && !rru.IsForceUpdate())
-				{
-					rru.SetStatus(RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD);
-				}
-				else
-				{
-					result.Put(rru.GetRemoteName(), rru);
+				RemoteRefUpdate rru = new RemoteRefUpdate(transport.local, name, newOid, name, forceUpdate, Transport.FindTrackingRefName(name, fetchSpecs), oldOid);
+				if (updates.Put(rru.GetRemoteName(), rru) != null) {
+					throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRemoteRefUpdateIsIllegal, rru.GetRemoteName()));
 				}
 			}
-			return result;
 		}
+		catch (System.IO.IOException x) {
+			throw new TransportException(transport.GetURI(), MessageFormat.Format(JGitText.Get().readingObjectsFromLocalRepositoryFailed, x.Message), x);
+		}
+	}
 
-		private void ModifyUpdatesForDryRun()
-		{
-			foreach (RemoteRefUpdate rru in toPush.Values)
-			{
-				if (rru.GetStatus() == RemoteRefUpdate.Status.NOT_ATTEMPTED)
-				{
-					rru.SetStatus(RemoteRefUpdate.Status.OK);
-				}
+	private Map<string, RemoteRefUpdate> RejectAll() {
+		foreach (RemoteRefUpdate rru in toPush.Values()) {
+			if (rru.GetStatus() == RemoteRefUpdate.Status.NOT_ATTEMPTED) {
+				rru.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
+				rru.SetMessage(JGitText.Get().transactionAborted);
 			}
 		}
+		return Collections.EmptyMap<string, RemoteRefUpdate>();
+	}
 
-		private void UpdateTrackingRefs()
-		{
-			foreach (RemoteRefUpdate rru in toPush.Values)
-			{
-				RemoteRefUpdate.Status status = rru.GetStatus();
-				if (rru.HasTrackingRefUpdate() && (status == RemoteRefUpdate.Status.UP_TO_DATE ||
-					 status == RemoteRefUpdate.Status.OK))
-				{
-					// update local tracking branch only when there is a chance that
-					// it has changed; this is possible for:
-					// -updated (OK) status,
-					// -up to date (UP_TO_DATE) status
-					try
-					{
-						rru.UpdateTrackingRef(walker);
-					}
-					catch (IOException)
-					{
-					}
+	private void ModifyUpdatesForDryRun() {
+		foreach (RemoteRefUpdate rru in toPush.Values()) {
+			if (rru.GetStatus() == RemoteRefUpdate.Status.NOT_ATTEMPTED) {
+				rru.SetStatus(RemoteRefUpdate.Status.OK);
+			}
+		}
+	}
+
+	private void UpdateTrackingRefs() {
+		foreach (RemoteRefUpdate rru in toPush.Values()) {
+			RemoteRefUpdate.Status status = rru.GetStatus();
+			if (rru.HasTrackingRefUpdate() && (status == RemoteRefUpdate.Status.UP_TO_DATE || status == RemoteRefUpdate.Status.OK)) {
+				// update local tracking branch only when there is a chance that
+				// it has changed; this is possible for:
+				// -updated (OK) status,
+				// -up to date (UP_TO_DATE) status
+				try {
+					rru.UpdateTrackingRef(walker);
+				}
+				catch (System.IO.IOException e) {
+					// ignore as RefUpdate has stored I/O error status
 				}
 			}
 		}
-		// ignore as RefUpdate has stored I/O error status
+	}
+
+	/*
+	 * Gets the list of option strings associated with this push.
+	 *
+	 * @return pushOptions
+	 * @since 4.5
+	 */
+	public virtual List<string> GetPushOptions() {
+		return pushOptions;
 	}
 }

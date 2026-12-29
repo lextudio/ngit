@@ -1,438 +1,551 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, 2013, Google Inc. and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Transport;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System;
-using System.Collections.Generic;
-using System.Text;
-using NGit.Transport;
-using NGit.Util;
 using Sharpen;
+using Base64 = NGit.Util.Base64;
+using GSSManagerFactory = NGit.Util.GSSManagerFactory;
+using HttpConnection = NGit.Transport.Http.HttpConnection;
+using HttpSupport = NGit.Util.HttpSupport;
 
-namespace NGit.Transport
-{
-	/// <summary>Support class to populate user authentication data on a connection.</summary>
-	/// <remarks>
-	/// Support class to populate user authentication data on a connection.
-	/// <p>
-	/// Instances of an HttpAuthMethod are not thread-safe, as some implementations
-	/// may need to maintain per-connection state information.
-	/// </remarks>
-	internal abstract class HttpAuthMethod
-	{
-		/// <summary>No authentication is configured.</summary>
-		/// <remarks>No authentication is configured.</remarks>
-		internal static readonly HttpAuthMethod NONE = new HttpAuthMethod.None();
+/*
+ * Support class to populate user authentication data on a connection.
+ * <p>
+ * Instances of an HttpAuthMethod are not thread-safe, as some implementations
+ * may need to maintain per-connection state information.
+ */
+internal abstract class HttpAuthMethod {
+	/*
+	 * Enum listing the http authentication method types supported by jgit. They
+	 * are sorted by priority order!!!
+	 */
+	public abstract class Type : Sharpen.Enum {
+		internal sealed class Type_1 : HttpAuthMethod.Type {
+			internal Type_1() {
+			}
 
-		/// <summary>Handle an authentication failure and possibly return a new response.</summary>
-		/// <remarks>Handle an authentication failure and possibly return a new response.</remarks>
-		/// <param name="conn">the connection that failed.</param>
-		/// <returns>new authentication method to try.</returns>
-		internal static HttpAuthMethod ScanResponse(HttpURLConnection conn)
-		{
-			string hdr = conn.GetHeaderField(HttpSupport.HDR_WWW_AUTHENTICATE);
-			if (hdr == null || hdr.Length == 0)
-			{
-				return NONE;
+			public override HttpAuthMethod Method(string hdr) {
+				return HttpAuthMethod.None.INSTANCE;
 			}
-			int sp = hdr.IndexOf(' ');
-			if (sp < 0)
-			{
-				return NONE;
+
+			public override string GetSchemeName() {
+				return "None";
+				//$NON-NLS-1$
 			}
-			string type = Sharpen.Runtime.Substring(hdr, 0, sp);
-			if (Sharpen.Runtime.EqualsIgnoreCase(HttpAuthMethod.Basic.NAME, type))
-			{
+		}
+
+		public static readonly Type NONE = (Type)new Type_1().Init("NONE", 0);
+
+		internal sealed class Type_2 : HttpAuthMethod.Type {
+			internal Type_2() {
+			}
+
+			public override HttpAuthMethod Method(string hdr) {
 				return new HttpAuthMethod.Basic();
 			}
-			else
-			{
-				if (Sharpen.Runtime.EqualsIgnoreCase(HttpAuthMethod.Digest.NAME, type))
-				{
-					return new HttpAuthMethod.Digest(Sharpen.Runtime.Substring(hdr, sp + 1));
-				}
-				else
-				{
-					return NONE;
-				}
+
+			public override string GetSchemeName() {
+				return "Basic";
+				//$NON-NLS-1$
 			}
 		}
 
-		/// <summary>Update this method with the credentials from the URIish.</summary>
-		/// <remarks>Update this method with the credentials from the URIish.</remarks>
-		/// <param name="uri">the URI used to create the connection.</param>
-		/// <param name="credentialsProvider">
-		/// the credentials provider, or null. If provided,
-		/// <see cref="URIish.GetPass()">credentials in the URI</see>
-		/// are ignored.
-		/// </param>
-		/// <returns>
-		/// true if the authentication method is able to provide
-		/// authorization for the given URI
-		/// </returns>
-		internal virtual bool Authorize(URIish uri, CredentialsProvider credentialsProvider
-			)
-		{
-			string username;
-			string password;
-			if (credentialsProvider != null)
-			{
-				CredentialItem.Username u = new CredentialItem.Username();
-				CredentialItem.Password p = new CredentialItem.Password();
-				if (credentialsProvider.Supports(u, p) && credentialsProvider.Get(uri, u, p))
-				{
-					username = u.GetValue();
-					password = new string(p.GetValue());
-					p.Clear();
-				}
-				else
-				{
-					return false;
-				}
+		public static readonly Type BASIC = (Type)new Type_2().Init("BASIC", 1);
+
+		internal sealed class Type_3 : HttpAuthMethod.Type {
+			internal Type_3() {
 			}
-			else
-			{
-				username = uri.GetUser();
-				password = uri.GetPass();
+
+			public override HttpAuthMethod Method(string hdr) {
+				return new HttpAuthMethod.Digest(hdr);
 			}
-			if (username != null)
-			{
-				Authorize(username, password);
-				return true;
+
+			public override string GetSchemeName() {
+				return "Digest";
+				//$NON-NLS-1$
 			}
-			return false;
 		}
 
-		/// <summary>Update this method with the given username and password pair.</summary>
-		/// <remarks>Update this method with the given username and password pair.</remarks>
-		/// <param name="user"></param>
-		/// <param name="pass"></param>
-		internal abstract void Authorize(string user, string pass);
+		public static readonly Type DIGEST = (Type)new Type_3().Init("DIGEST", 2);
 
-		/// <summary>Update connection properties based on this authentication method.</summary>
-		/// <remarks>Update connection properties based on this authentication method.</remarks>
-		/// <param name="conn"></param>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		internal abstract void ConfigureRequest(HttpURLConnection conn);
-
-		/// <summary>Performs no user authentication.</summary>
-		/// <remarks>Performs no user authentication.</remarks>
-		private class None : HttpAuthMethod
-		{
-			internal override void Authorize(string user, string pass)
-			{
+		internal sealed class Type_4 : HttpAuthMethod.Type {
+			internal Type_4() {
 			}
 
+			public override HttpAuthMethod Method(string hdr) {
+				return new HttpAuthMethod.Negotiate(hdr);
+			}
+
+			public override string GetSchemeName() {
+				return "Negotiate";
+				//$NON-NLS-1$
+			}
+		}
+
+		public static readonly Type NEGOTIATE = (Type)new Type_4().Init("NEGOTIATE", 3);
+
+		private static readonly Type[] values_ = { NONE, BASIC, DIGEST, NEGOTIATE };
+
+		public static Type[] Values() {
+			return (Type[])values_.Clone();
+		}
+
+		public static Type ValueOf(string name) {
+			return (Type)Sharpen.Enum.ValueOf(typeof(Type), name);
+		}
+
+		/*
+		 * Creates a HttpAuthMethod instance configured with the provided HTTP
+		 * WWW-Authenticate header.
+		 *
+		 * @param hdr the http header
+		 * @return a configured HttpAuthMethod instance
+		 */
+		public abstract HttpAuthMethod Method(string hdr);
+
+		/*
+		 * @return the name of the authentication scheme in the form to be used
+		 *         in HTTP authentication headers as specified in RFC2617 and
+		 *         RFC4559
+		 */
+		public abstract string GetSchemeName();
+	}
+
+	internal const string EMPTY_STRING = "";
+
+	//$NON-NLS-1$
+	internal const string SCHEMA_NAME_SEPARATOR = " ";
+
+	//$NON-NLS-1$
+	/*
+	 * Handle an authentication failure and possibly return a new response.
+	 *
+	 * @param conn
+	 *            the connection that failed.
+	 * @param ignoreTypes
+	 *            authentication types to be ignored.
+	 * @return new authentication method to try.
+	 */
+	internal static HttpAuthMethod ScanResponse(HttpConnection conn, Collection<HttpAuthMethod.Type> ignoreTypes) {
+		Map<string, List<string>> headers = conn.GetHeaderFields();
+		HttpAuthMethod authentication = HttpAuthMethod.Type.NONE.Method(EMPTY_STRING);
+		foreach (Map.Entry<string, List<string>> entry in headers.EntrySet()) {
+			if (HttpSupport.HDR_WWW_AUTHENTICATE.EqualsIgnoreCase(entry.GetKey())) {
+				if (entry.GetValue() != null) {
+					foreach (string value in entry.GetValue()) {
+						if (value != null && value.Length != 0) {
+							string[] valuePart = value.SplitRegex(SCHEMA_NAME_SEPARATOR, 2);
+							try {
+								HttpAuthMethod.Type methodType = HttpAuthMethod.Type.ValueOf(valuePart[0].ToUpperCase(Locale.ROOT));
+								if ((ignoreTypes != null) && ignoreTypes.Contains(methodType)) {
+									continue;
+								}
+								if (authentication.GetType().CompareTo(methodType) >= 0) {
+									continue;
+								}
+								string param;
+								if (valuePart.Length == 1) {
+									param = EMPTY_STRING;
+								}
+								else {
+									param = valuePart[1];
+								}
+								authentication = methodType.Method(param);
+							}
+							catch (System.ArgumentException e) {
+								// This auth method is not supported
+							}
+						}
+					}
+				}
+				break;
+			}
+		}
+		return authentication;
+	}
+
+	protected internal readonly HttpAuthMethod.Type type;
+
+	/*
+	 * Constructor for HttpAuthMethod.
+	 *
+	 * @param type
+	 *            authentication method type
+	 */
+	protected internal HttpAuthMethod(HttpAuthMethod.Type type) {
+		this.type = type;
+	}
+
+	/*
+	 * Update this method with the credentials from the URIish.
+	 *
+	 * @param uri
+	 *            the URI used to create the connection.
+	 * @param credentialsProvider
+	 *            the credentials provider, or null. If provided,
+	 *            {@link URIish#getPass() credentials in the URI} are ignored.
+	 *
+	 * @return true if the authentication method is able to provide
+	 *         authorization for the given URI
+	 */
+	internal virtual bool Authorize(URIish uri, CredentialsProvider credentialsProvider) {
+		string username;
+		string password;
+		if (credentialsProvider != null) {
+			CredentialItem.Username u = new CredentialItem.Username();
+			CredentialItem.Password p = new CredentialItem.Password();
+			if (credentialsProvider.Supports(u, p) && credentialsProvider.Get(uri, u, p)) {
+				username = u.GetValue();
+				char[] v = p.GetValue();
+				password = (v == null) ? null : Strings.New(p.GetValue());
+				p.Clear();
+			}
+			else {
+				return false;
+			}
+		}
+		else {
+			username = uri.GetUser();
+			password = uri.GetPass();
+		}
+		if (username != null) {
+			Authorize(username, password);
+			return true;
+		}
+		return false;
+	}
+
+	/*
+	 * Update this method with the given username and password pair.
+	 *
+	 * @param user
+	 *            username
+	 * @param pass
+	 *            password
+	 */
+	internal abstract void Authorize(string user, string pass);
+
+	/*
+	 * Update connection properties based on this authentication method.
+	 *
+	 * @param conn
+	 *            the connection to configure
+	 * @throws IOException
+	 *             if an IO error occurred
+	 */
+	internal abstract void ConfigureRequest(HttpConnection conn);
+
+	/*
+	 * Gives the method type associated to this http auth method
+	 *
+	 * @return the method type
+	 */
+	public virtual HttpAuthMethod.Type GetType() {
+		return type;
+	}
+
+	/* Performs no user authentication. */
+	internal class None : HttpAuthMethod {
+		internal static readonly HttpAuthMethod.None INSTANCE = new HttpAuthMethod.None();
+
+		public None() : base(HttpAuthMethod.Type.NONE) {
+		}
+
+		internal override void Authorize(string user, string pass) {
 			// Do nothing when no authentication is enabled.
-			/// <exception cref="System.IO.IOException"></exception>
-			internal override void ConfigureRequest(HttpURLConnection conn)
-			{
-			}
+		}
+
+		internal override void ConfigureRequest(HttpConnection conn) {
 			// Do nothing when no authentication is enabled.
 		}
+	}
 
-		/// <summary>Performs HTTP basic authentication (plaintext username/password).</summary>
-		/// <remarks>Performs HTTP basic authentication (plaintext username/password).</remarks>
-		private class Basic : HttpAuthMethod
-		{
-			internal static readonly string NAME = "Basic";
+	/* Performs HTTP basic authentication (plaintext username/password). */
+	internal class Basic : HttpAuthMethod {
+		internal string user;
 
-			private string user;
+		internal string pass;
 
-			private string pass;
+		public Basic() : base(HttpAuthMethod.Type.BASIC) {
+		}
 
-			internal override void Authorize(string username, string password)
-			{
-				this.user = username;
-				this.pass = password;
-			}
+		internal override void Authorize(string username, string password) {
+			this.user = username;
+			this.pass = password;
+		}
 
-			/// <exception cref="System.IO.IOException"></exception>
-			internal override void ConfigureRequest(HttpURLConnection conn)
-			{
-				string ident = user + ":" + pass;
-				string enc = Base64.EncodeBytes(Sharpen.Runtime.GetBytesForString(ident, "UTF-8")
-					);
-				conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, NAME + " " + enc);
+		internal override void ConfigureRequest(HttpConnection conn) {
+			string ident = user + ":" + pass;
+			//$NON-NLS-1$
+			string enc = Base64.EncodeBytes(ident.GetBytes(StandardCharsets.UTF_8));
+			conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, type.GetSchemeName() + " " + enc);
+			//$NON-NLS-1$
+		}
+	}
+
+	/* Performs HTTP digest authentication. */
+	internal class Digest : HttpAuthMethod {
+		internal static readonly SecureRandom PRNG = new SecureRandom();
+
+		internal readonly Map<string, string> @params;
+
+		internal int requestCount;
+
+		internal string user;
+
+		internal string pass;
+
+		internal Digest(string hdr) : base(HttpAuthMethod.Type.DIGEST) {
+			@params = Parse(hdr);
+			string qop = @params.Get("qop");
+			//$NON-NLS-1$
+			if ("auth".Equals(qop)) {
+				//$NON-NLS-1$
+				byte[] bin = new byte[8];
+				PRNG.NextBytes(bin);
+				@params.Put("cnonce", Base64.EncodeBytes(bin));
+				//$NON-NLS-1$
 			}
 		}
 
-		/// <summary>Performs HTTP digest authentication.</summary>
-		/// <remarks>Performs HTTP digest authentication.</remarks>
-		private class Digest : HttpAuthMethod
-		{
-			internal static readonly string NAME = "Digest";
+		internal override void Authorize(string username, string password) {
+			this.user = username;
+			this.pass = password;
+		}
 
-			private static readonly Random PRNG = new Random();
+		internal override void ConfigureRequest(HttpConnection conn) {
+			Map<string, string> r = new LinkedHashMap<string, string>();
+			string realm = @params.Get("realm");
+			//$NON-NLS-1$
+			string nonce = @params.Get("nonce");
+			//$NON-NLS-1$
+			string cnonce = @params.Get("cnonce");
+			//$NON-NLS-1$
+			string uri = Uri(conn.GetURL());
+			string qop = @params.Get("qop");
+			//$NON-NLS-1$
+			string method = conn.GetRequestMethod();
+			string A1 = user + ":" + realm + ":" + pass;
+			//$NON-NLS-1$ //$NON-NLS-2$
+			string A2 = method + ":" + uri;
+			//$NON-NLS-1$
+			r.Put("username", user);
+			//$NON-NLS-1$
+			r.Put("realm", realm);
+			//$NON-NLS-1$
+			r.Put("nonce", nonce);
+			//$NON-NLS-1$
+			r.Put("uri", uri);
+			//$NON-NLS-1$
+			string response;
+			string nc;
+			if ("auth".Equals(qop)) {
+				//$NON-NLS-1$
+				nc = Strings.Format("%08x", ++requestCount);
+				//$NON-NLS-1$
+				response = KD(H(A1), nonce + ":" + nc + ":" + cnonce + ":" + qop + ":" + H(A2));
+			}
+			else {
+				nc = null;
+				response = KD(H(A1), nonce + ":" + H(A2));
+				//$NON-NLS-1$
+			}
+			r.Put("response", response);
+			//$NON-NLS-1$
+			if (@params.ContainsKey("algorithm")) {
+				r.Put("algorithm", "MD5");
+			}
+			//$NON-NLS-1$ //$NON-NLS-2$
+			if (cnonce != null && qop != null) {
+				r.Put("cnonce", cnonce);
+			}
+			//$NON-NLS-1$
+			if (@params.ContainsKey("opaque")) {
+				r.Put("opaque", @params.Get("opaque"));
+			}
+			//$NON-NLS-1$ //$NON-NLS-2$
+			if (qop != null) {
+				r.Put("qop", qop);
+			}
+			//$NON-NLS-1$
+			if (nc != null) {
+				r.Put("nc", nc);
+			}
+			//$NON-NLS-1$
+			StringBuilder v = new StringBuilder();
+			foreach (Map.Entry<string, string> e in r.EntrySet()) {
+				if (v.Length() > 0) {
+					v.Append(", ");
+				}
+				//$NON-NLS-1$
+				v.Append(e.GetKey());
+				v.Append('=');
+				v.Append('"');
+				v.Append(e.GetValue());
+				v.Append('"');
+			}
+			conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, type.GetSchemeName() + " " + v);
+			//$NON-NLS-1$
+		}
 
-			private readonly IDictionary<string, string> @params;
-
-			private int requestCount;
-
-			private string user;
-
-			private string pass;
-
-			internal Digest(string hdr)
-			{
-				@params = Parse(hdr);
-				string qop = @params.Get("qop");
-				if ("auth".Equals(qop))
-				{
-					byte[] bin = new byte[8];
-					PRNG.NextBytes(bin);
-					@params.Put("cnonce", Base64.EncodeBytes(bin));
+		internal static string Uri(URL u) {
+			StringBuilder r = new StringBuilder();
+			r.Append(u.GetProtocol());
+			r.Append("://");
+			//$NON-NLS-1$
+			r.Append(u.GetHost());
+			if (0 < u.GetPort()) {
+				if (u.GetPort() == 80 && "http".Equals(u.GetProtocol())) {
+					//$NON-NLS-1$
+					/* nothing */
+				}
+				else if (u.GetPort() == 443 && "https".Equals(u.GetProtocol())) {
+					//$NON-NLS-1$
+					/* nothing */
+				}
+				else {
+					r.Append(':').Append(u.GetPort());
 				}
 			}
-
-			internal override void Authorize(string username, string password)
-			{
-				this.user = username;
-				this.pass = password;
+			r.Append(u.GetPath());
+			if (u.GetQuery() != null) {
+				r.Append('?').Append(u.GetQuery());
 			}
+			return r.ToString();
+		}
 
-			/// <exception cref="System.IO.IOException"></exception>
-			internal override void ConfigureRequest(HttpURLConnection conn)
-			{
-				IDictionary<string, string> r = new LinkedHashMap<string, string>();
-				string realm = @params.Get("realm");
-				string nonce = @params.Get("nonce");
-				string cnonce = @params.Get("cnonce");
-				string uri = Uri(conn.GetURL());
-				string qop = @params.Get("qop");
-				string method = conn.GetRequestMethod();
-				string A1 = user + ":" + realm + ":" + pass;
-				string A2 = method + ":" + uri;
-				r.Put("username", user);
-				r.Put("realm", realm);
-				r.Put("nonce", nonce);
-				r.Put("uri", uri);
-				string response;
-				string nc;
-				if ("auth".Equals(qop))
-				{
-					nc = string.Format("%08x", ++requestCount);
-					response = KD(H(A1), nonce + ":" + nc + ":" + cnonce + ":" + qop + ":" + H(A2));
-				}
-				else
-				{
-					nc = null;
-					response = KD(H(A1), nonce + ":" + H(A2));
-				}
-				r.Put("response", response);
-				if (@params.ContainsKey("algorithm"))
-				{
-					r.Put("algorithm", "MD5");
-				}
-				if (cnonce != null && qop != null)
-				{
-					r.Put("cnonce", cnonce);
-				}
-				if (@params.ContainsKey("opaque"))
-				{
-					r.Put("opaque", @params.Get("opaque"));
-				}
-				if (qop != null)
-				{
-					r.Put("qop", qop);
-				}
-				if (nc != null)
-				{
-					r.Put("nc", nc);
-				}
-				StringBuilder v = new StringBuilder();
-				foreach (KeyValuePair<string, string> e in r.EntrySet())
-				{
-					if (v.Length > 0)
-					{
-						v.Append(", ");
-					}
-					v.Append(e.Key);
-					v.Append('=');
-					v.Append('"');
-					v.Append(e.Value);
-					v.Append('"');
-				}
-				conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, NAME + " " + v);
+		internal static string H(string data) {
+			MessageDigest md = NewMD5();
+			md.Update(data.GetBytes(StandardCharsets.UTF_8));
+			return DoLHEX(md.Digest());
+		}
+
+		internal static string KD(string secret, string data) {
+			MessageDigest md = NewMD5();
+			md.Update(secret.GetBytes(StandardCharsets.UTF_8));
+			md.Update(unchecked((byte)(':')));
+			md.Update(data.GetBytes(StandardCharsets.UTF_8));
+			return DoLHEX(md.Digest());
+		}
+
+		internal static MessageDigest NewMD5() {
+			try {
+				return MessageDigest.GetInstance("MD5");
+				//$NON-NLS-1$
 			}
-
-			private static string Uri(System.Uri u)
-			{
-				StringBuilder r = new StringBuilder();
-				r.Append(u.Scheme);
-				r.Append("://");
-				r.Append(u.GetHost());
-				if (0 < u.Port)
-				{
-					if (u.Port == 80 && "http".Equals(u.Scheme))
-					{
-					}
-					else
-					{
-						if (u.Port == 443 && "https".Equals(u.Scheme))
-						{
-						}
-						else
-						{
-							r.Append(':').Append(u.Port);
-						}
-					}
-				}
-				r.Append(u.AbsolutePath);
-				if (u.GetQuery() != null)
-				{
-					r.Append('?').Append(u.GetQuery());
-				}
-				return r.ToString();
+			catch (NoSuchAlgorithmException e) {
+				throw new Sharpen.RuntimeException("No MD5 available", e);
+				//$NON-NLS-1$
 			}
+		}
 
-			private static string H(string data)
-			{
-				try
-				{
-					MessageDigest md = NewMD5();
-					md.Update(Sharpen.Runtime.GetBytesForString(data, "UTF-8"));
-					return Lhex(md.Digest());
-				}
-				catch (UnsupportedEncodingException e)
-				{
-					throw new RuntimeException("UTF-8 encoding not available", e);
-				}
+		internal static readonly char[] LHEX = new char[] { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
+
+		internal static string DoLHEX(byte[] bin) {
+			StringBuilder r = new StringBuilder(bin.Length * 2);
+			foreach (byte b in bin) {
+				r.Append(LHEX[((sbyte)b >>> 4) & 0x0f]);
+				r.Append(LHEX[b & 0x0f]);
 			}
+			return r.ToString();
+		}
 
-			private static string KD(string secret, string data)
-			{
-				try
-				{
-					MessageDigest md = NewMD5();
-					md.Update(Sharpen.Runtime.GetBytesForString(secret, "UTF-8"));
-					md.Update(unchecked((byte)':'));
-					md.Update(Sharpen.Runtime.GetBytesForString(data, "UTF-8"));
-					return Lhex(md.Digest());
+		internal static Map<string, string> Parse(string auth) {
+			Map<string, string> p = new HashMap<string, string>();
+			int next = 0;
+			while (next < auth.Length) {
+				if (next < auth.Length && auth[next] == ',') {
+					next++;
 				}
-				catch (UnsupportedEncodingException e)
-				{
-					throw new RuntimeException("UTF-8 encoding not available", e);
+				while (next < auth.Length && Character.IsWhitespace(auth[next])) {
+					next++;
 				}
+				int eq = auth.IndexOfOrdinal('=', next);
+				if (eq < 0 || eq + 1 == auth.Length) {
+					return Collections.EmptyMap<string, string>();
+				}
+				string name = auth.SubstringTo(next, eq);
+				string value;
+				if (auth[eq + 1] == '"') {
+					int dq = auth.IndexOfOrdinal('"', eq + 2);
+					if (dq < 0) {
+						return Collections.EmptyMap<string, string>();
+					}
+					value = auth.SubstringTo(eq + 2, dq);
+					next = dq + 1;
+				}
+				else {
+					int space = auth.IndexOfOrdinal(' ', eq + 1);
+					int comma = auth.IndexOfOrdinal(',', eq + 1);
+					if (space < 0) {
+						space = auth.Length;
+					}
+					if (comma < 0) {
+						comma = auth.Length;
+					}
+					int e = JavaMath.Min(space, comma);
+					value = auth.SubstringTo(eq + 1, e);
+					next = e + 1;
+				}
+				p.Put(name, value);
 			}
+			return p;
+		}
+	}
 
-			private static MessageDigest NewMD5()
-			{
-				try
-				{
-					return MessageDigest.GetInstance("MD5");
-				}
-				catch (NoSuchAlgorithmException e)
-				{
-					throw new RuntimeException("No MD5 available", e);
-				}
+	internal class Negotiate : HttpAuthMethod {
+		internal static readonly GSSManagerFactory GSS_MANAGER_FACTORY;
+
+		internal static readonly Oid OID;
+
+		internal readonly byte[] prevToken;
+
+		public Negotiate(string hdr) : base(HttpAuthMethod.Type.NEGOTIATE) {
+			prevToken = Base64.Decode(hdr);
+		}
+
+		internal override void Authorize(string user, string pass) {
+			// not used
+		}
+
+		internal override void ConfigureRequest(HttpConnection conn) {
+			GSSManager gssManager = GSS_MANAGER_FACTORY.NewInstance(conn.GetURL());
+			string host = conn.GetURL().GetHost();
+			string peerName = "HTTP@" + host.ToLowerCase(Locale.ROOT);
+			//$NON-NLS-1$
+			try {
+				GSSName gssName = gssManager.CreateName(peerName, GSSName.NT_HOSTBASED_SERVICE);
+				GSSContext context = gssManager.CreateContext(gssName, OID, null, GSSContext.DEFAULT_LIFETIME);
+				// Respect delegation policy in HTTP/SPNEGO.
+				context.RequestCredDeleg(true);
+				byte[] token = context.InitSecContext(prevToken, 0, prevToken.Length);
+				conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, GetType().GetSchemeName() + " " + Base64.EncodeBytes(token));
+				//$NON-NLS-1$
 			}
-
-			private static readonly char[] LHEX = new char[] { '0', '1', '2', '3', '4', '5', 
-				'6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
-
-			//
-			private static string Lhex(byte[] bin)
-			{
-				StringBuilder r = new StringBuilder(bin.Length * 2);
-				for (int i = 0; i < bin.Length; i++)
-				{
-					byte b = bin[i];
-					r.Append(LHEX[(b >> 4) & unchecked((int)(0x0f))]);
-					r.Append(LHEX[b & unchecked((int)(0x0f))]);
-				}
-				return r.ToString();
+			catch (GSSException e) {
+				throw new System.IO.IOException(Throwables.TextOf(e), e);
 			}
+		}
 
-			private static IDictionary<string, string> Parse(string auth)
+		static Negotiate() {
+			GSS_MANAGER_FACTORY = GSSManagerFactory.Detect();
 			{
-				IDictionary<string, string> p = new Dictionary<string, string>();
-				int next = 0;
-				while (next < auth.Length)
-				{
-					if (next < auth.Length && auth[next] == ',')
-					{
-						next++;
-					}
-					while (next < auth.Length && char.IsWhiteSpace(auth[next]))
-					{
-						next++;
-					}
-					int eq = auth.IndexOf('=', next);
-					if (eq < 0 || eq + 1 == auth.Length)
-					{
-						return Sharpen.Collections.EmptyMap<string, string>();
-					}
-					string name = Sharpen.Runtime.Substring(auth, next, eq);
-					string value;
-					if (auth[eq + 1] == '"')
-					{
-						int dq = auth.IndexOf('"', eq + 2);
-						if (dq < 0)
-						{
-							return Sharpen.Collections.EmptyMap<string, string>();
-						}
-						value = Sharpen.Runtime.Substring(auth, eq + 2, dq);
-						next = dq + 1;
-					}
-					else
-					{
-						int space = auth.IndexOf(' ', eq + 1);
-						int comma = auth.IndexOf(',', eq + 1);
-						if (space < 0)
-						{
-							space = auth.Length;
-						}
-						if (comma < 0)
-						{
-							comma = auth.Length;
-						}
-						int e = Math.Min(space, comma);
-						value = Sharpen.Runtime.Substring(auth, eq + 1, e);
-						next = e + 1;
-					}
-					p.Put(name, value);
+				try {
+					// OID for SPNEGO
+					OID = new Oid("1.3.6.1.5.5.2");
+					//$NON-NLS-1$
 				}
-				return p;
+				catch (GSSException e) {
+					throw new Sharpen.Error("Cannot create NEGOTIATE oid.", e);
+					//$NON-NLS-1$
+				}
 			}
 		}
 	}

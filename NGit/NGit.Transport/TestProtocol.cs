@@ -1,0 +1,174 @@
+/*
+ * Copyright (C) 2015, Google Inc. and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Transport;
+
+using Sharpen;
+using JGitText = NGit.Internal.JGitText;
+using NotSupportedException = NGit.Errors.NotSupportedException;
+using Repository = NGit.Repository;
+
+/*
+ * Protocol for transport between manually-specified repositories in tests.
+ * <p>
+ * Remote repositories are registered using
+ * {@link #register(Object, Repository)}, after which they can be accessed using
+ * the returned URI. As this class provides both the client side (the protocol)
+ * and the server side, the caller is responsible for setting up and passing the
+ * connection context, whatever form that may take.
+ * <p>
+ * Unlike the other built-in protocols, which are automatically-registered
+ * singletons, callers are expected to register/unregister specific protocol
+ * instances on demand with
+ * {@link org.eclipse.jgit.transport.Transport#register(TransportProtocol)}.
+ *
+ * @param <C>
+ *            the connection type
+ * @since 4.0
+ */
+public class TestProtocol<C> : TransportProtocol {
+	internal class Handle {
+		internal readonly C req;
+
+		internal readonly Repository remote;
+
+		internal Handle(TestProtocol<C> outer_, C req, Repository remote) {
+			this.outer_ = outer_;
+			this.req = req;
+			this.remote = remote;
+		}
+
+		internal readonly TestProtocol<C> outer_;
+	}
+
+	internal readonly global::NGit.Transport.Resolver.UploadPackFactory<C> uploadPackFactory;
+
+	internal readonly global::NGit.Transport.Resolver.ReceivePackFactory<C> receivePackFactory;
+
+	internal readonly HashMap<URIish, TestProtocol<C>.Handle> handles;
+
+	/*
+	 * Constructor for TestProtocol.
+	 *
+	 * @param uploadPackFactory
+	 *            factory for creating
+	 *            {@link org.eclipse.jgit.transport.UploadPack} used by all
+	 *            connections from this protocol instance.
+	 * @param receivePackFactory
+	 *            factory for creating
+	 *            {@link org.eclipse.jgit.transport.ReceivePack} used by all
+	 *            connections from this protocol instance.
+	 */
+	public TestProtocol(global::NGit.Transport.Resolver.UploadPackFactory<C> uploadPackFactory, global::NGit.Transport.Resolver.ReceivePackFactory<C> receivePackFactory) {
+		this.uploadPackFactory = uploadPackFactory;
+		this.receivePackFactory = receivePackFactory;
+		this.handles = new HashMap<URIish, TestProtocol<C>.Handle>();
+	}
+
+	public override string GetName() {
+		return JGitText.Get().transportProtoTest;
+	}
+
+	public override Set<string> GetSchemes() {
+		return Collections.Singleton<string>(TestProtocol.SCHEME);
+	}
+
+	public override Transport Open(URIish uri, Repository local, string remoteName) {
+		TestProtocol<C>.Handle h = handles.Get(uri);
+		if (h == null) {
+			throw new NotSupportedException(MessageFormat.Format(JGitText.Get().URINotSupported, uri));
+		}
+		return new TestProtocol<C>.TransportInternal(this, local, uri, h);
+	}
+
+	public override Set<TransportProtocol.URIishField> GetRequiredFields() {
+		return EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH);
+	}
+
+	public override Set<TransportProtocol.URIishField> GetOptionalFields() {
+		return Collections.EmptySet<TransportProtocol.URIishField>();
+	}
+
+	/*
+	 * Register a repository connection over the internal test protocol.
+	 *
+	 * @param req
+	 *            connection context. This instance is reused for all connections
+	 *            made using this protocol; if it is stateful and usable only for
+	 *            one connection, the same repository should be registered
+	 *            multiple times.
+	 * @param remote
+	 *            remote repository to connect to.
+	 * @return a URI that can be used to connect to this repository for both fetch
+	 *         and push.
+	 */
+	public virtual URIish Register(C req, Repository remote) {
+		lock (this) {
+			URIish uri;
+			try {
+				int n = handles.Size();
+				uri = new URIish(TestProtocol.SCHEME + "://test/conn" + n);
+				//$NON-NLS-1$
+			}
+			catch (URISyntaxException e) {
+				throw new System.InvalidOperationException(Throwables.TextOf(e), e);
+			}
+			handles.Put(uri, new TestProtocol<C>.Handle(this, req, remote));
+			return uri;
+		}
+	}
+
+	internal class TransportInternal : Transport, PackTransport {
+		internal readonly TestProtocol<C>.Handle handle;
+
+		internal TransportInternal(TestProtocol<C> outer_, Repository local, URIish uri, TestProtocol<C>.Handle handle) : base(local, uri) {
+			this.outer_ = outer_;
+			this.handle = handle;
+		}
+
+		internal sealed class InternalFetchConnection_1 : InternalFetchConnection<C> {
+			internal InternalFetchConnection_1(TestProtocol<C>.TransportInternal outer_, PackTransport base0_, global::NGit.Transport.Resolver.UploadPackFactory<C> base1_, C base2_, Repository base3_) : base(base0_, base1_, base2_, base3_) {
+				this.outer_ = outer_;
+			}
+
+			internal override BasePackFetchConnection.FetchConfig GetFetchConfig() {
+				return TestProtocol.fetchConfig != null ? TestProtocol.fetchConfig : base.GetFetchConfig();
+			}
+
+			internal readonly TestProtocol<C>.TransportInternal outer_;
+		}
+
+		public override FetchConnection OpenFetch() {
+			handle.remote.IncrementOpen();
+			return new InternalFetchConnection_1(this, this, outer_.uploadPackFactory, handle.req, handle.remote);
+		}
+
+		public override PushConnection OpenPush() {
+			handle.remote.IncrementOpen();
+			return new InternalPushConnection<C>(this, outer_.receivePackFactory, handle.req, handle.remote);
+		}
+
+		public override void Close() {
+			// Resources must be established per-connection.
+		}
+
+		internal readonly TestProtocol<C> outer_;
+	}
+}
+
+public static class TestProtocol {
+	internal const string SCHEME = "test";
+
+	//$NON-NLS-1$
+	internal static BasePackFetchConnection.FetchConfig fetchConfig;
+
+	internal static void SetFetchConfig(BasePackFetchConnection.FetchConfig c) {
+		TestProtocol.fetchConfig = c;
+	}
+}

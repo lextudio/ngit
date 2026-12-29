@@ -1,321 +1,276 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2008-2011, Google Inc. and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using NGit;
 using Sharpen;
+using SystemReader = NGit.Util.SystemReader;
+using WorkQueue = NGit.Internal.WorkQueue;
 
-namespace NGit
-{
-	/// <summary>ProgressMonitor that batches update events.</summary>
-	/// <remarks>ProgressMonitor that batches update events.</remarks>
-	public abstract class BatchingProgressMonitor : ProgressMonitor
-	{
-		private static readonly ScheduledThreadPoolExecutor alarmQueue;
+/*
+ * ProgressMonitor that batches update events.
+ */
+public abstract class BatchingProgressMonitor : ProgressMonitor {
+	private static bool performanceTrace = SystemReader.GetInstance().IsPerformanceTraceEnabled();
 
-		internal static readonly object alarmQueueKiller;
+	private long delayStartTime;
 
-		static BatchingProgressMonitor()
-		{
-			// To support garbage collection, start our thread but
-			// swap out the thread factory. When our class is GC'd
-			// the alarmQueueKiller will finalize and ask the executor
-			// to shutdown, ending the worker.
-			//
-			int threads = 1;
-			alarmQueue = new ScheduledThreadPoolExecutor(threads, new _ThreadFactory_66());
-			alarmQueue.SetContinueExistingPeriodicTasksAfterShutdownPolicy(false);
-			alarmQueue.SetExecuteExistingDelayedTasksAfterShutdownPolicy(false);
-			alarmQueue.PrestartAllCoreThreads();
-			// Now that the threads are running, its critical to swap out
-			// our own thread factory for one that isn't in the ClassLoader.
-			// This allows the class to GC.
-			//
-			alarmQueue.SetThreadFactory(Executors.DefaultThreadFactory());
-			alarmQueueKiller = new _object_87();
-		}
+	private TimeUnit delayStartUnit = TimeUnit.MILLISECONDS;
 
-		private sealed class _ThreadFactory_66 : ThreadFactory
-		{
-			public _ThreadFactory_66()
-			{
-				this.baseFactory = Executors.DefaultThreadFactory();
-			}
+	private BatchingProgressMonitor.Task task;
 
-			private readonly ThreadFactory baseFactory;
+	private bool? showDuration;
 
-			public Sharpen.Thread NewThread(Runnable taskBody)
-			{
-				Sharpen.Thread thr = this.baseFactory.NewThread(taskBody);
-				thr.SetName("JGit-AlarmQueue");
-				thr.SetDaemon(true);
-				return thr;
-			}
-		}
+	/*
+	 * Set an optional delay before the first output.
+	 *
+	 * @param time
+	 *            how long to wait before output. If 0 output begins on the
+	 *            first {@link #update(int)} call.
+	 * @param unit
+	 *            time unit of {@code time}.
+	 */
+	public virtual void SetDelayStart(long time, TimeUnit unit) {
+		delayStartTime = time;
+		delayStartUnit = unit;
+	}
 
-		private sealed class _object_87 : object
-		{
-			public _object_87()
-			{
-			}
-
-			~_object_87()
-			{
-				BatchingProgressMonitor.alarmQueue.ShutdownNow();
-			}
-		}
-
-		private long delayStartTime;
-
-		private TimeUnit delayStartUnit = TimeUnit.MILLISECONDS;
-
-		private BatchingProgressMonitor.Task task;
-
-		/// <summary>Set an optional delay before the first output.</summary>
-		/// <remarks>Set an optional delay before the first output.</remarks>
-		/// <param name="time">
-		/// how long to wait before output. If 0 output begins on the
-		/// first
-		/// <see cref="Update(int)">Update(int)</see>
-		/// call.
-		/// </param>
-		/// <param name="unit">
-		/// time unit of
-		/// <code>time</code>
-		/// .
-		/// </param>
-		public virtual void SetDelayStart(long time, TimeUnit unit)
-		{
-			delayStartTime = time;
-			delayStartUnit = unit;
-		}
-
-		public override void Start(int totalTasks)
-		{
-		}
-
+	public virtual void Start(int totalTasks) {
 		// Ignore the number of tasks.
-		public override void BeginTask(string title, int work)
-		{
-			EndTask();
-			task = new BatchingProgressMonitor.Task(title, work);
-			if (delayStartTime != 0)
-			{
-				task.Delay(delayStartTime, delayStartUnit);
+	}
+
+	public virtual void BeginTask(string title, int work) {
+		EndTask();
+		task = new BatchingProgressMonitor.Task(title, work);
+		if (delayStartTime != 0) {
+			task.Delay(delayStartTime, delayStartUnit);
+		}
+	}
+
+	public virtual void Update(int completed) {
+		if (task != null) {
+			task.Update(this, completed);
+		}
+	}
+
+	public virtual void EndTask() {
+		if (task != null) {
+			task.End(this);
+			task = null;
+		}
+	}
+
+	public virtual bool IsCancelled() {
+		return false;
+	}
+
+	public virtual void ShowDuration(bool enabled) {
+		showDuration = Boolean.ValueOf(enabled);
+	}
+
+	/*
+	 * Update the progress monitor if the total work isn't known,
+	 *
+	 * @param taskName
+	 *            name of the task.
+	 * @param workCurr
+	 *            number of units already completed.
+	 * @param duration
+	 *            how long this task runs
+	 * @since 6.5
+	 */
+	protected internal abstract void OnUpdate(string taskName, int workCurr, Duration duration);
+
+	/*
+	 * Finish the progress monitor when the total wasn't known in advance.
+	 *
+	 * @param taskName
+	 *            name of the task.
+	 * @param workCurr
+	 *            total number of units processed.
+	 * @param duration
+	 *            how long this task runs
+	 * @since 6.5
+	 */
+	protected internal abstract void OnEndTask(string taskName, int workCurr, Duration duration);
+
+	/*
+	 * Update the progress monitor when the total is known in advance.
+	 *
+	 * @param taskName
+	 *            name of the task.
+	 * @param workCurr
+	 *            number of units already completed.
+	 * @param workTotal
+	 *            estimated number of units to process.
+	 * @param percentDone
+	 *            {@code workCurr * 100 / workTotal}.
+	 * @param duration
+	 *            how long this task runs
+	 * @since 6.5
+	 */
+	protected internal abstract void OnUpdate(string taskName, int workCurr, int workTotal, int percentDone, Duration duration);
+
+	/*
+	 * Finish the progress monitor when the total is known in advance.
+	 *
+	 * @param taskName
+	 *            name of the task.
+	 * @param workCurr
+	 *            total number of units processed.
+	 * @param workTotal
+	 *            estimated number of units to process.
+	 * @param percentDone
+	 *            {@code workCurr * 100 / workTotal}.
+	 * @param duration
+	 *            duration of the task
+	 * @since 6.5
+	 */
+	protected internal abstract void OnEndTask(string taskName, int workCurr, int workTotal, int percentDone, Duration duration);
+
+	private bool ShowDuration() {
+		return showDuration != null ? showDuration.BooleanValue() : performanceTrace;
+	}
+
+	/*
+	 * Append formatted duration if system property or environment variable
+	 * GIT_TRACE_PERFORMANCE is set to "true". If both are defined the system
+	 * property takes precedence.
+	 *
+	 * @param s
+	 *            StringBuilder to append the formatted duration to
+	 * @param duration
+	 *            duration to format
+	 * @since 6.5
+	 */
+	protected internal virtual void AppendDuration(StringBuilder s, Duration duration) {
+		if (!ShowDuration()) {
+			return;
+		}
+		long hours = duration.ToHours();
+		int minutes = duration.ToMinutesPart();
+		int seconds = duration.ToSecondsPart();
+		s.Append(" [");
+		if (hours > 0) {
+			s.Append(hours).Append(':');
+			s.Append(Strings.Format("%02d", minutes)).Append(':');
+			s.Append(Strings.Format("%02d", seconds));
+		}
+		else if (minutes > 0) {
+			s.Append(minutes).Append(':');
+			s.Append(Strings.Format("%02d", seconds));
+		}
+		else {
+			s.Append(seconds);
+		}
+		s.Append('.').Append(Strings.Format("%03d", duration.ToMillisPart()));
+		if (hours > 0) {
+			s.Append('h');
+		}
+		else if (minutes > 0) {
+			s.Append('m');
+		}
+		else {
+			s.Append('s');
+		}
+		s.Append(']');
+	}
+
+	internal class Task : Runnable {
+		/* Title of the current task. */
+		internal readonly string taskName;
+
+		/* Number of work units, or {@link ProgressMonitor#UNKNOWN}. */
+		internal readonly int totalWork;
+
+		/* True when timer expires and output should occur on next update. */
+		internal volatile bool display;
+
+		/* Scheduled timer, supporting cancellation if task ends early. */
+		internal Future<object> timerFuture;
+
+		/* True if the task has displayed anything. */
+		internal bool output;
+
+		/* Number of work units already completed. */
+		internal int lastWork;
+
+		/* Percentage of {@link #totalWork} that is done. */
+		internal int lastPercent;
+
+		internal readonly Instant startTime;
+
+		internal Task(string taskName, int totalWork) {
+			this.taskName = taskName;
+			this.totalWork = totalWork;
+			this.display = true;
+			this.startTime = Instant.Now();
+		}
+
+		internal virtual void Delay(long time, TimeUnit unit) {
+			display = false;
+			timerFuture = WorkQueue.GetExecutor().Schedule(this, time, unit);
+		}
+
+		public virtual void Run() {
+			display = true;
+		}
+
+		internal virtual void Update(BatchingProgressMonitor pm, int completed) {
+			lastWork += completed;
+			if (totalWork == ProgressMonitor.UNKNOWN) {
+				// Only display once per second, as the alarm fires.
+				if (display) {
+					pm.OnUpdate(taskName, lastWork, ElapsedTime());
+					output = true;
+					RestartTimer();
+				}
+			}
+			else {
+				// Display once per second or when 1% is done.
+				int currPercent = JavaMath.Round(lastWork * 100F / totalWork);
+				if (display) {
+					pm.OnUpdate(taskName, lastWork, totalWork, currPercent, ElapsedTime());
+					output = true;
+					RestartTimer();
+					lastPercent = currPercent;
+				}
+				else if (currPercent != lastPercent) {
+					pm.OnUpdate(taskName, lastWork, totalWork, currPercent, ElapsedTime());
+					output = true;
+					lastPercent = currPercent;
+				}
 			}
 		}
 
-		public override void Update(int completed)
-		{
-			if (task != null)
-			{
-				task.Update(this, completed);
+		internal void RestartTimer() {
+			display = false;
+			timerFuture = WorkQueue.GetExecutor().Schedule(this, 1, TimeUnit.SECONDS);
+		}
+
+		internal virtual void End(BatchingProgressMonitor pm) {
+			if (output) {
+				if (totalWork == ProgressMonitor.UNKNOWN) {
+					pm.OnEndTask(taskName, lastWork, ElapsedTime());
+				}
+				else {
+					int currPercent = JavaMath.Round(lastWork * 100F / totalWork);
+					pm.OnEndTask(taskName, lastWork, totalWork, currPercent, ElapsedTime());
+				}
+			}
+			if (timerFuture != null) {
+				timerFuture.Cancel(false);
 			}
 		}
 
-		public override void EndTask()
-		{
-			if (task != null)
-			{
-				task.End(this);
-				task = null;
-			}
-		}
-
-		public override bool IsCancelled()
-		{
-			return false;
-		}
-
-		/// <summary>Update the progress monitor if the total work isn't known,</summary>
-		/// <param name="taskName">name of the task.</param>
-		/// <param name="workCurr">number of units already completed.</param>
-		protected internal abstract void OnUpdate(string taskName, int workCurr);
-
-		/// <summary>Finish the progress monitor when the total wasn't known in advance.</summary>
-		/// <remarks>Finish the progress monitor when the total wasn't known in advance.</remarks>
-		/// <param name="taskName">name of the task.</param>
-		/// <param name="workCurr">total number of units processed.</param>
-		protected internal abstract void OnEndTask(string taskName, int workCurr);
-
-		/// <summary>Update the progress monitor when the total is known in advance.</summary>
-		/// <remarks>Update the progress monitor when the total is known in advance.</remarks>
-		/// <param name="taskName">name of the task.</param>
-		/// <param name="workCurr">number of units already completed.</param>
-		/// <param name="workTotal">estimated number of units to process.</param>
-		/// <param name="percentDone">
-		/// <code>workCurr * 100 / workTotal</code>
-		/// .
-		/// </param>
-		protected internal abstract void OnUpdate(string taskName, int workCurr, int workTotal
-			, int percentDone);
-
-		/// <summary>Finish the progress monitor when the total is known in advance.</summary>
-		/// <remarks>Finish the progress monitor when the total is known in advance.</remarks>
-		/// <param name="taskName">name of the task.</param>
-		/// <param name="workCurr">total number of units processed.</param>
-		/// <param name="workTotal">estimated number of units to process.</param>
-		/// <param name="percentDone">
-		/// <code>workCurr * 100 / workTotal</code>
-		/// .
-		/// </param>
-		protected internal abstract void OnEndTask(string taskName, int workCurr, int workTotal
-			, int percentDone);
-
-		private class Task : Runnable
-		{
-			/// <summary>Title of the current task.</summary>
-			/// <remarks>Title of the current task.</remarks>
-			private readonly string taskName;
-
-			/// <summary>
-			/// Number of work units, or
-			/// <see cref="ProgressMonitor.UNKNOWN">ProgressMonitor.UNKNOWN</see>
-			/// .
-			/// </summary>
-			private readonly int totalWork;
-
-			/// <summary>True when timer expires and output should occur on next update.</summary>
-			/// <remarks>True when timer expires and output should occur on next update.</remarks>
-			private volatile bool display;
-
-			/// <summary>Scheduled timer, supporting cancellation if task ends early.</summary>
-			/// <remarks>Scheduled timer, supporting cancellation if task ends early.</remarks>
-			private Future<object> timerFuture;
-
-			/// <summary>True if the task has displayed anything.</summary>
-			/// <remarks>True if the task has displayed anything.</remarks>
-			private bool output;
-
-			/// <summary>Number of work units already completed.</summary>
-			/// <remarks>Number of work units already completed.</remarks>
-			private int lastWork;
-
-			/// <summary>
-			/// Percentage of
-			/// <see cref="totalWork">totalWork</see>
-			/// that is done.
-			/// </summary>
-			private int lastPercent;
-
-			internal Task(string taskName, int totalWork)
-			{
-				this.taskName = taskName;
-				this.totalWork = totalWork;
-				this.display = true;
-			}
-
-			internal virtual void Delay(long time, TimeUnit unit)
-			{
-				display = false;
-				timerFuture = alarmQueue.Schedule(this, time, unit);
-			}
-
-			public virtual void Run()
-			{
-				display = true;
-			}
-
-			internal virtual void Update(BatchingProgressMonitor pm, int completed)
-			{
-				lastWork += completed;
-				if (totalWork == UNKNOWN)
-				{
-					// Only display once per second, as the alarm fires.
-					if (display)
-					{
-						pm.OnUpdate(taskName, lastWork);
-						output = true;
-						RestartTimer();
-					}
-				}
-				else
-				{
-					// Display once per second or when 1% is done.
-					int currPercent = lastWork * 100 / totalWork;
-					if (display)
-					{
-						pm.OnUpdate(taskName, lastWork, totalWork, currPercent);
-						output = true;
-						RestartTimer();
-						lastPercent = currPercent;
-					}
-					else
-					{
-						if (currPercent != lastPercent)
-						{
-							pm.OnUpdate(taskName, lastWork, totalWork, currPercent);
-							output = true;
-							lastPercent = currPercent;
-						}
-					}
-				}
-			}
-
-			private void RestartTimer()
-			{
-				display = false;
-				timerFuture = alarmQueue.Schedule(this, 1, TimeUnit.SECONDS);
-			}
-
-			internal virtual void End(BatchingProgressMonitor pm)
-			{
-				if (output)
-				{
-					if (totalWork == UNKNOWN)
-					{
-						pm.OnEndTask(taskName, lastWork);
-					}
-					else
-					{
-						int pDone = lastWork * 100 / totalWork;
-						pm.OnEndTask(taskName, lastWork, totalWork, pDone);
-					}
-				}
-				if (timerFuture != null)
-				{
-					timerFuture.Cancel(false);
-				}
-			}
+		internal Duration ElapsedTime() {
+			return Duration.Between(startTime, Instant.Now());
 		}
 	}
 }

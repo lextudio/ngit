@@ -1,316 +1,390 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2008, 2020 Google Inc. and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Transport;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.Collections.Generic;
-using System.Text;
-using NGit;
-using NGit.Transport;
-using NGit.Util;
 using Sharpen;
+using AnyObjectId = NGit.AnyObjectId;
+using Constants = NGit.Constants;
+using ObjectId = NGit.ObjectId;
+using Ref = NGit.Ref;
+using RefComparator = NGit.RefComparator;
+using Repository = NGit.Repository;
 
-namespace NGit.Transport
-{
-	/// <summary>
-	/// Support for the start of
-	/// <see cref="UploadPack">UploadPack</see>
-	/// and
-	/// <see cref="ReceivePack">ReceivePack</see>
-	/// .
-	/// </summary>
-	public abstract class RefAdvertiser
-	{
-		/// <summary>
-		/// Advertiser which frames lines in a
-		/// <see cref="PacketLineOut">PacketLineOut</see>
-		/// format.
-		/// </summary>
-		public class PacketLineOutRefAdvertiser : RefAdvertiser
-		{
-			private readonly PacketLineOut pckOut;
+/*
+ * Support for the start of {@link org.eclipse.jgit.transport.UploadPack} and
+ * {@link org.eclipse.jgit.transport.ReceivePack}.
+ */
+public abstract class RefAdvertiser {
+	/* Advertiser which frames lines in a {@link PacketLineOut} format. */
+	public class PacketLineOutRefAdvertiser : RefAdvertiser {
+		internal readonly CharsetEncoder utf8 = StandardCharsets.UTF_8.NewEncoder();
 
-			/// <summary>Create a new advertiser for the supplied stream.</summary>
-			/// <remarks>Create a new advertiser for the supplied stream.</remarks>
-			/// <param name="out">the output stream.</param>
-			public PacketLineOutRefAdvertiser(PacketLineOut @out)
-			{
-				pckOut = @out;
-			}
+		internal readonly PacketLineOut pckOut;
 
-			/// <exception cref="System.IO.IOException"></exception>
-			protected internal override void WriteOne(CharSequence line)
-			{
-				pckOut.WriteString(line.ToString());
-			}
+		internal byte[] binArr = new byte[256];
 
-			/// <exception cref="System.IO.IOException"></exception>
-			protected internal override void End()
-			{
-				pckOut.End();
-			}
+		internal ByteBuffer binBuf;
+
+		internal char[] chArr = new char[256];
+
+		internal CharBuffer chBuf;
+
+		/*
+		 * Create a new advertiser for the supplied stream.
+		 *
+		 * @param out
+		 *            the output stream.
+		 */
+		public PacketLineOutRefAdvertiser(PacketLineOut @out) {
+			Init_();
+			pckOut = @out;
 		}
 
-		private readonly StringBuilder tmpLine = new StringBuilder(100);
-
-		private readonly char[] tmpId = new char[Constants.OBJECT_ID_STRING_LENGTH];
-
-		private readonly ICollection<string> capablities = new LinkedHashSet<string>();
-
-		private readonly ICollection<ObjectId> sent = new HashSet<ObjectId>();
-
-		private Repository repository;
-
-		private bool derefTags;
-
-		private bool first = true;
-
-		/// <summary>Initialize this advertiser with a repository for peeling tags.</summary>
-		/// <remarks>Initialize this advertiser with a repository for peeling tags.</remarks>
-		/// <param name="src">the repository to read from.</param>
-		public virtual void Init(Repository src)
-		{
-			repository = src;
-		}
-
-		/// <summary>Toggle tag peeling.</summary>
-		/// <remarks>
-		/// Toggle tag peeling.
-		/// <p>
-		/// <p>
-		/// This method must be invoked prior to any of the following:
-		/// <ul>
-		/// <li>
-		/// <see cref="Send(System.Collections.Generic.IDictionary{K, V})">Send(System.Collections.Generic.IDictionary&lt;K, V&gt;)
-		/// 	</see>
-		/// </ul>
-		/// </remarks>
-		/// <param name="deref">
-		/// true to show the dereferenced value of a tag as the special
-		/// ref <code>$tag^{}</code> ; false to omit it from the output.
-		/// </param>
-		public virtual void SetDerefTags(bool deref)
-		{
-			derefTags = deref;
-		}
-
-		/// <summary>Add one protocol capability to the initial advertisement.</summary>
-		/// <remarks>
-		/// Add one protocol capability to the initial advertisement.
-		/// <p>
-		/// This method must be invoked prior to any of the following:
-		/// <ul>
-		/// <li>
-		/// <see cref="Send(System.Collections.Generic.IDictionary{K, V})">Send(System.Collections.Generic.IDictionary&lt;K, V&gt;)
-		/// 	</see>
-		/// <li>
-		/// <see cref="AdvertiseHave(NGit.AnyObjectId)">AdvertiseHave(NGit.AnyObjectId)</see>
-		/// </ul>
-		/// </remarks>
-		/// <param name="name">
-		/// the name of a single protocol capability supported by the
-		/// caller. The set of capabilities are sent to the client in the
-		/// advertisement, allowing the client to later selectively enable
-		/// features it recognizes.
-		/// </param>
-		public virtual void AdvertiseCapability(string name)
-		{
-			capablities.AddItem(name);
-		}
-
-		/// <summary>Format an advertisement for the supplied refs.</summary>
-		/// <remarks>Format an advertisement for the supplied refs.</remarks>
-		/// <param name="refs">
-		/// zero or more refs to format for the client. The collection is
-		/// sorted before display if necessary, and therefore may appear
-		/// in any order.
-		/// </param>
-		/// <returns>set of ObjectIds that were advertised to the client.</returns>
-		/// <exception cref="System.IO.IOException">
-		/// the underlying output stream failed to write out an
-		/// advertisement record.
-		/// </exception>
-		public virtual ICollection<ObjectId> Send(IDictionary<string, Ref> refs)
-		{
-			foreach (Ref refit in GetSortedRefs(refs))
-			{
-				Ref @ref = refit;
-				if (@ref.GetObjectId() == null)
-				{
-					continue;
-				}
-				AdvertiseAny(@ref.GetObjectId(), @ref.GetName());
-				if (!derefTags)
-				{
-					continue;
-				}
-				if (!@ref.IsPeeled())
-				{
-					if (repository == null)
-					{
-						continue;
-					}
-					@ref = repository.Peel(@ref);
-				}
-				if (@ref.GetPeeledObjectId() != null)
-				{
-					AdvertiseAny(@ref.GetPeeledObjectId(), @ref.GetName() + "^{}");
-				}
-			}
-			return sent;
-		}
-
-		private Iterable<Ref> GetSortedRefs(IDictionary<string, Ref> all)
-		{
-			if (all is RefMap || (all is SortedDictionary<string,Ref>))
-			{
-				return all.Values.AsIterable ();
-			}
-			return RefComparator.Sort(all.Values).AsIterable ();
-		}
-
-		/// <summary>
-		/// Advertise one object is available using the magic
-		/// <code>.have</code>
-		/// .
-		/// <p>
-		/// The magic
-		/// <code>.have</code>
-		/// advertisement is not available for fetching by a
-		/// client, but can be used by a client when considering a delta base
-		/// candidate before transferring data in a push. Within the record created
-		/// by this method the ref name is simply the invalid string
-		/// <code>.have</code>
-		/// .
-		/// </summary>
-		/// <param name="id">identity of the object that is assumed to exist.</param>
-		/// <exception cref="System.IO.IOException">
-		/// the underlying output stream failed to write out an
-		/// advertisement record.
-		/// </exception>
-		public virtual void AdvertiseHave(AnyObjectId id)
-		{
-			AdvertiseAnyOnce(id, ".have");
-		}
-
-		/// <returns>true if no advertisements have been sent yet.</returns>
-		public virtual bool IsEmpty()
-		{
-			return first;
-		}
-
-		/// <exception cref="System.IO.IOException"></exception>
-		private void AdvertiseAnyOnce(AnyObjectId obj, string refName)
-		{
-			if (!sent.Contains(obj))
-			{
-				AdvertiseAny(obj, refName);
-			}
-		}
-
-		/// <exception cref="System.IO.IOException"></exception>
-		private void AdvertiseAny(AnyObjectId obj, string refName)
-		{
-			sent.AddItem(obj.ToObjectId());
-			AdvertiseId(obj, refName);
-		}
-
-		/// <summary>Advertise one object under a specific name.</summary>
-		/// <remarks>
-		/// Advertise one object under a specific name.
-		/// <p>
-		/// If the advertised object is a tag, this method does not advertise the
-		/// peeled version of it.
-		/// </remarks>
-		/// <param name="id">the object to advertise.</param>
-		/// <param name="refName">
-		/// name of the reference to advertise the object as, can be any
-		/// string not including the NUL byte.
-		/// </param>
-		/// <exception cref="System.IO.IOException">
-		/// the underlying output stream failed to write out an
-		/// advertisement record.
-		/// </exception>
-		public virtual void AdvertiseId(AnyObjectId id, string refName)
-		{
-			tmpLine.Length = 0;
-			id.CopyTo(tmpId, tmpLine);
-			tmpLine.Append(' ');
-			tmpLine.Append(refName);
-			if (first)
-			{
+		public override void AdvertiseId(AnyObjectId id, string refName) {
+			id.CopyTo(binArr, 0);
+			binArr[Constants.OBJECT_ID_STRING_LENGTH] = unchecked((byte)(' '));
+			binBuf.Position(Constants.OBJECT_ID_STRING_LENGTH + 1);
+			Append(refName);
+			if (first) {
 				first = false;
-				if (!capablities.IsEmpty())
-				{
-					tmpLine.Append('\0');
-					foreach (string capName in capablities)
-					{
-						tmpLine.Append(' ');
-						tmpLine.Append(capName);
+				if (!capablities.IsEmpty()) {
+					Append('\u0000');
+					foreach (string cap in capablities) {
+						Append(' ');
+						Append(cap);
 					}
-					tmpLine.Append(' ');
 				}
 			}
-			tmpLine.Append('\n');
-			WriteOne(tmpLine);
+			Append('\n');
+			pckOut.WritePacket(binArr, 0, binBuf.Position());
 		}
 
-		/// <summary>Write a single advertisement line.</summary>
-		/// <remarks>Write a single advertisement line.</remarks>
-		/// <param name="line">
-		/// the advertisement line to be written. The line always ends
-		/// with LF. Never null or the empty string.
-		/// </param>
-		/// <exception cref="System.IO.IOException">
-		/// the underlying output stream failed to write out an
-		/// advertisement record.
-		/// </exception>
-		protected internal abstract void WriteOne(CharSequence line);
+		internal void Append(string str) {
+			int n = str.Length;
+			if (n > chArr.Length) {
+				chArr = new char[n + 256];
+				chBuf = CharBuffer.Wrap(chArr);
+			}
+			str.GetChars(0, n, chArr, 0);
+			chBuf.Position(0).Limit(n);
+			utf8.Reset();
+			for (; ; ) {
+				CoderResult cr = utf8.Encode(chBuf, binBuf, true);
+				if (cr.IsOverflow()) {
+					Grow();
+				}
+				else if (cr.IsUnderflow()) {
+					break;
+				}
+				else {
+					cr.ThrowException();
+				}
+			}
+		}
 
-		/// <summary>Mark the end of the advertisements.</summary>
-		/// <remarks>Mark the end of the advertisements.</remarks>
-		/// <exception cref="System.IO.IOException">
-		/// the underlying output stream failed to write out an
-		/// advertisement record.
-		/// </exception>
-		protected internal abstract void End();
+		internal void Append(int b) {
+			if (!binBuf.HasRemaining()) {
+				Grow();
+			}
+			binBuf.Put((byte)b);
+		}
+
+		internal void Grow() {
+			int cnt = binBuf.Position();
+			byte[] tmp = new byte[binArr.Length << 1];
+			JavaSystem.Arraycopy(binArr, 0, tmp, 0, cnt);
+			binArr = tmp;
+			binBuf = ByteBuffer.Wrap(binArr);
+			binBuf.Position(cnt);
+		}
+
+		protected internal override void WriteOne(CharSequence line) {
+			pckOut.WriteString(line.ToString());
+		}
+
+		protected internal override void End() {
+			pckOut.End();
+		}
+
+		private void Init_() {
+			binBuf = ByteBuffer.Wrap(binArr);
+			chBuf = CharBuffer.Wrap(chArr);
+		}
 	}
+
+	private readonly StringBuilder tmpLine = new StringBuilder(100);
+
+	private readonly char[] tmpId = new char[Constants.OBJECT_ID_STRING_LENGTH];
+
+	internal readonly Set<string> capablities = new LinkedHashSet<string>();
+
+	private readonly Set<ObjectId> sent = new HashSet<ObjectId>();
+
+	private Repository repository;
+
+	private bool derefTags;
+
+	internal bool first = true;
+
+	private bool useProtocolV2;
+
+	/* only used in protocol v2 */
+	private readonly Map<string, string> symrefs = new HashMap<string, string>();
+
+	/*
+	 * Initialize this advertiser with a repository for peeling tags.
+	 *
+	 * @param src
+	 *            the repository to read from.
+	 */
+	public virtual void Init(Repository src) {
+		repository = src;
+	}
+
+	/*
+	 * Set whether this advertiser should use protocol v2
+	 *
+	 * @param b
+	 *            true if this advertiser should advertise using the protocol v2
+	 *            format, false otherwise
+	 * @since 5.0
+	 */
+	public virtual void SetUseProtocolV2(bool b) {
+		useProtocolV2 = b;
+	}
+
+	/*
+	 * Toggle tag peeling.
+	 * <p>
+	 *
+	 * This method must be invoked prior to any of the following:
+	 * <ul>
+	 * <li>{@link #send(Collection)}</li>
+	 * </ul>
+	 *
+	 * @param deref
+	 *            true to show the dereferenced value of a tag as the special
+	 *            ref <code>$tag^{}</code> ; false to omit it from the output.
+	 */
+	public virtual void SetDerefTags(bool deref) {
+		derefTags = deref;
+	}
+
+	/*
+	 * Add one protocol capability to the initial advertisement.
+	 * <p>
+	 * This method must be invoked prior to any of the following:
+	 * <ul>
+	 * <li>{@link #send(Collection)}</li>
+	 * <li>{@link #advertiseHave(AnyObjectId)}</li>
+	 * </ul>
+	 *
+	 * @param name
+	 *            the name of a single protocol capability supported by the
+	 *            caller. The set of capabilities are sent to the client in the
+	 *            advertisement, allowing the client to later selectively enable
+	 *            features it recognizes.
+	 */
+	public virtual void AdvertiseCapability(string name) {
+		capablities.Add(name);
+	}
+
+	/*
+	 * Add one protocol capability with a value ({@code "name=value"}).
+	 *
+	 * @param name
+	 *            name of the capability.
+	 * @param value
+	 *            value. If null the capability will not be added.
+	 * @since 4.0
+	 */
+	public virtual void AdvertiseCapability(string name, string value) {
+		if (value != null) {
+			capablities.Add(name + '=' + value);
+		}
+	}
+
+	/*
+	 * Add a symbolic ref to capabilities.
+	 * <p>
+	 * This method must be invoked prior to any of the following:
+	 * <ul>
+	 * <li>{@link #send(Collection)}</li>
+	 * <li>{@link #advertiseHave(AnyObjectId)}</li>
+	 * </ul>
+	 *
+	 * @param from
+	 *            The symbolic ref, e.g. "HEAD"
+	 * @param to
+	 *            The real ref it points to, e.g. "refs/heads/master"
+	 * @since 3.6
+	 */
+	public virtual void AddSymref(string from, string to) {
+		if (useProtocolV2) {
+			symrefs.Put(from, to);
+		}
+		else {
+			AdvertiseCapability(GitProtocolConstants.OPTION_SYMREF, from + ':' + to);
+		}
+	}
+
+	/*
+	 * Format an advertisement for the supplied refs.
+	 *
+	 * @param refs
+	 *            zero or more refs to format for the client. The collection is
+	 *            sorted before display if necessary, and therefore may appear
+	 *            in any order.
+	 * @return set of ObjectIds that were advertised to the client.
+	 * @throws java.io.IOException
+	 *             the underlying output stream failed to write out an
+	 *             advertisement record.
+	 * @since 5.0
+	 */
+	public virtual Set<ObjectId> Send(Collection<Ref> refs) {
+		foreach (Ref @ref_each in RefComparator.Sort(refs)) {
+			Ref @ref = @ref_each;
+			// TODO(jrn) revive the SortedMap optimization e.g. by introducing
+			// SortedList
+			ObjectId objectId = @ref.GetObjectId();
+			if (objectId == null) {
+				continue;
+			}
+			if (useProtocolV2) {
+				string symrefPart = symrefs.ContainsKey(@ref.GetName()) ? (' ' + GitProtocolConstants.REF_ATTR_SYMREF_TARGET + symrefs.Get(@ref.GetName())) : "";
+				//$NON-NLS-1$
+				string peelPart = "";
+				//$NON-NLS-1$
+				if (derefTags) {
+					if (!@ref.IsPeeled() && repository != null) {
+						@ref = repository.GetRefDatabase().Peel(@ref);
+					}
+					ObjectId peeledObjectId = @ref.GetPeeledObjectId();
+					if (peeledObjectId != null) {
+						peelPart = ' ' + GitProtocolConstants.REF_ATTR_PEELED + peeledObjectId.GetName();
+					}
+				}
+				WriteOne(Strings.Chars(objectId.GetName() + " " + @ref.GetName() + symrefPart + peelPart + "\n"));
+				//$NON-NLS-1$
+				continue;
+			}
+			AdvertiseAny(objectId, @ref.GetName());
+			if (!derefTags) {
+				continue;
+			}
+			if (!@ref.IsPeeled()) {
+				if (repository == null) {
+					continue;
+				}
+				@ref = repository.GetRefDatabase().Peel(@ref);
+			}
+			if (@ref.GetPeeledObjectId() != null) {
+				AdvertiseAny(@ref.GetPeeledObjectId(), @ref.GetName() + "^{}");
+			}
+			//$NON-NLS-1$
+		}
+		return sent;
+	}
+
+	/*
+	 * Advertise one object is available using the magic {@code .have}.
+	 * <p>
+	 * The magic {@code .have} advertisement is not available for fetching by a
+	 * client, but can be used by a client when considering a delta base
+	 * candidate before transferring data in a push. Within the record created
+	 * by this method the ref name is simply the invalid string {@code .have}.
+	 *
+	 * @param id
+	 *            identity of the object that is assumed to exist.
+	 * @throws java.io.IOException
+	 *             the underlying output stream failed to write out an
+	 *             advertisement record.
+	 */
+	public virtual void AdvertiseHave(AnyObjectId id) {
+		AdvertiseAnyOnce(id, ".have");
+		//$NON-NLS-1$
+	}
+
+	/*
+	 * Whether no advertisements have been sent yet.
+	 *
+	 * @return true if no advertisements have been sent yet.
+	 */
+	public virtual bool IsEmpty() {
+		return first;
+	}
+
+	private void AdvertiseAnyOnce(AnyObjectId obj, string refName) {
+		if (!sent.Contains(obj)) {
+			AdvertiseAny(obj, refName);
+		}
+	}
+
+	private void AdvertiseAny(AnyObjectId obj, string refName) {
+		sent.Add(obj.ToObjectId());
+		AdvertiseId(obj, refName);
+	}
+
+	/*
+	 * Advertise one object under a specific name.
+	 * <p>
+	 * If the advertised object is a tag, this method does not advertise the
+	 * peeled version of it.
+	 *
+	 * @param id
+	 *            the object to advertise.
+	 * @param refName
+	 *            name of the reference to advertise the object as, can be any
+	 *            string not including the NUL byte.
+	 * @throws java.io.IOException
+	 *             the underlying output stream failed to write out an
+	 *             advertisement record.
+	 */
+	public virtual void AdvertiseId(AnyObjectId id, string refName) {
+		tmpLine.SetLength(0);
+		id.CopyTo(tmpId, tmpLine);
+		tmpLine.Append(' ');
+		tmpLine.Append(refName);
+		if (first) {
+			first = false;
+			if (!capablities.IsEmpty()) {
+				tmpLine.Append('\u0000');
+				foreach (string capName in capablities) {
+					tmpLine.Append(' ');
+					tmpLine.Append(capName);
+				}
+				tmpLine.Append(' ');
+			}
+		}
+		tmpLine.Append('\n');
+		WriteOne(tmpLine);
+	}
+
+	/*
+	 * Write a single advertisement line.
+	 *
+	 * @param line
+	 *            the advertisement line to be written. The line always ends
+	 *            with LF. Never null or the empty string.
+	 * @throws java.io.IOException
+	 *             the underlying output stream failed to write out an
+	 *             advertisement record.
+	 */
+	protected internal abstract void WriteOne(CharSequence line);
+
+	/*
+	 * Mark the end of the advertisements.
+	 *
+	 * @throws java.io.IOException
+	 *             the underlying output stream failed to write out an
+	 *             advertisement record.
+	 */
+	protected internal abstract void End();
 }

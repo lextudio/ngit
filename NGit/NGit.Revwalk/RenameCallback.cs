@@ -1,71 +1,53 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2011, GEBIT Solutions and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Revwalk;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using NGit.Diff;
-using NGit.Revwalk;
 using Sharpen;
+using DiffEntry = NGit.Diff.DiffEntry;
 
-namespace NGit.Revwalk
-{
-	/// <summary>
-	/// An instance of this class can be used in conjunction with a
-	/// <see cref="FollowFilter">FollowFilter</see>
-	/// . Whenever a rename has been detected during a revision
-	/// walk, it will be reported here.
-	/// </summary>
-	/// <seealso cref="FollowFilter.SetRenameCallback(RenameCallback)">FollowFilter.SetRenameCallback(RenameCallback)
-	/// 	</seealso>
-	public abstract class RenameCallback
-	{
-		/// <summary>
-		/// Called whenever a diff was found that is actually a rename or copy of a
-		/// file.
-		/// </summary>
-		/// <remarks>
-		/// Called whenever a diff was found that is actually a rename or copy of a
-		/// file.
-		/// </remarks>
-		/// <param name="entry">the entry representing the rename/copy</param>
-		public abstract void Renamed(DiffEntry entry);
+/*
+ * An instance of this class can be used in conjunction with a
+ * {@link org.eclipse.jgit.revwalk.FollowFilter}. Whenever a rename has been
+ * detected during a revision walk, it will be reported here.
+ *
+ * @see FollowFilter#setRenameCallback(RenameCallback)
+ */
+public abstract class RenameCallback {
+	/*
+	 * Called whenever a diff was found that is actually a rename or copy of a
+	 * file.
+	 *
+	 * <p>Subclass of this class have to override this to receive diffEntry for
+	 * the rename.
+	 *
+	 * @param entry
+	 *            the entry representing the rename/copy
+	 */
+	public abstract void Renamed(DiffEntry entry);
+
+	/*
+	 * Called whenever a diff was found that is actually a rename or copy of a
+	 * file along with the commit that caused it.
+	 *
+	 * <p>Subclass of this class have an option to override this if it wants to
+	 * know what commit generated the diffEntry. Otherwise defaults to the
+	 * {@link RenameCallback#renamed(DiffEntry)} function.
+	 *
+	 * @param entry
+	 *            the entry representing the rename/copy
+	 * @param commit
+	 *            commit at which callback occurred
+	 *
+	 * @since 6.7
+	 */
+	public virtual void Renamed(DiffEntry entry, RevCommit commit) {
+		Renamed(entry);
 	}
 }

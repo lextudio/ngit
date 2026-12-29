@@ -1,377 +1,330 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, 2021 Google Inc. and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Diff;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System;
-using System.IO;
-using NGit;
-using NGit.Diff;
-using NGit.Errors;
-using NGit.Treewalk;
-using NGit.Treewalk.Filter;
 using Sharpen;
+using Constants = NGit.Constants;
+using LargeObjectException = NGit.Errors.LargeObjectException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
+using ObjectId = NGit.ObjectId;
+using ObjectLoader = NGit.ObjectLoader;
+using ObjectReader = NGit.ObjectReader;
+using ObjectStream = NGit.ObjectStream;
+using PathFilter = NGit.Treewalk.Filter.PathFilter;
+using TreeWalk = NGit.Treewalk.TreeWalk;
+using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-namespace NGit.Diff
-{
-	/// <summary>
-	/// Supplies the content of a file for
-	/// <see cref="DiffFormatter">DiffFormatter</see>
-	/// .
-	/// <p>
-	/// A content source is not thread-safe. Sources may contain state, including
-	/// information about the last ObjectLoader they returned. Callers must be
-	/// careful to ensure there is no more than one ObjectLoader pending on any
-	/// source, at any time.
-	/// </summary>
-	public abstract class ContentSource
-	{
-		/// <summary>Construct a content source for an ObjectReader.</summary>
-		/// <remarks>Construct a content source for an ObjectReader.</remarks>
-		/// <param name="reader">the reader to obtain blobs from.</param>
-		/// <returns>a source wrapping the reader.</returns>
-		public static ContentSource Create(ObjectReader reader)
-		{
-			return new ContentSource.ObjectReaderSource(reader);
+/*
+ * Supplies the content of a file for
+ * {@link org.eclipse.jgit.diff.DiffFormatter}.
+ * <p>
+ * A content source is not thread-safe. Sources may contain state, including
+ * information about the last ObjectLoader they returned. Callers must be
+ * careful to ensure there is no more than one ObjectLoader pending on any
+ * source, at any time.
+ */
+public abstract class ContentSource {
+	/*
+	 * Construct a content source for an ObjectReader.
+	 *
+	 * @param reader
+	 *            the reader to obtain blobs from.
+	 * @return a source wrapping the reader.
+	 */
+	public static ContentSource Create(ObjectReader reader) {
+		return new ContentSource.ObjectReaderSource(reader);
+	}
+
+	/*
+	 * Construct a content source for a working directory.
+	 *
+	 * If the iterator is a {@link org.eclipse.jgit.treewalk.FileTreeIterator}
+	 * an optimized version is used that doesn't require seeking through a
+	 * TreeWalk.
+	 *
+	 * @param iterator
+	 *            the iterator to obtain source files through.
+	 * @return a content source wrapping the iterator.
+	 */
+	public static ContentSource Create(WorkingTreeIterator iterator) {
+		return new ContentSource.WorkingTreeSource(iterator);
+	}
+
+	/*
+	 * Determine the size of the object.
+	 *
+	 * @param path
+	 *            the path of the file, relative to the root of the repository.
+	 * @param id
+	 *            blob id of the file, if known.
+	 * @return the size in bytes.
+	 * @throws java.io.IOException
+	 *             the file cannot be accessed.
+	 */
+	public abstract long Size(string path, ObjectId id);
+
+	/*
+	 * Open the object.
+	 *
+	 * @param path
+	 *            the path of the file, relative to the root of the repository.
+	 * @param id
+	 *            blob id of the file, if known.
+	 * @return a loader that can supply the content of the file. The loader must
+	 *         be used before another loader can be obtained from this same
+	 *         source.
+	 * @throws java.io.IOException
+	 *             the file cannot be accessed.
+	 */
+	public abstract ObjectLoader Open(string path, ObjectId id);
+
+	/*
+	 * Closes the used resources like ObjectReader, TreeWalk etc. Default
+	 * implementation does nothing.
+	 *
+	 * @since 6.2
+	 */
+	public virtual void Close() {
+		// Do nothing
+	}
+
+	/*
+	 * Checks if the source is from "working tree", so it can be accessed as a
+	 * file directly.
+	 *
+	 * @since 6.2
+	 *
+	 * @return true if working tree source and false otherwise (loader must be
+	 *         used)
+	 */
+	public virtual bool IsWorkingTreeSource() {
+		return false;
+	}
+
+	internal class ObjectReaderSource : ContentSource {
+		internal readonly ObjectReader reader;
+
+		internal ObjectReaderSource(ObjectReader reader) {
+			this.reader = reader;
 		}
 
-		/// <summary>Construct a content source for a working directory.</summary>
-		/// <remarks>
-		/// Construct a content source for a working directory.
-		/// If the iterator is a
-		/// <see cref="NGit.Treewalk.FileTreeIterator">NGit.Treewalk.FileTreeIterator</see>
-		/// an optimized version is
-		/// used that doesn't require seeking through a TreeWalk.
-		/// </remarks>
-		/// <param name="iterator">the iterator to obtain source files through.</param>
-		/// <returns>a content source wrapping the iterator.</returns>
-		public static ContentSource Create(WorkingTreeIterator iterator)
-		{
-			if (iterator is FileTreeIterator)
-			{
-				FileTreeIterator i = (FileTreeIterator)iterator;
-				return new ContentSource.FileSource(i.GetDirectory());
-			}
-			return new ContentSource.WorkingTreeSource(iterator);
-		}
-
-		/// <summary>Determine the size of the object.</summary>
-		/// <remarks>Determine the size of the object.</remarks>
-		/// <param name="path">the path of the file, relative to the root of the repository.</param>
-		/// <param name="id">blob id of the file, if known.</param>
-		/// <returns>the size in bytes.</returns>
-		/// <exception cref="System.IO.IOException">the file cannot be accessed.</exception>
-		public abstract long Size(string path, ObjectId id);
-
-		/// <summary>Open the object.</summary>
-		/// <remarks>Open the object.</remarks>
-		/// <param name="path">the path of the file, relative to the root of the repository.</param>
-		/// <param name="id">blob id of the file, if known.</param>
-		/// <returns>
-		/// a loader that can supply the content of the file. The loader must
-		/// be used before another loader can be obtained from this same
-		/// source.
-		/// </returns>
-		/// <exception cref="System.IO.IOException">the file cannot be accessed.</exception>
-		public abstract ObjectLoader Open(string path, ObjectId id);
-
-		private class ObjectReaderSource : ContentSource
-		{
-			private readonly ObjectReader reader;
-
-			internal ObjectReaderSource(ObjectReader reader)
-			{
-				this.reader = reader;
-			}
-
-			/// <exception cref="System.IO.IOException"></exception>
-			public override long Size(string path, ObjectId id)
-			{
+		public override long Size(string path, ObjectId id) {
+			try {
 				return reader.GetObjectSize(id, Constants.OBJ_BLOB);
 			}
-
-			/// <exception cref="System.IO.IOException"></exception>
-			public override ObjectLoader Open(string path, ObjectId id)
-			{
-				return reader.Open(id, Constants.OBJ_BLOB);
+			catch (MissingObjectException ignore) {
+				return 0;
 			}
 		}
 
-		private class WorkingTreeSource : ContentSource
-		{
-			private readonly TreeWalk tw;
+		public override ObjectLoader Open(string path, ObjectId id) {
+			return reader.Open(id, Constants.OBJ_BLOB);
+		}
 
-			private readonly WorkingTreeIterator iterator;
+		public override void Close() {
+			reader.Close();
+		}
 
-			private string current;
+		public override bool IsWorkingTreeSource() {
+			return false;
+		}
+	}
 
-			private WorkingTreeIterator ptr;
+	internal class WorkingTreeSource : ContentSource {
+		internal readonly TreeWalk tw;
 
-			internal WorkingTreeSource(WorkingTreeIterator iterator)
-			{
-				this.tw = new TreeWalk((ObjectReader)null);
-				this.iterator = iterator;
+		internal readonly WorkingTreeIterator iterator;
+
+		internal string current;
+
+		internal WorkingTreeIterator ptr;
+
+		internal WorkingTreeSource(WorkingTreeIterator iterator) {
+			this.tw = new TreeWalk(iterator.GetRepository(), (ObjectReader)(null));
+			this.tw.SetRecursive(true);
+			this.iterator = iterator;
+		}
+
+		public override long Size(string path, ObjectId id) {
+			Seek(path);
+			return ptr.GetEntryLength();
+		}
+
+		internal sealed class ObjectLoader_1 : ObjectLoader {
+			internal ObjectLoader_1(ContentSource.WorkingTreeSource outer_, long val_entrySize) {
+				this.outer_ = outer_;
+				this.val_entrySize = val_entrySize;
 			}
 
-			/// <exception cref="System.IO.IOException"></exception>
-			public override long Size(string path, ObjectId id)
-			{
-				Seek(path);
-				return ptr.GetEntryLength();
+			public override long GetSize() {
+				return val_entrySize;
 			}
 
-			/// <exception cref="System.IO.IOException"></exception>
-			public override ObjectLoader Open(string path, ObjectId id)
-			{
-				Seek(path);
-				return new _ObjectLoader_173(this);
+			public override int GetType() {
+				return outer_.ptr.GetEntryFileMode().GetObjectType();
 			}
 
-			private sealed class _ObjectLoader_173 : ObjectLoader
-			{
-				public _ObjectLoader_173(WorkingTreeSource _enclosing)
-				{
-					this._enclosing = _enclosing;
-				}
-
-				public override long GetSize()
-				{
-					return this._enclosing.ptr.GetEntryLength();
-				}
-
-				public override int GetType()
-				{
-					return this._enclosing.ptr.EntryFileMode.GetObjectType();
-				}
-
-				/// <exception cref="NGit.Errors.MissingObjectException"></exception>
-				/// <exception cref="System.IO.IOException"></exception>
-				public override ObjectStream OpenStream()
-				{
-					long contentLength = this._enclosing.ptr.GetEntryContentLength();
-					InputStream @in = this._enclosing.ptr.OpenEntryStream();
-					@in = new BufferedInputStream(@in);
-					return new ObjectStream.Filter(this.GetType(), contentLength, @in);
-				}
-
-				public override bool IsLarge()
-				{
-					return true;
-				}
-
-				/// <exception cref="NGit.Errors.LargeObjectException"></exception>
-				public override byte[] GetCachedBytes()
-				{
-					throw new LargeObjectException();
-				}
-
-				private readonly WorkingTreeSource _enclosing;
+			public override ObjectStream OpenStream() {
+				long contentLength = val_entrySize;
+				InputStream @in = outer_.ptr.OpenEntryStream();
+				@in = new BufferedInputStream(@in);
+				return new ObjectStream.Filter(GetType(), contentLength, @in);
 			}
 
-			/// <exception cref="System.IO.IOException"></exception>
-			private void Seek(string path)
-			{
-				if (!path.Equals(current))
-				{
-					iterator.Reset();
-					tw.Reset();
-					tw.AddTree(iterator);
-					tw.Filter = PathFilter.Create(path);
-					current = path;
-					if (!tw.Next())
-					{
-						throw new FileNotFoundException(path);
-					}
-					ptr = tw.GetTree<WorkingTreeIterator>(0);
-					if (ptr == null)
-					{
-						throw new FileNotFoundException(path);
-					}
+			public override bool IsLarge() {
+				return true;
+			}
+
+			public override byte[] GetCachedBytes() {
+				throw new LargeObjectException();
+			}
+
+			internal readonly long val_entrySize;
+
+			internal readonly ContentSource.WorkingTreeSource outer_;
+		}
+
+		public override ObjectLoader Open(string path, ObjectId id) {
+			Seek(path);
+			long entrySize = ptr.GetEntryContentLength();
+			return new ObjectLoader_1(this, entrySize);
+		}
+
+		internal void Seek(string path) {
+			if (!path.Equals(current)) {
+				iterator.Reset();
+				// Possibly this iterator had an associated DirCacheIterator,
+				// but we have no access to it and thus don't know about it.
+				// We have to reset this iterator here to work without
+				// DirCacheIterator and to descend always into ignored
+				// directories. Otherwise we might not find tracked files below
+				// ignored folders. Since we're looking only for a single
+				// specific path this is not a performance problem.
+				iterator.SetWalkIgnoredDirectories(true);
+				iterator.SetDirCacheIterator(null, -1);
+				tw.Reset();
+				tw.AddTree(iterator);
+				tw.SetFilter(PathFilter.Create(path));
+				current = path;
+				if (!tw.Next()) {
+					throw new System.IO.FileNotFoundException(path);
+				}
+				ptr = tw.GetTree<WorkingTreeIterator>(0, typeof(WorkingTreeIterator));
+				if (ptr == null) {
+					throw new System.IO.FileNotFoundException(path);
 				}
 			}
 		}
 
-		private class FileSource : ContentSource
-		{
-			private readonly FilePath root;
+		public override void Close() {
+			tw.Close();
+		}
 
-			internal FileSource(FilePath root)
-			{
-				this.root = root;
-			}
+		public override bool IsWorkingTreeSource() {
+			return true;
+		}
+	}
 
-			/// <exception cref="System.IO.IOException"></exception>
-			public override long Size(string path, ObjectId id)
-			{
-				return new FilePath(root, path).Length();
-			}
+	/* A pair of sources to access the old and new sides of a DiffEntry. */
+	public sealed class Pair {
+		internal readonly ContentSource oldSource;
 
-			/// <exception cref="System.IO.IOException"></exception>
-			public override ObjectLoader Open(string path, ObjectId id)
-			{
-				FilePath p = new FilePath(root, path);
-				if (!p.IsFile())
-				{
-					throw new FileNotFoundException(path);
-				}
-				return new _ObjectLoader_238(p);
-			}
+		internal readonly ContentSource newSource;
 
-			private sealed class _ObjectLoader_238 : ObjectLoader
-			{
-				public _ObjectLoader_238(FilePath p)
-				{
-					this.p = p;
-				}
+		/*
+		 * Construct a pair of sources.
+		 *
+		 * @param oldSource
+		 *            source to read the old side of a DiffEntry.
+		 * @param newSource
+		 *            source to read the new side of a DiffEntry.
+		 */
+		public Pair(ContentSource oldSource, ContentSource newSource) {
+			this.oldSource = oldSource;
+			this.newSource = newSource;
+		}
 
-				public override long GetSize()
-				{
-					return p.Length();
-				}
-
-				public override int GetType()
-				{
-					return Constants.OBJ_BLOB;
-				}
-
-				/// <exception cref="NGit.Errors.MissingObjectException"></exception>
-				/// <exception cref="System.IO.IOException"></exception>
-				public override ObjectStream OpenStream()
-				{
-					FileInputStream @in = new FileInputStream(p);
-					long sz = @in.GetChannel().Size();
-					int type = this.GetType();
-					BufferedInputStream b = new BufferedInputStream(@in);
-					return new ObjectStream.Filter(type, sz, b);
-				}
-
-				public override bool IsLarge()
-				{
-					return true;
-				}
-
-				/// <exception cref="NGit.Errors.LargeObjectException"></exception>
-				public override byte[] GetCachedBytes()
-				{
-					throw new LargeObjectException();
-				}
-
-				private readonly FilePath p;
+		/*
+		 * Determine the size of the object.
+		 *
+		 * @param side
+		 *            which side of the entry to read (OLD or NEW).
+		 * @param ent
+		 *            the entry to examine.
+		 * @return the size in bytes.
+		 * @throws IOException
+		 *             the file cannot be accessed.
+		 */
+		public long Size(DiffEntry.Side side, DiffEntry ent) {
+			switch (side.Ordinal()) {
+			case 0 /* OLD */:
+				return oldSource.Size(ent.oldPath, ent.oldId.ToObjectId());
+			case 1 /* NEW */:
+				return newSource.Size(ent.newPath, ent.newId.ToObjectId());
+			default:
+				throw new System.ArgumentException();
 			}
 		}
 
-		/// <summary>A pair of sources to access the old and new sides of a DiffEntry.</summary>
-		/// <remarks>A pair of sources to access the old and new sides of a DiffEntry.</remarks>
-		public sealed class Pair
-		{
-			private readonly ContentSource oldSource;
-
-			private readonly ContentSource newSource;
-
-			/// <summary>Construct a pair of sources.</summary>
-			/// <remarks>Construct a pair of sources.</remarks>
-			/// <param name="oldSource">source to read the old side of a DiffEntry.</param>
-			/// <param name="newSource">source to read the new side of a DiffEntry.</param>
-			public Pair(ContentSource oldSource, ContentSource newSource)
-			{
-				this.oldSource = oldSource;
-				this.newSource = newSource;
+		/*
+		 * Open the object.
+		 *
+		 * @param side
+		 *            which side of the entry to read (OLD or NEW).
+		 * @param ent
+		 *            the entry to examine.
+		 * @return a loader that can supply the content of the file. The loader
+		 *         must be used before another loader can be obtained from this
+		 *         same source.
+		 * @throws IOException
+		 *             the file cannot be accessed.
+		 */
+		public ObjectLoader Open(DiffEntry.Side side, DiffEntry ent) {
+			switch (side.Ordinal()) {
+			case 0 /* OLD */:
+				return oldSource.Open(ent.oldPath, ent.oldId.ToObjectId());
+			case 1 /* NEW */:
+				return newSource.Open(ent.newPath, ent.newId.ToObjectId());
+			default:
+				throw new System.ArgumentException();
 			}
+		}
 
-			/// <summary>Determine the size of the object.</summary>
-			/// <remarks>Determine the size of the object.</remarks>
-			/// <param name="side">which side of the entry to read (OLD or NEW).</param>
-			/// <param name="ent">the entry to examine.</param>
-			/// <returns>the size in bytes.</returns>
-			/// <exception cref="System.IO.IOException">the file cannot be accessed.</exception>
-			public long Size(DiffEntry.Side side, DiffEntry ent)
-			{
-				switch (side)
-				{
-					case DiffEntry.Side.OLD:
-					{
-						return oldSource.Size(ent.oldPath, ent.oldId.ToObjectId());
-					}
+		/*
+		 * Closes used resources.
+		 *
+		 * @since 6.2
+		 */
+		public void Close() {
+			oldSource.Close();
+			newSource.Close();
+		}
 
-					case DiffEntry.Side.NEW:
-					{
-						return newSource.Size(ent.newPath, ent.newId.ToObjectId());
-					}
-
-					default:
-					{
-						throw new ArgumentException();
-					}
-				}
-			}
-
-			/// <summary>Open the object.</summary>
-			/// <remarks>Open the object.</remarks>
-			/// <param name="side">which side of the entry to read (OLD or NEW).</param>
-			/// <param name="ent">the entry to examine.</param>
-			/// <returns>
-			/// a loader that can supply the content of the file. The loader
-			/// must be used before another loader can be obtained from this
-			/// same source.
-			/// </returns>
-			/// <exception cref="System.IO.IOException">the file cannot be accessed.</exception>
-			public ObjectLoader Open(DiffEntry.Side side, DiffEntry ent)
-			{
-				switch (side)
-				{
-					case DiffEntry.Side.OLD:
-					{
-						return oldSource.Open(ent.oldPath, ent.oldId.ToObjectId());
-					}
-
-					case DiffEntry.Side.NEW:
-					{
-						return newSource.Open(ent.newPath, ent.newId.ToObjectId());
-					}
-
-					default:
-					{
-						throw new ArgumentException();
-					}
-				}
+		/*
+		 * Checks if source (side) is a "working tree".
+		 *
+		 * @since 6.2
+		 *
+		 * @param side
+		 *            which side of the entry to read (OLD or NEW).
+		 * @return is the source a "working tree"
+		 *
+		 */
+		public bool IsWorkingTreeSource(DiffEntry.Side side) {
+			switch (side.Ordinal()) {
+			case 0 /* OLD */:
+				return oldSource.IsWorkingTreeSource();
+			case 1 /* NEW */:
+				return newSource.IsWorkingTreeSource();
+			default:
+				throw new System.ArgumentException();
 			}
 		}
 	}

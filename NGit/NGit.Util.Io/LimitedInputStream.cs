@@ -1,0 +1,118 @@
+/*
+ * Copyright (C) 2007 The Guava Authors
+ * Copyright (C) 2014, Sasa Zivkov <sasa.zivkov@sap.com>, SAP AG and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Util.Io;
+
+using Sharpen;
+using JGitText = NGit.Internal.JGitText;
+
+/*
+ * Wraps a {@link java.io.InputStream}, limiting the number of bytes which can
+ * be read.
+ *
+ * This class was copied and modifed from the Google Guava 16.0. Differently
+ * from the original Guava code, when a caller tries to read from this stream
+ * past the given limit and the wrapped stream hasn't yet reached its EOF this
+ * class will call the limitExceeded method instead of returning EOF.
+ *
+ * @since 3.3
+ */
+public abstract class LimitedInputStream : FilterInputStream {
+	private long left;
+
+	/* Max number of bytes to be read from the wrapped stream */
+	protected internal readonly long limit;
+
+	private long mark = -1;
+
+	/*
+	 * Create a new LimitedInputStream
+	 *
+	 * @param in an InputStream
+	 * @param limit max number of bytes to read from the InputStream
+	 */
+	protected internal LimitedInputStream(InputStream @in, long limit) : base(@in) {
+		left = limit;
+		this.limit = limit;
+	}
+
+	public override int Available() {
+		return (int)JavaMath.Min(@in.Available(), left);
+	}
+
+	// it's okay to mark even if mark isn't supported, as reset won't work
+	public override void Mark(int readLimit) {
+		lock (this) {
+			@in.Mark(readLimit);
+			mark = left;
+		}
+	}
+
+	public override int Read() {
+		if (left == 0) {
+			if (@in.Available() == 0) {
+				return -1;
+			}
+			LimitExceeded();
+		}
+		int result = @in.Read();
+		if (result != -1) {
+			--left;
+		}
+		return result;
+	}
+
+	public override int Read(byte[] b, int off, int len) {
+		if (left == 0) {
+			if (@in.Available() == 0) {
+				return -1;
+			}
+			LimitExceeded();
+		}
+		len = (int)JavaMath.Min(len, left);
+		int result = @in.Read(b, off, len);
+		if (result != -1) {
+			left -= result;
+		}
+		return result;
+	}
+
+	public override void Reset() {
+		lock (this) {
+			if (!@in.MarkSupported()) {
+				throw new System.IO.IOException(JGitText.Get().unsupportedMark);
+			}
+			if (mark == -1) {
+				throw new System.IO.IOException(JGitText.Get().unsetMark);
+			}
+			@in.Reset();
+			left = mark;
+		}
+	}
+
+	public override long Skip(long n) {
+		n = JavaMath.Min(n, left);
+		long skipped = @in.Skip(n);
+		left -= skipped;
+		return skipped;
+	}
+
+	/*
+	 * Called when trying to read past the given {@link #limit} and the wrapped
+	 * InputStream {@link #in} hasn't yet reached its EOF
+	 *
+	 * @throws java.io.IOException
+	 *             subclasses can throw an {@link java.io.IOException} when the
+	 *             limit is exceeded. The throws java.io.IOException will be
+	 *             forwarded back to the caller of the read method which read
+	 *             the stream past the limit.
+	 */
+	protected internal abstract void LimitExceeded();
+}

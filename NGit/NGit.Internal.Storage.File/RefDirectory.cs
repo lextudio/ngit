@@ -1,0 +1,1693 @@
+/*
+ * Copyright (C) 2007, Dave Watson <dwatson@mimvista.com>
+ * Copyright (C) 2009-2010, Google Inc.
+ * Copyright (C) 2007, Robin Rosenberg <robin.rosenberg@dewire.com>
+ * Copyright (C) 2006, Shawn O. Pearce <spearce@spearce.org> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Internal.Storage.File;
+
+using Sharpen;
+using Constants = NGit.Constants;
+using CoreConfig = NGit.CoreConfig;
+using FS = NGit.Util.FS;
+using FileUtils = NGit.Util.FileUtils;
+using IO = NGit.Util.IO;
+using InvalidObjectIdException = NGit.Errors.InvalidObjectIdException;
+using JGitText = NGit.Internal.JGitText;
+using LockFailedException = NGit.Errors.LockFailedException;
+using ObjectId = NGit.ObjectId;
+using ObjectIdRef = NGit.ObjectIdRef;
+using ObjectWritingException = NGit.Errors.ObjectWritingException;
+using PackRefsCommand = NGit.Api.PackRefsCommand;
+using PackedRefsTrait = NGit.PackedRefsTrait;
+using PackedRefsWriter = NGit.PackedRefsWriter;
+using ProgressMonitor = NGit.ProgressMonitor;
+using RawParseUtils = NGit.Util.RawParseUtils;
+using Ref = NGit.Ref;
+using RefComparator = NGit.RefComparator;
+using RefDatabase = NGit.RefDatabase;
+using RefMap = NGit.Util.RefMap;
+using RefUpdate = NGit.RefUpdate;
+using ReflogReader = NGit.ReflogReader;
+using RefsChangedEvent = NGit.Events.RefsChangedEvent;
+using RefsChangedListener = NGit.Events.RefsChangedListener;
+using Repository = NGit.Repository;
+using RevObject = NGit.Revwalk.RevObject;
+using RevTag = NGit.Revwalk.RevTag;
+using RevWalk = NGit.Revwalk.RevWalk;
+using StringUtils = NGit.Util.StringUtils;
+using SymbolicRef = NGit.SymbolicRef;
+
+/*
+ * Traditional file system based {@link org.eclipse.jgit.lib.RefDatabase}.
+ * <p>
+ * This is the classical reference database representation for a Git repository.
+ * References are stored in two formats: loose, and packed.
+ * <p>
+ * Loose references are stored as individual files within the {@code refs/}
+ * directory. The file name matches the reference name and the file contents is
+ * the current {@link org.eclipse.jgit.lib.ObjectId} in string form.
+ * <p>
+ * Packed references are stored in a single text file named {@code packed-refs}.
+ * In the packed format, each reference is stored on its own line. This file
+ * reduces the number of files needed for large reference spaces, reducing the
+ * overall size of a Git repository on disk.
+ */
+public class RefDirectory : RefDatabase {
+	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(RefDirectory));
+
+	/* Magic string denoting the start of a symbolic reference file. */
+	public const string SYMREF = "ref: ";
+
+	//$NON-NLS-1$
+	/* Magic string denoting the header of a packed-refs file. */
+	public const string PACKED_REFS_HEADER = "# pack-refs with:";
+
+	//$NON-NLS-1$
+	private static readonly List<int?> RETRY_SLEEP_MS = Collections.UnmodifiableList(Arrays.AsList<int?>(0, 100, 200, 400, 800, 1600));
+
+	private readonly FileRepository parent;
+
+	private readonly File gitDir;
+
+	private readonly File gitCommonDir;
+
+	internal readonly File refsDir;
+
+	internal readonly File packedRefsFile;
+
+	internal readonly File logsDir;
+
+	internal readonly File logsRefsDir;
+
+	/*
+	 * Immutable sorted list of loose references.
+	 * <p>
+	 * Symbolic references in this collection are stored unresolved, that is
+	 * their target appears to be a new reference with no ObjectId. These are
+	 * converted into resolved references during a get operation, ensuring the
+	 * live value is always returned.
+	 */
+	private readonly AtomicReference<global::NGit.Util.RefList<RefDirectory.LooseRef>> looseRefs = new AtomicReference<global::NGit.Util.RefList<RefDirectory.LooseRef>>();
+
+	/* Immutable sorted list of packed references. */
+	internal readonly AtomicReference<RefDirectory.PackedRefList> packedRefs = new AtomicReference<RefDirectory.PackedRefList>();
+
+	internal readonly AtomicReference<RefDirectory.PackedRefsRefresher> packedRefsRefresher;
+
+	/*
+	 * Lock for coordinating operations within a single process that may contend
+	 * on the {@code packed-refs} file.
+	 * <p>
+	 * All operations that write {@code packed-refs} must still acquire a
+	 * {@link LockFile} on {@link #packedRefsFile}, even after they have acquired
+	 * this lock, since there may be multiple {@link RefDirectory} instances or
+	 * other processes operating on the same repo on disk.
+	 * <p>
+	 * This lock exists so multiple threads in the same process can wait in a fair
+	 * queue without trying, failing, and retrying to acquire the on-disk lock. If
+	 * {@code RepositoryCache} is used, this lock instance will be used by all
+	 * threads.
+	 */
+	internal readonly ReentrantLock inProcessPackedRefsLock;
+
+	/*
+	 * Number of modifications made to this database.
+	 * <p>
+	 * This counter is incremented when a change is made, or detected from the
+	 * filesystem during a read operation.
+	 */
+	private readonly AtomicInteger modCnt = new AtomicInteger();
+
+	/*
+	 * Last {@link #modCnt} that we sent to listeners.
+	 * <p>
+	 * This value is compared to {@link #modCnt}, and a notification is sent to
+	 * the listeners only when it differs.
+	 */
+	private readonly AtomicInteger lastNotifiedModCnt = new AtomicInteger();
+
+	private List<int?> retrySleepMs = RETRY_SLEEP_MS;
+
+	private readonly CoreConfig coreConfig;
+
+	internal RefDirectory(RefDirectory refDb) {
+		parent = refDb.parent;
+		gitDir = refDb.gitDir;
+		gitCommonDir = refDb.gitCommonDir;
+		refsDir = refDb.refsDir;
+		logsDir = refDb.logsDir;
+		logsRefsDir = refDb.logsRefsDir;
+		packedRefsFile = refDb.packedRefsFile;
+		looseRefs.Set(refDb.looseRefs.Get());
+		packedRefs.Set(refDb.packedRefs.Get());
+		coreConfig = refDb.coreConfig;
+		packedRefsRefresher = refDb.packedRefsRefresher;
+		inProcessPackedRefsLock = refDb.inProcessPackedRefsLock;
+	}
+
+	internal RefDirectory(FileRepository db) {
+		FS fs = db.GetFS();
+		parent = db;
+		gitDir = db.GetDirectory();
+		gitCommonDir = db.GetCommonDirectory();
+		refsDir = fs.Resolve(gitCommonDir, Constants.R_REFS);
+		logsDir = fs.Resolve(gitCommonDir, Constants.LOGS);
+		logsRefsDir = fs.Resolve(gitCommonDir, Constants.L_LOGS + Constants.R_REFS);
+		packedRefsFile = fs.Resolve(gitCommonDir, Constants.PACKED_REFS);
+		looseRefs.Set(global::NGit.Util.RefList.EmptyList<RefDirectory.LooseRef>());
+		packedRefs.Set(NO_PACKED_REFS);
+		coreConfig = db.GetConfig().Get<CoreConfig>(CoreConfig.KEY);
+		packedRefsRefresher = new AtomicReference<RefDirectory.PackedRefsRefresher>();
+		inProcessPackedRefsLock = new ReentrantLock(true);
+	}
+
+	internal virtual Repository GetRepository() {
+		return parent;
+	}
+
+	internal virtual ReflogWriter NewLogWriter(bool force) {
+		return new ReflogWriter(this, force);
+	}
+
+	/*
+	 * Locate the log file on disk for a single reference name.
+	 *
+	 * @param name
+	 *            name of the ref, relative to the Git repository top level
+	 *            directory (so typically starts with refs/).
+	 * @return the log file location.
+	 */
+	public virtual File LogFor(string name) {
+		if (name.StartsWithOrdinal(Constants.R_REFS)) {
+			name = name.Substring(Constants.R_REFS.Length);
+			return new File(logsRefsDir, name);
+		}
+		return new File(logsDir, name);
+	}
+
+	/*
+	 * Create a cache of this {@link RefDirectory}.
+	 *
+	 * @return a cached RefDirectory.
+	 */
+	public virtual SnapshottingRefDirectory CreateSnapshottingRefDirectory() {
+		return new SnapshottingRefDirectory(this);
+	}
+
+	public override void Create() {
+		FileUtils.Mkdir(refsDir);
+		FileUtils.Mkdir(new File(refsDir, Constants.R_HEADS.Substring(Constants.R_REFS.Length)));
+		FileUtils.Mkdir(new File(refsDir, Constants.R_TAGS.Substring(Constants.R_REFS.Length)));
+		NewLogWriter(false).Create();
+	}
+
+	public override void Close() {
+		ClearReferences();
+	}
+
+	private void ClearReferences() {
+		looseRefs.Set(global::NGit.Util.RefList.EmptyList<RefDirectory.LooseRef>());
+		packedRefs.Set(NO_PACKED_REFS);
+	}
+
+	public override void Refresh() {
+		base.Refresh();
+		ClearReferences();
+	}
+
+	/*
+	 * {@inheritDoc}
+	 *
+	 * For a RefDirectory database, by default this packs non-symbolic, loose
+	 * tag refs into packed-refs. If {@code all} flag is set, this packs all the
+	 * non-symbolic, loose refs.
+	 */
+	public override void PackRefs(ProgressMonitor pm, PackRefsCommand packRefs) {
+		string prefix = packRefs.IsAll() ? Constants.R_REFS : Constants.R_TAGS;
+		Collection<Ref> refs = GetRefsByPrefix(prefix);
+		List<string> refsToBePacked = new ArrayList<string>(refs.Size());
+		pm.BeginTask(JGitText.Get().packRefs, refs.Size());
+		try {
+			foreach (Ref @ref in refs) {
+				if (!@ref.IsSymbolic() && @ref.GetStorage().IsLoose()) {
+					refsToBePacked.Add(@ref.GetName());
+				}
+				pm.Update(1);
+			}
+			Pack(refsToBePacked);
+		}
+		finally {
+			pm.EndTask();
+		}
+	}
+
+	public override bool IsNameConflicting(string name) {
+		// Cannot be nested within an existing reference.
+		int lastSlash = name.LastIndexOfOrdinal('/');
+		while (0 < lastSlash) {
+			string needle = name.SubstringTo(0, lastSlash);
+			if (ExactRef(needle) != null) {
+				return true;
+			}
+			lastSlash = name.LastIndexOfOrdinal('/', lastSlash - 1);
+		}
+		// Cannot be the container of an existing reference.
+		return !GetRefsByPrefix(name + '/').IsEmpty();
+	}
+
+	private Ref ReadAndResolve(string name, global::NGit.Util.RefList<Ref> packed) {
+		try {
+			Ref @ref = ReadRef(name, packed);
+			if (@ref != null) {
+				@ref = Resolve(@ref, 0, null, null, packed);
+			}
+			return @ref;
+		}
+		catch (System.IO.IOException e) {
+			if (name.Contains("/") || !(e.GetCause() is InvalidObjectIdException)) {
+				throw e;
+			}
+			// While looking for a ref outside of refs/ (e.g., 'config'), we
+			// found a non-ref file (e.g., a config file) instead.  Treat this
+			// as a ref-not-found condition.
+			return null;
+		}
+	}
+
+	public override Ref ExactRef(string name) {
+		try {
+			return ReadAndResolve(name, GetPackedRefs());
+		}
+		finally {
+			FireRefsChanged();
+		}
+	}
+
+	public override Map<string, Ref> ExactRef(params string[] refs) {
+		try {
+			global::NGit.Util.RefList<Ref> packed = GetPackedRefs();
+			Map<string, Ref> result = new HashMap<string, Ref>(refs.Length);
+			foreach (string name in refs) {
+				Ref @ref = ReadAndResolve(name, packed);
+				if (@ref != null) {
+					result.Put(name, @ref);
+				}
+			}
+			return result;
+		}
+		finally {
+			FireRefsChanged();
+		}
+	}
+
+	public override Ref FirstExactRef(params string[] refs) {
+		try {
+			global::NGit.Util.RefList<Ref> packed = GetPackedRefs();
+			foreach (string name in refs) {
+				Ref @ref = ReadAndResolve(name, packed);
+				if (@ref != null) {
+					return @ref;
+				}
+			}
+			return null;
+		}
+		finally {
+			FireRefsChanged();
+		}
+	}
+
+	public override Map<string, Ref> GetRefs(string prefix) {
+		global::NGit.Util.RefList<RefDirectory.LooseRef> oldLoose = looseRefs.Get();
+		RefDirectory.LooseScanner scan = new RefDirectory.LooseScanner(this, oldLoose);
+		scan.Scan(prefix);
+		global::NGit.Util.RefList<Ref> packed = GetPackedRefs();
+		global::NGit.Util.RefList<RefDirectory.LooseRef> loose;
+		if (scan.newLoose != null) {
+			scan.newLoose.Sort();
+			loose = scan.newLoose.ToRefList();
+			if (looseRefs.CompareAndSet(oldLoose, loose)) {
+				modCnt.IncrementAndGet();
+			}
+		}
+		else {
+			loose = oldLoose;
+		}
+		FireRefsChanged();
+		global::NGit.Util.RefList.Builder<Ref> symbolic = scan.symbolic;
+		for (int idx = 0; idx < symbolic.Size(); ) {
+			Ref symbolicRef = symbolic.Get(idx);
+			Ref resolvedRef = Resolve(symbolicRef, 0, prefix, loose, packed);
+			if (resolvedRef != null && resolvedRef.GetObjectId() != null) {
+				symbolic.Set(idx, resolvedRef);
+				idx++;
+			}
+			else {
+				// A broken symbolic reference, we have to drop it from the
+				// collections the client is about to receive. Should be a
+				// rare occurrence so pay a copy penalty.
+				symbolic.Remove(idx);
+				int toRemove = loose.Find(symbolicRef.GetName());
+				if (0 <= toRemove) {
+					loose = loose.Remove(toRemove);
+				}
+			}
+		}
+		symbolic.Sort();
+		return new RefMap(prefix, packed, Upcast(loose), symbolic.ToRefList());
+	}
+
+	public override List<Ref> GetRefsByPrefix(params string[] prefixes) {
+		return GetRefsByPrefix(StringUtils.CommonPrefix(prefixes)).ParallelStream().Filter(new PredicateLambda<Ref>((@ref) => Stream.Of<string>(prefixes).AnyMatch(new PredicateLambda<string>((arg0) => @ref.GetName().StartsWithOrdinal(arg0))))).Collect<List<Ref>, object>(Collectors.ToUnmodifiableList<Ref>());
+	}
+
+	public override List<Ref> GetAdditionalRefs() {
+		List<Ref> ret = new ArrayList<Ref>();
+		foreach (string name in RefDatabase.additionalRefsNames) {
+			Ref r = ExactRef(name);
+			if (r != null) {
+				ret.Add(r);
+			}
+		}
+		return ret;
+	}
+
+	public override ReflogReader GetReflogReader(Ref @ref) {
+		return new ReflogReaderImpl(GetRepository(), @ref.GetName());
+	}
+
+	private global::NGit.Util.RefList<Ref> Upcast<T0_>(global::NGit.Util.RefList<T0_> loose) where T0_ : class, Ref {
+		return global::NGit.Util.RefList.Of(loose);
+	}
+
+	internal class LooseScanner {
+		internal readonly global::NGit.Util.RefList<RefDirectory.LooseRef> curLoose;
+
+		internal int curIdx;
+
+		internal readonly global::NGit.Util.RefList.Builder<Ref> symbolic = new global::NGit.Util.RefList.Builder<Ref>(4);
+
+		internal global::NGit.Util.RefList.Builder<RefDirectory.LooseRef> newLoose;
+
+		internal LooseScanner(RefDirectory outer_, global::NGit.Util.RefList<RefDirectory.LooseRef> curLoose) {
+			this.outer_ = outer_;
+			this.curLoose = curLoose;
+		}
+
+		internal virtual void Scan(string prefix) {
+			if (RefDatabase.ALL.Equals(prefix)) {
+				ScanOne(Constants.HEAD);
+				ScanTree(Constants.R_REFS, outer_.refsDir);
+				// If any entries remain, they are deleted, drop them.
+				if (newLoose == null && curIdx < curLoose.Size()) {
+					newLoose = curLoose.Copy(curIdx);
+				}
+			}
+			else if (prefix.StartsWithOrdinal(Constants.R_REFS) && prefix.EndsWithOrdinal("/")) {
+				//$NON-NLS-1$
+				curIdx = -(curLoose.Find(prefix) + 1);
+				File dir = new File(outer_.refsDir, prefix.Substring(Constants.R_REFS.Length));
+				ScanTree(prefix, dir);
+				// Skip over entries still within the prefix; these have
+				// been removed from the directory.
+				while (curIdx < curLoose.Size()) {
+					if (!curLoose.Get(curIdx).GetName().StartsWithOrdinal(prefix)) {
+						break;
+					}
+					if (newLoose == null) {
+						newLoose = curLoose.Copy(curIdx);
+					}
+					curIdx++;
+				}
+				// Keep any entries outside of the prefix space, we
+				// do not know anything about their status.
+				if (newLoose != null) {
+					while (curIdx < curLoose.Size()) {
+						newLoose.Add(curLoose.Get(curIdx++));
+					}
+				}
+			}
+		}
+
+		internal bool ScanTree(string prefix, File dir) {
+			string[] entries = dir.List(LockFile.FILTER);
+			if (entries == null) {
+				return false;
+			}
+			if (0 < entries.Length) {
+				for (int i = 0; i < entries.Length; ++i) {
+					string e = entries[i];
+					File f = new File(dir, e);
+					if (f.IsDirectory()) {
+						entries[i] += '/';
+					}
+				}
+				Arrays.Sort(entries);
+				foreach (string name in entries) {
+					if (name[name.Length - 1] == '/') {
+						ScanTree(prefix + name, new File(dir, name));
+					}
+					else {
+						ScanOne(prefix + name);
+					}
+				}
+			}
+			return true;
+		}
+
+		internal void ScanOne(string name) {
+			RefDirectory.LooseRef cur;
+			if (curIdx < curLoose.Size()) {
+				do {
+					cur = curLoose.Get(curIdx);
+					int cmp = RefComparator.CompareTo(cur, name);
+					if (cmp < 0) {
+						// Reference is not loose anymore, its been deleted.
+						// Skip the name in the new result list.
+						if (newLoose == null) {
+							newLoose = curLoose.Copy(curIdx);
+						}
+						curIdx++;
+						cur = null;
+						continue;
+					}
+					if (cmp > 0) {
+						cur = null;
+					}
+					break;
+				} while (curIdx < curLoose.Size());
+			}
+			else {
+				cur = null;
+			}
+			// Newly discovered loose reference.
+			RefDirectory.LooseRef n;
+			try {
+				n = outer_.ScanRef(cur, name);
+			}
+			catch (System.IO.IOException notValid) {
+				n = null;
+			}
+			if (n != null) {
+				if (cur != n && newLoose == null) {
+					newLoose = curLoose.Copy(curIdx);
+				}
+				if (newLoose != null) {
+					newLoose.Add(n);
+				}
+				if (n.IsSymbolic()) {
+					symbolic.Add(n);
+				}
+			}
+			else if (cur != null) {
+				// Tragically, this file is no longer a loose reference.
+				// Kill our cached entry of it.
+				if (newLoose == null) {
+					newLoose = curLoose.Copy(curIdx);
+				}
+			}
+			if (cur != null) {
+				curIdx++;
+			}
+		}
+
+		internal readonly RefDirectory outer_;
+	}
+
+	public override Ref Peel(Ref @ref) {
+		Ref leaf = @ref.GetLeaf();
+		if (leaf.IsPeeled() || leaf.GetObjectId() == null) {
+			return @ref;
+		}
+		ObjectIdRef newLeaf = DoPeel(leaf);
+		// Try to remember this peeling in the cache, so we don't have to do
+		// it again in the future, but only if the reference is unchanged.
+		if (leaf.GetStorage().IsLoose()) {
+			global::NGit.Util.RefList<RefDirectory.LooseRef> curList = looseRefs.Get();
+			int idx = curList.Find(leaf.GetName());
+			if (0 <= idx && (object)curList.Get(idx) == (object)leaf) {
+				RefDirectory.LooseRef asPeeled = ((RefDirectory.LooseRef)leaf).Peel(newLeaf);
+				global::NGit.Util.RefList<RefDirectory.LooseRef> newList = curList.Set(idx, asPeeled);
+				looseRefs.CompareAndSet(curList, newList);
+			}
+		}
+		return Recreate(@ref, newLeaf);
+	}
+
+	private ObjectIdRef DoPeel(Ref leaf) {
+		using (RevWalk rw = new RevWalk(GetRepository()))
+		{
+			RevObject obj = rw.ParseAny(leaf.GetObjectId());
+			if (obj is RevTag) {
+				return new ObjectIdRef.PeeledTag(leaf.GetStorage(), leaf.GetName(), leaf.GetObjectId(), rw.Peel(obj).Copy());
+			}
+			return new ObjectIdRef.PeeledNonTag(leaf.GetStorage(), leaf.GetName(), leaf.GetObjectId());
+		}
+	}
+
+	private static Ref Recreate(Ref old, ObjectIdRef leaf) {
+		if (old.IsSymbolic()) {
+			Ref dst = Recreate(old.GetTarget(), leaf);
+			return new SymbolicRef(old.GetName(), dst);
+		}
+		return leaf;
+	}
+
+	internal virtual void StoredSymbolicRef(RefDirectoryUpdate u, FileSnapshot snapshot, string target) {
+		PutLooseRef(NewSymbolicRef(snapshot, u.GetRef().GetName(), target));
+		FireRefsChanged();
+	}
+
+	public override RefDirectoryUpdate NewUpdate(string name, bool detach) {
+		bool detachingSymbolicRef = false;
+		global::NGit.Util.RefList<Ref> packed = GetPackedRefs();
+		Ref @ref = ReadRef(name, packed);
+		if (@ref != null) {
+			@ref = Resolve(@ref, 0, null, null, packed);
+		}
+		if (@ref == null) {
+			@ref = new ObjectIdRef.Unpeeled(Ref.Storage.NEW, name, null);
+		}
+		else {
+			detachingSymbolicRef = detach && @ref.IsSymbolic();
+		}
+		RefDirectoryUpdate refDirUpdate = CreateRefDirectoryUpdate(@ref);
+		if (detachingSymbolicRef) {
+			refDirUpdate.SetDetachingSymbolicRef();
+		}
+		return refDirUpdate;
+	}
+
+	internal virtual RefDirectoryUpdate CreateRefDirectoryUpdate(Ref @ref) {
+		return new RefDirectoryUpdate(this, @ref);
+	}
+
+	public override RefDirectoryRename NewRename(string fromName, string toName) {
+		RefDirectoryUpdate from = NewUpdate(fromName, false);
+		RefDirectoryUpdate to = NewUpdate(toName, false);
+		return CreateRefDirectoryRename(from, to);
+	}
+
+	internal virtual RefDirectoryRename CreateRefDirectoryRename(RefDirectoryUpdate from, RefDirectoryUpdate to) {
+		return new RefDirectoryRename(from, to);
+	}
+
+	public override PackedBatchRefUpdate NewBatchUpdate() {
+		return new PackedBatchRefUpdate(this);
+	}
+
+	/*
+	 * Create a new batch update to attempt on this database.
+	 *
+	 * @param shouldLockLooseRefs
+	 *            whether loose refs should be locked during the batch ref
+	 *            update. Note that this should only be set to {@code false} if
+	 *            the application using this ensures that no other ref updates
+	 *            run concurrently to avoid lost updates caused by a race. In
+	 *            such cases it can improve performance.
+	 * @return a new batch update object
+	 */
+	public virtual PackedBatchRefUpdate NewBatchUpdate(bool shouldLockLooseRefs) {
+		return new PackedBatchRefUpdate(this, shouldLockLooseRefs);
+	}
+
+	public override bool PerformsAtomicTransactions() {
+		return true;
+	}
+
+	internal virtual void Stored(RefDirectoryUpdate update, FileSnapshot snapshot) {
+		ObjectId target = update.GetNewObjectId().Copy();
+		Ref leaf = update.GetRef().GetLeaf();
+		PutLooseRef(new RefDirectory.LooseUnpeeled(snapshot, leaf.GetName(), target));
+	}
+
+	private void PutLooseRef(RefDirectory.LooseRef @ref) {
+		global::NGit.Util.RefList<RefDirectory.LooseRef> cList;
+		global::NGit.Util.RefList<RefDirectory.LooseRef> nList;
+		do {
+			cList = looseRefs.Get();
+			nList = cList.Put(@ref);
+		} while (!looseRefs.CompareAndSet(cList, nList));
+		modCnt.IncrementAndGet();
+		FireRefsChanged();
+	}
+
+	internal virtual void Delete(RefDirectoryUpdate update) {
+		Ref dst = update.GetRef();
+		if (!update.IsDetachingSymbolicRef()) {
+			dst = dst.GetLeaf();
+		}
+		string name = dst.GetName();
+		// Get and keep the packed-refs lock while updating packed-refs and
+		// removing any loose ref
+		inProcessPackedRefsLock.Lock();
+		try {
+			LockFile lck = LockPackedRefsOrThrow();
+			try {
+				// Write the packed-refs file using an atomic update. We might
+				// wind up reading it twice, before and after checking if the
+				// ref to delete is included or not, to ensure
+				// we don't rely on a PackedRefList that is a result of in-memory
+				// or NFS caching.
+				RefDirectory.PackedRefList packed = GetPackedRefs();
+				if (packed.Contains(name)) {
+					// Force update our packed-refs snapshot before writing
+					packed = GetLockedPackedRefs(lck);
+					int idx = packed.Find(name);
+					if (0 <= idx) {
+						CommitPackedRefs(lck, packed.Remove(idx), packed, true, packed.traits);
+					}
+				}
+				global::NGit.Util.RefList<RefDirectory.LooseRef> curLoose;
+				global::NGit.Util.RefList<RefDirectory.LooseRef> newLoose;
+				do {
+					curLoose = looseRefs.Get();
+					int idx = curLoose.Find(name);
+					if (idx < 0) {
+						break;
+					}
+					newLoose = curLoose.Remove(idx);
+				} while (!looseRefs.CompareAndSet(curLoose, newLoose));
+				int levels = LevelsIn(name) - 2;
+				Delete(LogFor(name), levels);
+				if (dst.GetStorage().IsLoose()) {
+					File refFile = FileFor(name);
+					ObjectId refObjectId = dst.GetObjectId();
+					DeleteAndUnlock(refFile, levels, update);
+					LOG.Debug(JGitText.Get().deleteLooseRef, refFile, refObjectId);
+				}
+			}
+			finally {
+				lck.Unlock();
+			}
+		}
+		finally {
+			inProcessPackedRefsLock.Unlock();
+		}
+		modCnt.IncrementAndGet();
+		FireRefsChanged();
+	}
+
+	/*
+	 * Adds a set of refs to the set of packed-refs. Only non-symbolic refs are
+	 * added. If a ref with the given name already existed in packed-refs it is
+	 * updated with the new value. Each loose ref which was added to the
+	 * packed-ref file is deleted. If a given ref can't be locked it will not be
+	 * added to the pack file.
+	 *
+	 * @param refs
+	 *            the refs to be added. Must be fully qualified.
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public virtual void Pack(List<string> refs) {
+		Pack(refs, Collections.EmptyMap<string, LockFile>());
+	}
+
+	internal virtual void Pack(Map<string, LockFile> heldLocks) {
+		Pack(heldLocks.KeySet(), heldLocks);
+	}
+
+	private void Pack(Collection<string> refs, Map<string, LockFile> heldLocks) {
+		foreach (LockFile ol in heldLocks.Values()) {
+			ol.RequireLock();
+		}
+		if (refs.IsEmpty()) {
+			return;
+		}
+		FS fs = parent.GetFS();
+		// Lock the packed refs file and read the content
+		inProcessPackedRefsLock.Lock();
+		try {
+			LockFile lck = LockPackedRefsOrThrow();
+			try {
+				RefDirectory.PackedRefList oldPacked = GetLockedPackedRefs(lck);
+				global::NGit.Util.RefList<Ref> newPacked = oldPacked;
+				// Iterate over all refs to be packed
+				bool dirty = false;
+				foreach (string refName in refs) {
+					Ref oldRef = ReadRef(refName, newPacked);
+					if (oldRef == null) {
+						continue;
+						// A non-existent ref is already correctly packed.
+					}
+					if (oldRef.IsSymbolic()) {
+						continue;
+						// can't pack symbolic refs
+					}
+					// Add/Update it to packed-refs
+					Ref newRef = PeeledPackedRef(oldRef);
+					if (newRef == oldRef) {
+						// No-op; peeledPackedRef returns the input ref only if it's already
+						// packed, and readRef returns a packed ref only if there is no
+						// loose ref.
+						continue;
+					}
+					dirty = true;
+					int idx = newPacked.Find(refName);
+					if (idx >= 0) {
+						newPacked = newPacked.Set(idx, newRef);
+					}
+					else {
+						newPacked = newPacked.Add(idx, newRef);
+					}
+				}
+				if (!dirty) {
+					// All requested refs were already packed accurately
+					return;
+				}
+				// The new content for packed-refs is collected. Persist it.
+				CommitPackedRefs(lck, newPacked, oldPacked, false, oldPacked.IsEmpty() ? EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.SORTED, PackedRefsTrait.PEELED, PackedRefsTrait.FULLY_PEELED) : oldPacked.traits);
+				// Now delete the loose refs which are now packed
+				foreach (string refName in refs) {
+					// Lock the loose ref
+					File refFile = FileFor(refName);
+					if (!fs.Exists(refFile)) {
+						continue;
+					}
+					LockFile rLck = heldLocks.Get(refName);
+					bool shouldUnlock;
+					if (rLck == null) {
+						rLck = new LockFile(refFile);
+						if (!rLck.Lock()) {
+							continue;
+						}
+						shouldUnlock = true;
+					}
+					else {
+						shouldUnlock = false;
+					}
+					try {
+						RefDirectory.LooseRef currentLooseRef = ScanRef(null, refName);
+						if (currentLooseRef == null || currentLooseRef.IsSymbolic()) {
+							continue;
+						}
+						Ref packedRef = newPacked.Get(refName);
+						ObjectId clr_oid = currentLooseRef.GetObjectId();
+						if (clr_oid != null && packedRef != null && clr_oid.Equals(packedRef.GetObjectId())) {
+							global::NGit.Util.RefList<RefDirectory.LooseRef> curLoose;
+							global::NGit.Util.RefList<RefDirectory.LooseRef> newLoose;
+							do {
+								curLoose = looseRefs.Get();
+								int idx = curLoose.Find(refName);
+								if (idx < 0) {
+									break;
+								}
+								newLoose = curLoose.Remove(idx);
+							} while (!looseRefs.CompareAndSet(curLoose, newLoose));
+							if (shouldUnlock) {
+								int levels = LevelsIn(refName) - 2;
+								DeleteAndUnlock(refFile, levels, rLck);
+								shouldUnlock = false;
+							}
+							else {
+								Delete(refFile);
+							}
+							LOG.Debug(JGitText.Get().deleteLooseRef, refFile, clr_oid);
+						}
+					}
+					finally {
+						if (shouldUnlock) {
+							rLck.Unlock();
+						}
+					}
+				}
+				// Don't fire refsChanged. The refs have not change, only their
+				// storage.
+			}
+			finally {
+				lck.Unlock();
+			}
+		}
+		finally {
+			inProcessPackedRefsLock.Unlock();
+		}
+	}
+
+	internal virtual LockFile LockPackedRefs() {
+		LockFile lck = new LockFile(packedRefsFile);
+		foreach (int ms in GetRetrySleepMs()) {
+			Sleep(ms);
+			if (lck.Lock()) {
+				return lck;
+			}
+		}
+		return null;
+	}
+
+	internal virtual LockFile LockPackedRefsOrThrow() {
+		LockFile lck = LockPackedRefs();
+		if (lck == null) {
+			throw new LockFailedException(packedRefsFile);
+		}
+		return lck;
+	}
+
+	/*
+	 * Make sure a ref is peeled and has the Storage PACKED. If the given ref
+	 * has this attributes simply return it. Otherwise create a new peeled
+	 * {@link ObjectIdRef} where Storage is set to PACKED.
+	 *
+	 * @param ref
+	 *            given ref
+	 * @return a ref for Storage PACKED having the same name, id, peeledId as f
+	 * @throws MissingObjectException
+	 *             if an object is missing
+	 * @throws IOException
+	 *             if an IO error occurred
+	 */
+	private Ref PeeledPackedRef(Ref @ref) {
+		if (@ref.GetStorage().IsPacked() && @ref.IsPeeled()) {
+			return @ref;
+		}
+		if (!@ref.IsPeeled()) {
+			@ref = Peel(@ref);
+		}
+		ObjectId peeledObjectId = @ref.GetPeeledObjectId();
+		if (peeledObjectId != null) {
+			return new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, @ref.GetName(), @ref.GetObjectId(), peeledObjectId);
+		}
+		return new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, @ref.GetName(), @ref.GetObjectId());
+	}
+
+	internal virtual void Log(bool force, RefUpdate update, string msg, bool deref) {
+		NewLogWriter(force).Log(update, msg, deref);
+	}
+
+	private Ref Resolve(Ref @ref, int depth, string prefix, global::NGit.Util.RefList<RefDirectory.LooseRef> loose, global::NGit.Util.RefList<Ref> packed) {
+		if (@ref.IsSymbolic()) {
+			Ref dst = @ref.GetTarget();
+			if (RefDatabase.MAX_SYMBOLIC_REF_DEPTH <= depth) {
+				return null;
+			}
+			// claim it doesn't exist
+			// If the cached value can be assumed to be current due to a
+			// recent scan of the loose directory, use it.
+			if (loose != null && dst.GetName().StartsWithOrdinal(prefix)) {
+				int idx;
+				if (0 <= (idx = loose.Find(dst.GetName()))) {
+					dst = loose.Get(idx);
+				}
+				else if (0 <= (idx = packed.Find(dst.GetName()))) {
+					dst = packed.Get(idx);
+				}
+				else {
+					return @ref;
+				}
+			}
+			else {
+				dst = ReadRef(dst.GetName(), packed);
+				if (dst == null) {
+					return @ref;
+				}
+			}
+			dst = Resolve(dst, depth + 1, prefix, loose, packed);
+			if (dst == null) {
+				return null;
+			}
+			return new SymbolicRef(@ref.GetName(), dst);
+		}
+		return @ref;
+	}
+
+	internal virtual RefDirectory.PackedRefList GetPackedRefs() {
+		return RefreshPackedRefsIfNeeded();
+	}
+
+	internal virtual RefDirectory.PackedRefList GetLockedPackedRefs(LockFile packedRefsFileLock) {
+		packedRefsFileLock.RequireLock();
+		return RefreshPackedRefsIfNeeded();
+	}
+
+	internal virtual RefDirectory.PackedRefList RefreshPackedRefsIfNeeded() {
+		RefDirectory.PackedRefList curList = packedRefs.Get();
+		if (!curList.ShouldRefresh()) {
+			return curList;
+		}
+		RefDirectory.PackedRefList newList = GetPackedRefsRefresher(curList).GetOrThrowIOException();
+		// The refresher may belong to another instance sharing it, in which
+		// case it only updated that instance's packedRefs.
+		CompareAndSetPackedRefs(curList, newList);
+		return newList;
+	}
+
+	private RefDirectory.PackedRefsRefresher GetPackedRefsRefresher(RefDirectory.PackedRefList curList) {
+		RefDirectory.PackedRefsRefresher refresher = packedRefsRefresher.Get();
+		if (refresher != null && !refresher.ShouldRefresh()) {
+			return refresher;
+		}
+		// This synchronized is NOT needed for correctness. Instead it is used
+		// as a mechanism to try to avoid parallel reads of the same file content
+		// since repeating work, even in parallel, hurts performance.
+		// Unfortunately, this approach can still lead to some unnecessary re-reads
+		// during the "racy" window of the snapshot timestamp.
+		lock (this) {
+			if (packedRefsRefresher.Get() != refresher) {
+				refresher = packedRefsRefresher.Get();
+				if (refresher != null) {
+					// Refresher now guaranteed to have not started refreshing until
+					// after the current thread entered getPackedRefsRefresher(),
+					// even if it's currently out of date. And if the packed-refs
+					// lock is held before calling this method, then it is also
+					// guaranteed to not be out-of date even during the "racy"
+					// window of the snapshot timestamp.
+					return refresher;
+				}
+			}
+			refresher = new RefDirectory.PackedRefsRefresher(this, curList);
+			packedRefsRefresher.Set(refresher);
+		}
+		refresher.Run();
+		packedRefsRefresher.CompareAndSet(refresher, null);
+		return refresher;
+	}
+
+	private bool ShouldRefreshPackedRefs(FileSnapshot snapshot) {
+		switch (coreConfig.GetTrustPackedRefsStat().Ordinal()) {
+		case 0 /* NEVER */:
+			break;
+		case 2 /* AFTER_OPEN */:
+			try {
+				using (InputStream _ = Files.NewInputStream(packedRefsFile.ToPath()))
+				{
+					// open the file to refresh attributes (on some NFS clients)
+				}
+			}
+			catch (System.IO.IOException ignored) {
+				// best effort: packed-refs may not exist, or opening it may
+				// otherwise fail
+			}
+			goto case 1 /* ALWAYS */;
+		//$FALL-THROUGH$
+		case 1 /* ALWAYS */:
+			if (!snapshot.IsModified(packedRefsFile)) {
+				return false;
+			}
+			break;
+		case 3 /* INHERIT */:
+			break;
+			// only used in CoreConfig internally
+		}
+		return true;
+	}
+
+	private RefDirectory.PackedRefList RefreshPackedRefs(RefDirectory.PackedRefList curList) {
+		RefDirectory.PackedRefList newList = ReadPackedRefs();
+		if (packedRefs.CompareAndSet(curList, newList) && !curList.id.Equals(newList.id)) {
+			modCnt.IncrementAndGet();
+		}
+		return newList;
+	}
+
+	private RefDirectory.PackedRefList ReadPackedRefs() {
+		try {
+			RefDirectory.PackedRefList result = FileUtils.ReadWithRetries<RefDirectory.NonEmptyPackedRefList>(packedRefsFile, new FileUtils.IOFunctionLambda<File, RefDirectory.NonEmptyPackedRefList>((f) => {
+				FileSnapshot snapshot = FileSnapshot.Save(f);
+				MessageDigest digest = Constants.NewMessageDigest();
+				using (BufferedReader br = new BufferedReader(new InputStreamReader(new DigestInputStream(new FileInputStream(f), digest), StandardCharsets.UTF_8)))
+				{
+					return ParsePackedRefs(br, snapshot, digest);
+				}
+			}));
+			return result != null ? result : NO_PACKED_REFS;
+		}
+		catch (System.IO.IOException e) {
+			throw e;
+		}
+		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotReadFile, packedRefsFile), e);
+		}
+	}
+
+	internal virtual void CompareAndSetPackedRefs(RefDirectory.PackedRefList curList, RefDirectory.PackedRefList newList) {
+		if (packedRefs.CompareAndSet(curList, newList) && !curList.id.Equals(newList.id)) {
+			modCnt.IncrementAndGet();
+		}
+	}
+
+	private RefDirectory.NonEmptyPackedRefList ParsePackedRefs(BufferedReader br, FileSnapshot snapshot, MessageDigest digest) {
+		global::NGit.Util.RefList.Builder<Ref> all = new global::NGit.Util.RefList.Builder<Ref>();
+		Ref last = null;
+		bool peeled = false;
+		bool fullyPeeled = false;
+		bool needSort = false;
+		bool isSorted = false;
+		string p;
+		while ((p = br.ReadLine()) != null) {
+			if (p[0] == '#') {
+				if (p.StartsWithOrdinal(PACKED_REFS_HEADER)) {
+					p = p.Substring(PACKED_REFS_HEADER.Length);
+					peeled = p.Contains(PackedRefsTrait.PEELED.Value());
+					isSorted = p.Contains(PackedRefsTrait.SORTED.Value());
+					fullyPeeled = p.Contains(PackedRefsTrait.FULLY_PEELED.Value());
+				}
+				continue;
+			}
+			if (p[0] == '^') {
+				if (last == null) {
+					throw new System.IO.IOException(JGitText.Get().peeledLineBeforeRef);
+				}
+				ObjectId id = ObjectId.FromString(p.Substring(1));
+				last = new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, last.GetName(), last.GetObjectId(), id);
+				all.Set(all.Size() - 1, last);
+				continue;
+			}
+			int sp = p.IndexOfOrdinal(' ');
+			if (sp < 0) {
+				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().packedRefsCorruptionDetected, packedRefsFile.GetAbsolutePath()));
+			}
+			ObjectId id_1 = ObjectId.FromString(p.SubstringTo(0, sp));
+			string name = Copy(p, sp + 1, p.Length);
+			ObjectIdRef cur;
+			if (fullyPeeled || (peeled && name.StartsWithOrdinal(Constants.R_TAGS))) {
+				cur = new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, name, id_1);
+			}
+			else {
+				cur = new ObjectIdRef.Unpeeled(Ref.Storage.PACKED, name, id_1);
+			}
+			if (!isSorted && last != null && RefComparator.CompareTo(last, cur) > 0) {
+				needSort = true;
+			}
+			all.Add(cur);
+			last = cur;
+		}
+		if (needSort) {
+			all.Sort();
+		}
+		EnumSet<PackedRefsTrait> traits = EnumSet.NoneOf<PackedRefsTrait>(typeof(PackedRefsTrait));
+		traits.Add(PackedRefsTrait.SORTED);
+		if (fullyPeeled || peeled) {
+			traits.Add(PackedRefsTrait.PEELED);
+		}
+		if (fullyPeeled) {
+			traits.Add(PackedRefsTrait.FULLY_PEELED);
+		}
+		return new RefDirectory.NonEmptyPackedRefList(this, all.ToRefList(), snapshot, ObjectId.FromRaw(digest.Digest()), traits);
+	}
+
+	private static string Copy(string src, int off, int end) {
+		// Don't use substring since it could leave a reference to the much
+		// larger existing string. Force construction of a full new object.
+		return (new StringBuilder(end - off)).Append(Strings.Chars(src), off, end).ToString();
+	}
+
+	internal sealed class PackedRefsWriter_1 : PackedRefsWriter {
+		internal PackedRefsWriter_1(RefDirectory outer_, LockFile val_lck, RefDirectory.PackedRefList val_oldPackedList, bool val_changed, Collection<Ref> base0_, EnumSet<PackedRefsTrait> base1_, RefDatabase base2_) : base(base0_, base1_, base2_) {
+			this.outer_ = outer_;
+			this.val_lck = val_lck;
+			this.val_oldPackedList = val_oldPackedList;
+			this.val_changed = val_changed;
+		}
+
+		protected internal override void WriteFile(string name, byte[] content) {
+			val_lck.SetFSync(true);
+			val_lck.SetNeedSnapshot(true);
+			try {
+				val_lck.Write(content);
+			}
+			catch (System.IO.IOException ioe) {
+				throw new ObjectWritingException(MessageFormat.Format(JGitText.Get().unableToWrite, name), ioe);
+			}
+			try {
+				val_lck.WaitForStatChange();
+			}
+			catch (System.Threading.ThreadInterruptedException e) {
+				val_lck.Unlock();
+				throw new ObjectWritingException(MessageFormat.Format(JGitText.Get().interruptedWriting, name), e);
+			}
+			if (!val_lck.Commit()) {
+				throw new ObjectWritingException(MessageFormat.Format(JGitText.Get().unableToWrite, name));
+			}
+			byte[] digest = Constants.NewMessageDigest().Digest(content);
+			RefDirectory.PackedRefList newPackedList = new RefDirectory.NonEmptyPackedRefList(this.outer_, AsRefList(), val_lck.GetCommitSnapshot(), ObjectId.FromRaw(digest), traits);
+			outer_.packedRefs.CompareAndSet(val_oldPackedList, newPackedList);
+			if (val_changed) {
+				outer_.modCnt.IncrementAndGet();
+			}
+		}
+
+		internal readonly LockFile val_lck;
+
+		internal readonly RefDirectory.PackedRefList val_oldPackedList;
+
+		internal readonly bool val_changed;
+
+		internal readonly RefDirectory outer_;
+	}
+
+	internal virtual void CommitPackedRefs(LockFile lck, global::NGit.Util.RefList<Ref> refsList, RefDirectory.PackedRefList oldPackedList, bool changed, EnumSet<PackedRefsTrait> traits) {
+		(new PackedRefsWriter_1(this, lck, oldPackedList, changed, refsList.AsList(), traits, this)).WritePackedRefs();
+	}
+
+	private Ref ReadRef(string name, global::NGit.Util.RefList<Ref> packed) {
+		global::NGit.Util.RefList<RefDirectory.LooseRef> curList = looseRefs.Get();
+		int idx = curList.Find(name);
+		if (0 <= idx) {
+			RefDirectory.LooseRef o = curList.Get(idx);
+			RefDirectory.LooseRef n = ScanRef(o, name);
+			if (n == null) {
+				if (looseRefs.CompareAndSet(curList, curList.Remove(idx))) {
+					modCnt.IncrementAndGet();
+				}
+				return packed.Get(name);
+			}
+			if (o == n) {
+				return n;
+			}
+			if (looseRefs.CompareAndSet(curList, curList.Set(idx, n))) {
+				modCnt.IncrementAndGet();
+			}
+			return n;
+		}
+		RefDirectory.LooseRef n_1 = ScanRef(null, name);
+		if (n_1 == null) {
+			return packed.Get(name);
+		}
+		// check whether the found new ref is the an additional ref. These refs
+		// should not go into looseRefs
+		foreach (string additionalRefsName in RefDatabase.additionalRefsNames) {
+			if (name.Equals(additionalRefsName)) {
+				return n_1;
+			}
+		}
+		if (looseRefs.CompareAndSet(curList, curList.Add(idx, n_1))) {
+			modCnt.IncrementAndGet();
+		}
+		return n_1;
+	}
+
+	internal class LooseItems_2 {
+		internal readonly FileSnapshot snapshot;
+
+		internal readonly byte[] buf;
+
+		internal LooseItems_2(RefDirectory outer_, FileSnapshot snapshot, byte[] buf) {
+			this.outer_ = outer_;
+			this.snapshot = snapshot;
+			this.buf = buf;
+		}
+
+		internal readonly RefDirectory outer_;
+	}
+
+	internal virtual RefDirectory.LooseRef ScanRef(RefDirectory.LooseRef @ref, string name) {
+		File path = FileFor(name);
+		if (coreConfig.GetTrustLooseRefStat() == CoreConfig.TrustStat.AFTER_OPEN) {
+			RefreshPathToLooseRef(Paths.Get(name));
+		}
+		FileSnapshot currentSnapshot = null;
+		if (@ref != null) {
+			currentSnapshot = @ref.GetSnapShot();
+			if (!currentSnapshot.IsModified(path)) {
+				return @ref;
+			}
+			name = @ref.GetName();
+		}
+		int limit = 4096;
+		LooseItems_2 loose = null;
+		try {
+			loose = FileUtils.ReadWithRetries<LooseItems_2>(path, new FileUtils.IOFunctionLambda<File, LooseItems_2>((f) => new LooseItems_2(this, FileSnapshot.Save(f), IO.ReadSome(f, limit))));
+		}
+		catch (System.IO.IOException e) {
+			throw e;
+		}
+		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotReadFile, path), e);
+		}
+		if (loose == null) {
+			return null;
+		}
+		int n = loose.buf.Length;
+		if (n == 0) {
+			return null;
+		}
+		// empty file; not a reference.
+		if (IsSymRef(loose.buf, n)) {
+			if (n == limit) {
+				return null;
+			}
+			// possibly truncated ref
+			// trim trailing whitespace
+			while (0 < n && Character.IsWhitespace((sbyte)loose.buf[n - 1])) {
+				n--;
+			}
+			if (n < 6) {
+				string content = RawParseUtils.Decode(loose.buf, 0, n);
+				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().notARef, name, content));
+			}
+			string target = RawParseUtils.Decode(loose.buf, 5, n);
+			if (@ref != null && @ref.IsSymbolic() && @ref.GetTarget().GetName().Equals(target)) {
+				System.Diagnostics.Debug.Assert((currentSnapshot != null));
+				currentSnapshot.SetClean(loose.snapshot);
+				return @ref;
+			}
+			return NewSymbolicRef(loose.snapshot, name, target);
+		}
+		if (n < Constants.OBJECT_ID_STRING_LENGTH) {
+			return null;
+		}
+		// impossibly short object identifier; not a reference.
+		ObjectId id;
+		try {
+			id = ObjectId.FromString(loose.buf, 0);
+			if (@ref != null && !@ref.IsSymbolic() && id.Equals(@ref.GetTarget().GetObjectId())) {
+				System.Diagnostics.Debug.Assert((currentSnapshot != null));
+				currentSnapshot.SetClean(loose.snapshot);
+				return @ref;
+			}
+		}
+		catch (System.ArgumentException notRef) {
+			while (0 < n && Character.IsWhitespace((sbyte)loose.buf[n - 1])) {
+				n--;
+			}
+			string content = RawParseUtils.Decode(loose.buf, 0, n);
+			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().notARef, name, content), notRef);
+		}
+		return new RefDirectory.LooseUnpeeled(loose.snapshot, name, id);
+	}
+
+	/*
+	 * Workaround for issues caused by NFS caching. Refresh directories starting
+	 * from the repository root to a loose ref by opening an input stream. This
+	 * refreshes file attributes of the loose ref (at least on some NFS
+	 * clients).
+	 *
+	 * @param refPath
+	 *            path of a loose ref relative to the repository root
+	 */
+	internal virtual void RefreshPathToLooseRef(Path refPath) {
+		for (int i = 1; i < refPath.GetNameCount(); i++) {
+			File dir = FileFor(refPath.Subpath(0, i).ToString());
+			// Use Files.newInputStream(Path) as it is consistent with other
+			// code where a refresh is being done (see getPackedRefs()) and also
+			// it performs slightly better than Files.newDirectoryStream(Path)
+			try {
+				using (InputStream _ = Files.NewInputStream(dir.ToPath()))
+				{
+					// open the dir to refresh attributes (on some NFS clients)
+				}
+			}
+			catch (System.IO.IOException e) {
+				break;
+				// loose ref may not exist
+			}
+		}
+	}
+
+	private static bool IsSymRef(byte[] buf, int n) {
+		if (n < 6) {
+			return false;
+		}
+		return buf[0] == 'r' && buf[1] == 'e' && buf[2] == 'f' && buf[3] == ':' && buf[4] == ' ';
+	}
+
+	/*
+	 * Detect if we are in a clone command execution
+	 *
+	 * @return {@code true} if we are currently cloning a repository
+	 * @throws IOException
+	 *             if an IO error occurred
+	 */
+	internal virtual bool IsInClone() {
+		return HasDanglingHead() && !packedRefsFile.Exists() && !HasLooseRef();
+	}
+
+	private bool HasDanglingHead() {
+		Ref head = ExactRef(Constants.HEAD);
+		if (head != null) {
+			ObjectId id = head.GetObjectId();
+			return id == null || id.Equals(ObjectId.ZeroId());
+		}
+		return false;
+	}
+
+	private bool HasLooseRef() {
+		using (Stream<Path> stream = Files.Walk(refsDir.ToPath()))
+		{
+			return stream.AnyMatch(new PredicateLambda<Path>((a0_) => Files.IsRegularFile(a0_)));
+		}
+	}
+
+	/* If the parent should fire listeners, fires them. */
+	internal virtual void FireRefsChanged() {
+		int last = lastNotifiedModCnt.Get();
+		int curr = modCnt.Get();
+		if (last != curr && lastNotifiedModCnt.CompareAndSet(last, curr) && last != 0) {
+			parent.FireEvent<RefsChangedListener>(new RefsChangedEvent());
+		}
+	}
+
+	/*
+	 * Create a reference update to write a temporary reference.
+	 *
+	 * @return an update for a new temporary reference.
+	 * @throws IOException
+	 *             a temporary name cannot be allocated.
+	 */
+	internal virtual RefDirectoryUpdate NewTemporaryUpdate() {
+		File tmp = File.CreateTempFile("renamed_", "_ref", refsDir);
+		//$NON-NLS-1$ //$NON-NLS-2$
+		string name = Constants.R_REFS + tmp.GetName();
+		Ref @ref = new ObjectIdRef.Unpeeled(Ref.Storage.NEW, name, null);
+		return CreateRefDirectoryUpdate(@ref);
+	}
+
+	/*
+	 * Locate the file on disk for a single reference name.
+	 *
+	 * @param name
+	 *            name of the ref, relative to the Git repository top level
+	 *            directory (so typically starts with refs/).
+	 * @return the loose file location.
+	 */
+	internal virtual File FileFor(string name) {
+		if (name.StartsWithOrdinal(Constants.R_REFS)) {
+			name = name.Substring(Constants.R_REFS.Length);
+			return new File(refsDir, name);
+		}
+		// HEAD needs to get resolved from git dir as resolving it from common dir
+		// would always lead back to current default branch
+		if (name.Equals(Constants.HEAD)) {
+			return new File(gitDir, name);
+		}
+		return new File(gitCommonDir, name);
+	}
+
+	internal static int LevelsIn(string name) {
+		int count = 0;
+		for (int p = name.IndexOfOrdinal('/'); p >= 0; p = name.IndexOfOrdinal('/', p + 1)) {
+			count++;
+		}
+		return count;
+	}
+
+	internal static void Delete(File file, int depth) {
+		Delete(file);
+		DeleteEmptyParentDirs(file, depth);
+	}
+
+	private static void Delete(File file) {
+		if (!file.Delete() && file.IsFile()) {
+			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().fileCannotBeDeleted, file));
+		}
+	}
+
+	private static void DeleteAndUnlock(File file, int depth, RefDirectoryUpdate refUpdate) {
+		Delete(file);
+		if (refUpdate != null) {
+			refUpdate.Unlock();
+			// otherwise cannot delete parent directories emptied by the update
+		}
+		DeleteEmptyParentDirs(file, depth);
+	}
+
+	private static void DeleteAndUnlock(File file, int depth, LockFile rLck) {
+		Delete(file);
+		if (rLck != null) {
+			rLck.Unlock();
+			// otherwise cannot delete parent directories of the lock file
+		}
+		DeleteEmptyParentDirs(file, depth);
+	}
+
+	internal static void DeleteEmptyParentDirs(File file, int depth) {
+		File dir = file.GetParentFile();
+		for (int i = 0; i < depth; ++i) {
+			if (!DeleteIfEmpty(dir)) {
+				break;
+			}
+			dir = dir.GetParentFile();
+		}
+	}
+
+	/*
+	 * Delete the empty parent directories of the given loose refs.
+	 * <p>
+	 * Each directory is tried at most once, and only after any of its
+	 * subdirectories that are also tried, so that parent directories shared by
+	 * many refs are not tried repeatedly.
+	 *
+	 * @param names
+	 *            names of the refs whose parent directories should be deleted
+	 *            if empty
+	 */
+	internal virtual void DeleteEmptyParentDirs(Collection<string> names) {
+		Set<File> dirs = new HashSet<File>();
+		foreach (string name in names) {
+			File dir = FileFor(name).GetParentFile();
+			for (int i = LevelsIn(name) - 2; i > 0; i--) {
+				if (!dirs.Add(dir)) {
+					// Ancestors were already added for another ref
+					break;
+				}
+				dir = dir.GetParentFile();
+			}
+		}
+		List<File> deepestFirst = new ArrayList<File>(dirs);
+		// A directory's path is longer than its parent's path
+		deepestFirst.Sort(Comparator.ComparingInt<File>(new ToIntFunctionLambda<File>((d) => d.GetPath().Length)).Reversed());
+		Set<File> notEmpty = new HashSet<File>();
+		foreach (File dir in deepestFirst) {
+			if (notEmpty.Contains(dir) || !DeleteIfEmpty(dir)) {
+				notEmpty.Add(dir.GetParentFile());
+			}
+		}
+	}
+
+	private static bool DeleteIfEmpty(File dir) {
+		try {
+			Files.DeleteIfExists(dir.ToPath());
+			return true;
+		}
+		catch (DirectoryNotEmptyException e) {
+			// Don't log; normal case when there are other refs with the
+			// same prefix
+			return false;
+		}
+		catch (System.IO.IOException e) {
+			LOG.Warn(MessageFormat.Format(JGitText.Get().unableToRemovePath, dir), e);
+			return false;
+		}
+	}
+
+	/*
+	 * Get times to sleep while retrying a possibly contentious operation.
+	 * <p>
+	 * For retrying an operation that might have high contention, such as locking
+	 * the {@code packed-refs} file, the caller may implement a retry loop using
+	 * the returned values:
+	 *
+	 * <pre>
+	 * for (int toSleepMs : getRetrySleepMs()) {
+	 *   sleep(toSleepMs);
+	 *   if (isSuccessful(doSomething())) {
+	 *     return success;
+	 *   }
+	 * }
+	 * return failure;
+	 * </pre>
+	 *
+	 * The first value in the returned iterable is 0, and the caller should treat
+	 * a fully-consumed iterator as a timeout.
+	 *
+	 * @return iterable of times, in milliseconds, that the caller should sleep
+	 *         before attempting an operation.
+	 */
+	internal virtual Iterable<int?> GetRetrySleepMs() {
+		return retrySleepMs;
+	}
+
+	internal virtual void SetRetrySleepMs(List<int?> retrySleepMs) {
+		if (retrySleepMs == null || retrySleepMs.IsEmpty() || retrySleepMs.Get(0).IntValue() != 0) {
+			throw new System.ArgumentException();
+		}
+		this.retrySleepMs = retrySleepMs;
+	}
+
+	/*
+	 * Sleep with {@link Thread#sleep(long)}, converting {@link
+	 * InterruptedException} to {@link InterruptedIOException}.
+	 *
+	 * @param ms
+	 *            time to sleep, in milliseconds; zero or negative is a no-op.
+	 * @throws InterruptedIOException
+	 *             if sleeping was interrupted.
+	 */
+	internal static void Sleep(long ms) {
+		if (ms <= 0) {
+			return;
+		}
+		try {
+			Thread.Sleep(ms);
+		}
+		catch (System.Threading.ThreadInterruptedException e) {
+			InterruptedIOException ie = new InterruptedIOException();
+			ie.InitCause(e);
+			throw ie;
+		}
+	}
+
+	internal class PackedRefList : global::NGit.Util.RefList<Ref> {
+		internal readonly ObjectId id;
+
+		internal readonly EnumSet<PackedRefsTrait> traits;
+
+		internal PackedRefList() : this(global::NGit.Util.RefList.EmptyList<Ref>(), ObjectId.ZeroId(), EnumSet.NoneOf<PackedRefsTrait>(typeof(PackedRefsTrait))) {
+		}
+
+		protected internal PackedRefList(global::NGit.Util.RefList<Ref> src, ObjectId id, EnumSet<PackedRefsTrait> traits) : base(src) {
+			this.id = id;
+			this.traits = traits.Clone();
+		}
+
+		public virtual bool ShouldRefresh() {
+			return true;
+		}
+
+		public virtual EnumSet<PackedRefsTrait> Traits() {
+			return traits.Clone();
+		}
+	}
+
+	private static readonly RefDirectory.PackedRefList NO_PACKED_REFS = new RefDirectory.PackedRefList();
+
+	internal class NonEmptyPackedRefList : RefDirectory.PackedRefList {
+		internal readonly FileSnapshot snapshot;
+
+		internal NonEmptyPackedRefList(RefDirectory outer_, global::NGit.Util.RefList<Ref> src, FileSnapshot s, ObjectId id, EnumSet<PackedRefsTrait> traits) : base(src, id, traits) {
+			this.outer_ = outer_;
+			snapshot = s;
+		}
+
+		public override bool ShouldRefresh() {
+			return outer_.ShouldRefreshPackedRefs(snapshot);
+		}
+
+		internal readonly RefDirectory outer_;
+	}
+
+	internal class PackedRefsRefresher : FutureTask<RefDirectory.PackedRefList> {
+		internal FileSnapshot snapshot;
+
+		public PackedRefsRefresher(RefDirectory outer_, RefDirectory.PackedRefList curList) : base(new CallableLambda<RefDirectory.PackedRefList>(() => outer_.RefreshPackedRefs(curList))) {
+			this.outer_ = outer_;
+			Init_();
+		}
+
+		public virtual RefDirectory.PackedRefList GetOrThrowIOException() {
+			try {
+				return Get();
+			}
+			catch (ExecutionException e) {
+				throw new System.IO.IOException(Throwables.TextOf(e), e);
+			}
+			catch (System.Threading.ThreadInterruptedException e) {
+				throw new System.IO.IOException(Throwables.TextOf(e), e);
+			}
+		}
+
+		public virtual bool ShouldRefresh() {
+			return outer_.ShouldRefreshPackedRefs(snapshot);
+		}
+
+		private void Init_() {
+			snapshot = FileSnapshot.Save(outer_.packedRefsFile);
+		}
+
+		internal readonly RefDirectory outer_;
+	}
+
+	private static RefDirectory.LooseSymbolicRef NewSymbolicRef(FileSnapshot snapshot, string name, string target) {
+		Ref dst = new ObjectIdRef.Unpeeled(Ref.Storage.NEW, target, null);
+		return new RefDirectory.LooseSymbolicRef(snapshot, name, dst);
+	}
+
+	internal interface LooseRef : Ref {
+		FileSnapshot GetSnapShot();
+
+		RefDirectory.LooseRef Peel(ObjectIdRef newLeaf);
+	}
+
+	internal sealed class LoosePeeledTag : ObjectIdRef.PeeledTag, RefDirectory.LooseRef {
+		internal readonly FileSnapshot snapShot;
+
+		internal LoosePeeledTag(FileSnapshot snapShot, string refName, ObjectId id, ObjectId p) : base(Ref.Storage.LOOSE, refName, id, p) {
+			this.snapShot = snapShot;
+		}
+
+		public FileSnapshot GetSnapShot() {
+			return snapShot;
+		}
+
+		public RefDirectory.LooseRef Peel(ObjectIdRef newLeaf) {
+			return this;
+		}
+	}
+
+	internal sealed class LooseNonTag : ObjectIdRef.PeeledNonTag, RefDirectory.LooseRef {
+		internal readonly FileSnapshot snapShot;
+
+		internal LooseNonTag(FileSnapshot snapShot, string refName, ObjectId id) : base(Ref.Storage.LOOSE, refName, id) {
+			this.snapShot = snapShot;
+		}
+
+		public FileSnapshot GetSnapShot() {
+			return snapShot;
+		}
+
+		public RefDirectory.LooseRef Peel(ObjectIdRef newLeaf) {
+			return this;
+		}
+	}
+
+	internal sealed class LooseUnpeeled : ObjectIdRef.Unpeeled, RefDirectory.LooseRef {
+		internal FileSnapshot snapShot;
+
+		internal LooseUnpeeled(FileSnapshot snapShot, string refName, ObjectId id) : base(Ref.Storage.LOOSE, refName, id) {
+			this.snapShot = snapShot;
+		}
+
+		public FileSnapshot GetSnapShot() {
+			return snapShot;
+		}
+
+		public override ObjectId GetObjectId() {
+			ObjectId id = base.GetObjectId();
+			System.Diagnostics.Debug.Assert(id != null);
+			// checked in constructor
+			return id;
+		}
+
+		public RefDirectory.LooseRef Peel(ObjectIdRef newLeaf) {
+			ObjectId peeledObjectId = newLeaf.GetPeeledObjectId();
+			ObjectId objectId = GetObjectId();
+			if (peeledObjectId != null) {
+				return new RefDirectory.LoosePeeledTag(snapShot, GetName(), objectId, peeledObjectId);
+			}
+			return new RefDirectory.LooseNonTag(snapShot, GetName(), objectId);
+		}
+	}
+
+	internal sealed class LooseSymbolicRef : SymbolicRef, RefDirectory.LooseRef {
+		internal readonly FileSnapshot snapShot;
+
+		internal LooseSymbolicRef(FileSnapshot snapShot, string refName, Ref target) : base(refName, target) {
+			this.snapShot = snapShot;
+		}
+
+		public FileSnapshot GetSnapShot() {
+			return snapShot;
+		}
+
+		public RefDirectory.LooseRef Peel(ObjectIdRef newLeaf) {
+			// We should never try to peel the symbolic references.
+			throw new System.NotSupportedException();
+		}
+	}
+}

@@ -1,693 +1,1443 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2008-2010, Google Inc.
+ * Copyright (C) 2008, Marek Zawirski <marek.zawirski@gmail.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Storage.Pack;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using ICSharpCode.SharpZipLib.Zip.Compression;
-using NGit;
 using Sharpen;
+using Config = NGit.Config;
+using ConfigConstants = NGit.ConfigConstants;
+using Repository = NGit.Repository;
 
-namespace NGit.Storage.Pack
-{
-	/// <summary>
-	/// Configuration used by a
-	/// <see cref="PackWriter">PackWriter</see>
-	/// when constructing the stream.
-	/// A configuration may be modified once created, but should not be modified
-	/// while it is being used by a PackWriter. If a configuration is not modified it
-	/// is safe to share the same configuration instance between multiple concurrent
-	/// threads executing different PackWriters.
-	/// </summary>
-	public class PackConfig
-	{
-		/// <summary>
-		/// Default value of deltas reuse option:
-		/// <value></value>
-		/// </summary>
-		/// <seealso cref="SetReuseDeltas(bool)">SetReuseDeltas(bool)</seealso>
-		public const bool DEFAULT_REUSE_DELTAS = true;
+/*
+ * Configuration used by a pack writer when constructing the stream.
+ *
+ * A configuration may be modified once created, but should not be modified
+ * while it is being used by a PackWriter. If a configuration is not modified it
+ * is safe to share the same configuration instance between multiple concurrent
+ * threads executing different PackWriters.
+ */
+public class PackConfig {
+	/*
+	 * Default value of deltas reuse option: {@value}
+	 *
+	 * @see #setReuseDeltas(boolean)
+	 */
+	public const bool DEFAULT_REUSE_DELTAS = true;
 
-		/// <summary>
-		/// Default value of objects reuse option:
-		/// <value></value>
-		/// </summary>
-		/// <seealso cref="SetReuseObjects(bool)">SetReuseObjects(bool)</seealso>
-		public const bool DEFAULT_REUSE_OBJECTS = true;
+	/*
+	 * Default value of objects reuse option: {@value}
+	 *
+	 * @see #setReuseObjects(boolean)
+	 */
+	public const bool DEFAULT_REUSE_OBJECTS = true;
 
-		/// <summary>
-		/// Default value of delta compress option:
-		/// <value></value>
-		/// </summary>
-		/// <seealso cref="SetDeltaCompress(bool)">SetDeltaCompress(bool)</seealso>
-		public const bool DEFAULT_DELTA_COMPRESS = true;
+	/*
+	 * Default value of keep old packs option: {@value}
+	 * @see #setPreserveOldPacks(boolean)
+	 * @since 4.7
+	 */
+	public const bool DEFAULT_PRESERVE_OLD_PACKS = false;
 
-		/// <summary>
-		/// Default value of delta base as offset option:
-		/// <value></value>
-		/// </summary>
-		/// <seealso cref="SetDeltaBaseAsOffset(bool)">SetDeltaBaseAsOffset(bool)</seealso>
-		public const bool DEFAULT_DELTA_BASE_AS_OFFSET = false;
+	/*
+	 * Default value of prune old packs option: {@value}
+	 * @see #setPrunePreserved(boolean)
+	 * @since 4.7
+	 */
+	public const bool DEFAULT_PRUNE_PRESERVED = false;
 
-		/// <summary>
-		/// Default value of maximum delta chain depth:
-		/// <value></value>
-		/// </summary>
-		/// <seealso cref="SetMaxDeltaDepth(int)">SetMaxDeltaDepth(int)</seealso>
-		public const int DEFAULT_MAX_DELTA_DEPTH = 50;
+	/*
+	 * Default value of delta compress option: {@value}
+	 *
+	 * @see #setDeltaCompress(boolean)
+	 */
+	public const bool DEFAULT_DELTA_COMPRESS = true;
 
-		/// <summary>
-		/// Default window size during packing:
-		/// <value></value>
-		/// </summary>
-		/// <seealso cref="SetDeltaSearchWindowSize(int)">SetDeltaSearchWindowSize(int)</seealso>
-		public const int DEFAULT_DELTA_SEARCH_WINDOW_SIZE = 10;
+	/*
+	 * Default value of delta base as offset option: {@value}
+	 *
+	 * @see #setDeltaBaseAsOffset(boolean)
+	 */
+	public const bool DEFAULT_DELTA_BASE_AS_OFFSET = false;
 
-		/// <summary>
-		/// Default big file threshold:
-		/// <value></value>
-		/// </summary>
-		/// <seealso cref="SetBigFileThreshold(int)">SetBigFileThreshold(int)</seealso>
-		public const int DEFAULT_BIG_FILE_THRESHOLD = 50 * 1024 * 1024;
+	/*
+	 * Default value of maximum delta chain depth: {@value}
+	 *
+	 * @see #setMaxDeltaDepth(int)
+	 */
+	public const int DEFAULT_MAX_DELTA_DEPTH = 50;
 
-		/// <summary>
-		/// Default delta cache size:
-		/// <value></value>
-		/// </summary>
-		/// <seealso cref="SetDeltaCacheSize(long)">SetDeltaCacheSize(long)</seealso>
-		public const long DEFAULT_DELTA_CACHE_SIZE = 50 * 1024 * 1024;
+	/*
+	 * Default window size during packing: {@value}
+	 *
+	 * @see #setDeltaSearchWindowSize(int)
+	 */
+	public const int DEFAULT_DELTA_SEARCH_WINDOW_SIZE = 10;
 
-		/// <summary>
-		/// Default delta cache limit:
-		/// <value></value>
-		/// </summary>
-		/// <seealso cref="SetDeltaCacheLimit(int)">SetDeltaCacheLimit(int)</seealso>
-		public const int DEFAULT_DELTA_CACHE_LIMIT = 100;
+	private const int MB = 1 << 20;
 
-		/// <summary>
-		/// Default index version:
-		/// <value></value>
-		/// </summary>
-		/// <seealso cref="SetIndexVersion(int)">SetIndexVersion(int)</seealso>
-		public const int DEFAULT_INDEX_VERSION = 2;
+	/*
+	 * Default big file threshold: {@value}
+	 *
+	 * @see #setBigFileThreshold(int)
+	 */
+	public const int DEFAULT_BIG_FILE_THRESHOLD = 50 * MB;
 
-		private int compressionLevel = Deflater.DEFAULT_COMPRESSION;
+	/*
+	 * Default if we wait before opening a newly written pack to prevent its
+	 * lastModified timestamp could be racy
+	 *
+	 * @since 5.1.8
+	 */
+	public const bool DEFAULT_WAIT_PREVENT_RACY_PACK = false;
 
-		private bool reuseDeltas = DEFAULT_REUSE_DELTAS;
+	/*
+	 * Default if we wait before opening a newly written pack to prevent its
+	 * lastModified timestamp could be racy
+	 *
+	 * @since 5.1.8
+	 */
+	public const long DEFAULT_MINSIZE_PREVENT_RACY_PACK = 100 * MB;
 
-		private bool reuseObjects = DEFAULT_REUSE_OBJECTS;
+	/*
+	 * Default delta cache size: {@value}
+	 *
+	 * @see #setDeltaCacheSize(long)
+	 */
+	public const long DEFAULT_DELTA_CACHE_SIZE = 50 * 1024 * 1024;
 
-		private bool deltaBaseAsOffset = DEFAULT_DELTA_BASE_AS_OFFSET;
+	/*
+	 * Default delta cache limit: {@value}
+	 *
+	 * @see #setDeltaCacheLimit(int)
+	 */
+	public const int DEFAULT_DELTA_CACHE_LIMIT = 100;
 
-		private bool deltaCompress = DEFAULT_DELTA_COMPRESS;
+	/*
+	 * Default index version: {@value}
+	 *
+	 * @see #setIndexVersion(int)
+	 */
+	public const int DEFAULT_INDEX_VERSION = 2;
 
-		private int maxDeltaDepth = DEFAULT_MAX_DELTA_DEPTH;
+	/*
+	 * Default value of the write reverse index option: {@value}
+	 *
+	 * @see #setWriteReverseIndex(boolean)
+	 * @since 6.6
+	 */
+	public const bool DEFAULT_WRITE_REVERSE_INDEX = false;
 
-		private int deltaSearchWindowSize = DEFAULT_DELTA_SEARCH_WINDOW_SIZE;
+	/*
+	 * Default value of the build bitmaps option: {@value}
+	 *
+	 * @see #setBuildBitmaps(boolean)
+	 * @since 3.0
+	 */
+	public const bool DEFAULT_BUILD_BITMAPS = true;
 
-		private long deltaSearchMemoryLimit;
+	/*
+	 * Default value for including objects in packs locked by .keep file when
+	 * repacking: {@value}
+	 *
+	 * @see #setPackKeptObjects(boolean)
+	 * @since 5.13.3
+	 */
+	public const bool DEFAULT_PACK_KEPT_OBJECTS = false;
 
-		private long deltaCacheSize = DEFAULT_DELTA_CACHE_SIZE;
+	/*
+	 * Default count of most recent commits to select for bitmaps. Only applies
+	 * when bitmaps are enabled: {@value}
+	 *
+	 * @see #setBitmapContiguousCommitCount(int)
+	 * @since 4.2
+	 */
+	public const int DEFAULT_BITMAP_CONTIGUOUS_COMMIT_COUNT = 100;
 
-		private int deltaCacheLimit = DEFAULT_DELTA_CACHE_LIMIT;
+	/*
+	 * Count at which the span between selected commits changes from
+	 * "bitmapRecentCommitSpan" to "bitmapDistantCommitSpan". Only applies when
+	 * bitmaps are enabled: {@value}
+	 *
+	 * @see #setBitmapRecentCommitCount(int)
+	 * @since 4.2
+	 */
+	public const int DEFAULT_BITMAP_RECENT_COMMIT_COUNT = 20000;
 
-		private int bigFileThreshold = DEFAULT_BIG_FILE_THRESHOLD;
+	/*
+	 * Default spacing between commits in recent history when selecting commits
+	 * for bitmaps. Only applies when bitmaps are enabled: {@value}
+	 *
+	 * @see #setBitmapRecentCommitSpan(int)
+	 * @since 4.2
+	 */
+	public const int DEFAULT_BITMAP_RECENT_COMMIT_SPAN = 100;
 
-		private int threads;
+	/*
+	 * Default spacing between commits in distant history when selecting commits
+	 * for bitmaps. Only applies when bitmaps are enabled: {@value}
+	 *
+	 * @see #setBitmapDistantCommitSpan(int)
+	 * @since 4.2
+	 */
+	public const int DEFAULT_BITMAP_DISTANT_COMMIT_SPAN = 5000;
 
-		private Executor executor;
+	/*
+	 * Default count of branches required to activate inactive branch commit
+	 * selection. If the number of branches is less than this then bitmaps for
+	 * the entire commit history of all branches will be created, otherwise
+	 * branches marked as "inactive" will have coverage for only partial
+	 * history: {@value}
+	 *
+	 * @see #setBitmapExcessiveBranchCount(int)
+	 * @since 4.2
+	 */
+	public const int DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT = 100;
 
-		private int indexVersion = DEFAULT_INDEX_VERSION;
+	/*
+	 * Default maxium count of branches to create tip bitmaps for. If the number
+	 * of branches exceeds this, then tip bitmaps will only be created for the
+	 * most recently active branches. Branches exceeding this count will receive
+	 * 0 bitmaps: {@value #DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT}
+	 *
+	 * @see #setBitmapExcessiveBranchTipCount(int)
+	 * @since 6.9
+	 */
+	public const int DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT = Integer.MAX_VALUE;
 
-		/// <summary>Create a default configuration.</summary>
-		/// <remarks>Create a default configuration.</remarks>
-		public PackConfig()
-		{
+	/*
+	 * Default age at which a branch is considered inactive. Age is taken as the
+	 * number of days ago that the most recent commit was made to a branch. Only
+	 * affects bitmap processing if bitmaps are enabled and the
+	 * "excessive branch count" has been exceeded: {@value}
+	 *
+	 * @see #setBitmapInactiveBranchAgeInDays(int)
+	 * @since 4.2
+	 */
+	public const int DEFAULT_BITMAP_INACTIVE_BRANCH_AGE_IN_DAYS = 90;
+
+	/*
+	 * Default refs prefixes excluded from the calculation of pack bitmaps.
+	 *
+	 * @see #setBitmapExcludedRefsPrefixes(String[])
+	 * @since 5.13.2
+	 */
+	public static readonly string[] DEFAULT_BITMAP_EXCLUDED_REFS_PREFIXES = new string[0];
+
+	/*
+	 * Default minimum size for an object to be included in the size index:
+	 * {@value}
+	 *
+	 * @see #setMinBytesForObjSizeIndex(int)
+	 * @since 6.5
+	 */
+	public const int DEFAULT_MIN_BYTES_FOR_OBJ_SIZE_INDEX = -1;
+
+	/*
+	 * Default max time to spend during the search for reuse phase.
+	 *
+	 * This optimization is disabled by default: {@link Integer#MAX_VALUE} seconds.
+	 *
+	 * @see #setSearchForReuseTimeout(Duration)
+	 * @since 5.13
+	 */
+	public static readonly Duration DEFAULT_SEARCH_FOR_REUSE_TIMEOUT = Duration.OfSeconds(Integer.MAX_VALUE);
+
+	private int compressionLevel = Deflater.DEFAULT_COMPRESSION;
+
+	private bool reuseDeltas = DEFAULT_REUSE_DELTAS;
+
+	private bool reuseObjects = DEFAULT_REUSE_OBJECTS;
+
+	private bool preserveOldPacks = DEFAULT_PRESERVE_OLD_PACKS;
+
+	private bool prunePreserved = DEFAULT_PRUNE_PRESERVED;
+
+	private bool deltaBaseAsOffset = DEFAULT_DELTA_BASE_AS_OFFSET;
+
+	private bool deltaCompress = DEFAULT_DELTA_COMPRESS;
+
+	private int maxDeltaDepth = DEFAULT_MAX_DELTA_DEPTH;
+
+	private int deltaSearchWindowSize = DEFAULT_DELTA_SEARCH_WINDOW_SIZE;
+
+	private long deltaSearchMemoryLimit;
+
+	private long deltaCacheSize = DEFAULT_DELTA_CACHE_SIZE;
+
+	private int deltaCacheLimit = DEFAULT_DELTA_CACHE_LIMIT;
+
+	private int bigFileThreshold = DEFAULT_BIG_FILE_THRESHOLD;
+
+	private bool waitPreventRacyPack = DEFAULT_WAIT_PREVENT_RACY_PACK;
+
+	private long minSizePreventRacyPack = DEFAULT_MINSIZE_PREVENT_RACY_PACK;
+
+	private int threads;
+
+	private Executor executor;
+
+	private int indexVersion = DEFAULT_INDEX_VERSION;
+
+	private bool writeReverseIndex = DEFAULT_WRITE_REVERSE_INDEX;
+
+	private bool buildBitmaps = DEFAULT_BUILD_BITMAPS;
+
+	private bool packKeptObjects = DEFAULT_PACK_KEPT_OBJECTS;
+
+	private int bitmapContiguousCommitCount = DEFAULT_BITMAP_CONTIGUOUS_COMMIT_COUNT;
+
+	private int bitmapRecentCommitCount = DEFAULT_BITMAP_RECENT_COMMIT_COUNT;
+
+	private int bitmapRecentCommitSpan = DEFAULT_BITMAP_RECENT_COMMIT_SPAN;
+
+	private int bitmapDistantCommitSpan = DEFAULT_BITMAP_DISTANT_COMMIT_SPAN;
+
+	private int bitmapExcessiveBranchCount = DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT;
+
+	private int bitmapExcessiveBranchTipCount = DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT;
+
+	private int bitmapInactiveBranchAgeInDays = DEFAULT_BITMAP_INACTIVE_BRANCH_AGE_IN_DAYS;
+
+	private string[] bitmapExcludedRefsPrefixes = DEFAULT_BITMAP_EXCLUDED_REFS_PREFIXES;
+
+	private Duration searchForReuseTimeout = DEFAULT_SEARCH_FOR_REUSE_TIMEOUT;
+
+	private bool cutDeltaChains;
+
+	private bool singlePack;
+
+	private int minBytesForObjSizeIndex = DEFAULT_MIN_BYTES_FOR_OBJ_SIZE_INDEX;
+
+	/*
+	 * Create a default configuration.
+	 */
+	public PackConfig() {
+		// Fields are initialized to defaults.
+	}
+
+	/*
+	 * Create a configuration honoring the repository's settings.
+	 *
+	 * @param db
+	 *            the repository to read settings from. The repository is not
+	 *            retained by the new configuration, instead its settings are
+	 *            copied during the constructor.
+	 */
+	public PackConfig(Repository db) {
+		FromConfig(db.GetConfig());
+	}
+
+	/*
+	 * Create a configuration honoring settings in a
+	 * {@link org.eclipse.jgit.lib.Config}.
+	 *
+	 * @param cfg
+	 *            the source to read settings from. The source is not retained
+	 *            by the new configuration, instead its settings are copied
+	 *            during the constructor.
+	 */
+	public PackConfig(Config cfg) {
+		FromConfig(cfg);
+	}
+
+	/*
+	 * Copy an existing configuration to a new instance.
+	 *
+	 * @param cfg
+	 *            the source configuration to copy from.
+	 */
+	public PackConfig(PackConfig cfg) {
+		this.compressionLevel = cfg.compressionLevel;
+		this.reuseDeltas = cfg.reuseDeltas;
+		this.reuseObjects = cfg.reuseObjects;
+		this.preserveOldPacks = cfg.preserveOldPacks;
+		this.prunePreserved = cfg.prunePreserved;
+		this.deltaBaseAsOffset = cfg.deltaBaseAsOffset;
+		this.deltaCompress = cfg.deltaCompress;
+		this.maxDeltaDepth = cfg.maxDeltaDepth;
+		this.deltaSearchWindowSize = cfg.deltaSearchWindowSize;
+		this.deltaSearchMemoryLimit = cfg.deltaSearchMemoryLimit;
+		this.deltaCacheSize = cfg.deltaCacheSize;
+		this.deltaCacheLimit = cfg.deltaCacheLimit;
+		this.bigFileThreshold = cfg.bigFileThreshold;
+		this.waitPreventRacyPack = cfg.waitPreventRacyPack;
+		this.minSizePreventRacyPack = cfg.minSizePreventRacyPack;
+		this.threads = cfg.threads;
+		this.executor = cfg.executor;
+		this.indexVersion = cfg.indexVersion;
+		this.writeReverseIndex = cfg.writeReverseIndex;
+		this.buildBitmaps = cfg.buildBitmaps;
+		this.packKeptObjects = cfg.packKeptObjects;
+		this.bitmapContiguousCommitCount = cfg.bitmapContiguousCommitCount;
+		this.bitmapRecentCommitCount = cfg.bitmapRecentCommitCount;
+		this.bitmapRecentCommitSpan = cfg.bitmapRecentCommitSpan;
+		this.bitmapDistantCommitSpan = cfg.bitmapDistantCommitSpan;
+		this.bitmapExcessiveBranchCount = cfg.bitmapExcessiveBranchCount;
+		this.bitmapInactiveBranchAgeInDays = cfg.bitmapInactiveBranchAgeInDays;
+		this.cutDeltaChains = cfg.cutDeltaChains;
+		this.singlePack = cfg.singlePack;
+		this.searchForReuseTimeout = cfg.searchForReuseTimeout;
+		this.minBytesForObjSizeIndex = cfg.minBytesForObjSizeIndex;
+	}
+
+	/*
+	 * Check whether to reuse deltas existing in repository.
+	 *
+	 * Default setting: {@value #DEFAULT_REUSE_DELTAS}
+	 *
+	 * @return true if object is configured to reuse deltas; false otherwise.
+	 */
+	public virtual bool IsReuseDeltas() {
+		return reuseDeltas;
+	}
+
+	/*
+	 * Set reuse deltas configuration option for the writer.
+	 *
+	 * When enabled, writer will search for delta representation of object in
+	 * repository and use it if possible. Normally, only deltas with base to
+	 * another object existing in set of objects to pack will be used. The
+	 * exception however is thin-packs where the base object may exist on the
+	 * other side.
+	 *
+	 * When raw delta data is directly copied from a pack file, its checksum is
+	 * computed to verify the data is not corrupt.
+	 *
+	 * Default setting: {@value #DEFAULT_REUSE_DELTAS}
+	 *
+	 * @param reuseDeltas
+	 *            boolean indicating whether or not try to reuse deltas.
+	 */
+	public virtual void SetReuseDeltas(bool reuseDeltas) {
+		this.reuseDeltas = reuseDeltas;
+	}
+
+	/*
+	 * Checks whether to reuse existing objects representation in repository.
+	 *
+	 * Default setting: {@value #DEFAULT_REUSE_OBJECTS}
+	 *
+	 * @return true if writer is configured to reuse objects representation from
+	 *         pack; false otherwise.
+	 */
+	public virtual bool IsReuseObjects() {
+		return reuseObjects;
+	}
+
+	/*
+	 * Set reuse objects configuration option for the writer.
+	 *
+	 * If enabled, writer searches for compressed representation in a pack file.
+	 * If possible, compressed data is directly copied from such a pack file.
+	 * Data checksum is verified.
+	 *
+	 * Default setting: {@value #DEFAULT_REUSE_OBJECTS}
+	 *
+	 * @param reuseObjects
+	 *            boolean indicating whether or not writer should reuse existing
+	 *            objects representation.
+	 */
+	public virtual void SetReuseObjects(bool reuseObjects) {
+		this.reuseObjects = reuseObjects;
+	}
+
+	/*
+	 * Checks whether to preserve old packs in a preserved directory
+	 *
+	 * Default setting: {@value #DEFAULT_PRESERVE_OLD_PACKS}
+	 *
+	 * @return true if repacking will preserve old pack files.
+	 * @since 4.7
+	 */
+	public virtual bool IsPreserveOldPacks() {
+		return preserveOldPacks;
+	}
+
+	/*
+	 * Set preserve old packs configuration option for repacking.
+	 *
+	 * If enabled, old pack files are moved into a preserved subdirectory instead
+	 * of being deleted
+	 *
+	 * Default setting: {@value #DEFAULT_PRESERVE_OLD_PACKS}
+	 *
+	 * @param preserveOldPacks
+	 *            boolean indicating whether or not preserve old pack files
+	 * @since 4.7
+	 */
+	public virtual void SetPreserveOldPacks(bool preserveOldPacks) {
+		this.preserveOldPacks = preserveOldPacks;
+	}
+
+	/*
+	 * Checks whether to remove preserved pack files in a preserved directory
+	 *
+	 * Default setting: {@value #DEFAULT_PRUNE_PRESERVED}
+	 *
+	 * @return true if repacking will remove preserved pack files.
+	 * @since 4.7
+	 */
+	public virtual bool IsPrunePreserved() {
+		return prunePreserved;
+	}
+
+	/*
+	 * Set prune preserved configuration option for repacking.
+	 *
+	 * If enabled, preserved pack files are removed from a preserved subdirectory
+	 *
+	 * Default setting: {@value #DEFAULT_PRESERVE_OLD_PACKS}
+	 *
+	 * @param prunePreserved
+	 *            boolean indicating whether or not preserve old pack files
+	 * @since 4.7
+	 */
+	public virtual void SetPrunePreserved(bool prunePreserved) {
+		this.prunePreserved = prunePreserved;
+	}
+
+	/*
+	 * True if writer can use offsets to point to a delta base.
+	 *
+	 * If true the writer may choose to use an offset to point to a delta base
+	 * in the same pack, this is a newer style of reference that saves space.
+	 * False if the writer has to use the older (and more compatible style) of
+	 * storing the full ObjectId of the delta base.
+	 *
+	 * Default setting: {@value #DEFAULT_DELTA_BASE_AS_OFFSET}
+	 *
+	 * @return true if delta base is stored as an offset; false if it is stored
+	 *         as an ObjectId.
+	 */
+	public virtual bool IsDeltaBaseAsOffset() {
+		return deltaBaseAsOffset;
+	}
+
+	/*
+	 * Set writer delta base format.
+	 *
+	 * Delta base can be written as an offset in a pack file (new approach
+	 * reducing file size) or as an object id (legacy approach, compatible with
+	 * old readers).
+	 *
+	 * Default setting: {@value #DEFAULT_DELTA_BASE_AS_OFFSET}
+	 *
+	 * @param deltaBaseAsOffset
+	 *            boolean indicating whether delta base can be stored as an
+	 *            offset.
+	 */
+	public virtual void SetDeltaBaseAsOffset(bool deltaBaseAsOffset) {
+		this.deltaBaseAsOffset = deltaBaseAsOffset;
+	}
+
+	/*
+	 * Check whether the writer will create new deltas on the fly.
+	 *
+	 * Default setting: {@value #DEFAULT_DELTA_COMPRESS}
+	 *
+	 * @return true if the writer will create a new delta when either
+	 *         {@link #isReuseDeltas()} is false, or no suitable delta is
+	 *         available for reuse.
+	 */
+	public virtual bool IsDeltaCompress() {
+		return deltaCompress;
+	}
+
+	/*
+	 * Set whether or not the writer will create new deltas on the fly.
+	 *
+	 * Default setting: {@value #DEFAULT_DELTA_COMPRESS}
+	 *
+	 * @param deltaCompress
+	 *            true to create deltas when {@link #isReuseDeltas()} is false,
+	 *            or when a suitable delta isn't available for reuse. Set to
+	 *            false to write whole objects instead.
+	 */
+	public virtual void SetDeltaCompress(bool deltaCompress) {
+		this.deltaCompress = deltaCompress;
+	}
+
+	/*
+	 * Get maximum depth of delta chain set up for the writer.
+	 *
+	 * Generated chains are not longer than this value.
+	 *
+	 * Default setting: {@value #DEFAULT_MAX_DELTA_DEPTH}
+	 *
+	 * @return maximum delta chain depth.
+	 */
+	public virtual int GetMaxDeltaDepth() {
+		return maxDeltaDepth;
+	}
+
+	/*
+	 * Set up maximum depth of delta chain for the writer.
+	 *
+	 * Generated chains are not longer than this value. Too low value causes low
+	 * compression level, while too big makes unpacking (reading) longer.
+	 *
+	 * Default setting: {@value #DEFAULT_MAX_DELTA_DEPTH}
+	 *
+	 * @param maxDeltaDepth
+	 *            maximum delta chain depth.
+	 */
+	public virtual void SetMaxDeltaDepth(int maxDeltaDepth) {
+		this.maxDeltaDepth = maxDeltaDepth;
+	}
+
+	/*
+	 * Whether existing delta chains should be cut at
+	 * {@link #getMaxDeltaDepth()}.
+	 *
+	 * @return true if existing delta chains should be cut at
+	 *         {@link #getMaxDeltaDepth()}. Default is false, allowing existing
+	 *         chains to be of any length.
+	 * @since 3.0
+	 */
+	public virtual bool GetCutDeltaChains() {
+		return cutDeltaChains;
+	}
+
+	/*
+	 * Enable cutting existing delta chains at {@link #getMaxDeltaDepth()}.
+	 *
+	 * By default this is disabled and existing chains are kept at whatever
+	 * length a prior packer was configured to create. This allows objects to be
+	 * packed one with a large depth (for example 250), and later to quickly
+	 * repack the repository with a shorter depth (such as 50), but reusing the
+	 * complete delta chains created by the earlier 250 depth.
+	 *
+	 * @param cut
+	 *            true to cut existing chains.
+	 * @since 3.0
+	 */
+	public virtual void SetCutDeltaChains(bool cut) {
+		cutDeltaChains = cut;
+	}
+
+	/*
+	 * Whether all of refs/* should be packed in a single pack.
+	 *
+	 * @return true if all of refs/* should be packed in a single pack. Default
+	 *         is false, packing a separate GC_REST pack for references outside
+	 *         of refs/heads/* and refs/tags/*.
+	 * @since 4.9
+	 */
+	public virtual bool GetSinglePack() {
+		return singlePack;
+	}
+
+	/*
+	 * If {@code true}, packs a single GC pack for all objects reachable from
+	 * refs/*. Otherwise packs the GC pack with objects reachable from
+	 * refs/heads/* and refs/tags/*, and a GC_REST pack with the remaining
+	 * reachable objects. Disabled by default, packing GC and GC_REST.
+	 *
+	 * @param single
+	 *            true to pack a single GC pack rather than GC and GC_REST packs
+	 * @since 4.9
+	 */
+	public virtual void SetSinglePack(bool single) {
+		singlePack = single;
+	}
+
+	/*
+	 * Get the number of objects to try when looking for a delta base.
+	 *
+	 * This limit is per thread, if 4 threads are used the actual memory used
+	 * will be 4 times this value.
+	 *
+	 * Default setting: {@value #DEFAULT_DELTA_SEARCH_WINDOW_SIZE}
+	 *
+	 * @return the object count to be searched.
+	 */
+	public virtual int GetDeltaSearchWindowSize() {
+		return deltaSearchWindowSize;
+	}
+
+	/*
+	 * Set the number of objects considered when searching for a delta base.
+	 *
+	 * Default setting: {@value #DEFAULT_DELTA_SEARCH_WINDOW_SIZE}
+	 *
+	 * @param objectCount
+	 *            number of objects to search at once. Must be at least 2.
+	 */
+	public virtual void SetDeltaSearchWindowSize(int objectCount) {
+		if (objectCount <= 2) {
+			SetDeltaCompress(false);
 		}
-
-		/// <summary>Create a configuration honoring the repository's settings.</summary>
-		/// <remarks>Create a configuration honoring the repository's settings.</remarks>
-		/// <param name="db">
-		/// the repository to read settings from. The repository is not
-		/// retained by the new configuration, instead its settings are
-		/// copied during the constructor.
-		/// </param>
-		public PackConfig(Repository db)
-		{
-			// Fields are initialized to defaults.
-			FromConfig(db.GetConfig());
+		else {
+			deltaSearchWindowSize = objectCount;
 		}
+	}
 
-		/// <summary>
-		/// Create a configuration honoring settings in a
-		/// <see cref="NGit.Config">NGit.Config</see>
-		/// .
-		/// </summary>
-		/// <param name="cfg">
-		/// the source to read settings from. The source is not retained
-		/// by the new configuration, instead its settings are copied
-		/// during the constructor.
-		/// </param>
-		public PackConfig(Config cfg)
-		{
-			FromConfig(cfg);
-		}
+	/*
+	 * Get maximum number of bytes to put into the delta search window.
+	 *
+	 * Default setting is 0, for an unlimited amount of memory usage. Actual
+	 * memory used is the lower limit of either this setting, or the sum of
+	 * space used by at most {@link #getDeltaSearchWindowSize()} objects.
+	 *
+	 * This limit is per thread, if 4 threads are used the actual memory limit
+	 * will be 4 times this value.
+	 *
+	 * @return the memory limit.
+	 */
+	public virtual long GetDeltaSearchMemoryLimit() {
+		return deltaSearchMemoryLimit;
+	}
 
-		/// <summary>Copy an existing configuration to a new instance.</summary>
-		/// <remarks>Copy an existing configuration to a new instance.</remarks>
-		/// <param name="cfg">the source configuration to copy from.</param>
-		public PackConfig(NGit.Storage.Pack.PackConfig cfg)
-		{
-			this.compressionLevel = cfg.compressionLevel;
-			this.reuseDeltas = cfg.reuseDeltas;
-			this.reuseObjects = cfg.reuseObjects;
-			this.deltaBaseAsOffset = cfg.deltaBaseAsOffset;
-			this.deltaCompress = cfg.deltaCompress;
-			this.maxDeltaDepth = cfg.maxDeltaDepth;
-			this.deltaSearchWindowSize = cfg.deltaSearchWindowSize;
-			this.deltaSearchMemoryLimit = cfg.deltaSearchMemoryLimit;
-			this.deltaCacheSize = cfg.deltaCacheSize;
-			this.deltaCacheLimit = cfg.deltaCacheLimit;
-			this.bigFileThreshold = cfg.bigFileThreshold;
-			this.threads = cfg.threads;
-			this.executor = cfg.executor;
-			this.indexVersion = cfg.indexVersion;
-		}
+	/*
+	 * Set the maximum number of bytes to put into the delta search window.
+	 *
+	 * Default setting is 0, for an unlimited amount of memory usage. If the
+	 * memory limit is reached before {@link #getDeltaSearchWindowSize()} the
+	 * window size is temporarily lowered.
+	 *
+	 * @param memoryLimit
+	 *            Maximum number of bytes to load at once, 0 for unlimited.
+	 */
+	public virtual void SetDeltaSearchMemoryLimit(long memoryLimit) {
+		deltaSearchMemoryLimit = memoryLimit;
+	}
 
-		/// <summary>Check whether to reuse deltas existing in repository.</summary>
-		/// <remarks>
-		/// Check whether to reuse deltas existing in repository.
-		/// Default setting:
-		/// <value>#DEFAULT_REUSE_DELTAS</value>
-		/// </remarks>
-		/// <returns>true if object is configured to reuse deltas; false otherwise.</returns>
-		public virtual bool IsReuseDeltas()
-		{
-			return reuseDeltas;
-		}
+	/*
+	 * Get the size of the in-memory delta cache.
+	 *
+	 * This limit is for the entire writer, even if multiple threads are used.
+	 *
+	 * Default setting: {@value #DEFAULT_DELTA_CACHE_SIZE}
+	 *
+	 * @return maximum number of bytes worth of delta data to cache in memory.
+	 *         If 0 the cache is infinite in size (up to the JVM heap limit
+	 *         anyway). A very tiny size such as 1 indicates the cache is
+	 *         effectively disabled.
+	 */
+	public virtual long GetDeltaCacheSize() {
+		return deltaCacheSize;
+	}
 
-		/// <summary>Set reuse deltas configuration option for the writer.</summary>
-		/// <remarks>
-		/// Set reuse deltas configuration option for the writer.
-		/// When enabled, writer will search for delta representation of object in
-		/// repository and use it if possible. Normally, only deltas with base to
-		/// another object existing in set of objects to pack will be used. The
-		/// exception however is thin-packs where the base object may exist on the
-		/// other side.
-		/// When raw delta data is directly copied from a pack file, its checksum is
-		/// computed to verify the data is not corrupt.
-		/// Default setting:
-		/// <value>#DEFAULT_REUSE_DELTAS</value>
-		/// </remarks>
-		/// <param name="reuseDeltas">boolean indicating whether or not try to reuse deltas.</param>
-		public virtual void SetReuseDeltas(bool reuseDeltas)
-		{
-			this.reuseDeltas = reuseDeltas;
-		}
+	/*
+	 * Set the maximum number of bytes of delta data to cache.
+	 *
+	 * During delta search, up to this many bytes worth of small or hard to
+	 * compute deltas will be stored in memory. This cache speeds up writing by
+	 * allowing the cached entry to simply be dumped to the output stream.
+	 *
+	 * Default setting: {@value #DEFAULT_DELTA_CACHE_SIZE}
+	 *
+	 * @param size
+	 *            number of bytes to cache. Set to 0 to enable an infinite
+	 *            cache, set to 1 (an impossible size for any delta) to disable
+	 *            the cache.
+	 */
+	public virtual void SetDeltaCacheSize(long size) {
+		deltaCacheSize = size;
+	}
 
-		/// <summary>Checks whether to reuse existing objects representation in repository.</summary>
-		/// <remarks>
-		/// Checks whether to reuse existing objects representation in repository.
-		/// Default setting:
-		/// <value>#DEFAULT_REUSE_OBJECTS</value>
-		/// </remarks>
-		/// <returns>
-		/// true if writer is configured to reuse objects representation from
-		/// pack; false otherwise.
-		/// </returns>
-		public virtual bool IsReuseObjects()
-		{
-			return reuseObjects;
-		}
+	/*
+	 * Maximum size in bytes of a delta to cache.
+	 *
+	 * Default setting: {@value #DEFAULT_DELTA_CACHE_LIMIT}
+	 *
+	 * @return maximum size (in bytes) of a delta that should be cached.
+	 */
+	public virtual int GetDeltaCacheLimit() {
+		return deltaCacheLimit;
+	}
 
-		/// <summary>Set reuse objects configuration option for the writer.</summary>
-		/// <remarks>
-		/// Set reuse objects configuration option for the writer.
-		/// If enabled, writer searches for compressed representation in a pack file.
-		/// If possible, compressed data is directly copied from such a pack file.
-		/// Data checksum is verified.
-		/// Default setting:
-		/// <value>#DEFAULT_REUSE_OBJECTS</value>
-		/// </remarks>
-		/// <param name="reuseObjects">
-		/// boolean indicating whether or not writer should reuse existing
-		/// objects representation.
-		/// </param>
-		public virtual void SetReuseObjects(bool reuseObjects)
-		{
-			this.reuseObjects = reuseObjects;
-		}
+	/*
+	 * Set the maximum size of a delta that should be cached.
+	 *
+	 * During delta search, any delta smaller than this size will be cached, up
+	 * to the {@link #getDeltaCacheSize()} maximum limit. This speeds up writing
+	 * by allowing these cached deltas to be output as-is.
+	 *
+	 * Default setting: {@value #DEFAULT_DELTA_CACHE_LIMIT}
+	 *
+	 * @param size
+	 *            maximum size (in bytes) of a delta to be cached.
+	 */
+	public virtual void SetDeltaCacheLimit(int size) {
+		deltaCacheLimit = size;
+	}
 
-		/// <summary>True if writer can use offsets to point to a delta base.</summary>
-		/// <remarks>
-		/// True if writer can use offsets to point to a delta base.
-		/// If true the writer may choose to use an offset to point to a delta base
-		/// in the same pack, this is a newer style of reference that saves space.
-		/// False if the writer has to use the older (and more compatible style) of
-		/// storing the full ObjectId of the delta base.
-		/// Default setting:
-		/// <value>#DEFAULT_DELTA_BASE_AS_OFFSET</value>
-		/// </remarks>
-		/// <returns>
-		/// true if delta base is stored as an offset; false if it is stored
-		/// as an ObjectId.
-		/// </returns>
-		public virtual bool IsDeltaBaseAsOffset()
-		{
-			return deltaBaseAsOffset;
-		}
+	/*
+	 * Get the maximum file size that will be delta compressed.
+	 *
+	 * Files bigger than this setting will not be delta compressed, as they are
+	 * more than likely already highly compressed binary data files that do not
+	 * delta compress well, such as MPEG videos.
+	 *
+	 * Default setting: {@value #DEFAULT_BIG_FILE_THRESHOLD}
+	 *
+	 * @return the configured big file threshold.
+	 */
+	public virtual int GetBigFileThreshold() {
+		return bigFileThreshold;
+	}
 
-		/// <summary>Set writer delta base format.</summary>
-		/// <remarks>
-		/// Set writer delta base format.
-		/// Delta base can be written as an offset in a pack file (new approach
-		/// reducing file size) or as an object id (legacy approach, compatible with
-		/// old readers).
-		/// Default setting:
-		/// <value>#DEFAULT_DELTA_BASE_AS_OFFSET</value>
-		/// </remarks>
-		/// <param name="deltaBaseAsOffset">
-		/// boolean indicating whether delta base can be stored as an
-		/// offset.
-		/// </param>
-		public virtual void SetDeltaBaseAsOffset(bool deltaBaseAsOffset)
-		{
-			this.deltaBaseAsOffset = deltaBaseAsOffset;
-		}
+	/*
+	 * Set the maximum file size that should be considered for deltas.
+	 *
+	 * Default setting: {@value #DEFAULT_BIG_FILE_THRESHOLD}
+	 *
+	 * @param bigFileThreshold
+	 *            the limit, in bytes.
+	 */
+	public virtual void SetBigFileThreshold(int bigFileThreshold) {
+		this.bigFileThreshold = bigFileThreshold;
+	}
 
-		/// <summary>Check whether the writer will create new deltas on the fly.</summary>
-		/// <remarks>
-		/// Check whether the writer will create new deltas on the fly.
-		/// Default setting:
-		/// <value>#DEFAULT_DELTA_COMPRESS</value>
-		/// </remarks>
-		/// <returns>
-		/// true if the writer will create a new delta when either
-		/// <see cref="IsReuseDeltas()">IsReuseDeltas()</see>
-		/// is false, or no suitable delta is
-		/// available for reuse.
-		/// </returns>
-		public virtual bool IsDeltaCompress()
-		{
-			return deltaCompress;
-		}
+	/*
+	 * Get whether we wait before opening a newly written pack to prevent its
+	 * lastModified timestamp could be racy
+	 *
+	 * @return whether we wait before opening a newly written pack to prevent
+	 *         its lastModified timestamp could be racy
+	 * @since 5.1.8
+	 */
+	public virtual bool IsWaitPreventRacyPack() {
+		return waitPreventRacyPack;
+	}
 
-		/// <summary>Set whether or not the writer will create new deltas on the fly.</summary>
-		/// <remarks>
-		/// Set whether or not the writer will create new deltas on the fly.
-		/// Default setting:
-		/// <value>#DEFAULT_DELTA_COMPRESS</value>
-		/// </remarks>
-		/// <param name="deltaCompress">
-		/// true to create deltas when
-		/// <see cref="IsReuseDeltas()">IsReuseDeltas()</see>
-		/// is false,
-		/// or when a suitable delta isn't available for reuse. Set to
-		/// false to write whole objects instead.
-		/// </param>
-		public virtual void SetDeltaCompress(bool deltaCompress)
-		{
-			this.deltaCompress = deltaCompress;
-		}
+	/*
+	 * Get whether we wait before opening a newly written pack to prevent its
+	 * lastModified timestamp could be racy. Returns {@code true} if
+	 * {@code waitToPreventRacyPack = true} and
+	 * {@code packSize > minSizePreventRacyPack}, {@code false} otherwise.
+	 *
+	 * @param packSize
+	 *            size of the pack file
+	 *
+	 * @return whether we wait before opening a newly written pack to prevent
+	 *         its lastModified timestamp could be racy
+	 * @since 5.1.8
+	 */
+	public virtual bool DoWaitPreventRacyPack(long packSize) {
+		return IsWaitPreventRacyPack() && packSize > GetMinSizePreventRacyPack();
+	}
 
-		/// <summary>Get maximum depth of delta chain set up for the writer.</summary>
-		/// <remarks>
-		/// Get maximum depth of delta chain set up for the writer.
-		/// Generated chains are not longer than this value.
-		/// Default setting:
-		/// <value>#DEFAULT_MAX_DELTA_DEPTH</value>
-		/// </remarks>
-		/// <returns>maximum delta chain depth.</returns>
-		public virtual int GetMaxDeltaDepth()
-		{
-			return maxDeltaDepth;
-		}
+	/*
+	 * Set whether we wait before opening a newly written pack to prevent its
+	 * lastModified timestamp could be racy
+	 *
+	 * @param waitPreventRacyPack
+	 *            whether we wait before opening a newly written pack to prevent
+	 *            its lastModified timestamp could be racy
+	 * @since 5.1.8
+	 */
+	public virtual void SetWaitPreventRacyPack(bool waitPreventRacyPack) {
+		this.waitPreventRacyPack = waitPreventRacyPack;
+	}
 
-		/// <summary>Set up maximum depth of delta chain for the writer.</summary>
-		/// <remarks>
-		/// Set up maximum depth of delta chain for the writer.
-		/// Generated chains are not longer than this value. Too low value causes low
-		/// compression level, while too big makes unpacking (reading) longer.
-		/// Default setting:
-		/// <value>#DEFAULT_MAX_DELTA_DEPTH</value>
-		/// </remarks>
-		/// <param name="maxDeltaDepth">maximum delta chain depth.</param>
-		public virtual void SetMaxDeltaDepth(int maxDeltaDepth)
-		{
-			this.maxDeltaDepth = maxDeltaDepth;
-		}
+	/*
+	 * Get minimum packfile size for which we wait before opening a newly
+	 * written pack to prevent its lastModified timestamp could be racy if
+	 * {@code isWaitToPreventRacyPack} is {@code true}.
+	 *
+	 * @return minimum packfile size, default is 100 MiB
+	 *
+	 * @since 5.1.8
+	 */
+	public virtual long GetMinSizePreventRacyPack() {
+		return minSizePreventRacyPack;
+	}
 
-		/// <summary>Get the number of objects to try when looking for a delta base.</summary>
-		/// <remarks>
-		/// Get the number of objects to try when looking for a delta base.
-		/// This limit is per thread, if 4 threads are used the actual memory used
-		/// will be 4 times this value.
-		/// Default setting:
-		/// <value>#DEFAULT_DELTA_SEARCH_WINDOW_SIZE</value>
-		/// </remarks>
-		/// <returns>the object count to be searched.</returns>
-		public virtual int GetDeltaSearchWindowSize()
-		{
-			return deltaSearchWindowSize;
-		}
+	/*
+	 * Set minimum packfile size for which we wait before opening a newly
+	 * written pack to prevent its lastModified timestamp could be racy if
+	 * {@code isWaitToPreventRacyPack} is {@code true}.
+	 *
+	 * @param minSizePreventRacyPack
+	 *            minimum packfile size, default is 100 MiB
+	 *
+	 * @since 5.1.8
+	 */
+	public virtual void SetMinSizePreventRacyPack(long minSizePreventRacyPack) {
+		this.minSizePreventRacyPack = minSizePreventRacyPack;
+	}
 
-		/// <summary>Set the number of objects considered when searching for a delta base.</summary>
-		/// <remarks>
-		/// Set the number of objects considered when searching for a delta base.
-		/// Default setting:
-		/// <value>#DEFAULT_DELTA_SEARCH_WINDOW_SIZE</value>
-		/// </remarks>
-		/// <param name="objectCount">number of objects to search at once. Must be at least 2.
-		/// 	</param>
-		public virtual void SetDeltaSearchWindowSize(int objectCount)
-		{
-			if (objectCount <= 2)
-			{
-				SetDeltaCompress(false);
-			}
-			else
-			{
-				deltaSearchWindowSize = objectCount;
-			}
-		}
+	/*
+	 * Get the compression level applied to objects in the pack.
+	 *
+	 * Default setting: {@value java.util.zip.Deflater#DEFAULT_COMPRESSION}
+	 *
+	 * @return current compression level, see {@link java.util.zip.Deflater}.
+	 */
+	public virtual int GetCompressionLevel() {
+		return compressionLevel;
+	}
 
-		/// <summary>Get maximum number of bytes to put into the delta search window.</summary>
-		/// <remarks>
-		/// Get maximum number of bytes to put into the delta search window.
-		/// Default setting is 0, for an unlimited amount of memory usage. Actual
-		/// memory used is the lower limit of either this setting, or the sum of
-		/// space used by at most
-		/// <see cref="GetDeltaSearchWindowSize()">GetDeltaSearchWindowSize()</see>
-		/// objects.
-		/// This limit is per thread, if 4 threads are used the actual memory limit
-		/// will be 4 times this value.
-		/// </remarks>
-		/// <returns>the memory limit.</returns>
-		public virtual long GetDeltaSearchMemoryLimit()
-		{
-			return deltaSearchMemoryLimit;
-		}
+	/*
+	 * Set the compression level applied to objects in the pack.
+	 *
+	 * Default setting: {@value java.util.zip.Deflater#DEFAULT_COMPRESSION}
+	 *
+	 * @param level
+	 *            compression level, must be a valid level recognized by the
+	 *            {@link java.util.zip.Deflater} class.
+	 */
+	public virtual void SetCompressionLevel(int level) {
+		compressionLevel = level;
+	}
 
-		/// <summary>Set the maximum number of bytes to put into the delta search window.</summary>
-		/// <remarks>
-		/// Set the maximum number of bytes to put into the delta search window.
-		/// Default setting is 0, for an unlimited amount of memory usage. If the
-		/// memory limit is reached before
-		/// <see cref="GetDeltaSearchWindowSize()">GetDeltaSearchWindowSize()</see>
-		/// the
-		/// window size is temporarily lowered.
-		/// </remarks>
-		/// <param name="memoryLimit">Maximum number of bytes to load at once, 0 for unlimited.
-		/// 	</param>
-		public virtual void SetDeltaSearchMemoryLimit(long memoryLimit)
-		{
-			deltaSearchMemoryLimit = memoryLimit;
-		}
+	/*
+	 * Get the number of threads used during delta compression.
+	 *
+	 * Default setting: 0 (auto-detect processors)
+	 *
+	 * @return number of threads used for delta compression. 0 will auto-detect
+	 *         the threads to the number of available processors.
+	 */
+	public virtual int GetThreads() {
+		return threads;
+	}
 
-		/// <summary>Get the size of the in-memory delta cache.</summary>
-		/// <remarks>
-		/// Get the size of the in-memory delta cache.
-		/// This limit is for the entire writer, even if multiple threads are used.
-		/// Default setting:
-		/// <value>#DEFAULT_DELTA_CACHE_SIZE</value>
-		/// </remarks>
-		/// <returns>
-		/// maximum number of bytes worth of delta data to cache in memory.
-		/// If 0 the cache is infinite in size (up to the JVM heap limit
-		/// anyway). A very tiny size such as 1 indicates the cache is
-		/// effectively disabled.
-		/// </returns>
-		public virtual long GetDeltaCacheSize()
-		{
-			return deltaCacheSize;
-		}
+	/*
+	 * Set the number of threads to use for delta compression.
+	 *
+	 * During delta compression, if there are enough objects to be considered
+	 * the writer will start up concurrent threads and allow them to compress
+	 * different sections of the repository concurrently.
+	 *
+	 * An application thread pool can be set by {@link #setExecutor(Executor)}.
+	 * If not set a temporary pool will be created by the writer, and torn down
+	 * automatically when compression is over.
+	 *
+	 * Default setting: 0 (auto-detect processors)
+	 *
+	 * @param threads
+	 *            number of threads to use. If &lt;= 0 the number of available
+	 *            processors for this JVM is used.
+	 */
+	public virtual void SetThreads(int threads) {
+		this.threads = threads;
+	}
 
-		/// <summary>Set the maximum number of bytes of delta data to cache.</summary>
-		/// <remarks>
-		/// Set the maximum number of bytes of delta data to cache.
-		/// During delta search, up to this many bytes worth of small or hard to
-		/// compute deltas will be stored in memory. This cache speeds up writing by
-		/// allowing the cached entry to simply be dumped to the output stream.
-		/// Default setting:
-		/// <value>#DEFAULT_DELTA_CACHE_SIZE</value>
-		/// </remarks>
-		/// <param name="size">
-		/// number of bytes to cache. Set to 0 to enable an infinite
-		/// cache, set to 1 (an impossible size for any delta) to disable
-		/// the cache.
-		/// </param>
-		public virtual void SetDeltaCacheSize(long size)
-		{
-			deltaCacheSize = size;
-		}
+	/*
+	 * Get the preferred thread pool to execute delta search on.
+	 *
+	 * @return the preferred thread pool to execute delta search on.
+	 */
+	public virtual Executor GetExecutor() {
+		return executor;
+	}
 
-		/// <summary>Maximum size in bytes of a delta to cache.</summary>
-		/// <remarks>
-		/// Maximum size in bytes of a delta to cache.
-		/// Default setting:
-		/// <value>#DEFAULT_DELTA_CACHE_LIMIT</value>
-		/// </remarks>
-		/// <returns>maximum size (in bytes) of a delta that should be cached.</returns>
-		public virtual int GetDeltaCacheLimit()
-		{
-			return deltaCacheLimit;
-		}
+	/*
+	 * Set the executor to use when using threads.
+	 *
+	 * During delta compression if the executor is non-null jobs will be queued
+	 * up on it to perform delta compression in parallel. Aside from setting the
+	 * executor, the caller must set {@link #setThreads(int)} to enable threaded
+	 * delta search.
+	 *
+	 * @param executor
+	 *            executor to use for threads. Set to null to create a temporary
+	 *            executor just for the writer.
+	 */
+	public virtual void SetExecutor(Executor executor) {
+		this.executor = executor;
+	}
 
-		/// <summary>Set the maximum size of a delta that should be cached.</summary>
-		/// <remarks>
-		/// Set the maximum size of a delta that should be cached.
-		/// During delta search, any delta smaller than this size will be cached, up
-		/// to the
-		/// <see cref="GetDeltaCacheSize()">GetDeltaCacheSize()</see>
-		/// maximum limit. This speeds up writing
-		/// by allowing these cached deltas to be output as-is.
-		/// Default setting:
-		/// <value>#DEFAULT_DELTA_CACHE_LIMIT</value>
-		/// </remarks>
-		/// <param name="size">maximum size (in bytes) of a delta to be cached.</param>
-		public virtual void SetDeltaCacheLimit(int size)
-		{
-			deltaCacheLimit = size;
-		}
+	/*
+	 * Get the pack index file format version this instance creates.
+	 *
+	 * Default setting: {@value #DEFAULT_INDEX_VERSION}
+	 *
+	 * @return the index version, the special version 0 designates the oldest
+	 *         (most compatible) format available for the objects.
+	 * @see BasePackIndexWriter
+	 */
+	public virtual int GetIndexVersion() {
+		return indexVersion;
+	}
 
-		/// <summary>Get the maximum file size that will be delta compressed.</summary>
-		/// <remarks>
-		/// Get the maximum file size that will be delta compressed.
-		/// Files bigger than this setting will not be delta compressed, as they are
-		/// more than likely already highly compressed binary data files that do not
-		/// delta compress well, such as MPEG videos.
-		/// Default setting:
-		/// <value>#DEFAULT_BIG_FILE_THRESHOLD</value>
-		/// </remarks>
-		/// <returns>the configured big file threshold.</returns>
-		public virtual int GetBigFileThreshold()
-		{
-			return bigFileThreshold;
-		}
+	/*
+	 * Set the pack index file format version this instance will create.
+	 *
+	 * Default setting: {@value #DEFAULT_INDEX_VERSION}
+	 *
+	 * @param version
+	 *            the version to write. The special version 0 designates the
+	 *            oldest (most compatible) format available for the objects.
+	 * @see BasePackIndexWriter
+	 */
+	public virtual void SetIndexVersion(int version) {
+		indexVersion = version;
+	}
 
-		/// <summary>Set the maximum file size that should be considered for deltas.</summary>
-		/// <remarks>
-		/// Set the maximum file size that should be considered for deltas.
-		/// Default setting:
-		/// <value>#DEFAULT_BIG_FILE_THRESHOLD</value>
-		/// </remarks>
-		/// <param name="bigFileThreshold">the limit, in bytes.</param>
-		public virtual void SetBigFileThreshold(int bigFileThreshold)
-		{
-			this.bigFileThreshold = bigFileThreshold;
-		}
+	/*
+	 * True if the writer should write reverse index files.
+	 *
+	 * Default setting: {@value #DEFAULT_WRITE_REVERSE_INDEX}
+	 *
+	 * @return whether the writer should write reverse index files
+	 * @since 6.6
+	 */
+	public virtual bool IsWriteReverseIndex() {
+		return writeReverseIndex;
+	}
 
-		/// <summary>Get the compression level applied to objects in the pack.</summary>
-		/// <remarks>
-		/// Get the compression level applied to objects in the pack.
-		/// Default setting:
-		/// <value>java.util.zip.Deflater#DEFAULT_COMPRESSION</value>
-		/// </remarks>
-		/// <returns>
-		/// current compression level, see
-		/// <see cref="ICSharpCode.SharpZipLib.Zip.Compression.Deflater">ICSharpCode.SharpZipLib.Zip.Compression.Deflater
-		/// 	</see>
-		/// .
-		/// </returns>
-		public virtual int GetCompressionLevel()
-		{
-			return compressionLevel;
-		}
+	/*
+	 * Set whether the writer will write reverse index files.
+	 *
+	 * Default setting: {@value #DEFAULT_WRITE_REVERSE_INDEX}
+	 *
+	 * @param writeReverseIndex
+	 *            whether the writer should write reverse index files
+	 * @since 6.6
+	 */
+	public virtual void SetWriteReverseIndex(bool writeReverseIndex) {
+		this.writeReverseIndex = writeReverseIndex;
+	}
 
-		/// <summary>Set the compression level applied to objects in the pack.</summary>
-		/// <remarks>
-		/// Set the compression level applied to objects in the pack.
-		/// Default setting:
-		/// <value>java.util.zip.Deflater#DEFAULT_COMPRESSION</value>
-		/// </remarks>
-		/// <param name="level">
-		/// compression level, must be a valid level recognized by the
-		/// <see cref="ICSharpCode.SharpZipLib.Zip.Compression.Deflater">ICSharpCode.SharpZipLib.Zip.Compression.Deflater
-		/// 	</see>
-		/// class.
-		/// </param>
-		public virtual void SetCompressionLevel(int level)
-		{
-			compressionLevel = level;
-		}
+	/*
+	 * True if writer is allowed to build bitmaps for indexes.
+	 *
+	 * Default setting: {@value #DEFAULT_BUILD_BITMAPS}
+	 *
+	 * @return true if delta base is the writer can choose to output an index
+	 *         with bitmaps.
+	 * @since 3.0
+	 */
+	public virtual bool IsBuildBitmaps() {
+		return buildBitmaps;
+	}
 
-		/// <summary>Get the number of threads used during delta compression.</summary>
-		/// <remarks>
-		/// Get the number of threads used during delta compression.
-		/// Default setting: 0 (auto-detect processors)
-		/// </remarks>
-		/// <returns>
-		/// number of threads used for delta compression. 0 will auto-detect
-		/// the threads to the number of available processors.
-		/// </returns>
-		public virtual int GetThreads()
-		{
-			return threads;
-		}
+	/*
+	 * Set writer to allow building bitmaps for supported pack files.
+	 *
+	 * Index files can include bitmaps to speed up future ObjectWalks.
+	 *
+	 * Default setting: {@value #DEFAULT_BUILD_BITMAPS}
+	 *
+	 * @param buildBitmaps
+	 *            boolean indicating whether bitmaps may be included in the
+	 *            index.
+	 * @since 3.0
+	 */
+	public virtual void SetBuildBitmaps(bool buildBitmaps) {
+		this.buildBitmaps = buildBitmaps;
+	}
 
-		/// <summary>Set the number of threads to use for delta compression.</summary>
-		/// <remarks>
-		/// Set the number of threads to use for delta compression.
-		/// During delta compression, if there are enough objects to be considered
-		/// the writer will start up concurrent threads and allow them to compress
-		/// different sections of the repository concurrently.
-		/// An application thread pool can be set by
-		/// <see cref="SetExecutor(Sharpen.Executor)">SetExecutor(Sharpen.Executor)</see>
-		/// .
-		/// If not set a temporary pool will be created by the writer, and torn down
-		/// automatically when compression is over.
-		/// Default setting: 0 (auto-detect processors)
-		/// </remarks>
-		/// <param name="threads">
-		/// number of threads to use. If &lt;= 0 the number of available
-		/// processors for this JVM is used.
-		/// </param>
-		public virtual void SetThreads(int threads)
-		{
-			this.threads = threads;
-		}
+	/*
+	 * Set whether to include objects in `.keep` files when repacking.
+	 *
+	 * <p>
+	 * Default setting: {@value #DEFAULT_PACK_KEPT_OBJECTS}
+	 *
+	 * @param packKeptObjects
+	 *            boolean indicating whether to include objects in `.keep` files
+	 *            when repacking.
+	 * @since 5.13.3
+	 */
+	public virtual void SetPackKeptObjects(bool packKeptObjects) {
+		this.packKeptObjects = packKeptObjects;
+	}
 
-		/// <returns>the preferred thread pool to execute delta search on.</returns>
-		public virtual Executor GetExecutor()
-		{
-			return executor;
-		}
+	/*
+	 * True if objects in `.keep` files should be included when repacking.
+	 *
+	 * Default setting: {@value #DEFAULT_PACK_KEPT_OBJECTS}
+	 *
+	 * @return True if objects in `.keep` files should be included when
+	 *         repacking.
+	 * @since 5.13.3
+	 */
+	public virtual bool IsPackKeptObjects() {
+		return packKeptObjects;
+	}
 
-		/// <summary>Set the executor to use when using threads.</summary>
-		/// <remarks>
-		/// Set the executor to use when using threads.
-		/// During delta compression if the executor is non-null jobs will be queued
-		/// up on it to perform delta compression in parallel. Aside from setting the
-		/// executor, the caller must set
-		/// <see cref="SetThreads(int)">SetThreads(int)</see>
-		/// to enable threaded
-		/// delta search.
-		/// </remarks>
-		/// <param name="executor">
-		/// executor to use for threads. Set to null to create a temporary
-		/// executor just for the writer.
-		/// </param>
-		public virtual void SetExecutor(Executor executor)
-		{
-			this.executor = executor;
-		}
+	/*
+	 * Get the count of most recent commits for which to build bitmaps.
+	 *
+	 * Default setting: {@value #DEFAULT_BITMAP_CONTIGUOUS_COMMIT_COUNT}
+	 *
+	 * @return the count of most recent commits for which to build bitmaps
+	 * @since 4.2
+	 */
+	public virtual int GetBitmapContiguousCommitCount() {
+		return bitmapContiguousCommitCount;
+	}
 
-		/// <summary>Get the pack index file format version this instance creates.</summary>
-		/// <remarks>
-		/// Get the pack index file format version this instance creates.
-		/// Default setting:
-		/// <value>#DEFAULT_INDEX_VERSION</value>
-		/// </remarks>
-		/// <returns>
-		/// the index version, the special version 0 designates the oldest
-		/// (most compatible) format available for the objects.
-		/// </returns>
-		/// <seealso cref="NGit.Storage.File.PackIndexWriter">NGit.Storage.File.PackIndexWriter
-		/// 	</seealso>
-		public virtual int GetIndexVersion()
-		{
-			return indexVersion;
-		}
+	/*
+	 * Set the count of most recent commits for which to build bitmaps.
+	 *
+	 * Default setting: {@value #DEFAULT_BITMAP_CONTIGUOUS_COMMIT_COUNT}
+	 *
+	 * @param count
+	 *            the count of most recent commits for which to build bitmaps
+	 * @since 4.2
+	 */
+	public virtual void SetBitmapContiguousCommitCount(int count) {
+		bitmapContiguousCommitCount = count;
+	}
 
-		/// <summary>Set the pack index file format version this instance will create.</summary>
-		/// <remarks>
-		/// Set the pack index file format version this instance will create.
-		/// Default setting:
-		/// <value>#DEFAULT_INDEX_VERSION</value>
-		/// </remarks>
-		/// <param name="version">
-		/// the version to write. The special version 0 designates the
-		/// oldest (most compatible) format available for the objects.
-		/// </param>
-		/// <seealso cref="NGit.Storage.File.PackIndexWriter">NGit.Storage.File.PackIndexWriter
-		/// 	</seealso>
-		public virtual void SetIndexVersion(int version)
-		{
-			indexVersion = version;
-		}
+	/*
+	 * Get the count at which to switch from "bitmapRecentCommitSpan" to
+	 * "bitmapDistantCommitSpan".
+	 *
+	 * Default setting: {@value #DEFAULT_BITMAP_RECENT_COMMIT_COUNT}
+	 *
+	 * @return the count for switching between recent and distant spans
+	 * @since 4.2
+	 */
+	public virtual int GetBitmapRecentCommitCount() {
+		return bitmapRecentCommitCount;
+	}
 
-		/// <summary>Update properties by setting fields from the configuration.</summary>
-		/// <remarks>
-		/// Update properties by setting fields from the configuration.
-		/// If a property's corresponding variable is not defined in the supplied
-		/// configuration, then it is left unmodified.
-		/// </remarks>
-		/// <param name="rc">configuration to read properties from.</param>
-		public virtual void FromConfig(Config rc)
-		{
-			SetMaxDeltaDepth(rc.GetInt("pack", "depth", GetMaxDeltaDepth()));
-			SetDeltaSearchWindowSize(rc.GetInt("pack", "window", GetDeltaSearchWindowSize()));
-			SetDeltaSearchMemoryLimit(rc.GetLong("pack", "windowmemory", GetDeltaSearchMemoryLimit
-				()));
-			SetDeltaCacheSize(rc.GetLong("pack", "deltacachesize", GetDeltaCacheSize()));
-			SetDeltaCacheLimit(rc.GetInt("pack", "deltacachelimit", GetDeltaCacheLimit()));
-			SetCompressionLevel(rc.GetInt("pack", "compression", rc.GetInt("core", "compression"
-				, GetCompressionLevel())));
-			SetIndexVersion(rc.GetInt("pack", "indexversion", GetIndexVersion()));
-			SetBigFileThreshold(rc.GetInt("core", "bigfilethreshold", GetBigFileThreshold()));
-			SetThreads(rc.GetInt("pack", "threads", GetThreads()));
-			// These variables aren't standardized
-			//
-			SetReuseDeltas(rc.GetBoolean("pack", "reusedeltas", IsReuseDeltas()));
-			SetReuseObjects(rc.GetBoolean("pack", "reuseobjects", IsReuseObjects()));
-			SetDeltaCompress(rc.GetBoolean("pack", "deltacompression", IsDeltaCompress()));
+	/*
+	 * Set the count at which to switch from "bitmapRecentCommitSpan" to
+	 * "bitmapDistantCommitSpan".
+	 *
+	 * Default setting: {@value #DEFAULT_BITMAP_RECENT_COMMIT_COUNT}
+	 *
+	 * @param count
+	 *            the count for switching between recent and distant spans
+	 * @since 4.2
+	 */
+	public virtual void SetBitmapRecentCommitCount(int count) {
+		bitmapRecentCommitCount = count;
+	}
+
+	/*
+	 * Get the span of commits when building bitmaps for recent history.
+	 *
+	 * Default setting: {@value #DEFAULT_BITMAP_RECENT_COMMIT_SPAN}
+	 *
+	 * @return the span of commits when building bitmaps for recent history
+	 * @since 4.2
+	 */
+	public virtual int GetBitmapRecentCommitSpan() {
+		return bitmapRecentCommitSpan;
+	}
+
+	/*
+	 * Set the span of commits when building bitmaps for recent history.
+	 *
+	 * Default setting: {@value #DEFAULT_BITMAP_RECENT_COMMIT_SPAN}
+	 *
+	 * @param span
+	 *            the span of commits when building bitmaps for recent history
+	 * @since 4.2
+	 */
+	public virtual void SetBitmapRecentCommitSpan(int span) {
+		bitmapRecentCommitSpan = span;
+	}
+
+	/*
+	 * Get the span of commits when building bitmaps for distant history.
+	 *
+	 * Default setting: {@value #DEFAULT_BITMAP_DISTANT_COMMIT_SPAN}
+	 *
+	 * @return the span of commits when building bitmaps for distant history
+	 * @since 4.2
+	 */
+	public virtual int GetBitmapDistantCommitSpan() {
+		return bitmapDistantCommitSpan;
+	}
+
+	/*
+	 * Set the span of commits when building bitmaps for distant history.
+	 *
+	 * Default setting: {@value #DEFAULT_BITMAP_DISTANT_COMMIT_SPAN}
+	 *
+	 * @param span
+	 *            the span of commits when building bitmaps for distant history
+	 * @since 4.2
+	 */
+	public virtual void SetBitmapDistantCommitSpan(int span) {
+		bitmapDistantCommitSpan = span;
+	}
+
+	/*
+	 * Get the count of branches deemed "excessive". If the count of branches in
+	 * a repository exceeds this number and bitmaps are enabled, "inactive"
+	 * branches will have fewer bitmaps than "active" branches.
+	 *
+	 * Default setting: {@value #DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT}. See
+	 * also {@link #getBitmapExcessiveBranchTipCount}.
+	 *
+	 * @return the count of branches deemed "excessive"
+	 * @since 4.2
+	 */
+	public virtual int GetBitmapExcessiveBranchCount() {
+		return bitmapExcessiveBranchCount;
+	}
+
+	/*
+	 * Set the count of branches deemed "excessive". If the count of branches in
+	 * a repository exceeds this number and bitmaps are enabled, "inactive"
+	 * branches will have fewer bitmaps than "active" branches.
+	 *
+	 * Default setting: {@value #DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT}. See
+	 * also {@link #setBitmapExcessiveBranchTipCount(int)}.
+	 *
+	 * @param count
+	 *            the count of branches deemed "excessive"
+	 * @since 4.2
+	 */
+	public virtual void SetBitmapExcessiveBranchCount(int count) {
+		bitmapExcessiveBranchCount = count;
+	}
+
+	/*
+	 * Get the count of branches deemed "excessive". If the count of branches in
+	 * a repository exceeds this number and bitmaps are enabled, branches
+	 * exceeding this count will have no bitmaps selected. Branches are indexed
+	 * most recent first.
+	 *
+	 * <li>The first {@code DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT} most active
+	 * branches have full bitmap coverage.
+	 * <li>The {@code DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT} to {@code
+	 * 	  DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT} most active branches have
+	 * only the tip commit covered.
+	 * <li>The remaining branches have no bitmap coverage.
+	 *
+	 * If {@link #getBitmapExcessiveBranchCount()} is greater, then that value
+	 * will override this value.
+	 *
+	 * Default setting: {@value #DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT}
+	 *
+	 * @return the count of branch tips deemed "excessive"
+	 * @since 6.9
+	 */
+	public virtual int GetBitmapExcessiveBranchTipCount() {
+		return bitmapExcessiveBranchTipCount;
+	}
+
+	/*
+	 * Get the count of branches deemed "excessive". If the count of branches in
+	 * a repository exceeds this number and bitmaps are enabled, branches
+	 * exceeding this count will have no bitmaps selected. Branches are indexed
+	 * most recent first.
+	 *
+	 * <li>The first {@code DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT} most active
+	 * branches have full bitmap coverage.
+	 * <li>The {@code DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT} to {@code
+	 * 	  DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT} most active branches have
+	 * only the tip commit covered.
+	 * <li>The remaining branches have no bitmap coverage.
+	 *
+	 * If {@link #getBitmapExcessiveBranchCount()} is greater, then that value
+	 * will override this value.
+	 *
+	 * Default setting: {@value #DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT}
+	 *
+	 * @param count
+	 *            the count of branch tips deemed "excessive"
+	 * @since 6.9
+	 */
+	public virtual void SetBitmapExcessiveBranchTipCount(int count) {
+		bitmapExcessiveBranchTipCount = count;
+	}
+
+	/*
+	 * Get the age in days that marks a branch as "inactive".
+	 *
+	 * Default setting: {@value #DEFAULT_BITMAP_INACTIVE_BRANCH_AGE_IN_DAYS}
+	 *
+	 * @return the age in days that marks a branch as "inactive"
+	 * @since 4.2
+	 */
+	public virtual int GetBitmapInactiveBranchAgeInDays() {
+		return bitmapInactiveBranchAgeInDays;
+	}
+
+	/*
+	 * Get the max time to spend during the search for reuse phase.
+	 *
+	 * Default setting: {@link #DEFAULT_SEARCH_FOR_REUSE_TIMEOUT}
+	 *
+	 * @return the maximum time to spend during the search for reuse phase.
+	 * @since 5.13
+	 */
+	public virtual Duration GetSearchForReuseTimeout() {
+		return searchForReuseTimeout;
+	}
+
+	/*
+	 * Set the age in days that marks a branch as "inactive".
+	 *
+	 * Default setting: {@link #DEFAULT_BITMAP_INACTIVE_BRANCH_AGE_IN_DAYS}
+	 *
+	 * @param ageInDays
+	 *            the age in days that marks a branch as "inactive"
+	 * @since 4.2
+	 */
+	public virtual void SetBitmapInactiveBranchAgeInDays(int ageInDays) {
+		bitmapInactiveBranchAgeInDays = ageInDays;
+	}
+
+	/*
+	 * Get the refs prefixes excluded from the Bitmap.
+	 *
+	 * @return the refs prefixes excluded from the Bitmap.
+	 * @since 5.13.2
+	 */
+	public virtual string[] GetBitmapExcludedRefsPrefixes() {
+		return bitmapExcludedRefsPrefixes;
+	}
+
+	/*
+	 * Set the refs prefixes excluded from the Bitmap.
+	 *
+	 * @param excludedRefsPrefixes
+	 *            the refs prefixes excluded from the Bitmap.
+	 * @since 5.13.2
+	 */
+	public virtual void SetBitmapExcludedRefsPrefixes(string[] excludedRefsPrefixes) {
+		bitmapExcludedRefsPrefixes = excludedRefsPrefixes;
+	}
+
+	/*
+	 * Set the max time to spend during the search for reuse phase.
+	 *
+	 * @param timeout
+	 *            max time allowed during the search for reuse phase
+	 *
+	 *            Default setting: {@link #DEFAULT_SEARCH_FOR_REUSE_TIMEOUT}
+	 * @since 5.13
+	 */
+	public virtual void SetSearchForReuseTimeout(Duration timeout) {
+		searchForReuseTimeout = timeout;
+	}
+
+	/*
+	 * Minimum size of an object (inclusive) to be added in the object size
+	 * index.
+	 *
+	 * A negative value disables the writing of the object size index.
+	 *
+	 * @return minimum size an object must have to be included in the object
+	 *         index.
+	 * @since 6.5
+	 */
+	public virtual int GetMinBytesForObjSizeIndex() {
+		return minBytesForObjSizeIndex;
+	}
+
+	/*
+	 * Set minimum size an object must have to be included in the object size
+	 * index.
+	 *
+	 * A negative value disables the object index.
+	 *
+	 * @param minBytesForObjSizeIndex
+	 *            minimum size (inclusive) of an object to be included in the
+	 *            object size index. -1 disables the index.
+	 * @since 6.5
+	 */
+	public virtual void SetMinBytesForObjSizeIndex(int minBytesForObjSizeIndex) {
+		this.minBytesForObjSizeIndex = minBytesForObjSizeIndex;
+	}
+
+	/*
+	 * Should writers add an object size index when writing a pack.
+	 *
+	 * @return true to write an object-size index with the pack
+	 * @since 6.5
+	 */
+	public virtual bool IsWriteObjSizeIndex() {
+		return this.minBytesForObjSizeIndex >= 0;
+	}
+
+	/*
+	 * Update properties by setting fields from the configuration.
+	 *
+	 * If a property's corresponding variable is not defined in the supplied
+	 * configuration, then it is left unmodified.
+	 *
+	 * @param rc
+	 *            configuration to read properties from.
+	 */
+	public virtual void FromConfig(Config rc) {
+		SetMaxDeltaDepth(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DEPTH, GetMaxDeltaDepth()));
+		SetDeltaSearchWindowSize(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WINDOW, GetDeltaSearchWindowSize()));
+		SetDeltaSearchMemoryLimit(rc.GetLong(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WINDOW_MEMORY, GetDeltaSearchMemoryLimit()));
+		SetDeltaCacheSize(rc.GetLong(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DELTA_CACHE_SIZE, GetDeltaCacheSize()));
+		SetDeltaCacheLimit(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DELTA_CACHE_LIMIT, GetDeltaCacheLimit()));
+		SetCompressionLevel(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_COMPRESSION, rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_COMPRESSION, GetCompressionLevel())));
+		SetIndexVersion(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_INDEXVERSION, GetIndexVersion()));
+		SetBigFileThreshold(rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_BIGFILE_THRESHOLD, GetBigFileThreshold()));
+		SetThreads(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_THREADS, GetThreads()));
+		// These variables aren't standardized
+		SetReuseDeltas(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_REUSE_DELTAS, IsReuseDeltas()));
+		SetReuseObjects(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_REUSE_OBJECTS, IsReuseObjects()));
+		SetDeltaCompress(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DELTA_COMPRESSION, IsDeltaCompress()));
+		SetCutDeltaChains(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_CUT_DELTACHAINS, GetCutDeltaChains()));
+		SetSinglePack(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_SINGLE_PACK, GetSinglePack()));
+		SetWriteReverseIndex(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WRITE_REVERSE_INDEX, IsWriteReverseIndex()));
+		bool buildBitmapsFromConfig = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BUILD_BITMAPS, IsBuildBitmaps());
+		SetBuildBitmaps(buildBitmapsFromConfig);
+		SetPackKeptObjects(rc.GetBoolean(ConfigConstants.CONFIG_REPACK_SECTION, ConfigConstants.CONFIG_KEY_PACK_KEPT_OBJECTS, buildBitmapsFromConfig || IsPackKeptObjects()));
+		SetBitmapContiguousCommitCount(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_CONTIGUOUS_COMMIT_COUNT, GetBitmapContiguousCommitCount()));
+		SetBitmapRecentCommitCount(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_RECENT_COMMIT_COUNT, GetBitmapRecentCommitCount()));
+		SetBitmapRecentCommitSpan(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_RECENT_COMMIT_SPAN, GetBitmapRecentCommitSpan()));
+		SetBitmapDistantCommitSpan(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_DISTANT_COMMIT_SPAN, GetBitmapDistantCommitSpan()));
+		SetBitmapExcessiveBranchCount(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_EXCESSIVE_BRANCH_COUNT, GetBitmapExcessiveBranchCount()));
+		SetBitmapExcessiveBranchTipCount(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT, GetBitmapExcessiveBranchTipCount()));
+		SetBitmapInactiveBranchAgeInDays(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_INACTIVE_BRANCH_AGE_INDAYS, GetBitmapInactiveBranchAgeInDays()));
+		string[] excludedRefsPrefixesArray = rc.GetStringList(ConfigConstants.CONFIG_PACK_SECTION, null, ConfigConstants.CONFIG_KEY_BITMAP_EXCLUDED_REFS_PREFIXES);
+		if (excludedRefsPrefixesArray.Length > 0) {
+			SetBitmapExcludedRefsPrefixes(excludedRefsPrefixesArray);
 		}
+		SetSearchForReuseTimeout(Duration.OfSeconds(rc.GetTimeUnit(ConfigConstants.CONFIG_PACK_SECTION, null, ConfigConstants.CONFIG_KEY_SEARCH_FOR_REUSE_TIMEOUT, GetSearchForReuseTimeout().GetSeconds(), TimeUnit.SECONDS)));
+		SetWaitPreventRacyPack(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WAIT_PREVENT_RACYPACK, IsWaitPreventRacyPack()));
+		SetMinSizePreventRacyPack(rc.GetLong(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_MIN_SIZE_PREVENT_RACYPACK, GetMinSizePreventRacyPack()));
+		SetMinBytesForObjSizeIndex(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_MIN_BYTES_OBJ_SIZE_INDEX, DEFAULT_MIN_BYTES_FOR_OBJ_SIZE_INDEX));
+		SetPreserveOldPacks(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_PRESERVE_OLD_PACKS, DEFAULT_PRESERVE_OLD_PACKS));
+		SetPrunePreserved(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_PRUNE_PRESERVED, DEFAULT_PRUNE_PRESERVED));
+	}
+
+	public override string ToString() {
+		StringBuilder b = new StringBuilder();
+		b.Append("maxDeltaDepth=").Append(GetMaxDeltaDepth());
+		//$NON-NLS-1$
+		b.Append(", deltaSearchWindowSize=").Append(GetDeltaSearchWindowSize());
+		//$NON-NLS-1$
+		b.Append(", deltaSearchMemoryLimit=").Append(GetDeltaSearchMemoryLimit());
+		b.Append(", deltaCacheSize=").Append(GetDeltaCacheSize());
+		//$NON-NLS-1$
+		b.Append(", deltaCacheLimit=").Append(GetDeltaCacheLimit());
+		//$NON-NLS-1$
+		b.Append(", compressionLevel=").Append(GetCompressionLevel());
+		//$NON-NLS-1$
+		b.Append(", indexVersion=").Append(GetIndexVersion());
+		//$NON-NLS-1$
+		b.Append(", bigFileThreshold=").Append(GetBigFileThreshold());
+		//$NON-NLS-1$
+		b.Append(", threads=").Append(GetThreads());
+		//$NON-NLS-1$
+		b.Append(", reuseDeltas=").Append(IsReuseDeltas());
+		//$NON-NLS-1$
+		b.Append(", reuseObjects=").Append(IsReuseObjects());
+		//$NON-NLS-1$
+		b.Append(", deltaCompress=").Append(IsDeltaCompress());
+		//$NON-NLS-1$
+		b.Append(", writeReverseIndex=").Append(IsWriteReverseIndex());
+		//$NON-NLS-1$
+		b.Append(", buildBitmaps=").Append(IsBuildBitmaps());
+		//$NON-NLS-1$
+		b.Append(", bitmapContiguousCommitCount=").Append(GetBitmapContiguousCommitCount());
+		b.Append(", bitmapRecentCommitCount=").Append(GetBitmapRecentCommitCount());
+		b.Append(", bitmapRecentCommitSpan=").Append(GetBitmapRecentCommitSpan());
+		b.Append(", bitmapDistantCommitSpan=").Append(GetBitmapDistantCommitSpan());
+		b.Append(", bitmapExcessiveBranchCount=").Append(GetBitmapExcessiveBranchCount());
+		b.Append(", bitmapInactiveBranchAge=").Append(GetBitmapInactiveBranchAgeInDays());
+		b.Append(", searchForReuseTimeout").Append(GetSearchForReuseTimeout());
+		b.Append(", singlePack=").Append(GetSinglePack());
+		//$NON-NLS-1$
+		b.Append(", minBytesForObjSizeIndex=").Append(GetMinBytesForObjSizeIndex());
+		return b.ToString();
 	}
 }

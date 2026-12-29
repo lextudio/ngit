@@ -1,0 +1,68 @@
+/*
+ * Copyright (C) 2009, Google Inc. and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Internal.Storage.File;
+
+using Sharpen;
+using Constants = NGit.Constants;
+using FS = NGit.Util.FS;
+using FileUtils = NGit.Util.FileUtils;
+using PackLock = NGit.Transport.PackLock;
+
+/*
+ * Keeps track of a {@link org.eclipse.jgit.internal.storage.file.Pack}'s
+ * associated <code>.keep</code> file.
+ */
+public class PackLockImpl : PackLock {
+	private readonly File keepFile;
+
+	/*
+	 * Create a new lock for a pack file.
+	 *
+	 * @param packFile
+	 *            location of the <code>pack-*.pack</code> file.
+	 * @param fs
+	 *            the filesystem abstraction used by the repository.
+	 */
+	public PackLockImpl(File packFile, FS fs) {
+		File p = packFile.GetParentFile();
+		string n = packFile.GetName();
+		keepFile = new File(p, n.SubstringTo(0, n.Length - 5) + ".keep");
+		//$NON-NLS-1$
+	}
+
+	/*
+	 * Create the <code>pack-*.keep</code> file, with the given message.
+	 *
+	 * @param msg
+	 *            message to store in the file.
+	 * @return true if the keep file was successfully written; false otherwise.
+	 * @throws java.io.IOException
+	 *             the keep file could not be written.
+	 */
+	public virtual bool Lock(string msg) {
+		if (msg == null) {
+			return false;
+		}
+		if (!msg.EndsWithOrdinal("\n")) {
+			msg += "\n";
+		}
+		//$NON-NLS-1$
+		LockFile lf = new LockFile(keepFile);
+		if (!lf.Lock()) {
+			return false;
+		}
+		lf.Write(Constants.Encode(msg));
+		return lf.Commit();
+	}
+
+	public virtual void Unlock() {
+		FileUtils.Delete(keepFile);
+	}
+}

@@ -1,163 +1,168 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2011, Philipp Thun <philipp.thun@sap.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Api;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.Collections.Generic;
-using NGit;
-using NGit.Api;
-using NGit.Merge;
-using NGit.Revwalk;
 using Sharpen;
+using Ref = NGit.Ref;
+using ResolveMerger = NGit.Merge.ResolveMerger;
+using RevCommit = NGit.Revwalk.RevCommit;
 
-namespace NGit.Api
-{
-	/// <summary>
-	/// Encapsulates the result of a
-	/// <see cref="CherryPickCommand">CherryPickCommand</see>
-	/// .
-	/// </summary>
-	public class CherryPickResult
-	{
-		/// <summary>The cherry-pick status</summary>
-		public enum CherryPickStatus
-		{
-			OK,
-			FAILED,
-			CONFLICTING
+/*
+ * Encapsulates the result of a {@link org.eclipse.jgit.api.CherryPickCommand}.
+ */
+public class CherryPickResult {
+	/*
+	 * The cherry-pick status
+	 */
+	public class CherryPickStatus : Sharpen.Enum {
+		internal sealed class CherryPickStatus_1 : CherryPickResult.CherryPickStatus {
+			internal CherryPickStatus_1() {
+			}
+
+			public override string ToString() {
+				return "Ok";
+				//$NON-NLS-1$
+			}
 		}
 
-		private readonly CherryPickResult.CherryPickStatus status;
+		/* Cherry-pick succeeded */
+		public static readonly CherryPickStatus OK = (CherryPickStatus)new CherryPickStatus_1().Init("OK", 0);
 
-		private readonly RevCommit newHead;
+		internal sealed class CherryPickStatus_2 : CherryPickResult.CherryPickStatus {
+			internal CherryPickStatus_2() {
+			}
 
-		private readonly IList<Ref> cherryPickedRefs;
-
-		private readonly IDictionary<string, ResolveMerger.MergeFailureReason> failingPaths;
-
-		/// <param name="newHead">commit the head points at after this cherry-pick</param>
-		/// <param name="cherryPickedRefs">list of successfully cherry-picked <code>Ref</code>'s
-		/// 	</param>
-		public CherryPickResult(RevCommit newHead, IList<Ref> cherryPickedRefs)
-		{
-			this.status = CherryPickResult.CherryPickStatus.OK;
-			this.newHead = newHead;
-			this.cherryPickedRefs = cherryPickedRefs;
-			this.failingPaths = null;
+			public override string ToString() {
+				return "Failed";
+				//$NON-NLS-1$
+			}
 		}
 
-		/// <param name="failingPaths">
-		/// list of paths causing this cherry-pick to fail (see
-		/// <see cref="NGit.Merge.ResolveMerger.GetFailingPaths()">NGit.Merge.ResolveMerger.GetFailingPaths()
-		/// 	</see>
-		/// for details)
-		/// </param>
-		public CherryPickResult(IDictionary<string, ResolveMerger.MergeFailureReason> failingPaths
-			)
-		{
-			this.status = CherryPickResult.CherryPickStatus.FAILED;
-			this.newHead = null;
-			this.cherryPickedRefs = null;
-			this.failingPaths = failingPaths;
+		/* Cherry-pick failed */
+		public static readonly CherryPickStatus FAILED = (CherryPickStatus)new CherryPickStatus_2().Init("FAILED", 1);
+
+		internal sealed class CherryPickStatus_3 : CherryPickResult.CherryPickStatus {
+			internal CherryPickStatus_3() {
+			}
+
+			public override string ToString() {
+				return "Conflicting";
+				//$NON-NLS-1$
+			}
 		}
 
-		private CherryPickResult(CherryPickResult.CherryPickStatus status)
-		{
-			this.status = status;
-			this.newHead = null;
-			this.cherryPickedRefs = null;
-			this.failingPaths = null;
+		/* Cherry-pick found conflicts to be resolved */
+		public static readonly CherryPickStatus CONFLICTING = (CherryPickStatus)new CherryPickStatus_3().Init("CONFLICTING", 2);
+
+		private static readonly CherryPickStatus[] values_ = { OK, FAILED, CONFLICTING };
+
+		public static CherryPickStatus[] Values() {
+			return (CherryPickStatus[])values_.Clone();
 		}
 
-		/// <summary>
-		/// A <code>CherryPickResult</code> with status
-		/// <see cref="CherryPickStatus.CONFLICTING">CherryPickStatus.CONFLICTING</see>
-		/// </summary>
-		public static readonly NGit.Api.CherryPickResult CONFLICT = new NGit.Api.CherryPickResult
-			(CherryPickResult.CherryPickStatus.CONFLICTING);
-
-		/// <returns>the status this cherry-pick resulted in</returns>
-		public virtual CherryPickResult.CherryPickStatus GetStatus()
-		{
-			return status;
+		public static CherryPickStatus ValueOf(string name) {
+			return (CherryPickStatus)Sharpen.Enum.ValueOf(typeof(CherryPickStatus), name);
 		}
+	}
 
-		/// <returns>
-		/// the commit the head points at after this cherry-pick,
-		/// <code>null</code> if
-		/// <see cref="GetStatus()">GetStatus()</see>
-		/// is not
-		/// <see cref="CherryPickStatus.OK">CherryPickStatus.OK</see>
-		/// </returns>
-		public virtual RevCommit GetNewHead()
-		{
-			return newHead;
-		}
+	private readonly CherryPickResult.CherryPickStatus status;
 
-		/// <returns>
-		/// the list of successfully cherry-picked <code>Ref</code>'s,
-		/// <code>null</code> if
-		/// <see cref="GetStatus()">GetStatus()</see>
-		/// is not
-		/// <see cref="CherryPickStatus.OK">CherryPickStatus.OK</see>
-		/// </returns>
-		public virtual IList<Ref> GetCherryPickedRefs()
-		{
-			return cherryPickedRefs;
-		}
+	private readonly RevCommit newHead;
 
-		/// <returns>
-		/// the list of paths causing this cherry-pick to fail (see
-		/// <see cref="NGit.Merge.ResolveMerger.GetFailingPaths()">NGit.Merge.ResolveMerger.GetFailingPaths()
-		/// 	</see>
-		/// for details),
-		/// <code>null</code> if
-		/// <see cref="GetStatus()">GetStatus()</see>
-		/// is not
-		/// <see cref="CherryPickStatus.FAILED">CherryPickStatus.FAILED</see>
-		/// </returns>
-		public virtual IDictionary<string, ResolveMerger.MergeFailureReason> GetFailingPaths
-			()
-		{
-			return failingPaths;
-		}
+	private readonly List<Ref> cherryPickedRefs;
+
+	private readonly Map<string, ResolveMerger.MergeFailureReason> failingPaths;
+
+	/*
+	 * Constructor for CherryPickResult
+	 *
+	 * @param newHead
+	 *            commit the head points at after this cherry-pick
+	 * @param cherryPickedRefs
+	 *            list of successfully cherry-picked <code>Ref</code>'s
+	 */
+	public CherryPickResult(RevCommit newHead, List<Ref> cherryPickedRefs) {
+		this.status = CherryPickResult.CherryPickStatus.OK;
+		this.newHead = newHead;
+		this.cherryPickedRefs = cherryPickedRefs;
+		this.failingPaths = null;
+	}
+
+	/*
+	 * Constructor for CherryPickResult
+	 *
+	 * @param failingPaths
+	 *            list of paths causing this cherry-pick to fail (see
+	 *            {@link org.eclipse.jgit.merge.ResolveMerger#getFailingPaths()}
+	 *            for details)
+	 */
+	public CherryPickResult(Map<string, ResolveMerger.MergeFailureReason> failingPaths) {
+		this.status = CherryPickResult.CherryPickStatus.FAILED;
+		this.newHead = null;
+		this.cherryPickedRefs = null;
+		this.failingPaths = failingPaths;
+	}
+
+	private CherryPickResult(CherryPickResult.CherryPickStatus status) {
+		this.status = status;
+		this.newHead = null;
+		this.cherryPickedRefs = null;
+		this.failingPaths = null;
+	}
+
+	/*
+	 * A <code>CherryPickResult</code> with status
+	 * {@link CherryPickStatus#CONFLICTING}
+	 */
+	public static readonly CherryPickResult CONFLICT = new CherryPickResult(CherryPickResult.CherryPickStatus.CONFLICTING);
+
+	/*
+	 * Get status
+	 *
+	 * @return the status this cherry-pick resulted in
+	 */
+	public virtual CherryPickResult.CherryPickStatus GetStatus() {
+		return status;
+	}
+
+	/*
+	 * Get the new head after this cherry-pick
+	 *
+	 * @return the commit the head points at after this cherry-pick,
+	 *         <code>null</code> if {@link #getStatus} is not
+	 *         {@link org.eclipse.jgit.api.CherryPickResult.CherryPickStatus#OK}
+	 */
+	public virtual RevCommit GetNewHead() {
+		return newHead;
+	}
+
+	/*
+	 * Get the cherry-picked {@code Ref}s
+	 *
+	 * @return the list of successfully cherry-picked <code>Ref</code>'s,
+	 *         <code>null</code> if {@link #getStatus} is not
+	 *         {@link org.eclipse.jgit.api.CherryPickResult.CherryPickStatus#OK}
+	 */
+	public virtual List<Ref> GetCherryPickedRefs() {
+		return cherryPickedRefs;
+	}
+
+	/*
+	 * Get the list of paths causing this cherry-pick to fail
+	 *
+	 * @return the list of paths causing this cherry-pick to fail (see
+	 *         {@link org.eclipse.jgit.merge.ResolveMerger#getFailingPaths()}
+	 *         for details), <code>null</code> if {@link #getStatus} is not
+	 *         {@link org.eclipse.jgit.api.CherryPickResult.CherryPickStatus#FAILED}
+	 */
+	public virtual Map<string, ResolveMerger.MergeFailureReason> GetFailingPaths() {
+		return failingPaths;
 	}
 }

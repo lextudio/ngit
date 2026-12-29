@@ -1,129 +1,115 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2008, Google Inc. and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Patch;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.Text;
-using NGit;
-using NGit.Patch;
-using NGit.Util;
 using Sharpen;
+using RawParseUtils = NGit.Util.RawParseUtils;
 
-namespace NGit.Patch
-{
-	/// <summary>An error in a patch script</summary>
-	public class FormatError
-	{
-		/// <summary>Classification of an error.</summary>
-		/// <remarks>Classification of an error.</remarks>
-		public enum Severity
-		{
-			WARNING,
-			ERROR
+/*
+ * An error in a patch script
+ */
+public class FormatError {
+	/* Classification of an error. */
+	public class Severity : Sharpen.Enum {
+		/* The error is unexpected, but can be worked around. */
+		public static readonly Severity WARNING = (Severity)new Severity().Init("WARNING", 0);
+
+		/* The error indicates the script is severely flawed. */
+		public static readonly Severity ERROR = (Severity)new Severity().Init("ERROR", 1);
+
+		private static readonly Severity[] values_ = { WARNING, ERROR };
+
+		public static Severity[] Values() {
+			return (Severity[])values_.Clone();
 		}
 
-		private readonly byte[] buf;
-
-		private readonly int offset;
-
-		private readonly FormatError.Severity severity;
-
-		private readonly string message;
-
-		internal FormatError(byte[] buffer, int ptr, FormatError.Severity sev, string msg
-			)
-		{
-			buf = buffer;
-			offset = ptr;
-			severity = sev;
-			message = msg;
+		public static Severity ValueOf(string name) {
+			return (Severity)Sharpen.Enum.ValueOf(typeof(Severity), name);
 		}
+	}
 
-		/// <returns>the severity of the error.</returns>
-		public virtual FormatError.Severity GetSeverity()
-		{
-			return severity;
-		}
+	private readonly byte[] buf;
 
-		/// <returns>a message describing the error.</returns>
-		public virtual string GetMessage()
-		{
-			return message;
-		}
+	private readonly int offset;
 
-		/// <returns>the byte buffer holding the patch script.</returns>
-		public virtual byte[] GetBuffer()
-		{
-			return buf;
-		}
+	private readonly FormatError.Severity severity;
 
-		/// <returns>
-		/// byte offset within
-		/// <see cref="GetBuffer()">GetBuffer()</see>
-		/// where the error is
-		/// </returns>
-		public virtual int GetOffset()
-		{
-			return offset;
-		}
+	private readonly string message;
 
-		/// <returns>line of the patch script the error appears on.</returns>
-		public virtual string GetLineText()
-		{
-			int eol = RawParseUtils.NextLF(buf, offset);
-			return RawParseUtils.Decode(Constants.CHARSET, buf, offset, eol);
-		}
+	internal FormatError(byte[] buffer, int ptr, FormatError.Severity sev, string msg) {
+		buf = buffer;
+		offset = ptr;
+		severity = sev;
+		message = msg;
+	}
 
-		public override string ToString()
-		{
-			StringBuilder r = new StringBuilder();
-			r.Append(GetSeverity().ToString().ToLower());
-			r.Append(": at offset ");
-			r.Append(GetOffset());
-			r.Append(": ");
-			r.Append(GetMessage());
-			r.Append("\n");
-			r.Append("  in ");
-			r.Append(GetLineText());
-			return r.ToString();
-		}
+	/*
+	 * Get the severity of the error.
+	 *
+	 * @return the severity of the error.
+	 */
+	public virtual FormatError.Severity GetSeverity() {
+		return severity;
+	}
+
+	/*
+	 * Get a message describing the error.
+	 *
+	 * @return a message describing the error.
+	 */
+	public virtual string GetMessage() {
+		return message;
+	}
+
+	/*
+	 * Get the byte buffer holding the patch script.
+	 *
+	 * @return the byte buffer holding the patch script.
+	 */
+	public virtual byte[] GetBuffer() {
+		return buf;
+	}
+
+	/*
+	 * Get byte offset within {@link #getBuffer()} where the error is.
+	 *
+	 * @return byte offset within {@link #getBuffer()} where the error is.
+	 */
+	public virtual int GetOffset() {
+		return offset;
+	}
+
+	/*
+	 * Get line of the patch script the error appears on.
+	 *
+	 * @return line of the patch script the error appears on.
+	 */
+	public virtual string GetLineText() {
+		int eol = RawParseUtils.NextLF(buf, offset);
+		return RawParseUtils.Decode(StandardCharsets.UTF_8, buf, offset, eol);
+	}
+
+	public override string ToString() {
+		StringBuilder r = new StringBuilder();
+		r.Append(GetSeverity().Name().ToLowerCase(Locale.ROOT));
+		r.Append(": at offset ");
+		//$NON-NLS-1$
+		r.Append(GetOffset());
+		r.Append(": ");
+		//$NON-NLS-1$
+		r.Append(GetMessage());
+		r.Append("\n");
+		//$NON-NLS-1$
+		r.Append("  in ");
+		//$NON-NLS-1$
+		r.Append(GetLineText());
+		return r.ToString();
 	}
 }

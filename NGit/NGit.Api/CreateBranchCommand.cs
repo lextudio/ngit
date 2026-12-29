@@ -1,406 +1,344 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, Mathias Kinzler <mathias.kinzler@sap.com>
+ * Copyright (C) 2010, Chris Aniszczyk <caniszczyk@gmail.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Api;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.IO;
-using NGit;
-using NGit.Api;
-using NGit.Api.Errors;
-using NGit.Errors;
-using NGit.Internal;
-using NGit.Revwalk;
 using Sharpen;
+using ConfigConstants = NGit.ConfigConstants;
+using Constants = NGit.Constants;
+using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
+using JGitInternalException = NGit.Api.Errors.JGitInternalException;
+using JGitText = NGit.Internal.JGitText;
+using ObjectId = NGit.ObjectId;
+using Ref = NGit.Ref;
+using RefAlreadyExistsException = NGit.Api.Errors.RefAlreadyExistsException;
+using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
+using RefUpdate = NGit.RefUpdate;
+using Repository = NGit.Repository;
+using RevCommit = NGit.Revwalk.RevCommit;
+using RevWalk = NGit.Revwalk.RevWalk;
+using StoredConfig = NGit.StoredConfig;
 
-namespace NGit.Api
-{
-	/// <summary>Used to create a local branch.</summary>
-	/// <remarks>Used to create a local branch.</remarks>
-	/// <seealso><a
-	/// *      href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"
-	/// *      >Git documentation about Branch</a></seealso>
-	public class CreateBranchCommand : GitCommand<Ref>
-	{
-		private string name;
+/*
+ * Used to create a local branch.
+ *
+ * @see <a
+ *      href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"
+ *      >Git documentation about Branch</a>
+ */
+public class CreateBranchCommand : GitCommand<Ref> {
+	private string name;
 
-		private bool force = false;
+	private bool force = false;
 
-		private CreateBranchCommand.SetupUpstreamMode upstreamMode;
+	private CreateBranchCommand.SetupUpstreamMode upstreamMode;
 
-		private string startPoint = Constants.HEAD;
+	private string startPoint = Constants.HEAD;
 
-		private RevCommit startCommit;
+	private RevCommit startCommit;
 
-		/// <summary>
-		/// The modes available for setting up the upstream configuration
-		/// (corresponding to the --set-upstream, --track, --no-track options
-		/// </summary>
-		public enum SetupUpstreamMode
-		{
-			TRACK,
-			NOTRACK,
-			SET_UPSTREAM,
-			NOT_SET
+	/*
+	 * The modes available for setting up the upstream configuration
+	 * (corresponding to the --set-upstream, --track, --no-track options
+	 *
+	 */
+	public class SetupUpstreamMode : Sharpen.Enum {
+		/*
+		 * Corresponds to the --track option
+		 */
+		public static readonly SetupUpstreamMode TRACK = (SetupUpstreamMode)new SetupUpstreamMode().Init("TRACK", 0);
+
+		/*
+		 * Corresponds to the --no-track option
+		 */
+		public static readonly SetupUpstreamMode NOTRACK = (SetupUpstreamMode)new SetupUpstreamMode().Init("NOTRACK", 1);
+
+		/*
+		 * Corresponds to the --set-upstream option
+		 */
+		public static readonly SetupUpstreamMode SET_UPSTREAM = (SetupUpstreamMode)new SetupUpstreamMode().Init("SET_UPSTREAM", 2);
+
+		private static readonly SetupUpstreamMode[] values_ = { TRACK, NOTRACK, SET_UPSTREAM };
+
+		public static SetupUpstreamMode[] Values() {
+			return (SetupUpstreamMode[])values_.Clone();
 		}
 
-		/// <param name="repo"></param>
-		protected internal CreateBranchCommand(Repository repo) : base(repo)
-		{
+		public static SetupUpstreamMode ValueOf(string name) {
+			return (SetupUpstreamMode)Sharpen.Enum.ValueOf(typeof(SetupUpstreamMode), name);
 		}
+	}
 
-		/// <exception cref="NGit.Api.Errors.RefAlreadyExistsException">
-		/// when trying to create (without force) a branch with a name
-		/// that already exists
-		/// </exception>
-		/// <exception cref="NGit.Api.Errors.RefNotFoundException">if the start point can not be found
-		/// 	</exception>
-		/// <exception cref="NGit.Api.Errors.InvalidRefNameException">
-		/// if the provided name is <code>null</code> or otherwise
-		/// invalid
-		/// </exception>
-		/// <returns>the newly created branch</returns>
-		/// <exception cref="NGit.Api.Errors.GitAPIException"></exception>
-		public override Ref Call()
-		{
-			CheckCallable();
-			ProcessOptions();
-			RevWalk revWalk = new RevWalk(repo);
-			try
+	/*
+	 * Constructor for CreateBranchCommand
+	 *
+	 * @param repo
+	 *            the {@link org.eclipse.jgit.lib.Repository}
+	 */
+	protected internal CreateBranchCommand(Repository repo) : base(repo) {
+	}
+
+	public override Ref Call() {
+		CheckCallable();
+		ProcessOptions();
+		try {
+			using (RevWalk revWalk = new RevWalk(repo))
 			{
-				Ref refToCheck = repo.GetRef(name);
-				bool exists = refToCheck != null && refToCheck.GetName().StartsWith(Constants.R_HEADS
-					);
-				if (!force && exists)
-				{
-					throw new RefAlreadyExistsException(MessageFormat.Format(JGitText.Get().refAlreadyExists1
-						, name));
+				bool exists = repo.FindRef(Constants.R_HEADS + name) != null;
+				if (!force && exists) {
+					throw new RefAlreadyExistsException(MessageFormat.Format(JGitText.Get().refAlreadyExists1, name));
 				}
-				ObjectId startAt = GetStartPoint();
+				ObjectId startAt = GetStartPointObjectId();
 				string startPointFullName = null;
-				if (startPoint != null)
-				{
-					Ref baseRef = repo.GetRef(startPoint);
-					if (baseRef != null)
-					{
+				if (startPoint != null) {
+					Ref baseRef = repo.FindRef(startPoint);
+					if (baseRef != null) {
 						startPointFullName = baseRef.GetName();
 					}
 				}
 				// determine whether we are based on a commit,
 				// a branch, or a tag and compose the reflog message
 				string refLogMessage;
-				string baseBranch = string.Empty;
-				if (startPointFullName == null)
-				{
+				string baseBranch = "";
+				//$NON-NLS-1$
+				if (startPointFullName == null) {
 					string baseCommit;
-					if (startCommit != null)
-					{
+					if (startCommit != null) {
 						baseCommit = startCommit.GetShortMessage();
 					}
-					else
-					{
-						RevCommit commit = revWalk.ParseCommit(repo.Resolve(startPoint));
+					else {
+						RevCommit commit = revWalk.ParseCommit(repo.Resolve(GetStartPointOrHead()));
 						baseCommit = commit.GetShortMessage();
 					}
-					if (exists)
-					{
+					if (exists) {
 						refLogMessage = "branch: Reset start-point to commit " + baseCommit;
 					}
-					else
-					{
+					else {
 						refLogMessage = "branch: Created from commit " + baseCommit;
 					}
+					//$NON-NLS-1$
 				}
-				else
-				{
-					if (startPointFullName.StartsWith(Constants.R_HEADS) || startPointFullName.StartsWith
-						(Constants.R_REMOTES))
-					{
-						baseBranch = startPointFullName;
-						if (exists)
-						{
-							refLogMessage = "branch: Reset start-point to branch " + startPointFullName;
-						}
-						else
-						{
-							// TODO
-							refLogMessage = "branch: Created from branch " + baseBranch;
-						}
+				else if (startPointFullName.StartsWithOrdinal(Constants.R_HEADS) || startPointFullName.StartsWithOrdinal(Constants.R_REMOTES)) {
+					baseBranch = startPointFullName;
+					if (exists) {
+						refLogMessage = "branch: Reset start-point to branch " + startPointFullName;
 					}
-					else
-					{
-						startAt = revWalk.Peel(revWalk.ParseAny(startAt));
-						if (exists)
-						{
-							refLogMessage = "branch: Reset start-point to tag " + startPointFullName;
-						}
-						else
-						{
-							refLogMessage = "branch: Created from tag " + startPointFullName;
-						}
+					else {
+						refLogMessage = "branch: Created from branch " + baseBranch;
+					}
+					//$NON-NLS-1$
+				}
+				else {
+					startAt = revWalk.Peel(revWalk.ParseAny(startAt));
+					if (exists) {
+						refLogMessage = "branch: Reset start-point to tag " + startPointFullName;
+					}
+					else {
+						refLogMessage = "branch: Created from tag " + startPointFullName;
 					}
 				}
 				RefUpdate updateRef = repo.UpdateRef(Constants.R_HEADS + name);
 				updateRef.SetNewObjectId(startAt);
 				updateRef.SetRefLogMessage(refLogMessage, false);
 				RefUpdate.Result updateResult;
-				if (exists && force)
-				{
+				if (exists && force) {
 					updateResult = updateRef.ForceUpdate();
 				}
-				else
-				{
+				else {
 					updateResult = updateRef.Update();
 				}
 				SetCallable(false);
 				bool ok = false;
-				switch (updateResult)
-				{
-					case RefUpdate.Result.NEW:
-					{
-						ok = !exists;
-						break;
-					}
-
-					case RefUpdate.Result.NO_CHANGE:
-					case RefUpdate.Result.FAST_FORWARD:
-					case RefUpdate.Result.FORCED:
-					{
-						ok = exists;
-						break;
-					}
-
-					default:
-					{
-						break;
-						break;
-					}
+				switch (updateResult.Ordinal()) {
+				case 3 /* NEW */:
+					ok = !exists;
+					break;
+				case 2 /* NO_CHANGE */:
+				case 5 /* FAST_FORWARD */:
+				case 4 /* FORCED */:
+					ok = exists;
+					break;
+				default:
+					break;
 				}
-				if (!ok)
-				{
-					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().createBranchUnexpectedResult
-						, updateResult.ToString()));
+				if (!ok) {
+					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().createBranchUnexpectedResult, updateResult.Name()));
 				}
-				Ref result = repo.GetRef(name);
-				if (result == null)
-				{
+				Ref result = repo.FindRef(name);
+				if (result == null) {
 					throw new JGitInternalException(JGitText.Get().createBranchFailedUnknownReason);
 				}
-				if (baseBranch.Length == 0)
-				{
+				if (baseBranch.Length == 0) {
 					return result;
 				}
 				// if we are based on another branch, see
 				// if we need to configure upstream configuration: first check
 				// whether the setting was done explicitly
 				bool doConfigure;
-				if (upstreamMode == CreateBranchCommand.SetupUpstreamMode.SET_UPSTREAM || upstreamMode
-					 == CreateBranchCommand.SetupUpstreamMode.TRACK)
-				{
-					// explicitly set to configure
+				if (upstreamMode == CreateBranchCommand.SetupUpstreamMode.SET_UPSTREAM || upstreamMode == CreateBranchCommand.SetupUpstreamMode.TRACK) {
 					doConfigure = true;
 				}
-				else
-				{
-					if (upstreamMode == CreateBranchCommand.SetupUpstreamMode.NOTRACK)
-					{
-						// explicitly set to not configure
+				else if (upstreamMode == CreateBranchCommand.SetupUpstreamMode.NOTRACK) {
+					doConfigure = false;
+				}
+				else {
+					// if there was no explicit setting, check the configuration
+					string autosetupflag = repo.GetConfig().GetString(ConfigConstants.CONFIG_BRANCH_SECTION, null, ConfigConstants.CONFIG_KEY_AUTOSETUPMERGE);
+					if ("false".Equals(autosetupflag)) {
+						//$NON-NLS-1$
 						doConfigure = false;
 					}
-					else
-					{
-						// if there was no explicit setting, check the configuration
-						string autosetupflag = repo.GetConfig().GetString(ConfigConstants.CONFIG_BRANCH_SECTION
-							, null, ConfigConstants.CONFIG_KEY_AUTOSETUPMERGE);
-						if ("false".Equals(autosetupflag))
-						{
-							doConfigure = false;
-						}
-						else
-						{
-							if ("always".Equals(autosetupflag))
-							{
-								doConfigure = true;
-							}
-							else
-							{
-								// in this case, the default is to configure
-								// only in case the base branch was a remote branch
-								doConfigure = baseBranch.StartsWith(Constants.R_REMOTES);
-							}
-						}
+					else if ("always".Equals(autosetupflag)) {
+						//$NON-NLS-1$
+						doConfigure = true;
+					}
+					else {
+						// in this case, the default is to configure
+						// only in case the base branch was a remote branch
+						doConfigure = baseBranch.StartsWithOrdinal(Constants.R_REMOTES);
 					}
 				}
-				if (doConfigure)
-				{
+				if (doConfigure) {
 					StoredConfig config = repo.GetConfig();
-					string[] tokens = baseBranch.Split("/", 4);
-					bool isRemote = tokens[1].Equals("remotes");
-					if (isRemote)
-					{
-						// refs/remotes/<remote name>/<branch>
-						string remoteName = tokens[2];
-						string branchName = tokens[3];
-						config.SetString(ConfigConstants.CONFIG_BRANCH_SECTION, name, ConfigConstants.CONFIG_KEY_REMOTE
-							, remoteName);
-						config.SetString(ConfigConstants.CONFIG_BRANCH_SECTION, name, ConfigConstants.CONFIG_KEY_MERGE
-							, Constants.R_HEADS + branchName);
+					string remoteName = repo.GetRemoteName(baseBranch);
+					if (remoteName != null) {
+						string branchName = repo.ShortenRemoteBranchName(baseBranch);
+						config.SetString(ConfigConstants.CONFIG_BRANCH_SECTION, name, ConfigConstants.CONFIG_KEY_REMOTE, remoteName);
+						config.SetString(ConfigConstants.CONFIG_BRANCH_SECTION, name, ConfigConstants.CONFIG_KEY_MERGE, Constants.R_HEADS + branchName);
 					}
-					else
-					{
+					else {
 						// set "." as remote
-						config.SetString(ConfigConstants.CONFIG_BRANCH_SECTION, name, ConfigConstants.CONFIG_KEY_REMOTE
-							, ".");
-						config.SetString(ConfigConstants.CONFIG_BRANCH_SECTION, name, ConfigConstants.CONFIG_KEY_MERGE
-							, baseBranch);
+						config.SetString(ConfigConstants.CONFIG_BRANCH_SECTION, name, ConfigConstants.CONFIG_KEY_REMOTE, ".");
+						//$NON-NLS-1$
+						config.SetString(ConfigConstants.CONFIG_BRANCH_SECTION, name, ConfigConstants.CONFIG_KEY_MERGE, baseBranch);
 					}
 					config.Save();
 				}
 				return result;
 			}
-			catch (IOException ioe)
-			{
-				throw new JGitInternalException(ioe.Message, ioe);
-			}
-			finally
-			{
-				revWalk.Release();
-			}
 		}
+		catch (System.IO.IOException ioe) {
+			throw new JGitInternalException(ioe.Message, ioe);
+		}
+	}
 
-		/// <exception cref="NGit.Errors.AmbiguousObjectException"></exception>
-		/// <exception cref="NGit.Api.Errors.RefNotFoundException"></exception>
-		/// <exception cref="System.IO.IOException"></exception>
-		private ObjectId GetStartPoint()
-		{
-			if (startCommit != null)
-			{
-				return startCommit.Id;
-			}
-			ObjectId result = null;
-			try
-			{
-				result = repo.Resolve((startPoint == null) ? Constants.HEAD : startPoint);
-			}
-			catch (AmbiguousObjectException e)
-			{
-				throw;
-			}
-			if (result == null)
-			{
-				throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved
-					, startPoint != null ? startPoint : Constants.HEAD));
-			}
-			return result;
+	private ObjectId GetStartPointObjectId() {
+		if (startCommit != null) {
+			return startCommit.GetId();
 		}
+		string startPointOrHead = GetStartPointOrHead();
+		ObjectId result = repo.Resolve(startPointOrHead);
+		if (result == null) {
+			throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, startPointOrHead));
+		}
+		return result;
+	}
 
-		/// <exception cref="NGit.Api.Errors.InvalidRefNameException"></exception>
-		private void ProcessOptions()
-		{
-			if (name == null || !Repository.IsValidRefName(Constants.R_HEADS + name))
-			{
-				throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().branchNameInvalid
-					, name == null ? "<null>" : name));
-			}
-		}
+	private string GetStartPointOrHead() {
+		return startPoint != null ? startPoint : Constants.HEAD;
+	}
 
-		/// <param name="name">the name of the new branch</param>
-		/// <returns>this instance</returns>
-		public virtual NGit.Api.CreateBranchCommand SetName(string name)
-		{
-			CheckCallable();
-			this.name = name;
-			return this;
+	private void ProcessOptions() {
+		if (name == null || !Repository.IsValidRefName(Constants.R_HEADS + name) || !IsValidBranchName(name)) {
+			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().branchNameInvalid, name == null ? "<null>" : name));
 		}
+		//$NON-NLS-1$
+	}
 
-		/// <param name="force">
-		/// if <code>true</code> and the branch with the given name
-		/// already exists, the start-point of an existing branch will be
-		/// set to a new start-point; if false, the existing branch will
-		/// not be changed
-		/// </param>
-		/// <returns>this instance</returns>
-		public virtual NGit.Api.CreateBranchCommand SetForce(bool force)
-		{
-			CheckCallable();
-			this.force = force;
-			return this;
+	/*
+	 * Check if the given branch name is valid
+	 *
+	 * @param branchName
+	 *            branch name to check
+	 * @return {@code true} if the branch name is valid
+	 *
+	 * @since 5.0
+	 */
+	public static bool IsValidBranchName(string branchName) {
+		if (Constants.HEAD.Equals(branchName)) {
+			return false;
 		}
+		return !branchName.StartsWithOrdinal("-");
+		//$NON-NLS-1$
+	}
 
-		/// <param name="startPoint">
-		/// corresponds to the start-point option; if <code>null</code>,
-		/// the current HEAD will be used
-		/// </param>
-		/// <returns>this instance</returns>
-		public virtual NGit.Api.CreateBranchCommand SetStartPoint(string startPoint)
-		{
-			CheckCallable();
-			this.startPoint = startPoint;
-			this.startCommit = null;
-			return this;
-		}
+	/*
+	 * Set the name of the new branch
+	 *
+	 * @param name
+	 *            the name of the new branch
+	 * @return this instance
+	 */
+	public virtual CreateBranchCommand SetName(string name) {
+		CheckCallable();
+		this.name = name;
+		return this;
+	}
 
-		/// <param name="startPoint">
-		/// corresponds to the start-point option; if <code>null</code>,
-		/// the current HEAD will be used
-		/// </param>
-		/// <returns>this instance</returns>
-		public virtual NGit.Api.CreateBranchCommand SetStartPoint(RevCommit startPoint)
-		{
-			CheckCallable();
-			this.startCommit = startPoint;
-			this.startPoint = null;
-			return this;
-		}
+	/*
+	 * Set whether to create the branch forcefully
+	 *
+	 * @param force
+	 *            if <code>true</code> and the branch with the given name
+	 *            already exists, the start-point of an existing branch will be
+	 *            set to a new start-point; if false, the existing branch will
+	 *            not be changed
+	 * @return this instance
+	 */
+	public virtual CreateBranchCommand SetForce(bool force) {
+		CheckCallable();
+		this.force = force;
+		return this;
+	}
 
-		/// <param name="mode">
-		/// corresponds to the --track/--no-track/--set-upstream options;
-		/// may be <code>null</code>
-		/// </param>
-		/// <returns>this instance</returns>
-		public virtual NGit.Api.CreateBranchCommand SetUpstreamMode(CreateBranchCommand.SetupUpstreamMode
-			 mode)
-		{
-			CheckCallable();
-			this.upstreamMode = mode;
-			return this;
-		}
+	/*
+	 * Set the start point
+	 *
+	 * @param startPoint
+	 *            corresponds to the start-point option; if <code>null</code>,
+	 *            the current HEAD will be used
+	 * @return this instance
+	 */
+	public virtual CreateBranchCommand SetStartPoint(string startPoint) {
+		CheckCallable();
+		this.startPoint = startPoint;
+		this.startCommit = null;
+		return this;
+	}
+
+	/*
+	 * Set the start point
+	 *
+	 * @param startPoint
+	 *            corresponds to the start-point option; if <code>null</code>,
+	 *            the current HEAD will be used
+	 * @return this instance
+	 */
+	public virtual CreateBranchCommand SetStartPoint(RevCommit startPoint) {
+		CheckCallable();
+		this.startCommit = startPoint;
+		this.startPoint = null;
+		return this;
+	}
+
+	/*
+	 * Set the upstream mode
+	 *
+	 * @param mode
+	 *            corresponds to the --track/--no-track/--set-upstream options;
+	 *            may be <code>null</code>
+	 * @return this instance
+	 */
+	public virtual CreateBranchCommand SetUpstreamMode(CreateBranchCommand.SetupUpstreamMode mode) {
+		CheckCallable();
+		this.upstreamMode = mode;
+		return this;
 	}
 }

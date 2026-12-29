@@ -1,248 +1,230 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2006, 2008, Robin Rosenberg <robin.rosenberg@dewire.com>
+ * Copyright (C) 2008, Shawn O. Pearce <spearce@spearce.org>
+ * Copyright (C) 2010, 2020, Chris Aniszczyk <caniszczyk@gmail.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.IO;
-using System.Text;
-using NGit;
-using NGit.Revwalk;
 using Sharpen;
+using JGitInternalException = NGit.Api.Errors.JGitInternalException;
+using JGitText = NGit.Internal.JGitText;
+using References = NGit.Util.References;
+using RevObject = NGit.Revwalk.RevObject;
 
-namespace NGit
-{
-	/// <summary>Mutable builder to construct an annotated tag recording a project state.
-	/// 	</summary>
-	/// <remarks>
-	/// Mutable builder to construct an annotated tag recording a project state.
-	/// Applications should use this object when they need to manually construct a
-	/// tag and want precise control over its fields.
-	/// To read a tag object, construct a
-	/// <see cref="NGit.Revwalk.RevWalk">NGit.Revwalk.RevWalk</see>
-	/// and obtain a
-	/// <see cref="NGit.Revwalk.RevTag">NGit.Revwalk.RevTag</see>
-	/// instance by calling
-	/// <see cref="NGit.Revwalk.RevWalk.ParseTag(AnyObjectId)">NGit.Revwalk.RevWalk.ParseTag(AnyObjectId)
-	/// 	</see>
-	/// .
-	/// </remarks>
-	public class TagBuilder
-	{
-		private ObjectId @object;
+/*
+ * Mutable builder to construct an annotated tag recording a project state.
+ *
+ * Applications should use this object when they need to manually construct a
+ * tag and want precise control over its fields.
+ *
+ * To read a tag object, construct a {@link org.eclipse.jgit.revwalk.RevWalk}
+ * and obtain a {@link org.eclipse.jgit.revwalk.RevTag} instance by calling
+ * {@link org.eclipse.jgit.revwalk.RevWalk#parseTag(AnyObjectId)}.
+ */
+public class TagBuilder : ObjectBuilder {
+	private static readonly byte[] hobject = Constants.EncodeASCII("object");
 
-		private int type = Constants.OBJ_BAD;
+	//$NON-NLS-1$
+	private static readonly byte[] htype = Constants.EncodeASCII("type");
 
-		private string tag;
+	//$NON-NLS-1$
+	private static readonly byte[] htag = Constants.EncodeASCII("tag");
 
-		private PersonIdent tagger;
+	//$NON-NLS-1$
+	private static readonly byte[] htagger = Constants.EncodeASCII("tagger");
 
-		private string message;
+	//$NON-NLS-1$
+	private ObjectId @object;
 
-		/// <returns>the type of object this tag refers to.</returns>
-		public virtual int GetObjectType()
-		{
-			return type;
-		}
+	private int type = Constants.OBJ_BAD;
 
-		/// <returns>the object this tag refers to.</returns>
-		public virtual ObjectId GetObjectId()
-		{
-			return @object;
-		}
+	private string tag;
 
-		/// <summary>Set the object this tag refers to, and its type.</summary>
-		/// <remarks>Set the object this tag refers to, and its type.</remarks>
-		/// <param name="obj">the object.</param>
-		/// <param name="objType">
-		/// the type of
-		/// <code>obj</code>
-		/// . Must be a valid type code.
-		/// </param>
-		public virtual void SetObjectId(AnyObjectId obj, int objType)
-		{
-			@object = obj.Copy();
-			type = objType;
-		}
+	/*
+	 * Get the type of object this tag refers to.
+	 *
+	 * @return the type of object this tag refers to.
+	 */
+	public virtual int GetObjectType() {
+		return type;
+	}
 
-		/// <summary>Set the object this tag refers to, and infer its type.</summary>
-		/// <remarks>Set the object this tag refers to, and infer its type.</remarks>
-		/// <param name="obj">the object the tag will refer to.</param>
-		public virtual void SetObjectId(RevObject obj)
-		{
-			SetObjectId(obj, obj.Type);
-		}
+	/*
+	 * Get the object this tag refers to.
+	 *
+	 * @return the object this tag refers to.
+	 */
+	public virtual ObjectId GetObjectId() {
+		return @object;
+	}
 
-		/// <returns>
-		/// short name of the tag (no
-		/// <code>refs/tags/</code>
-		/// prefix).
-		/// </returns>
-		public virtual string GetTag()
-		{
-			return tag;
-		}
+	/*
+	 * Set the object this tag refers to, and its type.
+	 *
+	 * @param obj
+	 *            the object.
+	 * @param objType
+	 *            the type of {@code obj}. Must be a valid type code.
+	 */
+	public virtual void SetObjectId(AnyObjectId obj, int objType) {
+		@object = obj.Copy();
+		type = objType;
+	}
 
-		/// <summary>Set the name of this tag.</summary>
-		/// <remarks>Set the name of this tag.</remarks>
-		/// <param name="shortName">
-		/// new short name of the tag. This short name should not start
-		/// with
-		/// <code>refs/</code>
-		/// as typically a tag is stored under the
-		/// reference derived from
-		/// <code>"refs/tags/" + getTag()</code>
-		/// .
-		/// </param>
-		public virtual void SetTag(string shortName)
-		{
-			this.tag = shortName;
-		}
+	/*
+	 * Set the object this tag refers to, and infer its type.
+	 *
+	 * @param obj
+	 *            the object the tag will refer to.
+	 */
+	public virtual void SetObjectId(RevObject obj) {
+		SetObjectId(obj, obj.GetType());
+	}
 
-		/// <returns>creator of this tag. May be null.</returns>
-		public virtual PersonIdent GetTagger()
-		{
-			return tagger;
-		}
+	/*
+	 * Get short name of the tag (no {@code refs/tags/} prefix).
+	 *
+	 * @return short name of the tag (no {@code refs/tags/} prefix).
+	 */
+	public virtual string GetTag() {
+		return tag;
+	}
 
-		/// <summary>Set the creator of this tag.</summary>
-		/// <remarks>Set the creator of this tag.</remarks>
-		/// <param name="taggerIdent">the creator. May be null.</param>
-		public virtual void SetTagger(PersonIdent taggerIdent)
-		{
-			tagger = taggerIdent;
-		}
+	/*
+	 * Set the name of this tag.
+	 *
+	 * @param shortName
+	 *            new short name of the tag. This short name should not start
+	 *            with {@code refs/} as typically a tag is stored under the
+	 *            reference derived from {@code "refs/tags/" + getTag()}.
+	 */
+	public virtual void SetTag(string shortName) {
+		this.tag = shortName;
+	}
 
-		/// <returns>the complete commit message.</returns>
-		public virtual string GetMessage()
-		{
-			return message;
-		}
+	/*
+	 * Get creator of this tag.
+	 *
+	 * @return creator of this tag. May be null.
+	 */
+	public virtual PersonIdent GetTagger() {
+		return GetAuthor();
+	}
 
-		/// <summary>Set the tag's message.</summary>
-		/// <remarks>Set the tag's message.</remarks>
-		/// <param name="newMessage">the tag's message.</param>
-		public virtual void SetMessage(string newMessage)
-		{
-			message = newMessage;
-		}
+	/*
+	 * Set the creator of this tag.
+	 *
+	 * @param taggerIdent
+	 *            the creator. May be null.
+	 */
+	public virtual void SetTagger(PersonIdent taggerIdent) {
+		SetAuthor(taggerIdent);
+	}
 
-		/// <summary>Format this builder's state as an annotated tag object.</summary>
-		/// <remarks>Format this builder's state as an annotated tag object.</remarks>
-		/// <returns>
-		/// this object in the canonical annotated tag format, suitable for
-		/// storage in a repository.
-		/// </returns>
-		public virtual byte[] Build()
-		{
-			ByteArrayOutputStream os = new ByteArrayOutputStream();
-			OutputStreamWriter w = new OutputStreamWriter(os, Constants.CHARSET);
-			try
+	/*
+	 * Format this builder's state as an annotated tag object.
+	 *
+	 * @return this object in the canonical annotated tag format, suitable for
+	 *         storage in a repository.
+	 */
+	public override byte[] Build() {
+		ByteArrayOutputStream os = new ByteArrayOutputStream();
+		try {
+			using (OutputStreamWriter w = new OutputStreamWriter(os, GetEncoding()))
 			{
-				w.Write("object ");
-				GetObjectId().CopyTo(w);
-				w.Write('\n');
-				w.Write("type ");
-				w.Write(Constants.TypeString(GetObjectType()));
-				w.Write("\n");
-				w.Write("tag ");
+				os.Write(hobject);
+				os.Write(' ');
+				GetObjectId().CopyTo(os);
+				os.Write('\n');
+				os.Write(htype);
+				os.Write(' ');
+				os.Write(Constants.EncodeASCII(Constants.TypeString(GetObjectType())));
+				os.Write('\n');
+				os.Write(htag);
+				os.Write(' ');
 				w.Write(GetTag());
-				w.Write("\n");
-				if (GetTagger() != null)
-				{
-					w.Write("tagger ");
+				w.Flush();
+				os.Write('\n');
+				if (GetTagger() != null) {
+					os.Write(htagger);
+					os.Write(' ');
 					w.Write(GetTagger().ToExternalString());
-					w.Write('\n');
+					w.Flush();
+					os.Write('\n');
 				}
-				w.Write('\n');
-				if (GetMessage() != null)
-				{
-					w.Write(GetMessage());
+				ObjectBuilder.WriteEncoding(GetEncoding(), os);
+				os.Write('\n');
+				string msg = GetMessage();
+				if (msg != null) {
+					w.Write(msg);
+					w.Flush();
 				}
-				w.Close();
+				GpgSignature signature = GetGpgSignature();
+				if (signature != null) {
+					if (msg != null && !msg.IsEmpty() && !msg.EndsWithOrdinal("\n")) {
+						//$NON-NLS-1$
+						// If signed, the message *must* end with a linefeed
+						// character, otherwise signature verification will fail.
+						// (The signature will have been computed over the payload
+						// containing the message without LF, but will be verified
+						// against a payload with the LF.) The signature must start
+						// on a new line.
+						throw new JGitInternalException(JGitText.Get().signedTagMessageNoLf);
+					}
+					string externalForm = signature.ToExternalString();
+					w.Write(externalForm);
+					w.Flush();
+					if (!externalForm.EndsWithOrdinal("\n")) {
+						//$NON-NLS-1$
+						os.Write('\n');
+					}
+				}
 			}
-			catch (IOException err)
-			{
-				// This should never occur, the only way to get it above is
-				// for the ByteArrayOutputStream to throw, but it doesn't.
-				//
-				throw new RuntimeException(err);
-			}
-			return os.ToByteArray();
 		}
+		catch (System.IO.IOException err) {
+			// This should never occur, the only way to get it above is
+			// for the ByteArrayOutputStream to throw, but it doesn't.
+			//
+			throw new Sharpen.RuntimeException(Throwables.TextOf(err), err);
+		}
+		return os.ToByteArray();
+	}
 
-		/// <summary>Format this builder's state as an annotated tag object.</summary>
-		/// <remarks>Format this builder's state as an annotated tag object.</remarks>
-		/// <returns>
-		/// this object in the canonical annotated tag format, suitable for
-		/// storage in a repository.
-		/// </returns>
-		public virtual byte[] ToByteArray()
-		{
-			return Build();
+	public override string ToString() {
+		StringBuilder r = new StringBuilder();
+		r.Append("Tag");
+		r.Append("={\n");
+		r.Append("object ");
+		r.Append(@object != null ? @object.Name() : "NOT_SET");
+		r.Append("\n");
+		r.Append("type ");
+		r.Append(@object != null ? Constants.TypeString(type) : "NOT_SET");
+		r.Append("\n");
+		r.Append("tag ");
+		r.Append(tag != null ? tag : "NOT_SET");
+		r.Append("\n");
+		if (GetTagger() != null) {
+			r.Append("tagger ");
+			r.Append(GetTagger());
+			r.Append("\n");
 		}
-
-		public override string ToString()
-		{
-			StringBuilder r = new StringBuilder();
-			r.Append("Tag");
-			r.Append("={\n");
-			r.Append("object ");
-			r.Append(@object != null ? @object.Name : "NOT_SET");
+		Charset encoding = GetEncoding();
+		if (!References.IsSameObject<Charset>(encoding, StandardCharsets.UTF_8)) {
+			r.Append("encoding ");
+			r.Append(encoding.Name());
 			r.Append("\n");
-			r.Append("type ");
-			r.Append(@object != null ? Constants.TypeString(type) : "NOT_SET");
-			r.Append("\n");
-			r.Append("tag ");
-			r.Append(tag != null ? tag : "NOT_SET");
-			r.Append("\n");
-			if (tagger != null)
-			{
-				r.Append("tagger ");
-				r.Append(tagger);
-				r.Append("\n");
-			}
-			r.Append("\n");
-			r.Append(message != null ? message : string.Empty);
-			r.Append("}");
-			return r.ToString();
 		}
+		r.Append("\n");
+		r.Append(GetMessage() != null ? GetMessage() : "");
+		GpgSignature signature = GetGpgSignature();
+		r.Append(signature != null ? signature.ToExternalString() : "");
+		r.Append("}");
+		return r.ToString();
 	}
 }

@@ -1,258 +1,396 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, 2021 Christian Halstrick <christian.halstrick@sap.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Api;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.Collections.Generic;
-using System.IO;
-using NGit;
-using NGit.Api;
-using NGit.Api.Errors;
-using NGit.Dircache;
-using NGit.Internal;
-using NGit.Merge;
-using NGit.Revwalk;
-using NGit.Treewalk;
 using Sharpen;
+using AnyObjectId = NGit.AnyObjectId;
+using CommitConfig = NGit.CommitConfig;
+using ConfigConstants = NGit.ConfigConstants;
+using Constants = NGit.Constants;
+using ContentMergeStrategy = NGit.Merge.ContentMergeStrategy;
+using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
+using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
+using JGitInternalException = NGit.Api.Errors.JGitInternalException;
+using JGitText = NGit.Internal.JGitText;
+using MergeMessageFormatter = NGit.Merge.MergeMessageFormatter;
+using MergeStrategy = NGit.Merge.MergeStrategy;
+using Merger = NGit.Merge.Merger;
+using MultipleParentsNotAllowedException = NGit.Api.Errors.MultipleParentsNotAllowedException;
+using NoHeadException = NGit.Api.Errors.NoHeadException;
+using NullProgressMonitor = NGit.NullProgressMonitor;
+using ObjectId = NGit.ObjectId;
+using ObjectIdRef = NGit.ObjectIdRef;
+using ProgressMonitor = NGit.ProgressMonitor;
+using Ref = NGit.Ref;
+using Repository = NGit.Repository;
+using ResolveMerger = NGit.Merge.ResolveMerger;
+using RevCommit = NGit.Revwalk.RevCommit;
+using RevWalk = NGit.Revwalk.RevWalk;
+using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
+using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
-namespace NGit.Api
-{
-	/// <summary>
-	/// A class used to execute a
-	/// <code>cherry-pick</code>
-	/// command. It has setters for all
-	/// supported options and arguments of this command and a
-	/// <see cref="Call()">Call()</see>
-	/// method
-	/// to finally execute the command. Each instance of this class should only be
-	/// used for one invocation of the command (means: one call to
-	/// <see cref="Call()">Call()</see>
-	/// )
-	/// </summary>
-	/// <seealso><a
-	/// *      href="http://www.kernel.org/pub/software/scm/git/docs/git-cherry-pick.html"
-	/// *      >Git documentation about cherry-pick</a></seealso>
-	public class CherryPickCommand : GitCommand<CherryPickResult>
-	{
-		private IList<Ref> commits = new List<Ref>();
+/*
+ * A class used to execute a {@code cherry-pick} command. It has setters for all
+ * supported options and arguments of this command and a {@link #call()} method
+ * to finally execute the command. Each instance of this class should only be
+ * used for one invocation of the command (means: one call to {@link #call()})
+ *
+ * @see <a
+ *      href="http://www.kernel.org/pub/software/scm/git/docs/git-cherry-pick.html"
+ *      >Git documentation about cherry-pick</a>
+ */
+public class CherryPickCommand : GitCommand<CherryPickResult> {
+	private string reflogPrefix = "cherry-pick:";
 
-		private string ourCommitName = null;
+	//$NON-NLS-1$
+	private List<Ref> commits = new ArrayList<Ref>();
 
-		/// <param name="repo"></param>
-		protected internal CherryPickCommand(Repository repo) : base(repo)
-		{
-		}
+	private string ourCommitName = null;
 
-		/// <summary>
-		/// Executes the
-		/// <code>Cherry-Pick</code>
-		/// command with all the options and
-		/// parameters collected by the setter methods (e.g.
-		/// <see cref="Include(NGit.Ref)">Include(NGit.Ref)</see>
-		/// of
-		/// this class. Each instance of this class should only be used for one
-		/// invocation of the command. Don't call this method twice on an instance.
-		/// </summary>
-		/// <returns>the result of the cherry-pick</returns>
-		/// <exception cref="NGit.Api.Errors.GitAPIException">NGit.Api.Errors.GitAPIException
-		/// 	</exception>
-		/// <exception cref="NGit.Api.Errors.WrongRepositoryStateException">NGit.Api.Errors.WrongRepositoryStateException
-		/// 	</exception>
-		/// <exception cref="NGit.Api.Errors.ConcurrentRefUpdateException">NGit.Api.Errors.ConcurrentRefUpdateException
-		/// 	</exception>
-		/// <exception cref="NGit.Api.Errors.UnmergedPathsException">NGit.Api.Errors.UnmergedPathsException
-		/// 	</exception>
-		/// <exception cref="NGit.Api.Errors.NoMessageException">NGit.Api.Errors.NoMessageException
-		/// 	</exception>
-		/// <exception cref="NGit.Api.Errors.NoHeadException">NGit.Api.Errors.NoHeadException
-		/// 	</exception>
-		public override CherryPickResult Call()
-		{
-			RevCommit newHead = null;
-			IList<Ref> cherryPickedRefs = new List<Ref>();
-			CheckCallable();
-			RevWalk revWalk = new RevWalk(repo);
-			try
+	private CherryPickCommitMessageProvider messageProvider = CherryPickCommitMessageProvider.ORIGINAL;
+
+	private MergeStrategy strategy = MergeStrategy.RECURSIVE;
+
+	private ContentMergeStrategy contentStrategy;
+
+	private MergeCommand.ConflictStyle conflictStyle;
+
+	private int? mainlineParentNumber;
+
+	private bool noCommit = false;
+
+	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+
+	/*
+	 * Constructor for CherryPickCommand
+	 *
+	 * @param repo
+	 *            the {@link org.eclipse.jgit.lib.Repository}
+	 */
+	protected internal CherryPickCommand(Repository repo) : base(repo) {
+	}
+
+	/*
+	 * {@inheritDoc}
+	 * <p>
+	 * Executes the {@code Cherry-Pick} command with all the options and
+	 * parameters collected by the setter methods (e.g. {@link #include(Ref)} of
+	 * this class. Each instance of this class should only be used for one
+	 * invocation of the command. Don't call this method twice on an instance.
+	 */
+	public override CherryPickResult Call() {
+		RevCommit newHead = null;
+		List<Ref> cherryPickedRefs = new ArrayList<Ref>();
+		CheckCallable();
+		try {
+			using (RevWalk revWalk = new RevWalk(repo))
 			{
 				// get the head commit
-				Ref headRef = repo.GetRef(Constants.HEAD);
-				if (headRef == null)
-				{
-					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported
-						);
+				Ref headRef = repo.ExactRef(Constants.HEAD);
+				if (headRef == null) {
+					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}
-				RevCommit headCommit = revWalk.ParseCommit(headRef.GetObjectId());
-				newHead = headCommit;
+				newHead = revWalk.ParseCommit(headRef.GetObjectId());
 				// loop through all refs to be cherry-picked
-				foreach (Ref src in commits)
-				{
+				foreach (Ref src in commits) {
 					// get the commit to be cherry-picked
 					// handle annotated tags
 					ObjectId srcObjectId = src.GetPeeledObjectId();
-					if (srcObjectId == null)
-					{
+					if (srcObjectId == null) {
 						srcObjectId = src.GetObjectId();
 					}
 					RevCommit srcCommit = revWalk.ParseCommit(srcObjectId);
 					// get the parent of the commit to cherry-pick
-					if (srcCommit.ParentCount != 1)
-					{
-						throw new MultipleParentsNotAllowedException(MessageFormat.Format(JGitText.Get().
-							canOnlyCherryPickCommitsWithOneParent, srcCommit.Name, Sharpen.Extensions.ValueOf
-							(srcCommit.ParentCount)));
-					}
-					RevCommit srcParent = srcCommit.GetParent(0);
-					revWalk.ParseHeaders(srcParent);
+					RevCommit srcParent = GetParentCommit(srcCommit, revWalk);
 					string ourName = CalculateOurName(headRef);
-					string cherryPickName = srcCommit.Id.Abbreviate(7).Name + " " + srcCommit.GetShortMessage
-						();
-					ResolveMerger merger = (ResolveMerger)((ThreeWayMerger)MergeStrategy.RESOLVE.NewMerger
-						(repo));
-					merger.SetWorkingTreeIterator(new FileTreeIterator(repo));
-					merger.SetBase(srcParent.Tree);
-					merger.SetCommitNames(new string[] { "BASE", ourName, cherryPickName });
-					if (merger.Merge(headCommit, srcCommit))
-					{
-						if (AnyObjectId.Equals(headCommit.Tree.Id, merger.GetResultTreeId()))
-						{
+					string cherryPickName = srcCommit.GetId().Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name() + " " + srcCommit.GetShortMessage();
+					//$NON-NLS-1$
+					Merger merger = strategy.NewMerger(repo);
+					merger.SetProgressMonitor(monitor);
+					bool noProblems;
+					Map<string, ResolveMerger.MergeFailureReason> failingPaths = null;
+					List<string> unmergedPaths = null;
+					if (merger is ResolveMerger resolveMerger) {
+						resolveMerger.SetContentMergeStrategy(contentStrategy);
+						resolveMerger.SetConflictStyle(GetConflictStyle());
+						resolveMerger.SetCommitNames(new string[] { "BASE", ourName, cherryPickName });
+						//$NON-NLS-1$
+						resolveMerger.SetWorkingTreeIterator(new FileTreeIterator(repo));
+						if (srcParent != null) {
+							resolveMerger.SetBase(srcParent.GetTree());
+						}
+						noProblems = merger.Merge(newHead, srcCommit);
+						failingPaths = resolveMerger.GetFailingPaths();
+						unmergedPaths = resolveMerger.GetUnmergedPaths();
+						if (!resolveMerger.GetModifiedFiles().IsEmpty()) {
+							repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(resolveMerger.GetModifiedFiles(), null));
+						}
+					}
+					else {
+						noProblems = merger.Merge(newHead, srcCommit);
+					}
+					if (noProblems) {
+						if (AnyObjectId.IsEqual(newHead.GetTree().GetId(), merger.GetResultTreeId())) {
 							continue;
 						}
-						DirCacheCheckout dco = new DirCacheCheckout(repo, headCommit.Tree, repo.LockDirCache
-							(), merger.GetResultTreeId());
+						DirCacheCheckout dco = new DirCacheCheckout(repo, newHead.GetTree(), repo.LockDirCache(), merger.GetResultTreeId());
 						dco.SetFailOnConflict(true);
+						dco.SetProgressMonitor(monitor);
 						dco.Checkout();
-						newHead = new Git(GetRepository()).Commit().SetMessage(srcCommit.GetFullMessage()
-							).SetReflogComment("cherry-pick: " + srcCommit.GetShortMessage()).SetAuthor(srcCommit
-							.GetAuthorIdent()).Call();
-						cherryPickedRefs.AddItem(src);
+						if (!noCommit) {
+							using (Git git = new Git(GetRepository()))
+							{
+								string commitMessage = messageProvider.GetCherryPickedCommitMessage(srcCommit);
+								newHead = git.Commit().SetMessage(commitMessage).SetReflogComment(reflogPrefix + " " + srcCommit.GetShortMessage()).SetAuthor(srcCommit.GetAuthorIdent()).SetNoVerify(true).SkipPrepareCommitMsgHook().Call();
+							}
+						}
+						cherryPickedRefs.Add(src);
 					}
-					else
-					{
-						if (merger.Failed())
-						{
-							return new CherryPickResult(merger.GetFailingPaths());
+					else {
+						if (failingPaths != null && !failingPaths.IsEmpty()) {
+							return new CherryPickResult(failingPaths);
 						}
 						// there are merge conflicts
-						string message = new MergeMessageFormatter().FormatWithConflicts(srcCommit.GetFullMessage
-							(), merger.GetUnmergedPaths());
-						repo.WriteCherryPickHead(srcCommit.Id);
+						string message;
+						if (unmergedPaths != null) {
+							CommitConfig cfg = repo.GetConfig().Get<CommitConfig>(CommitConfig.KEY);
+							message = srcCommit.GetFullMessage();
+							char commentChar = cfg.GetCommentChar(message);
+							message = (new MergeMessageFormatter()).FormatWithConflicts(message, unmergedPaths, commentChar);
+						}
+						else {
+							message = srcCommit.GetFullMessage();
+						}
+						if (!noCommit) {
+							repo.WriteCherryPickHead(srcCommit.GetId());
+						}
 						repo.WriteMergeCommitMsg(message);
 						return CherryPickResult.CONFLICT;
 					}
 				}
 			}
-			catch (IOException e)
-			{
-				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().exceptionCaughtDuringExecutionOfCherryPickCommand
-					, e), e);
+		}
+		catch (System.IO.IOException e) {
+			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().exceptionCaughtDuringExecutionOfCherryPickCommand, e), e);
+		}
+		return new CherryPickResult(newHead, cherryPickedRefs);
+	}
+
+	private RevCommit GetParentCommit(RevCommit srcCommit, RevWalk revWalk) {
+		RevCommit srcParent;
+		if (mainlineParentNumber == null) {
+			int nOfParents = srcCommit.GetParentCount();
+			if (nOfParents == 0) {
+				return null;
 			}
-			finally
-			{
-				revWalk.Release();
+			else if (nOfParents != 1) {
+				throw new MultipleParentsNotAllowedException(MessageFormat.Format(JGitText.Get().canOnlyCherryPickCommitsWithOneParent, srcCommit.Name(), Integer.ValueOf(srcCommit.GetParentCount())));
 			}
-			return new CherryPickResult(newHead, cherryPickedRefs);
+			srcParent = srcCommit.GetParent(0);
 		}
-
-		/// <param name="commit">
-		/// a reference to a commit which is cherry-picked to the current
-		/// head
-		/// </param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.CherryPickCommand Include(Ref commit)
-		{
-			CheckCallable();
-			commits.AddItem(commit);
-			return this;
-		}
-
-		/// <param name="commit">the Id of a commit which is cherry-picked to the current head
-		/// 	</param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.CherryPickCommand Include(AnyObjectId commit)
-		{
-			return Include(commit.GetName(), commit);
-		}
-
-		/// <param name="name">a name given to the commit</param>
-		/// <param name="commit">the Id of a commit which is cherry-picked to the current head
-		/// 	</param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.CherryPickCommand Include(string name, AnyObjectId commit
-			)
-		{
-			return Include(new ObjectIdRef.Unpeeled(RefStorage.LOOSE, name, commit.Copy()));
-		}
-
-		/// <param name="ourCommitName">
-		/// the name that should be used in the "OURS" place for conflict
-		/// markers
-		/// </param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.CherryPickCommand SetOurCommitName(string ourCommitName)
-		{
-			this.ourCommitName = ourCommitName;
-			return this;
-		}
-
-		private string CalculateOurName(Ref headRef)
-		{
-			if (ourCommitName != null)
-			{
-				return ourCommitName;
+		else {
+			if (mainlineParentNumber.IntValue() > srcCommit.GetParentCount()) {
+				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().commitDoesNotHaveGivenParent, srcCommit, mainlineParentNumber));
 			}
-			string targetRefName = headRef.GetTarget().GetName();
-			string headName = Repository.ShortenRefName(targetRefName);
-			return headName;
+			srcParent = srcCommit.GetParent(mainlineParentNumber.IntValue() - 1);
 		}
+		revWalk.ParseHeaders(srcParent);
+		return srcParent;
+	}
+
+	/*
+	 * Include a reference to a commit
+	 *
+	 * @param commit
+	 *            a reference to a commit which is cherry-picked to the current
+	 *            head
+	 * @return {@code this}
+	 */
+	public virtual CherryPickCommand Include(Ref commit) {
+		CheckCallable();
+		commits.Add(commit);
+		return this;
+	}
+
+	/*
+	 * Include a commit
+	 *
+	 * @param commit
+	 *            the Id of a commit which is cherry-picked to the current head
+	 * @return {@code this}
+	 */
+	public virtual CherryPickCommand Include(AnyObjectId commit) {
+		return Include(commit.GetName(), commit);
+	}
+
+	/*
+	 * Include a commit
+	 *
+	 * @param name
+	 *            a name given to the commit
+	 * @param commit
+	 *            the Id of a commit which is cherry-picked to the current head
+	 * @return {@code this}
+	 */
+	public virtual CherryPickCommand Include(string name, AnyObjectId commit) {
+		return Include(new ObjectIdRef.Unpeeled(Ref.Storage.LOOSE, name, commit.Copy()));
+	}
+
+	/*
+	 * Set the name that should be used in the "OURS" place for conflict markers
+	 *
+	 * @param ourCommitName
+	 *            the name that should be used in the "OURS" place for conflict
+	 *            markers
+	 * @return {@code this}
+	 */
+	public virtual CherryPickCommand SetOurCommitName(string ourCommitName) {
+		this.ourCommitName = ourCommitName;
+		return this;
+	}
+
+	/*
+	 * Set a message provider for a target cherry-picked commit<br>
+	 * By default original commit message is used (see
+	 * {@link CherryPickCommitMessageProvider#ORIGINAL})
+	 *
+	 * @param messageProvider
+	 *            the commit message provider
+	 * @return {@code this}
+	 * @since 6.9
+	 */
+	public virtual CherryPickCommand SetCherryPickCommitMessageProvider(CherryPickCommitMessageProvider messageProvider) {
+		this.messageProvider = messageProvider;
+		return this;
+	}
+
+	/*
+	 * Set the prefix to use in the reflog.
+	 * <p>
+	 * This is primarily needed for implementing rebase in terms of
+	 * cherry-picking
+	 *
+	 * @param prefix
+	 *            including ":"
+	 * @return {@code this}
+	 * @since 3.1
+	 */
+	public virtual CherryPickCommand SetReflogPrefix(string prefix) {
+		this.reflogPrefix = prefix;
+		return this;
+	}
+
+	/*
+	 * Set the {@code MergeStrategy}
+	 *
+	 * @param strategy
+	 *            The merge strategy to use during this Cherry-pick.
+	 * @return {@code this}
+	 * @since 3.4
+	 */
+	public virtual CherryPickCommand SetStrategy(MergeStrategy strategy) {
+		this.strategy = strategy;
+		return this;
+	}
+
+	/*
+	 * Sets the content merge strategy to use if the
+	 * {@link #setStrategy(MergeStrategy) merge strategy} is "resolve" or
+	 * "recursive".
+	 *
+	 * @param strategy
+	 *            the {@link ContentMergeStrategy} to be used
+	 * @return {@code this}
+	 * @since 5.12
+	 */
+	public virtual CherryPickCommand SetContentMergeStrategy(ContentMergeStrategy strategy) {
+		this.contentStrategy = strategy;
+		return this;
+	}
+
+	/*
+	 * Sets the conflict style to be used when formatting merge conflicts.
+	 *
+	 * @param conflictStyle
+	 *            a {@link org.eclipse.jgit.api.MergeCommand.ConflictStyle}
+	 * @return {@code this}
+	 * @since 7.6
+	 */
+	public virtual CherryPickCommand SetConflictStyle(MergeCommand.ConflictStyle conflictStyle) {
+		this.conflictStyle = conflictStyle;
+		return this;
+	}
+
+	private MergeCommand.ConflictStyle GetConflictStyle() {
+		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.CONFIG_MERGE_SECTION, null, ConfigConstants.CONFIG_KEY_CONFLICTSTYLE, MergeCommand.ConflictStyle.MERGE);
+	}
+
+	/*
+	 * Set the (1-based) parent number to diff against
+	 *
+	 * @param mainlineParentNumber
+	 *            the (1-based) parent number to diff against. This allows
+	 *            cherry-picking of merges.
+	 * @return {@code this}
+	 * @since 3.4
+	 */
+	public virtual CherryPickCommand SetMainlineParentNumber(int mainlineParentNumber) {
+		this.mainlineParentNumber = Integer.ValueOf(mainlineParentNumber);
+		return this;
+	}
+
+	/*
+	 * Allows cherry-picking changes without committing them.
+	 * <p>
+	 * NOTE: The behavior of cherry-pick is undefined if you pick multiple
+	 * commits or if HEAD does not match the index state before cherry-picking.
+	 *
+	 * @param noCommit
+	 *            true to cherry-pick without committing, false to commit after
+	 *            each pick (default)
+	 * @return {@code this}
+	 * @since 3.5
+	 */
+	public virtual CherryPickCommand SetNoCommit(bool noCommit) {
+		this.noCommit = noCommit;
+		return this;
+	}
+
+	/*
+	 * The progress monitor associated with the cherry-pick operation. By
+	 * default, this is set to <code>NullProgressMonitor</code>
+	 *
+	 * @see NullProgressMonitor
+	 * @param monitor
+	 *            a {@link org.eclipse.jgit.lib.ProgressMonitor}
+	 * @return {@code this}
+	 * @since 4.11
+	 */
+	public virtual CherryPickCommand SetProgressMonitor(ProgressMonitor monitor) {
+		if (monitor == null) {
+			monitor = NullProgressMonitor.INSTANCE;
+		}
+		this.monitor = monitor;
+		return this;
+	}
+
+	private string CalculateOurName(Ref headRef) {
+		if (ourCommitName != null) {
+			return ourCommitName;
+		}
+		string targetRefName = headRef.GetTarget().GetName();
+		string headName = Repository.ShortenRefName(targetRefName);
+		return headName;
+	}
+
+	public override string ToString() {
+		return "CherryPickCommand [repo=" + repo + ",\ncommits=" + commits + ",\nmainlineParentNumber=" + Strings.Of(mainlineParentNumber) + ", noCommit=" + Strings.Of(noCommit) + ", ourCommitName=" + ourCommitName + ", reflogPrefix=" + reflogPrefix + ", strategy=" + strategy + "]";
 	}
 }

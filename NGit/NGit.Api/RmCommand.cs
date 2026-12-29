@@ -1,158 +1,167 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, 2012 Chris Aniszczyk <caniszczyk@gmail.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Api;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.Collections.Generic;
-using System.IO;
-using NGit;
-using NGit.Api;
-using NGit.Api.Errors;
-using NGit.Dircache;
-using NGit.Internal;
-using NGit.Treewalk;
-using NGit.Treewalk.Filter;
 using Sharpen;
+using Constants = NGit.Constants;
+using DirCache = NGit.Dircache.DirCache;
+using DirCacheBuildIterator = NGit.Dircache.DirCacheBuildIterator;
+using DirCacheBuilder = NGit.Dircache.DirCacheBuilder;
+using FileMode = NGit.FileMode;
+using JGitInternalException = NGit.Api.Errors.JGitInternalException;
+using JGitText = NGit.Internal.JGitText;
+using NoFilepatternException = NGit.Api.Errors.NoFilepatternException;
+using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
+using Repository = NGit.Repository;
+using TreeWalk = NGit.Treewalk.TreeWalk;
+using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
+using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
-namespace NGit.Api
-{
-	/// <summary>
-	/// A class used to execute a
-	/// <code>Rm</code>
-	/// command. It has setters for all
-	/// supported options and arguments of this command and a
-	/// <see cref="Call()">Call()</see>
-	/// method
-	/// to finally execute the command. Each instance of this class should only be
-	/// used for one invocation of the command (means: one call to
-	/// <see cref="Call()">Call()</see>
-	/// )
-	/// </summary>
-	/// <seealso><a href="http://www.kernel.org/pub/software/scm/git/docs/git-rm.html"
-	/// *      >Git documentation about Rm</a></seealso>
-	public class RmCommand : GitCommand<DirCache>
-	{
-		private ICollection<string> filepatterns;
+/*
+ * Remove files from the index and working directory (or optionally only from
+ * the index).
+ * <p>
+ * It has setters for all supported options and arguments of this command and a
+ * {@link #call()} method to finally execute the command. Each instance of this
+ * class should only be used for one invocation of the command (means: one call
+ * to {@link #call()}).
+ * <p>
+ * Examples (<code>git</code> is a {@link org.eclipse.jgit.api.Git} instance):
+ * <p>
+ * Remove file "test.txt" from both index and working directory:
+ *
+ * <pre>
+ * git.rm().addFilepattern(&quot;test.txt&quot;).call();
+ * </pre>
+ * <p>
+ * Remove file "new.txt" from the index (but not from the working directory):
+ *
+ * <pre>
+ * git.rm().setCached(true).addFilepattern(&quot;new.txt&quot;).call();
+ * </pre>
+ *
+ * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-rm.html"
+ *      >Git documentation about Rm</a>
+ */
+public class RmCommand : GitCommand<DirCache> {
+	private Collection<string> filepatterns;
 
-		/// <param name="repo"></param>
-		protected internal RmCommand(Repository repo) : base(repo)
-		{
-			filepatterns = new List<string>();
+	/* Only remove files from index, not from working directory */
+	private bool cached = false;
+
+	/*
+	 * Constructor for RmCommand.
+	 *
+	 * @param repo
+	 *            the {@link org.eclipse.jgit.lib.Repository}
+	 */
+	public RmCommand(Repository repo) : base(repo) {
+		filepatterns = new ArrayList<string>();
+	}
+
+	/*
+	 * Add file name pattern of files to be removed
+	 *
+	 * @param filepattern
+	 *            repository-relative path of file to remove (with
+	 *            <code>/</code> as separator)
+	 * @return {@code this}
+	 */
+	public virtual RmCommand AddFilepattern(string filepattern) {
+		CheckCallable();
+		filepatterns.Add(filepattern);
+		return this;
+	}
+
+	/*
+	 * Only remove the specified files from the index.
+	 *
+	 * @param cached
+	 *            {@code true} if files should only be removed from index,
+	 *            {@code false} if files should also be deleted from the working
+	 *            directory
+	 * @return {@code this}
+	 * @since 2.2
+	 */
+	public virtual RmCommand SetCached(bool cached) {
+		CheckCallable();
+		this.cached = cached;
+		return this;
+	}
+
+	/*
+	 * {@inheritDoc}
+	 * <p>
+	 * Executes the {@code Rm} command. Each instance of this class should only
+	 * be used for one invocation of the command. Don't call this method twice
+	 * on an instance.
+	 */
+	public override DirCache Call() {
+		if (filepatterns.IsEmpty()) {
+			throw new NoFilepatternException(JGitText.Get().atLeastOnePatternIsRequired);
 		}
-
-		/// <param name="filepattern">File to remove.</param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.RmCommand AddFilepattern(string filepattern)
-		{
-			CheckCallable();
-			filepatterns.AddItem(filepattern);
-			return this;
-		}
-
-		/// <summary>
-		/// Executes the
-		/// <code>Rm</code>
-		/// command. Each instance of this class should only
-		/// be used for one invocation of the command. Don't call this method twice
-		/// on an instance.
-		/// </summary>
-		/// <returns>the DirCache after Rm</returns>
-		/// <exception cref="NGit.Api.Errors.GitAPIException"></exception>
-		/// <exception cref="NGit.Api.Errors.NoFilepatternException"></exception>
-		public override DirCache Call()
-		{
-			if (filepatterns.IsEmpty())
-			{
-				throw new NoFilepatternException(JGitText.Get().atLeastOnePatternIsRequired);
-			}
-			CheckCallable();
-			DirCache dc = null;
-			try
+		CheckCallable();
+		DirCache dc = null;
+		List<string> actuallyDeletedFiles = new ArrayList<string>();
+		try {
+			using (TreeWalk tw = new TreeWalk(repo))
 			{
 				dc = repo.LockDirCache();
 				DirCacheBuilder builder = dc.Builder();
-				TreeWalk tw = new TreeWalk(repo);
 				tw.Reset();
 				// drop the first empty tree, which we do not need here
-				tw.Recursive = true;
-				tw.Filter = PathFilterGroup.CreateFromStrings(filepatterns);
+				tw.SetRecursive(true);
+				tw.SetFilter(PathFilterGroup.CreateFromStrings(filepatterns));
 				tw.AddTree(new DirCacheBuildIterator(builder));
-				while (tw.Next())
-				{
-					FilePath path = new FilePath(repo.WorkTree, tw.PathString);
-					FileMode mode = tw.GetFileMode(0);
-					if (mode.GetObjectType() == Constants.OBJ_BLOB)
-					{
-						// Deleting a blob is simply a matter of removing
-						// the file or symlink named by the tree entry.
-						Delete(path);
+				while (tw.Next()) {
+					if (!cached) {
+						FileMode mode = tw.GetFileMode(0);
+						if (mode.GetObjectType() == Constants.OBJ_BLOB) {
+							string relativePath = tw.GetPathString();
+							File path = new File(repo.GetWorkTree(), relativePath);
+							// Deleting a blob is simply a matter of removing
+							// the file or symlink named by the tree entry.
+							if (Delete(path)) {
+								actuallyDeletedFiles.Add(relativePath);
+							}
+						}
 					}
 				}
 				builder.Commit();
 				SetCallable(false);
 			}
-			catch (IOException e)
-			{
-				throw new JGitInternalException(JGitText.Get().exceptionCaughtDuringExecutionOfRmCommand
-					, e);
-			}
-			finally
-			{
-				if (dc != null)
-				{
+		}
+		catch (System.IO.IOException e) {
+			throw new JGitInternalException(JGitText.Get().exceptionCaughtDuringExecutionOfRmCommand, e);
+		}
+		finally {
+			try {
+				if (dc != null) {
 					dc.Unlock();
 				}
 			}
-			return dc;
-		}
-
-		private void Delete(FilePath p)
-		{
-			while (p != null && !p.Equals(repo.WorkTree) && p.Delete())
-			{
-				p = p.GetParentFile();
+			finally {
+				if (!actuallyDeletedFiles.IsEmpty()) {
+					repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(null, actuallyDeletedFiles));
+				}
 			}
 		}
+		return dc;
+	}
+
+	private bool Delete(File p) {
+		bool deleted = false;
+		while (p != null && !p.Equals(repo.GetWorkTree()) && p.Delete()) {
+			deleted = true;
+			p = p.GetParentFile();
+		}
+		return deleted;
 	}
 }

@@ -1,139 +1,148 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, Mathias Kinzler <mathias.kinzler@sap.com>
+ * Copyright (C) 2010, Chris Aniszczyk <caniszczyk@gmail.com>
+ * Copyright (C) 2014, Robin Stocker <robin@nibor.org> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Api;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.Collections.Generic;
-using System.IO;
-using NGit;
-using NGit.Api;
-using NGit.Api.Errors;
 using Sharpen;
+using Constants = NGit.Constants;
+using JGitInternalException = NGit.Api.Errors.JGitInternalException;
+using JGitText = NGit.Internal.JGitText;
+using ObjectId = NGit.ObjectId;
+using Ref = NGit.Ref;
+using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
+using Repository = NGit.Repository;
+using RevCommit = NGit.Revwalk.RevCommit;
+using RevWalk = NGit.Revwalk.RevWalk;
+using RevWalkUtils = NGit.Revwalk.RevWalkUtils;
 
-namespace NGit.Api
-{
-	/// <summary>Used to obtain a list of branches.</summary>
-	/// <remarks>Used to obtain a list of branches.</remarks>
-	/// <seealso><a
-	/// *      href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"
-	/// *      >Git documentation about Branch</a></seealso>
-	public class ListBranchCommand : GitCommand<IList<Ref>>
-	{
-		private ListBranchCommand.ListMode listMode = ListMode.ALL;
+/*
+ * Used to obtain a list of branches.
+ * <p>
+ * In case HEAD is detached (it points directly to a commit), it is also
+ * returned in the results.
+ *
+ * @see <a
+ *      href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"
+ *      >Git documentation about Branch</a>
+ */
+public class ListBranchCommand : GitCommand<List<Ref>> {
+	private ListBranchCommand.ListMode listMode;
 
-		/// <summary>
-		/// The modes available for listing branches (corresponding to the -r and -a
-		/// options)
-		/// </summary>
-		public enum ListMode
-		{
-			ALL,
-			REMOTE,
-			HEAD
+	private string containsCommitish;
+
+	/*
+	 * The modes available for listing branches (corresponding to the -r and -a
+	 * options)
+	 */
+	public class ListMode : Sharpen.Enum {
+		/*
+		 * Corresponds to the -a option (all branches)
+		 */
+		public static readonly ListMode ALL = (ListMode)new ListMode().Init("ALL", 0);
+
+		/*
+		 * Corresponds to the -r option (remote branches only)
+		 */
+		public static readonly ListMode REMOTE = (ListMode)new ListMode().Init("REMOTE", 1);
+
+		private static readonly ListMode[] values_ = { ALL, REMOTE };
+
+		public static ListMode[] Values() {
+			return (ListMode[])values_.Clone();
 		}
 
-		/// <param name="repo"></param>
-		protected internal ListBranchCommand(Repository repo) : base(repo)
-		{
+		public static ListMode ValueOf(string name) {
+			return (ListMode)Sharpen.Enum.ValueOf(typeof(ListMode), name);
 		}
+	}
 
-		/// <exception cref="NGit.Api.Errors.GitAPIException"></exception>
-		public override IList<Ref> Call()
-		{
-			CheckCallable();
-			IDictionary<string, Ref> refList;
-			try
-			{
-				if (listMode == ListMode.HEAD)
-				{
-					refList = repo.RefDatabase.GetRefs(Constants.R_HEADS);
-				}
-				else
-				{
-					if (listMode == ListBranchCommand.ListMode.REMOTE)
-					{
-						refList = repo.RefDatabase.GetRefs(Constants.R_REMOTES);
-					}
-					else
-					{
-						refList = new Dictionary<string, Ref>(repo.RefDatabase.GetRefs(Constants.R_HEADS)
-							);
-						refList.PutAll(repo.RefDatabase.GetRefs(Constants.R_REMOTES));
-					}
-				}
+	/*
+	 * Constructor for ListBranchCommand.
+	 *
+	 * @param repo
+	 *            a {@link org.eclipse.jgit.lib.Repository} object.
+	 */
+	protected internal ListBranchCommand(Repository repo) : base(repo) {
+	}
+
+	public override List<Ref> Call() {
+		CheckCallable();
+		List<Ref> resultRefs;
+		try {
+			Collection<Ref> refs = new ArrayList<Ref>();
+			// Also return HEAD if it's detached
+			Ref head = repo.ExactRef(Constants.HEAD);
+			if (head != null && head.GetLeaf().GetName().Equals(Constants.HEAD)) {
+				refs.Add(head);
 			}
-			catch (IOException e)
-			{
-				throw new JGitInternalException(e.Message, e);
+			if (listMode == null) {
+				refs.AddAll(repo.GetRefDatabase().GetRefsByPrefix(Constants.R_HEADS));
 			}
-			IList<Ref> resultRefs = new AList<Ref>();
-			Sharpen.Collections.AddAll(resultRefs, refList.Values);
-			resultRefs.Sort(new _IComparer_111());
-			SetCallable(false);
-			return resultRefs;
+			else if (listMode == ListBranchCommand.ListMode.REMOTE) {
+				refs.AddAll(repo.GetRefDatabase().GetRefsByPrefix(Constants.R_REMOTES));
+			}
+			else {
+				refs.AddAll(repo.GetRefDatabase().GetRefsByPrefix(Constants.R_HEADS, Constants.R_REMOTES));
+			}
+			resultRefs = new ArrayList<Ref>(FilterRefs(refs));
 		}
+		catch (System.IO.IOException e) {
+			throw new JGitInternalException(e.Message, e);
+		}
+		Collections.Sort<Ref>(resultRefs, new ComparatorLambda<Ref>((o1, o2) => o1.GetName().CompareToOrdinal(o2.GetName())));
+		SetCallable(false);
+		return resultRefs;
+	}
 
-		private sealed class _IComparer_111 : IComparer<Ref>
+	private Collection<Ref> FilterRefs(Collection<Ref> refs) {
+		if (containsCommitish == null) {
+			return refs;
+		}
+		using (RevWalk walk = new RevWalk(repo))
 		{
-			public _IComparer_111()
-			{
+			ObjectId resolved = repo.Resolve(containsCommitish);
+			if (resolved == null) {
+				throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, containsCommitish));
 			}
-
-			public int Compare(Ref o1, Ref o2)
-			{
-				return Sharpen.Runtime.CompareOrdinal(o1.GetName(), o2.GetName());
-			}
+			RevCommit containsCommit = walk.ParseCommit(resolved);
+			return RevWalkUtils.FindBranchesReachableFrom(containsCommit, walk, refs);
 		}
+	}
 
-		/// <param name="listMode">
-		/// optional: corresponds to the -r/-a options; by default, only
-		/// local branches will be listed
-		/// </param>
-		/// <returns>this instance</returns>
-		public virtual NGit.Api.ListBranchCommand SetListMode(ListBranchCommand.ListMode 
-			listMode)
-		{
-			CheckCallable();
-			this.listMode = listMode;
-			return this;
-		}
+	/*
+	 * Set the list mode
+	 *
+	 * @param listMode
+	 *            optional: corresponds to the -r/-a options; by default, only
+	 *            local branches will be listed
+	 * @return this instance
+	 */
+	public virtual ListBranchCommand SetListMode(ListBranchCommand.ListMode listMode) {
+		CheckCallable();
+		this.listMode = listMode;
+		return this;
+	}
+
+	/*
+	 * If this is set, only the branches that contain the specified commit-ish
+	 * as an ancestor are returned.
+	 *
+	 * @param containsCommitish
+	 *            a commit ID or ref name
+	 * @return this instance
+	 * @since 3.4
+	 */
+	public virtual ListBranchCommand SetContains(string containsCommitish) {
+		CheckCallable();
+		this.containsCommitish = containsCommitish;
+		return this;
 	}
 }

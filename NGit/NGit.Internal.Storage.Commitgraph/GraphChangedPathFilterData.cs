@@ -1,0 +1,56 @@
+/*
+ * Copyright (C) 2023, Google LLC.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Internal.Storage.Commitgraph;
+
+using Sharpen;
+using NB = NGit.Util.NB;
+
+/*
+ * Represents the BIDX and BDAT data found in a commit graph file.
+ */
+internal class GraphChangedPathFilterData {
+	private const int BIDX_BYTES_PER_ENTRY = 4;
+
+	private const int BDAT_HEADER_BYTES = 12;
+
+	private readonly byte[] bloomFilterIndex;
+
+	private readonly byte[] bloomFilterData;
+
+	/*
+	 * Initialize the GraphChangedPathFilterData.
+	 *
+	 * @param bloomFilterIndex
+	 *            content of BIDX chunk, if it exists
+	 * @param bloomFilterData
+	 *            content of BDAT chunk, if it exists
+	 */
+	internal GraphChangedPathFilterData(byte[] bloomFilterIndex, byte[] bloomFilterData) {
+		if ((bloomFilterIndex == null) != (bloomFilterData == null)) {
+			bloomFilterIndex = null;
+			bloomFilterData = null;
+		}
+		if (bloomFilterData != null && (NB.DecodeUInt32(bloomFilterData, 4) != ChangedPathFilter.PATH_HASH_COUNT || NB.DecodeUInt32(bloomFilterData, 8) != ChangedPathFilter.BITS_PER_ENTRY)) {
+			bloomFilterIndex = null;
+			bloomFilterData = null;
+		}
+		this.bloomFilterIndex = bloomFilterIndex;
+		this.bloomFilterData = bloomFilterData;
+	}
+
+	internal virtual ChangedPathFilter GetChangedPathFilter(int graphPos) {
+		if (bloomFilterIndex == null) {
+			return null;
+		}
+		int priorCumul = graphPos == 0 ? 0 : NB.DecodeInt32(bloomFilterIndex, graphPos * BIDX_BYTES_PER_ENTRY - BIDX_BYTES_PER_ENTRY);
+		int cumul = NB.DecodeInt32(bloomFilterIndex, graphPos * BIDX_BYTES_PER_ENTRY);
+		return ChangedPathFilter.FromFile(bloomFilterData, priorCumul + BDAT_HEADER_BYTES, cumul - priorCumul);
+	}
+}

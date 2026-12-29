@@ -1,164 +1,211 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2011, 2013 Christian Halstrick <christian.halstrick@sap.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Api;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.Collections.Generic;
-using NGit;
 using Sharpen;
+using IndexDiff = NGit.IndexDiff;
 
-namespace NGit.Api
-{
-	/// <summary>
-	/// A class telling where the working-tree, the index and the current HEAD differ
-	/// from each other.
-	/// </summary>
-	/// <remarks>
-	/// A class telling where the working-tree, the index and the current HEAD differ
-	/// from each other. Collections are exposed containing the paths of the modified
-	/// files. E.g. to find out which files are dirty in the working tree (modified
-	/// but not added) you would inspect the collection returned by
-	/// <see cref="GetModified()">GetModified()</see>
-	/// .
-	/// <p>
-	/// The same path can be returned by multiple getters. E.g. if a modification has
-	/// been added to the index and afterwards the corresponding working tree file is
-	/// again modified this path will be returned by
-	/// <see cref="GetModified()">GetModified()</see>
-	/// and
-	/// <see cref="GetChanged()">GetChanged()</see>
-	/// </remarks>
-	public class Status
-	{
-		private readonly IndexDiff diff;
+/*
+ * A class telling where the working-tree, the index and the current HEAD differ
+ * from each other. Collections are exposed containing the paths of the modified
+ * files. E.g. to find out which files are dirty in the working tree (modified
+ * but not added) you would inspect the collection returned by
+ * {@link #getModified()}.
+ * <p>
+ * The same path can be returned by multiple getters. E.g. if a modification has
+ * been added to the index and afterwards the corresponding working tree file is
+ * again modified this path will be returned by {@link #getModified()} and
+ * {@link #getChanged()}
+ */
+public class Status {
+	private readonly IndexDiff diff;
 
-		private readonly bool clean;
+	private readonly bool clean;
 
-		/// <param name="diff"></param>
-		public Status(IndexDiff diff) : base()
-		{
-			this.diff = diff;
-			clean = diff.GetAdded().IsEmpty() && diff.GetChanged().IsEmpty() && diff.GetRemoved
-				().IsEmpty() && diff.GetMissing().IsEmpty() && diff.GetModified().IsEmpty() && diff
-				.GetUntracked().IsEmpty() && diff.GetConflicting().IsEmpty();
+	private readonly bool hasUncommittedChanges;
+
+	/*
+	 * Constructor for Status.
+	 *
+	 * @param diff
+	 *            the {@link org.eclipse.jgit.lib.IndexDiff} having the status
+	 */
+	public Status(IndexDiff diff) {
+		this.diff = diff;
+		hasUncommittedChanges = !diff.GetAdded().IsEmpty() || !diff.GetChanged().IsEmpty() || !diff.GetRemoved().IsEmpty() || !diff.GetMissing().IsEmpty() || !diff.GetModified().IsEmpty() || !diff.GetConflicting().IsEmpty();
+		clean = !hasUncommittedChanges && diff.GetUntracked().IsEmpty();
+	}
+
+	/*
+	 * Whether the status is clean
+	 *
+	 * @return {@code true} if no differences exist between the working-tree,
+	 *         the index, and the current HEAD, {@code false} if differences do
+	 *         exist
+	 */
+	public virtual bool IsClean() {
+		return clean;
+	}
+
+	/*
+	 * Whether there are uncommitted changes
+	 *
+	 * @return {@code true} if any tracked file is changed
+	 * @since 3.2
+	 */
+	public virtual bool HasUncommittedChanges() {
+		return hasUncommittedChanges;
+	}
+
+	/*
+	 * Get files added to the index
+	 *
+	 * @return list of files added to the index, not in HEAD (e.g. what you get
+	 *         if you call {@code git add ...} on a newly created file)
+	 */
+	public virtual Set<string> GetAdded() {
+		return Collections.UnmodifiableSet(diff.GetAdded());
+	}
+
+	/*
+	 * Get changed files from HEAD to index
+	 *
+	 * @return list of files changed from HEAD to index (e.g. what you get if
+	 *         you modify an existing file and call 'git add ...' on it)
+	 */
+	public virtual Set<string> GetChanged() {
+		return Collections.UnmodifiableSet(diff.GetChanged());
+	}
+
+	/*
+	 * Get removed files
+	 *
+	 * @return list of files removed from index, but in HEAD (e.g. what you get
+	 *         if you call 'git rm ...' on a existing file)
+	 */
+	public virtual Set<string> GetRemoved() {
+		return Collections.UnmodifiableSet(diff.GetRemoved());
+	}
+
+	/*
+	 * Get missing files
+	 *
+	 * @return list of files in index, but not filesystem (e.g. what you get if
+	 *         you call 'rm ...' on a existing file)
+	 */
+	public virtual Set<string> GetMissing() {
+		return Collections.UnmodifiableSet(diff.GetMissing());
+	}
+
+	/*
+	 * Get modified files relative to the index
+	 *
+	 * @return list of files modified on disk relative to the index (e.g. what
+	 *         you get if you modify an existing file without adding it to the
+	 *         index)
+	 */
+	public virtual Set<string> GetModified() {
+		return Collections.UnmodifiableSet(diff.GetModified());
+	}
+
+	/*
+	 * Get untracked files
+	 *
+	 * @return list of files that are not ignored, and not in the index. (e.g.
+	 *         what you get if you create a new file without adding it to the
+	 *         index)
+	 */
+	public virtual Set<string> GetUntracked() {
+		return Collections.UnmodifiableSet(diff.GetUntracked());
+	}
+
+	/*
+	 * Get untracked folders
+	 *
+	 * @return set of directories that are not ignored, and not in the index.
+	 */
+	public virtual Set<string> GetUntrackedFolders() {
+		return Collections.UnmodifiableSet(diff.GetUntrackedFolders());
+	}
+
+	/*
+	 * Get conflicting files
+	 *
+	 * @return list of files that are in conflict. (e.g what you get if you
+	 *         modify file that was modified by someone else in the meantime)
+	 */
+	public virtual Set<string> GetConflicting() {
+		return Collections.UnmodifiableSet(diff.GetConflicting());
+	}
+
+	/*
+	 * Get StageState of conflicting files
+	 *
+	 * @return a map from conflicting path to its
+	 *         {@link org.eclipse.jgit.lib.IndexDiff.StageState}.
+	 * @since 3.0
+	 */
+	public virtual Map<string, IndexDiff.StageState> GetConflictingStageState() {
+		return Collections.UnmodifiableMap(diff.GetConflictingStageStates());
+	}
+
+	/*
+	 * Get ignored files which are not in the index
+	 *
+	 * @return set of files and folders that are ignored and not in the index.
+	 */
+	public virtual Set<string> GetIgnoredNotInIndex() {
+		return Collections.UnmodifiableSet(diff.GetIgnoredNotInIndex());
+	}
+
+	/*
+	 * Get uncommitted changes, i.e. all files changed in the index or working
+	 * tree
+	 *
+	 * @return set of files and folders that are known to the repo and changed
+	 *         either in the index or in the working tree.
+	 * @since 3.2
+	 */
+	public virtual Set<string> GetUncommittedChanges() {
+		Set<string> uncommittedChanges = new HashSet<string>();
+		uncommittedChanges.AddAll(diff.GetAdded());
+		uncommittedChanges.AddAll(diff.GetChanged());
+		uncommittedChanges.AddAll(diff.GetRemoved());
+		uncommittedChanges.AddAll(diff.GetMissing());
+		uncommittedChanges.AddAll(diff.GetModified());
+		uncommittedChanges.AddAll(diff.GetConflicting());
+		return uncommittedChanges;
+	}
+
+	public override string ToString() {
+		if (IsClean()) {
+			return "Working tree is clean";
 		}
+		StringBuilder sb = new StringBuilder("Git Status [\n");
+		AppendSection(sb, "Added", diff.GetAdded());
+		AppendSection(sb, "Modified", diff.GetModified());
+		AppendSection(sb, "Removed", diff.GetRemoved());
+		AppendSection(sb, "Changed", diff.GetChanged());
+		AppendSection(sb, "Missing", diff.GetMissing());
+		AppendSection(sb, "Conflicting", diff.GetConflicting());
+		AppendSection(sb, "Untracked", diff.GetUntracked());
+		sb.Append("]");
+		return sb.ToString().TrimAscii();
+	}
 
-		//
-		//
-		//
-		//
-		//
-		//
-		/// <returns>
-		/// true if no differences exist between the working-tree, the index,
-		/// and the current HEAD, false if differences do exist
-		/// </returns>
-		public virtual bool IsClean()
-		{
-			return clean;
-		}
-
-		/// <returns>
-		/// list of files added to the index, not in HEAD (e.g. what you get
-		/// if you call 'git add ...' on a newly created file)
-		/// </returns>
-		public virtual ICollection<string> GetAdded()
-		{
-			return Sharpen.Collections.UnmodifiableSet(diff.GetAdded());
-		}
-
-		/// <returns>
-		/// list of files changed from HEAD to index (e.g. what you get if
-		/// you modify an existing file and call 'git add ...' on it)
-		/// </returns>
-		public virtual ICollection<string> GetChanged()
-		{
-			return Sharpen.Collections.UnmodifiableSet(diff.GetChanged());
-		}
-
-		/// <returns>
-		/// list of files removed from index, but in HEAD (e.g. what you get
-		/// if you call 'git rm ...' on a existing file)
-		/// </returns>
-		public virtual ICollection<string> GetRemoved()
-		{
-			return Sharpen.Collections.UnmodifiableSet(diff.GetRemoved());
-		}
-
-		/// <returns>
-		/// list of files in index, but not filesystem (e.g. what you get if
-		/// you call 'rm ...' on a existing file)
-		/// </returns>
-		public virtual ICollection<string> GetMissing()
-		{
-			return Sharpen.Collections.UnmodifiableSet(diff.GetMissing());
-		}
-
-		/// <returns>
-		/// list of files modified on disk relative to the index (e.g. what
-		/// you get if you modify an existing file without adding it to the
-		/// index)
-		/// </returns>
-		public virtual ICollection<string> GetModified()
-		{
-			return Sharpen.Collections.UnmodifiableSet(diff.GetModified());
-		}
-
-		/// <returns>
-		/// list of files that are not ignored, and not in the index. (e.g.
-		/// what you get if you create a new file without adding it to the
-		/// index)
-		/// </returns>
-		public virtual ICollection<string> GetUntracked()
-		{
-			return Sharpen.Collections.UnmodifiableSet(diff.GetUntracked());
-		}
-
-		/// <returns>
-		/// list of files that are in conflict. (e.g what you get if you
-		/// modify file that was modified by someone else in the meantime)
-		/// </returns>
-		public virtual ICollection<string> GetConflicting()
-		{
-			return Sharpen.Collections.UnmodifiableSet(diff.GetConflicting());
+	private void AppendSection(StringBuilder sb, string sectionName, Set<string> sectionCollection) {
+		if (!sectionCollection.IsEmpty()) {
+			sb.Append(sectionName);
+			sb.Append(" : ");
+			sb.Append(sectionCollection.Size());
+			sb.Append("\n");
 		}
 	}
 }

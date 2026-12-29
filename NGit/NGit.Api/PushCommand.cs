@@ -1,431 +1,694 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, 2022 Chris Aniszczyk <caniszczyk@gmail.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Api;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System;
-using System.Collections.Generic;
-using System.IO;
-using NGit;
-using NGit.Api;
-using NGit.Api.Errors;
-using NGit.Errors;
-using NGit.Internal;
-using NGit.Transport;
 using Sharpen;
+using BranchConfig = NGit.BranchConfig;
+using Config = NGit.Config;
+using ConfigConstants = NGit.ConfigConstants;
+using Constants = NGit.Constants;
+using DetachedHeadException = NGit.Api.Errors.DetachedHeadException;
+using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
+using InvalidRemoteException = NGit.Api.Errors.InvalidRemoteException;
+using JGitInternalException = NGit.Api.Errors.JGitInternalException;
+using JGitText = NGit.Internal.JGitText;
+using NotSupportedException = NGit.Errors.NotSupportedException;
+using NullProgressMonitor = NGit.NullProgressMonitor;
+using ProgressMonitor = NGit.ProgressMonitor;
+using PushConfig = NGit.Transport.PushConfig;
+using PushResult = NGit.Transport.PushResult;
+using Ref = NGit.Ref;
+using RefLeaseSpec = NGit.Transport.RefLeaseSpec;
+using RefSpec = NGit.Transport.RefSpec;
+using RemoteConfig = NGit.Transport.RemoteConfig;
+using RemoteRefUpdate = NGit.Transport.RemoteRefUpdate;
+using Repository = NGit.Repository;
+using TooLargeObjectInPackException = NGit.Errors.TooLargeObjectInPackException;
+using TooLargePackException = NGit.Errors.TooLargePackException;
+using Transport = NGit.Transport.Transport;
+using TransportException = NGit.Errors.TransportException;
 
-namespace NGit.Api
-{
-	/// <summary>
-	/// A class used to execute a
-	/// <code>Push</code>
-	/// command. It has setters for all
-	/// supported options and arguments of this command and a
-	/// <see cref="Call()">Call()</see>
-	/// method
-	/// to finally execute the command.
-	/// </summary>
-	/// <seealso><a href="http://www.kernel.org/pub/software/scm/git/docs/git-push.html"
-	/// *      >Git documentation about Push</a></seealso>
-	public class PushCommand : TransportCommand<NGit.Api.PushCommand, Iterable<PushResult
-		>>
-	{
-		private string remote = Constants.DEFAULT_REMOTE_NAME;
+/*
+ * A class used to execute a {@code Push} command. It has setters for all
+ * supported options and arguments of this command and a {@link #call()} method
+ * to finally execute the command.
+ *
+ * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-push.html"
+ *      >Git documentation about Push</a>
+ */
+public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
+	private string remote;
 
-		private readonly IList<RefSpec> refSpecs;
+	private readonly List<RefSpec> refSpecs;
 
-		private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private readonly Map<string, RefLeaseSpec> refLeaseSpecs;
 
-		private string receivePack = RemoteConfig.DEFAULT_RECEIVE_PACK;
+	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
 
-		private bool dryRun;
+	private string receivePack = RemoteConfig.DEFAULT_RECEIVE_PACK;
 
-		private bool force;
+	private bool dryRun;
 
-		private bool thin = NGit.Transport.Transport.DEFAULT_PUSH_THIN;
+	private bool atomic;
 
-		/// <param name="repo"></param>
-		protected internal PushCommand(Repository repo) : base(repo)
-		{
-			refSpecs = new AList<RefSpec>(3);
-		}
+	private bool force;
 
-		/// <summary>
-		/// Executes the
-		/// <code>push</code>
-		/// command with all the options and parameters
-		/// collected by the setter methods of this class. Each instance of this
-		/// class should only be used for one invocation of the command (means: one
-		/// call to
-		/// <see cref="Call()">Call()</see>
-		/// )
-		/// </summary>
-		/// <returns>
-		/// an iteration over
-		/// <see cref="NGit.Transport.PushResult">NGit.Transport.PushResult</see>
-		/// objects
-		/// </returns>
-		/// <exception cref="NGit.Api.Errors.InvalidRemoteException">when called with an invalid remote uri
-		/// 	</exception>
-		/// <exception cref="NGit.Api.Errors.TransportException">when an error occurs with the transport
-		/// </exception>
-		/// <exception cref="NGit.Api.Errors.GitAPIException">NGit.Api.Errors.GitAPIException
-		/// 	</exception>
-		public override Iterable<PushResult> Call()
-		{
-			CheckCallable();
-			AList<PushResult> pushResults = new AList<PushResult>(3);
-			try
-			{
-				if (refSpecs.IsEmpty())
-				{
-					RemoteConfig config = new RemoteConfig(repo.GetConfig(), GetRemote());
-					Sharpen.Collections.AddAll(refSpecs, config.PushRefSpecs);
-				}
-				if (refSpecs.IsEmpty())
-				{
-					Ref head = repo.GetRef(Constants.HEAD);
-					if (head != null && head.IsSymbolic())
-					{
-						refSpecs.AddItem(new RefSpec(head.GetLeaf().GetName()));
-					}
-				}
-				if (force)
-				{
-					for (int i = 0; i < refSpecs.Count; i++)
-					{
-						refSpecs.Set(i, refSpecs[i].SetForceUpdate(true));
-					}
-				}
-				IList<NGit.Transport.Transport> transports;
-				transports = NGit.Transport.Transport.OpenAll(repo, remote, NGit.Transport.Transport.Operation.PUSH
-					);
-				foreach (NGit.Transport.Transport transport in transports)
-				{
-					transport.SetPushThin(thin);
-					if (receivePack != null)
-					{
-						transport.SetOptionReceivePack(receivePack);
-					}
-					transport.SetDryRun(dryRun);
-					Configure(transport);
-					ICollection<RemoteRefUpdate> toPush = transport.FindRemoteRefUpdatesFor(refSpecs);
-					try
-					{
-						PushResult result = transport.Push(monitor, toPush);
-						pushResults.AddItem(result);
-					}
-					catch (NGit.Errors.TransportException e)
-					{
-						throw new NGit.Errors.TransportException(e.Message, e);
-					}
-					finally
-					{
-						transport.Close();
-					}
+	private bool thin = Transport.DEFAULT_PUSH_THIN;
+
+	private bool useBitmaps = Transport.DEFAULT_PUSH_USE_BITMAPS;
+
+	private PrintStream hookOutRedirect;
+
+	private PrintStream hookErrRedirect;
+
+	private OutputStream @out;
+
+	private List<string> pushOptions;
+
+	// Legacy behavior as default. Use setPushDefault(null) to determine the
+	// value from the git config.
+	private PushConfig.PushDefault pushDefault = PushConfig.PushDefault.CURRENT;
+
+	/*
+	 * <p>
+	 * Constructor for PushCommand.
+	 * </p>
+	 *
+	 * @param repo
+	 *            the {@link org.eclipse.jgit.lib.Repository}
+	 */
+	protected internal PushCommand(Repository repo) : base(repo) {
+		refSpecs = new ArrayList<RefSpec>(3);
+		refLeaseSpecs = new HashMap<string, RefLeaseSpec>();
+	}
+
+	/*
+	 * {@inheritDoc}
+	 * <p>
+	 * Execute the {@code push} command with all the options and parameters
+	 * collected by the setter methods of this class. Each instance of this
+	 * class should only be used for one invocation of the command (means: one
+	 * call to {@link #call()})
+	 */
+	public override Iterable<PushResult> Call() {
+		CheckCallable();
+		SetCallable(false);
+		ArrayList<PushResult> pushResults = new ArrayList<PushResult>(3);
+		try {
+			Config config = repo.GetConfig();
+			remote = DetermineRemote(config, remote);
+			if (refSpecs.IsEmpty()) {
+				RemoteConfig rc = new RemoteConfig(config, GetRemote());
+				refSpecs.AddAll(rc.GetPushRefSpecs());
+				if (refSpecs.IsEmpty()) {
+					DetermineDefaultRefSpecs(config);
 				}
 			}
-			catch (URISyntaxException)
-			{
-				throw new InvalidRemoteException(MessageFormat.Format(JGitText.Get().invalidRemote
-					, remote));
-			}
-			catch (NGit.Errors.NotSupportedException e)
-			{
-				throw new JGitInternalException(JGitText.Get().exceptionCaughtDuringExecutionOfPushCommand
-					, e);
-			}
-			catch (IOException e)
-			{
-				throw new JGitInternalException(JGitText.Get().exceptionCaughtDuringExecutionOfPushCommand
-					, e);
-			}
-			return pushResults.AsIterable ();
-		}
-
-		/// <summary>The remote (uri or name) used for the push operation.</summary>
-		/// <remarks>
-		/// The remote (uri or name) used for the push operation. If no remote is
-		/// set, the default value of <code>Constants.DEFAULT_REMOTE_NAME</code> will
-		/// be used.
-		/// </remarks>
-		/// <seealso cref="NGit.Constants.DEFAULT_REMOTE_NAME">NGit.Constants.DEFAULT_REMOTE_NAME
-		/// 	</seealso>
-		/// <param name="remote"></param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.PushCommand SetRemote(string remote)
-		{
-			CheckCallable();
-			this.remote = remote;
-			return this;
-		}
-
-		/// <returns>the remote used for the remote operation</returns>
-		public virtual string GetRemote()
-		{
-			return remote;
-		}
-
-		/// <summary>The remote executable providing receive-pack service for pack transports.
-		/// 	</summary>
-		/// <remarks>
-		/// The remote executable providing receive-pack service for pack transports.
-		/// If no receive-pack is set, the default value of
-		/// <code>RemoteConfig.DEFAULT_RECEIVE_PACK</code> will be used.
-		/// </remarks>
-		/// <seealso cref="NGit.Transport.RemoteConfig.DEFAULT_RECEIVE_PACK">NGit.Transport.RemoteConfig.DEFAULT_RECEIVE_PACK
-		/// 	</seealso>
-		/// <param name="receivePack"></param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.PushCommand SetReceivePack(string receivePack)
-		{
-			CheckCallable();
-			this.receivePack = receivePack;
-			return this;
-		}
-
-		/// <returns>the receive-pack used for the remote operation</returns>
-		public virtual string GetReceivePack()
-		{
-			return receivePack;
-		}
-
-		/// <returns>the timeout used for the push operation</returns>
-		public virtual int GetTimeout()
-		{
-			return timeout;
-		}
-
-		/// <returns>the progress monitor for the push operation</returns>
-		public virtual ProgressMonitor GetProgressMonitor()
-		{
-			return monitor;
-		}
-
-		/// <summary>The progress monitor associated with the push operation.</summary>
-		/// <remarks>
-		/// The progress monitor associated with the push operation. By default, this
-		/// is set to <code>NullProgressMonitor</code>
-		/// </remarks>
-		/// <seealso cref="NGit.NullProgressMonitor">NGit.NullProgressMonitor</seealso>
-		/// <param name="monitor"></param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.PushCommand SetProgressMonitor(ProgressMonitor monitor)
-		{
-			CheckCallable();
-			this.monitor = monitor;
-			return this;
-		}
-
-		/// <returns>the ref specs</returns>
-		public virtual IList<RefSpec> GetRefSpecs()
-		{
-			return refSpecs;
-		}
-
-		/// <summary>The ref specs to be used in the push operation</summary>
-		/// <param name="specs"></param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.PushCommand SetRefSpecs(params RefSpec[] specs)
-		{
-			CheckCallable();
-			this.refSpecs.Clear();
-			Sharpen.Collections.AddAll(refSpecs, specs);
-			return this;
-		}
-
-		/// <summary>The ref specs to be used in the push operation</summary>
-		/// <param name="specs"></param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.PushCommand SetRefSpecs(IList<RefSpec> specs)
-		{
-			CheckCallable();
-			this.refSpecs.Clear();
-			Sharpen.Collections.AddAll(this.refSpecs, specs);
-			return this;
-		}
-
-		/// <summary>Push all branches under refs/heads/*.</summary>
-		/// <remarks>Push all branches under refs/heads/*.</remarks>
-		/// <returns>{code this}</returns>
-		public virtual NGit.Api.PushCommand SetPushAll()
-		{
-			refSpecs.AddItem(NGit.Transport.Transport.REFSPEC_PUSH_ALL);
-			return this;
-		}
-
-		/// <summary>Push all tags under refs/tags/*.</summary>
-		/// <remarks>Push all tags under refs/tags/*.</remarks>
-		/// <returns>{code this}</returns>
-		public virtual NGit.Api.PushCommand SetPushTags()
-		{
-			refSpecs.AddItem(NGit.Transport.Transport.REFSPEC_TAGS);
-			return this;
-		}
-
-		/// <summary>Add a reference to push.</summary>
-		/// <remarks>Add a reference to push.</remarks>
-		/// <param name="ref">the source reference. The remote name will match.</param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// .
-		/// </returns>
-		public virtual NGit.Api.PushCommand Add(Ref @ref)
-		{
-			refSpecs.AddItem(new RefSpec(@ref.GetLeaf().GetName()));
-			return this;
-		}
-
-		/// <summary>Add a reference to push.</summary>
-		/// <remarks>Add a reference to push.</remarks>
-		/// <param name="nameOrSpec">any reference name, or a reference specification.</param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// .
-		/// </returns>
-		/// <exception cref="NGit.Api.Errors.JGitInternalException">the reference name cannot be resolved.
-		/// 	</exception>
-		public virtual NGit.Api.PushCommand Add(string nameOrSpec)
-		{
-			if (0 <= nameOrSpec.IndexOf(':'))
-			{
-				refSpecs.AddItem(new RefSpec(nameOrSpec));
-			}
-			else
-			{
-				Ref src;
-				try
-				{
-					src = repo.GetRef(nameOrSpec);
-				}
-				catch (IOException e)
-				{
-					throw new JGitInternalException(JGitText.Get().exceptionCaughtDuringExecutionOfPushCommand
-						, e);
-				}
-				if (src != null)
-				{
-					Add(src);
+			if (force) {
+				for (int i = 0; i < refSpecs.Size(); i++) {
+					refSpecs.Set(i, refSpecs.Get(i).SetForceUpdate(true));
 				}
 			}
-			return this;
+			List<Transport> transports = Transport.OpenAll(repo, remote, Transport.Operation.PUSH);
+			foreach (Transport transport in transports) {
+				transport.SetPushThin(thin);
+				transport.SetPushAtomic(atomic);
+				if (receivePack != null) {
+					transport.SetOptionReceivePack(receivePack);
+				}
+				transport.SetDryRun(dryRun);
+				transport.SetPushOptions(pushOptions);
+				transport.SetPushUseBitmaps(useBitmaps);
+				transport.SetHookOutputStream(hookOutRedirect);
+				transport.SetHookErrorStream(hookErrRedirect);
+				Configure(transport);
+				Collection<RemoteRefUpdate> toPush = transport.FindRemoteRefUpdatesFor(refSpecs, refLeaseSpecs);
+				try {
+					PushResult result = transport.Push(monitor, toPush, @out);
+					pushResults.Add(result);
+				}
+				catch (TooLargePackException e) {
+					throw new global::NGit.Api.Errors.TooLargePackException(e.Message, e);
+				}
+				catch (TooLargeObjectInPackException e) {
+					throw new global::NGit.Api.Errors.TooLargeObjectInPackException(e.Message, e);
+				}
+				catch (TransportException e) {
+					throw new global::NGit.Api.Errors.TransportException(e.Message, e);
+				}
+				finally {
+					transport.Close();
+				}
+			}
 		}
+		catch (URISyntaxException e) {
+			throw new InvalidRemoteException(MessageFormat.Format(JGitText.Get().invalidRemote, remote), e);
+		}
+		catch (TransportException e) {
+			throw new global::NGit.Api.Errors.TransportException(e.Message, e);
+		}
+		catch (NotSupportedException e) {
+			throw new JGitInternalException(JGitText.Get().exceptionCaughtDuringExecutionOfPushCommand, e);
+		}
+		catch (System.IO.IOException e) {
+			throw new JGitInternalException(JGitText.Get().exceptionCaughtDuringExecutionOfPushCommand, e);
+		}
+		return pushResults;
+	}
 
-		/// <returns>the dry run preference for the push operation</returns>
-		public virtual bool IsDryRun()
-		{
-			return dryRun;
+	private string DetermineRemote(Config config, string remoteName) {
+		if (remoteName != null) {
+			return remoteName;
 		}
+		Ref head = repo.ExactRef(Constants.HEAD);
+		string effectiveRemote = null;
+		BranchConfig branchCfg = null;
+		if (head != null && head.IsSymbolic()) {
+			string currentBranch = head.GetLeaf().GetName();
+			branchCfg = new BranchConfig(config, Repository.ShortenRefName(currentBranch));
+			effectiveRemote = branchCfg.GetPushRemote();
+		}
+		if (effectiveRemote == null) {
+			effectiveRemote = config.GetString(ConfigConstants.CONFIG_REMOTE_SECTION, null, ConfigConstants.CONFIG_KEY_PUSH_DEFAULT);
+			if (effectiveRemote == null && branchCfg != null) {
+				effectiveRemote = branchCfg.GetRemote();
+			}
+		}
+		if (effectiveRemote == null) {
+			effectiveRemote = Constants.DEFAULT_REMOTE_NAME;
+		}
+		return effectiveRemote;
+	}
 
-		/// <summary>Sets whether the push operation should be a dry run</summary>
-		/// <param name="dryRun"></param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.PushCommand SetDryRun(bool dryRun)
-		{
-			CheckCallable();
-			this.dryRun = dryRun;
-			return this;
+	private string GetCurrentBranch() {
+		Ref head = repo.ExactRef(Constants.HEAD);
+		if (head != null && head.IsSymbolic()) {
+			return head.GetLeaf().GetName();
 		}
+		throw new DetachedHeadException();
+	}
 
-		/// <returns>the thin-pack preference for push operation</returns>
-		public virtual bool IsThin()
-		{
-			return thin;
+	private void DetermineDefaultRefSpecs(Config config) {
+		if (pushDefault == null) {
+			pushDefault = config.Get<PushConfig>(new Config.SectionParserLambda<PushConfig>((a0_) => new PushConfig(a0_))).GetPushDefault();
 		}
+		switch (pushDefault.Ordinal()) {
+		case 1 /* CURRENT */:
+			refSpecs.Add(new RefSpec(GetCurrentBranch()));
+			break;
+		case 4 /* MATCHING */:
+			refSpecs.Add(new RefSpec(":"));
+			//$NON-NLS-1$
+			break;
+		case 0 /* NOTHING */:
+			throw new InvalidRefNameException(JGitText.Get().pushDefaultNothing);
+		case 3 /* SIMPLE */:
+		case 2 /* UPSTREAM */:
+			string currentBranch = GetCurrentBranch();
+			BranchConfig branchCfg = new BranchConfig(config, Repository.ShortenRefName(currentBranch));
+			string fetchRemote = branchCfg.GetRemote();
+			if (fetchRemote == null) {
+				fetchRemote = Constants.DEFAULT_REMOTE_NAME;
+			}
+			bool isTriangular = !fetchRemote.Equals(remote);
+			if (isTriangular) {
+				if (PushConfig.PushDefault.UPSTREAM.Equals(pushDefault)) {
+					throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().pushDefaultTriangularUpstream, remote, fetchRemote));
+				}
+				// Strange, but consistent with C git: "simple" doesn't even
+				// check whether there is a configured upstream, and if so, that
+				// it is equal to the local branch name. It just becomes
+				// "current".
+				refSpecs.Add(new RefSpec(currentBranch));
+			}
+			else {
+				string trackedBranch = branchCfg.GetMerge();
+				if (branchCfg.IsRemoteLocal() || trackedBranch == null || !trackedBranch.StartsWithOrdinal(Constants.R_HEADS)) {
+					throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().pushDefaultNoUpstream, currentBranch));
+				}
+				if (PushConfig.PushDefault.SIMPLE.Equals(pushDefault) && !trackedBranch.Equals(currentBranch)) {
+					throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().pushDefaultSimple, currentBranch, trackedBranch));
+				}
+				refSpecs.Add(new RefSpec(currentBranch + ':' + trackedBranch));
+			}
+			break;
+		default:
+			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().pushDefaultUnknown, pushDefault));
+		}
+	}
 
-		/// <summary>Sets the thin-pack preference for push operation.</summary>
-		/// <remarks>
-		/// Sets the thin-pack preference for push operation.
-		/// Default setting is Transport.DEFAULT_PUSH_THIN
-		/// </remarks>
-		/// <param name="thin"></param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.PushCommand SetThin(bool thin)
-		{
-			CheckCallable();
-			this.thin = thin;
-			return this;
-		}
+	/*
+	 * The remote (uri or name) used for the push operation. If no remote is
+	 * set, the default value of <code>Constants.DEFAULT_REMOTE_NAME</code> will
+	 * be used.
+	 *
+	 * @see Constants#DEFAULT_REMOTE_NAME
+	 * @param remote
+	 *            the remote name
+	 * @return {@code this}
+	 */
+	public virtual PushCommand SetRemote(string remote) {
+		CheckCallable();
+		this.remote = remote;
+		return this;
+	}
 
-		/// <returns>the force preference for push operation</returns>
-		public virtual bool IsForce()
-		{
-			return force;
-		}
+	/*
+	 * Get remote name
+	 *
+	 * @return the remote used for the remote operation
+	 */
+	public virtual string GetRemote() {
+		return remote;
+	}
 
-		/// <summary>Sets the force preference for push operation.</summary>
-		/// <remarks>Sets the force preference for push operation.</remarks>
-		/// <param name="force"></param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.PushCommand SetForce(bool force)
-		{
-			CheckCallable();
-			this.force = force;
-			return this;
+	/*
+	 * Sets a {@link PrintStream} a "pre-push" hook may write its stdout to. If
+	 * not set, {@link System#out} will be used.
+	 * <p>
+	 * When pushing to several remote repositories the stream is shared for all
+	 * pushes.
+	 * </p>
+	 *
+	 * @param redirect
+	 *            {@link PrintStream} to use; if {@code null},
+	 *            {@link System#out} will be used
+	 * @return {@code this}
+	 * @since 6.4
+	 */
+	public virtual PushCommand SetHookOutputStream(PrintStream redirect) {
+		CheckCallable();
+		hookOutRedirect = redirect;
+		return this;
+	}
+
+	/*
+	 * Sets a {@link PrintStream} a "pre-push" hook may write its stderr to. If
+	 * not set, {@link System#err} will be used.
+	 * <p>
+	 * When pushing to several remote repositories the stream is shared for all
+	 * pushes.
+	 * </p>
+	 *
+	 * @param redirect
+	 *            {@link PrintStream} to use; if {@code null},
+	 *            {@link System#err} will be used
+	 * @return {@code this}
+	 * @since 6.4
+	 */
+	public virtual PushCommand SetHookErrorStream(PrintStream redirect) {
+		CheckCallable();
+		hookErrRedirect = redirect;
+		return this;
+	}
+
+	/*
+	 * The remote executable providing receive-pack service for pack transports.
+	 * If no receive-pack is set, the default value of
+	 * <code>RemoteConfig.DEFAULT_RECEIVE_PACK</code> will be used.
+	 *
+	 * @see RemoteConfig#DEFAULT_RECEIVE_PACK
+	 * @param receivePack
+	 *            name of the remote executable providing the receive-pack
+	 *            service
+	 * @return {@code this}
+	 */
+	public virtual PushCommand SetReceivePack(string receivePack) {
+		CheckCallable();
+		this.receivePack = receivePack;
+		return this;
+	}
+
+	/*
+	 * Get the name of the remote executable providing the receive-pack service
+	 *
+	 * @return the receive-pack used for the remote operation
+	 */
+	public virtual string GetReceivePack() {
+		return receivePack;
+	}
+
+	/*
+	 * Get timeout used for push operation
+	 *
+	 * @return the timeout used for the push operation
+	 */
+	public virtual int GetTimeout() {
+		return timeout;
+	}
+
+	/*
+	 * Get the progress monitor
+	 *
+	 * @return the progress monitor for the push operation
+	 */
+	public virtual ProgressMonitor GetProgressMonitor() {
+		return monitor;
+	}
+
+	/*
+	 * The progress monitor associated with the push operation. By default, this
+	 * is set to <code>NullProgressMonitor</code>
+	 *
+	 * @see NullProgressMonitor
+	 * @param monitor
+	 *            a {@link org.eclipse.jgit.lib.ProgressMonitor}
+	 * @return {@code this}
+	 */
+	public virtual PushCommand SetProgressMonitor(ProgressMonitor monitor) {
+		CheckCallable();
+		if (monitor == null) {
+			monitor = NullProgressMonitor.INSTANCE;
 		}
+		this.monitor = monitor;
+		return this;
+	}
+
+	/*
+	 * Get the <code>RefLeaseSpec</code>s.
+	 *
+	 * @return the <code>RefLeaseSpec</code>s
+	 * @since 4.7
+	 */
+	public virtual List<RefLeaseSpec> GetRefLeaseSpecs() {
+		return new ArrayList<RefLeaseSpec>(refLeaseSpecs.Values());
+	}
+
+	/*
+	 * The ref lease specs to be used in the push operation, for a
+	 * force-with-lease push operation.
+	 *
+	 * @param specs
+	 *            a {@link org.eclipse.jgit.transport.RefLeaseSpec} object.
+	 * @return {@code this}
+	 * @since 4.7
+	 */
+	public virtual PushCommand SetRefLeaseSpecs(params RefLeaseSpec[] specs) {
+		return SetRefLeaseSpecs(Arrays.AsList<RefLeaseSpec>(specs));
+	}
+
+	/*
+	 * The ref lease specs to be used in the push operation, for a
+	 * force-with-lease push operation.
+	 *
+	 * @param specs
+	 *            list of {@code RefLeaseSpec}s
+	 * @return {@code this}
+	 * @since 4.7
+	 */
+	public virtual PushCommand SetRefLeaseSpecs(List<RefLeaseSpec> specs) {
+		CheckCallable();
+		this.refLeaseSpecs.Clear();
+		foreach (RefLeaseSpec spec in specs) {
+			refLeaseSpecs.Put(spec.GetRef(), spec);
+		}
+		return this;
+	}
+
+	/*
+	 * Get {@code RefSpec}s.
+	 *
+	 * @return the ref specs
+	 */
+	public virtual List<RefSpec> GetRefSpecs() {
+		return refSpecs;
+	}
+
+	/*
+	 * The ref specs to be used in the push operation
+	 *
+	 * @param specs a {@link org.eclipse.jgit.transport.RefSpec} object.
+	 * @return {@code this}
+	 */
+	public virtual PushCommand SetRefSpecs(params RefSpec[] specs) {
+		CheckCallable();
+		this.refSpecs.Clear();
+		Collections.AddAll<RefSpec>(refSpecs, specs);
+		return this;
+	}
+
+	/*
+	 * The ref specs to be used in the push operation
+	 *
+	 * @param specs
+	 *            list of {@link org.eclipse.jgit.transport.RefSpec}s
+	 * @return {@code this}
+	 */
+	public virtual PushCommand SetRefSpecs(List<RefSpec> specs) {
+		CheckCallable();
+		this.refSpecs.Clear();
+		this.refSpecs.AddAll(specs);
+		return this;
+	}
+
+	/*
+	 * Retrieves the {@link PushDefault} currently set.
+	 *
+	 * @return the {@link PushDefault}, or {@code null} if not set
+	 * @since 6.1
+	 */
+	public virtual PushConfig.PushDefault GetPushDefault() {
+		return pushDefault;
+	}
+
+	/*
+	 * Sets an explicit {@link PushDefault}. The default used if this is not
+	 * called is {@link PushDefault#CURRENT} for compatibility reasons with
+	 * earlier JGit versions.
+	 *
+	 * @param pushDefault
+	 *            {@link PushDefault} to set; if {@code null} the value defined
+	 *            in the git config will be used.
+	 *
+	 * @return {@code this}
+	 * @since 6.1
+	 */
+	public virtual PushCommand SetPushDefault(PushConfig.PushDefault pushDefault) {
+		CheckCallable();
+		this.pushDefault = pushDefault;
+		return this;
+	}
+
+	/*
+	 * Push all branches under refs/heads/*.
+	 *
+	 * @return {@code this}
+	 */
+	public virtual PushCommand SetPushAll() {
+		refSpecs.Add(Transport.REFSPEC_PUSH_ALL);
+		return this;
+	}
+
+	/*
+	 * Push all tags under refs/tags/*.
+	 *
+	 * @return {@code this}
+	 */
+	public virtual PushCommand SetPushTags() {
+		refSpecs.Add(Transport.REFSPEC_TAGS);
+		return this;
+	}
+
+	/*
+	 * Add a reference to push.
+	 *
+	 * @param ref
+	 *            the source reference. The remote name will match.
+	 * @return {@code this}.
+	 */
+	public virtual PushCommand Add(Ref @ref) {
+		refSpecs.Add(new RefSpec(@ref.GetLeaf().GetName()));
+		return this;
+	}
+
+	/*
+	 * Add a reference to push.
+	 *
+	 * @param nameOrSpec
+	 *            any reference name, or a reference specification.
+	 * @return {@code this}.
+	 * @throws JGitInternalException
+	 *             the reference name cannot be resolved.
+	 */
+	public virtual PushCommand Add(string nameOrSpec) {
+		if (0 <= nameOrSpec.IndexOfOrdinal(':')) {
+			refSpecs.Add(new RefSpec(nameOrSpec));
+		}
+		else {
+			Ref src;
+			try {
+				src = repo.FindRef(nameOrSpec);
+			}
+			catch (System.IO.IOException e) {
+				throw new JGitInternalException(JGitText.Get().exceptionCaughtDuringExecutionOfPushCommand, e);
+			}
+			if (src != null) {
+				Add(src);
+			}
+		}
+		return this;
+	}
+
+	/*
+	 * Whether to run the push operation as a dry run
+	 *
+	 * @return the dry run preference for the push operation
+	 */
+	public virtual bool IsDryRun() {
+		return dryRun;
+	}
+
+	/*
+	 * Sets whether the push operation should be a dry run
+	 *
+	 * @param dryRun a boolean.
+	 * @return {@code this}
+	 */
+	public virtual PushCommand SetDryRun(bool dryRun) {
+		CheckCallable();
+		this.dryRun = dryRun;
+		return this;
+	}
+
+	/*
+	 * Get the thin-pack preference
+	 *
+	 * @return the thin-pack preference for push operation
+	 */
+	public virtual bool IsThin() {
+		return thin;
+	}
+
+	/*
+	 * Set the thin-pack preference for push operation.
+	 *
+	 * Default setting is Transport.DEFAULT_PUSH_THIN
+	 *
+	 * @param thinPack
+	 *            the thin-pack preference value
+	 * @return {@code this}
+	 */
+	public virtual PushCommand SetThin(bool thinPack) {
+		CheckCallable();
+		this.thin = thinPack;
+		return this;
+	}
+
+	/*
+	 * Whether to use bitmaps for push.
+	 *
+	 * @return true if push use bitmaps.
+	 * @since 6.4
+	 */
+	public virtual bool IsUseBitmaps() {
+		return useBitmaps;
+	}
+
+	/*
+	 * Set whether to use bitmaps for push.
+	 *
+	 * Default setting is {@value Transport#DEFAULT_PUSH_USE_BITMAPS}
+	 *
+	 * @param useBitmaps
+	 *            false to disable use of bitmaps for push, true otherwise.
+	 * @return {@code this}
+	 * @since 6.4
+	 */
+	public virtual PushCommand SetUseBitmaps(bool useBitmaps) {
+		CheckCallable();
+		this.useBitmaps = useBitmaps;
+		return this;
+	}
+
+	/*
+	 * Whether this push should be executed atomically (all references updated,
+	 * or none)
+	 *
+	 * @return true if all-or-nothing behavior is requested.
+	 * @since 4.2
+	 */
+	public virtual bool IsAtomic() {
+		return atomic;
+	}
+
+	/*
+	 * Requests atomic push (all references updated, or no updates).
+	 *
+	 * Default setting is false.
+	 *
+	 * @param atomic
+	 *            whether to run the push atomically
+	 * @return {@code this}
+	 * @since 4.2
+	 */
+	public virtual PushCommand SetAtomic(bool atomic) {
+		CheckCallable();
+		this.atomic = atomic;
+		return this;
+	}
+
+	/*
+	 * Whether to push forcefully
+	 *
+	 * @return the force preference for push operation
+	 */
+	public virtual bool IsForce() {
+		return force;
+	}
+
+	/*
+	 * Sets the force preference for push operation.
+	 *
+	 * @param force
+	 *            whether to push forcefully
+	 * @return {@code this}
+	 */
+	public virtual PushCommand SetForce(bool force) {
+		CheckCallable();
+		this.force = force;
+		return this;
+	}
+
+	/*
+	 * Sets the output stream to write sideband messages to
+	 *
+	 * @param out
+	 *            an {@link java.io.OutputStream}
+	 * @return {@code this}
+	 * @since 3.0
+	 */
+	public virtual PushCommand SetOutputStream(OutputStream @out) {
+		this.@out = @out;
+		return this;
+	}
+
+	/*
+	 * Get push options
+	 *
+	 * @return the option strings associated with the push operation
+	 * @since 4.5
+	 */
+	public virtual List<string> GetPushOptions() {
+		return pushOptions;
+	}
+
+	/*
+	 * Set the option strings associated with the push operation.
+	 *
+	 * @param pushOptions
+	 *            a {@link java.util.List} of push option strings
+	 * @return {@code this}
+	 * @since 4.5
+	 */
+	public virtual PushCommand SetPushOptions(List<string> pushOptions) {
+		this.pushOptions = pushOptions;
+		return this;
 	}
 }

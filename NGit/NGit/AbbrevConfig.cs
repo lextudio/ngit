@@ -1,0 +1,145 @@
+/*
+ * Copyright (C) 2022,  Matthias Sohn <matthias.sohn@sap.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit;
+
+using Sharpen;
+using InvalidConfigurationException = NGit.Api.Errors.InvalidConfigurationException;
+using JGitText = NGit.Internal.JGitText;
+
+/*
+ * Git configuration option <a
+ * href="https://git-scm.com/docs/git-config#Documentation/git-config.txt-coreabbrev">
+ * core.abbrev</a>
+ *
+ * @since 6.1
+ */
+public sealed class AbbrevConfig {
+	private const string VALUE_NO = "no";
+
+	//$NON-NLS-1$
+	private const string VALUE_AUTO = "auto";
+
+	//$NON-NLS-1$
+	/*
+	 * The minimum value of abbrev
+	 */
+	public const int MIN_ABBREV = 4;
+
+	/*
+	 * Cap configured core.abbrev to range between minimum of 4 and number of
+	 * hex-digits of a full object id.
+	 *
+	 * @param len
+	 *            configured number of hex-digits to abbreviate object ids to
+	 * @return core.abbrev capped to range between minimum of 4 and number of
+	 *         hex-digits of a full object id
+	 */
+	public static int CapAbbrev(int len) {
+		return JavaMath.Min(JavaMath.Max(MIN_ABBREV, len), Constants.OBJECT_ID_STRING_LENGTH);
+	}
+
+	/*
+	 * No abbreviation
+	 */
+	public static readonly AbbrevConfig NO = new AbbrevConfig(Constants.OBJECT_ID_STRING_LENGTH);
+
+	/*
+	 * Parse string value of core.abbrev git option for a given repository
+	 *
+	 * @param repo
+	 *            repository
+	 * @return the parsed AbbrevConfig
+	 * @throws InvalidConfigurationException
+	 *             if value of core.abbrev is invalid
+	 */
+	public static AbbrevConfig ParseFromConfig(Repository repo) {
+		Config config = repo.GetConfig();
+		string value = config.GetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_ABBREV);
+		if (value == null || value.EqualsIgnoreCase(VALUE_AUTO)) {
+			return Auto(repo);
+		}
+		if (value.EqualsIgnoreCase(VALUE_NO)) {
+			return NO;
+		}
+		try {
+			int len = config.GetIntInRange(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_ABBREV, MIN_ABBREV, Constants.OBJECT_ID_STRING_LENGTH, TypedConfigGetter.UNSET_INT);
+			if (len == TypedConfigGetter.UNSET_INT) {
+				// Unset was checked above. If we get UNSET_INT here, then
+				// either the value was UNSET_INT, or it was an invalid value
+				// (not an integer, or out of range), and EGit's
+				// ReportingTypedGetter caught the exception and has logged a
+				// warning. In either case we should fall back to some sane
+				// default.
+				len = Constants.OBJECT_ID_ABBREV_STRING_LENGTH;
+			}
+			return new AbbrevConfig(len);
+		}
+		catch (System.ArgumentException e) {
+			throw new InvalidConfigurationException(MessageFormat.Format(JGitText.Get().invalidCoreAbbrev, value), e);
+		}
+	}
+
+	/*
+	 * An appropriate value is computed based on the approximate number of
+	 * packed objects in a repository, which hopefully is enough for abbreviated
+	 * object names to stay unique for some time.
+	 *
+	 * @param repo
+	 *            the repository the AbbrevConfig shall be computed for
+	 * @return appropriate value computed based on the approximate number of
+	 *         packed objects in a repository
+	 */
+	private static AbbrevConfig Auto(Repository repo) {
+		long count = repo.GetObjectDatabase().GetApproximateObjectCount();
+		if (count == -1) {
+			return new AbbrevConfig(Constants.OBJECT_ID_ABBREV_STRING_LENGTH);
+		}
+		// find msb, round to next power of 2
+		int len = 63 - Long.NumberOfLeadingZeros(count) + 1;
+		// With the order of 2^len objects, we expect a collision at
+		// 2^(len/2). But we also care about hex chars, not bits, and
+		// there are 4 bits per hex. So all together we need to divide
+		// by 2; but we also want to round odd numbers up, hence adding
+		// one before dividing.
+		len = (len + 1) / 2;
+		// for small repos use at least fallback length
+		return new AbbrevConfig(JavaMath.Max(len, Constants.OBJECT_ID_ABBREV_STRING_LENGTH));
+	}
+
+	/*
+	 * All other possible abbreviation lengths. Valid range 4 to number of
+	 * hex-digits of an unabbreviated object id (40 for SHA1 object ids, jgit
+	 * doesn't support SHA256 yet).
+	 */
+	private int abbrev;
+
+	/*
+	 * Create an {@code AbbrevConfig}
+	 *
+	 * @param abbrev
+	 *            abbreviation length
+	 */
+	private AbbrevConfig(int abbrev) {
+		this.abbrev = CapAbbrev(abbrev);
+	}
+
+	/*
+	 * Get the configured abbreviation length for object ids.
+	 *
+	 * @return the configured abbreviation length for object ids
+	 */
+	public int Get() {
+		return abbrev;
+	}
+
+	public override string ToString() {
+		return Integer.ToString(abbrev);
+	}
+}

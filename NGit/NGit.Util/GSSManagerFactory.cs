@@ -1,0 +1,116 @@
+/*
+ * Copyright (C) 2014 Laurent Goujon <lgoujon@twitter.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Util;
+
+using Sharpen;
+
+/*
+ * Factory to detect which GSSManager implementation should be used.
+ *
+ * @since 3.4
+ */
+public abstract class GSSManagerFactory {
+	/*
+	 * Auto-detects the GSSManager factory to use based on system.
+	 *
+	 * @return detected GSSManager factory
+	 */
+	public static GSSManagerFactory Detect() {
+		return GSSManagerFactory.SunGSSManagerFactory.IsSupported() ? new GSSManagerFactory.SunGSSManagerFactory() : new GSSManagerFactory.DefaultGSSManagerFactory();
+	}
+
+	/*
+	 * Returns a GSS Manager instance for the provided url
+	 *
+	 * @param url
+	 *            the repository url
+	 * @return a GSSManager instance
+	 */
+	public abstract GSSManager NewInstance(URL url);
+
+	/*
+	 * DefaultGSSManagerFactory uses @link {@link GSSManager#getInstance()} but
+	 * you might need to set
+	 * <code>javax.security.auth.useSubjectCredsOnly</code> system property to
+	 * <code>false</code> for authentication to work.
+	 */
+	internal class DefaultGSSManagerFactory : GSSManagerFactory {
+		internal static readonly GSSManager INSTANCE = GSSManager.GetInstance();
+
+		public override GSSManager NewInstance(URL url) {
+			return INSTANCE;
+		}
+	}
+
+	internal class SunGSSManagerFactory : GSSManagerFactory {
+		internal static bool IS_SUPPORTED;
+
+		internal static Sharpen.Constructor HTTP_CALLER_INFO_CONSTRUCTOR;
+
+		internal static Sharpen.Constructor HTTP_CALLER_CONSTRUCTOR;
+
+		internal static Sharpen.Constructor GSS_MANAGER_IMPL_CONSTRUCTOR;
+
+		internal static void Init() {
+			System.Type httpCallerInfoClazz = Classes.ForName("sun.net.www.protocol.http.HttpCallerInfo");
+			//$NON-NLS-1$
+			HTTP_CALLER_INFO_CONSTRUCTOR = Classes.GetConstructor(httpCallerInfoClazz, typeof(URL));
+			System.Type httpCallerClazz = Classes.ForName("sun.security.jgss.HttpCaller");
+			//$NON-NLS-1$
+			HTTP_CALLER_CONSTRUCTOR = Classes.GetConstructor(httpCallerClazz, httpCallerInfoClazz);
+			System.Type gssCallerClazz = Classes.ForName("sun.security.jgss.GSSCaller");
+			//$NON-NLS-1$
+			System.Type gssManagerImplClazz = Classes.ForName("sun.security.jgss.GSSManagerImpl");
+			//$NON-NLS-1$
+			GSS_MANAGER_IMPL_CONSTRUCTOR = Classes.GetConstructor(gssManagerImplClazz, gssCallerClazz);
+		}
+
+		/*
+		 * Detects if SunGSSManagerProvider is supported by the system
+		 *
+		 * @return true if it is supported
+		 */
+		public static bool IsSupported() {
+			return IS_SUPPORTED;
+		}
+
+		public override GSSManager NewInstance(URL url) {
+			try {
+				object httpCallerInfo = ((object)HTTP_CALLER_INFO_CONSTRUCTOR.NewInstance(url));
+				object httpCaller = ((object)HTTP_CALLER_CONSTRUCTOR.NewInstance(httpCallerInfo));
+				return (GSSManager)(object)((object)GSS_MANAGER_IMPL_CONSTRUCTOR.NewInstance(httpCaller));
+			}
+			catch (InstantiationException e) {
+				throw new Sharpen.Error(Throwables.TextOf(e), e);
+			}
+			catch (IllegalAccessException e) {
+				throw new Sharpen.Error(Throwables.TextOf(e), e);
+			}
+			catch (System.ArgumentException e) {
+				throw new Sharpen.Error(Throwables.TextOf(e), e);
+			}
+			catch (InvocationTargetException e) {
+				throw new Sharpen.Error(Throwables.TextOf(e), e);
+			}
+		}
+
+		static SunGSSManagerFactory() {
+			{
+				try {
+					Init();
+					IS_SUPPORTED = true;
+				}
+				catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+					IS_SUPPORTED = false;
+				}
+			}
+		}
+	}
+}

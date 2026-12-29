@@ -1,460 +1,1258 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2008-2010, Google Inc.
+ * Copyright (C) 2008, Shawn O. Pearce <spearce@spearce.org> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System;
-using NGit;
-using NGit.Errors;
-using NGit.Internal;
-using NGit.Util;
 using Sharpen;
+using CorruptObjectException = NGit.Errors.CorruptObjectException;
+using JGitText = NGit.Internal.JGitText;
+using MutableInteger = NGit.Util.MutableInteger;
+using Paths = NGit.Util.Paths;
+using RawParseUtils = NGit.Util.RawParseUtils;
+using StringUtils = NGit.Util.StringUtils;
 
-namespace NGit
-{
-	/// <summary>Verifies that an object is formatted correctly.</summary>
-	/// <remarks>
-	/// Verifies that an object is formatted correctly.
-	/// <p>
-	/// Verifications made by this class only check that the fields of an object are
-	/// formatted correctly. The ObjectId checksum of the object is not verified, and
-	/// connectivity links between objects are also not verified. Its assumed that
-	/// the caller can provide both of these validations on its own.
-	/// <p>
-	/// Instances of this class are not thread safe, but they may be reused to
-	/// perform multiple object validations.
-	/// </remarks>
-	public class ObjectChecker
-	{
-		/// <summary>Header "tree "</summary>
-		public static readonly byte[] tree = Constants.EncodeASCII("tree ");
+/*
+ * Verifies that an object is formatted correctly.
+ * <p>
+ * Verifications made by this class only check that the fields of an object are
+ * formatted correctly. The ObjectId checksum of the object is not verified, and
+ * connectivity links between objects are also not verified. Its assumed that
+ * the caller can provide both of these validations on its own.
+ * <p>
+ * Instances of this class are not thread safe, but they may be reused to
+ * perform multiple object validations, calling {@link #reset()} between them to
+ * clear the internal state (e.g. {@link #getGitsubmodules()})
+ */
+public class ObjectChecker {
+	/* Header "tree " */
+	public static readonly byte[] tree = Constants.EncodeASCII("tree ");
 
-		/// <summary>Header "parent "</summary>
-		public static readonly byte[] parent = Constants.EncodeASCII("parent ");
+	//$NON-NLS-1$
+	/* Header "parent " */
+	public static readonly byte[] parent = Constants.EncodeASCII("parent ");
 
-		/// <summary>Header "author "</summary>
-		public static readonly byte[] author = Constants.EncodeASCII("author ");
+	//$NON-NLS-1$
+	/* Header "author " */
+	public static readonly byte[] author = Constants.EncodeASCII("author ");
 
-		/// <summary>Header "committer "</summary>
-		public static readonly byte[] committer = Constants.EncodeASCII("committer ");
+	//$NON-NLS-1$
+	/* Header "committer " */
+	public static readonly byte[] committer = Constants.EncodeASCII("committer ");
 
-		/// <summary>Header "encoding "</summary>
-		public static readonly byte[] encoding = Constants.EncodeASCII("encoding ");
+	//$NON-NLS-1$
+	/* Header "encoding " */
+	public static readonly byte[] encoding = Constants.EncodeASCII("encoding ");
 
-		/// <summary>Header "object "</summary>
-		public static readonly byte[] @object = Constants.EncodeASCII("object ");
+	//$NON-NLS-1$
+	/* Header "object " */
+	public static readonly byte[] @object = Constants.EncodeASCII("object ");
 
-		/// <summary>Header "type "</summary>
-		public static readonly byte[] type = Constants.EncodeASCII("type ");
+	//$NON-NLS-1$
+	/* Header "type " */
+	public static readonly byte[] type = Constants.EncodeASCII("type ");
 
-		/// <summary>Header "tag "</summary>
-		public static readonly byte[] tag = Constants.EncodeASCII("tag ");
+	//$NON-NLS-1$
+	/* Header "tag " */
+	public static readonly byte[] tag = Constants.EncodeASCII("tag ");
 
-		/// <summary>Header "tagger "</summary>
-		public static readonly byte[] tagger = Constants.EncodeASCII("tagger ");
+	//$NON-NLS-1$
+	/* Header "tagger " */
+	public static readonly byte[] tagger = Constants.EncodeASCII("tagger ");
 
-		private readonly MutableObjectId tempId = new MutableObjectId();
+	//$NON-NLS-1$
+	/* Path ".git" */
+	private static readonly byte[] dotGit = Constants.EncodeASCII(Constants.DOT_GIT);
 
-		private readonly MutableInteger ptrout = new MutableInteger();
+	/* Path ".gitmodules" */
+	private static readonly byte[] dotGitmodules = Constants.EncodeASCII(Constants.DOT_GIT_MODULES);
 
-		/// <summary>Check an object for parsing errors.</summary>
-		/// <remarks>Check an object for parsing errors.</remarks>
-		/// <param name="objType">
-		/// type of the object. Must be a valid object type code in
-		/// <see cref="Constants">Constants</see>
-		/// .
-		/// </param>
-		/// <param name="raw">
-		/// the raw data which comprises the object. This should be in the
-		/// canonical format (that is the format used to generate the
-		/// ObjectId of the object). The array is never modified.
-		/// </param>
-		/// <exception cref="NGit.Errors.CorruptObjectException">if an error is identified.</exception>
-		public virtual void Check(int objType, byte[] raw)
-		{
-			switch (objType)
+	/*
+	 * Potential issues identified by the checker.
+	 *
+	 * @since 4.2
+	 */
+	public class ErrorType : Sharpen.Enum {
+		// These names match git-core so that fsck section keys also match.
+		// See https://git-scm.com/docs/git-fsck#_fsck_messages
+		/* (WARN) Tree contains entries pointing to a null sha1. */
+		public static readonly ErrorType NULL_SHA1 = (ErrorType)new ErrorType().Init("NULL_SHA1", 0);
+
+		/* (ERROR) A tree contains duplicate file entries. */
+		public static readonly ErrorType DUPLICATE_ENTRIES = (ErrorType)new ErrorType().Init("DUPLICATE_ENTRIES", 1);
+
+		/* (ERROR) A tree is not properly sorted. */
+		public static readonly ErrorType TREE_NOT_SORTED = (ErrorType)new ErrorType().Init("TREE_NOT_SORTED", 2);
+
+		/* (WARN) Found a zero padded filemode in a tree. */
+		public static readonly ErrorType ZERO_PADDED_FILEMODE = (ErrorType)new ErrorType().Init("ZERO_PADDED_FILEMODE", 3);
+
+		/* (WARN) A path contains an empty name. */
+		public static readonly ErrorType EMPTY_NAME = (ErrorType)new ErrorType().Init("EMPTY_NAME", 4);
+
+		/* (WARN) A path contains the full path starting with "/". */
+		public static readonly ErrorType FULL_PATHNAME = (ErrorType)new ErrorType().Init("FULL_PATHNAME", 5);
+
+		/* (WARN) A tree contains an entry named . */
+		public static readonly ErrorType HAS_DOT = (ErrorType)new ErrorType().Init("HAS_DOT", 6);
+
+		/* (WARN) A tree contains an entry named .. */
+		public static readonly ErrorType HAS_DOTDOT = (ErrorType)new ErrorType().Init("HAS_DOTDOT", 7);
+
+		/* (WARN) A tree contains an entry named .git */
+		public static readonly ErrorType HAS_DOTGIT = (ErrorType)new ErrorType().Init("HAS_DOTGIT", 8);
+
+		/* (ERROR) An object has a bad sha1. */
+		public static readonly ErrorType BAD_OBJECT_SHA1 = (ErrorType)new ErrorType().Init("BAD_OBJECT_SHA1", 9);
+
+		/* (ERROR) A commit object has a bad parent sha1. */
+		public static readonly ErrorType BAD_PARENT_SHA1 = (ErrorType)new ErrorType().Init("BAD_PARENT_SHA1", 10);
+
+		/* (ERROR) A tree has an invalid format. */
+		public static readonly ErrorType BAD_TREE_SHA1 = (ErrorType)new ErrorType().Init("BAD_TREE_SHA1", 11);
+
+		/* (ERROR) Author is missing. */
+		public static readonly ErrorType MISSING_AUTHOR = (ErrorType)new ErrorType().Init("MISSING_AUTHOR", 12);
+
+		/* (ERROR) Committer is missing. */
+		public static readonly ErrorType MISSING_COMMITTER = (ErrorType)new ErrorType().Init("MISSING_COMMITTER", 13);
+
+		/* (ERROR) Missing object line in tag object. */
+		public static readonly ErrorType MISSING_OBJECT = (ErrorType)new ErrorType().Init("MISSING_OBJECT", 14);
+
+		/* (ERROR) Missing tree line in a commit object. */
+		public static readonly ErrorType MISSING_TREE = (ErrorType)new ErrorType().Init("MISSING_TREE", 15);
+
+		/* (ERROR) Missing type line in a tag object. */
+		public static readonly ErrorType MISSING_TYPE_ENTRY = (ErrorType)new ErrorType().Init("MISSING_TYPE_ENTRY", 16);
+
+		/* (ERROR) Missing tag line in a tag object. */
+		public static readonly ErrorType MISSING_TAG_ENTRY = (ErrorType)new ErrorType().Init("MISSING_TAG_ENTRY", 17);
+
+		/* (ERROR) Invalid date format in an author/committer line. */
+		public static readonly ErrorType BAD_DATE = (ErrorType)new ErrorType().Init("BAD_DATE", 18);
+
+		/* (ERROR) Invalid email format in an author/committer line. */
+		public static readonly ErrorType BAD_EMAIL = (ErrorType)new ErrorType().Init("BAD_EMAIL", 19);
+
+		/* (ERROR) Found an invalid time zone in an author/committer line. */
+		public static readonly ErrorType BAD_TIMEZONE = (ErrorType)new ErrorType().Init("BAD_TIMEZONE", 20);
+
+		/* (ERROR) Email is missing in an author/committer line. */
+		public static readonly ErrorType MISSING_EMAIL = (ErrorType)new ErrorType().Init("MISSING_EMAIL", 21);
+
+		/* (ERROR) Missing space before date in an author/committer line. */
+		public static readonly ErrorType MISSING_SPACE_BEFORE_DATE = (ErrorType)new ErrorType().Init("MISSING_SPACE_BEFORE_DATE", 22);
+
+		/*
+		 * (ERROR) A non-blob found at .gitmodules.
+		 * @since 5.2
+		 */
+		public static readonly ErrorType GITMODULES_BLOB = (ErrorType)new ErrorType().Init("GITMODULES_BLOB", 23);
+
+		/*
+		 * (ERROR) The .gitmodules file is too large to parse.
+		 * @since 5.2
+		 */
+		public static readonly ErrorType GITMODULES_LARGE = (ErrorType)new ErrorType().Init("GITMODULES_LARGE", 24);
+
+		/*
+		 * (ERROR) A submodule name is invalid.
+		 * @since 5.2
+		 */
+		public static readonly ErrorType GITMODULES_NAME = (ErrorType)new ErrorType().Init("GITMODULES_NAME", 25);
+
+		/*
+		 * (INFO) Could not parse .gitmodules blob.
+		 * @since 5.2
+		 */
+		public static readonly ErrorType GITMODULES_PARSE = (ErrorType)new ErrorType().Init("GITMODULES_PARSE", 26);
+
+		/*
+		 * (ERROR) .gitmodules path is invalid.
+		 * @since 5.2
+		 */
+		public static readonly ErrorType GITMODULES_PATH = (ErrorType)new ErrorType().Init("GITMODULES_PATH", 27);
+
+		/*
+		 * (ERROR) .gitmodules is a symlink.
+		 * @since 5.2
+		 */
+		public static readonly ErrorType GITMODULES_SYMLINK = (ErrorType)new ErrorType().Init("GITMODULES_SYMLINK", 28);
+
+		/*
+		 * (ERROR) Found an invalid submodule url.
+		 * @since 5.2
+		 */
+		public static readonly ErrorType GITMODULES_URL = (ErrorType)new ErrorType().Init("GITMODULES_URL", 29);
+
+		/* (ERROR) Found an unknown object type. */
+		public static readonly ErrorType UNKNOWN_TYPE = (ErrorType)new ErrorType().Init("UNKNOWN_TYPE", 30);
+
+		// These are unique to JGit.
+		/* (ERROR) Windows: Invalid name */
+		public static readonly ErrorType WIN32_BAD_NAME = (ErrorType)new ErrorType().Init("WIN32_BAD_NAME", 31);
+
+		/* (ERROR) Byte sequence is not a valid UTF-8 character */
+		public static readonly ErrorType BAD_UTF8 = (ErrorType)new ErrorType().Init("BAD_UTF8", 32);
+
+		private static readonly ErrorType[] values_ = { NULL_SHA1, DUPLICATE_ENTRIES, TREE_NOT_SORTED, ZERO_PADDED_FILEMODE, EMPTY_NAME, FULL_PATHNAME, HAS_DOT, HAS_DOTDOT, HAS_DOTGIT, BAD_OBJECT_SHA1, BAD_PARENT_SHA1, BAD_TREE_SHA1, MISSING_AUTHOR, MISSING_COMMITTER, MISSING_OBJECT, MISSING_TREE, MISSING_TYPE_ENTRY, MISSING_TAG_ENTRY, BAD_DATE, BAD_EMAIL, BAD_TIMEZONE, MISSING_EMAIL, MISSING_SPACE_BEFORE_DATE, GITMODULES_BLOB, GITMODULES_LARGE, GITMODULES_NAME, GITMODULES_PARSE, GITMODULES_PATH, GITMODULES_SYMLINK, GITMODULES_URL, UNKNOWN_TYPE, WIN32_BAD_NAME, BAD_UTF8 };
+
+		public static ErrorType[] Values() {
+			return (ErrorType[])values_.Clone();
+		}
+
+		public static ErrorType ValueOf(string name) {
+			return (ErrorType)Sharpen.Enum.ValueOf(typeof(ErrorType), name);
+		}
+
+		/*
+		 * Get camelCaseVersion of the name
+		 *
+		 * @return camelCaseVersion of the name.
+		 */
+		public virtual string GetMessageId() {
+			string n = Name();
+			StringBuilder r = new StringBuilder(n.Length);
+			for (int i = 0; i < n.Length; i++) {
+				char c = n[i];
+				if (c != '_') {
+					r.Append(StringUtils.ToLowerCase(c));
+				}
+				else {
+					r.Append(n[++i]);
+				}
+			}
+			return r.ToString();
+		}
+	}
+
+	private readonly MutableObjectId tempId = new MutableObjectId();
+
+	private readonly MutableInteger bufPtr = new MutableInteger();
+
+	private EnumSet<ObjectChecker.ErrorType> errors = EnumSet.AllOf<ObjectChecker.ErrorType>(typeof(ObjectChecker.ErrorType));
+
+	private ObjectIdSet skipList;
+
+	private bool allowInvalidPersonIdent;
+
+	private bool windows;
+
+	private bool macosx;
+
+	private readonly List<GitmoduleEntry> gitsubmodules = new ArrayList<GitmoduleEntry>();
+
+	/*
+	 * Enable accepting specific malformed (but not horribly broken) objects.
+	 *
+	 * @param objects
+	 *            collection of object names known to be broken in a non-fatal
+	 *            way that should be ignored by the checker.
+	 * @return {@code this}
+	 * @since 4.2
+	 */
+	public virtual ObjectChecker SetSkipList(ObjectIdSet objects) {
+		skipList = objects;
+		return this;
+	}
+
+	/*
+	 * Configure error types to be ignored across all objects.
+	 *
+	 * @param ids
+	 *            error types to ignore. The caller's set is copied.
+	 * @return {@code this}
+	 * @since 4.2
+	 */
+	public virtual ObjectChecker SetIgnore(Set<ObjectChecker.ErrorType> ids) {
+		errors = EnumSet.AllOf<ObjectChecker.ErrorType>(typeof(ObjectChecker.ErrorType));
+		if (ids != null) {
+			errors.RemoveAll(ids);
+		}
+		return this;
+	}
+
+	/*
+	 * Add message type to be ignored across all objects.
+	 *
+	 * @param id
+	 *            error type to ignore.
+	 * @param ignore
+	 *            true to ignore this error; false to treat the error as an
+	 *            error and throw.
+	 * @return {@code this}
+	 * @since 4.2
+	 */
+	public virtual ObjectChecker SetIgnore(ObjectChecker.ErrorType id, bool ignore) {
+		if (ignore) {
+			errors.Remove(id);
+		}
+		else {
+			errors.Add(id);
+		}
+		return this;
+	}
+
+	/*
+	 * Enable accepting leading zero mode in tree entries.
+	 * <p>
+	 * Some broken Git libraries generated leading zeros in the mode part of
+	 * tree entries. This is technically incorrect but gracefully allowed by
+	 * git-core. JGit rejects such trees by default, but may need to accept
+	 * them on broken histories.
+	 * <p>
+	 * Same as {@code setIgnore(ZERO_PADDED_FILEMODE, allow)}.
+	 *
+	 * @param allow allow leading zero mode.
+	 * @return {@code this}.
+	 * @since 3.4
+	 */
+	public virtual ObjectChecker SetAllowLeadingZeroFileMode(bool allow) {
+		return SetIgnore(ObjectChecker.ErrorType.ZERO_PADDED_FILEMODE, allow);
+	}
+
+	/*
+	 * Enable accepting invalid author, committer and tagger identities.
+	 * <p>
+	 * Some broken Git versions/libraries allowed users to create commits and
+	 * tags with invalid formatting between the name, email and timestamp.
+	 *
+	 * @param allow
+	 *            if true accept invalid person identity strings.
+	 * @return {@code this}.
+	 * @since 4.0
+	 */
+	public virtual ObjectChecker SetAllowInvalidPersonIdent(bool allow) {
+		allowInvalidPersonIdent = allow;
+		return this;
+	}
+
+	/*
+	 * Restrict trees to only names legal on Windows platforms.
+	 * <p>
+	 * Also rejects any mixed case forms of reserved names ({@code .git}).
+	 *
+	 * @param win true if Windows name checking should be performed.
+	 * @return {@code this}.
+	 * @since 3.4
+	 */
+	public virtual ObjectChecker SetSafeForWindows(bool win) {
+		windows = win;
+		return this;
+	}
+
+	/*
+	 * Restrict trees to only names legal on Mac OS X platforms.
+	 * <p>
+	 * Rejects any mixed case forms of reserved names ({@code .git})
+	 * for users working on HFS+ in case-insensitive (default) mode.
+	 *
+	 * @param mac true if Mac OS X name checking should be performed.
+	 * @return {@code this}.
+	 * @since 3.4
+	 */
+	public virtual ObjectChecker SetSafeForMacOS(bool mac) {
+		macosx = mac;
+		return this;
+	}
+
+	/*
+	 * Check an object for parsing errors.
+	 *
+	 * @param objType
+	 *            type of the object. Must be a valid object type code in
+	 *            {@link org.eclipse.jgit.lib.Constants}.
+	 * @param raw
+	 *            the raw data which comprises the object. This should be in the
+	 *            canonical format (that is the format used to generate the
+	 *            ObjectId of the object). The array is never modified.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             if an error is identified.
+	 */
+	public virtual void Check(int objType, byte[] raw) {
+		Check(IdFor(objType, raw), objType, raw);
+	}
+
+	/*
+	 * Check an object for parsing errors.
+	 *
+	 * @param id
+	 *            identify of the object being checked.
+	 * @param objType
+	 *            type of the object. Must be a valid object type code in
+	 *            {@link org.eclipse.jgit.lib.Constants}.
+	 * @param raw
+	 *            the raw data which comprises the object. This should be in the
+	 *            canonical format (that is the format used to generate the
+	 *            ObjectId of the object). The array is never modified.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             if an error is identified.
+	 * @since 4.2
+	 */
+	public virtual void Check(AnyObjectId id, int objType, byte[] raw) {
+		switch (objType) {
+		case Constants.OBJ_COMMIT:
+			CheckCommit(id, raw);
+			break;
+		case Constants.OBJ_TAG:
+			CheckTag(id, raw);
+			break;
+		case Constants.OBJ_TREE:
+			CheckTree(id, raw);
+			break;
+		case Constants.OBJ_BLOB:
+			BlobObjectChecker checker = NewBlobObjectChecker(raw.Length);
+			if (checker == null) {
+				CheckBlob(raw);
+			}
+			else {
+				checker.Update(raw, 0, raw.Length);
+				checker.EndBlob(id);
+			}
+			break;
+		default:
+			Report(ObjectChecker.ErrorType.UNKNOWN_TYPE, id, MessageFormat.Format(JGitText.Get().corruptObjectInvalidType2, Integer.ValueOf(objType)));
+			break;
+		}
+	}
+
+	private bool CheckId(byte[] raw) {
+		int p = bufPtr.value;
+		try {
+			tempId.FromString(raw, p);
+		}
+		catch (System.ArgumentException e) {
+			bufPtr.value = RawParseUtils.NextLF(raw, p);
+			return false;
+		}
+		p += Constants.OBJECT_ID_STRING_LENGTH;
+		if (raw[p] == '\n') {
+			bufPtr.value = p + 1;
+			return true;
+		}
+		bufPtr.value = RawParseUtils.NextLF(raw, p);
+		return false;
+	}
+
+	private void CheckPersonIdent(byte[] raw, AnyObjectId id) {
+		if (allowInvalidPersonIdent) {
+			bufPtr.value = RawParseUtils.NextLF(raw, bufPtr.value);
+			return;
+		}
+		int emailB = RawParseUtils.NextLF(raw, bufPtr.value, '<');
+		if (emailB == bufPtr.value || raw[emailB - 1] != '<') {
+			Report(ObjectChecker.ErrorType.MISSING_EMAIL, id, JGitText.Get().corruptObjectMissingEmail);
+			bufPtr.value = RawParseUtils.NextLF(raw, bufPtr.value);
+			return;
+		}
+		int emailE = RawParseUtils.NextLF(raw, emailB, '>');
+		if (emailE == emailB || raw[emailE - 1] != '>') {
+			Report(ObjectChecker.ErrorType.BAD_EMAIL, id, JGitText.Get().corruptObjectBadEmail);
+			bufPtr.value = RawParseUtils.NextLF(raw, bufPtr.value);
+			return;
+		}
+		if (emailE == raw.Length || raw[emailE] != ' ') {
+			Report(ObjectChecker.ErrorType.MISSING_SPACE_BEFORE_DATE, id, JGitText.Get().corruptObjectBadDate);
+			bufPtr.value = RawParseUtils.NextLF(raw, bufPtr.value);
+			return;
+		}
+		RawParseUtils.ParseBase10(raw, emailE + 1, bufPtr);
+		// when
+		if (emailE + 1 == bufPtr.value || bufPtr.value == raw.Length || raw[bufPtr.value] != ' ') {
+			Report(ObjectChecker.ErrorType.BAD_DATE, id, JGitText.Get().corruptObjectBadDate);
+			bufPtr.value = RawParseUtils.NextLF(raw, bufPtr.value);
+			return;
+		}
+		int p = bufPtr.value + 1;
+		RawParseUtils.ParseBase10(raw, p, bufPtr);
+		// tz offset
+		if (p == bufPtr.value) {
+			Report(ObjectChecker.ErrorType.BAD_TIMEZONE, id, JGitText.Get().corruptObjectBadTimezone);
+			bufPtr.value = RawParseUtils.NextLF(raw, bufPtr.value);
+			return;
+		}
+		p = bufPtr.value;
+		if (raw[p] == '\n') {
+			bufPtr.value = p + 1;
+		}
+		else {
+			Report(ObjectChecker.ErrorType.BAD_TIMEZONE, id, JGitText.Get().corruptObjectBadTimezone);
+			bufPtr.value = RawParseUtils.NextLF(raw, p);
+		}
+	}
+
+	/*
+	 * Check a commit for errors.
+	 *
+	 * @param raw
+	 *            the commit data. The array is never modified.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             if any error was detected.
+	 */
+	public virtual void CheckCommit(byte[] raw) {
+		CheckCommit(IdFor(Constants.OBJ_COMMIT, raw), raw);
+	}
+
+	/*
+	 * Check a commit for errors.
+	 *
+	 * @param id
+	 *            identity of the object being checked.
+	 * @param raw
+	 *            the commit data. The array is never modified.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             if any error was detected.
+	 * @since 4.2
+	 */
+	public virtual void CheckCommit(AnyObjectId id, byte[] raw) {
+		bufPtr.value = 0;
+		if (!Match(raw, tree)) {
+			Report(ObjectChecker.ErrorType.MISSING_TREE, id, JGitText.Get().corruptObjectNotreeHeader);
+		}
+		else if (!CheckId(raw)) {
+			Report(ObjectChecker.ErrorType.BAD_TREE_SHA1, id, JGitText.Get().corruptObjectInvalidTree);
+		}
+		while (Match(raw, parent)) {
+			if (!CheckId(raw)) {
+				Report(ObjectChecker.ErrorType.BAD_PARENT_SHA1, id, JGitText.Get().corruptObjectInvalidParent);
+			}
+		}
+		if (Match(raw, author)) {
+			CheckPersonIdent(raw, id);
+		}
+		else {
+			Report(ObjectChecker.ErrorType.MISSING_AUTHOR, id, JGitText.Get().corruptObjectNoAuthor);
+		}
+		if (Match(raw, committer)) {
+			CheckPersonIdent(raw, id);
+		}
+		else {
+			Report(ObjectChecker.ErrorType.MISSING_COMMITTER, id, JGitText.Get().corruptObjectNoCommitter);
+		}
+	}
+
+	/*
+	 * Check an annotated tag for errors.
+	 *
+	 * @param raw
+	 *            the tag data. The array is never modified.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             if any error was detected.
+	 */
+	public virtual void CheckTag(byte[] raw) {
+		CheckTag(IdFor(Constants.OBJ_TAG, raw), raw);
+	}
+
+	/*
+	 * Check an annotated tag for errors.
+	 *
+	 * @param id
+	 *            identity of the object being checked.
+	 * @param raw
+	 *            the tag data. The array is never modified.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             if any error was detected.
+	 * @since 4.2
+	 */
+	public virtual void CheckTag(AnyObjectId id, byte[] raw) {
+		bufPtr.value = 0;
+		if (!Match(raw, @object)) {
+			Report(ObjectChecker.ErrorType.MISSING_OBJECT, id, JGitText.Get().corruptObjectNoObjectHeader);
+		}
+		else if (!CheckId(raw)) {
+			Report(ObjectChecker.ErrorType.BAD_OBJECT_SHA1, id, JGitText.Get().corruptObjectInvalidObject);
+		}
+		if (!Match(raw, type)) {
+			Report(ObjectChecker.ErrorType.MISSING_TYPE_ENTRY, id, JGitText.Get().corruptObjectNoTypeHeader);
+		}
+		bufPtr.value = RawParseUtils.NextLF(raw, bufPtr.value);
+		if (!Match(raw, tag)) {
+			Report(ObjectChecker.ErrorType.MISSING_TAG_ENTRY, id, JGitText.Get().corruptObjectNoTagHeader);
+		}
+		bufPtr.value = RawParseUtils.NextLF(raw, bufPtr.value);
+		if (Match(raw, tagger)) {
+			CheckPersonIdent(raw, id);
+		}
+	}
+
+	private static bool DuplicateName(byte[] raw, int thisNamePos, int thisNameEnd) {
+		int sz = raw.Length;
+		int nextPtr = thisNameEnd + 1 + Constants.OBJECT_ID_LENGTH;
+		for (; ; ) {
+			int nextMode = 0;
+			for (; ; ) {
+				if (nextPtr >= sz) {
+					return false;
+				}
+				byte c = raw[nextPtr++];
+				if (' ' == c) {
+					break;
+				}
+				nextMode <<= 3;
+				nextMode += (sbyte)c - '0';
+			}
+			int nextNamePos = nextPtr;
+			for (; ; ) {
+				if (nextPtr == sz) {
+					return false;
+				}
+				byte c = raw[nextPtr++];
+				if (c == 0) {
+					break;
+				}
+			}
+			if (nextNamePos + 1 == nextPtr) {
+				return false;
+			}
+			int cmp = Paths.CompareSameName(raw, thisNamePos, thisNameEnd, raw, nextNamePos, nextPtr - 1, nextMode);
+			if (cmp < 0) {
+				return false;
+			}
+			else if (cmp == 0) {
+				return true;
+			}
+			nextPtr += Constants.OBJECT_ID_LENGTH;
+		}
+	}
+
+	/*
+	 * Check a canonical formatted tree for errors.
+	 *
+	 * @param raw
+	 *            the raw tree data. The array is never modified.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             if any error was detected.
+	 */
+	public virtual void CheckTree(byte[] raw) {
+		CheckTree(IdFor(Constants.OBJ_TREE, raw), raw);
+	}
+
+	/*
+	 * Check a canonical formatted tree for errors.
+	 *
+	 * @param id
+	 *            identity of the object being checked.
+	 * @param raw
+	 *            the raw tree data. The array is never modified.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             if any error was detected.
+	 * @since 4.2
+	 */
+	public virtual void CheckTree(AnyObjectId id, byte[] raw) {
+		int sz = raw.Length;
+		int ptr = 0;
+		int lastNameB = 0;
+		int lastNameE = 0;
+		int lastMode = 0;
+		Set<string> normalized = windows || macosx ? new HashSet<string>() : null;
+		while (ptr < sz) {
+			int thisMode = 0;
+			for (; ; ) {
+				if (ptr == sz) {
+					throw new CorruptObjectException(JGitText.Get().corruptObjectTruncatedInMode);
+				}
+				byte c = raw[ptr++];
+				if (' ' == c) {
+					break;
+				}
+				if ((sbyte)c < '0' || (sbyte)c > '7') {
+					throw new CorruptObjectException(JGitText.Get().corruptObjectInvalidModeChar);
+				}
+				if (thisMode == 0 && c == '0') {
+					Report(ObjectChecker.ErrorType.ZERO_PADDED_FILEMODE, id, JGitText.Get().corruptObjectInvalidModeStartsZero);
+				}
+				thisMode <<= 3;
+				thisMode += (sbyte)c - '0';
+			}
+			if (FileMode.FromBits(thisMode).GetObjectType() == Constants.OBJ_BAD) {
+				throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().corruptObjectInvalidMode2, Integer.ValueOf(thisMode)));
+			}
+			int thisNameB = ptr;
+			ptr = ScanPathSegment(raw, ptr, sz, id);
+			if (ptr == sz || raw[ptr] != 0) {
+				throw new CorruptObjectException(JGitText.Get().corruptObjectTruncatedInName);
+			}
+			CheckPathSegment2(raw, thisNameB, ptr, id);
+			if (normalized != null) {
+				if (!normalized.Add(Normalize(raw, thisNameB, ptr))) {
+					Report(ObjectChecker.ErrorType.DUPLICATE_ENTRIES, id, JGitText.Get().corruptObjectDuplicateEntryNames);
+				}
+			}
+			else if (DuplicateName(raw, thisNameB, ptr)) {
+				Report(ObjectChecker.ErrorType.DUPLICATE_ENTRIES, id, JGitText.Get().corruptObjectDuplicateEntryNames);
+			}
+			if (lastNameB != 0) {
+				int cmp = Paths.Compare(raw, lastNameB, lastNameE, lastMode, raw, thisNameB, ptr, thisMode);
+				if (cmp > 0) {
+					Report(ObjectChecker.ErrorType.TREE_NOT_SORTED, id, JGitText.Get().corruptObjectIncorrectSorting);
+				}
+			}
+			lastNameB = thisNameB;
+			lastNameE = ptr;
+			lastMode = thisMode;
+			ptr += 1 + Constants.OBJECT_ID_LENGTH;
+			if (ptr > sz) {
+				throw new CorruptObjectException(JGitText.Get().corruptObjectTruncatedInObjectId);
+			}
+			if (ObjectId.ZeroId().CompareTo(raw, ptr - Constants.OBJECT_ID_LENGTH) == 0) {
+				Report(ObjectChecker.ErrorType.NULL_SHA1, id, JGitText.Get().corruptObjectZeroId);
+			}
+			if (id != null && IsGitmodules(raw, lastNameB, lastNameE, id)) {
+				ObjectId blob = ObjectId.FromRaw(raw, ptr - Constants.OBJECT_ID_LENGTH);
+				gitsubmodules.Add(new GitmoduleEntry(id, blob));
+			}
+		}
+	}
+
+	private int ScanPathSegment(byte[] raw, int ptr, int end, AnyObjectId id) {
+		for (; ptr < end; ptr++) {
+			byte c = raw[ptr];
+			if (c == 0) {
+				return ptr;
+			}
+			if (c == '/') {
+				Report(ObjectChecker.ErrorType.FULL_PATHNAME, id, JGitText.Get().corruptObjectNameContainsSlash);
+			}
+			if (windows && IsInvalidOnWindows(c)) {
+				if ((sbyte)c > 31) {
+					throw new CorruptObjectException(Strings.Format(JGitText.Get().corruptObjectNameContainsChar, Byte.ValueOf(c)));
+				}
+				throw new CorruptObjectException(Strings.Format(JGitText.Get().corruptObjectNameContainsByte, Integer.ValueOf(c & 0xff)));
+			}
+		}
+		return ptr;
+	}
+
+	private ObjectId IdFor(int objType, byte[] raw) {
+		if (skipList != null) {
+			using (ObjectInserter.Formatter fmt = new ObjectInserter.Formatter())
 			{
-				case Constants.OBJ_COMMIT:
-				{
-					CheckCommit(raw);
-					break;
-				}
+				return fmt.IdFor(objType, raw);
+			}
+		}
+		return null;
+	}
 
-				case Constants.OBJ_TAG:
-				{
-					CheckTag(raw);
-					break;
-				}
+	private void Report(ObjectChecker.ErrorType err, AnyObjectId id, string why) {
+		if (errors.Contains(err) && (id == null || skipList == null || !skipList.Contains(id))) {
+			if (id != null) {
+				throw new CorruptObjectException(err, id, why);
+			}
+			throw new CorruptObjectException(why);
+		}
+	}
 
-				case Constants.OBJ_TREE:
-				{
-					CheckTree(raw);
-					break;
-				}
+	/*
+	 * Check tree path entry for validity.
+	 * <p>
+	 * Unlike {@link #checkPathSegment(byte[], int, int)}, this version scans a
+	 * multi-directory path string such as {@code "src/main.c"}.
+	 *
+	 * @param path
+	 *            path string to scan.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             path is invalid.
+	 * @since 3.6
+	 */
+	public virtual void CheckPath(string path) {
+		byte[] buf = Constants.Encode(path);
+		CheckPath(buf, 0, buf.Length);
+	}
 
-				case Constants.OBJ_BLOB:
-				{
-					CheckBlob(raw);
-					break;
-				}
+	/*
+	 * Check tree path entry for validity.
+	 * <p>
+	 * Unlike {@link #checkPathSegment(byte[], int, int)}, this version scans a
+	 * multi-directory path string such as {@code "src/main.c"}.
+	 *
+	 * @param raw
+	 *            buffer to scan.
+	 * @param ptr
+	 *            offset to first byte of the name.
+	 * @param end
+	 *            offset to one past last byte of name.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             path is invalid.
+	 * @since 3.6
+	 */
+	public virtual void CheckPath(byte[] raw, int ptr, int end) {
+		int start = ptr;
+		for (; ptr < end; ptr++) {
+			if (raw[ptr] == '/') {
+				CheckPathSegment(raw, start, ptr);
+				start = ptr + 1;
+			}
+		}
+		CheckPathSegment(raw, start, end);
+	}
 
+	/*
+	 * Check tree path entry for validity.
+	 *
+	 * @param raw
+	 *            buffer to scan.
+	 * @param ptr
+	 *            offset to first byte of the name.
+	 * @param end
+	 *            offset to one past last byte of name.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             name is invalid.
+	 * @since 3.4
+	 */
+	public virtual void CheckPathSegment(byte[] raw, int ptr, int end) {
+		int e = ScanPathSegment(raw, ptr, end, null);
+		if (e < end && raw[e] == 0) {
+			throw new CorruptObjectException(JGitText.Get().corruptObjectNameContainsNullByte);
+		}
+		CheckPathSegment2(raw, ptr, end, null);
+	}
+
+	private void CheckPathSegment2(byte[] raw, int ptr, int end, AnyObjectId id) {
+		if (ptr == end) {
+			Report(ObjectChecker.ErrorType.EMPTY_NAME, id, JGitText.Get().corruptObjectNameZeroLength);
+			return;
+		}
+		if (raw[ptr] == '.') {
+			switch (end - ptr) {
+			case 1:
+				Report(ObjectChecker.ErrorType.HAS_DOT, id, JGitText.Get().corruptObjectNameDot);
+				break;
+			case 2:
+				if (raw[ptr + 1] == '.') {
+					Report(ObjectChecker.ErrorType.HAS_DOTDOT, id, JGitText.Get().corruptObjectNameDotDot);
+				}
+				break;
+			case 4:
+				if (IsGit(raw, ptr + 1)) {
+					Report(ObjectChecker.ErrorType.HAS_DOTGIT, id, Strings.Format(JGitText.Get().corruptObjectInvalidName, RawParseUtils.Decode(raw, ptr, end)));
+				}
+				break;
+			default:
+				if (end - ptr > 4 && IsNormalizedGit(raw, ptr + 1, end)) {
+					Report(ObjectChecker.ErrorType.HAS_DOTGIT, id, Strings.Format(JGitText.Get().corruptObjectInvalidName, RawParseUtils.Decode(raw, ptr, end)));
+				}
+				break;
+			}
+		}
+		else if (IsGitTilde1(raw, ptr, end)) {
+			Report(ObjectChecker.ErrorType.HAS_DOTGIT, id, Strings.Format(JGitText.Get().corruptObjectInvalidName, RawParseUtils.Decode(raw, ptr, end)));
+		}
+		if (macosx && IsMacHFSGit(raw, ptr, end, id)) {
+			Report(ObjectChecker.ErrorType.HAS_DOTGIT, id, Strings.Format(JGitText.Get().corruptObjectInvalidNameIgnorableUnicode, RawParseUtils.Decode(raw, ptr, end)));
+		}
+		if (windows) {
+			// Windows ignores space and dot at end of file name.
+			if (raw[end - 1] == ' ' || raw[end - 1] == '.') {
+				Report(ObjectChecker.ErrorType.WIN32_BAD_NAME, id, Strings.Format(JGitText.Get().corruptObjectInvalidNameEnd, Character.ValueOf((unchecked((char)(sbyte)raw[end - 1])))));
+			}
+			if (end - ptr >= 3) {
+				CheckNotWindowsDevice(raw, ptr, end, id);
+			}
+		}
+	}
+
+	// Mac's HFS+ folds permutations of ".git" and Unicode ignorable characters
+	// to ".git" therefore we should prevent such names
+	private bool IsMacHFSPath(byte[] raw, int ptr, int end, byte[] path, AnyObjectId id) {
+		bool ignorable = false;
+		int g = 0;
+		while (ptr < end) {
+			switch (raw[ptr]) {
+			case unchecked((byte)(0xe2)):
+				// http://www.utf8-chartable.de/unicode-utf8-table.pl?start=8192
+				if (!CheckTruncatedIgnorableUTF8(raw, ptr, end, id)) {
+					return false;
+				}
+				switch (raw[ptr + 1]) {
+				case unchecked((byte)(0x80)):
+					switch (raw[ptr + 2]) {
+					case unchecked((byte)(0x8c)):
+					// U+200C 0xe2808c ZERO WIDTH NON-JOINER
+					case unchecked((byte)(0x8d)):
+					// U+200D 0xe2808d ZERO WIDTH JOINER
+					case unchecked((byte)(0x8e)):
+					// U+200E 0xe2808e LEFT-TO-RIGHT MARK
+					case unchecked((byte)(0x8f)):
+					// U+200F 0xe2808f RIGHT-TO-LEFT MARK
+					case unchecked((byte)(0xaa)):
+					// U+202A 0xe280aa LEFT-TO-RIGHT EMBEDDING
+					case unchecked((byte)(0xab)):
+					// U+202B 0xe280ab RIGHT-TO-LEFT EMBEDDING
+					case unchecked((byte)(0xac)):
+					// U+202C 0xe280ac POP DIRECTIONAL FORMATTING
+					case unchecked((byte)(0xad)):
+					// U+202D 0xe280ad LEFT-TO-RIGHT OVERRIDE
+					case unchecked((byte)(0xae)):
+						// U+202E 0xe280ae RIGHT-TO-LEFT OVERRIDE
+						ignorable = true;
+						ptr += 3;
+						continue;
+					default:
+						return false;
+					}
+					goto case unchecked((byte)(0x81));
+				case unchecked((byte)(0x81)):
+					switch (raw[ptr + 2]) {
+					case unchecked((byte)(0xaa)):
+					// U+206A 0xe281aa INHIBIT SYMMETRIC SWAPPING
+					case unchecked((byte)(0xab)):
+					// U+206B 0xe281ab ACTIVATE SYMMETRIC SWAPPING
+					case unchecked((byte)(0xac)):
+					// U+206C 0xe281ac INHIBIT ARABIC FORM SHAPING
+					case unchecked((byte)(0xad)):
+					// U+206D 0xe281ad ACTIVATE ARABIC FORM SHAPING
+					case unchecked((byte)(0xae)):
+					// U+206E 0xe281ae NATIONAL DIGIT SHAPES
+					case unchecked((byte)(0xaf)):
+						// U+206F 0xe281af NOMINAL DIGIT SHAPES
+						ignorable = true;
+						ptr += 3;
+						continue;
+					default:
+						return false;
+					}
+					goto default;
 				default:
-				{
-					throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().corruptObjectInvalidType2
-						, Sharpen.Extensions.ValueOf(objType)));
-				}
-			}
-		}
-
-		private int Id(byte[] raw, int ptr)
-		{
-			try
-			{
-				tempId.FromString(raw, ptr);
-				return ptr + Constants.OBJECT_ID_STRING_LENGTH;
-			}
-			catch (ArgumentException)
-			{
-				return -1;
-			}
-		}
-
-		private int PersonIdent(byte[] raw, int ptr)
-		{
-			int emailB = RawParseUtils.NextLF(raw, ptr, '<');
-			if (emailB == ptr || raw[emailB - 1] != '<')
-			{
-				return -1;
-			}
-			int emailE = RawParseUtils.NextLF(raw, emailB, '>');
-			if (emailE == emailB || raw[emailE - 1] != '>')
-			{
-				return -1;
-			}
-			if (emailE == raw.Length || raw[emailE] != ' ')
-			{
-				return -1;
-			}
-			RawParseUtils.ParseBase10(raw, emailE + 1, ptrout);
-			// when
-			ptr = ptrout.value;
-			if (emailE + 1 == ptr)
-			{
-				return -1;
-			}
-			if (ptr == raw.Length || raw[ptr] != ' ')
-			{
-				return -1;
-			}
-			RawParseUtils.ParseBase10(raw, ptr + 1, ptrout);
-			// tz offset
-			if (ptr + 1 == ptrout.value)
-			{
-				return -1;
-			}
-			return ptrout.value;
-		}
-
-		/// <summary>Check a commit for errors.</summary>
-		/// <remarks>Check a commit for errors.</remarks>
-		/// <param name="raw">the commit data. The array is never modified.</param>
-		/// <exception cref="NGit.Errors.CorruptObjectException">if any error was detected.</exception>
-		public virtual void CheckCommit(byte[] raw)
-		{
-			int ptr = 0;
-			if ((ptr = RawParseUtils.Match(raw, ptr, tree)) < 0)
-			{
-				throw new CorruptObjectException("no tree header");
-			}
-			if ((ptr = Id(raw, ptr)) < 0 || raw[ptr++] != '\n')
-			{
-				throw new CorruptObjectException("invalid tree");
-			}
-			while (RawParseUtils.Match(raw, ptr, parent) >= 0)
-			{
-				ptr += parent.Length;
-				if ((ptr = Id(raw, ptr)) < 0 || raw[ptr++] != '\n')
-				{
-					throw new CorruptObjectException("invalid parent");
-				}
-			}
-			if ((ptr = RawParseUtils.Match(raw, ptr, author)) < 0)
-			{
-				throw new CorruptObjectException("no author");
-			}
-			if ((ptr = PersonIdent(raw, ptr)) < 0 || raw[ptr++] != '\n')
-			{
-				throw new CorruptObjectException("invalid author");
-			}
-			if ((ptr = RawParseUtils.Match(raw, ptr, committer)) < 0)
-			{
-				throw new CorruptObjectException("no committer");
-			}
-			if ((ptr = PersonIdent(raw, ptr)) < 0 || raw[ptr++] != '\n')
-			{
-				throw new CorruptObjectException("invalid committer");
-			}
-		}
-
-		/// <summary>Check an annotated tag for errors.</summary>
-		/// <remarks>Check an annotated tag for errors.</remarks>
-		/// <param name="raw">the tag data. The array is never modified.</param>
-		/// <exception cref="NGit.Errors.CorruptObjectException">if any error was detected.</exception>
-		public virtual void CheckTag(byte[] raw)
-		{
-			int ptr = 0;
-			if ((ptr = RawParseUtils.Match(raw, ptr, @object)) < 0)
-			{
-				throw new CorruptObjectException("no object header");
-			}
-			if ((ptr = Id(raw, ptr)) < 0 || raw[ptr++] != '\n')
-			{
-				throw new CorruptObjectException("invalid object");
-			}
-			if ((ptr = RawParseUtils.Match(raw, ptr, type)) < 0)
-			{
-				throw new CorruptObjectException("no type header");
-			}
-			ptr = RawParseUtils.NextLF(raw, ptr);
-			if ((ptr = RawParseUtils.Match(raw, ptr, tag)) < 0)
-			{
-				throw new CorruptObjectException("no tag header");
-			}
-			ptr = RawParseUtils.NextLF(raw, ptr);
-			if ((ptr = RawParseUtils.Match(raw, ptr, tagger)) > 0)
-			{
-				if ((ptr = PersonIdent(raw, ptr)) < 0 || raw[ptr++] != '\n')
-				{
-					throw new CorruptObjectException("invalid tagger");
-				}
-			}
-		}
-
-		private static int LastPathChar(int mode)
-		{
-			return FileMode.TREE.Equals(mode) ? '/' : '\0';
-		}
-
-		private static int PathCompare(byte[] raw, int aPos, int aEnd, int aMode, int bPos
-			, int bEnd, int bMode)
-		{
-			while (aPos < aEnd && bPos < bEnd)
-			{
-				int cmp = (raw[aPos++] & unchecked((int)(0xff))) - (raw[bPos++] & unchecked((int)
-					(0xff)));
-				if (cmp != 0)
-				{
-					return cmp;
-				}
-			}
-			if (aPos < aEnd)
-			{
-				return (raw[aPos] & unchecked((int)(0xff))) - LastPathChar(bMode);
-			}
-			if (bPos < bEnd)
-			{
-				return LastPathChar(aMode) - (raw[bPos] & unchecked((int)(0xff)));
-			}
-			return 0;
-		}
-
-		private static bool DuplicateName(byte[] raw, int thisNamePos, int thisNameEnd)
-		{
-			int sz = raw.Length;
-			int nextPtr = thisNameEnd + 1 + Constants.OBJECT_ID_LENGTH;
-			for (; ; )
-			{
-				int nextMode = 0;
-				for (; ; )
-				{
-					if (nextPtr >= sz)
-					{
-						return false;
-					}
-					byte c = raw[nextPtr++];
-					if (' ' == c)
-					{
-						break;
-					}
-					nextMode <<= 3;
-					nextMode += c - '0';
-				}
-				int nextNamePos = nextPtr;
-				for (; ; )
-				{
-					if (nextPtr == sz)
-					{
-						return false;
-					}
-					byte c = raw[nextPtr++];
-					if (c == 0)
-					{
-						break;
-					}
-				}
-				if (nextNamePos + 1 == nextPtr)
-				{
 					return false;
 				}
-				int cmp = PathCompare(raw, thisNamePos, thisNameEnd, FileMode.TREE.GetBits(), nextNamePos
-					, nextPtr - 1, nextMode);
-				if (cmp < 0)
-				{
+				goto case unchecked((byte)(0xef));
+			case unchecked((byte)(0xef)):
+				// http://www.utf8-chartable.de/unicode-utf8-table.pl?start=65024
+				if (!CheckTruncatedIgnorableUTF8(raw, ptr, end, id)) {
 					return false;
 				}
-				else
-				{
-					if (cmp == 0)
-					{
-						return true;
-					}
+				// U+FEFF 0xefbbbf ZERO WIDTH NO-BREAK SPACE
+				if ((raw[ptr + 1] == unchecked((byte)(0xbb))) && (raw[ptr + 2] == unchecked((byte)(0xbf)))) {
+					ignorable = true;
+					ptr += 3;
+					continue;
 				}
-				nextPtr += Constants.OBJECT_ID_LENGTH;
+				return false;
+			default:
+				if (g == path.Length) {
+					return false;
+				}
+				if (ToLower(raw[ptr++]) != (sbyte)path[g++]) {
+					return false;
+				}
+				break;
 			}
 		}
+		if (g == path.Length && ignorable) {
+			return true;
+		}
+		return false;
+	}
 
-		/// <summary>Check a canonical formatted tree for errors.</summary>
-		/// <remarks>Check a canonical formatted tree for errors.</remarks>
-		/// <param name="raw">the raw tree data. The array is never modified.</param>
-		/// <exception cref="NGit.Errors.CorruptObjectException">if any error was detected.</exception>
-		public virtual void CheckTree(byte[] raw)
-		{
-			int sz = raw.Length;
-			int ptr = 0;
-			int lastNameB = 0;
-			int lastNameE = 0;
-			int lastMode = 0;
-			while (ptr < sz)
-			{
-				int thisMode = 0;
-				for (; ; )
-				{
-					if (ptr == sz)
-					{
-						throw new CorruptObjectException("truncated in mode");
-					}
-					byte c = raw[ptr++];
-					if (' ' == c)
-					{
-						break;
-					}
-					if (((sbyte)c) < '0' || c > '7')
-					{
-						throw new CorruptObjectException("invalid mode character");
-					}
-					if (thisMode == 0 && c == '0')
-					{
-						throw new CorruptObjectException("mode starts with '0'");
-					}
-					thisMode <<= 3;
-					thisMode += c - '0';
+	private bool IsMacHFSGit(byte[] raw, int ptr, int end, AnyObjectId id) {
+		return IsMacHFSPath(raw, ptr, end, dotGit, id);
+	}
+
+	private bool IsMacHFSGitmodules(byte[] raw, int ptr, int end, AnyObjectId id) {
+		return IsMacHFSPath(raw, ptr, end, dotGitmodules, id);
+	}
+
+	private bool CheckTruncatedIgnorableUTF8(byte[] raw, int ptr, int end, AnyObjectId id) {
+		if ((ptr + 2) >= end) {
+			Report(ObjectChecker.ErrorType.BAD_UTF8, id, MessageFormat.Format(JGitText.Get().corruptObjectInvalidNameInvalidUtf8, ToHexString(raw, ptr, end)));
+			return false;
+		}
+		return true;
+	}
+
+	private static string ToHexString(byte[] raw, int ptr, int end) {
+		StringBuilder b = new StringBuilder("0x");
+		//$NON-NLS-1$
+		for (int i = ptr; i < end; i++) {
+			b.Append(Strings.Format("%02x", Byte.ValueOf(raw[i])));
+		}
+		//$NON-NLS-1$
+		return b.ToString();
+	}
+
+	private void CheckNotWindowsDevice(byte[] raw, int ptr, int end, AnyObjectId id) {
+		switch (ToLower(raw[ptr])) {
+		case 'a':
+			// AUX
+			if (end - ptr >= 3 && ToLower(raw[ptr + 1]) == 'u' && ToLower(raw[ptr + 2]) == 'x' && (end - ptr == 3 || raw[ptr + 3] == '.')) {
+				Report(ObjectChecker.ErrorType.WIN32_BAD_NAME, id, JGitText.Get().corruptObjectInvalidNameAux);
+			}
+			break;
+		case 'c':
+			// CON, COM[1-9]
+			if (end - ptr >= 3 && ToLower(raw[ptr + 2]) == 'n' && ToLower(raw[ptr + 1]) == 'o' && (end - ptr == 3 || raw[ptr + 3] == '.')) {
+				Report(ObjectChecker.ErrorType.WIN32_BAD_NAME, id, JGitText.Get().corruptObjectInvalidNameCon);
+			}
+			if (end - ptr >= 4 && ToLower(raw[ptr + 2]) == 'm' && ToLower(raw[ptr + 1]) == 'o' && IsPositiveDigit(raw[ptr + 3]) && (end - ptr == 4 || raw[ptr + 4] == '.')) {
+				Report(ObjectChecker.ErrorType.WIN32_BAD_NAME, id, Strings.Format(JGitText.Get().corruptObjectInvalidNameCom, Character.ValueOf((unchecked((char)(sbyte)raw[ptr + 3])))));
+			}
+			break;
+		case 'l':
+			// LPT[1-9]
+			if (end - ptr >= 4 && ToLower(raw[ptr + 1]) == 'p' && ToLower(raw[ptr + 2]) == 't' && IsPositiveDigit(raw[ptr + 3]) && (end - ptr == 4 || raw[ptr + 4] == '.')) {
+				Report(ObjectChecker.ErrorType.WIN32_BAD_NAME, id, Strings.Format(JGitText.Get().corruptObjectInvalidNameLpt, Character.ValueOf((unchecked((char)(sbyte)raw[ptr + 3])))));
+			}
+			break;
+		case 'n':
+			// NUL
+			if (end - ptr >= 3 && ToLower(raw[ptr + 1]) == 'u' && ToLower(raw[ptr + 2]) == 'l' && (end - ptr == 3 || raw[ptr + 3] == '.')) {
+				Report(ObjectChecker.ErrorType.WIN32_BAD_NAME, id, JGitText.Get().corruptObjectInvalidNameNul);
+			}
+			break;
+		case 'p':
+			// PRN
+			if (end - ptr >= 3 && ToLower(raw[ptr + 1]) == 'r' && ToLower(raw[ptr + 2]) == 'n' && (end - ptr == 3 || raw[ptr + 3] == '.')) {
+				Report(ObjectChecker.ErrorType.WIN32_BAD_NAME, id, JGitText.Get().corruptObjectInvalidNamePrn);
+			}
+			break;
+		}
+	}
+
+	private static bool IsInvalidOnWindows(byte c) {
+		// Windows disallows "special" characters in a path component.
+		switch (c) {
+		case unchecked((byte)('"')):
+		case unchecked((byte)('*')):
+		case unchecked((byte)(':')):
+		case unchecked((byte)('<')):
+		case unchecked((byte)('>')):
+		case unchecked((byte)('?')):
+		case unchecked((byte)('\\')):
+		case unchecked((byte)('|')):
+			return true;
+		}
+		return 1 <= (sbyte)c && (sbyte)c <= 31;
+	}
+
+	private static bool IsGit(byte[] buf, int p) {
+		return ToLower(buf[p]) == 'g' && ToLower(buf[p + 1]) == 'i' && ToLower(buf[p + 2]) == 't';
+	}
+
+	/*
+	 * Check if the filename contained in buf[start:end] could be read as a
+	 * .gitmodules file when checked out to the working directory.
+	 *
+	 * This ought to be a simple comparison, but some filesystems have peculiar
+	 * rules for normalizing filenames:
+	 *
+	 * NTFS has backward-compatibility support for 8.3 synonyms of long file
+	 * names (see
+	 * https://web.archive.org/web/20160318181041/https://usn.pw/blog/gen/2015/06/09/filenames/
+	 * for details). NTFS is also case-insensitive.
+	 *
+	 * MacOS's HFS+ folds away ignorable Unicode characters in addition to case
+	 * folding.
+	 *
+	 * @param buf
+	 *            byte array to decode
+	 * @param start
+	 *            position where a supposed filename is starting
+	 * @param end
+	 *            position where a supposed filename is ending
+	 * @param id
+	 *            object id for error reporting
+	 *
+	 * @return true if the filename in buf could be a ".gitmodules" file
+	 * @throws CorruptObjectException
+	 *             if an object is corrupt
+	 */
+	private bool IsGitmodules(byte[] buf, int start, int end, AnyObjectId id) {
+		// Simple cases first.
+		if (end - start < 8) {
+			return false;
+		}
+		return (end - start == dotGitmodules.Length && RawParseUtils.Match(buf, start, dotGitmodules) != -1) || (macosx && IsMacHFSGitmodules(buf, start, end, id)) || (windows && IsNTFSGitmodules(buf, start, end));
+	}
+
+	private bool MatchLowerCase(byte[] b, int ptr, byte[] src) {
+		if (ptr + src.Length > b.Length) {
+			return false;
+		}
+		for (int i = 0; i < src.Length; i++, ptr++) {
+			if (ToLower(b[ptr]) != (sbyte)src[i]) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	// .gitmodules, case-insensitive, or an 8.3 abbreviation of the same.
+	private bool IsNTFSGitmodules(byte[] buf, int start, int end) {
+		if (end - start == 11) {
+			return MatchLowerCase(buf, start, dotGitmodules);
+		}
+		if (end - start != 8) {
+			return false;
+		}
+		// "gitmod" or a prefix of "gi7eba", followed by...
+		byte[] gitmod = new byte[] { unchecked((byte)('g')), unchecked((byte)('i')), unchecked((byte)('t')), unchecked((byte)('m')), unchecked((byte)('o')), unchecked((byte)('d')), unchecked((byte)('~')) };
+		if (MatchLowerCase(buf, start, gitmod)) {
+			start += 6;
+		}
+		else {
+			byte[] gi7eba = new byte[] { unchecked((byte)('g')), unchecked((byte)('i')), unchecked((byte)('7')), unchecked((byte)('e')), unchecked((byte)('b')), unchecked((byte)('a')) };
+			for (int i = 0; i < gi7eba.Length; i++, start++) {
+				byte c = (byte)ToLower(buf[start]);
+				if (c == '~') {
+					break;
 				}
-				if (FileMode.FromBits(thisMode).GetObjectType() == Constants.OBJ_BAD)
-				{
-					throw new CorruptObjectException("invalid mode " + thisMode);
-				}
-				int thisNameB = ptr;
-				for (; ; )
-				{
-					if (ptr == sz)
-					{
-						throw new CorruptObjectException("truncated in name");
-					}
-					byte c = raw[ptr++];
-					if (c == 0)
-					{
-						break;
-					}
-					if (c == '/')
-					{
-						throw new CorruptObjectException("name contains '/'");
-					}
-				}
-				if (thisNameB + 1 == ptr)
-				{
-					throw new CorruptObjectException("zero length name");
-				}
-				if (raw[thisNameB] == '.')
-				{
-					int nameLen = (ptr - 1) - thisNameB;
-					if (nameLen == 1)
-					{
-						throw new CorruptObjectException("invalid name '.'");
-					}
-					if (nameLen == 2 && raw[thisNameB + 1] == '.')
-					{
-						throw new CorruptObjectException("invalid name '..'");
-					}
-				}
-				if (DuplicateName(raw, thisNameB, ptr - 1))
-				{
-					throw new CorruptObjectException("duplicate entry names");
-				}
-				if (lastNameB != 0)
-				{
-					int cmp = PathCompare(raw, lastNameB, lastNameE, lastMode, thisNameB, ptr - 1, thisMode
-						);
-					if (cmp > 0)
-					{
-						throw new CorruptObjectException("incorrectly sorted");
-					}
-				}
-				lastNameB = thisNameB;
-				lastNameE = ptr - 1;
-				lastMode = thisMode;
-				ptr += Constants.OBJECT_ID_LENGTH;
-				if (ptr > sz)
-				{
-					throw new CorruptObjectException("truncated in object id");
+				if (c != gi7eba[i]) {
+					return false;
 				}
 			}
 		}
-
-		/// <summary>Check a blob for errors.</summary>
-		/// <remarks>Check a blob for errors.</remarks>
-		/// <param name="raw">the blob data. The array is never modified.</param>
-		/// <exception cref="NGit.Errors.CorruptObjectException">if any error was detected.</exception>
-		public virtual void CheckBlob(byte[] raw)
-		{
+		// ... ~ and a number
+		if (end - start < 2) {
+			return false;
 		}
+		if (buf[start] != '~') {
+			return false;
+		}
+		start++;
+		if ((sbyte)buf[start] < '1' || (sbyte)buf[start] > '9') {
+			return false;
+		}
+		start++;
+		for (; start != end; start++) {
+			if ((sbyte)buf[start] < '0' || (sbyte)buf[start] > '9') {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static bool IsGitTilde1(byte[] buf, int p, int end) {
+		if (end - p != 5) {
+			return false;
+		}
+		return ToLower(buf[p]) == 'g' && ToLower(buf[p + 1]) == 'i' && ToLower(buf[p + 2]) == 't' && buf[p + 3] == '~' && buf[p + 4] == '1';
+	}
+
+	private static bool IsNormalizedGit(byte[] raw, int ptr, int end) {
+		if (IsGit(raw, ptr)) {
+			int dots = 0;
+			bool space = false;
+			int p = end - 1;
+			for (; (ptr + 2) < p; p--) {
+				if (raw[p] == '.') {
+					dots++;
+				}
+				else if (raw[p] == ' ') {
+					space = true;
+				}
+				else {
+					break;
+				}
+			}
+			return p == ptr + 2 && (dots == 1 || space);
+		}
+		return false;
+	}
+
+	private bool Match(byte[] b, byte[] src) {
+		int r = RawParseUtils.Match(b, bufPtr.value, src);
+		if (r < 0) {
+			return false;
+		}
+		bufPtr.value = r;
+		return true;
+	}
+
+	private static char ToLower(byte b) {
+		if ('A' <= (sbyte)b && (sbyte)b <= 'Z') {
+			return (char)((sbyte)b + ('a' - 'A'));
+		}
+		return unchecked((char)(sbyte)b);
+	}
+
+	private static bool IsPositiveDigit(byte b) {
+		return '1' <= (sbyte)b && (sbyte)b <= '9';
+	}
+
+	/*
+	 * Create a new {@link org.eclipse.jgit.lib.BlobObjectChecker}.
+	 *
+	 * @return new BlobObjectChecker or null if it's not provided.
+	 * @since 4.9
+	 * @deprecated use {@link #newBlobObjectChecker(long)} instead
+	 */
+	public virtual BlobObjectChecker NewBlobObjectChecker() {
+		return null;
+	}
+
+	/*
+	 * Create a new {@link org.eclipse.jgit.lib.BlobObjectChecker} for a blob of
+	 * the given uncompressed size.
+	 * <p>
+	 * By default this delegates to {@link #newBlobObjectChecker()} for
+	 * backwards compatibility with subclasses that only override the no-arg
+	 * method. Subclasses overriding this method should handle {@code -1} when
+	 * the caller does not know the size in advance.
+	 *
+	 * @param size
+	 *            uncompressed size of the blob in bytes, or {@code -1} if the
+	 *            size is not known in advance.
+	 * @return new BlobObjectChecker, or {@code null} if blob checking is not
+	 *         provided or should be skipped for this blob.
+	 * @since 8.0
+	 */
+	public virtual BlobObjectChecker NewBlobObjectChecker(long size) {
+		return NewBlobObjectChecker();
+	}
+
+	/*
+	 * Check a blob for errors.
+	 *
+	 * <p>
+	 * This may not be called from PackParser in some cases. Use
+	 * {@link #newBlobObjectChecker(long)} instead.
+	 *
+	 * @param raw
+	 *            the blob data. The array is never modified.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             if any error was detected.
+	 */
+	public virtual void CheckBlob(byte[] raw) {
 		// We can always assume the blob is valid.
+	}
+
+	private string Normalize(byte[] raw, int ptr, int end) {
+		string n = RawParseUtils.Decode(raw, ptr, end).ToLowerCase(Locale.US);
+		return macosx ? Normalizer.Normalize(Strings.Chars(n), Normalizer.Form.NFC) : n;
+	}
+
+	/*
+	 * Get the list of ".gitmodules" files found in the pack. For each, report
+	 * its blob id (e.g. to validate its contents) and the tree where it was
+	 * found (e.g. to check if it is in the root)
+	 *
+	 * @return List of pairs of ids {@literal <tree, blob>}.
+	 *
+	 * @since 4.7.5
+	 */
+	public virtual List<GitmoduleEntry> GetGitsubmodules() {
+		return gitsubmodules;
+	}
+
+	/*
+	 * Reset the invocation-specific state from this instance. Specifically this
+	 * clears the list of .gitmodules files encountered (see
+	 * {@link #getGitsubmodules()})
+	 *
+	 * Configurations like errors to filter, skip lists or the specified O.S.
+	 * (set via {@link #setSafeForMacOS(boolean)} or
+	 * {@link #setSafeForWindows(boolean)}) are NOT cleared.
+	 *
+	 * @since 5.2
+	 */
+	public virtual void Reset() {
+		gitsubmodules.Clear();
 	}
 }

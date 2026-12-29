@@ -1,272 +1,399 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, Christian Halstrick <christian.halstrick@sap.com>
+ * Copyright (C) 2010, 2025 Stefan Lay <stefan.lay@sap.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Api;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.Collections.Generic;
-using System.IO;
-using NGit;
-using NGit.Api;
-using NGit.Api.Errors;
-using NGit.Dircache;
-using NGit.Internal;
-using NGit.Treewalk;
-using NGit.Treewalk.Filter;
 using Sharpen;
+using AndTreeFilter = NGit.Treewalk.Filter.AndTreeFilter;
+using Constants = NGit.Constants;
+using DirCache = NGit.Dircache.DirCache;
+using DirCacheBuildIterator = NGit.Dircache.DirCacheBuildIterator;
+using DirCacheBuilder = NGit.Dircache.DirCacheBuilder;
+using DirCacheEntry = NGit.Dircache.DirCacheEntry;
+using DirCacheIterator = NGit.Dircache.DirCacheIterator;
+using FileMode = NGit.FileMode;
+using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
+using FilterFailedException = NGit.Api.Errors.FilterFailedException;
+using IndexDiffFilter = NGit.Treewalk.Filter.IndexDiffFilter;
+using JGitInternalException = NGit.Api.Errors.JGitInternalException;
+using JGitText = NGit.Internal.JGitText;
+using NameConflictTreeWalk = NGit.Treewalk.NameConflictTreeWalk;
+using NoFilepatternException = NGit.Api.Errors.NoFilepatternException;
+using ObjectId = NGit.ObjectId;
+using ObjectInserter = NGit.ObjectInserter;
+using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
+using Repository = NGit.Repository;
+using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
+using TreeWalk = NGit.Treewalk.TreeWalk;
+using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
-namespace NGit.Api
-{
-	/// <summary>
-	/// A class used to execute a
-	/// <code>Add</code>
-	/// command. It has setters for all
-	/// supported options and arguments of this command and a
-	/// <see cref="Call()">Call()</see>
-	/// method
-	/// to finally execute the command. Each instance of this class should only be
-	/// used for one invocation of the command (means: one call to
-	/// <see cref="Call()">Call()</see>
-	/// )
-	/// </summary>
-	/// <seealso><a href="http://www.kernel.org/pub/software/scm/git/docs/git-add.html"
-	/// *      >Git documentation about Add</a></seealso>
-	public class AddCommand : GitCommand<DirCache>
-	{
-		private ICollection<string> filepatterns;
+/*
+ * A class used to execute a {@code Add} command. It has setters for all
+ * supported options and arguments of this command and a {@link #call()} method
+ * to finally execute the command. Each instance of this class should only be
+ * used for one invocation of the command (means: one call to {@link #call()})
+ *
+ * @see <a href="http://www.kernel.org/pub/software/scm/git/docs/git-add.html"
+ *      >Git documentation about Add</a>
+ */
+public class AddCommand : GitCommand<DirCache> {
+	private List<string> filepatterns;
 
-		private WorkingTreeIterator workingTreeIterator;
+	private WorkingTreeIterator workingTreeIterator;
 
-		private bool update = false;
+	// Update only known index entries, don't add new ones. If there's no file
+	// for an index entry, remove it: stage deletions.
+	private bool update = false;
 
-		/// <param name="repo"></param>
-		protected internal AddCommand(Repository repo) : base(repo)
-		{
-			filepatterns = new List<string>();
+	// If TRUE, also stage deletions, otherwise only update and add index
+	// entries.
+	// If not set explicitly
+	private bool? all;
+
+	// This defaults to true because it's what JGit has been doing
+	// traditionally. The C git default would be false.
+	private bool renormalize = true;
+
+	/*
+	 * Constructor for AddCommand
+	 *
+	 * @param repo
+	 *            the {@link org.eclipse.jgit.lib.Repository}
+	 */
+	public AddCommand(Repository repo) : base(repo) {
+		filepatterns = new ArrayList<string>();
+	}
+
+	/*
+	 * Add a path to a file/directory whose content should be added.
+	 * <p>
+	 * A directory name (e.g. <code>dir</code> to add <code>dir/file1</code> and
+	 * <code>dir/file2</code>) can also be given to add all files in the
+	 * directory, recursively. Fileglobs (e.g. *.c) are not yet supported.
+	 * </p>
+	 * <p>
+	 * If a pattern {@code "."} is added, all changes in the git repository's
+	 * working tree will be added.
+	 * </p>
+	 * <p>
+	 * File patterns are required unless {@code isUpdate() == true} or
+	 * {@link #setAll(boolean)} is called. If so and no file patterns are given,
+	 * all changes will be added (i.e., a file pattern of {@code "."} is
+	 * implied).
+	 * </p>
+	 *
+	 * @param filepattern
+	 *            repository-relative path of file/directory to add (with
+	 *            <code>/</code> as separator)
+	 * @return {@code this}
+	 */
+	public virtual AddCommand AddFilepattern(string filepattern) {
+		CheckCallable();
+		filepatterns.Add(filepattern);
+		return this;
+	}
+
+	/*
+	 * Add paths to a file/directory whose content should be added.
+	 *
+	 * @param patterns
+	 *            repository-relative paths of file/directory to add (with
+	 *            <code>/</code> as separator)
+	 * @return {@code this}
+	 * @since 7.6
+	 */
+	public virtual AddCommand AddFilepatterns(params string[] patterns) {
+		List.Of<string>(Objects.RequireNonNull<string[]>(patterns)).ForEach(new ConsumerLambda<string>((a0_) => this.AddFilepattern(a0_)));
+		return this;
+	}
+
+	/*
+	 * Add paths to a file/directory whose content should be added.
+	 *
+	 * @param patterns
+	 *            repository-relative paths of file/directory to add (with
+	 *            <code>/</code> as separator)
+	 * @return {@code this}
+	 * @since 7.6
+	 */
+	public virtual AddCommand AddFilepatterns(Collection<string> patterns) {
+		if (patterns != null) {
+			patterns.ForEach(new ConsumerLambda<string>((a0_) => this.AddFilepattern(a0_)));
 		}
+		return this;
+	}
 
-		/// <param name="filepattern">
-		/// File to add content from. Also a leading directory name (e.g.
-		/// dir to add dir/file1 and dir/file2) can be given to add all
-		/// files in the directory, recursively. Fileglobs (e.g. *.c) are
-		/// not yet supported.
-		/// </param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.AddCommand AddFilepattern(string filepattern)
-		{
-			CheckCallable();
-			filepatterns.AddItem(filepattern);
-			return this;
+	/*
+	 * Allow clients to provide their own implementation of a FileTreeIterator
+	 *
+	 * @param f
+	 *            a {@link org.eclipse.jgit.treewalk.WorkingTreeIterator}
+	 *            object.
+	 * @return {@code this}
+	 */
+	public virtual AddCommand SetWorkingTreeIterator(WorkingTreeIterator f) {
+		workingTreeIterator = f;
+		return this;
+	}
+
+	/*
+	 * {@inheritDoc}
+	 * <p>
+	 * Executes the {@code Add} command. Each instance of this class should only
+	 * be used for one invocation of the command. Don't call this method twice
+	 * on an instance.
+	 * </p>
+	 *
+	 * @throws JGitInternalException
+	 *             on errors, but also if {@code isUpdate() == true} _and_
+	 *             {@link #setAll(boolean)} had been called
+	 * @throws NoFilepatternException
+	 *             if no file patterns are given if {@code isUpdate() == false}
+	 *             and {@link #setAll(boolean)} was not called
+	 */
+	public override DirCache Call() {
+		CheckCallable();
+		if (update && all != null) {
+			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().illegalCombinationOfArguments, "--update", "--all/--no-all"));
+			//$NON-NLS-1$ //$NON-NLS-2$
 		}
-
-		/// <summary>Allow clients to provide their own implementation of a FileTreeIterator</summary>
-		/// <param name="f"></param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.AddCommand SetWorkingTreeIterator(WorkingTreeIterator f)
-		{
-			workingTreeIterator = f;
-			return this;
-		}
-
-		/// <summary>
-		/// Executes the
-		/// <code>Add</code>
-		/// command. Each instance of this class should only
-		/// be used for one invocation of the command. Don't call this method twice
-		/// on an instance.
-		/// </summary>
-		/// <returns>the DirCache after Add</returns>
-		/// <exception cref="NGit.Api.Errors.GitAPIException"></exception>
-		/// <exception cref="NGit.Api.Errors.NoFilepatternException"></exception>
-		public override DirCache Call()
-		{
-			if (filepatterns.IsEmpty())
-			{
-				throw new NoFilepatternException(JGitText.Get().atLeastOnePatternIsRequired);
-			}
-			CheckCallable();
-			DirCache dc = null;
-			bool addAll = false;
-			if (filepatterns.Contains("."))
-			{
+		bool addAll;
+		if (filepatterns.IsEmpty()) {
+			if (update || all != null) {
 				addAll = true;
 			}
-			ObjectInserter inserter = repo.NewObjectInserter();
-			try
+			else {
+				throw new NoFilepatternException(JGitText.Get().atLeastOnePatternIsRequired);
+			}
+		}
+		else {
+			addAll = filepatterns.Contains(".");
+			//$NON-NLS-1$
+			if (all == null && !update) {
+				all = Boolean.TRUE;
+			}
+		}
+		bool stageDeletions = update || (all != null && all.BooleanValue());
+		DirCache dc = null;
+		try {
+			using (ObjectInserter inserter = repo.NewObjectInserter())
+			using (NameConflictTreeWalk tw = new NameConflictTreeWalk(repo))
 			{
+				tw.SetOperationType(TreeWalk.OperationType.CHECKIN_OP);
 				dc = repo.LockDirCache();
-				DirCacheIterator c;
 				DirCacheBuilder builder = dc.Builder();
-				TreeWalk tw = new TreeWalk(repo);
 				tw.AddTree(new DirCacheBuildIterator(builder));
-				if (workingTreeIterator == null)
-				{
+				if (workingTreeIterator == null) {
 					workingTreeIterator = new FileTreeIterator(repo);
 				}
+				workingTreeIterator.SetDirCacheIterator(tw, 0);
 				tw.AddTree(workingTreeIterator);
-				tw.Recursive = true;
-				if (!addAll)
-				{
-					tw.Filter = PathFilterGroup.CreateFromStrings(filepatterns);
+				TreeFilter pathFilter = null;
+				if (!addAll) {
+					pathFilter = PathFilterGroup.CreateFromStrings(filepatterns);
 				}
-				string lastAddedFile = null;
-				while (tw.Next())
-				{
-					string path = tw.PathString;
-					WorkingTreeIterator f = tw.GetTree<WorkingTreeIterator>(1);
-					if (tw.GetTree<DirCacheIterator>(0) == null && f != null && f.IsEntryIgnored())
-					{
+				if (!renormalize) {
+					if (pathFilter == null) {
+						tw.SetFilter(new IndexDiffFilter(0, 1));
 					}
-					else
-					{
+					else {
+						tw.SetFilter(AndTreeFilter.Create(new IndexDiffFilter(0, 1), pathFilter));
+					}
+				}
+				else if (pathFilter != null) {
+					tw.SetFilter(pathFilter);
+				}
+				byte[] lastAdded = null;
+				while (tw.Next()) {
+					DirCacheIterator c = tw.GetTree<DirCacheIterator>(0, typeof(DirCacheIterator));
+					WorkingTreeIterator f = tw.GetTree<WorkingTreeIterator>(1, typeof(WorkingTreeIterator));
+					if (c == null && f != null && f.IsEntryIgnored()) {
 						// file is not in index but is ignored, do nothing
+						continue;
+					}
+					else if (c == null && update) {
+						// Only update of existing entries was requested.
+						continue;
+					}
+					DirCacheEntry entry = c != null ? c.GetDirCacheEntry() : null;
+					if (entry != null && entry.GetStage() > 0 && lastAdded != null && lastAdded.Length == tw.GetPathLength() && tw.IsPathPrefix(lastAdded, lastAdded.Length) == 0) {
 						// In case of an existing merge conflict the
 						// DirCacheBuildIterator iterates over all stages of
 						// this path, we however want to add only one
 						// new DirCacheEntry per path.
-						if (!(path.Equals(lastAddedFile)))
+						continue;
+					}
+					if (tw.IsSubtree() && !tw.IsDirectoryFileConflict()) {
+						tw.EnterSubtree();
+						continue;
+					}
+					if (f == null) {
+						// working tree file does not exist
+						if (entry != null && (!stageDeletions || FileMode.GITLINK == entry.GetFileMode())) {
+							builder.Add(entry);
+						}
+						continue;
+					}
+					if (entry != null && entry.IsAssumeValid()) {
+						// Index entry is marked assume valid. Even though
+						// the user specified the file to be added JGit does
+						// not consider the file for addition.
+						builder.Add(entry);
+						continue;
+					}
+					if ((f.GetEntryRawMode() == FileMode.TYPE_TREE && f.GetIndexFileMode(c) != FileMode.GITLINK) || (f.GetEntryRawMode() == FileMode.TYPE_GITLINK && f.GetIndexFileMode(c) == FileMode.TREE)) {
+						// Index entry exists and is symlink, gitlink or file,
+						// otherwise the tree would have been entered above.
+						// Replace the index entry by diving into tree of files.
+						tw.EnterSubtree();
+						continue;
+					}
+					byte[] path = tw.GetRawPath();
+					if (entry == null || entry.GetStage() > 0) {
+						entry = new DirCacheEntry(path);
+					}
+					FileMode mode = f.GetIndexFileMode(c);
+					entry.SetFileMode(mode);
+					if (FileMode.GITLINK != mode) {
+						entry.SetLength(f.GetEntryLength());
+						entry.SetLastModified(f.GetEntryLastModifiedInstant());
+						long len = f.GetEntryContentLength();
+						// We read and filter the content multiple times.
+						// f.getEntryContentLength() reads and filters the input and
+						// inserter.insert(...) does it again. That's because an
+						// ObjectInserter needs to know the length before it starts
+						// inserting. TODO: Fix this by using Buffers.
+						using (InputStream @in = f.OpenEntryStream())
 						{
-							if (!(update && tw.GetTree<DirCacheIterator>(0) == null))
-							{
-								c = tw.GetTree<DirCacheIterator>(0);
-								if (f != null)
-								{
-									// the file exists
-									long sz = f.GetEntryLength();
-									DirCacheEntry entry = new DirCacheEntry(path);
-									if (c == null || c.GetDirCacheEntry() == null || !c.GetDirCacheEntry().IsAssumeValid)
-									{
-										FileMode mode = f.GetIndexFileMode(c);
-										entry.FileMode = mode;
-										if (FileMode.GITLINK != mode)
-										{
-											entry.SetLength(sz);
-											entry.LastModified = f.GetEntryLastModified();
-											long contentSize = f.GetEntryContentLength();
-											InputStream @in = f.OpenEntryStream();
-											try
-											{
-												entry.SetObjectId(inserter.Insert(Constants.OBJ_BLOB, contentSize, @in));
-											}
-											finally
-											{
-												@in.Close();
-											}
-										}
-										else
-										{
-											entry.SetObjectId(f.EntryObjectId);
-										}
-										builder.Add(entry);
-										lastAddedFile = path;
-									}
-									else
-									{
-										builder.Add(c.GetDirCacheEntry());
-									}
-								}
-								else
-								{
-									if (c != null && (!update || FileMode.GITLINK == c.EntryFileMode))
-									{
-										builder.Add(c.GetDirCacheEntry());
-									}
-								}
-							}
+							ObjectId id = inserter.Insert(Constants.OBJ_BLOB, len, @in);
+							entry.SetObjectId(id);
 						}
 					}
+					else {
+						entry.SetLength(0);
+						entry.SetLastModified(Instant.OfEpochSecond(0));
+						entry.SetObjectId(f.GetEntryObjectId());
+					}
+					builder.Add(entry);
+					lastAdded = path;
 				}
 				inserter.Flush();
 				builder.Commit();
 				SetCallable(false);
 			}
-			catch (IOException e)
-			{
-				throw new JGitInternalException(JGitText.Get().exceptionCaughtDuringExecutionOfAddCommand
-					, e);
+		}
+		catch (System.IO.IOException e) {
+			System.Exception cause = e.GetCause();
+			if (cause != null && cause is FilterFailedException) {
+				throw (FilterFailedException)cause;
 			}
-			finally
-			{
-				inserter.Release();
-				if (dc != null)
-				{
-					dc.Unlock();
-				}
+			throw new JGitInternalException(JGitText.Get().exceptionCaughtDuringExecutionOfAddCommand, e);
+		}
+		finally {
+			if (dc != null) {
+				dc.Unlock();
 			}
-			return dc;
 		}
+		return dc;
+	}
 
-		/// <param name="update">
-		/// If set to true, the command only matches
-		/// <code>filepattern</code>
-		/// against already tracked files in the index rather than the
-		/// working tree. That means that it will never stage new files,
-		/// but that it will stage modified new contents of tracked files
-		/// and that it will remove files from the index if the
-		/// corresponding files in the working tree have been removed.
-		/// In contrast to the git command line a
-		/// <code>filepattern</code>
-		/// must
-		/// exist also if update is set to true as there is no
-		/// concept of a working directory here.
-		/// </param>
-		/// <returns>
-		/// 
-		/// <code>this</code>
-		/// </returns>
-		public virtual NGit.Api.AddCommand SetUpdate(bool update)
-		{
-			this.update = update;
-			return this;
-		}
+	/*
+	 * Set whether to only match against already tracked files. If
+	 * {@code update == true}, re-sets a previous {@link #setAll(boolean)}.
+	 *
+	 * @param update
+	 *            If set to true, the command only matches {@code filepattern}
+	 *            against already tracked files in the index rather than the
+	 *            working tree. That means that it will never stage new files,
+	 *            but that it will stage modified new contents of tracked files
+	 *            and that it will remove files from the index if the
+	 *            corresponding files in the working tree have been removed. In
+	 *            contrast to the git command line a {@code filepattern} must
+	 *            exist also if update is set to true as there is no concept of
+	 *            a working directory here.
+	 * @return {@code this}
+	 */
+	public virtual AddCommand SetUpdate(bool update) {
+		this.update = update;
+		return this;
+	}
 
-		/// <returns>is the parameter update is set</returns>
-		public virtual bool IsUpdate()
-		{
-			return update;
-		}
+	/*
+	 * Whether to only match against already tracked files
+	 *
+	 * @return whether to only match against already tracked files
+	 */
+	public virtual bool IsUpdate() {
+		return update;
+	}
+
+	/*
+	 * Defines whether the command will renormalize by re-applying the "clean"
+	 * process to tracked files.
+	 * <p>
+	 * This does not automatically call {@link #setUpdate(boolean)}.
+	 * </p>
+	 *
+	 * @param renormalize
+	 *            whether to renormalize tracked files
+	 * @return {@code this}
+	 * @since 6.6
+	 */
+	public virtual AddCommand SetRenormalize(bool renormalize) {
+		this.renormalize = renormalize;
+		return this;
+	}
+
+	/*
+	 * Tells whether the command will renormalize by re-applying the "clean"
+	 * process to tracked files.
+	 * <p>
+	 * For legacy reasons, this is {@code true} by default.
+	 * </p>
+	 * <p>
+	 * This setting is independent of {@link #isUpdate()}. In C git,
+	 * command-line option --renormalize implies --update.
+	 * </p>
+	 *
+	 * @return whether files will be renormalized
+	 * @since 6.6
+	 */
+	public virtual bool IsRenormalize() {
+		return renormalize;
+	}
+
+	/*
+	 * Defines whether the command will use '--all' mode: update existing index
+	 * entries, add new entries, and remove index entries for which there is no
+	 * file. (In other words: also stage deletions.)
+	 * <p>
+	 * The setting is independent of {@link #setUpdate(boolean)}.
+	 * </p>
+	 *
+	 * @param all
+	 *            whether to enable '--all' mode
+	 * @return {@code this}
+	 * @since 7.2
+	 */
+	public virtual AddCommand SetAll(bool all) {
+		this.all = Boolean.ValueOf(all);
+		return this;
+	}
+
+	/*
+	 * Tells whether '--all' has been set for this command.
+	 *
+	 * @return {@code true} if it was set; {@code false} otherwise
+	 * @since 7.2
+	 */
+	public virtual bool IsAll() {
+		return all != null && all.BooleanValue();
 	}
 }

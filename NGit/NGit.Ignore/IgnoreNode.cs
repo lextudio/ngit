@@ -1,157 +1,186 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, 2021 Red Hat Inc. and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Ignore;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.Collections.Generic;
-using NGit;
-using NGit.Ignore;
 using Sharpen;
+using InvalidPatternException = NGit.Errors.InvalidPatternException;
+using JGitText = NGit.Internal.JGitText;
 
-namespace NGit.Ignore
-{
-	/// <summary>Represents a bundle of ignore rules inherited from a base directory.</summary>
-	/// <remarks>
-	/// Represents a bundle of ignore rules inherited from a base directory.
-	/// This class is not thread safe, it maintains state about the last match.
-	/// </remarks>
-	public class IgnoreNode
-	{
-		/// <summary>
-		/// Result from
-		/// <see cref="IsIgnored(string, bool)">IsIgnored(string, bool)</see>
-		/// .
-		/// </summary>
-		public enum MatchResult
-		{
-			NOT_IGNORED,
-			IGNORED,
-			CHECK_PARENT
+/*
+ * Represents a bundle of ignore rules inherited from a base directory.
+ *
+ * This class is not thread safe, it maintains state about the last match.
+ */
+public class IgnoreNode {
+	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(IgnoreNode));
+
+	/* Result from {@link IgnoreNode#isIgnored(String, boolean)}. */
+	public class MatchResult : Sharpen.Enum {
+		/* The file is not ignored, due to a rule saying its not ignored. */
+		public static readonly MatchResult NOT_IGNORED = (MatchResult)new MatchResult().Init("NOT_IGNORED", 0);
+
+		/* The file is ignored due to a rule in this node. */
+		public static readonly MatchResult IGNORED = (MatchResult)new MatchResult().Init("IGNORED", 1);
+
+		/* The ignore status is unknown, check inherited rules. */
+		public static readonly MatchResult CHECK_PARENT = (MatchResult)new MatchResult().Init("CHECK_PARENT", 2);
+
+		/*
+		 * The first previous (parent) ignore rule match (if any) should be
+		 * negated, and then inherited rules applied.
+		 *
+		 * @since 3.6
+		 */
+		public static readonly MatchResult CHECK_PARENT_NEGATE_FIRST_MATCH = (MatchResult)new MatchResult().Init("CHECK_PARENT_NEGATE_FIRST_MATCH", 3);
+
+		private static readonly MatchResult[] values_ = { NOT_IGNORED, IGNORED, CHECK_PARENT, CHECK_PARENT_NEGATE_FIRST_MATCH };
+
+		public static MatchResult[] Values() {
+			return (MatchResult[])values_.Clone();
 		}
 
-		/// <summary>The rules that have been parsed into this node.</summary>
-		/// <remarks>The rules that have been parsed into this node.</remarks>
-		private readonly IList<IgnoreRule> rules;
-
-		/// <summary>Create an empty ignore node with no rules.</summary>
-		/// <remarks>Create an empty ignore node with no rules.</remarks>
-		public IgnoreNode()
-		{
-			rules = new AList<IgnoreRule>();
+		public static MatchResult ValueOf(string name) {
+			return (MatchResult)Sharpen.Enum.ValueOf(typeof(MatchResult), name);
 		}
+	}
 
-		/// <summary>Create an ignore node with given rules.</summary>
-		/// <remarks>Create an ignore node with given rules.</remarks>
-		/// <param name="rules">list of rules.</param>
-		public IgnoreNode(IList<IgnoreRule> rules)
-		{
-			this.rules = rules;
-		}
+	/* The rules that have been parsed into this node. */
+	private readonly List<FastIgnoreRule> rules;
 
-		/// <summary>Parse files according to gitignore standards.</summary>
-		/// <remarks>Parse files according to gitignore standards.</remarks>
-		/// <param name="in">
-		/// input stream holding the standard ignore format. The caller is
-		/// responsible for closing the stream.
-		/// </param>
-		/// <exception cref="System.IO.IOException">Error thrown when reading an ignore file.
-		/// 	</exception>
-		public virtual void Parse(InputStream @in)
-		{
-			BufferedReader br = AsReader(@in);
-			string txt;
-			while ((txt = br.ReadLine()) != null)
-			{
-				txt = txt.Trim();
-				if (txt.Length > 0 && !txt.StartsWith("#"))
-				{
-					rules.AddItem(new IgnoreRule(txt));
+	/*
+	 * Create an empty ignore node with no rules.
+	 */
+	public IgnoreNode() : this(new ArrayList<FastIgnoreRule>()) {
+	}
+
+	/*
+	 * Create an ignore node with given rules.
+	 *
+	 * @param rules
+	 *            list of rules.
+	 */
+	public IgnoreNode(List<FastIgnoreRule> rules) {
+		this.rules = rules;
+	}
+
+	/*
+	 * Parse files according to gitignore standards.
+	 *
+	 * @param in
+	 *            input stream holding the standard ignore format. The caller is
+	 *            responsible for closing the stream.
+	 * @throws java.io.IOException
+	 *             Error thrown when reading an ignore file.
+	 */
+	public virtual void Parse(InputStream @in) {
+		Parse(null, @in);
+	}
+
+	/*
+	 * Parse files according to gitignore standards.
+	 *
+	 * @param sourceName
+	 *            identifying the source of the stream
+	 * @param in
+	 *            input stream holding the standard ignore format. The caller is
+	 *            responsible for closing the stream.
+	 * @throws java.io.IOException
+	 *             Error thrown when reading an ignore file.
+	 * @since 5.11
+	 */
+	public virtual void Parse(string sourceName, InputStream @in) {
+		BufferedReader br = AsReader(@in);
+		string txt;
+		int lineNumber = 1;
+		while ((txt = br.ReadLine()) != null) {
+			if (txt.Length > 0 && !txt.StartsWithOrdinal("#") && !txt.Equals("/")) {
+				//$NON-NLS-1$ //$NON-NLS-2$
+				FastIgnoreRule rule = new FastIgnoreRule();
+				try {
+					rule.Parse(txt);
+				}
+				catch (InvalidPatternException e) {
+					if (sourceName != null) {
+						LOG.Error(MessageFormat.Format(JGitText.Get().badIgnorePatternFull, sourceName, Integer.ToString(lineNumber), e.GetPattern(), e.Message), e);
+					}
+					else {
+						LOG.Error(MessageFormat.Format(JGitText.Get().badIgnorePattern, e.GetPattern()), e);
+					}
+				}
+				if (!rule.IsEmpty()) {
+					rules.Add(rule);
 				}
 			}
+			lineNumber++;
 		}
+	}
 
-		private static BufferedReader AsReader(InputStream @in)
-		{
-			return new BufferedReader(new InputStreamReader(@in, Constants.CHARSET));
-		}
+	private static BufferedReader AsReader(InputStream @in) {
+		return new BufferedReader(new InputStreamReader(@in, StandardCharsets.UTF_8));
+	}
 
-		/// <returns>list of all ignore rules held by this node.</returns>
-		public virtual IList<IgnoreRule> GetRules()
-		{
-			return Sharpen.Collections.UnmodifiableList(rules);
-		}
+	/*
+	 * Get list of all ignore rules held by this node
+	 *
+	 * @return list of all ignore rules held by this node
+	 */
+	public virtual List<FastIgnoreRule> GetRules() {
+		return Collections.UnmodifiableList(rules);
+	}
 
-		/// <summary>Determine if an entry path matches an ignore rule.</summary>
-		/// <remarks>Determine if an entry path matches an ignore rule.</remarks>
-		/// <param name="entryPath">
-		/// the path to test. The path must be relative to this ignore
-		/// node's own repository path, and in repository path format
-		/// (uses '/' and not '\').
-		/// </param>
-		/// <param name="isDirectory">true if the target item is a directory.</param>
-		/// <returns>status of the path.</returns>
-		public virtual IgnoreNode.MatchResult IsIgnored(string entryPath, bool isDirectory
-			)
-		{
-			if (rules.IsEmpty())
-			{
-				return IgnoreNode.MatchResult.CHECK_PARENT;
-			}
-			// Parse rules in the reverse order that they were read
-			for (int i = rules.Count - 1; i > -1; i--)
-			{
-				IgnoreRule rule = rules[i];
-				if (rule.IsMatch(entryPath, isDirectory))
-				{
-					if (rule.GetResult())
-					{
-						return IgnoreNode.MatchResult.IGNORED;
-					}
-					else
-					{
-						return IgnoreNode.MatchResult.NOT_IGNORED;
-					}
-				}
-			}
+	/*
+	 * Determine if an entry path matches an ignore rule.
+	 *
+	 * @param entryPath
+	 *            the path to test. The path must be relative to this ignore
+	 *            node's own repository path, and in repository path format
+	 *            (uses '/' and not '\').
+	 * @param isDirectory
+	 *            true if the target item is a directory.
+	 * @return status of the path.
+	 */
+	public virtual IgnoreNode.MatchResult IsIgnored(string entryPath, bool isDirectory) {
+		bool? result = CheckIgnored(entryPath, isDirectory);
+		if (result == null) {
 			return IgnoreNode.MatchResult.CHECK_PARENT;
 		}
+		return result.BooleanValue() ? IgnoreNode.MatchResult.IGNORED : IgnoreNode.MatchResult.NOT_IGNORED;
+	}
+
+	/*
+	 * Determine if an entry path matches an ignore rule.
+	 *
+	 * @param entryPath
+	 *            the path to test. The path must be relative to this ignore
+	 *            node's own repository path, and in repository path format
+	 *            (uses '/' and not '\').
+	 * @param isDirectory
+	 *            true if the target item is a directory.
+	 * @return Boolean.TRUE, if the entry is ignored; Boolean.FALSE, if the
+	 *         entry is forced to be not ignored (negated match); or null, if
+	 *         undetermined
+	 * @since 4.11
+	 */
+	public virtual bool? CheckIgnored(string entryPath, bool isDirectory) {
+		// Parse rules in the reverse order that they were read because later
+		// rules have higher priority
+		for (int i = rules.Size() - 1; i > -1; i--) {
+			FastIgnoreRule rule = rules.Get(i);
+			if (rule.IsMatch(entryPath, isDirectory, true)) {
+				return Boolean.ValueOf(rule.GetResult());
+			}
+		}
+		return null;
+	}
+
+	public override string ToString() {
+		return rules.ToString();
 	}
 }

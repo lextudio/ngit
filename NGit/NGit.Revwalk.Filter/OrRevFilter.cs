@@ -1,228 +1,165 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2007, Robin Rosenberg <robin.rosenberg@dewire.com>
+ * Copyright (C) 2008, Shawn O. Pearce <spearce@spearce.org> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Revwalk.Filter;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System;
-using System.Collections.Generic;
-using System.Text;
-using NGit.Internal;
-using NGit.Revwalk;
-using NGit.Revwalk.Filter;
 using Sharpen;
+using JGitText = NGit.Internal.JGitText;
+using RevCommit = NGit.Revwalk.RevCommit;
+using RevWalk = NGit.Revwalk.RevWalk;
 
-namespace NGit.Revwalk.Filter
-{
-	/// <summary>Includes a commit if any subfilters include the same commit.</summary>
-	/// <remarks>
-	/// Includes a commit if any subfilters include the same commit.
-	/// <p>
-	/// Classic shortcut behavior is used, so evaluation of the
-	/// <see cref="RevFilter.Include(NGit.Revwalk.RevWalk, NGit.Revwalk.RevCommit)">RevFilter.Include(NGit.Revwalk.RevWalk, NGit.Revwalk.RevCommit)
-	/// 	</see>
-	/// method stops as soon as a true
-	/// result is obtained. Applications can improve filtering performance by placing
-	/// faster filters that are more likely to accept a result earlier in the list.
-	/// </remarks>
-	public abstract class OrRevFilter : RevFilter
-	{
-		/// <summary>Create a filter with two filters, one of which must match.</summary>
-		/// <remarks>Create a filter with two filters, one of which must match.</remarks>
-		/// <param name="a">first filter to test.</param>
-		/// <param name="b">second filter to test.</param>
-		/// <returns>a filter that must match at least one input filter.</returns>
-		public static RevFilter Create(RevFilter a, RevFilter b)
-		{
-			if (a == ALL || b == ALL)
-			{
-				return ALL;
-			}
-			return new OrRevFilter.Binary(a, b);
+/*
+ * Includes a commit if any subfilters include the same commit.
+ * <p>
+ * Classic shortcut behavior is used, so evaluation of the
+ * {@link org.eclipse.jgit.revwalk.filter.RevFilter#include(RevWalk, RevCommit)}
+ * method stops as soon as a true result is obtained. Applications can improve
+ * filtering performance by placing faster filters that are more likely to
+ * accept a result earlier in the list.
+ */
+public abstract class OrRevFilter : RevFilter {
+	/*
+	 * Create a filter with two filters, one of which must match.
+	 *
+	 * @param a
+	 *            first filter to test.
+	 * @param b
+	 *            second filter to test.
+	 * @return a filter that must match at least one input filter.
+	 */
+	public static RevFilter Create(RevFilter a, RevFilter b) {
+		if (a == RevFilter.ALL || b == RevFilter.ALL) {
+			return RevFilter.ALL;
+		}
+		return new OrRevFilter.Binary(a, b);
+	}
+
+	/*
+	 * Create a filter around many filters, one of which must match.
+	 *
+	 * @param list
+	 *            list of filters to match against. Must contain at least 2
+	 *            filters.
+	 * @return a filter that must match at least one input filter.
+	 */
+	public static RevFilter Create(RevFilter[] list) {
+		if (list.Length == 2) {
+			return Create(list[0], list[1]);
+		}
+		if (list.Length < 2) {
+			throw new System.ArgumentException(JGitText.Get().atLeastTwoFiltersNeeded);
+		}
+		RevFilter[] subfilters = new RevFilter[list.Length];
+		JavaSystem.Arraycopy(list, 0, subfilters, 0, list.Length);
+		return new OrRevFilter.List(subfilters);
+	}
+
+	/*
+	 * Create a filter around many filters, one of which must match.
+	 *
+	 * @param list
+	 *            list of filters to match against. Must contain at least 2
+	 *            filters.
+	 * @return a filter that must match at least one input filter.
+	 */
+	public static RevFilter Create(Collection<RevFilter> list) {
+		if (list.Size() < 2) {
+			throw new System.ArgumentException(JGitText.Get().atLeastTwoFiltersNeeded);
+		}
+		RevFilter[] subfilters = new RevFilter[list.Size()];
+		list.ToArray<RevFilter>(subfilters);
+		if (subfilters.Length == 2) {
+			return Create(subfilters[0], subfilters[1]);
+		}
+		return new OrRevFilter.List(subfilters);
+	}
+
+	internal class Binary : OrRevFilter {
+		internal readonly RevFilter a;
+
+		internal readonly RevFilter b;
+
+		internal readonly bool requiresCommitBody;
+
+		internal Binary(RevFilter one, RevFilter two) {
+			a = one;
+			b = two;
+			requiresCommitBody = a.RequiresCommitBody() || b.RequiresCommitBody();
 		}
 
-		/// <summary>Create a filter around many filters, one of which must match.</summary>
-		/// <remarks>Create a filter around many filters, one of which must match.</remarks>
-		/// <param name="list">
-		/// list of filters to match against. Must contain at least 2
-		/// filters.
-		/// </param>
-		/// <returns>a filter that must match at least one input filter.</returns>
-		public static RevFilter Create(RevFilter[] list)
-		{
-			if (list.Length == 2)
-			{
-				return Create(list[0], list[1]);
-			}
-			if (list.Length < 2)
-			{
-				throw new ArgumentException(JGitText.Get().atLeastTwoFiltersNeeded);
-			}
-			RevFilter[] subfilters = new RevFilter[list.Length];
-			System.Array.Copy(list, 0, subfilters, 0, list.Length);
-			return new OrRevFilter.List(subfilters);
+		public override bool Include(RevWalk walker, RevCommit c) {
+			return a.Include(walker, c) || b.Include(walker, c);
 		}
 
-		/// <summary>Create a filter around many filters, one of which must match.</summary>
-		/// <remarks>Create a filter around many filters, one of which must match.</remarks>
-		/// <param name="list">
-		/// list of filters to match against. Must contain at least 2
-		/// filters.
-		/// </param>
-		/// <returns>a filter that must match at least one input filter.</returns>
-		public static RevFilter Create(ICollection<RevFilter> list)
-		{
-			if (list.Count < 2)
-			{
-				throw new ArgumentException(JGitText.Get().atLeastTwoFiltersNeeded);
-			}
-			RevFilter[] subfilters = new RevFilter[list.Count];
-			Sharpen.Collections.ToArray(list, subfilters);
-			if (subfilters.Length == 2)
-			{
-				return Create(subfilters[0], subfilters[1]);
-			}
-			return new OrRevFilter.List(subfilters);
+		public override bool RequiresCommitBody() {
+			return requiresCommitBody;
 		}
 
-		private class Binary : OrRevFilter
-		{
-			private readonly RevFilter a;
-
-			private readonly RevFilter b;
-
-			private readonly bool requiresCommitBody;
-
-			internal Binary(RevFilter one, RevFilter two)
-			{
-				a = one;
-				b = two;
-				requiresCommitBody = a.RequiresCommitBody() || b.RequiresCommitBody();
-			}
-
-			/// <exception cref="NGit.Errors.MissingObjectException"></exception>
-			/// <exception cref="NGit.Errors.IncorrectObjectTypeException"></exception>
-			/// <exception cref="System.IO.IOException"></exception>
-			public override bool Include(RevWalk walker, RevCommit c)
-			{
-				return a.Include(walker, c) || b.Include(walker, c);
-			}
-
-			public override bool RequiresCommitBody()
-			{
-				return requiresCommitBody;
-			}
-
-			public override RevFilter Clone()
-			{
-				return new OrRevFilter.Binary(a.Clone(), b.Clone());
-			}
-
-			public override string ToString()
-			{
-				return "(" + a.ToString() + " OR " + b.ToString() + ")";
-			}
+		public override RevFilter Clone() {
+			return new OrRevFilter.Binary(a.Clone(), b.Clone());
 		}
 
-		private class List : OrRevFilter
-		{
-			private readonly RevFilter[] subfilters;
+		public override string ToString() {
+			return "(" + a.ToString() + " OR " + b.ToString() + ")";
+		}
+	}
 
-			private readonly bool requiresCommitBody;
+	internal class List : OrRevFilter {
+		internal readonly RevFilter[] subfilters;
 
-			internal List(RevFilter[] list)
-			{
-				subfilters = list;
-				bool rcb = false;
-				foreach (RevFilter filter in subfilters)
-				{
-					rcb |= filter.RequiresCommitBody();
+		internal readonly bool requiresCommitBody;
+
+		internal List(RevFilter[] list) {
+			subfilters = list;
+			bool rcb = false;
+			foreach (RevFilter filter in subfilters) {
+				rcb |= filter.RequiresCommitBody();
+			}
+			requiresCommitBody = rcb;
+		}
+
+		public override bool Include(RevWalk walker, RevCommit c) {
+			foreach (RevFilter f in subfilters) {
+				if (f.Include(walker, c)) {
+					return true;
 				}
-				requiresCommitBody = rcb;
 			}
+			return false;
+		}
 
-			/// <exception cref="NGit.Errors.MissingObjectException"></exception>
-			/// <exception cref="NGit.Errors.IncorrectObjectTypeException"></exception>
-			/// <exception cref="System.IO.IOException"></exception>
-			public override bool Include(RevWalk walker, RevCommit c)
-			{
-				foreach (RevFilter f in subfilters)
-				{
-					if (f.Include(walker, c))
-					{
-						return true;
-					}
+		public override bool RequiresCommitBody() {
+			return requiresCommitBody;
+		}
+
+		public override RevFilter Clone() {
+			RevFilter[] s = new RevFilter[subfilters.Length];
+			for (int i = 0; i < s.Length; i++) {
+				s[i] = subfilters[i].Clone();
+			}
+			return new OrRevFilter.List(s);
+		}
+
+		public override string ToString() {
+			StringBuilder r = new StringBuilder();
+			r.Append("(");
+			//$NON-NLS-1$
+			for (int i = 0; i < subfilters.Length; i++) {
+				if (i > 0) {
+					r.Append(" OR ");
 				}
-				return false;
+				//$NON-NLS-1$
+				r.Append(subfilters[i].ToString());
 			}
-
-			public override bool RequiresCommitBody()
-			{
-				return requiresCommitBody;
-			}
-
-			public override RevFilter Clone()
-			{
-				RevFilter[] s = new RevFilter[subfilters.Length];
-				for (int i = 0; i < s.Length; i++)
-				{
-					s[i] = subfilters[i].Clone();
-				}
-				return new OrRevFilter.List(s);
-			}
-
-			public override string ToString()
-			{
-				StringBuilder r = new StringBuilder();
-				r.Append("(");
-				for (int i = 0; i < subfilters.Length; i++)
-				{
-					if (i > 0)
-					{
-						r.Append(" OR ");
-					}
-					r.Append(subfilters[i].ToString());
-				}
-				r.Append(")");
-				return r.ToString();
-			}
+			r.Append(")");
+			//$NON-NLS-1$
+			return r.ToString();
 		}
 	}
 }

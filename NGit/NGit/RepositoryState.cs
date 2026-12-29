@@ -1,540 +1,555 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2008, Mike Ralphson <mike@abacus.co.uk>
+ * Copyright (C) 2008, Robin Rosenberg <robin.rosenberg.lists@dewire.com>
+ * Copyright (C) 2007, Robin Rosenberg <robin.rosenberg@dewire.com>
+ * Copyright (C) 2008, Shawn O. Pearce <spearce@spearce.org> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using NGit;
-using NGit.Internal;
 using Sharpen;
+using JGitText = NGit.Internal.JGitText;
 
-namespace NGit
-{
-	/// <summary>
-	/// Important state of the repository that affects what can and cannot bed
-	/// done.
-	/// </summary>
-	/// <remarks>
-	/// Important state of the repository that affects what can and cannot bed
-	/// done. This is things like unhandled conflicted merges and unfinished rebase.
-	/// The granularity and set of states are somewhat arbitrary. The methods
-	/// on the state are the only supported means of deciding what to do.
-	/// </remarks>
-	public abstract class RepositoryState
-	{
-		/// <summary>Has no work tree and cannot be used for normal editing.</summary>
-		/// <remarks>Has no work tree and cannot be used for normal editing.</remarks>
-		public static RepositoryState BARE = new RepositoryState.BARE_Class();
-
-		internal class BARE_Class : RepositoryState
-		{
-			public override bool CanCheckout()
-			{
-				return false;
-			}
-
-			public override bool CanResetHead()
-			{
-				return false;
-			}
-
-			public override bool CanCommit()
-			{
-				return false;
-			}
-
-			public override bool CanAmend()
-			{
-				return false;
-			}
-
-			public override string GetDescription()
-			{
-				return "Bare";
-			}
-
-			public override string Name()
-			{
-				return "BARE";
-			}
+/*
+ * Important state of the repository that affects what can and cannot bed
+ * done. This is things like unhandled conflicted merges and unfinished rebase.
+ *
+ * The granularity and set of states are somewhat arbitrary. The methods
+ * on the state are the only supported means of deciding what to do.
+ */
+public abstract class RepositoryState : Sharpen.Enum {
+	internal sealed class RepositoryState_1 : RepositoryState {
+		internal RepositoryState_1() {
 		}
 
-		/// <summary>A safe state for working normally</summary>
-		public static RepositoryState SAFE = new RepositoryState.SAFE_Class();
-
-		internal class SAFE_Class : RepositoryState
-		{
-			public override bool CanCheckout()
-			{
-				return true;
-			}
-
-			public override bool CanResetHead()
-			{
-				return true;
-			}
-
-			public override bool CanCommit()
-			{
-				return true;
-			}
-
-			public override bool CanAmend()
-			{
-				return true;
-			}
-
-			public override string GetDescription()
-			{
-				return JGitText.Get().repositoryState_normal;
-			}
-
-			public override string Name()
-			{
-				return "SAFE";
-			}
+		public override bool CanCheckout() {
+			return false;
 		}
 
-		/// <summary>An unfinished merge.</summary>
-		/// <remarks>An unfinished merge. Must resolve or reset before continuing normally</remarks>
-		public static RepositoryState MERGING = new RepositoryState.MERGING_Class();
-
-		internal class MERGING_Class : RepositoryState
-		{
-			public override bool CanCheckout()
-			{
-				return false;
-			}
-
-			public override bool CanResetHead()
-			{
-				return true;
-			}
-
-			public override bool CanCommit()
-			{
-				return false;
-			}
-
-			public override bool CanAmend()
-			{
-				return false;
-			}
-
-			public override string GetDescription()
-			{
-				return JGitText.Get().repositoryState_conflicts;
-			}
-
-			public override string Name()
-			{
-				return "MERGING";
-			}
+		public override bool CanResetHead() {
+			return false;
 		}
 
-		/// <summary>An merge where all conflicts have been resolved.</summary>
-		/// <remarks>
-		/// An merge where all conflicts have been resolved. The index does not
-		/// contain any unmerged paths.
-		/// </remarks>
-		public static RepositoryState MERGING_RESOLVED = new RepositoryState.MERGING_RESOLVED_Class
-			();
-
-		internal class MERGING_RESOLVED_Class : RepositoryState
-		{
-			public override bool CanCheckout()
-			{
-				return true;
-			}
-
-			public override bool CanResetHead()
-			{
-				return true;
-			}
-
-			public override bool CanCommit()
-			{
-				return true;
-			}
-
-			public override bool CanAmend()
-			{
-				return false;
-			}
-
-			public override string GetDescription()
-			{
-				return JGitText.Get().repositoryState_merged;
-			}
-
-			public override string Name()
-			{
-				return "MERGING_RESOLVED";
-			}
+		public override bool CanCommit() {
+			return false;
 		}
 
-		/// <summary>An unfinished cherry-pick.</summary>
-		/// <remarks>An unfinished cherry-pick. Must resolve or reset before continuing normally
-		/// 	</remarks>
-		public static RepositoryState CHERRY_PICKING = new RepositoryState.CHERRY_PICKING_Class
-			();
-
-		internal class CHERRY_PICKING_Class : RepositoryState
-		{
-			public override bool CanCheckout()
-			{
-				return false;
-			}
-
-			public override bool CanResetHead()
-			{
-				return true;
-			}
-
-			public override bool CanCommit()
-			{
-				return false;
-			}
-
-			public override bool CanAmend()
-			{
-				return false;
-			}
-
-			public override string GetDescription()
-			{
-				return JGitText.Get().repositoryState_conflicts;
-			}
-
-			public override string Name()
-			{
-				return "CHERRY_PICKING";
-			}
+		public override bool CanAmend() {
+			return false;
 		}
 
-		/// <summary>A cherry-pick where all conflicts have been resolved.</summary>
-		/// <remarks>
-		/// A cherry-pick where all conflicts have been resolved. The index does not
-		/// contain any unmerged paths.
-		/// </remarks>
-		public static RepositoryState CHERRY_PICKING_RESOLVED = new RepositoryState.CHERRY_PICKING_RESOLVED_Class
-			();
-
-		internal class CHERRY_PICKING_RESOLVED_Class : RepositoryState
-		{
-			public override bool CanCheckout()
-			{
-				return true;
-			}
-
-			public override bool CanResetHead()
-			{
-				return true;
-			}
-
-			public override bool CanCommit()
-			{
-				return true;
-			}
-
-			public override bool CanAmend()
-			{
-				return false;
-			}
-
-			public override string GetDescription()
-			{
-				return JGitText.Get().repositoryState_merged;
-			}
-
-			public override string Name()
-			{
-				return "CHERRY_PICKING_RESOLVED";
-			}
+		public override bool IsRebasing() {
+			return false;
 		}
 
-		/// <summary>An unfinished rebase or am.</summary>
-		/// <remarks>An unfinished rebase or am. Must resolve, skip or abort before normal work can take place
-		/// 	</remarks>
-		public static RepositoryState REBASING = new RepositoryState.REBASING_Class();
-
-		internal class REBASING_Class : RepositoryState
-		{
-			public override bool CanCheckout()
-			{
-				return false;
-			}
-
-			public override bool CanResetHead()
-			{
-				return false;
-			}
-
-			public override bool CanCommit()
-			{
-				return true;
-			}
-
-			public override bool CanAmend()
-			{
-				return true;
-			}
-
-			public override string GetDescription()
-			{
-				return JGitText.Get().repositoryState_rebaseOrApplyMailbox;
-			}
-
-			public override string Name()
-			{
-				return "REBASING";
-			}
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_bare;
 		}
-
-		/// <summary>An unfinished rebase.</summary>
-		/// <remarks>An unfinished rebase. Must resolve, skip or abort before normal work can take place
-		/// 	</remarks>
-		public static RepositoryState REBASING_REBASING = new RepositoryState.REBASING_REBASING_Class
-			();
-
-		internal class REBASING_REBASING_Class : RepositoryState
-		{
-			public override bool CanCheckout()
-			{
-				return false;
-			}
-
-			public override bool CanResetHead()
-			{
-				return false;
-			}
-
-			public override bool CanCommit()
-			{
-				return true;
-			}
-
-			public override bool CanAmend()
-			{
-				return true;
-			}
-
-			public override string GetDescription()
-			{
-				return JGitText.Get().repositoryState_rebase;
-			}
-
-			public override string Name()
-			{
-				return "REBASING_REBASING";
-			}
-		}
-
-		/// <summary>An unfinished apply.</summary>
-		/// <remarks>An unfinished apply. Must resolve, skip or abort before normal work can take place
-		/// 	</remarks>
-		public static RepositoryState APPLY = new RepositoryState.APPLY_Class();
-
-		internal class APPLY_Class : RepositoryState
-		{
-			public override bool CanCheckout()
-			{
-				return false;
-			}
-
-			public override bool CanResetHead()
-			{
-				return false;
-			}
-
-			public override bool CanCommit()
-			{
-				return true;
-			}
-
-			public override bool CanAmend()
-			{
-				return true;
-			}
-
-			public override string GetDescription()
-			{
-				return JGitText.Get().repositoryState_applyMailbox;
-			}
-
-			public override string Name()
-			{
-				return "APPLY";
-			}
-		}
-
-		/// <summary>An unfinished rebase with merge.</summary>
-		/// <remarks>An unfinished rebase with merge. Must resolve, skip or abort before normal work can take place
-		/// 	</remarks>
-		public static RepositoryState REBASING_MERGE = new RepositoryState.REBASING_MERGE_Class
-			();
-
-		internal class REBASING_MERGE_Class : RepositoryState
-		{
-			public override bool CanCheckout()
-			{
-				return false;
-			}
-
-			public override bool CanResetHead()
-			{
-				return false;
-			}
-
-			public override bool CanCommit()
-			{
-				return true;
-			}
-
-			public override bool CanAmend()
-			{
-				return true;
-			}
-
-			public override string GetDescription()
-			{
-				return JGitText.Get().repositoryState_rebaseWithMerge;
-			}
-
-			public override string Name()
-			{
-				return "REBASING_MERGE";
-			}
-		}
-
-		/// <summary>An unfinished interactive rebase.</summary>
-		/// <remarks>An unfinished interactive rebase. Must resolve, skip or abort before normal work can take place
-		/// 	</remarks>
-		public static RepositoryState REBASING_INTERACTIVE = new RepositoryState.REBASING_INTERACTIVE_Class
-			();
-
-		internal class REBASING_INTERACTIVE_Class : RepositoryState
-		{
-			public override bool CanCheckout()
-			{
-				return false;
-			}
-
-			public override bool CanResetHead()
-			{
-				return false;
-			}
-
-			public override bool CanCommit()
-			{
-				return true;
-			}
-
-			public override bool CanAmend()
-			{
-				return true;
-			}
-
-			public override string GetDescription()
-			{
-				return JGitText.Get().repositoryState_rebaseInteractive;
-			}
-
-			public override string Name()
-			{
-				return "REBASING_INTERACTIVE";
-			}
-		}
-
-		/// <summary>Bisecting being done.</summary>
-		/// <remarks>Bisecting being done. Normal work may continue but is discouraged</remarks>
-		public static RepositoryState BISECTING = new RepositoryState.BISECTING_Class();
-
-		internal class BISECTING_Class : RepositoryState
-		{
-			public override bool CanCheckout()
-			{
-				return true;
-			}
-
-			public override bool CanResetHead()
-			{
-				return false;
-			}
-
-			public override bool CanCommit()
-			{
-				return true;
-			}
-
-			public override bool CanAmend()
-			{
-				return false;
-			}
-
-			public override string GetDescription()
-			{
-				return JGitText.Get().repositoryState_bisecting;
-			}
-
-			public override string Name()
-			{
-				return "BISECTING";
-			}
-		}
-
-		/// <returns>true if changing HEAD is sane.</returns>
-		public abstract bool CanCheckout();
-
-		/// <returns>true if we can commit</returns>
-		public abstract bool CanCommit();
-
-		/// <returns>true if reset to another HEAD is considered SAFE</returns>
-		public abstract bool CanResetHead();
-
-		/// <returns>true if amending is considered SAFE</returns>
-		public abstract bool CanAmend();
-
-		/// <returns>a human readable description of the state.</returns>
-		public abstract string GetDescription();
-
-		public abstract string Name();
 	}
+
+	/* Has no work tree and cannot be used for normal editing. */
+	public static readonly RepositoryState BARE = (RepositoryState)new RepositoryState_1().Init("BARE", 0);
+
+	internal sealed class RepositoryState_2 : RepositoryState {
+		internal RepositoryState_2() {
+		}
+
+		public override bool CanCheckout() {
+			return true;
+		}
+
+		public override bool CanResetHead() {
+			return true;
+		}
+
+		public override bool CanCommit() {
+			return true;
+		}
+
+		public override bool CanAmend() {
+			return true;
+		}
+
+		public override bool IsRebasing() {
+			return false;
+		}
+
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_normal;
+		}
+	}
+
+	/*
+	 * A safe state for working normally
+	 * */
+	public static readonly RepositoryState SAFE = (RepositoryState)new RepositoryState_2().Init("SAFE", 1);
+
+	internal sealed class RepositoryState_3 : RepositoryState {
+		internal RepositoryState_3() {
+		}
+
+		public override bool CanCheckout() {
+			return false;
+		}
+
+		public override bool CanResetHead() {
+			return true;
+		}
+
+		public override bool CanCommit() {
+			return false;
+		}
+
+		public override bool CanAmend() {
+			return false;
+		}
+
+		public override bool IsRebasing() {
+			return false;
+		}
+
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_conflicts;
+		}
+	}
+
+	/* An unfinished merge. Must resolve or reset before continuing normally
+	 */
+	public static readonly RepositoryState MERGING = (RepositoryState)new RepositoryState_3().Init("MERGING", 2);
+
+	internal sealed class RepositoryState_4 : RepositoryState {
+		internal RepositoryState_4() {
+		}
+
+		public override bool CanCheckout() {
+			return true;
+		}
+
+		public override bool CanResetHead() {
+			return true;
+		}
+
+		public override bool CanCommit() {
+			return true;
+		}
+
+		public override bool CanAmend() {
+			return false;
+		}
+
+		public override bool IsRebasing() {
+			return false;
+		}
+
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_merged;
+		}
+	}
+
+	/*
+	 * An merge where all conflicts have been resolved. The index does not
+	 * contain any unmerged paths.
+	 */
+	public static readonly RepositoryState MERGING_RESOLVED = (RepositoryState)new RepositoryState_4().Init("MERGING_RESOLVED", 3);
+
+	internal sealed class RepositoryState_5 : RepositoryState {
+		internal RepositoryState_5() {
+		}
+
+		public override bool CanCheckout() {
+			return false;
+		}
+
+		public override bool CanResetHead() {
+			return true;
+		}
+
+		public override bool CanCommit() {
+			return false;
+		}
+
+		public override bool CanAmend() {
+			return false;
+		}
+
+		public override bool IsRebasing() {
+			return false;
+		}
+
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_conflicts;
+		}
+	}
+
+	/* An unfinished cherry-pick. Must resolve or reset before continuing normally
+	 */
+	public static readonly RepositoryState CHERRY_PICKING = (RepositoryState)new RepositoryState_5().Init("CHERRY_PICKING", 4);
+
+	internal sealed class RepositoryState_6 : RepositoryState {
+		internal RepositoryState_6() {
+		}
+
+		public override bool CanCheckout() {
+			return true;
+		}
+
+		public override bool CanResetHead() {
+			return true;
+		}
+
+		public override bool CanCommit() {
+			return true;
+		}
+
+		public override bool CanAmend() {
+			return false;
+		}
+
+		public override bool IsRebasing() {
+			return false;
+		}
+
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_merged;
+		}
+	}
+
+	/*
+	 * A cherry-pick where all conflicts have been resolved. The index does not
+	 * contain any unmerged paths.
+	 */
+	public static readonly RepositoryState CHERRY_PICKING_RESOLVED = (RepositoryState)new RepositoryState_6().Init("CHERRY_PICKING_RESOLVED", 5);
+
+	internal sealed class RepositoryState_7 : RepositoryState {
+		internal RepositoryState_7() {
+		}
+
+		public override bool CanCheckout() {
+			return false;
+		}
+
+		public override bool CanResetHead() {
+			return true;
+		}
+
+		public override bool CanCommit() {
+			return false;
+		}
+
+		public override bool CanAmend() {
+			return false;
+		}
+
+		public override bool IsRebasing() {
+			return false;
+		}
+
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_conflicts;
+		}
+	}
+
+	/* An unfinished revert. Must resolve or reset before continuing normally
+	 */
+	public static readonly RepositoryState REVERTING = (RepositoryState)new RepositoryState_7().Init("REVERTING", 6);
+
+	internal sealed class RepositoryState_8 : RepositoryState {
+		internal RepositoryState_8() {
+		}
+
+		public override bool CanCheckout() {
+			return true;
+		}
+
+		public override bool CanResetHead() {
+			return true;
+		}
+
+		public override bool CanCommit() {
+			return true;
+		}
+
+		public override bool CanAmend() {
+			return false;
+		}
+
+		public override bool IsRebasing() {
+			return false;
+		}
+
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_merged;
+		}
+	}
+
+	/*
+	 * A revert where all conflicts have been resolved. The index does not
+	 * contain any unmerged paths.
+	 */
+	public static readonly RepositoryState REVERTING_RESOLVED = (RepositoryState)new RepositoryState_8().Init("REVERTING_RESOLVED", 7);
+
+	internal sealed class RepositoryState_9 : RepositoryState {
+		internal RepositoryState_9() {
+		}
+
+		public override bool CanCheckout() {
+			return false;
+		}
+
+		public override bool CanResetHead() {
+			return false;
+		}
+
+		public override bool CanCommit() {
+			return true;
+		}
+
+		public override bool CanAmend() {
+			return true;
+		}
+
+		public override bool IsRebasing() {
+			return true;
+		}
+
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_rebaseOrApplyMailbox;
+		}
+	}
+
+	/*
+	 * An unfinished rebase or am. Must resolve, skip or abort before normal work can take place
+	 */
+	public static readonly RepositoryState REBASING = (RepositoryState)new RepositoryState_9().Init("REBASING", 8);
+
+	internal sealed class RepositoryState_10 : RepositoryState {
+		internal RepositoryState_10() {
+		}
+
+		public override bool CanCheckout() {
+			return false;
+		}
+
+		public override bool CanResetHead() {
+			return false;
+		}
+
+		public override bool CanCommit() {
+			return true;
+		}
+
+		public override bool CanAmend() {
+			return true;
+		}
+
+		public override bool IsRebasing() {
+			return true;
+		}
+
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_rebase;
+		}
+	}
+
+	/*
+	 * An unfinished rebase. Must resolve, skip or abort before normal work can take place
+	 */
+	public static readonly RepositoryState REBASING_REBASING = (RepositoryState)new RepositoryState_10().Init("REBASING_REBASING", 9);
+
+	internal sealed class RepositoryState_11 : RepositoryState {
+		internal RepositoryState_11() {
+		}
+
+		public override bool CanCheckout() {
+			return false;
+		}
+
+		public override bool CanResetHead() {
+			return false;
+		}
+
+		public override bool CanCommit() {
+			return true;
+		}
+
+		public override bool CanAmend() {
+			return true;
+		}
+
+		public override bool IsRebasing() {
+			return false;
+		}
+
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_applyMailbox;
+		}
+	}
+
+	/*
+	 * An unfinished apply. Must resolve, skip or abort before normal work can take place
+	 */
+	public static readonly RepositoryState APPLY = (RepositoryState)new RepositoryState_11().Init("APPLY", 10);
+
+	internal sealed class RepositoryState_12 : RepositoryState {
+		internal RepositoryState_12() {
+		}
+
+		public override bool CanCheckout() {
+			return false;
+		}
+
+		public override bool CanResetHead() {
+			return false;
+		}
+
+		public override bool CanCommit() {
+			return true;
+		}
+
+		public override bool CanAmend() {
+			return true;
+		}
+
+		public override bool IsRebasing() {
+			return true;
+		}
+
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_rebaseWithMerge;
+		}
+	}
+
+	/*
+	 * An unfinished rebase with merge. Must resolve, skip or abort before normal work can take place
+	 */
+	public static readonly RepositoryState REBASING_MERGE = (RepositoryState)new RepositoryState_12().Init("REBASING_MERGE", 11);
+
+	internal sealed class RepositoryState_13 : RepositoryState {
+		internal RepositoryState_13() {
+		}
+
+		public override bool CanCheckout() {
+			return false;
+		}
+
+		public override bool CanResetHead() {
+			return false;
+		}
+
+		public override bool CanCommit() {
+			return true;
+		}
+
+		public override bool CanAmend() {
+			return true;
+		}
+
+		public override bool IsRebasing() {
+			return true;
+		}
+
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_rebaseInteractive;
+		}
+	}
+
+	/*
+	 * An unfinished interactive rebase. Must resolve, skip or abort before normal work can take place
+	 */
+	public static readonly RepositoryState REBASING_INTERACTIVE = (RepositoryState)new RepositoryState_13().Init("REBASING_INTERACTIVE", 12);
+
+	internal sealed class RepositoryState_14 : RepositoryState {
+		internal RepositoryState_14() {
+		}
+
+		/* Changing head is a normal operation when bisecting */
+		public override bool CanCheckout() {
+			return true;
+		}
+
+		/* Do not reset, checkout instead */
+		public override bool CanResetHead() {
+			return false;
+		}
+
+		/* Commit during bisect is useful */
+		public override bool CanCommit() {
+			return true;
+		}
+
+		public override bool CanAmend() {
+			return false;
+		}
+
+		public override bool IsRebasing() {
+			return false;
+		}
+
+		public override string GetDescription() {
+			return JGitText.Get().repositoryState_bisecting;
+		}
+	}
+
+	/*
+	 * Bisecting being done. Normal work may continue but is discouraged
+	 */
+	public static readonly RepositoryState BISECTING = (RepositoryState)new RepositoryState_14().Init("BISECTING", 13);
+
+	private static readonly RepositoryState[] values_ = { BARE, SAFE, MERGING, MERGING_RESOLVED, CHERRY_PICKING, CHERRY_PICKING_RESOLVED, REVERTING, REVERTING_RESOLVED, REBASING, REBASING_REBASING, APPLY, REBASING_MERGE, REBASING_INTERACTIVE, BISECTING };
+
+	public static RepositoryState[] Values() {
+		return (RepositoryState[])values_.Clone();
+	}
+
+	public static RepositoryState ValueOf(string name) {
+		return (RepositoryState)Sharpen.Enum.ValueOf(typeof(RepositoryState), name);
+	}
+
+	/*
+	 * Whether checkout can be done.
+	 *
+	 * @return whether checkout can be done.
+	 */
+	public abstract bool CanCheckout();
+
+	/*
+	 * Whether we can commit
+	 *
+	 * @return true if we can commit
+	 */
+	public abstract bool CanCommit();
+
+	/*
+	 * Whether reset to another HEAD is considered SAFE
+	 *
+	 * @return true if reset to another HEAD is considered SAFE
+	 */
+	public abstract bool CanResetHead();
+
+	/*
+	 * Whether amending is considered SAFE
+	 *
+	 * @return true if amending is considered SAFE
+	 */
+	public abstract bool CanAmend();
+
+	/*
+	 * Whether a rebase is in progress
+	 *
+	 * @return true if the repository is currently in a rebase
+	 * @since 3.0
+	 */
+	public abstract bool IsRebasing();
+
+	/*
+	 * Get a human readable description of the state
+	 *
+	 * @return a human readable description of the state.
+	 */
+	public abstract string GetDescription();
 }

@@ -1,1475 +1,1763 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, Mathias Kinzler <mathias.kinzler@sap.com>
+ * Copyright (C) 2009, Constantine Plotnikov <constantine.plotnikov@gmail.com>
+ * Copyright (C) 2007, Dave Watson <dwatson@mimvista.com>
+ * Copyright (C) 2008-2010, Google Inc.
+ * Copyright (C) 2009, Google, Inc.
+ * Copyright (C) 2009, JetBrains s.r.o.
+ * Copyright (C) 2007-2008, Robin Rosenberg <robin.rosenberg@dewire.com>
+ * Copyright (C) 2006-2008, Shawn O. Pearce <spearce@spearce.org>
+ * Copyright (C) 2008, Thad Hughes <thadh@thad.corp.google.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System;
-using System.Collections.Generic;
-using System.Text;
-using NGit;
-using NGit.Errors;
-using NGit.Events;
-using NGit.Internal;
-using NGit.Util;
 using Sharpen;
+using ConfigChangedEvent = NGit.Events.ConfigChangedEvent;
+using ConfigChangedListener = NGit.Events.ConfigChangedListener;
+using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
+using FS = NGit.Util.FS;
+using JGitText = NGit.Internal.JGitText;
+using ListenerHandle = NGit.Events.ListenerHandle;
+using ListenerList = NGit.Events.ListenerList;
+using RawParseUtils = NGit.Util.RawParseUtils;
+using RefSpec = NGit.Transport.RefSpec;
+using StringUtils = NGit.Util.StringUtils;
 
-namespace NGit
-{
-	/// <summary>
-	/// Git style
-	/// <code>.config</code>
-	/// ,
-	/// <code>.gitconfig</code>
-	/// ,
-	/// <code>.gitmodules</code>
-	/// file.
-	/// </summary>
-	public class Config
-	{
-		private static readonly string[] EMPTY_STRING_ARRAY = new string[] {  };
+/*
+ * Git style {@code .config}, {@code .gitconfig}, {@code .gitmodules} file.
+ */
+public class Config {
+	private static readonly string[] EMPTY_STRING_ARRAY = new string[] {  };
 
-		private const long KiB = 1024;
+	private const int MAX_DEPTH = 10;
 
-		private const long MiB = 1024 * KiB;
+	private static readonly TypedConfigGetter DEFAULT_GETTER = new DefaultTypedConfigGetter();
 
-		private const long GiB = 1024 * MiB;
+	private static TypedConfigGetter typedGetter = DEFAULT_GETTER;
 
-		/// <summary>the change listeners</summary>
-		private readonly ListenerList listeners = new ListenerList();
+	/* the change listeners */
+	private readonly ListenerList listeners = new ListenerList();
 
-		/// <summary>Immutable current state of the configuration data.</summary>
-		/// <remarks>
-		/// Immutable current state of the configuration data.
-		/// <p>
-		/// This state is copy-on-write. It should always contain an immutable list
-		/// of the configuration keys/values.
-		/// </remarks>
-		private readonly AtomicReference<ConfigSnapshot> state;
+	/*
+	 * Immutable current state of the configuration data.
+	 * <p>
+	 * This state is copy-on-write. It should always contain an immutable list
+	 * of the configuration keys/values.
+	 */
+	private readonly AtomicReference<ConfigSnapshot> state;
 
-		private readonly NGit.Config baseConfig;
+	private readonly Config baseConfig;
 
-		/// <summary>Magic value indicating a missing entry.</summary>
-		/// <remarks>
-		/// Magic value indicating a missing entry.
-		/// <p>
-		/// This value is tested for reference equality in some contexts, so we
-		/// must ensure it is a special copy of the empty string.  It also must
-		/// be treated like the empty string.
-		/// </remarks>
-		private static readonly string MAGIC_EMPTY_VALUE = string.Empty;
+	/*
+	 * Magic value indicating a missing entry.
+	 * <p>
+	 * This value is tested for reference equality in some contexts, so we
+	 * must ensure it is a special copy of the empty string.  It also must
+	 * be treated like the empty string.
+	 */
+	private static readonly string MISSING_ENTRY = Strings.New();
 
-		/// <summary>Create a configuration with no default fallback.</summary>
-		/// <remarks>Create a configuration with no default fallback.</remarks>
-		public Config() : this(null)
-		{
+	/*
+	 * Create a configuration with no default fallback.
+	 */
+	public Config() : this(null) {
+	}
+
+	/*
+	 * Create an empty configuration with a fallback for missing keys.
+	 *
+	 * @param defaultConfig
+	 *            the base configuration to be consulted when a key is missing
+	 *            from this configuration instance.
+	 */
+	public Config(Config defaultConfig) {
+		baseConfig = defaultConfig;
+		state = new AtomicReference<ConfigSnapshot>(NewState());
+	}
+
+	/*
+	 * Retrieves this config's base config.
+	 *
+	 * @return the base configuration of this config.
+	 *
+	 * @since 5.5.2
+	 */
+	public virtual Config GetBaseConfig() {
+		return baseConfig;
+	}
+
+	/*
+	 * Check if a given string is the "missing" value.
+	 *
+	 * @param value
+	 *            string to be checked.
+	 * @return true if the given string is the "missing" value.
+	 * @since 5.4
+	 */
+	public static bool IsMissing(string value) {
+		return ReferenceEquals(value, MISSING_ENTRY);
+	}
+
+	/*
+	 * Globally sets a {@link org.eclipse.jgit.lib.TypedConfigGetter} that is
+	 * subsequently used to read typed values from all git configs.
+	 *
+	 * @param getter
+	 *            to use; if {@code null} use the default getter.
+	 * @since 4.9
+	 */
+	public static void SetTypedConfigGetter(TypedConfigGetter getter) {
+		typedGetter = getter == null ? DEFAULT_GETTER : getter;
+	}
+
+	/*
+	 * Escape the value before saving
+	 *
+	 * @param x
+	 *            the value to escape
+	 * @return the escaped value
+	 */
+	internal static string EscapeValue(string x) {
+		if (x.IsEmpty()) {
+			return "";
+			//$NON-NLS-1$
 		}
-
-		/// <summary>Create an empty configuration with a fallback for missing keys.</summary>
-		/// <remarks>Create an empty configuration with a fallback for missing keys.</remarks>
-		/// <param name="defaultConfig">
-		/// the base configuration to be consulted when a key is missing
-		/// from this configuration instance.
-		/// </param>
-		public Config(NGit.Config defaultConfig)
-		{
-			baseConfig = defaultConfig;
-			state = new AtomicReference<ConfigSnapshot>(NewState());
-		}
-
-		/// <summary>Escape the value before saving</summary>
-		/// <param name="x">the value to escape</param>
-		/// <returns>the escaped value</returns>
-		private static string EscapeValue(string x)
-		{
-			bool inquote = false;
-			int lineStart = 0;
-			StringBuilder r = new StringBuilder(x.Length);
-			for (int k = 0; k < x.Length; k++)
-			{
-				char c = x[k];
-				switch (c)
-				{
-					case '\n':
-					{
-						if (inquote)
-						{
-							r.Append('"');
-							inquote = false;
-						}
-						r.Append("\\n\\\n");
-						lineStart = r.Length;
-						break;
-					}
-
-					case '\t':
-					{
-						r.Append("\\t");
-						break;
-					}
-
-					case '\b':
-					{
-						r.Append("\\b");
-						break;
-					}
-
-					case '\\':
-					{
-						r.Append("\\\\");
-						break;
-					}
-
-					case '"':
-					{
-						r.Append("\\\"");
-						break;
-					}
-
-					case ';':
-					case '#':
-					{
-						if (!inquote)
-						{
-							r.Insert(lineStart, '"');
-							inquote = true;
-						}
-						r.Append(c);
-						break;
-					}
-
-					case ' ':
-					{
-						if (!inquote && r.Length > 0 && r[r.Length - 1] == ' ')
-						{
-							r.Insert(lineStart, '"');
-							inquote = true;
-						}
-						r.Append(' ');
-						break;
-					}
-
-					default:
-					{
-						r.Append(c);
-						break;
-						break;
-					}
-				}
-			}
-			if (inquote)
-			{
-				r.Append('"');
-			}
-			return r.ToString();
-		}
-
-		/// <summary>Obtain an integer value from the configuration.</summary>
-		/// <remarks>Obtain an integer value from the configuration.</remarks>
-		/// <param name="section">section the key is grouped within.</param>
-		/// <param name="name">name of the key to get.</param>
-		/// <param name="defaultValue">default value to return if no value was present.</param>
-		/// <returns>an integer value from the configuration, or defaultValue.</returns>
-		public virtual int GetInt(string section, string name, int defaultValue)
-		{
-			return GetInt(section, null, name, defaultValue);
-		}
-
-		/// <summary>Obtain an integer value from the configuration.</summary>
-		/// <remarks>Obtain an integer value from the configuration.</remarks>
-		/// <param name="section">section the key is grouped within.</param>
-		/// <param name="subsection">subsection name, such a remote or branch name.</param>
-		/// <param name="name">name of the key to get.</param>
-		/// <param name="defaultValue">default value to return if no value was present.</param>
-		/// <returns>an integer value from the configuration, or defaultValue.</returns>
-		public virtual int GetInt(string section, string subsection, string name, int defaultValue
-			)
-		{
-			long val = GetLong(section, subsection, name, defaultValue);
-			if (int.MinValue <= val && val <= int.MaxValue)
-			{
-				return (int)val;
-			}
-			throw new ArgumentException(MessageFormat.Format(JGitText.Get().integerValueOutOfRange
-				, section, name));
-		}
-
-		/// <summary>Obtain an integer value from the configuration.</summary>
-		/// <remarks>Obtain an integer value from the configuration.</remarks>
-		/// <param name="section">section the key is grouped within.</param>
-		/// <param name="name">name of the key to get.</param>
-		/// <param name="defaultValue">default value to return if no value was present.</param>
-		/// <returns>an integer value from the configuration, or defaultValue.</returns>
-		public virtual long GetLong(string section, string name, long defaultValue)
-		{
-			return GetLong(section, null, name, defaultValue);
-		}
-
-		/// <summary>Obtain an integer value from the configuration.</summary>
-		/// <remarks>Obtain an integer value from the configuration.</remarks>
-		/// <param name="section">section the key is grouped within.</param>
-		/// <param name="subsection">subsection name, such a remote or branch name.</param>
-		/// <param name="name">name of the key to get.</param>
-		/// <param name="defaultValue">default value to return if no value was present.</param>
-		/// <returns>an integer value from the configuration, or defaultValue.</returns>
-		public virtual long GetLong(string section, string subsection, string name, long 
-			defaultValue)
-		{
-			string str = GetString(section, subsection, name);
-			if (str == null)
-			{
-				return defaultValue;
-			}
-			string n = str.Trim();
-			if (n.Length == 0)
-			{
-				return defaultValue;
-			}
-			long mul = 1;
-			switch (StringUtils.ToLowerCase(n[n.Length - 1]))
-			{
-				case 'g':
-				{
-					mul = GiB;
-					break;
-				}
-
-				case 'm':
-				{
-					mul = MiB;
-					break;
-				}
-
-				case 'k':
-				{
-					mul = KiB;
-					break;
-				}
-			}
-			if (mul > 1)
-			{
-				n = Sharpen.Runtime.Substring(n, 0, n.Length - 1).Trim();
-			}
-			if (n.Length == 0)
-			{
-				return defaultValue;
-			}
-			try
-			{
-				return mul * long.Parse(n);
-			}
-			catch (FormatException)
-			{
-				throw new ArgumentException(MessageFormat.Format(JGitText.Get().invalidIntegerValue
-					, section, name, str));
-			}
-		}
-
-		/// <summary>Get a boolean value from the git config</summary>
-		/// <param name="section">section the key is grouped within.</param>
-		/// <param name="name">name of the key to get.</param>
-		/// <param name="defaultValue">default value to return if no value was present.</param>
-		/// <returns>
-		/// true if any value or defaultValue is true, false for missing or
-		/// explicit false
-		/// </returns>
-		public virtual bool GetBoolean(string section, string name, bool defaultValue)
-		{
-			return GetBoolean(section, null, name, defaultValue);
-		}
-
-		/// <summary>Get a boolean value from the git config</summary>
-		/// <param name="section">section the key is grouped within.</param>
-		/// <param name="subsection">subsection name, such a remote or branch name.</param>
-		/// <param name="name">name of the key to get.</param>
-		/// <param name="defaultValue">default value to return if no value was present.</param>
-		/// <returns>
-		/// true if any value or defaultValue is true, false for missing or
-		/// explicit false
-		/// </returns>
-		public virtual bool GetBoolean(string section, string subsection, string name, bool
-			 defaultValue)
-		{
-			string n = GetRawString(section, subsection, name);
-			if (n == null)
-			{
-				return defaultValue;
-			}
-			if (MAGIC_EMPTY_VALUE == n)
-			{
-				return true;
-			}
-			try
-			{
-				return StringUtils.ToBoolean(n);
-			}
-			catch (ArgumentException)
-			{
-				throw new ArgumentException(MessageFormat.Format(JGitText.Get().invalidBooleanValue
-					, section, name, n));
-			}
-		}
-
-		/// <summary>Parse an enumeration from the configuration.</summary>
-		/// <remarks>Parse an enumeration from the configuration.</remarks>
-		/// <?></?>
-		/// <param name="section">section the key is grouped within.</param>
-		/// <param name="subsection">subsection name, such a remote or branch name.</param>
-		/// <param name="name">name of the key to get.</param>
-		/// <param name="defaultValue">default value to return if no value was present.</param>
-		/// <returns>
-		/// the selected enumeration value, or
-		/// <code>defaultValue</code>
-		/// .
-		/// </returns>
-		public virtual T GetEnum<T>(string section, string subsection, string name, T defaultValue
-			)
-		{
-			Array all = AllValuesOf(defaultValue);
-			return GetEnum(all, section, subsection, name, defaultValue);
-		}
-
-		private static Array AllValuesOf<T>(T value)
-		{
-			try
-			{
-				return Enum.GetValues (typeof(T));
-			}
-			catch (Exception err)
-			{
-				string typeName = value.GetType().FullName;
-				string msg = MessageFormat.Format(JGitText.Get().enumValuesNotAvailable, typeName
-					);
-				throw new ArgumentException(msg, err);
-			}
-		}
-
-		/// <summary>Parse an enumeration from the configuration.</summary>
-		/// <remarks>Parse an enumeration from the configuration.</remarks>
-		/// <?></?>
-		/// <param name="all">
-		/// all possible values in the enumeration which should be
-		/// recognized. Typically
-		/// <code>EnumType.values()</code>
-		/// .
-		/// </param>
-		/// <param name="section">section the key is grouped within.</param>
-		/// <param name="subsection">subsection name, such a remote or branch name.</param>
-		/// <param name="name">name of the key to get.</param>
-		/// <param name="defaultValue">default value to return if no value was present.</param>
-		/// <returns>
-		/// the selected enumeration value, or
-		/// <code>defaultValue</code>
-		/// .
-		/// </returns>
-		public virtual T GetEnum<T>(Array all, string section, string subsection, string name
-			, T defaultValue)
-		{
-			string value = GetString(section, subsection, name);
-			if (value == null)
-			{
-				return defaultValue;
-			}
-			string n = value.Replace(' ', '_');
-			object trueState = null;
-			object falseState = null;
-			foreach (object e in all)
-			{
-				if (StringUtils.EqualsIgnoreCase(e.ToString(), n))
-				{
-					return (T)e;
-				}
-				else
-				{
-					if (StringUtils.EqualsIgnoreCase(e.ToString(), "TRUE"))
-					{
-						trueState = e;
-					}
-					else
-					{
-						if (StringUtils.EqualsIgnoreCase(e.ToString(), "FALSE"))
-						{
-							falseState = e;
-						}
-					}
-				}
-			}
-			// This is an odd little fallback. C Git sometimes allows boolean
-			// values in a tri-state with other things. If we have both a true
-			// and a false value in our enumeration, assume its one of those.
+		bool needQuote = x[0] == ' ' || x[x.Length - 1] == ' ';
+		StringBuilder r = new StringBuilder(x.Length);
+		for (int k = 0; k < x.Length; k++) {
+			char c = x[k];
+			// git-config(1) lists the limited set of supported escape sequences, but
+			// the documentation is otherwise not especially normative. In particular,
+			// which ones of these produce and/or require escaping and/or quoting
+			// around them is not documented and was discovered by trial and error.
+			// In summary:
 			//
-			if (trueState != null && falseState != null)
-			{
-				try
-				{
-					return StringUtils.ToBoolean(n) ? (T)trueState : (T)falseState;
-				}
-				catch (ArgumentException)
-				{
-				}
-			}
-			// Fall through and use our custom error below.
-			if (subsection != null)
-			{
-				throw new ArgumentException(MessageFormat.Format(JGitText.Get().enumValueNotSupported3
-					, section, name, value));
-			}
-			else
-			{
-				throw new ArgumentException(MessageFormat.Format(JGitText.Get().enumValueNotSupported2
-					, section, name, value));
-			}
-		}
-
-		/// <summary>Get string value</summary>
-		/// <param name="section">the section</param>
-		/// <param name="subsection">the subsection for the value</param>
-		/// <param name="name">the key name</param>
-		/// <returns>a String value from git config.</returns>
-		public virtual string GetString(string section, string subsection, string name)
-		{
-			return GetRawString(section, subsection, name);
-		}
-
-		/// <summary>
-		/// Get a list of string values
-		/// <p>
-		/// If this instance was created with a base, the base's values are returned
-		/// first (if any).
-		/// </summary>
-		/// <remarks>
-		/// Get a list of string values
-		/// <p>
-		/// If this instance was created with a base, the base's values are returned
-		/// first (if any).
-		/// </remarks>
-		/// <param name="section">the section</param>
-		/// <param name="subsection">the subsection for the value</param>
-		/// <param name="name">the key name</param>
-		/// <returns>array of zero or more values from the configuration.</returns>
-		public virtual string[] GetStringList(string section, string subsection, string name
-			)
-		{
-			string[] @base;
-			if (baseConfig != null)
-			{
-				@base = baseConfig.GetStringList(section, subsection, name);
-			}
-			else
-			{
-				@base = EMPTY_STRING_ARRAY;
-			}
-			string[] self = GetRawStringList(section, subsection, name);
-			if (self == null)
-			{
-				return @base;
-			}
-			if (@base.Length == 0)
-			{
-				return self;
-			}
-			string[] res = new string[@base.Length + self.Length];
-			int n = @base.Length;
-			System.Array.Copy(@base, 0, res, 0, n);
-			System.Array.Copy(self, 0, res, n, self.Length);
-			return res;
-		}
-
-		/// <param name="section">section to search for.</param>
-		/// <returns>
-		/// set of all subsections of specified section within this
-		/// configuration and its base configuration; may be empty if no
-		/// subsection exists. The set's iterator returns sections in the
-		/// order they are declared by the configuration starting from this
-		/// instance and progressing through the base.
-		/// </returns>
-		public virtual ICollection<string> GetSubsections(string section)
-		{
-			return GetState().GetSubsections(section);
-		}
-
-		/// <returns>
-		/// the sections defined in this
-		/// <see cref="Config">Config</see>
-		/// . The set's iterator
-		/// returns sections in the order they are declared by the
-		/// configuration starting from this instance and progressing through
-		/// the base.
-		/// </returns>
-		public virtual ICollection<string> GetSections()
-		{
-			return GetState().GetSections();
-		}
-
-		/// <param name="section">the section</param>
-		/// <returns>the list of names defined for this section</returns>
-		public virtual ICollection<string> GetNames(string section)
-		{
-			return GetNames(section, null);
-		}
-
-		/// <param name="section">the section</param>
-		/// <param name="subsection">the subsection</param>
-		/// <returns>the list of names defined for this subsection</returns>
-		public virtual ICollection<string> GetNames(string section, string subsection)
-		{
-			return GetState().GetNames(section, subsection);
-		}
-
-		/// <summary>Obtain a handle to a parsed set of configuration values.</summary>
-		/// <remarks>Obtain a handle to a parsed set of configuration values.</remarks>
-		/// <?></?>
-		/// <param name="parser">
-		/// parser which can create the model if it is not already
-		/// available in this configuration file. The parser is also used
-		/// as the key into a cache and must obey the hashCode and equals
-		/// contract in order to reuse a parsed model.
-		/// </param>
-		/// <returns>the parsed object instance, which is cached inside this config.</returns>
-		public virtual T Get<T>(Config.SectionParser<T> parser)
-		{
-			ConfigSnapshot myState = GetState();
-			T obj = (T)myState.cache.Get(parser);
-			if (obj == null)
-			{
-				obj = parser.Parse(this);
-				myState.cache.Put(parser, obj);
-			}
-			return obj;
-		}
-
-		/// <summary>Remove a cached configuration object.</summary>
-		/// <remarks>
-		/// Remove a cached configuration object.
-		/// <p>
-		/// If the associated configuration object has not yet been cached, this
-		/// method has no effect.
-		/// </remarks>
-		/// <param name="parser">parser used to obtain the configuration object.</param>
-		/// <seealso cref="Get{T}(SectionParser{T})">Get&lt;T&gt;(SectionParser&lt;T&gt;)</seealso>
-		public virtual void Uncache<_T0>(Config.SectionParser<_T0> parser)
-		{
-			Sharpen.Collections.Remove(state.Get().cache, parser);
-		}
-
-		/// <summary>Adds a listener to be notified about changes.</summary>
-		/// <remarks>
-		/// Adds a listener to be notified about changes.
-		/// <p>
-		/// Clients are supposed to remove the listeners after they are done with
-		/// them using the
-		/// <see cref="NGit.Events.ListenerHandle.Remove()">NGit.Events.ListenerHandle.Remove()
-		/// 	</see>
-		/// method
-		/// </remarks>
-		/// <param name="listener">the listener</param>
-		/// <returns>the handle to the registered listener</returns>
-		public virtual ListenerHandle AddChangeListener(ConfigChangedListener listener)
-		{
-			return listeners.AddConfigChangedListener(listener);
-		}
-
-		/// <summary>Determine whether to issue change events for transient changes.</summary>
-		/// <remarks>
-		/// Determine whether to issue change events for transient changes.
-		/// <p>
-		/// If <code>true</code> is returned (which is the default behavior),
-		/// <see cref="FireConfigChangedEvent()">FireConfigChangedEvent()</see>
-		/// will be called upon each change.
-		/// <p>
-		/// Subclasses that override this to return <code>false</code> are
-		/// responsible for issuing
-		/// <see cref="FireConfigChangedEvent()">FireConfigChangedEvent()</see>
-		/// calls
-		/// themselves.
-		/// </remarks>
-		/// <returns><code></code></returns>
-		protected internal virtual bool NotifyUponTransientChanges()
-		{
-			return true;
-		}
-
-		/// <summary>Notifies the listeners</summary>
-		protected internal virtual void FireConfigChangedEvent()
-		{
-			listeners.Dispatch(new ConfigChangedEvent());
-		}
-
-		private string GetRawString(string section, string subsection, string name)
-		{
-			string[] lst = GetRawStringList(section, subsection, name);
-			if (lst != null)
-			{
-				return lst[0];
-			}
-			else
-			{
-				if (baseConfig != null)
-				{
-					return baseConfig.GetRawString(section, subsection, name);
-				}
-				else
-				{
-					return null;
-				}
+			// * Quotes are only required if there is leading/trailing whitespace or a
+			//   comment character.
+			// * Bytes that have a supported escape sequence are escaped, except for
+			//   \b for some reason which isn't.
+			// * Needing an escape sequence is not sufficient reason to quote the
+			//   value.
+			switch (c) {
+			case '\u0000':
+				// Unix command line calling convention cannot pass a '\0' as an
+				// argument, so there is no equivalent way in C git to store a null byte
+				// in a config value.
+				throw new System.ArgumentException(JGitText.Get().configValueContainsNullByte);
+			case '\n':
+				r.Append('\\').Append('n');
+				break;
+			case '\t':
+				r.Append('\\').Append('t');
+				break;
+			case '\u0008':
+				// Doesn't match `git config foo.bar $'x\by'`, which doesn't escape the
+				// \x08, but since both escaped and unescaped forms are readable, we'll
+				// prefer internal consistency here.
+				r.Append('\\').Append('b');
+				break;
+			case '\\':
+				r.Append('\\').Append('\\');
+				break;
+			case '"':
+				r.Append('\\').Append('"');
+				break;
+			case '#':
+			case ';':
+				needQuote = true;
+				r.Append(c);
+				break;
+			default:
+				r.Append(c);
+				break;
 			}
 		}
+		return needQuote ? '"' + r.ToString() + '"' : r.ToString();
+	}
 
-		private string[] GetRawStringList(string section, string subsection, string name)
-		{
-			return state.Get().Get(section, subsection, name);
+	internal static string EscapeSubsection(string x) {
+		if (x.IsEmpty()) {
+			return "\"\"";
+			//$NON-NLS-1$
 		}
-
-		private ConfigSnapshot GetState()
-		{
-			ConfigSnapshot cur;
-			ConfigSnapshot upd;
-			do
-			{
-				cur = state.Get();
-				ConfigSnapshot @base = GetBaseState();
-				if (cur.baseState == @base)
-				{
-					return cur;
-				}
-				upd = new ConfigSnapshot(cur.entryList, @base);
+		StringBuilder r = (new StringBuilder(x.Length + 2)).Append('"');
+		for (int k = 0; k < x.Length; k++) {
+			char c = x[k];
+			// git-config(1) lists the limited set of supported escape sequences
+			// (which is even more limited for subsection names than for values).
+			switch (c) {
+			case '\u0000':
+				throw new System.ArgumentException(JGitText.Get().configSubsectionContainsNullByte);
+			case '\n':
+				throw new System.ArgumentException(JGitText.Get().configSubsectionContainsNewline);
+			case '\\':
+			case '"':
+				r.Append('\\').Append(c);
+				break;
+			default:
+				r.Append(c);
+				break;
 			}
-			while (!state.CompareAndSet(cur, upd));
-			return upd;
 		}
+		return r.Append('"').ToString();
+	}
 
-		private ConfigSnapshot GetBaseState()
-		{
-			return baseConfig != null ? baseConfig.GetState() : null;
+	/*
+	 * Obtain an integer value from the configuration.
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param name
+	 *            name of the key to get.
+	 * @param defaultValue
+	 *            default value to return if no value was present.
+	 * @return an integer value from the configuration, or defaultValue.
+	 */
+	public virtual int GetInt(string section, string name, int defaultValue) {
+		return GetInt(section, null, name, defaultValue);
+	}
+
+	/*
+	 * Obtain an integer value from the configuration.
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param name
+	 *            name of the key to get.
+	 * @return an integer value from the configuration, or {@code null} if not
+	 *         set.
+	 * @since 7.2
+	 */
+	public virtual int? GetInt(string section, string name) {
+		return GetInt(section, null, name);
+	}
+
+	/*
+	 * Obtain an integer value from the configuration.
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param subsection
+	 *            subsection name, such a remote or branch name.
+	 * @param name
+	 *            name of the key to get.
+	 * @param defaultValue
+	 *            default value to return if no value was present.
+	 * @return an integer value from the configuration, or defaultValue.
+	 */
+	public virtual int GetInt(string section, string subsection, string name, int defaultValue) {
+		int? v = typedGetter.GetInt(this, section, subsection, name, Integer.ValueOf(defaultValue));
+		return v == null ? defaultValue : v.IntValue();
+	}
+
+	/*
+	 * Obtain an integer value from the configuration.
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param subsection
+	 *            subsection name, such a remote or branch name.
+	 * @param name
+	 *            name of the key to get.
+	 * @return an integer value from the configuration, or {@code null} if not
+	 *         set.
+	 * @since 7.2
+	 */
+	public virtual int? GetInt(string section, string subsection, string name) {
+		return typedGetter.GetInt(this, section, subsection, name, null);
+	}
+
+	/*
+	 * Obtain an integer value from the configuration which must be inside given
+	 * range.
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param name
+	 *            name of the key to get.
+	 * @param minValue
+	 *            minimum value
+	 * @param maxValue
+	 *            maximum value
+	 * @param defaultValue
+	 *            default value to return if no value was present.
+	 * @return an integer value from the configuration, or defaultValue.
+	 * @since 6.1
+	 */
+	public virtual int GetIntInRange(string section, string name, int minValue, int maxValue, int defaultValue) {
+		return GetIntInRange(section, null, name, minValue, maxValue, defaultValue);
+	}
+
+	/*
+	 * Obtain an integer value from the configuration which must be inside given
+	 * range.
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param name
+	 *            name of the key to get.
+	 * @param minValue
+	 *            minimum value
+	 * @param maxValue
+	 *            maximum value
+	 * @return an integer value from the configuration, or {@code null} if not
+	 *         set.
+	 * @since 7.2
+	 */
+	public virtual int? GetIntInRange(string section, string name, int minValue, int maxValue) {
+		return GetIntInRange(section, null, name, minValue, maxValue);
+	}
+
+	/*
+	 * Obtain an integer value from the configuration which must be inside given
+	 * range.
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param subsection
+	 *            subsection name, such a remote or branch name.
+	 * @param name
+	 *            name of the key to get.
+	 * @param minValue
+	 *            minimum value
+	 * @param maxValue
+	 *            maximum value
+	 * @param defaultValue
+	 *            default value to return if no value was present.
+	 * @return an integer value from the configuration, or defaultValue.
+	 * @since 6.1
+	 */
+	public virtual int GetIntInRange(string section, string subsection, string name, int minValue, int maxValue, int defaultValue) {
+		int? v = typedGetter.GetIntInRange(this, section, subsection, name, minValue, maxValue, Integer.ValueOf(defaultValue));
+		return v == null ? defaultValue : v.IntValue();
+	}
+
+	/*
+	 * Obtain an integer value from the configuration which must be inside given
+	 * range.
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param subsection
+	 *            subsection name, such a remote or branch name.
+	 * @param name
+	 *            name of the key to get.
+	 * @param minValue
+	 *            minimum value
+	 * @param maxValue
+	 *            maximum value
+	 * @return an integer value from the configuration, or {@code null} if not
+	 *         set.
+	 * @since 7.2
+	 */
+	public virtual int? GetIntInRange(string section, string subsection, string name, int minValue, int maxValue) {
+		return typedGetter.GetIntInRange(this, section, subsection, name, minValue, maxValue, null);
+	}
+
+	/*
+	 * Obtain an integer value from the configuration.
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param name
+	 *            name of the key to get.
+	 * @param defaultValue
+	 *            default value to return if no value was present.
+	 * @return an integer value from the configuration, or defaultValue.
+	 */
+	public virtual long GetLong(string section, string name, long defaultValue) {
+		return GetLong(section, null, name, defaultValue);
+	}
+
+	/*
+	 * Obtain an integer value from the configuration.
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param name
+	 *            name of the key to get.
+	 * @return an integer value from the configuration, or {@code null} if not
+	 *         set.
+	 * @since 7.2
+	 */
+	public virtual long? GetLong(string section, string name) {
+		return GetLong(section, null, name);
+	}
+
+	/*
+	 * Obtain an integer value from the configuration.
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param subsection
+	 *            subsection name, such a remote or branch name.
+	 * @param name
+	 *            name of the key to get.
+	 * @param defaultValue
+	 *            default value to return if no value was present.
+	 * @return an integer value from the configuration, or defaultValue.
+	 */
+	public virtual long GetLong(string section, string subsection, string name, long defaultValue) {
+		long? v = typedGetter.GetLong(this, section, subsection, name, Long.ValueOf(defaultValue));
+		return v == null ? defaultValue : v.LongValue();
+	}
+
+	/*
+	 * Obtain an integer value from the configuration.
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param subsection
+	 *            subsection name, such a remote or branch name.
+	 * @param name
+	 *            name of the key to get.
+	 * @return an integer value from the configuration, or {@code null} if not
+	 *         set.
+	 * @since 7.2
+	 */
+	public virtual long? GetLong(string section, string subsection, string name) {
+		return typedGetter.GetLong(this, section, subsection, name, null);
+	}
+
+	/*
+	 * Get a boolean value from the git config
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param name
+	 *            name of the key to get.
+	 * @param defaultValue
+	 *            default value to return if no value was present.
+	 * @return true if any value or defaultValue is true, false for missing or
+	 *         explicit false
+	 */
+	public virtual bool GetBoolean(string section, string name, bool defaultValue) {
+		bool? v = typedGetter.GetBoolean(this, section, null, name, Boolean.ValueOf(defaultValue));
+		return v == null ? defaultValue : v.BooleanValue();
+	}
+
+	/*
+	 * Get a boolean value from the git config
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param name
+	 *            name of the key to get.
+	 * @return configured boolean value, or {@code null} if not set.
+	 * @since 7.2
+	 */
+	public virtual bool? GetBoolean(string section, string name) {
+		return GetBoolean(section, null, name);
+	}
+
+	/*
+	 * Get a boolean value from the git config
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param subsection
+	 *            subsection name, such a remote or branch name.
+	 * @param name
+	 *            name of the key to get.
+	 * @param defaultValue
+	 *            default value to return if no value was present.
+	 * @return true if any value or defaultValue is true, false for missing or
+	 *         explicit false
+	 */
+	public virtual bool GetBoolean(string section, string subsection, string name, bool defaultValue) {
+		bool? v = typedGetter.GetBoolean(this, section, subsection, name, Boolean.ValueOf(defaultValue));
+		return v == null ? defaultValue : v.BooleanValue();
+	}
+
+	/*
+	 * Get a boolean value from the git config
+	 *
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param subsection
+	 *            subsection name, such a remote or branch name.
+	 * @param name
+	 *            name of the key to get.
+	 * @return configured boolean value, or {@code null} if not set.
+	 * @since 7.2
+	 */
+	public virtual bool? GetBoolean(string section, string subsection, string name) {
+		return typedGetter.GetBoolean(this, section, subsection, name, null);
+	}
+
+	/*
+	 * Parse an enumeration from the configuration.
+	 *
+	 * @param <T>
+	 *            type of the returned enum
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param subsection
+	 *            subsection name, such a remote or branch name.
+	 * @param name
+	 *            name of the key to get.
+	 * @param defaultValue
+	 *            default value to return if no value was present.
+	 * @return the selected enumeration value, or {@code defaultValue}.
+	 */
+	public virtual T GetEnum<T>(string section, string subsection, string name, T defaultValue) where T : Sharpen.Enum {
+		T[] all = AllValuesOf<T>(defaultValue);
+		return typedGetter.GetEnum<T>(this, all, section, subsection, name, defaultValue);
+	}
+
+	private static T[] AllValuesOf<T>(T value) {
+		try {
+			return (T[])Classes.GetMethod(value.GetType(), "values").Invoke(null);
+			//$NON-NLS-1$
 		}
-
-		/// <summary>Add or modify a configuration value.</summary>
-		/// <remarks>
-		/// Add or modify a configuration value. The parameters will result in a
-		/// configuration entry like this.
-		/// <pre>
-		/// [section &quot;subsection&quot;]
-		/// name = value
-		/// </pre>
-		/// </remarks>
-		/// <param name="section">section name, e.g "branch"</param>
-		/// <param name="subsection">optional subsection value, e.g. a branch name</param>
-		/// <param name="name">parameter name, e.g. "filemode"</param>
-		/// <param name="value">parameter value</param>
-		public virtual void SetInt(string section, string subsection, string name, int value
-			)
-		{
-			SetLong(section, subsection, name, value);
+		catch (System.Exception err) when (!Sharpen.Throwables.IsError(err)) {
+			string typeName = value.GetType().GetName();
+			string msg = MessageFormat.Format(JGitText.Get().enumValuesNotAvailable, typeName);
+			throw new System.ArgumentException(msg, err);
 		}
+	}
 
-		/// <summary>Add or modify a configuration value.</summary>
-		/// <remarks>
-		/// Add or modify a configuration value. The parameters will result in a
-		/// configuration entry like this.
-		/// <pre>
-		/// [section &quot;subsection&quot;]
-		/// name = value
-		/// </pre>
-		/// </remarks>
-		/// <param name="section">section name, e.g "branch"</param>
-		/// <param name="subsection">optional subsection value, e.g. a branch name</param>
-		/// <param name="name">parameter name, e.g. "filemode"</param>
-		/// <param name="value">parameter value</param>
-		public virtual void SetLong(string section, string subsection, string name, long 
-			value)
-		{
-			string s;
-			if (value >= GiB && (value % GiB) == 0)
-			{
-				s = (value / GiB).ToString() + " g";
+	/*
+	 * Parse an enumeration from the configuration.
+	 *
+	 * @param <T>
+	 *            type of the returned enum
+	 * @param all
+	 *            all possible values in the enumeration which should be
+	 *            recognized. Typically {@code EnumType.values()}.
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param subsection
+	 *            subsection name, such a remote or branch name.
+	 * @param name
+	 *            name of the key to get.
+	 * @param defaultValue
+	 *            default value to return if no value was present.
+	 * @return the selected enumeration value, or {@code defaultValue}.
+	 * @deprecated use {@link #getEnum(String, String, String, Enum)} or
+	 *             {{@link #getEnum(Enum[], String, String, String)}} instead.
+	 */
+	public virtual T GetEnum<T>(T[] all, string section, string subsection, string name, T defaultValue) where T : Sharpen.Enum {
+		return typedGetter.GetEnum<T>(this, all, section, subsection, name, defaultValue);
+	}
+
+	/*
+	 * Parse an enumeration from the configuration.
+	 *
+	 * @param <T>
+	 *            type of the returned enum
+	 * @param all
+	 *            all possible values in the enumeration which should be
+	 *            recognized. Typically {@code EnumType.values()}.
+	 * @param section
+	 *            section the key is grouped within.
+	 * @param subsection
+	 *            subsection name, such a remote or branch name.
+	 * @param name
+	 *            name of the key to get.
+	 * @return the selected enumeration value, or {@code null} if not set.
+	 * @since 7.2
+	 */
+	public virtual T GetEnum<T>(T[] all, string section, string subsection, string name) where T : Sharpen.Enum {
+		return typedGetter.GetEnum<T>(this, all, section, subsection, name, default);
+	}
+
+	/*
+	 * Get string value or null if not found.
+	 *
+	 * @param section
+	 *            the section
+	 * @param subsection
+	 *            the subsection for the value
+	 * @param name
+	 *            the key name
+	 * @return a String value from the config, <code>null</code> if not found
+	 */
+	public virtual string GetString(string section, string subsection, string name) {
+		return GetRawString(section, subsection, name);
+	}
+
+	/*
+	 * Get a list of string values
+	 * <p>
+	 * If this instance was created with a base, the base's values are returned
+	 * first (if any).
+	 *
+	 * @param section
+	 *            the section
+	 * @param subsection
+	 *            the subsection for the value
+	 * @param name
+	 *            the key name
+	 * @return array of zero or more values from the configuration.
+	 */
+	public virtual string[] GetStringList(string section, string subsection, string name) {
+		string[] @base;
+		if (baseConfig != null) {
+			@base = baseConfig.GetStringList(section, subsection, name);
+		}
+		else {
+			@base = EMPTY_STRING_ARRAY;
+		}
+		string[] self = GetRawStringList(section, subsection, name);
+		if (self == null) {
+			return @base;
+		}
+		if (@base.Length == 0) {
+			return self;
+		}
+		string[] res = new string[@base.Length + self.Length];
+		int n = @base.Length;
+		JavaSystem.Arraycopy(@base, 0, res, 0, n);
+		JavaSystem.Arraycopy(self, 0, res, n, self.Length);
+		return res;
+	}
+
+	/*
+	 * Parse a numerical time unit, such as "1 minute", from the configuration.
+	 *
+	 * @param section
+	 *            section the key is in.
+	 * @param subsection
+	 *            subsection the key is in, or null if not in a subsection.
+	 * @param name
+	 *            the key name.
+	 * @param defaultValue
+	 *            default value to return if no value was present.
+	 * @param wantUnit
+	 *            the units of {@code defaultValue} and the return value, as
+	 *            well as the units to assume if the value does not contain an
+	 *            indication of the units.
+	 * @return the value, or {@code defaultValue} if not set, expressed in
+	 *         {@code units}.
+	 * @since 4.5
+	 */
+	public virtual long GetTimeUnit(string section, string subsection, string name, long defaultValue, TimeUnit wantUnit) {
+		long? v = typedGetter.GetTimeUnit(this, section, subsection, name, Long.ValueOf(defaultValue), wantUnit);
+		return v == null ? defaultValue : v.LongValue();
+	}
+
+	/*
+	 * Parse a numerical time unit, such as "1 minute", from the configuration.
+	 *
+	 * @param section
+	 *            section the key is in.
+	 * @param subsection
+	 *            subsection the key is in, or null if not in a subsection.
+	 * @param name
+	 *            the key name.
+	 * @param wantUnit
+	 *            the units of {@code defaultValue} and the return value, as
+	 *            well as the units to assume if the value does not contain an
+	 *            indication of the units.
+	 * @return the value, or {@code null} if not set, expressed in
+	 *         {@code units}.
+	 * @since 7.2
+	 */
+	public virtual long? GetTimeUnit(string section, string subsection, string name, TimeUnit wantUnit) {
+		return typedGetter.GetTimeUnit(this, section, subsection, name, null, wantUnit);
+	}
+
+	/*
+	 * Parse a string value and treat it as a file path, replacing a ~/ prefix
+	 * by the user's home directory.
+	 * <p>
+	 * <b>Note:</b> this may throw {@link InvalidPathException} if the string is
+	 * not a valid path.
+	 * </p>
+	 *
+	 * @param section
+	 *            section the key is in.
+	 * @param subsection
+	 *            subsection the key is in, or null if not in a subsection.
+	 * @param name
+	 *            the key name.
+	 * @param fs
+	 *            to use to convert the string into a path.
+	 * @param resolveAgainst
+	 *            directory to resolve the path against if it is a relative
+	 *            path; {@code null} to use the Java process's current
+	 *            directory.
+	 * @param defaultValue
+	 *            to return if no value was present
+	 * @return the {@link Path}, or {@code defaultValue} if not set
+	 * @since 5.10
+	 */
+	public virtual Path GetPath(string section, string subsection, string name, FS fs, File resolveAgainst, Path defaultValue) {
+		return typedGetter.GetPath(this, section, subsection, name, fs, resolveAgainst, defaultValue);
+	}
+
+	/*
+	 * Parse a list of {@link org.eclipse.jgit.transport.RefSpec}s from the
+	 * configuration.
+	 *
+	 * @param section
+	 *            section the key is in.
+	 * @param subsection
+	 *            subsection the key is in, or null if not in a subsection.
+	 * @param name
+	 *            the key name.
+	 * @return a possibly empty list of
+	 *         {@link org.eclipse.jgit.transport.RefSpec}s
+	 * @since 4.9
+	 */
+	public virtual List<RefSpec> GetRefSpecs(string section, string subsection, string name) {
+		return typedGetter.GetRefSpecs(this, section, subsection, name);
+	}
+
+	/*
+	 * Get set of all subsections of specified section within this configuration
+	 * and its base configuration
+	 *
+	 * @param section
+	 *            section to search for.
+	 * @return set of all subsections of specified section within this
+	 *         configuration and its base configuration; may be empty if no
+	 *         subsection exists. The set's iterator returns sections in the
+	 *         order they are declared by the configuration starting from this
+	 *         instance and progressing through the base.
+	 */
+	public virtual Set<string> GetSubsections(string section) {
+		return GetState().GetSubsections(section);
+	}
+
+	/*
+	 * Get the sections defined in this {@link org.eclipse.jgit.lib.Config}.
+	 *
+	 * @return the sections defined in this {@link org.eclipse.jgit.lib.Config}.
+	 *         The set's iterator returns sections in the order they are
+	 *         declared by the configuration starting from this instance and
+	 *         progressing through the base.
+	 */
+	public virtual Set<string> GetSections() {
+		return GetState().GetSections();
+	}
+
+	/*
+	 * Get the list of names defined for this section
+	 *
+	 * @param section
+	 *            the section
+	 * @return the list of names defined for this section
+	 */
+	public virtual Set<string> GetNames(string section) {
+		return GetNames(section, null);
+	}
+
+	/*
+	 * Get the list of names defined for this subsection
+	 *
+	 * @param section
+	 *            the section
+	 * @param subsection
+	 *            the subsection
+	 * @return the list of names defined for this subsection
+	 */
+	public virtual Set<string> GetNames(string section, string subsection) {
+		return GetState().GetNames(section, subsection);
+	}
+
+	/*
+	 * Get the list of names defined for this section
+	 *
+	 * @param section
+	 *            the section
+	 * @param recursive
+	 *            if {@code true} recursively adds the names defined in all base
+	 *            configurations
+	 * @return the list of names defined for this section
+	 * @since 3.2
+	 */
+	public virtual Set<string> GetNames(string section, bool recursive) {
+		return GetState().GetNames(section, null, recursive);
+	}
+
+	/*
+	 * Get the list of names defined for this section
+	 *
+	 * @param section
+	 *            the section
+	 * @param subsection
+	 *            the subsection
+	 * @param recursive
+	 *            if {@code true} recursively adds the names defined in all base
+	 *            configurations
+	 * @return the list of names defined for this subsection
+	 * @since 3.2
+	 */
+	public virtual Set<string> GetNames(string section, string subsection, bool recursive) {
+		return GetState().GetNames(section, subsection, recursive);
+	}
+
+	/*
+	 * Obtain a handle to a parsed set of configuration values.
+	 *
+	 * @param <T>
+	 *            type of configuration model to return.
+	 * @param parser
+	 *            parser which can create the model if it is not already
+	 *            available in this configuration file. The parser is also used
+	 *            as the key into a cache and must obey the hashCode and equals
+	 *            contract in order to reuse a parsed model.
+	 * @return the parsed object instance, which is cached inside this config.
+	 */
+	public virtual T Get<T>(Config.SectionParser<T> parser) {
+		ConfigSnapshot myState = GetState();
+		T obj = (T)(object)myState.cache.Get(parser);
+		if (obj == null) {
+			obj = parser.Parse(this);
+			myState.cache.Put(parser, obj);
+		}
+		return obj;
+	}
+
+	/*
+	 * Remove a cached configuration object.
+	 * <p>
+	 * If the associated configuration object has not yet been cached, this
+	 * method has no effect.
+	 *
+	 * @param parser
+	 *            parser used to obtain the configuration object.
+	 * @see #get(SectionParser)
+	 */
+	public virtual void Uncache<T>(Config.SectionParser<T> parser) {
+		state.Get().cache.Remove(parser);
+	}
+
+	/*
+	 * Adds a listener to be notified about changes.
+	 * <p>
+	 * Clients are supposed to remove the listeners after they are done with
+	 * them using the {@link org.eclipse.jgit.events.ListenerHandle#remove()}
+	 * method
+	 *
+	 * @param listener
+	 *            the listener
+	 * @return the handle to the registered listener
+	 */
+	public virtual ListenerHandle AddChangeListener(ConfigChangedListener listener) {
+		return listeners.AddConfigChangedListener(listener);
+	}
+
+	/*
+	 * Determine whether to issue change events for transient changes.
+	 * <p>
+	 * If <code>true</code> is returned (which is the default behavior),
+	 * {@link #fireConfigChangedEvent()} will be called upon each change.
+	 * <p>
+	 * Subclasses that override this to return <code>false</code> are
+	 * responsible for issuing {@link #fireConfigChangedEvent()} calls
+	 * themselves.
+	 *
+	 * @return whether to issue change events for transient changes
+	 */
+	protected internal virtual bool NotifyUponTransientChanges() {
+		return true;
+	}
+
+	/*
+	 * Notifies the listeners
+	 */
+	protected internal virtual void FireConfigChangedEvent() {
+		listeners.Dispatch<ConfigChangedListener>(new ConfigChangedEvent());
+	}
+
+	private string GetRawString(string section, string subsection, string name) {
+		string[] lst = GetRawStringList(section, subsection, name);
+		if (lst != null) {
+			return lst[lst.Length - 1];
+		}
+		else if (baseConfig != null) {
+			return baseConfig.GetRawString(section, subsection, name);
+		}
+		else {
+			return null;
+		}
+	}
+
+	private string[] GetRawStringList(string section, string subsection, string name) {
+		return state.Get().Get(section, subsection, name);
+	}
+
+	private ConfigSnapshot GetState() {
+		ConfigSnapshot cur;
+		ConfigSnapshot upd;
+		do {
+			cur = state.Get();
+			ConfigSnapshot @base = GetBaseState();
+			if (cur.baseState == @base) {
+				return cur;
 			}
-			else
-			{
-				if (value >= MiB && (value % MiB) == 0)
-				{
-					s = (value / MiB).ToString() + " m";
-				}
-				else
-				{
-					if (value >= KiB && (value % KiB) == 0)
-					{
-						s = (value / KiB).ToString() + " k";
-					}
-					else
-					{
-						s = value.ToString();
-					}
-				}
+			upd = new ConfigSnapshot(cur.entryList, @base);
+		} while (!state.CompareAndSet(cur, upd));
+		return upd;
+	}
+
+	private ConfigSnapshot GetBaseState() {
+		return baseConfig != null ? baseConfig.GetState() : null;
+	}
+
+	/*
+	 * Add or modify a configuration value. The parameters will result in a
+	 * configuration entry like this.
+	 *
+	 * <pre>
+	 * [section &quot;subsection&quot;]
+	 *         name = value
+	 * </pre>
+	 *
+	 * @param section
+	 *            section name, e.g "branch"
+	 * @param subsection
+	 *            optional subsection value, e.g. a branch name
+	 * @param name
+	 *            parameter name, e.g. "filemode"
+	 * @param value
+	 *            parameter value
+	 */
+	public virtual void SetInt(string section, string subsection, string name, int value) {
+		SetLong(section, subsection, name, value);
+	}
+
+	/*
+	 * Add or modify a configuration value. The parameters will result in a
+	 * configuration entry like this.
+	 *
+	 * <pre>
+	 * [section &quot;subsection&quot;]
+	 *         name = value
+	 * </pre>
+	 *
+	 * @param section
+	 *            section name, e.g "branch"
+	 * @param subsection
+	 *            optional subsection value, e.g. a branch name
+	 * @param name
+	 *            parameter name, e.g. "filemode"
+	 * @param value
+	 *            parameter value
+	 */
+	public virtual void SetLong(string section, string subsection, string name, long value) {
+		SetString(section, subsection, name, StringUtils.FormatWithSuffix(value));
+	}
+
+	/*
+	 * Add or modify a configuration value. The parameters will result in a
+	 * configuration entry like this.
+	 *
+	 * <pre>
+	 * [section &quot;subsection&quot;]
+	 *         name = value
+	 * </pre>
+	 *
+	 * @param section
+	 *            section name, e.g "branch"
+	 * @param subsection
+	 *            optional subsection value, e.g. a branch name
+	 * @param name
+	 *            parameter name, e.g. "filemode"
+	 * @param value
+	 *            parameter value
+	 */
+	public virtual void SetBoolean(string section, string subsection, string name, bool value) {
+		SetString(section, subsection, name, value ? "true" : "false");
+		//$NON-NLS-1$ //$NON-NLS-2$
+	}
+
+	/*
+	 * Add or modify a configuration value. The parameters will result in a
+	 * configuration entry like this.
+	 *
+	 * <pre>
+	 * [section &quot;subsection&quot;]
+	 *         name = value
+	 * </pre>
+	 *
+	 * @param <T>
+	 *            type of the enum to set
+	 * @param section
+	 *            section name, e.g "branch"
+	 * @param subsection
+	 *            optional subsection value, e.g. a branch name
+	 * @param name
+	 *            parameter name, e.g. "filemode"
+	 * @param value
+	 *            parameter value
+	 */
+	public virtual void SetEnum<T>(string section, string subsection, string name, T value) where T : Sharpen.Enum {
+		string n;
+		if (value is Config.ConfigEnum) {
+			n = ((Config.ConfigEnum)(object)value).ToConfigValue();
+		}
+		else {
+			n = value.Name().ToLowerCase(Locale.ROOT).Replace('_', ' ');
+		}
+		SetString(section, subsection, name, n);
+	}
+
+	/*
+	 * Add or modify a configuration value. The parameters will result in a
+	 * configuration entry like this.
+	 *
+	 * <pre>
+	 * [section &quot;subsection&quot;]
+	 *         name = value
+	 * </pre>
+	 *
+	 * @param section
+	 *            section name, e.g "branch"
+	 * @param subsection
+	 *            optional subsection value, e.g. a branch name
+	 * @param name
+	 *            parameter name, e.g. "filemode"
+	 * @param value
+	 *            parameter value, e.g. "true"
+	 */
+	public virtual void SetString(string section, string subsection, string name, string value) {
+		SetStringList(section, subsection, name, Collections.SingletonList<string>(value));
+	}
+
+	/*
+	 * Remove a configuration value.
+	 *
+	 * @param section
+	 *            section name, e.g "branch"
+	 * @param subsection
+	 *            optional subsection value, e.g. a branch name
+	 * @param name
+	 *            parameter name, e.g. "filemode"
+	 */
+	public virtual void Unset(string section, string subsection, string name) {
+		SetStringList(section, subsection, name, Collections.EmptyList<string>());
+	}
+
+	/*
+	 * Remove all configuration values under a single section.
+	 *
+	 * @param section
+	 *            section name, e.g "branch"
+	 * @param subsection
+	 *            optional subsection value, e.g. a branch name
+	 */
+	public virtual void UnsetSection(string section, string subsection) {
+		RemoveSection(section, subsection);
+	}
+
+	/*
+	 * Removes all configuration values under a single section.
+	 *
+	 * @param section
+	 *            section name, e.g "branch"
+	 * @param subsection
+	 *            optional subsection value, e.g. a branch name
+	 * @return {@code true} if a section was present and was removed;
+	 *         {@code false} if the config was not changed (i.e., no such
+	 *         section was present)
+	 * @since 6.8
+	 */
+	public virtual bool RemoveSection(string section, string subsection) {
+		ConfigSnapshot src;
+		ConfigSnapshot res;
+		AtomicBoolean changed = new AtomicBoolean();
+		do {
+			src = state.Get();
+			changed.Set(false);
+			res = UnsetSection(src, section, subsection, changed);
+		} while (!state.CompareAndSet(src, res));
+		return changed.Get();
+	}
+
+	private ConfigSnapshot UnsetSection(ConfigSnapshot srcState, string section, string subsection, AtomicBoolean changed) {
+		int max = srcState.entryList.Size();
+		ArrayList<ConfigLine> r = new ArrayList<ConfigLine>(max);
+		bool lastWasMatch = false;
+		foreach (ConfigLine e in srcState.entryList) {
+			if (e.includedFrom != null) {
+				r.Add(e);
+				continue;
 			}
-			SetString(section, subsection, name, s);
-		}
-
-		/// <summary>Add or modify a configuration value.</summary>
-		/// <remarks>
-		/// Add or modify a configuration value. The parameters will result in a
-		/// configuration entry like this.
-		/// <pre>
-		/// [section &quot;subsection&quot;]
-		/// name = value
-		/// </pre>
-		/// </remarks>
-		/// <param name="section">section name, e.g "branch"</param>
-		/// <param name="subsection">optional subsection value, e.g. a branch name</param>
-		/// <param name="name">parameter name, e.g. "filemode"</param>
-		/// <param name="value">parameter value</param>
-		public virtual void SetBoolean(string section, string subsection, string name, bool
-			 value)
-		{
-			SetString(section, subsection, name, value ? "true" : "false");
-		}
-
-		/// <summary>Add or modify a configuration value.</summary>
-		/// <remarks>
-		/// Add or modify a configuration value. The parameters will result in a
-		/// configuration entry like this.
-		/// <pre>
-		/// [section &quot;subsection&quot;]
-		/// name = value
-		/// </pre>
-		/// </remarks>
-		/// <?></?>
-		/// <param name="section">section name, e.g "branch"</param>
-		/// <param name="subsection">optional subsection value, e.g. a branch name</param>
-		/// <param name="name">parameter name, e.g. "filemode"</param>
-		/// <param name="value">parameter value</param>
-		public virtual void SetEnum<T>(string section, string subsection, string name, T 
-			value)
-		{
-			string n = value.ToString().ToLower().Replace('_', ' ');
-			SetString(section, subsection, name, n);
-		}
-
-		/// <summary>Add or modify a configuration value.</summary>
-		/// <remarks>
-		/// Add or modify a configuration value. The parameters will result in a
-		/// configuration entry like this.
-		/// <pre>
-		/// [section &quot;subsection&quot;]
-		/// name = value
-		/// </pre>
-		/// </remarks>
-		/// <param name="section">section name, e.g "branch"</param>
-		/// <param name="subsection">optional subsection value, e.g. a branch name</param>
-		/// <param name="name">parameter name, e.g. "filemode"</param>
-		/// <param name="value">parameter value, e.g. "true"</param>
-		public virtual void SetString(string section, string subsection, string name, string
-			 value)
-		{
-			SetStringList(section, subsection, name, Sharpen.Collections.SingletonList(value)
-				);
-		}
-
-		/// <summary>Remove a configuration value.</summary>
-		/// <remarks>Remove a configuration value.</remarks>
-		/// <param name="section">section name, e.g "branch"</param>
-		/// <param name="subsection">optional subsection value, e.g. a branch name</param>
-		/// <param name="name">parameter name, e.g. "filemode"</param>
-		public virtual void Unset(string section, string subsection, string name)
-		{
-			SetStringList(section, subsection, name, Sharpen.Collections.EmptyList<string>());
-		}
-
-		/// <summary>Remove all configuration values under a single section.</summary>
-		/// <remarks>Remove all configuration values under a single section.</remarks>
-		/// <param name="section">section name, e.g "branch"</param>
-		/// <param name="subsection">optional subsection value, e.g. a branch name</param>
-		public virtual void UnsetSection(string section, string subsection)
-		{
-			ConfigSnapshot src;
-			ConfigSnapshot res;
-			do
-			{
-				src = state.Get();
-				res = UnsetSection(src, section, subsection);
-			}
-			while (!state.CompareAndSet(src, res));
-		}
-
-		private ConfigSnapshot UnsetSection(ConfigSnapshot srcState, string section, string
-			 subsection)
-		{
-			int max = srcState.entryList.Count;
-			AList<ConfigLine> r = new AList<ConfigLine>(max);
-			bool lastWasMatch = false;
-			foreach (ConfigLine e in srcState.entryList)
-			{
-				if (e.Match(section, subsection))
-				{
-					// Skip this record, it's for the section we are removing.
-					lastWasMatch = true;
-					continue;
-				}
-				if (lastWasMatch && e.section == null && e.subsection == null)
-				{
-					continue;
-				}
+			if (lastWasMatch && e.section == null && e.subsection == null) {
+				continue;
 				// skip this padding line in the section.
-				r.AddItem(e);
 			}
-			return NewState(r);
+			lastWasMatch = e.Match(section, subsection);
+			if (lastWasMatch) {
+				// Skip this record, it's for the section we are removing.
+				changed.Set(true);
+				continue;
+			}
+			r.Add(e);
 		}
+		return NewState(r);
+	}
 
-		/// <summary>Set a configuration value.</summary>
-		/// <remarks>
-		/// Set a configuration value.
-		/// <pre>
-		/// [section &quot;subsection&quot;]
-		/// name = value
-		/// </pre>
-		/// </remarks>
-		/// <param name="section">section name, e.g "branch"</param>
-		/// <param name="subsection">optional subsection value, e.g. a branch name</param>
-		/// <param name="name">parameter name, e.g. "filemode"</param>
-		/// <param name="values">list of zero or more values for this key.</param>
-		public virtual void SetStringList(string section, string subsection, string name, 
-			IList<string> values)
-		{
-			ConfigSnapshot src;
-			ConfigSnapshot res;
-			do
-			{
-				src = state.Get();
-				res = ReplaceStringList(src, section, subsection, name, values);
-			}
-			while (!state.CompareAndSet(src, res));
-			if (NotifyUponTransientChanges())
-			{
-				FireConfigChangedEvent();
-			}
+	/*
+	 * Set a configuration value.
+	 *
+	 * <pre>
+	 * [section &quot;subsection&quot;]
+	 *         name = value1
+	 *         name = value2
+	 * </pre>
+	 *
+	 * @param section
+	 *            section name, e.g "branch"
+	 * @param subsection
+	 *            optional subsection value, e.g. a branch name
+	 * @param name
+	 *            parameter name, e.g. "filemode"
+	 * @param values
+	 *            list of zero or more values for this key.
+	 */
+	public virtual void SetStringList(string section, string subsection, string name, List<string> values) {
+		ConfigSnapshot src;
+		ConfigSnapshot res;
+		do {
+			src = state.Get();
+			res = ReplaceStringList(src, section, subsection, name, values);
+		} while (!state.CompareAndSet(src, res));
+		if (NotifyUponTransientChanges()) {
+			FireConfigChangedEvent();
 		}
+	}
 
-		private ConfigSnapshot ReplaceStringList(ConfigSnapshot srcState, string section, 
-			string subsection, string name, IList<string> values)
-		{
-			IList<ConfigLine> entries = Copy(srcState, values);
-			int entryIndex = 0;
-			int valueIndex = 0;
-			int insertPosition = -1;
-			// Reset the first n Entry objects that match this input name.
-			//
-			while (entryIndex < entries.Count && valueIndex < values.Count)
-			{
-				ConfigLine e = entries[entryIndex];
-				if (e.Match(section, subsection, name))
-				{
-					entries.Set(entryIndex, e.ForValue(values[valueIndex++]));
-					insertPosition = entryIndex + 1;
+	private ConfigSnapshot ReplaceStringList(ConfigSnapshot srcState, string section, string subsection, string name, List<string> values) {
+		List<ConfigLine> entries = Copy(srcState, values);
+		int entryIndex = 0;
+		int valueIndex = 0;
+		int insertPosition = -1;
+		// Reset the first n Entry objects that match this input name.
+		//
+		while (entryIndex < entries.Size() && valueIndex < values.Size()) {
+			ConfigLine e = entries.Get(entryIndex);
+			if (e.includedFrom == null && e.Match(section, subsection, name)) {
+				entries.Set(entryIndex, e.ForValue(values.Get(valueIndex++)));
+				insertPosition = entryIndex + 1;
+			}
+			entryIndex++;
+		}
+		// Remove any extra Entry objects that we no longer need.
+		//
+		if (valueIndex == values.Size() && entryIndex < entries.Size()) {
+			while (entryIndex < entries.Size()) {
+				ConfigLine e = entries.Get(entryIndex++);
+				if (e.includedFrom == null && e.Match(section, subsection, name)) {
+					entries.Remove(--entryIndex);
 				}
-				entryIndex++;
 			}
-			// Remove any extra Entry objects that we no longer need.
-			//
-			if (valueIndex == values.Count && entryIndex < entries.Count)
-			{
-				while (entryIndex < entries.Count)
-				{
-					ConfigLine e = entries[entryIndex++];
-					if (e.Match(section, subsection, name))
-					{
-						entries.Remove(--entryIndex);
+		}
+		// Insert new Entry objects for additional/new values.
+		//
+		if (valueIndex < values.Size() && entryIndex == entries.Size()) {
+			if (insertPosition < 0) {
+				// We didn't find a matching key above, but maybe there
+				// is already a section available that matches. Insert
+				// after the last key of that section.
+				//
+				insertPosition = FindSectionEnd(entries, section, subsection, true);
+			}
+			if (insertPosition < 0) {
+				// We didn't find any matching section header for this key,
+				// so we must create a new section header at the end.
+				//
+				ConfigLine e = new ConfigLine();
+				e.section = section;
+				e.subsection = subsection;
+				entries.Add(e);
+				insertPosition = entries.Size();
+			}
+			while (valueIndex < values.Size()) {
+				ConfigLine e = new ConfigLine();
+				e.section = section;
+				e.subsection = subsection;
+				e.name = name;
+				e.value = values.Get(valueIndex++);
+				entries.Add(insertPosition++, e);
+			}
+		}
+		return NewState(entries);
+	}
+
+	private static List<ConfigLine> Copy(ConfigSnapshot src, List<string> values) {
+		// At worst we need to insert 1 line for each value, plus 1 line
+		// for a new section header. Assume that and allocate the space.
+		//
+		int max = src.entryList.Size() + values.Size() + 1;
+		ArrayList<ConfigLine> r = new ArrayList<ConfigLine>(max);
+		r.AddAll(src.entryList);
+		return r;
+	}
+
+	private static int FindSectionEnd(List<ConfigLine> entries, string section, string subsection, bool skipIncludedLines) {
+		for (int i = 0; i < entries.Size(); i++) {
+			ConfigLine e = entries.Get(i);
+			if (e.includedFrom != null && skipIncludedLines) {
+				continue;
+			}
+			if (e.Match(section, subsection, null)) {
+				i++;
+				while (i < entries.Size()) {
+					e = entries.Get(i);
+					if (e.Match(section, subsection, e.name)) {
+						i++;
 					}
-				}
-			}
-			// Insert new Entry objects for additional/new values.
-			//
-			if (valueIndex < values.Count && entryIndex == entries.Count)
-			{
-				if (insertPosition < 0)
-				{
-					// We didn't find a matching key above, but maybe there
-					// is already a section available that matches. Insert
-					// after the last key of that section.
-					//
-					insertPosition = FindSectionEnd(entries, section, subsection);
-				}
-				if (insertPosition < 0)
-				{
-					// We didn't find any matching section header for this key,
-					// so we must create a new section header at the end.
-					//
-					ConfigLine e = new ConfigLine();
-					e.section = section;
-					e.subsection = subsection;
-					entries.AddItem(e);
-					insertPosition = entries.Count;
-				}
-				while (valueIndex < values.Count)
-				{
-					ConfigLine e = new ConfigLine();
-					e.section = section;
-					e.subsection = subsection;
-					e.name = name;
-					e.value = values[valueIndex++];
-					entries.Add(insertPosition++, e);
-				}
-			}
-			return NewState(entries);
-		}
-
-		private static IList<ConfigLine> Copy(ConfigSnapshot src, IList<string> values)
-		{
-			// At worst we need to insert 1 line for each value, plus 1 line
-			// for a new section header. Assume that and allocate the space.
-			//
-			int max = src.entryList.Count + values.Count + 1;
-			AList<ConfigLine> r = new AList<ConfigLine>(max);
-			Sharpen.Collections.AddAll(r, src.entryList);
-			return r;
-		}
-
-		private static int FindSectionEnd(IList<ConfigLine> entries, string section, string
-			 subsection)
-		{
-			for (int i = 0; i < entries.Count; i++)
-			{
-				ConfigLine e = entries[i];
-				if (e.Match(section, subsection, null))
-				{
-					i++;
-					while (i < entries.Count)
-					{
-						e = entries[i];
-						if (e.Match(section, subsection, e.name))
-						{
-							i++;
-						}
-						else
-						{
-							break;
-						}
-					}
-					return i;
-				}
-			}
-			return -1;
-		}
-
-		/// <returns>this configuration, formatted as a Git style text file.</returns>
-		public virtual string ToText()
-		{
-			StringBuilder @out = new StringBuilder();
-			foreach (ConfigLine e in state.Get().entryList)
-			{
-				if (e.prefix != null)
-				{
-					@out.Append(e.prefix);
-				}
-				if (e.section != null && e.name == null)
-				{
-					@out.Append('[');
-					@out.Append(e.section);
-					if (e.subsection != null)
-					{
-						@out.Append(' ');
-						string escaped = EscapeValue(e.subsection);
-						// make sure to avoid double quotes here
-						bool quoted = escaped.StartsWith("\"") && escaped.EndsWith("\"");
-						if (!quoted)
-						{
-							@out.Append('"');
-						}
-						@out.Append(escaped);
-						if (!quoted)
-						{
-							@out.Append('"');
-						}
-					}
-					@out.Append(']');
-				}
-				else
-				{
-					if (e.section != null && e.name != null)
-					{
-						if (e.prefix == null || string.Empty.Equals(e.prefix))
-						{
-							@out.Append('\t');
-						}
-						@out.Append(e.name);
-						if (MAGIC_EMPTY_VALUE != e.value)
-						{
-							@out.Append(" =");
-							if (e.value != null)
-							{
-								@out.Append(' ');
-								@out.Append(EscapeValue(e.value));
-							}
-						}
-						if (e.suffix != null)
-						{
-							@out.Append(' ');
-						}
-					}
-				}
-				if (e.suffix != null)
-				{
-					@out.Append(e.suffix);
-				}
-				@out.Append('\n');
-			}
-			return @out.ToString();
-		}
-
-		/// <summary>Clear this configuration and reset to the contents of the parsed string.
-		/// 	</summary>
-		/// <remarks>Clear this configuration and reset to the contents of the parsed string.
-		/// 	</remarks>
-		/// <param name="text">Git style text file listing configuration properties.</param>
-		/// <exception cref="NGit.Errors.ConfigInvalidException">
-		/// the text supplied is not formatted correctly. No changes were
-		/// made to
-		/// <code>this</code>
-		/// .
-		/// </exception>
-		public virtual void FromText(string text)
-		{
-			IList<ConfigLine> newEntries = new AList<ConfigLine>();
-			Config.StringReader @in = new Config.StringReader(text);
-			ConfigLine last = null;
-			ConfigLine e = new ConfigLine();
-			for (; ; )
-			{
-				int input = @in.Read();
-				if (-1 == input)
-				{
-					break;
-				}
-				char c = (char)input;
-				if ('\n' == c)
-				{
-					// End of this entry.
-					newEntries.AddItem(e);
-					if (e.section != null)
-					{
-						last = e;
-					}
-					e = new ConfigLine();
-				}
-				else
-				{
-					if (e.suffix != null)
-					{
-						// Everything up until the end-of-line is in the suffix.
-						e.suffix += c;
-					}
-					else
-					{
-						if (';' == c || '#' == c)
-						{
-							// The rest of this line is a comment; put into suffix.
-							e.suffix = c.ToString();
-						}
-						else
-						{
-							if (e.section == null && char.IsWhiteSpace(c))
-							{
-								// Save the leading whitespace (if any).
-								if (e.prefix == null)
-								{
-									e.prefix = string.Empty;
-								}
-								e.prefix += c;
-							}
-							else
-							{
-								if ('[' == c)
-								{
-									// This is a section header.
-									e.section = ReadSectionName(@in);
-									input = @in.Read();
-									if ('"' == input)
-									{
-										e.subsection = ReadValue(@in, true, '"');
-										input = @in.Read();
-									}
-									if (']' != input)
-									{
-										throw new ConfigInvalidException(JGitText.Get().badGroupHeader);
-									}
-									e.suffix = string.Empty;
-								}
-								else
-								{
-									if (last != null)
-									{
-										// Read a value.
-										e.section = last.section;
-										e.subsection = last.subsection;
-										@in.Reset();
-										e.name = ReadKeyName(@in);
-										if (e.name.EndsWith("\n"))
-										{
-											e.name = Sharpen.Runtime.Substring(e.name, 0, e.name.Length - 1);
-											e.value = MAGIC_EMPTY_VALUE;
-										}
-										else
-										{
-											e.value = ReadValue(@in, false, -1);
-										}
-									}
-									else
-									{
-										throw new ConfigInvalidException(JGitText.Get().invalidLineInConfigFile);
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-			state.Set(NewState(newEntries));
-		}
-
-		private ConfigSnapshot NewState()
-		{
-			return new ConfigSnapshot(Sharpen.Collections.EmptyList<ConfigLine>(), GetBaseState
-				());
-		}
-
-		private ConfigSnapshot NewState(IList<ConfigLine> entries)
-		{
-			return new ConfigSnapshot(Sharpen.Collections.UnmodifiableList(entries), GetBaseState
-				());
-		}
-
-		/// <summary>Clear the configuration file</summary>
-		protected internal virtual void Clear()
-		{
-			state.Set(NewState());
-		}
-
-		/// <exception cref="NGit.Errors.ConfigInvalidException"></exception>
-		private static string ReadSectionName(Config.StringReader @in)
-		{
-			StringBuilder name = new StringBuilder();
-			for (; ; )
-			{
-				int c = @in.Read();
-				if (c < 0)
-				{
-					throw new ConfigInvalidException(JGitText.Get().unexpectedEndOfConfigFile);
-				}
-				if (']' == c)
-				{
-					@in.Reset();
-					break;
-				}
-				if (' ' == c || '\t' == c)
-				{
-					for (; ; )
-					{
-						c = @in.Read();
-						if (c < 0)
-						{
-							throw new ConfigInvalidException(JGitText.Get().unexpectedEndOfConfigFile);
-						}
-						if ('"' == c)
-						{
-							@in.Reset();
-							break;
-						}
-						if (' ' == c || '\t' == c)
-						{
-							continue;
-						}
-						// Skipped...
-						throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().badSectionEntry
-							, name));
-					}
-					break;
-				}
-				if (char.IsLetterOrDigit((char)c) || '.' == c || '-' == c)
-				{
-					name.Append((char)c);
-				}
-				else
-				{
-					throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().badSectionEntry
-						, name));
-				}
-			}
-			return name.ToString();
-		}
-
-		/// <exception cref="NGit.Errors.ConfigInvalidException"></exception>
-		private static string ReadKeyName(Config.StringReader @in)
-		{
-			StringBuilder name = new StringBuilder();
-			for (; ; )
-			{
-				int c = @in.Read();
-				if (c < 0)
-				{
-					throw new ConfigInvalidException(JGitText.Get().unexpectedEndOfConfigFile);
-				}
-				if ('=' == c)
-				{
-					break;
-				}
-				if (' ' == c || '\t' == c)
-				{
-					for (; ; )
-					{
-						c = @in.Read();
-						if (c < 0)
-						{
-							throw new ConfigInvalidException(JGitText.Get().unexpectedEndOfConfigFile);
-						}
-						if ('=' == c)
-						{
-							break;
-						}
-						if (';' == c || '#' == c || '\n' == c)
-						{
-							@in.Reset();
-							break;
-						}
-						if (' ' == c || '\t' == c)
-						{
-							continue;
-						}
-						// Skipped...
-						throw new ConfigInvalidException(JGitText.Get().badEntryDelimiter);
-					}
-					break;
-				}
-				if (char.IsLetterOrDigit((char)c) || c == '-')
-				{
-					// From the git-config man page:
-					// The variable names are case-insensitive and only
-					// alphanumeric characters and - are allowed.
-					name.Append((char)c);
-				}
-				else
-				{
-					if ('\n' == c)
-					{
-						@in.Reset();
-						name.Append((char)c);
+					else {
 						break;
 					}
-					else
-					{
-						throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().badEntryName
-							, name));
+				}
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/*
+	 * Get this configuration, formatted as a Git style text file.
+	 *
+	 * @return this configuration, formatted as a Git style text file.
+	 */
+	public virtual string ToText() {
+		StringBuilder @out = new StringBuilder();
+		foreach (ConfigLine e in state.Get().entryList) {
+			if (e.includedFrom != null) {
+				continue;
+			}
+			if (e.prefix != null) {
+				@out.Append(e.prefix);
+			}
+			if (e.section != null && e.name == null) {
+				@out.Append('[');
+				@out.Append(e.section);
+				if (e.subsection != null) {
+					@out.Append(' ');
+					string escaped = EscapeValue(e.subsection);
+					// make sure to avoid double quotes here
+					bool quoted = escaped.StartsWithOrdinal("\"") && escaped.EndsWithOrdinal("\"");
+					//$NON-NLS-1$
+					if (!quoted) {
+						@out.Append('"');
+					}
+					@out.Append(escaped);
+					if (!quoted) {
+						@out.Append('"');
 					}
 				}
+				@out.Append(']');
 			}
-			return name.ToString();
+			else if (e.section != null && e.name != null) {
+				if (e.prefix == null || "".Equals(e.prefix)) {
+					@out.Append('\t');
+				}
+				@out.Append(e.name);
+				if (!IsMissing(e.value)) {
+					@out.Append(" =");
+					//$NON-NLS-1$
+					if (e.value != null) {
+						@out.Append(' ');
+						@out.Append(EscapeValue(e.value));
+					}
+				}
+				if (e.suffix != null) {
+					@out.Append(' ');
+				}
+			}
+			if (e.suffix != null) {
+				@out.Append(e.suffix);
+			}
+			@out.Append('\n');
 		}
+		return @out.ToString();
+	}
 
-		/// <exception cref="NGit.Errors.ConfigInvalidException"></exception>
-		private static string ReadValue(Config.StringReader @in, bool quote, int eol)
-		{
-			StringBuilder value = new StringBuilder();
-			bool space = false;
-			for (; ; )
-			{
-				int c = @in.Read();
-				if (c < 0)
-				{
-					if (value.Length == 0)
-					{
+	/*
+	 * Clear this configuration and reset to the contents of the parsed string.
+	 *
+	 * @param text
+	 *            Git style text file listing configuration properties.
+	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
+	 *             the text supplied is not formatted correctly. No changes were
+	 *             made to {@code this}.
+	 */
+	public virtual void FromText(string text) {
+		state.Set(NewState(FromTextRecurse(text, 1, null)));
+	}
+
+	private List<ConfigLine> FromTextRecurse(string text, int depth, string includedFrom) {
+		if (depth > MAX_DEPTH) {
+			throw new ConfigInvalidException(JGitText.Get().tooManyIncludeRecursions);
+		}
+		List<ConfigLine> newEntries = new ArrayList<ConfigLine>();
+		Config.StringReader @in = new Config.StringReader(text);
+		ConfigLine last = null;
+		ConfigLine e = new ConfigLine();
+		e.includedFrom = includedFrom;
+		for (; ; ) {
+			int input = @in.Read();
+			if (-1 == input) {
+				if (e.section != null) {
+					newEntries.Add(e);
+				}
+				break;
+			}
+			char c = (char)input;
+			if ('\n' == c) {
+				// End of this entry.
+				newEntries.Add(e);
+				if (e.section != null) {
+					last = e;
+				}
+				e = new ConfigLine();
+				e.includedFrom = includedFrom;
+			}
+			else if (';' == c || '#' == c) {
+				// The rest of this line is a comment; put into suffix.
+				@in.Reset();
+				e.suffix = ReadRestOfLine(@in);
+			}
+			else if (e.section == null && Character.IsWhitespace(c)) {
+				// Save the leading whitespace (if any).
+				@in.Reset();
+				e.prefix = ReadLeadingWhitespace(@in);
+			}
+			else if ('[' == c) {
+				// This is a section header.
+				e.section = ReadSectionName(@in);
+				input = @in.Read();
+				if ('"' == input) {
+					e.subsection = ReadSubsectionName(@in);
+					input = @in.Read();
+				}
+				if (']' != input) {
+					throw new ConfigInvalidException(JGitText.Get().badGroupHeader);
+				}
+				e.suffix = ReadRestOfLine(@in);
+			}
+			else if (last != null) {
+				// Read a value.
+				e.section = last.section;
+				e.subsection = last.subsection;
+				@in.Reset();
+				e.name = ReadKeyName(@in);
+				if (e.name.EndsWithOrdinal("\n")) {
+					//$NON-NLS-1$
+					e.name = e.name.SubstringTo(0, e.name.Length - 1);
+					e.value = MISSING_ENTRY;
+				}
+				else {
+					e.value = ReadValue(@in);
+				}
+				if (e.section.EqualsIgnoreCase("include")) {
+					//$NON-NLS-1$
+					AddIncludedConfig(newEntries, e, depth);
+				}
+			}
+			else {
+				throw new ConfigInvalidException(JGitText.Get().invalidLineInConfigFile);
+			}
+		}
+		return newEntries;
+	}
+
+	/*
+	 * Read the included config from the specified (possibly) relative path
+	 *
+	 * @param relPath
+	 *            possibly relative path to the included config, as specified in
+	 *            this config
+	 * @return the read bytes, or null if the included config should be ignored
+	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
+	 *             if something went wrong while reading the config
+	 * @since 4.10
+	 */
+	protected internal virtual byte[] ReadIncludedConfig(string relPath) {
+		return null;
+	}
+
+	private void AddIncludedConfig(List<ConfigLine> newEntries, ConfigLine line, int depth) {
+		if (!line.name.EqualsIgnoreCase("path") || line.value == null || line.value.Equals(MISSING_ENTRY)) {
+			throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().invalidLineInConfigFileWithParam, line));
+		}
+		byte[] bytes = ReadIncludedConfig(line.value);
+		if (bytes == null) {
+			return;
+		}
+		string decoded;
+		if (IsUtf8(bytes)) {
+			decoded = RawParseUtils.Decode(StandardCharsets.UTF_8, bytes, 3, bytes.Length);
+		}
+		else {
+			decoded = RawParseUtils.Decode(bytes);
+		}
+		try {
+			newEntries.AddAll(FromTextRecurse(decoded, depth + 1, line.value));
+		}
+		catch (ConfigInvalidException e) {
+			throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().cannotReadFile, line.value), e);
+		}
+	}
+
+	private ConfigSnapshot NewState() {
+		return new ConfigSnapshot(Collections.EmptyList<ConfigLine>(), GetBaseState());
+	}
+
+	private ConfigSnapshot NewState(List<ConfigLine> entries) {
+		return new ConfigSnapshot(Collections.UnmodifiableList(entries), GetBaseState());
+	}
+
+	/*
+	 * Clear the configuration file
+	 */
+	public virtual void Clear() {
+		state.Set(NewState());
+	}
+
+	/*
+	 * Check if bytes should be treated as UTF-8 or not.
+	 *
+	 * @param bytes
+	 *            the bytes to check encoding for.
+	 * @return true if bytes should be treated as UTF-8, false otherwise.
+	 * @since 4.4
+	 */
+	protected internal virtual bool IsUtf8(byte[] bytes) {
+		return bytes.Length >= 3 && bytes[0] == unchecked((byte)(0xEF)) && bytes[1] == unchecked((byte)(0xBB)) && bytes[2] == unchecked((byte)(0xBF));
+	}
+
+	private static string ReadSectionName(Config.StringReader @in) {
+		StringBuilder name = new StringBuilder();
+		for (; ; ) {
+			int c = @in.Read();
+			if (c < 0) {
+				throw new ConfigInvalidException(JGitText.Get().unexpectedEndOfConfigFile);
+			}
+			if (']' == c) {
+				@in.Reset();
+				break;
+			}
+			if (' ' == c || '\t' == c) {
+				for (; ; ) {
+					c = @in.Read();
+					if (c < 0) {
 						throw new ConfigInvalidException(JGitText.Get().unexpectedEndOfConfigFile);
 					}
-					break;
-				}
-				if ('\n' == c)
-				{
-					if (quote)
-					{
-						throw new ConfigInvalidException(JGitText.Get().newlineInQuotesNotAllowed);
-					}
-					@in.Reset();
-					break;
-				}
-				if (eol == c)
-				{
-					break;
-				}
-				if (!quote)
-				{
-					if (char.IsWhiteSpace((char)c))
-					{
-						space = true;
-						continue;
-					}
-					if (';' == c || '#' == c)
-					{
+					if ('"' == c) {
 						@in.Reset();
 						break;
 					}
-				}
-				if (space)
-				{
-					if (value.Length > 0)
-					{
-						value.Append(' ');
+					if (' ' == c || '\t' == c) {
+						continue;
 					}
-					space = false;
+					// Skipped...
+					throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().badSectionEntry, name));
 				}
-				if ('\\' == c)
-				{
+				break;
+			}
+			if (Character.IsLetterOrDigit((char)c) || '.' == c || '-' == c) {
+				name.Append((char)c);
+			}
+			else {
+				throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().badSectionEntry, name));
+			}
+		}
+		return name.ToString();
+	}
+
+	private static string ReadKeyName(Config.StringReader @in) {
+		StringBuilder name = new StringBuilder();
+		for (; ; ) {
+			int c = @in.Read();
+			if (c < 0) {
+				throw new ConfigInvalidException(JGitText.Get().unexpectedEndOfConfigFile);
+			}
+			if ('=' == c) {
+				break;
+			}
+			if (' ' == c || '\t' == c) {
+				for (; ; ) {
 					c = @in.Read();
-					switch (c)
-					{
-						case -1:
-						{
-							throw new ConfigInvalidException(JGitText.Get().endOfFileInEscape);
-						}
-
-						case '\n':
-						{
-							continue;
-							goto case 't';
-						}
-
-						case 't':
-						{
-							value.Append('\t');
-							continue;
-							goto case 'b';
-						}
-
-						case 'b':
-						{
-							value.Append('\b');
-							continue;
-							goto case 'n';
-						}
-
-						case 'n':
-						{
-							value.Append('\n');
-							continue;
-							goto case '\\';
-						}
-
-						case '\\':
-						{
-							value.Append('\\');
-							continue;
-							goto case '"';
-						}
-
-						case '"':
-						{
-							value.Append('"');
-							continue;
-							goto default;
-						}
-
-						default:
-						{
-							throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().badEscape, c));
-						}
+					if (c < 0) {
+						throw new ConfigInvalidException(JGitText.Get().unexpectedEndOfConfigFile);
 					}
+					if ('=' == c) {
+						break;
+					}
+					if (';' == c || '#' == c || '\n' == c) {
+						@in.Reset();
+						break;
+					}
+					if (' ' == c || '\t' == c) {
+						continue;
+					}
+					// Skipped...
+					throw new ConfigInvalidException(JGitText.Get().badEntryDelimiter);
 				}
-				if ('"' == c)
-				{
-					quote = !quote;
+				break;
+			}
+			if (Character.IsLetterOrDigit((char)c) || c == '-') {
+				// From the git-config man page:
+				// The variable names are case-insensitive and only
+				// alphanumeric characters and - are allowed.
+				name.Append((char)c);
+			}
+			else if ('\n' == c) {
+				@in.Reset();
+				name.Append((char)c);
+				break;
+			}
+			else {
+				throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().badEntryName, name));
+			}
+		}
+		return name.ToString();
+	}
+
+	private static string ReadSubsectionName(Config.StringReader @in) {
+		StringBuilder r = new StringBuilder();
+		for (; ; ) {
+			int c = @in.Read();
+			if (c < 0) {
+				break;
+			}
+			if (c == 0) {
+				throw new ConfigInvalidException(JGitText.Get().configSubsectionContainsNullByte);
+			}
+			if ('\n' == c) {
+				throw new ConfigInvalidException(JGitText.Get().newlineInQuotesNotAllowed);
+			}
+			if ('\\' == c) {
+				c = @in.Read();
+				switch (c) {
+				case -1:
+					throw new ConfigInvalidException(JGitText.Get().endOfFileInEscape);
+				case 0:
+					throw new ConfigInvalidException(JGitText.Get().configSubsectionContainsNullByte);
+				case '\\':
+				case '"':
+					r.Append((char)c);
+					continue;
+				default:
+					// C git simply drops backslashes if the escape sequence is not
+					// recognized.
+					r.Append((char)c);
 					continue;
 				}
-				value.Append((char)c);
 			}
-			return value.Length > 0 ? value.ToString() : null;
-		}
-
-		/// <summary>Parses a section of the configuration into an application model object.</summary>
-		/// <remarks>
-		/// Parses a section of the configuration into an application model object.
-		/// <p>
-		/// Instances must implement hashCode and equals such that model objects can
-		/// be cached by using the
-		/// <code>SectionParser</code>
-		/// as a key of a HashMap.
-		/// <p>
-		/// As the
-		/// <code>SectionParser</code>
-		/// itself is used as the key of the internal
-		/// HashMap applications should be careful to ensure the SectionParser key
-		/// does not retain unnecessary application state which may cause memory to
-		/// be held longer than expected.
-		/// </remarks>
-		/// <?></?>
-		public interface SectionParser<T>
-		{
-			/// <summary>Create a model object from a configuration.</summary>
-			/// <remarks>Create a model object from a configuration.</remarks>
-			/// <param name="cfg">the configuration to read values from.</param>
-			/// <returns>the application model instance.</returns>
-			T Parse(Config cfg);
-		}
-
-		private class StringReader
-		{
-			private readonly char[] buf;
-
-			private int pos;
-
-			internal StringReader(string @in)
-			{
-				buf = @in.ToCharArray();
+			if ('"' == c) {
+				break;
 			}
+			r.Append((char)c);
+		}
+		return r.ToString();
+	}
 
-			internal virtual int Read()
-			{
-				try
-				{
-					return buf[pos++];
+	private static string ReadValue(Config.StringReader @in) {
+		StringBuilder value = new StringBuilder();
+		StringBuilder trailingSpaces = null;
+		bool quote = false;
+		bool inLeadingSpace = true;
+		for (; ; ) {
+			int c = @in.Read();
+			if (c < 0) {
+				break;
+			}
+			if (c == 0) {
+				throw new ConfigInvalidException(JGitText.Get().configValueContainsNullByte);
+			}
+			if ('\n' == c) {
+				if (quote) {
+					throw new ConfigInvalidException(JGitText.Get().newlineInQuotesNotAllowed);
 				}
-				catch (IndexOutOfRangeException)
-				{
-					pos = buf.Length;
-					return -1;
+				@in.Reset();
+				break;
+			}
+			if (!quote && (';' == c || '#' == c)) {
+				if (trailingSpaces != null) {
+					trailingSpaces.SetLength(0);
 				}
+				@in.Reset();
+				break;
 			}
-
-			internal virtual void Reset()
-			{
-				pos--;
+			char cc = (char)c;
+			if (Character.IsWhitespace(cc)) {
+				if (inLeadingSpace) {
+					continue;
+				}
+				if (trailingSpaces == null) {
+					trailingSpaces = new StringBuilder();
+				}
+				trailingSpaces.Append(cc);
+				continue;
 			}
+			inLeadingSpace = false;
+			if (trailingSpaces != null) {
+				value.Append(trailingSpaces);
+				trailingSpaces.SetLength(0);
+			}
+			if ('\\' == c) {
+				c = @in.Read();
+				switch (c) {
+				case -1:
+					throw new ConfigInvalidException(JGitText.Get().endOfFileInEscape);
+				case '\n':
+					continue;
+				case 't':
+					value.Append('\t');
+					continue;
+				case 'b':
+					value.Append('\u0008');
+					continue;
+				case 'n':
+					value.Append('\n');
+					continue;
+				case '\\':
+					value.Append('\\');
+					continue;
+				case '"':
+					value.Append('"');
+					continue;
+				case '\r':
+					{
+						int next = @in.Read();
+						if (next == '\n') {
+							continue;
+							// CR-LF
+						}
+						else if (next >= 0) {
+							@in.Reset();
+						}
+						break;
+					}
+				case 0:
+					throw new ConfigInvalidException(JGitText.Get().configValueContainsNullByte);
+				default:
+					break;
+				}
+				throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().badEscape, Character.IsAlphabetic(c) ? Character.ValueOf(((char)c)) : ToUnicodeLiteral(c)));
+			}
+			if ('"' == c) {
+				quote = !quote;
+				continue;
+			}
+			value.Append(cc);
 		}
+		return value.Length() > 0 ? value.ToString() : null;
+	}
+
+	private static string ReadRestOfLine(Config.StringReader @in) {
+		StringBuilder r = new StringBuilder();
+		for (; ; ) {
+			int c = @in.Read();
+			if (c < 0) {
+				break;
+			}
+			if ('\n' == c) {
+				@in.Reset();
+				break;
+			}
+			r.Append((char)c);
+		}
+		return r.ToString();
+	}
+
+	private static string ReadLeadingWhitespace(Config.StringReader @in) {
+		StringBuilder r = new StringBuilder();
+		for (; ; ) {
+			int c = @in.Read();
+			if (c < 0) {
+				break;
+			}
+			if ('\n' == c || !Character.IsWhitespace((char)c)) {
+				@in.Reset();
+				break;
+			}
+			r.Append((char)c);
+		}
+		return r.ToString();
+	}
+
+	private static string ToUnicodeLiteral(int c) {
+		return Strings.Format("\\u%04x", Integer.ValueOf(c));
+	}
+
+	/*
+	 * Parses a section of the configuration into an application model object.
+	 * <p>
+	 * Instances must implement hashCode and equals such that model objects can
+	 * be cached by using the {@code SectionParser} as a key of a HashMap.
+	 * <p>
+	 * As the {@code SectionParser} itself is used as the key of the internal
+	 * HashMap applications should be careful to ensure the SectionParser key
+	 * does not retain unnecessary application state which may cause memory to
+	 * be held longer than expected.
+	 *
+	 * @param <T>
+	 *            type of the application model created by the parser.
+	 */
+	public interface SectionParser<T> {
+		/*
+		 * Create a model object from a configuration.
+		 *
+		 * @param cfg
+		 *            the configuration to read values from.
+		 * @return the application model instance.
+		 */
+		T Parse(Config cfg);
+	}
+
+	public sealed class SectionParserLambda<T>(System.Func<Config, T> body) : SectionParser<T> {
+		public T Parse(Config a0) {
+			return body(a0);
+		}
+	}
+
+	internal class StringReader {
+		internal readonly char[] buf;
+
+		internal int pos;
+
+		internal StringReader(string @in) {
+			buf = @in.ToCharArray();
+		}
+
+		internal virtual int Read() {
+			if (pos >= buf.Length) {
+				return -1;
+			}
+			return buf[pos++];
+		}
+
+		internal virtual void Reset() {
+			pos--;
+		}
+	}
+
+	/*
+	 * Converts enumeration values into configuration options and vice-versa,
+	 * allowing to match a config option with an enum value.
+	 *
+	 */
+	public interface ConfigEnum {
+		/*
+		 * Converts enumeration value into a string to be save in config.
+		 *
+		 * @return the enum value as config string
+		 */
+		string ToConfigValue();
+
+		/*
+		 * Checks if the given string matches with enum value.
+		 *
+		 * @param in
+		 *            the string to match
+		 * @return true if the given string matches enum value, false otherwise
+		 */
+		bool MatchConfigValue(string @in);
 	}
 }

@@ -1,0 +1,132 @@
+/*
+ * Copyright (C) 2018, Google LLC. and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Internal.Transport.Parser;
+
+using Sharpen;
+using JGitText = NGit.Internal.JGitText;
+using PackProtocolException = NGit.Errors.PackProtocolException;
+
+/*
+ * In the pack negotiation phase (protocol v0/v1), the client sends a list of
+ * wants. The first "want" line is special, as it (can) have a list of
+ * capabilities appended.
+ *
+ * E.g. "want oid cap1 cap2 cap3"
+ *
+ * Do not confuse this line with the first one in the reference advertisement,
+ * which is sent by the server, looks like
+ * "b8f7c471373b8583ced0025cfad8c9916c484b76 HEAD\0 cap1 cap2 cap3" and is
+ * parsed by the BasePackConnection.readAdvertisedRefs method.
+ *
+ * This class parses the input want line and holds the results: the actual want
+ * line and the capabilities.
+ *
+ */
+public class FirstWant {
+	private readonly string line;
+
+	private readonly Set<string> capabilities;
+
+	private readonly string agent;
+
+	private readonly string clientSID;
+
+	private const string AGENT_PREFIX = "agent=";
+
+	private const string SESSION_ID_PREFIX = "session-id=";
+
+	/*
+	 * Parse the first want line in the protocol v0/v1 pack negotiation.
+	 *
+	 * @param line
+	 *            line from the client.
+	 * @return an instance of FirstWant
+	 * @throws PackProtocolException
+	 *             if the line doesn't follow the protocol format.
+	 */
+	public static FirstWant FromLine(string line) {
+		string wantLine;
+		Set<string> capabilities;
+		string agent = null;
+		string clientSID = null;
+		if (line.Length > 45) {
+			string opt = line.Substring(45);
+			if (!opt.StartsWithOrdinal(" ")) {
+				//$NON-NLS-1$
+				throw new PackProtocolException(JGitText.Get().wantNoSpaceWithCapabilities);
+			}
+			opt = opt.Substring(1);
+			HashSet<string> opts = new HashSet<string>();
+			foreach (string clientCapability in opt.SplitRegex(" ")) {
+				//$NON-NLS-1$
+				if (clientCapability.StartsWithOrdinal(AGENT_PREFIX)) {
+					agent = clientCapability.Substring(AGENT_PREFIX.Length);
+				}
+				else if (clientCapability.StartsWithOrdinal(SESSION_ID_PREFIX)) {
+					clientSID = clientCapability.Substring(SESSION_ID_PREFIX.Length);
+				}
+				else {
+					opts.Add(clientCapability);
+				}
+			}
+			wantLine = line.SubstringTo(0, 45);
+			capabilities = Collections.UnmodifiableSet(opts);
+		}
+		else {
+			wantLine = line;
+			capabilities = Collections.EmptySet<string>();
+		}
+		return new FirstWant(wantLine, capabilities, agent, clientSID);
+	}
+
+	private FirstWant(string line, Set<string> capabilities, string agent, string clientSID) {
+		this.line = line;
+		this.capabilities = capabilities;
+		this.agent = agent;
+		this.clientSID = clientSID;
+	}
+
+	/*
+	 * Get line
+	 *
+	 * @return non-capabilities part of the line.
+	 */
+	public virtual string GetLine() {
+		return line;
+	}
+
+	/*
+	 * Get capabilities
+	 *
+	 * @return capabilities parsed from the line as an immutable set (excluding
+	 *         agent and session-id).
+	 */
+	public virtual Set<string> GetCapabilities() {
+		return capabilities;
+	}
+
+	/*
+	 * Get agent
+	 *
+	 * @return client user agent parsed from the line.
+	 */
+	public virtual string GetAgent() {
+		return agent;
+	}
+
+	/*
+	 * Get client session-id
+	 *
+	 * @return client session-id parsed from the line.
+	 */
+	public virtual string GetClientSID() {
+		return clientSID;
+	}
+}

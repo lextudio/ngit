@@ -1,115 +1,110 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, Christian Halstrick <christian.halstrick@sap.com> and
+ * other copyright owners as documented in the project's IP log.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v1.0 which accompanies this
+ * distribution, is reproduced below, and is available at
+ * http://www.eclipse.org/org/documents/edl-v10.php
+ *
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * - Redistributions of source code must retain the above copyright notice, this
+ * list of conditions and the following disclaimer.
+ *
+ * - Redistributions in binary form must reproduce the above copyright notice,
+ * this list of conditions and the following disclaimer in the documentation
+ * and/or other materials provided with the distribution.
+ *
+ * - Neither the name of the Eclipse Foundation, Inc. nor the names of its
+ * contributors may be used to endorse or promote products derived from this
+ * software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+ * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
+ */
+namespace NGit.Api.Errors;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System;
-using NGit;
-using NGit.Api.Errors;
-using NGit.Internal;
 using Sharpen;
+using JGitText = NGit.Internal.JGitText;
+using Ref = NGit.Ref;
+using RefUpdate = NGit.RefUpdate;
 
-namespace NGit.Api.Errors
-{
-	/// <summary>
-	/// Exception thrown when a command wants to update a ref but failed because
-	/// another process is accessing (or even also updating) the ref.
-	/// </summary>
-	/// <remarks>
-	/// Exception thrown when a command wants to update a ref but failed because
-	/// another process is accessing (or even also updating) the ref.
-	/// </remarks>
-	/// <seealso cref="NGit.RefUpdate.Result.LOCK_FAILURE">NGit.RefUpdate.Result.LOCK_FAILURE
-	/// 	</seealso>
-	[System.Serializable]
-	public class ConcurrentRefUpdateException : GitAPIException
-	{
-		private const long serialVersionUID = 1L;
+/*
+ * Exception thrown when a command wants to update a ref but failed because
+ * another process is accessing (or even also updating) the ref.
+ *
+ * @see org.eclipse.jgit.lib.RefUpdate.Result#LOCK_FAILURE
+ */
+public class ConcurrentRefUpdateException : GitAPIException {
+	private RefUpdate.Result rc;
 
-		private RefUpdate.Result rc;
+	private Ref @ref;
 
-		private Ref @ref;
+	/*
+	 * Constructor for ConcurrentRefUpdateException.
+	 *
+	 * @param message
+	 *            error message
+	 * @param ref
+	 *            a {@link org.eclipse.jgit.lib.Ref}
+	 * @param rc
+	 *            a {@link org.eclipse.jgit.lib.RefUpdate.Result}
+	 * @param cause
+	 *            a {@link java.lang.Throwable}
+	 */
+	public ConcurrentRefUpdateException(string message, Ref @ref, RefUpdate.Result rc, System.Exception cause) : base((rc == null) ? message : message + ". " + MessageFormat.Format(JGitText.Get().refUpdateReturnCodeWas, rc), cause) {
+		//$NON-NLS-1$
+		this.rc = rc;
+		this.@ref = @ref;
+	}
 
-		/// <param name="message"></param>
-		/// <param name="ref"></param>
-		/// <param name="rc"></param>
-		/// <param name="cause"></param>
-		public ConcurrentRefUpdateException(string message, Ref @ref, RefUpdate.Result rc
-			, Exception cause) : base((rc == null) ? message : message + ". " + MessageFormat
-			.Format(JGitText.Get().refUpdateReturnCodeWas, rc), cause)
-		{
-			this.rc = rc;
-			this.@ref = @ref;
-		}
+	/*
+	 * Constructor for ConcurrentRefUpdateException.
+	 *
+	 * @param message
+	 *            error message
+	 * @param ref
+	 *            a {@link org.eclipse.jgit.lib.Ref}
+	 * @param rc
+	 *            a {@link org.eclipse.jgit.lib.RefUpdate.Result}
+	 */
+	public ConcurrentRefUpdateException(string message, Ref @ref, RefUpdate.Result rc) : base((rc == null) ? message : message + ". " + MessageFormat.Format(JGitText.Get().refUpdateReturnCodeWas, rc)) {
+		//$NON-NLS-1$
+		this.rc = rc;
+		this.@ref = @ref;
+	}
 
-		/// <param name="message"></param>
-		/// <param name="ref"></param>
-		/// <param name="rc"></param>
-		public ConcurrentRefUpdateException(string message, Ref @ref, RefUpdate.Result rc
-			) : base((rc == null) ? message : message + ". " + MessageFormat.Format(JGitText
-			.Get().refUpdateReturnCodeWas, rc))
-		{
-			this.rc = rc;
-			this.@ref = @ref;
-		}
+	/*
+	 * Get <code>Ref</code>
+	 *
+	 * @return the {@link org.eclipse.jgit.lib.Ref} which was tried to by
+	 *         updated
+	 */
+	public virtual Ref GetRef() {
+		return @ref;
+	}
 
-		/// <returns>
-		/// the
-		/// <see cref="NGit.Ref">NGit.Ref</see>
-		/// which was tried to by updated
-		/// </returns>
-		public virtual Ref GetRef()
-		{
-			return @ref;
-		}
-
-		/// <returns>
-		/// the result which was returned by
-		/// <see cref="NGit.RefUpdate.Update()">NGit.RefUpdate.Update()</see>
-		/// and
-		/// which caused this error
-		/// </returns>
-		public virtual RefUpdate.Result GetResult()
-		{
-			return rc;
-		}
+	/*
+	 * Get result
+	 *
+	 * @return the result which was returned by
+	 *         {@link org.eclipse.jgit.lib.RefUpdate#update()} and which caused
+	 *         this error
+	 */
+	public virtual RefUpdate.Result GetResult() {
+		return rc;
 	}
 }

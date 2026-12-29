@@ -1,712 +1,844 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2011, GitHub Inc. and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Submodule;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.IO;
-using NGit;
-using NGit.Dircache;
-using NGit.Errors;
-using NGit.Internal;
-using NGit.Storage.File;
-using NGit.Treewalk;
-using NGit.Treewalk.Filter;
-using NGit.Util;
 using Sharpen;
+using AbstractTreeIterator = NGit.Treewalk.AbstractTreeIterator;
+using AnyObjectId = NGit.AnyObjectId;
+using BaseRepositoryBuilder = NGit.BaseRepositoryBuilder;
+using BlobBasedConfig = NGit.BlobBasedConfig;
+using CanonicalTreeParser = NGit.Treewalk.CanonicalTreeParser;
+using Config = NGit.Config;
+using ConfigConstants = NGit.ConfigConstants;
+using Constants = NGit.Constants;
+using DirCache = NGit.Dircache.DirCache;
+using DirCacheIterator = NGit.Dircache.DirCacheIterator;
+using FS = NGit.Util.FS;
+using FileBasedConfig = NGit.Storage.File.FileBasedConfig;
+using FileMode = NGit.FileMode;
+using JGitText = NGit.Internal.JGitText;
+using ObjectId = NGit.ObjectId;
+using PathFilter = NGit.Treewalk.Filter.PathFilter;
+using Ref = NGit.Ref;
+using Repository = NGit.Repository;
+using RepositoryBuilder = NGit.RepositoryBuilder;
+using RepositoryBuilderFactory = NGit.RepositoryBuilderFactory;
+using RepositoryNotFoundException = NGit.Errors.RepositoryNotFoundException;
+using StoredConfig = NGit.StoredConfig;
+using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
+using TreeWalk = NGit.Treewalk.TreeWalk;
 
-namespace NGit.Submodule
-{
-	/// <summary>Walker that visits all submodule entries found in a tree</summary>
-	public class SubmoduleWalk
-	{
-		/// <summary>
-		/// Create a generator to walk over the submodule entries currently in the
-		/// index
-		/// The
-		/// <code>.gitmodules</code>
-		/// file is read from the index.
-		/// </summary>
-		/// <param name="repository"></param>
-		/// <returns>generator over submodule index entries</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public static NGit.Submodule.SubmoduleWalk ForIndex(Repository repository)
-		{
-			NGit.Submodule.SubmoduleWalk generator = new NGit.Submodule.SubmoduleWalk(repository
-				);
-			try
-			{
-				DirCache index = repository.ReadDirCache();
-				generator.SetTree(new DirCacheIterator(index));
-			}
-			catch (IOException e)
-			{
-				generator.Release();
-				throw;
-			}
-			return generator;
+/*
+ * Walker that visits all submodule entries found in a tree
+ */
+public class SubmoduleWalk : AutoCloseable {
+	/*
+	 * The values for the config parameter submodule.&lt;name&gt;.ignore
+	 *
+	 * @since 3.6
+	 */
+	public class IgnoreSubmoduleMode : Sharpen.Enum {
+		/*
+		 * Ignore all modifications to submodules
+		 */
+		public static readonly IgnoreSubmoduleMode ALL = (IgnoreSubmoduleMode)new IgnoreSubmoduleMode().Init("ALL", 0);
+
+		/*
+		 * Ignore changes to the working tree of a submodule
+		 */
+		public static readonly IgnoreSubmoduleMode DIRTY = (IgnoreSubmoduleMode)new IgnoreSubmoduleMode().Init("DIRTY", 1);
+
+		/*
+		 * Ignore changes to untracked files in the working tree of a submodule
+		 */
+		public static readonly IgnoreSubmoduleMode UNTRACKED = (IgnoreSubmoduleMode)new IgnoreSubmoduleMode().Init("UNTRACKED", 2);
+
+		/*
+		 * Ignore nothing. That's the default
+		 */
+		public static readonly IgnoreSubmoduleMode NONE = (IgnoreSubmoduleMode)new IgnoreSubmoduleMode().Init("NONE", 3);
+
+		private static readonly IgnoreSubmoduleMode[] values_ = { ALL, DIRTY, UNTRACKED, NONE };
+
+		public static IgnoreSubmoduleMode[] Values() {
+			return (IgnoreSubmoduleMode[])values_.Clone();
 		}
 
-		/// <summary>
-		/// Create a generator and advance it to the submodule entry at the given
-		/// path
-		/// </summary>
-		/// <param name="repository"></param>
-		/// <param name="treeId">
-		/// the root of a tree containing both a submodule at the given path
-		/// and .gitmodules at the root.
-		/// </param>
-		/// <param name="path"></param>
-		/// <returns>generator at given path, null if no submodule at given path</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public static NGit.Submodule.SubmoduleWalk ForPath(Repository repository, AnyObjectId
-			 treeId, string path)
-		{
-			NGit.Submodule.SubmoduleWalk generator = new NGit.Submodule.SubmoduleWalk(repository
-				);
-			try
-			{
-				generator.SetTree(treeId);
-				PathFilter filter = PathFilter.Create(path);
-				generator.SetFilter(filter);
-				generator.SetRootTree(treeId);
-				while (generator.Next())
-				{
-					if (filter.IsDone(generator.walk))
-					{
-						return generator;
-					}
+		public static IgnoreSubmoduleMode ValueOf(string name) {
+			return (IgnoreSubmoduleMode)Sharpen.Enum.ValueOf(typeof(IgnoreSubmoduleMode), name);
+		}
+	}
+
+	/*
+	 * Create a generator to walk over the submodule entries currently in the
+	 * index
+	 *
+	 * The {@code .gitmodules} file is read from the index.
+	 *
+	 * @param repository
+	 *            a {@link org.eclipse.jgit.lib.Repository} object.
+	 * @return generator over submodule index entries. The caller is responsible
+	 *         for calling {@link #close()}.
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public static SubmoduleWalk ForIndex(Repository repository) {
+		SubmoduleWalk generator = new SubmoduleWalk(repository);
+		try {
+			DirCache index = repository.ReadDirCache();
+			generator.SetTree(new DirCacheIterator(index));
+		}
+		catch (System.IO.IOException e) {
+			generator.Close();
+			throw e;
+		}
+		return generator;
+	}
+
+	/*
+	 * Create a generator and advance it to the submodule entry at the given
+	 * path
+	 *
+	 * @param repository
+	 *            a {@link org.eclipse.jgit.lib.Repository} object.
+	 * @param treeId
+	 *            the root of a tree containing both a submodule at the given
+	 *            path and .gitmodules at the root.
+	 * @param path
+	 *            a {@link java.lang.String} object.
+	 * @return generator at given path. The caller is responsible for calling
+	 *         {@link #close()}. Null if no submodule at given path.
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public static SubmoduleWalk ForPath(Repository repository, AnyObjectId treeId, string path) {
+		SubmoduleWalk generator = new SubmoduleWalk(repository);
+		try {
+			generator.SetTree(treeId);
+			PathFilter filter = PathFilter.Create(path);
+			generator.SetFilter(filter);
+			generator.SetRootTree(treeId);
+			while (generator.Next()) {
+				if (filter.IsDone(generator.walk)) {
+					return generator;
 				}
 			}
-			catch (IOException e)
-			{
-				generator.Release();
-				throw;
+		}
+		catch (System.IO.IOException e) {
+			generator.Close();
+			throw e;
+		}
+		generator.Close();
+		return null;
+	}
+
+	/*
+	 * Create a generator and advance it to the submodule entry at the given
+	 * path
+	 *
+	 * @param repository
+	 *            a {@link org.eclipse.jgit.lib.Repository} object.
+	 * @param iterator
+	 *            the root of a tree containing both a submodule at the given
+	 *            path and .gitmodules at the root.
+	 * @param path
+	 *            a {@link java.lang.String} object.
+	 * @return generator at given path. The caller is responsible for calling
+	 *         {@link #close()}. Null if no submodule at given path.
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public static SubmoduleWalk ForPath(Repository repository, AbstractTreeIterator iterator, string path) {
+		SubmoduleWalk generator = new SubmoduleWalk(repository);
+		try {
+			generator.SetTree(iterator);
+			PathFilter filter = PathFilter.Create(path);
+			generator.SetFilter(filter);
+			generator.SetRootTree(iterator);
+			while (generator.Next()) {
+				if (filter.IsDone(generator.walk)) {
+					return generator;
+				}
 			}
-			generator.Release();
+		}
+		catch (System.IO.IOException e) {
+			generator.Close();
+			throw e;
+		}
+		generator.Close();
+		return null;
+	}
+
+	/*
+	 * Get submodule directory
+	 *
+	 * @param parent
+	 *            the {@link org.eclipse.jgit.lib.Repository}.
+	 * @param path
+	 *            submodule path
+	 * @return directory
+	 */
+	public static File GetSubmoduleDirectory(Repository parent, string path) {
+		return new File(parent.GetWorkTree(), path);
+	}
+
+	/*
+	 * Get submodule repository
+	 *
+	 * @param parent
+	 *            the {@link org.eclipse.jgit.lib.Repository}.
+	 * @param path
+	 *            submodule path
+	 * @return repository or null if repository doesn't exist
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public static Repository GetSubmoduleRepository(Repository parent, string path) {
+		return GetSubmoduleRepository(parent.GetWorkTree(), path, parent.GetFS());
+	}
+
+	/*
+	 * Get submodule repository at path
+	 *
+	 * @param parent
+	 *            the parent
+	 * @param path
+	 *            submodule path
+	 * @return repository or null if repository doesn't exist
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public static Repository GetSubmoduleRepository(File parent, string path) {
+		return GetSubmoduleRepository(parent, path, FS.DETECTED);
+	}
+
+	/*
+	 * Get submodule repository at path, using the specified file system
+	 * abstraction
+	 *
+	 * @param parent
+	 *            {@link Repository} that contains the submodule
+	 * @param path
+	 *            of the working tree of the submodule
+	 * @param fs
+	 *            the file system abstraction to be used
+	 * @return repository or null if repository doesn't exist
+	 * @throws IOException
+	 *             if an IO error occurred
+	 * @since 4.10
+	 */
+	public static Repository GetSubmoduleRepository(File parent, string path, FS fs) {
+		return GetSubmoduleRepository(parent, path, fs, new RepositoryBuilder());
+	}
+
+	/*
+	 * Get submodule repository at path, using the specified file system
+	 * abstraction and the specified builder
+	 *
+	 * @param parent
+	 *            {@link Repository} that contains the submodule
+	 * @param path
+	 *            of the working tree of the submodule
+	 * @param fs
+	 *            {@link FS} to use
+	 * @param builder
+	 *            {@link BaseRepositoryBuilder} to use to build the submodule
+	 *            repository
+	 * @return the {@link Repository} of the submodule, or {@code null} if it
+	 *         doesn't exist
+	 * @throws IOException
+	 *             if an IO error occurred
+	 * @since 5.6
+	 */
+	public static Repository GetSubmoduleRepository(File parent, string path, FS fs, BaseRepositoryBuilder builder) {
+		File subWorkTree = new File(parent, path);
+		if (!subWorkTree.IsDirectory()) {
 			return null;
 		}
-
-		/// <summary>
-		/// Create a generator and advance it to the submodule entry at the given
-		/// path
-		/// </summary>
-		/// <param name="repository"></param>
-		/// <param name="iterator">
-		/// the root of a tree containing both a submodule at the given path
-		/// and .gitmodules at the root.
-		/// </param>
-		/// <param name="path"></param>
-		/// <returns>generator at given path, null if no submodule at given path</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public static NGit.Submodule.SubmoduleWalk ForPath(Repository repository, AbstractTreeIterator
-			 iterator, string path)
-		{
-			NGit.Submodule.SubmoduleWalk generator = new NGit.Submodule.SubmoduleWalk(repository
-				);
-			try
-			{
-				generator.SetTree(iterator);
-				PathFilter filter = PathFilter.Create(path);
-				generator.SetFilter(filter);
-				generator.SetRootTree(iterator);
-				while (generator.Next())
-				{
-					if (filter.IsDone(generator.walk))
-					{
-						return generator;
-					}
-				}
-			}
-			catch (IOException e)
-			{
-				generator.Release();
-				throw;
-			}
-			generator.Release();
+		try {
+			return builder.SetMustExist(true).SetFS(fs).SetWorkTree(subWorkTree).Build();
+		}
+		catch (RepositoryNotFoundException e) {
 			return null;
 		}
+	}
 
-		/// <summary>Get submodule directory</summary>
-		/// <param name="parent"></param>
-		/// <param name="path"></param>
-		/// <returns>directory</returns>
-		public static FilePath GetSubmoduleDirectory(Repository parent, string path)
-		{
-			return new FilePath(parent.WorkTree, path);
+	/*
+	 * Resolve submodule repository URL.
+	 * <p>
+	 * This handles relative URLs that are typically specified in the
+	 * '.gitmodules' file by resolving them against the remote URL of the parent
+	 * repository.
+	 * <p>
+	 * Relative URLs will be resolved against the parent repository's working
+	 * directory if the parent repository has no configured remote URL.
+	 *
+	 * @param parent
+	 *            parent repository
+	 * @param url
+	 *            absolute or relative URL of the submodule repository
+	 * @return resolved URL
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public static string GetSubmoduleRemoteUrl(Repository parent, string url) {
+		if (!url.StartsWithOrdinal("./") && !url.StartsWithOrdinal("../")) {
+			return url;
 		}
-
-		/// <summary>Get submodule repository</summary>
-		/// <param name="parent"></param>
-		/// <param name="path"></param>
-		/// <returns>repository or null if repository doesn't exist</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public static Repository GetSubmoduleRepository(Repository parent, string path)
-		{
-			return GetSubmoduleRepository(parent.WorkTree, path);
+		string remoteName = null;
+		// Look up remote URL associated wit HEAD ref
+		Ref @ref = parent.ExactRef(Constants.HEAD);
+		if (@ref != null) {
+			if (@ref.IsSymbolic()) {
+				@ref = @ref.GetLeaf();
+			}
+			remoteName = parent.GetConfig().GetString(ConfigConstants.CONFIG_BRANCH_SECTION, Repository.ShortenRefName(@ref.GetName()), ConfigConstants.CONFIG_KEY_REMOTE);
 		}
-
-		/// <summary>Get submodule repository at path</summary>
-		/// <param name="parent"></param>
-		/// <param name="path"></param>
-		/// <returns>repository or null if repository doesn't exist</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public static Repository GetSubmoduleRepository(FilePath parent, string path)
-		{
-			FilePath subWorkTree = new FilePath(parent, path);
-			if (!subWorkTree.IsDirectory())
-			{
-				return null;
-			}
-			FilePath workTree = new FilePath(parent, path);
-			try
-			{
-				return new RepositoryBuilder().SetMustExist(true).SetFS(FS.DETECTED).SetWorkTree(
-					workTree).Build();
-			}
-			catch (RepositoryNotFoundException)
-			{
-				//
-				//
-				//
-				//
-				return null;
+		// Fall back to 'origin' if current HEAD ref has no remote URL
+		if (remoteName == null) {
+			remoteName = Constants.DEFAULT_REMOTE_NAME;
+		}
+		string remoteUrl = parent.GetConfig().GetString(ConfigConstants.CONFIG_REMOTE_SECTION, remoteName, ConfigConstants.CONFIG_KEY_URL);
+		// Fall back to parent repository's working directory if no remote URL
+		if (remoteUrl == null) {
+			remoteUrl = parent.GetWorkTree().GetAbsolutePath();
+			// Normalize slashes to '/'
+			if ('\\' == File.separatorChar) {
+				remoteUrl = remoteUrl.Replace('\\', '/');
 			}
 		}
-
-		/// <summary>Resolve submodule repository URL.</summary>
-		/// <remarks>
-		/// Resolve submodule repository URL.
-		/// <p>
-		/// This handles relative URLs that are typically specified in the
-		/// '.gitmodules' file by resolving them against the remote URL of the parent
-		/// repository.
-		/// <p>
-		/// Relative URLs will be resolved against the parent repository's working
-		/// directory if the parent repository has no configured remote URL.
-		/// </remarks>
-		/// <param name="parent">parent repository</param>
-		/// <param name="url">absolute or relative URL of the submodule repository</param>
-		/// <returns>resolved URL</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public static string GetSubmoduleRemoteUrl(Repository parent, string url)
-		{
-			if (!url.StartsWith("./") && !url.StartsWith("../"))
-			{
-				return url;
+		// Remove trailing '/'
+		if (remoteUrl[remoteUrl.Length - 1] == '/') {
+			remoteUrl = remoteUrl.SubstringTo(0, remoteUrl.Length - 1);
+		}
+		char separator = '/';
+		string submoduleUrl = url;
+		while (submoduleUrl.Length > 0) {
+			if (submoduleUrl.StartsWithOrdinal("./")) {
+				submoduleUrl = submoduleUrl.Substring(2);
 			}
-			string remoteName = null;
-			// Look up remote URL associated wit HEAD ref
-			Ref @ref = parent.GetRef(Constants.HEAD);
-			if (@ref != null)
-			{
-				if (@ref.IsSymbolic())
-				{
-					@ref = @ref.GetLeaf();
+			else if (submoduleUrl.StartsWithOrdinal("../")) {
+				//$NON-NLS-1$
+				int lastSeparator = remoteUrl.LastIndexOfOrdinal('/');
+				if (lastSeparator < 1) {
+					lastSeparator = remoteUrl.LastIndexOfOrdinal(':');
+					separator = ':';
 				}
-				remoteName = parent.GetConfig().GetString(ConfigConstants.CONFIG_BRANCH_SECTION, 
-					Repository.ShortenRefName(@ref.GetName()), ConfigConstants.CONFIG_KEY_REMOTE);
-			}
-			// Fall back to 'origin' if current HEAD ref has no remote URL
-			if (remoteName == null)
-			{
-				remoteName = Constants.DEFAULT_REMOTE_NAME;
-			}
-			string remoteUrl = parent.GetConfig().GetString(ConfigConstants.CONFIG_REMOTE_SECTION
-				, remoteName, ConfigConstants.CONFIG_KEY_URL);
-			// Fall back to parent repository's working directory if no remote URL
-			if (remoteUrl == null)
-			{
-				remoteUrl = parent.WorkTree.GetAbsolutePath();
-				// Normalize slashes to '/'
-				if ('\\' == FilePath.separatorChar)
-				{
-					remoteUrl = remoteUrl.Replace('\\', '/');
+				if (lastSeparator < 1) {
+					throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().submoduleParentRemoteUrlInvalid, remoteUrl));
 				}
+				remoteUrl = remoteUrl.SubstringTo(0, lastSeparator);
+				submoduleUrl = submoduleUrl.Substring(3);
 			}
-			// Remove trailing '/'
-			if (remoteUrl[remoteUrl.Length - 1] == '/')
-			{
-				remoteUrl = Sharpen.Runtime.Substring(remoteUrl, 0, remoteUrl.Length - 1);
+			else {
+				break;
 			}
-			char separator = '/';
-			string submoduleUrl = url;
-			while (submoduleUrl.Length > 0)
-			{
-				if (submoduleUrl.StartsWith("./"))
-				{
-					submoduleUrl = Sharpen.Runtime.Substring(submoduleUrl, 2);
-				}
-				else
-				{
-					if (submoduleUrl.StartsWith("../"))
-					{
-						int lastSeparator = remoteUrl.LastIndexOf('/');
-						if (lastSeparator < 1)
-						{
-							lastSeparator = remoteUrl.LastIndexOf(':');
-							separator = ':';
-						}
-						if (lastSeparator < 1)
-						{
-							throw new IOException(MessageFormat.Format(JGitText.Get().submoduleParentRemoteUrlInvalid
-								, remoteUrl));
-						}
-						remoteUrl = Sharpen.Runtime.Substring(remoteUrl, 0, lastSeparator);
-						submoduleUrl = Sharpen.Runtime.Substring(submoduleUrl, 3);
-					}
-					else
-					{
-						break;
-					}
-				}
-			}
-			return remoteUrl + separator + submoduleUrl;
 		}
+		return remoteUrl + separator + submoduleUrl;
+	}
 
-		private readonly Repository repository;
+	private readonly Repository repository;
 
-		private readonly TreeWalk walk;
+	private readonly TreeWalk walk;
 
-		private StoredConfig repoConfig;
+	private StoredConfig repoConfig;
 
-		private AbstractTreeIterator rootTree;
+	private AbstractTreeIterator rootTree;
 
-		private Config modulesConfig;
+	private Config modulesConfig;
 
-		private string path;
+	private string path;
 
-		/// <summary>Create submodule generator</summary>
-		/// <param name="repository"></param>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public SubmoduleWalk(Repository repository)
-		{
-			this.repository = repository;
-			repoConfig = repository.GetConfig();
-			walk = new TreeWalk(repository);
-			walk.Recursive = true;
-		}
+	private Map<string, string> pathToName;
 
-		/// <summary>Set the config used by this walk.</summary>
-		/// <remarks>
-		/// Set the config used by this walk.
-		/// This method need only be called if constructing a walk manually instead of
-		/// with one of the static factory methods above.
-		/// </remarks>
-		/// <param name="config">.gitmodules config object</param>
-		/// <returns>this generator</returns>
-		public virtual NGit.Submodule.SubmoduleWalk SetModulesConfig(Config config)
-		{
+	private RepositoryBuilderFactory factory;
+
+	/*
+	 * Create submodule generator
+	 *
+	 * @param repository
+	 *            the {@link org.eclipse.jgit.lib.Repository}.
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public SubmoduleWalk(Repository repository) {
+		this.repository = repository;
+		repoConfig = repository.GetConfig();
+		walk = new TreeWalk(repository);
+		walk.SetRecursive(true);
+	}
+
+	/*
+	 * Set the config used by this walk.
+	 *
+	 * This method need only be called if constructing a walk manually instead of
+	 * with one of the static factory methods above.
+	 *
+	 * @param config
+	 *            .gitmodules config object
+	 * @return this generator
+	 */
+	public virtual SubmoduleWalk SetModulesConfig(Config config) {
+		modulesConfig = config;
+		LoadPathNames();
+		return this;
+	}
+
+	/*
+	 * Set the tree used by this walk for finding {@code .gitmodules}.
+	 * <p>
+	 * The root tree is not read until the first submodule is encountered by the
+	 * walk.
+	 * <p>
+	 * This method need only be called if constructing a walk manually instead of
+	 * with one of the static factory methods above.
+	 *
+	 * @param tree
+	 *            tree containing .gitmodules
+	 * @return this generator
+	 */
+	public virtual SubmoduleWalk SetRootTree(AbstractTreeIterator tree) {
+		rootTree = tree;
+		modulesConfig = null;
+		pathToName = null;
+		return this;
+	}
+
+	/*
+	 * Set the tree used by this walk for finding {@code .gitmodules}.
+	 * <p>
+	 * The root tree is not read until the first submodule is encountered by the
+	 * walk.
+	 * <p>
+	 * This method need only be called if constructing a walk manually instead
+	 * of with one of the static factory methods above.
+	 *
+	 * @param id
+	 *            ID of a tree containing .gitmodules
+	 * @return this generator
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public virtual SubmoduleWalk SetRootTree(AnyObjectId id) {
+		CanonicalTreeParser p = new CanonicalTreeParser();
+		p.Reset(walk.GetObjectReader(), id);
+		rootTree = p;
+		modulesConfig = null;
+		pathToName = null;
+		return this;
+	}
+
+	/*
+	 * Load the config for this walk from {@code .gitmodules}.
+	 * <p>
+	 * Uses the root tree if {@link #setRootTree(AbstractTreeIterator)} was
+	 * previously called, otherwise uses the working tree.
+	 * <p>
+	 * If no submodule config is found, loads an empty config.
+	 *
+	 * @return this generator
+	 * @throws java.io.IOException
+	 *             if an error occurred, or if the repository is bare
+	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
+	 *             if .gitmodules config is invalid
+	 */
+	public virtual SubmoduleWalk LoadModulesConfig() {
+		if (rootTree == null) {
+			File modulesFile = new File(repository.GetWorkTree(), Constants.DOT_GIT_MODULES);
+			FileBasedConfig config = new FileBasedConfig(modulesFile, repository.GetFS());
+			config.Load();
 			modulesConfig = config;
-			return this;
+			LoadPathNames();
 		}
-
-		/// <summary>
-		/// Set the tree used by this walk for finding
-		/// <code>.gitmodules</code>
-		/// .
-		/// <p>
-		/// The root tree is not read until the first submodule is encountered by the
-		/// walk.
-		/// <p>
-		/// This method need only be called if constructing a walk manually instead of
-		/// with one of the static factory methods above.
-		/// </summary>
-		/// <param name="tree">tree containing .gitmodules</param>
-		/// <returns>this generator</returns>
-		public virtual NGit.Submodule.SubmoduleWalk SetRootTree(AbstractTreeIterator tree
-			)
-		{
-			rootTree = tree;
-			modulesConfig = null;
-			return this;
-		}
-
-		/// <summary>
-		/// Set the tree used by this walk for finding
-		/// <code>.gitmodules</code>
-		/// .
-		/// <p>
-		/// The root tree is not read until the first submodule is encountered by the
-		/// walk.
-		/// <p>
-		/// This method need only be called if constructing a walk manually instead of
-		/// with one of the static factory methods above.
-		/// </summary>
-		/// <param name="id">ID of a tree containing .gitmodules</param>
-		/// <returns>this generator</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public virtual NGit.Submodule.SubmoduleWalk SetRootTree(AnyObjectId id)
-		{
-			CanonicalTreeParser p = new CanonicalTreeParser();
-			p.Reset(walk.ObjectReader, id);
-			rootTree = p;
-			modulesConfig = null;
-			return this;
-		}
-
-		/// <summary>
-		/// Load the config for this walk from
-		/// <code>.gitmodules</code>
-		/// .
-		/// <p>
-		/// Uses the root tree if
-		/// <see cref="SetRootTree(NGit.Treewalk.AbstractTreeIterator)">SetRootTree(NGit.Treewalk.AbstractTreeIterator)
-		/// 	</see>
-		/// was
-		/// previously called, otherwise uses the working tree.
-		/// <p>
-		/// If no submodule config is found, loads an empty config.
-		/// </summary>
-		/// <returns>this generator</returns>
-		/// <exception cref="System.IO.IOException">if an error occurred, or if the repository is bare
-		/// 	</exception>
-		/// <exception cref="NGit.Errors.ConfigInvalidException">NGit.Errors.ConfigInvalidException
-		/// 	</exception>
-		public virtual NGit.Submodule.SubmoduleWalk LoadModulesConfig()
-		{
-			if (rootTree == null)
+		else {
+			using (TreeWalk configWalk = new TreeWalk(repository))
 			{
-				FilePath modulesFile = new FilePath(repository.WorkTree, Constants.DOT_GIT_MODULES
-					);
-				FileBasedConfig config = new FileBasedConfig(modulesFile, repository.FileSystem);
-				config.Load();
-				modulesConfig = config;
-			}
-			else
-			{
-				TreeWalk configWalk = new TreeWalk(repository);
-				try
-				{
-					configWalk.AddTree(rootTree);
-					// The root tree may be part of the submodule walk, so we need to revert
-					// it after this walk.
-					int idx;
-					for (idx = 0; !rootTree.First; idx++)
-					{
-						rootTree.Back(1);
-					}
-					try
-					{
-						configWalk.Recursive = false;
-						PathFilter filter = PathFilter.Create(Constants.DOT_GIT_MODULES);
-						configWalk.Filter = filter;
-						while (configWalk.Next())
-						{
-							if (filter.IsDone(configWalk))
-							{
-								modulesConfig = new BlobBasedConfig(null, repository, configWalk.GetObjectId(0));
-								return this;
-							}
-						}
-						modulesConfig = new Config();
-					}
-					finally
-					{
-						if (idx > 0)
-						{
-							rootTree.Next(idx);
+				configWalk.AddTree(rootTree);
+				// The root tree may be part of the submodule walk, so we need to revert
+				// it after this walk.
+				int idx;
+				for (idx = 0; !rootTree.First(); idx++) {
+					rootTree.Back(1);
+				}
+				try {
+					configWalk.SetRecursive(false);
+					PathFilter filter = PathFilter.Create(Constants.DOT_GIT_MODULES);
+					configWalk.SetFilter(filter);
+					while (configWalk.Next()) {
+						if (filter.IsDone(configWalk)) {
+							modulesConfig = new BlobBasedConfig(null, repository, configWalk.GetObjectId(0));
+							LoadPathNames();
+							return this;
 						}
 					}
+					modulesConfig = new Config();
+					pathToName = null;
 				}
-				finally
-				{
-					configWalk.Release();
+				finally {
+					if (idx > 0) {
+						rootTree.Next(idx);
+					}
 				}
 			}
-			return this;
 		}
+		return this;
+	}
 
-		/// <exception cref="System.IO.IOException"></exception>
-		/// <exception cref="NGit.Errors.ConfigInvalidException"></exception>
-		private void LazyLoadModulesConfig()
-		{
-			if (modulesConfig == null)
-			{
-				LoadModulesConfig();
+	private void LoadPathNames() {
+		pathToName = null;
+		if (modulesConfig != null) {
+			HashMap<string, string> pathNames = new HashMap<string, string>();
+			foreach (string name in modulesConfig.GetSubsections(ConfigConstants.CONFIG_SUBMODULE_SECTION)) {
+				pathNames.Put(modulesConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, name, ConfigConstants.CONFIG_KEY_PATH), name);
 			}
+			pathToName = pathNames;
 		}
+	}
 
-		/// <summary>Set tree filter</summary>
-		/// <param name="filter"></param>
-		/// <returns>this generator</returns>
-		public virtual NGit.Submodule.SubmoduleWalk SetFilter(TreeFilter filter)
-		{
-			walk.Filter = filter;
-			return this;
-		}
-
-		/// <summary>Set the tree iterator used for finding submodule entries</summary>
-		/// <param name="iterator"></param>
-		/// <returns>this generator</returns>
-		/// <exception cref="NGit.Errors.CorruptObjectException">NGit.Errors.CorruptObjectException
-		/// 	</exception>
-		public virtual NGit.Submodule.SubmoduleWalk SetTree(AbstractTreeIterator iterator
-			)
-		{
-			walk.AddTree(iterator);
-			return this;
-		}
-
-		/// <summary>Set the tree used for finding submodule entries</summary>
-		/// <param name="treeId"></param>
-		/// <returns>this generator</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		/// <exception cref="NGit.Errors.IncorrectObjectTypeException">NGit.Errors.IncorrectObjectTypeException
-		/// 	</exception>
-		/// <exception cref="NGit.Errors.MissingObjectException">NGit.Errors.MissingObjectException
-		/// 	</exception>
-		public virtual NGit.Submodule.SubmoduleWalk SetTree(AnyObjectId treeId)
-		{
-			walk.AddTree(treeId);
-			return this;
-		}
-
-		/// <summary>Reset generator and start new submodule walk</summary>
-		/// <returns>this generator</returns>
-		public virtual NGit.Submodule.SubmoduleWalk Reset()
-		{
-			repoConfig = repository.GetConfig();
-			modulesConfig = null;
-			walk.Reset();
-			return this;
-		}
-
-		/// <summary>Get directory that will be the root of the submodule's local repository</summary>
-		/// <returns>submodule repository directory</returns>
-		public virtual FilePath GetDirectory()
-		{
-			return GetSubmoduleDirectory(repository, path);
-		}
-
-		/// <summary>Advance to next submodule in the index tree.</summary>
-		/// <remarks>
-		/// Advance to next submodule in the index tree.
-		/// The object id and path of the next entry can be obtained by calling
-		/// <see cref="GetObjectId()">GetObjectId()</see>
-		/// and
-		/// <see cref="GetPath()">GetPath()</see>
-		/// .
-		/// </remarks>
-		/// <returns>true if entry found, false otherwise</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public virtual bool Next()
-		{
-			while (walk.Next())
-			{
-				if (FileMode.GITLINK != walk.GetFileMode(0))
-				{
-					continue;
-				}
-				path = walk.PathString;
-				return true;
-			}
-			path = null;
+	/*
+	 * Checks whether the working tree contains a .gitmodules file. That's a
+	 * hint that the repo contains submodules.
+	 *
+	 * @param repository
+	 *            the repository to check
+	 * @return <code>true</code> if the working tree contains a .gitmodules
+	 *         file, <code>false</code> otherwise. Always returns
+	 *         <code>false</code> for bare repositories.
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 * @throws CorruptObjectException
+	 *             if a corrupt object was found
+	 * @since 3.6
+	 */
+	public static bool ContainsGitModulesFile(Repository repository) {
+		if (repository.IsBare()) {
 			return false;
 		}
+		File modulesFile = new File(repository.GetWorkTree(), Constants.DOT_GIT_MODULES);
+		return modulesFile.Exists();
+	}
 
-		/// <summary>Get path of current submodule entry</summary>
-		/// <returns>path</returns>
-		public virtual string GetPath()
-		{
-			return path;
+	private void LazyLoadModulesConfig() {
+		if (modulesConfig == null) {
+			LoadModulesConfig();
 		}
+	}
 
-		/// <summary>Get object id of current submodule entry</summary>
-		/// <returns>object id</returns>
-		public virtual ObjectId GetObjectId()
-		{
-			return walk.GetObjectId(0);
+	private string GetModuleName(string modulePath) {
+		string name = pathToName != null ? pathToName.Get(modulePath) : null;
+		return name != null ? name : modulePath;
+	}
+
+	/*
+	 * Set tree filter
+	 *
+	 * @param filter
+	 *            a {@link org.eclipse.jgit.treewalk.filter.TreeFilter} object.
+	 * @return this generator
+	 */
+	public virtual SubmoduleWalk SetFilter(TreeFilter filter) {
+		walk.SetFilter(filter);
+		return this;
+	}
+
+	/*
+	 * Set the tree iterator used for finding submodule entries
+	 *
+	 * @param iterator
+	 *            an {@link org.eclipse.jgit.treewalk.AbstractTreeIterator}
+	 *            object.
+	 * @return this generator
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             if a corrupt object was found
+	 */
+	public virtual SubmoduleWalk SetTree(AbstractTreeIterator iterator) {
+		walk.AddTree(iterator);
+		return this;
+	}
+
+	/*
+	 * Set the tree used for finding submodule entries
+	 *
+	 * @param treeId
+	 *            an {@link org.eclipse.jgit.lib.AnyObjectId} object.
+	 * @return this generator
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 * @throws IncorrectObjectTypeException
+	 *             if object has unexpected type
+	 * @throws MissingObjectException
+	 *             if object is missing
+	 */
+	public virtual SubmoduleWalk SetTree(AnyObjectId treeId) {
+		walk.AddTree(treeId);
+		return this;
+	}
+
+	/*
+	 * Reset generator and start new submodule walk
+	 *
+	 * @return this generator
+	 */
+	public virtual SubmoduleWalk Reset() {
+		repoConfig = repository.GetConfig();
+		modulesConfig = null;
+		pathToName = null;
+		walk.Reset();
+		return this;
+	}
+
+	/*
+	 * Get directory that will be the root of the submodule's local repository
+	 *
+	 * @return submodule repository directory
+	 */
+	public virtual File GetDirectory() {
+		return GetSubmoduleDirectory(repository, path);
+	}
+
+	/*
+	 * Advance to next submodule in the index tree.
+	 *
+	 * The object id and path of the next entry can be obtained by calling
+	 * {@link #getObjectId()} and {@link #getPath()}.
+	 *
+	 * @return true if entry found, false otherwise
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public virtual bool Next() {
+		while (walk.Next()) {
+			if (FileMode.GITLINK != walk.GetFileMode(0)) {
+				continue;
+			}
+			path = walk.GetPathString();
+			return true;
 		}
+		path = null;
+		return false;
+	}
 
-		/// <summary>Get the configured path for current entry.</summary>
-		/// <remarks>
-		/// Get the configured path for current entry. This will be the value from
-		/// the .gitmodules file in the current repository's working tree.
-		/// </remarks>
-		/// <returns>configured path</returns>
-		/// <exception cref="NGit.Errors.ConfigInvalidException">NGit.Errors.ConfigInvalidException
-		/// 	</exception>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public virtual string GetModulesPath()
-		{
-			LazyLoadModulesConfig();
-			return modulesConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, path, ConfigConstants
-				.CONFIG_KEY_PATH);
+	/*
+	 * Get path of current submodule entry
+	 *
+	 * @return path
+	 */
+	public virtual string GetPath() {
+		return path;
+	}
+
+	/*
+	 * Sets the {@link RepositoryBuilderFactory} to use for creating submodule
+	 * repositories. If none is set, a plain {@link RepositoryBuilder} is used.
+	 *
+	 * @param factory
+	 *            to set
+	 * @since 5.6
+	 */
+	public virtual void SetBuilderFactory(RepositoryBuilderFactory factory) {
+		this.factory = factory;
+	}
+
+	private BaseRepositoryBuilder GetBuilder() {
+		return factory != null ? factory.Get() : new RepositoryBuilder();
+	}
+
+	/*
+	 * The module name for the current submodule entry (used for the section
+	 * name of .git/config)
+	 *
+	 * @since 4.10
+	 * @return name of the submodule
+	 * @throws ConfigInvalidException
+	 *             if the .gitmodules config is invalid
+	 * @throws IOException
+	 *             if an IO error occurred
+	 */
+	public virtual string GetModuleName() {
+		LazyLoadModulesConfig();
+		return GetModuleName(path);
+	}
+
+	/*
+	 * Get object id of current submodule entry
+	 *
+	 * @return object id
+	 */
+	public virtual ObjectId GetObjectId() {
+		return walk.GetObjectId(0);
+	}
+
+	/*
+	 * Get the configured path for current entry. This will be the value from
+	 * the .gitmodules file in the current repository's working tree.
+	 *
+	 * @return configured path
+	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
+	 *             if .gitmodules config is invalid
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public virtual string GetModulesPath() {
+		LazyLoadModulesConfig();
+		return modulesConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_PATH);
+	}
+
+	/*
+	 * Get the configured remote URL for current entry. This will be the value
+	 * from the repository's config.
+	 *
+	 * @return configured URL
+	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
+	 *             if .gitmodules config is invalid
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public virtual string GetConfigUrl() {
+		return repoConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_URL);
+	}
+
+	/*
+	 * Get the configured remote URL for current entry. This will be the value
+	 * from the .gitmodules file in the current repository's working tree.
+	 *
+	 * @return configured URL
+	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
+	 *             if .gitmodules config is invalid
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public virtual string GetModulesUrl() {
+		LazyLoadModulesConfig();
+		return modulesConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_URL);
+	}
+
+	/*
+	 * Get the configured update field for current entry. This will be the value
+	 * from the repository's config.
+	 *
+	 * @return update value
+	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
+	 *             if .gitmodules config is invalid
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public virtual string GetConfigUpdate() {
+		return repoConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_UPDATE);
+	}
+
+	/*
+	 * Get the configured update field for current entry. This will be the value
+	 * from the .gitmodules file in the current repository's working tree.
+	 *
+	 * @return update value
+	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
+	 *             if .gitmodules config is invalid
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public virtual string GetModulesUpdate() {
+		LazyLoadModulesConfig();
+		return modulesConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_UPDATE);
+	}
+
+	/*
+	 * Get the configured ignore field for the current entry. This will be the
+	 * value from the .gitmodules file in the current repository's working tree.
+	 *
+	 * @return ignore value
+	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
+	 *             if .gitmodules config is invalid
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 * @since 3.6
+	 */
+	public virtual SubmoduleWalk.IgnoreSubmoduleMode GetModulesIgnore() {
+		SubmoduleWalk.IgnoreSubmoduleMode mode = repoConfig.GetEnum<SubmoduleWalk.IgnoreSubmoduleMode>(SubmoduleWalk.IgnoreSubmoduleMode.Values(), ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_IGNORE);
+		if (mode != null) {
+			return mode;
 		}
+		LazyLoadModulesConfig();
+		return modulesConfig.GetEnum<SubmoduleWalk.IgnoreSubmoduleMode>(ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_IGNORE, SubmoduleWalk.IgnoreSubmoduleMode.NONE);
+	}
 
-		/// <summary>Get the configured remote URL for current entry.</summary>
-		/// <remarks>
-		/// Get the configured remote URL for current entry. This will be the value
-		/// from the repository's config.
-		/// </remarks>
-		/// <returns>configured URL</returns>
-		/// <exception cref="NGit.Errors.ConfigInvalidException">NGit.Errors.ConfigInvalidException
-		/// 	</exception>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public virtual string GetConfigUrl()
-		{
-			return repoConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, path, ConfigConstants
-				.CONFIG_KEY_URL);
-		}
+	/*
+	 * Get repository for current submodule entry
+	 *
+	 * @return repository or null if non-existent
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public virtual Repository GetRepository() {
+		return GetSubmoduleRepository(repository.GetWorkTree(), path, repository.GetFS(), GetBuilder());
+	}
 
-		/// <summary>Get the configured remote URL for current entry.</summary>
-		/// <remarks>
-		/// Get the configured remote URL for current entry. This will be the value
-		/// from the .gitmodules file in the current repository's working tree.
-		/// </remarks>
-		/// <returns>configured URL</returns>
-		/// <exception cref="NGit.Errors.ConfigInvalidException">NGit.Errors.ConfigInvalidException
-		/// 	</exception>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public virtual string GetModulesUrl()
+	/*
+	 * Get commit id that HEAD points to in the current submodule's repository
+	 *
+	 * @return object id of HEAD reference
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public virtual ObjectId GetHead() {
+		using (Repository subRepo = GetRepository())
 		{
-			LazyLoadModulesConfig();
-			return modulesConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, path, ConfigConstants
-				.CONFIG_KEY_URL);
-		}
-
-		/// <summary>Get the configured update field for current entry.</summary>
-		/// <remarks>
-		/// Get the configured update field for current entry. This will be the value
-		/// from the repository's config.
-		/// </remarks>
-		/// <returns>update value</returns>
-		/// <exception cref="NGit.Errors.ConfigInvalidException">NGit.Errors.ConfigInvalidException
-		/// 	</exception>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public virtual string GetConfigUpdate()
-		{
-			return repoConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, path, ConfigConstants
-				.CONFIG_KEY_UPDATE);
-		}
-
-		/// <summary>Get the configured update field for current entry.</summary>
-		/// <remarks>
-		/// Get the configured update field for current entry. This will be the value
-		/// from the .gitmodules file in the current repository's working tree.
-		/// </remarks>
-		/// <returns>update value</returns>
-		/// <exception cref="NGit.Errors.ConfigInvalidException">NGit.Errors.ConfigInvalidException
-		/// 	</exception>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public virtual string GetModulesUpdate()
-		{
-			LazyLoadModulesConfig();
-			return modulesConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, path, ConfigConstants
-				.CONFIG_KEY_UPDATE);
-		}
-
-		/// <summary>Get repository for current submodule entry</summary>
-		/// <returns>repository or null if non-existent</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public virtual Repository GetRepository()
-		{
-			return GetSubmoduleRepository(repository, path);
-		}
-
-		/// <summary>Get commit id that HEAD points to in the current submodule's repository</summary>
-		/// <returns>object id of HEAD reference</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public virtual ObjectId GetHead()
-		{
-			Repository subRepo = GetRepository();
-			if (subRepo == null)
-			{
+			if (subRepo == null) {
 				return null;
 			}
-			try
-			{
-				return subRepo.Resolve(Constants.HEAD);
-			}
-			finally
-			{
-				subRepo.Close();
-			}
+			return subRepo.Resolve(Constants.HEAD);
 		}
+	}
 
-		/// <summary>Get ref that HEAD points to in the current submodule's repository</summary>
-		/// <returns>ref name, null on failures</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public virtual string GetHeadRef()
+	/*
+	 * Get ref that HEAD points to in the current submodule's repository
+	 *
+	 * @return ref name, null on failures
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public virtual string GetHeadRef() {
+		using (Repository subRepo = GetRepository())
 		{
-			Repository subRepo = GetRepository();
-			if (subRepo == null)
-			{
+			if (subRepo == null) {
 				return null;
 			}
-			try
-			{
-				Ref head = subRepo.GetRef(Constants.HEAD);
-				return head != null ? head.GetLeaf().GetName() : null;
-			}
-			finally
-			{
-				subRepo.Close();
-			}
+			Ref head = subRepo.ExactRef(Constants.HEAD);
+			return head != null ? head.GetLeaf().GetName() : null;
 		}
+	}
 
-		/// <summary>Get the resolved remote URL for the current submodule.</summary>
-		/// <remarks>
-		/// Get the resolved remote URL for the current submodule.
-		/// <p>
-		/// This method resolves the value of
-		/// <see cref="GetModulesUrl()">GetModulesUrl()</see>
-		/// to an absolute
-		/// URL
-		/// </remarks>
-		/// <returns>resolved remote URL</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		/// <exception cref="NGit.Errors.ConfigInvalidException">NGit.Errors.ConfigInvalidException
-		/// 	</exception>
-		public virtual string GetRemoteUrl()
-		{
-			string url = GetModulesUrl();
-			return url != null ? GetSubmoduleRemoteUrl(repository, url) : null;
-		}
+	/*
+	 * Get the resolved remote URL for the current submodule.
+	 * <p>
+	 * This method resolves the value of {@link #getModulesUrl()} to an absolute
+	 * URL
+	 *
+	 * @return resolved remote URL
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 * @throws org.eclipse.jgit.errors.ConfigInvalidException
+	 *             if .gitmodules config is invalid
+	 */
+	public virtual string GetRemoteUrl() {
+		string url = GetModulesUrl();
+		return url != null ? GetSubmoduleRemoteUrl(repository, url) : null;
+	}
 
-		/// <summary>Release any resources used by this walker's reader.</summary>
-		/// <remarks>Release any resources used by this walker's reader.</remarks>
-		public virtual void Release()
-		{
-			walk.Release();
-		}
+	/*
+	 * {@inheritDoc}
+	 * <p>
+	 * Release any resources used by this walker's reader.
+	 *
+	 * @since 4.0
+	 */
+	public virtual void Close() {
+		walk.Close();
 	}
 }

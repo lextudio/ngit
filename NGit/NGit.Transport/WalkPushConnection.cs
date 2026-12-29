@@ -1,257 +1,191 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2008, Shawn O. Pearce <spearce@spearce.org> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Transport;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.Collections.Generic;
-using System.IO;
-using NGit;
-using NGit.Errors;
-using NGit.Internal;
-using NGit.Storage.Pack;
-using NGit.Transport;
-using NGit.Util.IO;
 using Sharpen;
+using AnyObjectId = NGit.AnyObjectId;
+using Constants = NGit.Constants;
+using JGitText = NGit.Internal.JGitText;
+using ObjectId = NGit.ObjectId;
+using ObjectIdRef = NGit.ObjectIdRef;
+using PackExt = NGit.Internal.Storage.Pack.PackExt;
+using PackFile = NGit.Internal.Storage.File.PackFile;
+using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
+using ProgressMonitor = NGit.ProgressMonitor;
+using Ref = NGit.Ref;
+using RefWriter = NGit.RefWriter;
+using Repository = NGit.Repository;
+using TransportException = NGit.Errors.TransportException;
 
-namespace NGit.Transport
-{
-	/// <summary>Generic push support for dumb transport protocols.</summary>
-	/// <remarks>
-	/// Generic push support for dumb transport protocols.
-	/// <p>
-	/// Since there are no Git-specific smarts on the remote side of the connection
-	/// the client side must handle everything on its own. The generic push support
-	/// requires being able to delete, create and overwrite files on the remote side,
-	/// as well as create any missing directories (if necessary). Typically this can
-	/// be handled through an FTP style protocol.
-	/// <p>
-	/// Objects not on the remote side are uploaded as pack files, using one pack
-	/// file per invocation. This simplifies the implementation as only two data
-	/// files need to be written to the remote repository.
-	/// <p>
-	/// Push support supplied by this class is not multiuser safe. Concurrent pushes
-	/// to the same repository may yield an inconsistent reference database which may
-	/// confuse fetch clients.
-	/// <p>
-	/// A single push is concurrently safe with multiple fetch requests, due to the
-	/// careful order of operations used to update the repository. Clients fetching
-	/// may receive transient failures due to short reads on certain files if the
-	/// protocol does not support atomic file replacement.
-	/// </remarks>
-	/// <seealso cref="WalkRemoteObjectDatabase">WalkRemoteObjectDatabase</seealso>
-	internal class WalkPushConnection : BaseConnection, PushConnection
-	{
-		/// <summary>The repository this transport pushes out of.</summary>
-		/// <remarks>The repository this transport pushes out of.</remarks>
-		private readonly Repository local;
+/*
+ * Generic push support for dumb transport protocols.
+ * <p>
+ * Since there are no Git-specific smarts on the remote side of the connection
+ * the client side must handle everything on its own. The generic push support
+ * requires being able to delete, create and overwrite files on the remote side,
+ * as well as create any missing directories (if necessary). Typically this can
+ * be handled through an FTP style protocol.
+ * <p>
+ * Objects not on the remote side are uploaded as pack files, using one pack
+ * file per invocation. This simplifies the implementation as only two data
+ * files need to be written to the remote repository.
+ * <p>
+ * Push support supplied by this class is not multiuser safe. Concurrent pushes
+ * to the same repository may yield an inconsistent reference database which may
+ * confuse fetch clients.
+ * <p>
+ * A single push is concurrently safe with multiple fetch requests, due to the
+ * careful order of operations used to update the repository. Clients fetching
+ * may receive transient failures due to short reads on certain files if the
+ * protocol does not support atomic file replacement.
+ *
+ * @see WalkRemoteObjectDatabase
+ */
+internal class WalkPushConnection : BaseConnection, PushConnection {
+	/* The repository this transport pushes out of. */
+	private readonly Repository local;
 
-		/// <summary>Location of the remote repository we are writing to.</summary>
-		/// <remarks>Location of the remote repository we are writing to.</remarks>
-		private readonly URIish uri;
+	/* Location of the remote repository we are writing to. */
+	private readonly URIish uri;
 
-		/// <summary>Database connection to the remote repository.</summary>
-		/// <remarks>Database connection to the remote repository.</remarks>
-		private readonly WalkRemoteObjectDatabase dest;
+	/* Database connection to the remote repository. */
+	internal readonly WalkRemoteObjectDatabase dest;
 
-		/// <summary>The configured transport we were constructed by.</summary>
-		/// <remarks>The configured transport we were constructed by.</remarks>
-		private readonly NGit.Transport.Transport transport;
+	/* The configured transport we were constructed by. */
+	private readonly Transport transport;
 
-		/// <summary>Packs already known to reside in the remote repository.</summary>
-		/// <remarks>
-		/// Packs already known to reside in the remote repository.
-		/// <p>
-		/// This is a LinkedHashMap to maintain the original order.
-		/// </remarks>
-		private LinkedHashMap<string, string> packNames;
+	/*
+	 * Packs already known to reside in the remote repository.
+	 * <p>
+	 * This is a LinkedHashMap to maintain the original order.
+	 */
+	private LinkedHashMap<string, string> packNames;
 
-		/// <summary>Complete listing of refs the remote will have after our push.</summary>
-		/// <remarks>Complete listing of refs the remote will have after our push.</remarks>
-		private IDictionary<string, Ref> newRefs;
+	/* Complete listing of refs the remote will have after our push. */
+	private Map<string, Ref> newRefs;
 
-		/// <summary>Updates which require altering the packed-refs file to complete.</summary>
-		/// <remarks>
-		/// Updates which require altering the packed-refs file to complete.
-		/// <p>
-		/// If this collection is non-empty then any refs listed in
-		/// <see cref="newRefs">newRefs</see>
-		/// with a storage class of
-		/// <see cref="NGit.RefStorage.PACKED">NGit.RefStorage.PACKED</see>
-		/// will be written.
-		/// </remarks>
-		private ICollection<RemoteRefUpdate> packedRefUpdates;
+	/*
+	 * Updates which require altering the packed-refs file to complete.
+	 * <p>
+	 * If this collection is non-empty then any refs listed in {@link #newRefs}
+	 * with a storage class of {@link Storage#PACKED} will be written.
+	 */
+	private Collection<RemoteRefUpdate> packedRefUpdates;
 
-		internal WalkPushConnection(WalkTransport walkTransport, WalkRemoteObjectDatabase
-			 w)
-		{
-			transport = (NGit.Transport.Transport)walkTransport;
-			local = transport.local;
-			uri = transport.GetURI();
-			dest = w;
+	internal WalkPushConnection(WalkTransport walkTransport, WalkRemoteObjectDatabase w) {
+		transport = (Transport)walkTransport;
+		local = transport.local;
+		uri = transport.GetURI();
+		dest = w;
+	}
+
+	public virtual void Push(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates) {
+		Push(monitor, refUpdates, null);
+	}
+
+	internal sealed class RefWriter_1 : RefWriter {
+		internal RefWriter_1(WalkPushConnection outer_, Collection<Ref> base0_) : base(base0_) {
+			this.outer_ = outer_;
 		}
 
-		/// <exception cref="NGit.Errors.TransportException"></exception>
-		public virtual void Push(ProgressMonitor monitor, IDictionary<string, RemoteRefUpdate
-			> refUpdates)
-		{
-			MarkStartedOperation();
-			packNames = null;
-			newRefs = new SortedDictionary<string, Ref>(GetRefsMap());
-			packedRefUpdates = new AList<RemoteRefUpdate>(refUpdates.Count);
-			// Filter the commands and issue all deletes first. This way we
-			// can correctly handle a directory being cleared out and a new
-			// ref using the directory name being created.
-			//
-			IList<RemoteRefUpdate> updates = new AList<RemoteRefUpdate>();
-			foreach (RemoteRefUpdate u in refUpdates.Values)
-			{
-				string n = u.GetRemoteName();
-				if (!n.StartsWith("refs/") || !Repository.IsValidRefName(n))
-				{
+		protected internal override void WriteFile(string file, byte[] content) {
+			outer_.dest.WriteFile(WalkRemoteObjectDatabase.ROOT_DIR + file, content);
+		}
+
+		internal readonly WalkPushConnection outer_;
+	}
+
+	public virtual void Push(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates, OutputStream @out) {
+		MarkStartedOperation();
+		packNames = null;
+		newRefs = new TreeMap<string, Ref>(GetRefsMap());
+		packedRefUpdates = new ArrayList<RemoteRefUpdate>(refUpdates.Size());
+		// Filter the commands and issue all deletes first. This way we
+		// can correctly handle a directory being cleared out and a new
+		// ref using the directory name being created.
+		//
+		List<RemoteRefUpdate> updates = new ArrayList<RemoteRefUpdate>();
+		foreach (RemoteRefUpdate u in refUpdates.Values()) {
+			string n = u.GetRemoteName();
+			if (!n.StartsWithOrdinal("refs/") || !Repository.IsValidRefName(n)) {
+				//$NON-NLS-1$
+				u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
+				u.SetMessage(JGitText.Get().funnyRefname);
+				continue;
+			}
+			if (AnyObjectId.IsEqual(ObjectId.ZeroId(), u.GetNewObjectId())) {
+				DeleteCommand(u);
+			}
+			else {
+				updates.Add(u);
+			}
+		}
+		// If we have any updates we need to upload the objects first, to
+		// prevent creating refs pointing at non-existent data. Then we
+		// can update the refs, and the info-refs file for dumb transports.
+		//
+		if (!updates.IsEmpty()) {
+			Sendpack(updates, monitor);
+		}
+		foreach (RemoteRefUpdate u in updates) {
+			UpdateCommand(u);
+		}
+		// Is this a new repository? If so we should create additional
+		// metadata files so it is properly initialized during the push.
+		//
+		if (!updates.IsEmpty() && IsNewRepository()) {
+			CreateNewRepository(updates);
+		}
+		RefWriter refWriter = new RefWriter_1(this, newRefs.Values());
+		if (!packedRefUpdates.IsEmpty()) {
+			try {
+				refWriter.WritePackedRefs();
+				foreach (RemoteRefUpdate u in packedRefUpdates) {
+					u.SetStatus(RemoteRefUpdate.Status.OK);
+				}
+			}
+			catch (System.IO.IOException err) {
+				foreach (RemoteRefUpdate u in packedRefUpdates) {
 					u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
-					u.SetMessage(JGitText.Get().funnyRefname);
-					continue;
+					u.SetMessage(err.Message);
 				}
-				if (AnyObjectId.Equals(ObjectId.ZeroId, u.GetNewObjectId()))
-				{
-					DeleteCommand(u);
-				}
-				else
-				{
-					updates.AddItem(u);
-				}
-			}
-			// If we have any updates we need to upload the objects first, to
-			// prevent creating refs pointing at non-existent data. Then we
-			// can update the refs, and the info-refs file for dumb transports.
-			//
-			if (!updates.IsEmpty())
-			{
-				Sendpack(updates, monitor);
-			}
-			foreach (RemoteRefUpdate u_1 in updates)
-			{
-				UpdateCommand(u_1);
-			}
-			// Is this a new repository? If so we should create additional
-			// metadata files so it is properly initialized during the push.
-			//
-			if (!updates.IsEmpty() && IsNewRepository())
-			{
-				CreateNewRepository(updates);
-			}
-			RefWriter refWriter = new _RefWriter_179(this, newRefs.Values);
-			if (!packedRefUpdates.IsEmpty())
-			{
-				try
-				{
-					refWriter.WritePackedRefs();
-					foreach (RemoteRefUpdate u_2 in packedRefUpdates)
-					{
-						u_2.SetStatus(RemoteRefUpdate.Status.OK);
-					}
-				}
-				catch (IOException err)
-				{
-					foreach (RemoteRefUpdate u_2 in packedRefUpdates)
-					{
-						u_2.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
-						u_2.SetMessage(err.Message);
-					}
-					throw new TransportException(uri, JGitText.Get().failedUpdatingRefs, err);
-				}
-			}
-			try
-			{
-				refWriter.WriteInfoRefs();
-			}
-			catch (IOException err)
-			{
 				throw new TransportException(uri, JGitText.Get().failedUpdatingRefs, err);
 			}
 		}
-
-		private sealed class _RefWriter_179 : RefWriter
-		{
-			public _RefWriter_179(WalkPushConnection _enclosing, ICollection<Ref> baseArg1) : 
-				base(baseArg1)
-			{
-				this._enclosing = _enclosing;
-			}
-
-			/// <exception cref="System.IO.IOException"></exception>
-			protected internal override void WriteFile(string file, byte[] content)
-			{
-				this._enclosing.dest.WriteFile(WalkRemoteObjectDatabase.ROOT_DIR + file, content);
-			}
-
-			private readonly WalkPushConnection _enclosing;
+		try {
+			refWriter.WriteInfoRefs();
 		}
-
-		public override void Close()
-		{
-			dest.Close();
+		catch (System.IO.IOException err) {
+			throw new TransportException(uri, JGitText.Get().failedUpdatingRefs, err);
 		}
+	}
 
-		/// <exception cref="NGit.Errors.TransportException"></exception>
-		private void Sendpack(IList<RemoteRefUpdate> updates, ProgressMonitor monitor)
-		{
-			string pathPack = null;
-			string pathIdx = null;
-			PackWriter writer = new PackWriter(transport.GetPackConfig(), local.NewObjectReader
-				());
-			try
+	public override void Close() {
+		dest.Close();
+	}
+
+	private void Sendpack(List<RemoteRefUpdate> updates, ProgressMonitor monitor) {
+		PackFile pack = null;
+		PackFile idx = null;
+		try {
+			using (PackWriter writer = new PackWriter(transport.GetPackConfig(), local.NewObjectReader()))
 			{
-				ICollection<ObjectId> need = new HashSet<ObjectId>();
-				ICollection<ObjectId> have = new HashSet<ObjectId>();
-				foreach (RemoteRefUpdate r in updates)
-				{
-					need.AddItem(r.GetNewObjectId());
+				Set<ObjectId> need = new HashSet<ObjectId>();
+				Set<ObjectId> have = new HashSet<ObjectId>();
+				foreach (RemoteRefUpdate r in updates) {
+					need.Add(r.GetNewObjectId());
 				}
-				foreach (Ref r_1 in GetRefs())
-				{
-					have.AddItem(r_1.GetObjectId());
-					if (r_1.GetPeeledObjectId() != null)
-					{
-						have.AddItem(r_1.GetPeeledObjectId());
+				foreach (Ref r in GetRefs()) {
+					have.Add(r.GetObjectId());
+					if (r.GetPeeledObjectId() != null) {
+						have.Add(r.GetPeeledObjectId());
 					}
 				}
 				writer.PreparePack(monitor, need, have);
@@ -259,200 +193,165 @@ namespace NGit.Transport
 				// be an empty pack, as the remote has all objects it
 				// needs to complete this change.
 				//
-				if (writer.GetObjectCount() == 0)
-				{
+				if (writer.GetObjectCount() == 0) {
 					return;
 				}
 				packNames = new LinkedHashMap<string, string>();
-				foreach (string n in dest.GetPackNames())
-				{
+				foreach (string n in dest.GetPackNames()) {
 					packNames.Put(n, n);
 				}
-				string @base = "pack-" + writer.ComputeName().Name;
-				string packName = @base + ".pack";
-				pathPack = "pack/" + packName;
-				pathIdx = "pack/" + @base + ".idx";
-				if (Sharpen.Collections.Remove(packNames, packName) != null)
-				{
+				File packDir = new File("pack");
+				//$NON-NLS-1$
+				pack = new PackFile(packDir, writer.ComputeName(), PackExt.PACK);
+				idx = pack.Create(PackExt.INDEX);
+				if (packNames.Remove(pack.GetName()) != null) {
 					// The remote already contains this pack. We should
 					// remove the index before overwriting to prevent bad
 					// offsets from appearing to clients.
 					//
-					dest.WriteInfoPacks(packNames.Keys);
-					dest.DeleteFile(pathIdx);
+					dest.WriteInfoPacks(packNames.KeySet());
+					dest.DeleteFile(SanitizedPath(idx));
 				}
 				// Write the pack file, then the index, as readers look the
 				// other direction (index, then pack file).
 				//
-				string wt = "Put " + Sharpen.Runtime.Substring(@base, 0, 12);
-				OutputStream os = dest.WriteFile(pathPack, monitor, wt + "..pack");
-				try
+				string wt = "Put " + pack.GetName().SubstringTo(0, 12);
+				//$NON-NLS-1$
+				using (OutputStream os = new BufferedOutputStream(dest.WriteFile(SanitizedPath(pack), monitor, wt + "." + pack.GetPackExt().GetExtension())))
 				{
-					os = new SafeBufferedOutputStream(os);
+					//$NON-NLS-1$
 					writer.WritePack(monitor, monitor, os);
 				}
-				finally
+				using (OutputStream os = new BufferedOutputStream(dest.WriteFile(SanitizedPath(idx), monitor, wt + "." + idx.GetPackExt().GetExtension())))
 				{
-					os.Close();
-				}
-				os = dest.WriteFile(pathIdx, monitor, wt + "..idx");
-				try
-				{
-					os = new SafeBufferedOutputStream(os);
+					//$NON-NLS-1$
 					writer.WriteIndex(os);
-				}
-				finally
-				{
-					os.Close();
 				}
 				// Record the pack at the start of the pack info list. This
 				// way clients are likely to consult the newest pack first,
 				// and discover the most recent objects there.
 				//
-				AList<string> infoPacks = new AList<string>();
-				infoPacks.AddItem(packName);
-				Sharpen.Collections.AddAll(infoPacks, packNames.Keys);
+				ArrayList<string> infoPacks = new ArrayList<string>();
+				infoPacks.Add(pack.GetName());
+				infoPacks.AddAll(packNames.KeySet());
 				dest.WriteInfoPacks(infoPacks);
 			}
-			catch (IOException err)
-			{
-				SafeDelete(pathIdx);
-				SafeDelete(pathPack);
-				throw new TransportException(uri, JGitText.Get().cannotStoreObjects, err);
+		}
+		catch (System.IO.IOException err) {
+			SafeDelete(idx);
+			SafeDelete(pack);
+			throw new TransportException(uri, JGitText.Get().cannotStoreObjects, err);
+		}
+	}
+
+	private void SafeDelete(File path) {
+		if (path != null) {
+			try {
+				dest.DeleteFile(SanitizedPath(path));
 			}
-			finally
-			{
-				writer.Release();
+			catch (System.IO.IOException cleanupFailure) {
+				// Ignore the deletion failure. We probably are
+				// already failing and were just trying to pick
+				// up after ourselves.
 			}
 		}
+	}
 
-		private void SafeDelete(string path)
-		{
-			if (path != null)
-			{
-				try
-				{
-					dest.DeleteFile(path);
-				}
-				catch (IOException)
-				{
-				}
-			}
+	private void DeleteCommand(RemoteRefUpdate u) {
+		Ref r = newRefs.Remove(u.GetRemoteName());
+		if (r == null) {
+			// Already gone.
+			//
+			u.SetStatus(RemoteRefUpdate.Status.OK);
+			return;
 		}
-
-		// Ignore the deletion failure. We probably are
-		// already failing and were just trying to pick
-		// up after ourselves.
-		private void DeleteCommand(RemoteRefUpdate u)
-		{
-			Ref r = Sharpen.Collections.Remove(newRefs, u.GetRemoteName());
-			if (r == null)
-			{
-				// Already gone.
-				//
+		if (r.GetStorage().IsPacked()) {
+			packedRefUpdates.Add(u);
+		}
+		if (r.GetStorage().IsLoose()) {
+			try {
+				dest.DeleteRef(u.GetRemoteName());
 				u.SetStatus(RemoteRefUpdate.Status.OK);
-				return;
 			}
-			if (r.GetStorage().IsPacked())
-			{
-				packedRefUpdates.AddItem(u);
-			}
-			if (r.GetStorage().IsLoose())
-			{
-				try
-				{
-					dest.DeleteRef(u.GetRemoteName());
-					u.SetStatus(RemoteRefUpdate.Status.OK);
-				}
-				catch (IOException e)
-				{
-					u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
-					u.SetMessage(e.Message);
-				}
-			}
-			try
-			{
-				dest.DeleteRefLog(u.GetRemoteName());
-			}
-			catch (IOException e)
-			{
+			catch (System.IO.IOException e) {
 				u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
 				u.SetMessage(e.Message);
 			}
 		}
+		try {
+			dest.DeleteRefLog(u.GetRemoteName());
+		}
+		catch (System.IO.IOException e) {
+			u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
+			u.SetMessage(e.Message);
+		}
+	}
 
-		private void UpdateCommand(RemoteRefUpdate u)
-		{
-			try
-			{
-				dest.WriteRef(u.GetRemoteName(), u.GetNewObjectId());
-				newRefs.Put(u.GetRemoteName(), new ObjectIdRef.Unpeeled(RefStorage.LOOSE, u.GetRemoteName
-					(), u.GetNewObjectId()));
-				u.SetStatus(RemoteRefUpdate.Status.OK);
-			}
-			catch (IOException e)
-			{
-				u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
-				u.SetMessage(e.Message);
+	private void UpdateCommand(RemoteRefUpdate u) {
+		try {
+			dest.WriteRef(u.GetRemoteName(), u.GetNewObjectId());
+			newRefs.Put(u.GetRemoteName(), new ObjectIdRef.Unpeeled(Ref.Storage.LOOSE, u.GetRemoteName(), u.GetNewObjectId()));
+			u.SetStatus(RemoteRefUpdate.Status.OK);
+		}
+		catch (System.IO.IOException e) {
+			u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
+			u.SetMessage(e.Message);
+		}
+	}
+
+	private bool IsNewRepository() {
+		return GetRefsMap().IsEmpty() && packNames != null && packNames.IsEmpty();
+	}
+
+	private void CreateNewRepository(List<RemoteRefUpdate> updates) {
+		try {
+			string @ref = "ref: " + PickHEAD(updates) + "\n";
+			//$NON-NLS-1$ //$NON-NLS-2$
+			byte[] bytes = Constants.Encode(@ref);
+			dest.WriteFile(WalkRemoteObjectDatabase.ROOT_DIR + Constants.HEAD, bytes);
+		}
+		catch (System.IO.IOException e) {
+			throw new TransportException(uri, JGitText.Get().cannotCreateHEAD, e);
+		}
+		try {
+			string config = "[core]\n" + "\trepositoryformatversion = 0\n";
+			//$NON-NLS-1$
+			byte[] bytes = Constants.Encode(config);
+			dest.WriteFile(WalkRemoteObjectDatabase.ROOT_DIR + Constants.CONFIG, bytes);
+		}
+		catch (System.IO.IOException e) {
+			throw new TransportException(uri, JGitText.Get().cannotCreateConfig, e);
+		}
+	}
+
+	private static string PickHEAD(List<RemoteRefUpdate> updates) {
+		// Try to use master if the user is pushing that, it is the
+		// default branch and is likely what they want to remain as
+		// the default on the new remote.
+		//
+		foreach (RemoteRefUpdate u in updates) {
+			string n = u.GetRemoteName();
+			if (n.Equals(Constants.R_HEADS + Constants.MASTER)) {
+				return n;
 			}
 		}
-
-		private bool IsNewRepository()
-		{
-			return GetRefsMap().IsEmpty() && packNames != null && packNames.IsEmpty();
-		}
-
-		/// <exception cref="NGit.Errors.TransportException"></exception>
-		private void CreateNewRepository(IList<RemoteRefUpdate> updates)
-		{
-			try
-			{
-				string @ref = "ref: " + PickHEAD(updates) + "\n";
-				byte[] bytes = Constants.Encode(@ref);
-				dest.WriteFile(WalkRemoteObjectDatabase.ROOT_DIR + Constants.HEAD, bytes);
-			}
-			catch (IOException e)
-			{
-				throw new TransportException(uri, JGitText.Get().cannotCreateHEAD, e);
-			}
-			try
-			{
-				string config = "[core]\n" + "\trepositoryformatversion = 0\n";
-				byte[] bytes = Constants.Encode(config);
-				dest.WriteFile(WalkRemoteObjectDatabase.ROOT_DIR + Constants.CONFIG, bytes);
-			}
-			catch (IOException e)
-			{
-				throw new TransportException(uri, JGitText.Get().cannotCreateConfig, e);
+		// Pick any branch, under the assumption the user pushed only
+		// one to the remote side.
+		//
+		foreach (RemoteRefUpdate u in updates) {
+			string n = u.GetRemoteName();
+			if (n.StartsWithOrdinal(Constants.R_HEADS)) {
+				return n;
 			}
 		}
+		return updates.Get(0).GetRemoteName();
+	}
 
-		private static string PickHEAD(IList<RemoteRefUpdate> updates)
-		{
-			// Try to use master if the user is pushing that, it is the
-			// default branch and is likely what they want to remain as
-			// the default on the new remote.
-			//
-			foreach (RemoteRefUpdate u in updates)
-			{
-				string n = u.GetRemoteName();
-				if (n.Equals(Constants.R_HEADS + Constants.MASTER))
-				{
-					return n;
-				}
-			}
-			// Pick any branch, under the assumption the user pushed only
-			// one to the remote side.
-			//
-			foreach (RemoteRefUpdate u_1 in updates)
-			{
-				string n = u_1.GetRemoteName();
-				if (n.StartsWith(Constants.R_HEADS))
-				{
-					return n;
-				}
-			}
-			return updates[0].GetRemoteName();
+	private static string SanitizedPath(File file) {
+		string path = file.GetPath();
+		if (File.separatorChar != '/') {
+			path = path.Replace(File.separatorChar, '/');
 		}
+		return path;
 	}
 }

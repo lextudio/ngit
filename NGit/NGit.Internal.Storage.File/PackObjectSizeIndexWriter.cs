@@ -1,0 +1,284 @@
+/*
+ * Copyright (C) 2022, Google LLC and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Internal.Storage.File;
+
+using Sharpen;
+using Constants = NGit.Constants;
+using JGitText = NGit.Internal.JGitText;
+using NB = NGit.Util.NB;
+using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
+
+/*
+ * Write an object index in the output stream
+ */
+public abstract class PackObjectSizeIndexWriter {
+	private const int MAX_24BITS_UINT = 0xffffff;
+
+	internal sealed class PackObjectSizeIndexWriter_1 : PackObjectSizeIndexWriter {
+		internal PackObjectSizeIndexWriter_1() {
+		}
+
+		public override void Write<T0_>(List<T0_> objs) {
+			// Do nothing
+		}
+	}
+
+	private static readonly PackObjectSizeIndexWriter NULL_WRITER = new PackObjectSizeIndexWriter_1();
+
+	/* Magic constant for the object size index file */
+	protected internal static readonly byte[] HEADER = new byte[] { unchecked((byte)(-1)), unchecked((byte)('s')), unchecked((byte)('i')), unchecked((byte)('z')) };
+
+	/*
+	 * Returns a writer for the latest index version
+	 *
+	 * @param os
+	 *            Output stream where to write the index
+	 * @param minSize
+	 *            objects strictly smaller than this size won't be added to the
+	 *            index. Negative size won't write AT ALL. Other sizes could write
+	 *            an empty index.
+	 * @return the index writer
+	 */
+	public static PackObjectSizeIndexWriter CreateWriter(OutputStream os, int minSize) {
+		if (minSize < 0) {
+			return NULL_WRITER;
+		}
+		return new PackObjectSizeIndexWriter.PackObjectSizeWriterV1(os, minSize);
+	}
+
+	/*
+	 * Add the objects to the index
+	 *
+	 * @param objs
+	 *            objects in the pack, in sha1 order. Their position in the list
+	 *            matches their position in the primary index.
+	 * @throws IOException
+	 *             problem writing to the stream
+	 */
+	public abstract void Write<T0_>(List<T0_> objs) where T0_ : PackedObjectInfo;
+
+	/*
+	 * Object size index v1.
+	 *
+	 * Store position (in the main index) to size as parallel arrays.
+	 *
+	 * <p>
+	 * Positions in the main index fit well in unsigned 24 bits (16M) for most
+	 * repositories, but some outliers have even more objects, so we need to
+	 * store also 32 bits positions.
+	 *
+	 * <p>
+	 * Sizes are stored as a first array parallel to positions. If a size
+	 * doesn't fit in an element of that array, then we encode there a position
+	 * on the next-size array. This "overflow" array doesn't have entries for
+	 * all positions.
+	 *
+	 * <pre>
+	 *
+	 *      positions       [10, 500, 1000, 1001]
+	 *      sizes (32bits)  [15MB, -1, 6MB, -2]
+	 *                          ___/  ______/
+	 *                        /     /
+	 *      sizes (64 bits) [3GB, 6GB]
+	 * </pre>
+	 *
+	 * <p>
+	 * For sizes we use 32 bits as the first level and 64 for the rare objects
+	 * over 2GB.
+	 *
+	 * <p>
+	 * A 24/32/64 bits hierarchy of arrays saves space if we have a lot of small
+	 * objects, but wastes space if we have only big ones. The min size to index
+	 * is controlled by conf and in principle we want to index only rather big
+	 * objects (e.g. > 10MB). We could support more dynamics read/write of sizes
+	 * (e.g. 24 only if the threshold will include many of those objects) but it
+	 * complicates a lot code and spec. If needed it could go for a v2 of the
+	 * protocol.
+	 *
+	 * <p>
+	 * Format:
+	 * <ul>
+	 * <li>A header with the magic number (4 bytes)
+	 * <li>The index version (1 byte)
+	 * <li>The minimum object size (4 bytes)
+	 * <li>Total count of objects indexed (C, 4 bytes)
+	 * </ul>
+	 * (if count == 0, stop here)
+	 * <p>
+	 * Blocks of
+	 * <ul>
+	 * <li>Size per entry in bits (1 byte, either 24 (0x18) or 32 (0x20))
+	 * <li>Count of entries (4 bytes) (c, as a signed int)
+	 * <li>positions encoded in s bytes each (i.e s*c bytes)
+	 *
+	 * <li>0 (as a "size-per-entry = 0", marking end of the section)
+	 *
+	 * <li>32 bit sizes (C * 4 bytes). Negative size means
+	 * nextLevel[abs(size)-1]
+	 * <li>Count of 64 bit sizes (s64) (or 0 if no more indirections)
+	 * <li>64 bit sizes (s64 * 8 bytes)
+	 * <li>0 (end)
+	 * </ul>
+	 */
+	internal class PackObjectSizeWriterV1 : PackObjectSizeIndexWriter {
+		internal readonly OutputStream os;
+
+		internal readonly int minObjSize;
+
+		internal readonly byte[] intBuffer = new byte[4];
+
+		internal PackObjectSizeWriterV1(OutputStream os, int minSize) {
+			this.os = new BufferedOutputStream(os);
+			this.minObjSize = minSize;
+		}
+
+		public override void Write<T0_>(List<T0_> allObjects) {
+			os.Write(HEADER);
+			WriteUInt8(1);
+			// Version
+			WriteInt32(minObjSize);
+			PackObjectSizeIndexWriter.PackObjectSizeWriterV1.PackedObjectStats stats = CountIndexableObjects(allObjects);
+			int[] indexablePositions = FindIndexablePositions(allObjects, stats.indexableObjs);
+			WriteInt32(indexablePositions.Length);
+			// Total # of objects
+			if (indexablePositions.Length == 0) {
+				os.Flush();
+				return;
+			}
+			// Positions that fit in 3 bytes
+			if (stats.pos24Bits > 0) {
+				WriteUInt8(24);
+				WriteInt32(stats.pos24Bits);
+				ApplyToRange(indexablePositions, 0, stats.pos24Bits, new PackObjectSizeIndexWriter.PackObjectSizeWriterV1.IntEncoderLambda((a0_) => this.WriteInt24(a0_)));
+			}
+			// Positions that fit in 4 bytes
+			// We only use 31 bits due to sign,
+			// but that covers 2 billion objs
+			if (stats.pos31Bits > 0) {
+				WriteUInt8(32);
+				WriteInt32(stats.pos31Bits);
+				ApplyToRange(indexablePositions, stats.pos24Bits, stats.pos24Bits + stats.pos31Bits, new PackObjectSizeIndexWriter.PackObjectSizeWriterV1.IntEncoderLambda((a0_) => this.WriteInt32(a0_)));
+			}
+			WriteUInt8(0);
+			WriteSizes(allObjects, indexablePositions, stats.sizeOver2GB);
+			os.Flush();
+		}
+
+		internal void WriteUInt8(int i) {
+			if (i > 255) {
+				throw new System.InvalidOperationException(JGitText.Get().numberDoesntFit);
+			}
+			NB.EncodeInt32(intBuffer, 0, i);
+			os.Write(intBuffer, 3, 1);
+		}
+
+		internal void WriteInt24(int i) {
+			NB.EncodeInt24(intBuffer, 1, i);
+			os.Write(intBuffer, 1, 3);
+		}
+
+		internal void WriteInt32(int i) {
+			NB.EncodeInt32(intBuffer, 0, i);
+			os.Write(intBuffer);
+		}
+
+		internal void WriteSizes<T0_>(List<T0_> allObjects, int[] indexablePositions, int objsBiggerThan2Gb) where T0_ : PackedObjectInfo {
+			if (indexablePositions.Length == 0) {
+				WriteInt32(0);
+				return;
+			}
+			byte[] sizes64bits = new byte[8 * objsBiggerThan2Gb];
+			int s64 = 0;
+			for (int i = 0; i < indexablePositions.Length; i++) {
+				PackedObjectInfo info = allObjects.Get(indexablePositions[i]);
+				if (info.GetFullSize() < Integer.MAX_VALUE) {
+					WriteInt32((int)info.GetFullSize());
+				}
+				else {
+					// Size needs more than 32 bits. Store -1 * offset in the
+					// next table as size.
+					WriteInt32(-1 * (s64 + 1));
+					NB.EncodeInt64(sizes64bits, s64 * 8, info.GetFullSize());
+					s64++;
+				}
+			}
+			if (objsBiggerThan2Gb > 0) {
+				WriteInt32(objsBiggerThan2Gb);
+				os.Write(sizes64bits);
+			}
+			WriteInt32(0);
+		}
+
+		internal int[] FindIndexablePositions<T0_>(List<T0_> allObjects, int indexableObjs) where T0_ : PackedObjectInfo {
+			int[] positions = new int[indexableObjs];
+			int positionIdx = 0;
+			for (int i = 0; i < allObjects.Size(); i++) {
+				PackedObjectInfo o = allObjects.Get(i);
+				if (!ShouldIndex(o)) {
+					continue;
+				}
+				positions[positionIdx++] = i;
+			}
+			return positions;
+		}
+
+		internal PackObjectSizeIndexWriter.PackObjectSizeWriterV1.PackedObjectStats CountIndexableObjects<T0_>(List<T0_> objs) where T0_ : PackedObjectInfo {
+			PackObjectSizeIndexWriter.PackObjectSizeWriterV1.PackedObjectStats stats = new PackObjectSizeIndexWriter.PackObjectSizeWriterV1.PackedObjectStats();
+			for (int i = 0; i < objs.Size(); i++) {
+				PackedObjectInfo o = objs.Get(i);
+				if (!ShouldIndex(o)) {
+					continue;
+				}
+				stats.indexableObjs++;
+				if (o.GetFullSize() > Integer.MAX_VALUE) {
+					stats.sizeOver2GB++;
+				}
+				if (i <= MAX_24BITS_UINT) {
+					stats.pos24Bits++;
+				}
+				else {
+					stats.pos31Bits++;
+					// i is a positive int, cannot be bigger than this
+				}
+			}
+			return stats;
+		}
+
+		internal bool ShouldIndex(PackedObjectInfo o) {
+			return (o.GetType() == Constants.OBJ_BLOB) && (o.GetFullSize() >= minObjSize);
+		}
+
+		internal class PackedObjectStats {
+			internal int indexableObjs;
+
+			internal int pos24Bits;
+
+			internal int pos31Bits;
+
+			internal int sizeOver2GB;
+		}
+
+		internal interface IntEncoder {
+			void Encode(int i);
+		}
+
+		internal sealed class IntEncoderLambda(System.Action<int> body) : IntEncoder {
+			public void Encode(int a0) {
+				body(a0);
+			}
+		}
+
+		internal static void ApplyToRange(int[] allPositions, int start, int end, PackObjectSizeIndexWriter.PackObjectSizeWriterV1.IntEncoder encoder) {
+			for (int i = start; i < end; i++) {
+				encoder.Encode(allPositions[i]);
+			}
+		}
+	}
+}

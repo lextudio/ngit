@@ -1,214 +1,1164 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, Mathias Kinzler <mathias.kinzler@sap.com>
+ * Copyright (C) 2010, Chris Aniszczyk <caniszczyk@gmail.com>
+ * Copyright (C) 2012-2013, Robin Rosenberg
+ * Copyright (C) 2018-2022, Andre Bossert <andre.bossert@siemens.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using NGit;
 using Sharpen;
 
-namespace NGit
-{
-	/// <summary>
-	/// Constants for use with the Configuration classes: section names,
-	/// configuration keys
-	/// </summary>
-	public class ConfigConstants
-	{
-		/// <summary>The "core" section</summary>
-		public static readonly string CONFIG_CORE_SECTION = "core";
+/*
+ * Constants for use with the Configuration classes: section names,
+ * configuration keys
+ */
+public sealed class ConfigConstants {
+	/* The "core" section */
+	public const string CONFIG_CORE_SECTION = "core";
 
-		/// <summary>The "branch" section</summary>
-		public static readonly string CONFIG_BRANCH_SECTION = "branch";
+	/* The "branch" section */
+	public const string CONFIG_BRANCH_SECTION = "branch";
 
-		/// <summary>The "remote" section</summary>
-		public static readonly string CONFIG_REMOTE_SECTION = "remote";
+	/* The "remote" section */
+	public const string CONFIG_REMOTE_SECTION = "remote";
 
-		/// <summary>The "diff" section</summary>
-		public static readonly string CONFIG_DIFF_SECTION = "diff";
+	/* The "diff" section */
+	public const string CONFIG_DIFF_SECTION = "diff";
 
-		/// <summary>The "dfs" section</summary>
-		public static readonly string CONFIG_DFS_SECTION = "dfs";
+	/*
+	 * The "tool" key within "diff" or "merge" section
+	 *
+	 * @since 6.1
+	 */
+	public const string CONFIG_KEY_TOOL = "tool";
 
-		/// <summary>The "user" section</summary>
-		public static readonly string CONFIG_USER_SECTION = "user";
+	/*
+	 * The "guitool" key within "diff" or "merge" section
+	 *
+	 * @since 6.1
+	 */
+	public const string CONFIG_KEY_GUITOOL = "guitool";
 
-		/// <summary>The "gerrit" section</summary>
-		public static readonly string CONFIG_GERRIT_SECTION = "gerrit";
+	/*
+	 * The "difftool" section
+	 *
+	 * @since 6.1
+	 */
+	public const string CONFIG_DIFFTOOL_SECTION = "difftool";
 
-		/// <summary>The "workflow" section</summary>
-		public static readonly string CONFIG_WORKFLOW_SECTION = "workflow";
+	/*
+	 * The "prompt" key within "difftool" or "mergetool" section
+	 *
+	 * @since 6.1
+	 */
+	public const string CONFIG_KEY_PROMPT = "prompt";
 
-		/// <summary>The "submodule" section</summary>
-		public static readonly string CONFIG_SUBMODULE_SECTION = "submodule";
+	/*
+	 * The "trustExitCode" key within "difftool" or "mergetool.&lt;name&gt;."
+	 * section
+	 *
+	 * @since 6.1
+	 */
+	public const string CONFIG_KEY_TRUST_EXIT_CODE = "trustExitCode";
 
-		/// <summary>The "gc" section</summary>
-		public static readonly string CONFIG_GC_SECTION = "gc";
+	/*
+	 * The "cmd" key within "difftool.*." or "mergetool.*." section
+	 *
+	 * @since 6.1
+	 */
+	public const string CONFIG_KEY_CMD = "cmd";
 
-		/// <summary>The "pack" section</summary>
-		public static readonly string CONFIG_PACK_SECTION = "pack";
+	/* The "dfs" section */
+	public const string CONFIG_DFS_SECTION = "dfs";
 
-		/// <summary>The "algorithm" key</summary>
-		public static readonly string CONFIG_KEY_ALGORITHM = "algorithm";
+	/*
+	 * The dfs cache subsection prefix.
+	 *
+	 * @since 7.0
+	 */
+	public const string CONFIG_DFS_CACHE_PREFIX = "dfs.";
 
-		/// <summary>The "autocrlf" key</summary>
-		public static readonly string CONFIG_KEY_AUTOCRLF = "autocrlf";
+	/*
+	 * The "receive" section
+	 * @since 4.6
+	 */
+	public const string CONFIG_RECEIVE_SECTION = "receive";
 
-		/// <summary>The "bare" key</summary>
-		public static readonly string CONFIG_KEY_BARE = "bare";
+	/* The "user" section */
+	public const string CONFIG_USER_SECTION = "user";
 
-		/// <summary>The "excludesfile" key</summary>
-		public static readonly string CONFIG_KEY_EXCLUDESFILE = "excludesfile";
+	/* The "gerrit" section */
+	public const string CONFIG_GERRIT_SECTION = "gerrit";
 
-		/// <summary>The "filemode" key</summary>
-		public static readonly string CONFIG_KEY_FILEMODE = "filemode";
+	/* The "workflow" section */
+	public const string CONFIG_WORKFLOW_SECTION = "workflow";
 
-		/// <summary>The "logallrefupdates" key</summary>
-		public static readonly string CONFIG_KEY_LOGALLREFUPDATES = "logallrefupdates";
+	/* The "submodule" section */
+	public const string CONFIG_SUBMODULE_SECTION = "submodule";
 
-		/// <summary>The "repositoryformatversion" key</summary>
-		public static readonly string CONFIG_KEY_REPO_FORMAT_VERSION = "repositoryformatversion";
+	/*
+	 * The "rebase" section
+	 * @since 3.2
+	 */
+	public const string CONFIG_REBASE_SECTION = "rebase";
 
-		/// <summary>The "worktree" key</summary>
-		public static readonly string CONFIG_KEY_WORKTREE = "worktree";
+	/* The "gc" section */
+	public const string CONFIG_GC_SECTION = "gc";
 
-		/// <summary>The "blockLimit" key</summary>
-		public static readonly string CONFIG_KEY_BLOCK_LIMIT = "blockLimit";
+	/*
+	 * The "repack" section
+	 * @since 5.13.3
+	 */
+	public const string CONFIG_REPACK_SECTION = "repack";
 
-		/// <summary>The "blockSize" key</summary>
-		public static readonly string CONFIG_KEY_BLOCK_SIZE = "blockSize";
+	/* The "pack" section */
+	public const string CONFIG_PACK_SECTION = "pack";
 
-		/// <summary>The "readAheadLimit" key</summary>
-		public static readonly string CONFIG_KEY_READ_AHEAD_LIMIT = "readAheadLimit";
+	/*
+	 * The "fetch" section
+	 *
+	 * @since 3.3
+	 */
+	public const string CONFIG_FETCH_SECTION = "fetch";
 
-		/// <summary>The "readAheadThreads" key</summary>
-		public static readonly string CONFIG_KEY_READ_AHEAD_THREADS = "readAheadThreads";
+	/*
+	 * The "pull" section
+	 * @since 3.5
+	 */
+	public const string CONFIG_PULL_SECTION = "pull";
 
-		/// <summary>The "deltaBaseCacheLimit" key</summary>
-		public static readonly string CONFIG_KEY_DELTA_BASE_CACHE_LIMIT = "deltaBaseCacheLimit";
+	/*
+	 * The "merge" section
+	 * @since 4.9
+	 */
+	public const string CONFIG_MERGE_SECTION = "merge";
 
-		/// <summary>The "streamFileThreshold" key</summary>
-		public static readonly string CONFIG_KEY_STREAM_FILE_TRESHOLD = "streamFileThreshold";
+	/*
+	 * The "mergetool" section
+	 *
+	 * @since 6.2
+	 */
+	public const string CONFIG_MERGETOOL_SECTION = "mergetool";
 
-		/// <summary>The "remote" key</summary>
-		public static readonly string CONFIG_KEY_REMOTE = "remote";
+	/*
+	 * The "keepBackup" key within "mergetool" section
+	 *
+	 * @since 6.2
+	 */
+	public const string CONFIG_KEY_KEEP_BACKUP = "keepBackup";
 
-		/// <summary>The "merge" key</summary>
-		public static readonly string CONFIG_KEY_MERGE = "merge";
+	/*
+	 * The "keepTemporaries" key within "mergetool" section
+	 *
+	 * @since 6.2
+	 */
+	public const string CONFIG_KEY_KEEP_TEMPORARIES = "keepTemporaries";
 
-		/// <summary>The "rebase" key</summary>
-		public static readonly string CONFIG_KEY_REBASE = "rebase";
+	/*
+	 * The "writeToTemp" key within "mergetool" section
+	 *
+	 * @since 6.2
+	 */
+	public const string CONFIG_KEY_WRITE_TO_TEMP = "writeToTemp";
 
-		/// <summary>The "url" key</summary>
-		public static readonly string CONFIG_KEY_URL = "url";
+	/*
+	 * The "filter" section
+	 * @since 4.6
+	 */
+	public const string CONFIG_FILTER_SECTION = "filter";
 
-		/// <summary>The "autosetupmerge" key</summary>
-		public static readonly string CONFIG_KEY_AUTOSETUPMERGE = "autosetupmerge";
+	/*
+	 * The "gpg" section
+	 * @since 5.2
+	 */
+	public const string CONFIG_GPG_SECTION = "gpg";
 
-		/// <summary>The "autosetuprebase" key</summary>
-		public static readonly string CONFIG_KEY_AUTOSETUPREBASE = "autosetuprebase";
+	/*
+	 * The "protocol" section
+	 * @since 5.9
+	 */
+	public const string CONFIG_PROTOCOL_SECTION = "protocol";
 
-		/// <summary>The "name" key</summary>
-		public static readonly string CONFIG_KEY_NAME = "name";
+	/*
+	 * The "format" key
+	 * @since 5.2
+	 */
+	public const string CONFIG_KEY_FORMAT = "format";
 
-		/// <summary>The "email" key</summary>
-		public static readonly string CONFIG_KEY_EMAIL = "email";
+	/*
+	 * The "program" key
+	 *
+	 * @since 5.11
+	 */
+	public const string CONFIG_KEY_PROGRAM = "program";
 
-		/// <summary>
-		/// The "false" key (used to configure
-		/// <see cref="CONFIG_KEY_AUTOSETUPMERGE">CONFIG_KEY_AUTOSETUPMERGE</see>
-		/// 
-		/// </summary>
-		public static readonly string CONFIG_KEY_FALSE = "false";
+	/*
+	 * The "signingKey" key
+	 *
+	 * @since 5.2
+	 */
+	public const string CONFIG_KEY_SIGNINGKEY = "signingKey";
 
-		/// <summary>
-		/// The "true" key (used to configure
-		/// <see cref="CONFIG_KEY_AUTOSETUPMERGE">CONFIG_KEY_AUTOSETUPMERGE</see>
-		/// 
-		/// </summary>
-		public static readonly string CONFIG_KEY_TRUE = "true";
+	/*
+	 * The "ssh" subsection key.
+	 *
+	 * @since 7.1
+	 */
+	public const string CONFIG_SSH_SUBSECTION = "ssh";
 
-		/// <summary>
-		/// The "always" key (used to configure
-		/// <see cref="CONFIG_KEY_AUTOSETUPREBASE">CONFIG_KEY_AUTOSETUPREBASE</see>
-		/// and
-		/// <see cref="CONFIG_KEY_AUTOSETUPMERGE">CONFIG_KEY_AUTOSETUPMERGE</see>
-		/// </summary>
-		public static readonly string CONFIG_KEY_ALWAYS = "always";
+	/*
+	 * The "defaultKeyCommand" key.
+	 *
+	 * @since 7.1
+	 */
+	public const string CONFIG_KEY_SSH_DEFAULT_KEY_COMMAND = "defaultKeyCommand";
 
-		/// <summary>
-		/// The "never" key (used to configure
-		/// <see cref="CONFIG_KEY_AUTOSETUPREBASE">CONFIG_KEY_AUTOSETUPREBASE</see>
-		/// 
-		/// </summary>
-		public static readonly string CONFIG_KEY_NEVER = "never";
+	/*
+	 * The "allowedSignersFile" key.
+	 *
+	 * @since 7.1
+	 */
+	public const string CONFIG_KEY_SSH_ALLOWED_SIGNERS_FILE = "allowedSignersFile";
 
-		/// <summary>
-		/// The "local" key (used to configure
-		/// <see cref="CONFIG_KEY_AUTOSETUPREBASE">CONFIG_KEY_AUTOSETUPREBASE</see>
-		/// 
-		/// </summary>
-		public static readonly string CONFIG_KEY_LOCAL = "local";
+	/*
+	 * The "revocationFile" key,
+	 *
+	 * @since 7.1
+	 */
+	public const string CONFIG_KEY_SSH_REVOCATION_FILE = "revocationFile";
 
-		/// <summary>The "createchangeid" key</summary>
-		public static readonly string CONFIG_KEY_CREATECHANGEID = "createchangeid";
+	/*
+	 * The "commit" section
+	 *
+	 * @since 5.2
+	 */
+	public const string CONFIG_COMMIT_SECTION = "commit";
 
-		/// <summary>The "defaultsourceref" key</summary>
-		public static readonly string CONFIG_KEY_DEFBRANCHSTARTPOINT = "defbranchstartpoint";
+	/*
+	 * The "template" key
+	 *
+	 * @since 5.13
+	 */
+	public const string CONFIG_KEY_COMMIT_TEMPLATE = "template";
 
-		/// <summary>The "path" key</summary>
-		public static readonly string CONFIG_KEY_PATH = "path";
+	/*
+	 * The "tag" section
+	 *
+	 * @since 5.11
+	 */
+	public const string CONFIG_TAG_SECTION = "tag";
 
-		/// <summary>The "update" key</summary>
-		public static readonly string CONFIG_KEY_UPDATE = "update";
+	/*
+	 * The "cleanup" key
+	 *
+	 * @since 6.1
+	 */
+	public const string CONFIG_KEY_CLEANUP = "cleanup";
 
-		/// <summary>The "compression" key</summary>
-		public static readonly string CONFIG_KEY_COMPRESSION = "compression";
+	/*
+	 * The "gpgSign" key
+	 *
+	 * @since 5.2
+	 */
+	public const string CONFIG_KEY_GPGSIGN = "gpgSign";
 
-		/// <summary>The "indexversion" key</summary>
-		public static readonly string CONFIG_KEY_INDEXVERSION = "indexversion";
+	/*
+	 * The "forceSignAnnotated" key
+	 *
+	 * @since 5.11
+	 */
+	public const string CONFIG_KEY_FORCE_SIGN_ANNOTATED = "forceSignAnnotated";
 
-		/// <summary>The "precomposeunicode" key</summary>
-		public static readonly string CONFIG_KEY_PRECOMPOSEUNICODE = "precomposeunicode";
+	/*
+	 * The "commentChar" key.
+	 *
+	 * @since 6.2
+	 */
+	public const string CONFIG_KEY_COMMENT_CHAR = "commentChar";
 
-		/// <summary>The "pruneexpire" key</summary>
-		public static readonly string CONFIG_KEY_PRUNEEXPIRE = "pruneexpire";
-	}
+	/*
+	 * The "hooksPath" key.
+	 *
+	 * @since 5.6
+	 */
+	public const string CONFIG_KEY_HOOKS_PATH = "hooksPath";
+
+	/*
+	 * The "quotePath" key.
+	 * @since 5.6
+	 */
+	public const string CONFIG_KEY_QUOTE_PATH = "quotePath";
+
+	/* The "algorithm" key */
+	public const string CONFIG_KEY_ALGORITHM = "algorithm";
+
+	/* The "autocrlf" key */
+	public const string CONFIG_KEY_AUTOCRLF = "autocrlf";
+
+	/*
+	 * The "auto" key
+	 * @since 4.6
+	 */
+	public const string CONFIG_KEY_AUTO = "auto";
+
+	/*
+	 * The "autogc" key
+	 * @since 4.6
+	 */
+	public const string CONFIG_KEY_AUTOGC = "autogc";
+
+	/*
+	 * The "autopacklimit" key
+	 * @since 4.6
+	 */
+	public const string CONFIG_KEY_AUTOPACKLIMIT = "autopacklimit";
+
+	/*
+	 * The "eol" key
+	 *
+	 * @since 4.3
+	 */
+	public const string CONFIG_KEY_EOL = "eol";
+
+	/* The "bare" key */
+	public const string CONFIG_KEY_BARE = "bare";
+
+	/* The "excludesfile" key */
+	public const string CONFIG_KEY_EXCLUDESFILE = "excludesfile";
+
+	/*
+	 * The "attributesfile" key
+	 *
+	 * @since 3.7
+	 */
+	public const string CONFIG_KEY_ATTRIBUTESFILE = "attributesfile";
+
+	/* The "filemode" key */
+	public const string CONFIG_KEY_FILEMODE = "filemode";
+
+	/* The "logallrefupdates" key */
+	public const string CONFIG_KEY_LOGALLREFUPDATES = "logallrefupdates";
+
+	/* The "repositoryformatversion" key */
+	public const string CONFIG_KEY_REPO_FORMAT_VERSION = "repositoryformatversion";
+
+	/* The "worktree" key */
+	public const string CONFIG_KEY_WORKTREE = "worktree";
+
+	/* The "blockLimit" key */
+	public const string CONFIG_KEY_BLOCK_LIMIT = "blockLimit";
+
+	/* The "blockSize" key */
+	public const string CONFIG_KEY_BLOCK_SIZE = "blockSize";
+
+	/*
+	 * The "concurrencyLevel" key
+	 *
+	 * @since 4.6
+	 */
+	public const string CONFIG_KEY_CONCURRENCY_LEVEL = "concurrencyLevel";
+
+	/* The "deltaBaseCacheLimit" key */
+	public const string CONFIG_KEY_DELTA_BASE_CACHE_LIMIT = "deltaBaseCacheLimit";
+
+	/*
+	 * The "packExtensions" key
+	 *
+	 * @since 7.0
+	 **/
+	public const string CONFIG_KEY_PACK_EXTENSIONS = "packExtensions";
+
+	/*
+	 * The "symlinks" key
+	 * @since 3.3
+	 */
+	public const string CONFIG_KEY_SYMLINKS = "symlinks";
+
+	/*
+	 * The "streamFileThreshold" key
+	 *
+	 * @since 6.8
+	 */
+	public const string CONFIG_KEY_STREAM_FILE_THRESHOLD = "streamFileThreshold";
+
+	/*
+	 * The "packedGitMmap" key
+	 * @since 5.1.13
+	 */
+	public const string CONFIG_KEY_PACKED_GIT_MMAP = "packedgitmmap";
+
+	/*
+	 * The "packedGitWindowSize" key
+	 * @since 5.1.13
+	 */
+	public const string CONFIG_KEY_PACKED_GIT_WINDOWSIZE = "packedgitwindowsize";
+
+	/*
+	 * The "packedGitLimit" key
+	 * @since 5.1.13
+	 */
+	public const string CONFIG_KEY_PACKED_GIT_LIMIT = "packedgitlimit";
+
+	/*
+	 * The "packedGitOpenFiles" key
+	 * @since 5.1.13
+	 */
+	public const string CONFIG_KEY_PACKED_GIT_OPENFILES = "packedgitopenfiles";
+
+	/*
+	 * The "packedGitUseStrongRefs" key
+	 * @since 5.1.13
+	 */
+	public const string CONFIG_KEY_PACKED_GIT_USE_STRONGREFS = "packedgitusestrongrefs";
+
+	/*
+	 * The "packedIndexGitUseStrongRefs" key
+	 * @since 6.7
+	 */
+	public const string CONFIG_KEY_PACKED_INDEX_GIT_USE_STRONGREFS = "packedindexgitusestrongrefs";
+
+	/* The "remote" key */
+	public const string CONFIG_KEY_REMOTE = "remote";
+
+	/*
+	 * The "pushRemote" key.
+	 *
+	 * @since 6.1
+	 */
+	public const string CONFIG_KEY_PUSH_REMOTE = "pushRemote";
+
+	/*
+	 * The "pushDefault" key.
+	 *
+	 * @since 6.1
+	 */
+	public const string CONFIG_KEY_PUSH_DEFAULT = "pushDefault";
+
+	/* The "merge" key */
+	public const string CONFIG_KEY_MERGE = "merge";
+
+	/* The "rebase" key */
+	public const string CONFIG_KEY_REBASE = "rebase";
+
+	/*
+	 * The "checkout" key
+	 *
+	 * @since 7.2
+	 */
+	public const string CONFIG_KEY_CHECKOUT = "checkout";
+
+	/* The "url" key */
+	public const string CONFIG_KEY_URL = "url";
+
+	/* The "autosetupmerge" key */
+	public const string CONFIG_KEY_AUTOSETUPMERGE = "autosetupmerge";
+
+	/* The "autosetuprebase" key */
+	public const string CONFIG_KEY_AUTOSETUPREBASE = "autosetuprebase";
+
+	/*
+	 * The "autostash" key
+	 * @since 3.2
+	 */
+	public const string CONFIG_KEY_AUTOSTASH = "autostash";
+
+	/* The "name" key */
+	public const string CONFIG_KEY_NAME = "name";
+
+	/* The "email" key */
+	public const string CONFIG_KEY_EMAIL = "email";
+
+	/* The "false" key (used to configure {@link #CONFIG_KEY_AUTOSETUPMERGE} */
+	public const string CONFIG_KEY_FALSE = "false";
+
+	/* The "true" key (used to configure {@link #CONFIG_KEY_AUTOSETUPMERGE} */
+	public const string CONFIG_KEY_TRUE = "true";
+
+	/*
+	 * The "always" key (used to configure {@link #CONFIG_KEY_AUTOSETUPREBASE}
+	 * and {@link #CONFIG_KEY_AUTOSETUPMERGE}
+	 */
+	public const string CONFIG_KEY_ALWAYS = "always";
+
+	/* The "never" key (used to configure {@link #CONFIG_KEY_AUTOSETUPREBASE} */
+	public const string CONFIG_KEY_NEVER = "never";
+
+	/* The "local" key (used to configure {@link #CONFIG_KEY_AUTOSETUPREBASE} */
+	public const string CONFIG_KEY_LOCAL = "local";
+
+	/* The "createchangeid" key */
+	public const string CONFIG_KEY_CREATECHANGEID = "createchangeid";
+
+	/* The "defaultsourceref" key */
+	public const string CONFIG_KEY_DEFBRANCHSTARTPOINT = "defbranchstartpoint";
+
+	/* The "path" key */
+	public const string CONFIG_KEY_PATH = "path";
+
+	/* The "update" key */
+	public const string CONFIG_KEY_UPDATE = "update";
+
+	/*
+	 * The "ignore" key
+	 * @since 3.6
+	 */
+	public const string CONFIG_KEY_IGNORE = "ignore";
+
+	/* The "compression" key */
+	public const string CONFIG_KEY_COMPRESSION = "compression";
+
+	/* The "indexversion" key */
+	public const string CONFIG_KEY_INDEXVERSION = "indexversion";
+
+	/*
+	 * The "skiphash" key
+	 * @since 5.13.2
+	 */
+	public const string CONFIG_KEY_SKIPHASH = "skiphash";
+
+	/*
+	 * The "hidedotfiles" key
+	 * @since 3.5
+	 */
+	public const string CONFIG_KEY_HIDEDOTFILES = "hidedotfiles";
+
+	/*
+	 * The "dirnogitlinks" key
+	 * @since 4.3
+	 */
+	public const string CONFIG_KEY_DIRNOGITLINKS = "dirNoGitLinks";
+
+	/*
+	 * The "ignorecase" key
+	 *
+	 * @since 8.0
+	 */
+	public const string CONFIG_KEY_IGNORECASE = "ignorecase";
+
+	/* The "precomposeunicode" key */
+	public const string CONFIG_KEY_PRECOMPOSEUNICODE = "precomposeunicode";
+
+	/* The "pruneexpire" key */
+	public const string CONFIG_KEY_PRUNEEXPIRE = "pruneexpire";
+
+	/*
+	 * The "prunepackexpire" key
+	 * @since 4.3
+	 */
+	public const string CONFIG_KEY_PRUNEPACKEXPIRE = "prunepackexpire";
+
+	/*
+	 * The "logexpiry" key
+	 *
+	 * @since 4.7
+	 */
+	public const string CONFIG_KEY_LOGEXPIRY = "logExpiry";
+
+	/*
+	 * The "autodetach" key
+	 *
+	 * @since 4.7
+	 */
+	public const string CONFIG_KEY_AUTODETACH = "autoDetach";
+
+	/*
+	 * The "aggressiveDepth" key
+	 * @since 3.6
+	 */
+	public const string CONFIG_KEY_AGGRESSIVE_DEPTH = "aggressiveDepth";
+
+	/*
+	 * The "aggressiveWindow" key
+	 * @since 3.6
+	 */
+	public const string CONFIG_KEY_AGGRESSIVE_WINDOW = "aggressiveWindow";
+
+	/* The "mergeoptions" key */
+	public const string CONFIG_KEY_MERGEOPTIONS = "mergeoptions";
+
+	/* The "ff" key */
+	public const string CONFIG_KEY_FF = "ff";
+
+	/*
+	 * The "conflictStyle" key.
+	 *
+	 * @since 5.12
+	 */
+	public const string CONFIG_KEY_CONFLICTSTYLE = "conflictStyle";
+
+	/*
+	 * The "checkstat" key
+	 *
+	 * @since 3.0
+	 */
+	public const string CONFIG_KEY_CHECKSTAT = "checkstat";
+
+	/*
+	 * The "renamelimit" key in the "diff" section
+	 * @since 3.0
+	 */
+	public const string CONFIG_KEY_RENAMELIMIT = "renamelimit";
+
+	/*
+	 * The "trustfolderstat" key in the "core" section
+	 *
+	 * @since 3.6
+	 * @deprecated use {CONFIG_KEY_TRUST_STAT} instead
+	 */
+	public const string CONFIG_KEY_TRUSTFOLDERSTAT = "trustfolderstat";
+
+	/*
+	 * The "trustfilestat" key in the "core"section
+	 *
+	 * @since 7.2
+	 */
+	public const string CONFIG_KEY_TRUST_STAT = "truststat";
+
+	/*
+	 * The "supportsAtomicFileCreation" key in the "core" section
+	 *
+	 * @since 4.5
+	 */
+	public const string CONFIG_KEY_SUPPORTSATOMICFILECREATION = "supportsatomicfilecreation";
+
+	/*
+	 * The "sha1Implementation" key in the "core" section
+	 *
+	 * @since 5.13.2
+	 */
+	public const string SHA1_IMPLEMENTATION = "sha1implementation";
+
+	/*
+	 * The "noprefix" key in the "diff" section
+	 * @since 3.0
+	 */
+	public const string CONFIG_KEY_NOPREFIX = "noprefix";
+
+	/*
+	 * A "renamelimit" value in the "diff" section
+	 * @since 3.0
+	 */
+	public const string CONFIG_RENAMELIMIT_COPY = "copy";
+
+	/*
+	 * A "renamelimit" value in the "diff" section
+	 * @since 3.0
+	 */
+	public const string CONFIG_RENAMELIMIT_COPIES = "copies";
+
+	/*
+	 * The "renames" key in the "diff" section
+	 * @since 3.0
+	 */
+	public const string CONFIG_KEY_RENAMES = "renames";
+
+	/*
+	 * The "inCoreLimit" key in the "merge" section. It's a size limit (bytes) used to
+	 * control a file to be stored in {@code Heap} or {@code LocalFile} during the merge.
+	 * @since 4.9
+	 */
+	public const string CONFIG_KEY_IN_CORE_LIMIT = "inCoreLimit";
+
+	/*
+	 * The "prune" key
+	 * @since 3.3
+	 */
+	public const string CONFIG_KEY_PRUNE = "prune";
+
+	/*
+	 * The "streamBuffer" key
+	 * @since 4.0
+	 */
+	public const string CONFIG_KEY_STREAM_BUFFER = "streamBuffer";
+
+	/*
+	 * The "streamRatio" key
+	 * @since 4.0
+	 */
+	public const string CONFIG_KEY_STREAM_RATIO = "streamRatio";
+
+	/*
+	 * Flag in the filter section whether to use JGit's implementations of
+	 * filters and hooks
+	 * @since 4.6
+	 */
+	public const string CONFIG_KEY_USEJGITBUILTIN = "useJGitBuiltin";
+
+	/*
+	 * The "fetchRecurseSubmodules" key
+	 * @since 4.7
+	 */
+	public const string CONFIG_KEY_FETCH_RECURSE_SUBMODULES = "fetchRecurseSubmodules";
+
+	/*
+	 * The "recurseSubmodules" key
+	 * @since 4.7
+	 */
+	public const string CONFIG_KEY_RECURSE_SUBMODULES = "recurseSubmodules";
+
+	/*
+	 * The "required" key
+	 * @since 4.11
+	 */
+	public const string CONFIG_KEY_REQUIRED = "required";
+
+	/*
+	 * The "lfs" section
+	 * @since 4.11
+	 */
+	public const string CONFIG_SECTION_LFS = "lfs";
+
+	/*
+	 * The "i18n" section
+	 *
+	 * @since 5.2
+	 */
+	public const string CONFIG_SECTION_I18N = "i18n";
+
+	/*
+	 * The "commitEncoding" key
+	 *
+	 * @since 5.13
+	 */
+	public const string CONFIG_KEY_COMMIT_ENCODING = "commitEncoding";
+
+	/*
+	 * The "logOutputEncoding" key
+	 *
+	 * @since 5.2
+	 */
+	public const string CONFIG_KEY_LOG_OUTPUT_ENCODING = "logOutputEncoding";
+
+	/*
+	 * The "filesystem" section
+	 * @since 5.1.9
+	 */
+	public const string CONFIG_FILESYSTEM_SECTION = "filesystem";
+
+	/*
+	 * The "timestampResolution" key
+	 * @since 5.1.9
+	 */
+	public const string CONFIG_KEY_TIMESTAMP_RESOLUTION = "timestampResolution";
+
+	/*
+	 * The "minRacyThreshold" key
+	 * @since 5.1.9
+	 */
+	public const string CONFIG_KEY_MIN_RACY_THRESHOLD = "minRacyThreshold";
+
+	/*
+	 * The "refStorage" key
+	 *
+	 * @since 5.6.2
+	 */
+	public const string CONFIG_KEY_REF_STORAGE = "refStorage";
+
+	/*
+	 * The "extensions" section
+	 *
+	 * @since 5.6.2
+	 */
+	public const string CONFIG_EXTENSIONS_SECTION = "extensions";
+
+	/*
+	 * The extensions.refStorage key
+	 * @since 5.7
+	 */
+	public const string CONFIG_KEY_REFSTORAGE = "refStorage";
+
+	/*
+	 * The "reftable" refStorage format
+	 * @since 5.7
+	 */
+	public const string CONFIG_REF_STORAGE_REFTABLE = "reftable";
+
+	/*
+	 * The "files" refStorage format
+	 *
+	 * @since 8.0
+	 */
+	public const string CONFIG_REF_STORAGE_FILES = "files";
+
+	/*
+	 * The "jmx" section
+	 * @since 5.1.13
+	 */
+	public const string CONFIG_JMX_SECTION = "jmx";
+
+	/*
+	 * The "pack.bigfilethreshold" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_BIGFILE_THRESHOLD = "bigfilethreshold";
+
+	/*
+	 * The "pack.bitmapContiguousCommitCount" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_BITMAP_CONTIGUOUS_COMMIT_COUNT = "bitmapcontiguouscommitcount";
+
+	/*
+	 * The "pack.bitmapDistantCommitSpan" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_BITMAP_DISTANT_COMMIT_SPAN = "bitmapdistantcommitspan";
+
+	/*
+	 * The "pack.bitmapExcessiveBranchCount" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_BITMAP_EXCESSIVE_BRANCH_COUNT = "bitmapexcessivebranchcount";
+
+	/*
+	 * The "pack.bitmapExcessiveBranchTipCount" key
+	 *
+	 * @since 6.9
+	 */
+	public const string CONFIG_KEY_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT = "bitmapexcessivebranchtipcount";
+
+	/*
+	 * The "pack.bitmapExcludedRefsPrefixes" key
+	 * @since 5.13.2
+	 */
+	public const string CONFIG_KEY_BITMAP_EXCLUDED_REFS_PREFIXES = "bitmapexcludedrefsprefixes";
+
+	/*
+	 * The "pack.bitmapInactiveBranchAgeInDays" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_BITMAP_INACTIVE_BRANCH_AGE_INDAYS = "bitmapinactivebranchageindays";
+
+	/*
+	 * The "pack.bitmapRecentCommitCount" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_BITMAP_RECENT_COMMIT_COUNT = "bitmaprecentcommitcount";
+
+	/*
+	 * The "pack.bitmapRecentCommitSpan" key
+	 * @since 8.0
+	 */
+	public const string CONFIG_KEY_BITMAP_RECENT_COMMIT_SPAN = "bitmaprecentcommitspan";
+
+	/*
+	 * The "pack.writeReverseIndex" key
+	 *
+	 * @since 6.6
+	 */
+	public const string CONFIG_KEY_WRITE_REVERSE_INDEX = "writeReverseIndex";
+
+	/*
+	 * The "pack.buildBitmaps" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_BUILD_BITMAPS = "buildbitmaps";
+
+	/*
+	 * The "pack.cutDeltaChains" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_CUT_DELTACHAINS = "cutdeltachains";
+
+	/*
+	 * The "pack.deltaCacheLimit" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_DELTA_CACHE_LIMIT = "deltacachelimit";
+
+	/*
+	 * The "pack.deltaCacheSize" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_DELTA_CACHE_SIZE = "deltacachesize";
+
+	/*
+	 * The "pack.deltaCompression" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_DELTA_COMPRESSION = "deltacompression";
+
+	/*
+	 * The "pack.depth" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_DEPTH = "depth";
+
+	/*
+	 * The "pack.minSizePreventRacyPack" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_MIN_SIZE_PREVENT_RACYPACK = "minsizepreventracypack";
+
+	/*
+	 * The "pack.reuseDeltas" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_REUSE_DELTAS = "reusedeltas";
+
+	/*
+	 * The "pack.reuseObjects" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_REUSE_OBJECTS = "reuseobjects";
+
+	/*
+	 * The "pack.singlePack" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_SINGLE_PACK = "singlepack";
+
+	/*
+	 * The "pack.threads" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_THREADS = "threads";
+
+	/*
+	 * The "pack.waitPreventRacyPack" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_WAIT_PREVENT_RACYPACK = "waitpreventracypack";
+
+	/*
+	 * The "pack.window" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_WINDOW = "window";
+
+	/*
+	 * The "pack.windowMemory" key
+	 * @since 5.8
+	 */
+	public const string CONFIG_KEY_WINDOW_MEMORY = "windowmemory";
+
+	/*
+	 * the "pack.minBytesForObjSizeIndex" key
+	 *
+	 * @since 6.5
+	 */
+	public const string CONFIG_KEY_MIN_BYTES_OBJ_SIZE_INDEX = "minBytesForObjSizeIndex";
+
+	/*
+	 * The "repack.packKeptObjects" key
+	 *
+	 * @since 5.13.3
+	 */
+	public const string CONFIG_KEY_PACK_KEPT_OBJECTS = "packkeptobjects";
+
+	/*
+	 * The "feature" section
+	 *
+	 * @since 5.9
+	 */
+	public const string CONFIG_FEATURE_SECTION = "feature";
+
+	/*
+	 * The "feature.manyFiles" key
+	 *
+	 * @since 5.9
+	 */
+	public const string CONFIG_KEY_MANYFILES = "manyFiles";
+
+	/*
+	 * The "index" section
+	 *
+	 * @since 5.9
+	 */
+	public const string CONFIG_INDEX_SECTION = "index";
+
+	/*
+	 * The "version" key
+	 *
+	 * @since 5.9
+	 */
+	public const string CONFIG_KEY_VERSION = "version";
+
+	/*
+	 * The "init" section
+	 *
+	 * @since 5.11
+	 */
+	public const string CONFIG_INIT_SECTION = "init";
+
+	/*
+	 * The "defaultBranch" key
+	 *
+	 * @since 5.11
+	 */
+	public const string CONFIG_KEY_DEFAULT_BRANCH = "defaultbranch";
+
+	/*
+	 * The "init.defaultRefFormat" key.
+	 *
+	 * @since 8.0
+	 */
+	public const string CONFIG_KEY_DEFAULT_REF_FORMAT = "defaultRefFormat";
+
+	/*
+	 * The "pack.searchForReuseTimeout" key
+	 *
+	 * @since 5.13
+	 */
+	public const string CONFIG_KEY_SEARCH_FOR_REUSE_TIMEOUT = "searchforreusetimeout";
+
+	/*
+	 * The "push" section.
+	 *
+	 * @since 6.1
+	 */
+	public const string CONFIG_PUSH_SECTION = "push";
+
+	/*
+	 * The "default" key.
+	 *
+	 * @since 6.1
+	 */
+	public const string CONFIG_KEY_DEFAULT = "default";
+
+	/*
+	 * The "abbrev" key
+	 *
+	 * @since 6.1
+	 */
+	public const string CONFIG_KEY_ABBREV = "abbrev";
+
+	/*
+	 * The "writeCommitGraph" key
+	 *
+	 * @since 6.5
+	 */
+	public const string CONFIG_KEY_WRITE_COMMIT_GRAPH = "writeCommitGraph";
+
+	/*
+	 * The "commitGraph" used by commit-graph feature
+	 *
+	 * @since 6.5
+	 */
+	public const string CONFIG_COMMIT_GRAPH = "commitGraph";
+
+	/*
+	 * The "trustPackedRefsStat" key
+	 *
+	 * @since 6.1.1
+	 */
+	public const string CONFIG_KEY_TRUST_PACKED_REFS_STAT = "trustPackedRefsStat";
+
+	/*
+	 * The "trustLooseRefStat" key
+	 *
+	 * @since 6.9
+	 */
+	public const string CONFIG_KEY_TRUST_LOOSE_REF_STAT = "trustLooseRefStat";
+
+	/*
+	 * The "trustLooseRefStat" key
+	 *
+	 * @since 7.2
+	 */
+	public const string CONFIG_KEY_TRUST_PACK_STAT = "trustPackStat";
+
+	/*
+	 * The "trustLooseObjectFileStat" key
+	 *
+	 * @since 7.2
+	 */
+	public const string CONFIG_KEY_TRUST_LOOSE_OBJECT_STAT = "trustLooseObjectStat";
+
+	/*
+	 * The "trustTablesListStat" key
+	 *
+	 * @since 7.2
+	 */
+	public const string CONFIG_KEY_TRUST_TABLESLIST_STAT = "trustTablesListStat";
+
+	/*
+	 * The "pack.preserveOldPacks" key
+	 *
+	 * @since 5.13.2
+	 */
+	public const string CONFIG_KEY_PRESERVE_OLD_PACKS = "preserveoldpacks";
+
+	/*
+	 * The "pack.prunePreserved" key
+	 *
+	 * @since 5.13.2
+	 */
+	public const string CONFIG_KEY_PRUNE_PRESERVED = "prunepreserved";
+
+	/*
+	 * The "commitGraph" section
+	 *
+	 * @since 6.7
+	 */
+	public const string CONFIG_COMMIT_GRAPH_SECTION = "commitGraph";
+
+	/*
+	 * The "writeChangedPaths" key
+	 *
+	 * @since 6.7
+	 */
+	public const string CONFIG_KEY_WRITE_CHANGED_PATHS = "writeChangedPaths";
+
+	/*
+	 * The "changedPathsVersion" key
+	 *
+	 * @since 8.0
+	 */
+	public const string CONFIG_KEY_CHANGED_PATHS_VERSION = "changedPathsVersion";
+
+	/*
+	 * The "readChangedPaths" key
+	 *
+	 * @since 6.7
+	 */
+	public const string CONFIG_KEY_READ_CHANGED_PATHS = "readChangedPaths";
+
+	/*
+	 * The "useObjectSizeIndex" key
+	 *
+	 * @since 7.0
+	 */
+	public const string CONFIG_KEY_USE_OBJECT_SIZE_INDEX = "useObjectSizeIndex";
+
+	/*
+	 * The "loadRevIndexInParallel" key
+	 *
+	 * @since 7.1
+	 */
+	public const string CONFIG_KEY_LOAD_REV_INDEX_IN_PARALLEL = "loadRevIndexInParallel";
+
+	/*
+	 * The "reftable" section
+	 *
+	 * @since 7.2
+	 */
+	public const string CONFIG_REFTABLE_SECTION = "reftable";
+
+	/*
+	 * The "autorefresh" key
+	 *
+	 * @since 7.2
+	 */
+	public const string CONFIG_KEY_AUTOREFRESH = "autorefresh";
+
+	/*
+	 * The "multiPackIndex" key
+	 *
+	 * @since 7.5
+	 */
+	public const string CONFIG_KEY_MULTIPACKINDEX = "multiPackIndex";
+
+	/*
+	 * The "packRefs" key
+	 *
+	 * @since 7.6
+	 */
+	public const string CONFIG_KEY_PACK_REFS = "packRefs";
 }

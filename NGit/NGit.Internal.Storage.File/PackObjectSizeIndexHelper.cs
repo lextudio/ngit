@@ -1,0 +1,77 @@
+namespace NGit.Internal.Storage.File;
+
+using Sharpen;
+using ObjectId = NGit.ObjectId;
+using PackExt = NGit.Internal.Storage.Pack.PackExt;
+using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
+using ProgressMonitor = NGit.ProgressMonitor;
+
+/*
+ * A wrapper to write the object size index for existing packs (on disk)
+ */
+public class PackObjectSizeIndexHelper {
+	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(PackObjectSizeIndexHelper));
+
+	/*
+	 * Add an object size index to all the packs without one in this object
+	 * database.
+	 *
+	 * @param db
+	 *            object db for packs
+	 * @param pm
+	 *            progress monitor for the object listing phase (adding size to
+	 *            the objects in index)
+	 * @throws IOException
+	 *             an error reading the packs or writing the object size index
+	 *             file
+	 */
+	public static void ForAllPacks(ObjectDirectory db, ProgressMonitor pm) {
+		WindowCursor wc = (WindowCursor)db.NewReader();
+		foreach (Pack pack in db.GetPacks()) {
+			LOG.Info("Checking " + pack.GetPackName());
+			//$NON-NLS-1$
+			if (pack.HasObjectSizeIndex()) {
+				LOG.Debug("    has object size index");
+				//$NON-NLS-1$
+				continue;
+			}
+			List<PackedObjectInfo> objectsInPack = GetObjectsInPack(wc, pack, pm);
+			LOG.Debug(Strings.Format("    index has %d objects", Integer.ValueOf(objectsInPack.Size())));
+			if (objectsInPack.IsEmpty()) {
+				continue;
+			}
+			LOG.Info("    start writing object size index");
+			//$NON-NLS-1$
+			PackFile packFile = pack.GetPackFile().Create(PackExt.OBJECT_SIZE_INDEX);
+			long start = JavaSystem.CurrentTimeMillis();
+			using (FileOutputStream @out = new FileOutputStream(packFile))
+			{
+				PackObjectSizeIndexWriter writer = PackObjectSizeIndexWriter.CreateWriter(@out, 0);
+				writer.Write(objectsInPack);
+			}
+			LOG.Info(Strings.Format("     done writing. Took %d ms", Long.ValueOf(JavaSystem.CurrentTimeMillis() - start)));
+		}
+	}
+
+	private static List<PackedObjectInfo> GetObjectsInPack(WindowCursor wc, Pack pack, ProgressMonitor pm) {
+		PackIndex idx = pack.GetIndex();
+		PackReverseIndex ridx = new PackReverseIndexComputed(idx);
+		pm.BeginTask("Adding size to objects in index", (int)idx.GetObjectCount());
+		// This is much faster in offset order
+		List<PackedObjectInfo> objs = new ArrayList<PackedObjectInfo>((int)idx.GetObjectCount());
+		for (int i = 0; i < idx.GetObjectCount(); i++) {
+			ObjectId oid = ridx.FindObjectByPosition(i);
+			PackedObjectInfo poi = new PackedObjectInfo(oid);
+			long offset = idx.FindOffset(oid);
+			poi.SetFullSize(pack.GetObjectSize(wc, offset));
+			poi.SetType(pack.GetObjectType(wc, offset));
+			objs.Add(poi);
+			pm.Update(1);
+		}
+		pm.EndTask();
+		return objs;
+	}
+
+	private PackObjectSizeIndexHelper() {
+	}
+}

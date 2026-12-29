@@ -1,311 +1,793 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2009, Google Inc.
+ * Copyright (C) 2009, Robin Rosenberg <robin.rosenberg@dewire.com>
+ * Copyright (C) 2009, Yann Simon <yann.simon.fr@gmail.com>
+ * Copyright (C) 2012, Daniel Megert <daniel_megert@ch.ibm.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Util;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System;
-using System.Globalization;
-using System.Net;
-using NGit;
-using NGit.Storage.File;
-using NGit.Util;
 using Sharpen;
+using Config = NGit.Config;
+using Constants = NGit.Constants;
+using FileBasedConfig = NGit.Storage.File.FileBasedConfig;
+using JGitText = NGit.Internal.JGitText;
+using MonotonicClock = NGit.Util.Time.MonotonicClock;
+using MonotonicSystemClock = NGit.Util.Time.MonotonicSystemClock;
+using ObjectChecker = NGit.ObjectChecker;
+using StoredConfig = NGit.StoredConfig;
+using UserConfigFile = NGit.Storage.File.UserConfigFile;
 
-namespace NGit.Util
-{
-	/// <summary>Interface to read values from the system.</summary>
-	/// <remarks>
-	/// Interface to read values from the system.
-	/// <p>
-	/// When writing unit tests, extending this interface with a custom class
-	/// permits to simulate an access to a system variable or property and
-	/// permits to control the user's global configuration.
-	/// </p>
-	/// </remarks>
-	public abstract class SystemReader
-	{
-		private sealed class _SystemReader_71 : SystemReader
-		{
-			public _SystemReader_71()
-			{
+/*
+ * Interface to read values from the system.
+ * <p>
+ * When writing unit tests, extending this interface with a custom class
+ * permits to simulate an access to a system variable or property and
+ * permits to control the user's global configuration.
+ * </p>
+ */
+public abstract class SystemReader {
+	private static readonly Logger LOG;
+
+	private static readonly SystemReader DEFAULT;
+
+	private static bool? isMacOS;
+
+	private static bool? isWindows;
+
+	private static bool? isLinux;
+
+	private static bool? isAndroid;
+
+	private const string GIT_TRACE_PERFORMANCE = "GIT_TRACE_PERFORMANCE";
+
+	//$NON-NLS-1$
+	private static readonly bool performanceTrace;
+
+	private static bool InitPerformanceTrace() {
+		string val = JavaSystem.Getenv(GIT_TRACE_PERFORMANCE);
+		if (val == null) {
+			val = JavaSystem.Getenv(GIT_TRACE_PERFORMANCE);
+		}
+		if (val != null) {
+			return Boolean.ValueOf(val).BooleanValue();
+		}
+		return false;
+	}
+
+	internal class Default : SystemReader {
+		internal volatile string hostname;
+
+		public override string Getenv(string variable) {
+			return JavaSystem.Getenv(variable);
+		}
+
+		public override string GetProperty(string key) {
+			return JavaSystem.GetProperty(key);
+		}
+
+		internal sealed class FileBasedConfig_1 : FileBasedConfig {
+			internal FileBasedConfig_1(SystemReader.Default outer_, Config base0_, File base1_, FS base2_) : base(base0_, base1_, base2_) {
+				this.outer_ = outer_;
 			}
 
-			private volatile string hostname;
-
-			public override string Getenv(string variable)
-			{
-				return Runtime.Getenv(variable);
-			}
-
-			public override string GetProperty(string key)
-			{
-				return Runtime.GetProperty(key);
-			}
-
-			public override FileBasedConfig OpenSystemConfig(Config parent, FS fs)
-			{
-				FilePath prefix = fs.GitPrefix();
-				if (prefix == null)
-				{
-					return new _FileBasedConfig_85(null, fs);
-				}
+			public override void Load() {
 				// empty, do not load
+			}
+
+			public override bool IsOutdated() {
 				// regular class would bomb here
-				FilePath etc = fs.Resolve(prefix, "etc");
-				FilePath config = fs.Resolve(etc, "gitconfig");
-				return new FileBasedConfig(parent, config, fs);
+				return false;
 			}
 
-			private sealed class _FileBasedConfig_85 : FileBasedConfig
-			{
-				public _FileBasedConfig_85(FilePath baseArg1, FS baseArg2) : base(baseArg1, baseArg2
-					)
-				{
-				}
+			internal readonly SystemReader.Default outer_;
+		}
 
-				public override void Load()
-				{
-				}
-
-				public override bool IsOutdated()
-				{
-					return false;
+		public override FileBasedConfig OpenSystemConfig(Config parent, FS fs) {
+			if (StringUtils.IsEmptyOrNull(Getenv(Constants.GIT_CONFIG_NOSYSTEM_KEY))) {
+				File configFile = fs.GetGitSystemConfig();
+				if (configFile != null) {
+					return new FileBasedConfig(parent, configFile, fs);
 				}
 			}
+			return new FileBasedConfig_1(this, parent, null, fs);
+		}
 
-			public override FileBasedConfig OpenUserConfig(Config parent, FS fs)
-			{
-				FilePath home = fs.UserHome();
-				return new FileBasedConfig(parent, new FilePath(home, ".gitconfig"), fs);
+		public override FileBasedConfig OpenUserConfig(Config parent, FS fs) {
+			File homeFile = new File(fs.UserHome(), ".gitconfig");
+			//$NON-NLS-1$
+			Path xdgPath = GetXdgConfigDirectory(fs);
+			if (xdgPath != null) {
+				Path configPath = xdgPath.Resolve("git").Resolve(Constants.CONFIG);
+				return new UserConfigFile(parent, homeFile, configPath.ToFile(), fs);
 			}
+			return new FileBasedConfig(parent, homeFile, fs);
+		}
 
-			public override string GetHostname()
-			{
-				if (this.hostname == null)
-				{
-					try
-					{
-						IPAddress localMachine = Sharpen.Runtime.GetLocalHost();
-						this.hostname = localMachine.ToString();
-					}
-					catch (UnknownHostException)
-					{
-						// we do nothing
-						this.hostname = "localhost";
-					}
+		public override FileBasedConfig OpenJGitConfig(Config parent, FS fs) {
+			Path xdgPath = GetXdgConfigDirectory(fs);
+			if (xdgPath != null) {
+				Path configPath = xdgPath.Resolve("jgit").Resolve(Constants.CONFIG);
+				return new FileBasedConfig(parent, configPath.ToFile(), fs);
+			}
+			return new FileBasedConfig(parent, new File(fs.UserHome(), ".jgitconfig"), fs);
+			//$NON-NLS-1$
+		}
+
+		public override string GetHostname() {
+			if (hostname == null) {
+				try {
+					InetAddress localMachine = InetAddress.GetLocalHost();
+					hostname = localMachine.GetCanonicalHostName();
 				}
-				return this.hostname;
+				catch (UnknownHostException e) {
+					// we do nothing
+					hostname = "localhost";
+					//$NON-NLS-1$
+				}
+				System.Diagnostics.Debug.Assert(hostname != null);
 			}
+			return hostname;
+		}
 
-			public override long GetCurrentTime()
-			{
-				return Runtime.CurrentTimeMillis();
+		public override long GetCurrentTime() {
+			return JavaSystem.CurrentTimeMillis();
+		}
+
+		public override Instant Now() {
+			return Instant.Now();
+		}
+
+		public override int GetTimezone(long when) {
+			return GetTimeZone().GetOffset(when) / (60 * 1000);
+		}
+	}
+
+	/*
+	 * Delegating SystemReader. Reduces boiler-plate code applications need to
+	 * implement when overriding only a few of the SystemReader's methods.
+	 *
+	 * @since 6.9
+	 */
+	public class Delegate : SystemReader {
+		internal readonly SystemReader @delegate;
+
+		/*
+		 * Create a delegating system reader
+		 *
+		 * @param delegate
+		 *            the system reader to delegate to
+		 */
+		public Delegate(SystemReader @delegate) {
+			this.@delegate = @delegate;
+		}
+
+		public override string GetHostname() {
+			return @delegate.GetHostname();
+		}
+
+		public override string Getenv(string variable) {
+			return @delegate.Getenv(variable);
+		}
+
+		public override string GetProperty(string key) {
+			return @delegate.GetProperty(key);
+		}
+
+		public override FileBasedConfig OpenUserConfig(Config parent, FS fs) {
+			return @delegate.OpenUserConfig(parent, fs);
+		}
+
+		public override FileBasedConfig OpenSystemConfig(Config parent, FS fs) {
+			return @delegate.OpenSystemConfig(parent, fs);
+		}
+
+		public override FileBasedConfig OpenJGitConfig(Config parent, FS fs) {
+			return @delegate.OpenJGitConfig(parent, fs);
+		}
+
+		public override long GetCurrentTime() {
+			return @delegate.GetCurrentTime();
+		}
+
+		public override Instant Now() {
+			return @delegate.Now();
+		}
+
+		public override int GetTimezone(long when) {
+			return @delegate.GetTimezone(when);
+		}
+
+		public override ZoneOffset GetTimeZoneAt(Instant when) {
+			return @delegate.GetTimeZoneAt(when);
+		}
+	}
+
+	private static volatile SystemReader INSTANCE;
+
+	/*
+	 * Get the current SystemReader instance
+	 *
+	 * @return the current SystemReader instance.
+	 */
+	public static SystemReader GetInstance() {
+		return INSTANCE;
+	}
+
+	/*
+	 * Set a new SystemReader instance to use when accessing properties.
+	 *
+	 * @param newReader
+	 *            the new instance to use when accessing properties, or null for
+	 *            the default instance.
+	 */
+	public static void SetInstance(SystemReader newReader) {
+		isMacOS = null;
+		isWindows = null;
+		isLinux = null;
+		if (newReader == null) {
+			INSTANCE = DEFAULT;
+		}
+		else {
+			newReader.Init();
+			INSTANCE = newReader;
+		}
+	}
+
+	private ObjectChecker platformChecker;
+
+	private AtomicReference<FileBasedConfig> systemConfig = new AtomicReference<FileBasedConfig>();
+
+	private AtomicReference<FileBasedConfig> userConfig = new AtomicReference<FileBasedConfig>();
+
+	private AtomicReference<FileBasedConfig> jgitConfig = new AtomicReference<FileBasedConfig>();
+
+	private volatile Charset defaultCharset;
+
+	private void Init() {
+		// Creating ObjectChecker must be deferred. Unit tests change
+		// behavior of is{Windows,MacOS} in constructor of subclass.
+		if (platformChecker == null) {
+			SetPlatformChecker();
+		}
+	}
+
+	/*
+	 * Should be used in tests when the platform is explicitly changed.
+	 *
+	 * @since 3.6
+	 */
+	protected internal void SetPlatformChecker() {
+		platformChecker = (new ObjectChecker()).SetSafeForWindows(IsWindows()).SetSafeForMacOS(IsMacOS());
+	}
+
+	/*
+	 * Gets the hostname of the local host. If no hostname can be found, the
+	 * hostname is set to the default value "localhost".
+	 *
+	 * @return the canonical hostname
+	 */
+	public abstract string GetHostname();
+
+	/*
+	 * Get value of the system variable
+	 *
+	 * @param variable
+	 *            system variable to read
+	 * @return value of the system variable
+	 */
+	public abstract string Getenv(string variable);
+
+	/*
+	 * Get value of the system property
+	 *
+	 * @param key
+	 *            of the system property to read
+	 * @return value of the system property
+	 */
+	public abstract string GetProperty(string key);
+
+	/*
+	 * Open the git configuration found in the user home. Use
+	 * {@link #getUserConfig()} to get the current git configuration in the user
+	 * home since it manages automatic reloading when the gitconfig file was
+	 * modified and avoids unnecessary reloads.
+	 *
+	 * @param parent
+	 *            a config with values not found directly in the returned config
+	 * @param fs
+	 *            the file system abstraction which will be necessary to perform
+	 *            certain file system operations.
+	 * @return the git configuration found in the user home
+	 */
+	public abstract FileBasedConfig OpenUserConfig(Config parent, FS fs);
+
+	/*
+	 * Open the gitconfig configuration found in the system-wide "etc"
+	 * directory. Use {@link #getSystemConfig()} to get the current system-wide
+	 * git configuration since it manages automatic reloading when the gitconfig
+	 * file was modified and avoids unnecessary reloads.
+	 *
+	 * @param parent
+	 *            a config with values not found directly in the returned
+	 *            config. Null is a reasonable value here.
+	 * @param fs
+	 *            the file system abstraction which will be necessary to perform
+	 *            certain file system operations.
+	 * @return the gitconfig configuration found in the system-wide "etc"
+	 *         directory
+	 */
+	public abstract FileBasedConfig OpenSystemConfig(Config parent, FS fs);
+
+	/*
+	 * Open the jgit configuration located at $XDG_CONFIG_HOME/jgit/config. Use
+	 * {@link #getJGitConfig()} to get the current jgit configuration in the
+	 * user home since it manages automatic reloading when the jgit config file
+	 * was modified and avoids unnecessary reloads.
+	 *
+	 * @param parent
+	 *            a config with values not found directly in the returned config
+	 * @param fs
+	 *            the file system abstraction which will be necessary to perform
+	 *            certain file system operations.
+	 * @return the jgit configuration located at $XDG_CONFIG_HOME/jgit/config
+	 * @since 5.5.2
+	 */
+	public abstract FileBasedConfig OpenJGitConfig(Config parent, FS fs);
+
+	/*
+	 * Get the git configuration found in the user home. The configuration will
+	 * be reloaded automatically if the configuration file was modified. Also
+	 * reloads the system config if the system config file was modified. If the
+	 * configuration file wasn't modified returns the cached configuration.
+	 *
+	 * @return the git configuration found in the user home
+	 * @throws ConfigInvalidException
+	 *             if configuration is invalid
+	 * @throws IOException
+	 *             if something went wrong when reading files
+	 * @since 5.1.9
+	 */
+	public virtual StoredConfig GetUserConfig() {
+		FileBasedConfig c = userConfig.Get();
+		if (c == null) {
+			userConfig.CompareAndSet(null, OpenUserConfig(GetSystemConfig(), FS.DETECTED));
+			c = userConfig.Get();
+		}
+		// on the very first call this will check a second time if the system
+		// config is outdated
+		UpdateAll(c);
+		return c;
+	}
+
+	/*
+	 * Get the jgit configuration located at $XDG_CONFIG_HOME/jgit/config. The
+	 * configuration will be reloaded automatically if the configuration file
+	 * was modified. If the configuration file wasn't modified returns the
+	 * cached configuration.
+	 *
+	 * @return the jgit configuration located at $XDG_CONFIG_HOME/jgit/config
+	 * @throws ConfigInvalidException
+	 *             if configuration is invalid
+	 * @throws IOException
+	 *             if something went wrong when reading files
+	 * @since 5.5.2
+	 */
+	public virtual StoredConfig GetJGitConfig() {
+		FileBasedConfig c = jgitConfig.Get();
+		if (c == null) {
+			jgitConfig.CompareAndSet(null, OpenJGitConfig(null, FS.DETECTED));
+			c = jgitConfig.Get();
+		}
+		UpdateAll(c);
+		return c;
+	}
+
+	/*
+	 * Get the gitconfig configuration found in the system-wide "etc" directory.
+	 * The configuration will be reloaded automatically if the configuration
+	 * file was modified otherwise returns the cached system level config.
+	 *
+	 * @return the gitconfig configuration found in the system-wide "etc"
+	 *         directory
+	 * @throws ConfigInvalidException
+	 *             if configuration is invalid
+	 * @throws IOException
+	 *             if something went wrong when reading files
+	 * @since 5.1.9
+	 */
+	public virtual StoredConfig GetSystemConfig() {
+		FileBasedConfig c = systemConfig.Get();
+		if (c == null) {
+			systemConfig.CompareAndSet(null, OpenSystemConfig(GetJGitConfig(), FS.DETECTED));
+			c = systemConfig.Get();
+		}
+		UpdateAll(c);
+		return c;
+	}
+
+	/*
+	 * Gets the directory denoted by environment variable XDG_CONFIG_HOME. If
+	 * the variable is not set or empty, return a path for
+	 * {@code $HOME/.config}.
+	 *
+	 * @param fileSystem
+	 *            {@link FS} to get the user's home directory
+	 * @return a {@link Path} denoting the directory, which may exist or not, or
+	 *         {@code null} if the environment variable is not set and there is
+	 *         no home directory, or the path is invalid.
+	 * @since 6.7
+	 */
+	public virtual Path GetXdgConfigDirectory(FS fileSystem) {
+		string configHomePath = Getenv(Constants.XDG_CONFIG_HOME);
+		if (StringUtils.IsEmptyOrNull(configHomePath)) {
+			File home = fileSystem.UserHome();
+			if (home == null) {
+				return null;
 			}
+			configHomePath = (new File(home, ".config")).GetAbsolutePath();
+			//$NON-NLS-1$
+		}
+		try {
+			return global::Sharpen.Paths.Get(configHomePath);
+		}
+		catch (InvalidPathException e) {
+			LOG.Error(JGitText.Get().logXDGConfigHomeInvalid, configHomePath, e);
+		}
+		return null;
+	}
 
-			public override int GetTimezone(long when)
-			{
-				return this.GetTimeZone().GetOffset(when) / (60 * 1000);
+	/*
+	 * Gets the directory denoted by environment variable XDG_CACHE_HOME. If
+	 * the variable is not set or empty, return a path for
+	 * {@code $HOME/.cache}.
+	 *
+	 * @param fileSystem
+	 *            {@link FS} to get the user's home directory
+	 * @return a {@link Path} denoting the directory, which may exist or not, or
+	 *         {@code null} if the environment variable is not set and there is
+	 *         no home directory, or the path is invalid.
+	 * @since 7.3
+	 */
+	public virtual Path GetXdgCacheDirectory(FS fileSystem) {
+		string cacheHomePath = Getenv(Constants.XDG_CACHE_HOME);
+		if (StringUtils.IsEmptyOrNull(cacheHomePath)) {
+			File home = fileSystem.UserHome();
+			if (home == null) {
+				return null;
+			}
+			cacheHomePath = (new File(home, ".cache")).GetAbsolutePath();
+			//$NON-NLS-1$
+		}
+		try {
+			return global::Sharpen.Paths.Get(cacheHomePath);
+		}
+		catch (InvalidPathException e) {
+			LOG.Error(JGitText.Get().logXDGCacheHomeInvalid, cacheHomePath, e);
+		}
+		return null;
+	}
+
+	/*
+	 * Update config and its parents if they seem modified
+	 *
+	 * @param config
+	 *            configuration to reload if outdated
+	 * @throws ConfigInvalidException
+	 *             if configuration is invalid
+	 * @throws IOException
+	 *             if something went wrong when reading files
+	 */
+	private void UpdateAll(Config config) {
+		if (config == null) {
+			return;
+		}
+		UpdateAll(config.GetBaseConfig());
+		if (config is FileBasedConfig) {
+			FileBasedConfig cfg = (FileBasedConfig)config;
+			if (cfg.IsOutdated()) {
+				LOG.Debug("loading config {}", cfg);
+				//$NON-NLS-1$
+				cfg.Load();
 			}
 		}
+	}
 
-		private static SystemReader DEFAULT = new _SystemReader_71();
+	/*
+	 * Get the current system time
+	 *
+	 * @return the current system time
+	 *
+	 * @deprecated Use {@link #now()}
+	 */
+	public abstract long GetCurrentTime();
 
-		private static SystemReader INSTANCE = DEFAULT;
+	/*
+	 * Get the current system time
+	 *
+	 * @return the current system time
+	 *
+	 * @since 7.1
+	 */
+	public virtual Instant Now() {
+		// Subclasses overriding getCurrentTime should keep working
+		// TODO(ifrade): Once we remove getCurrentTime, use Instant.now()
+		return Instant.OfEpochMilli(GetCurrentTime());
+	}
 
-		/// <returns>the live instance to read system properties.</returns>
-		public static SystemReader GetInstance()
-		{
-			return INSTANCE;
-		}
+	/*
+	 * Get "now" as civil time, in the System timezone
+	 *
+	 * @return the current system time
+	 *
+	 * @since 7.1
+	 */
+	public virtual LocalDateTime CivilNow() {
+		return LocalDateTime.OfInstant(Now(), GetTimeZoneId());
+	}
 
-		/// <param name="newReader">the new instance to use when accessing properties.</param>
-		public static void SetInstance(SystemReader newReader)
-		{
-			if (newReader == null)
-			{
-				INSTANCE = DEFAULT;
+	/*
+	 * Get clock instance preferred by this system.
+	 *
+	 * @return clock instance preferred by this system.
+	 * @since 4.6
+	 */
+	public virtual MonotonicClock GetClock() {
+		return new MonotonicSystemClock();
+	}
+
+	/*
+	 * Get the local time zone
+	 *
+	 * @param when
+	 *            a system timestamp
+	 * @return the local time zone
+	 *
+	 * @deprecated Use {@link #getTimeZoneAt(Instant)} instead.
+	 */
+	public abstract int GetTimezone(long when);
+
+	/*
+	 * Get the local time zone offset at "when" time
+	 *
+	 * @param when
+	 *            a system timestamp
+	 * @return the local time zone
+	 * @since 7.1
+	 */
+	public virtual ZoneOffset GetTimeZoneAt(Instant when) {
+		return GetTimeZoneId().GetRules().GetOffset(when);
+	}
+
+	/*
+	 * Get system time zone, possibly mocked for testing
+	 *
+	 * @return system time zone, possibly mocked for testing
+	 * @since 1.2
+	 *
+	 * @deprecated Use {@link #getTimeZoneId()}
+	 */
+	public virtual TimeZone GetTimeZone() {
+		return TimeZone.GetDefault();
+	}
+
+	/*
+	 * Get system time zone, possibly mocked for testing
+	 *
+	 * @return system time zone, possibly mocked for testing
+	 * @since 7.1
+	 */
+	public virtual ZoneId GetTimeZoneId() {
+		return ZoneId.SystemDefault();
+	}
+
+	/*
+	 * Get the locale to use
+	 *
+	 * @return the locale to use
+	 * @since 1.2
+	 */
+	public virtual Locale GetLocale() {
+		return Locale.GetDefault();
+	}
+
+	/*
+	 * Retrieves the default {@link Charset} depending on the system locale.
+	 *
+	 * @return the {@link Charset}
+	 * @since 6.0
+	 * @see <a href="https://openjdk.java.net/jeps/400">JEP 400</a>
+	 */
+	public virtual Charset GetDefaultCharset() {
+		Charset result = defaultCharset;
+		if (result == null) {
+			// JEP 400: Java 18 populates this system property.
+			string encoding = GetProperty("native.encoding");
+			//$NON-NLS-1$
+			try {
+				if (!StringUtils.IsEmptyOrNull(encoding)) {
+					result = Charset.ForName(encoding);
+				}
 			}
-			else
-			{
-				INSTANCE = newReader;
+			catch (IllegalCharsetNameException e) {
+				LOG.Error(JGitText.Get().logInvalidDefaultCharset, encoding);
+			}
+			catch (UnsupportedCharsetException e) {
+				LOG.Error(JGitText.Get().logInvalidDefaultCharset, encoding);
+			}
+			if (result == null) {
+				// This is always UTF-8 on Java >= 18.
+				result = Charset.DefaultCharset();
+			}
+			defaultCharset = result;
+		}
+		return result;
+	}
+
+	/*
+	 * Returns a simple date format instance as specified by the given pattern.
+	 *
+	 * @param pattern
+	 *            the pattern as defined in
+	 *            {@link java.text.SimpleDateFormat#SimpleDateFormat(String)}
+	 * @return the simple date format
+	 * @since 2.0
+	 */
+	public virtual SimpleDateFormat GetSimpleDateFormat(string pattern) {
+		return new SimpleDateFormat(pattern);
+	}
+
+	/*
+	 * Returns a simple date format instance as specified by the given pattern.
+	 *
+	 * @param pattern
+	 *            the pattern as defined in
+	 *            {@link java.text.SimpleDateFormat#SimpleDateFormat(String)}
+	 * @param locale
+	 *            locale to be used for the {@code SimpleDateFormat}
+	 * @return the simple date format
+	 * @since 3.2
+	 */
+	public virtual SimpleDateFormat GetSimpleDateFormat(string pattern, Locale locale) {
+		return new SimpleDateFormat(pattern, locale);
+	}
+
+	/*
+	 * Returns a date/time format instance for the given styles.
+	 *
+	 * @param dateStyle
+	 *            the date style as specified in
+	 *            {@link java.text.DateFormat#getDateTimeInstance(int, int)}
+	 * @param timeStyle
+	 *            the time style as specified in
+	 *            {@link java.text.DateFormat#getDateTimeInstance(int, int)}
+	 * @return the date format
+	 * @since 2.0
+	 */
+	public virtual DateFormat GetDateTimeInstance(int dateStyle, int timeStyle) {
+		return DateFormat.GetDateTimeInstance(dateStyle, timeStyle);
+	}
+
+	/*
+	 * Whether we are running on Windows.
+	 *
+	 * @return true if we are running on Windows.
+	 */
+	public virtual bool IsWindows() {
+		if (isWindows == null) {
+			string osDotName = GetOsName();
+			isWindows = Boolean.ValueOf(osDotName.StartsWithOrdinal("Windows"));
+			//$NON-NLS-1$
+		}
+		return isWindows.BooleanValue();
+	}
+
+	/*
+	 * Whether we are running on Mac OS X
+	 *
+	 * @return true if we are running on Mac OS X
+	 */
+	public virtual bool IsMacOS() {
+		if (isMacOS == null) {
+			string osDotName = GetOsName();
+			isMacOS = Boolean.ValueOf("Mac OS X".Equals(osDotName) || "Darwin".Equals(osDotName));
+			//$NON-NLS-1$ //$NON-NLS-2$
+		}
+		return isMacOS.BooleanValue();
+	}
+
+	/*
+	 * Whether we are running on Linux.
+	 *
+	 * @return true if we are running on Linux.
+	 * @since 6.3
+	 */
+	public virtual bool IsLinux() {
+		if (isLinux == null) {
+			string osname = GetOsName();
+			isLinux = Boolean.ValueOf(osname.ToLowerCase().StartsWithOrdinal("linux"));
+			//$NON-NLS-1$
+		}
+		return isLinux.BooleanValue();
+	}
+
+	/*
+	 * Whether we are running on Android.
+	 *
+	 * @return true if we are running on Android.
+	 * @since 7.7
+	 */
+	public virtual bool IsAndroid() {
+		if (isAndroid == null) {
+			string vendor = GetProperty("java.vendor");
+			//$NON-NLS-1$
+			if (vendor == null) {
+				isAndroid = Boolean.FALSE;
+			}
+			else {
+				isAndroid = Boolean.ValueOf(vendor.ToLowerCase().Contains("android"));
+				//$NON-NLS-1$
 			}
 		}
+		return isAndroid.BooleanValue();
+	}
 
-		/// <summary>Gets the hostname of the local host.</summary>
-		/// <remarks>
-		/// Gets the hostname of the local host. If no hostname can be found, the
-		/// hostname is set to the default value "localhost".
-		/// </remarks>
-		/// <returns>the canonical hostname</returns>
-		public abstract string GetHostname();
+	/*
+	 * Whether performance trace is enabled
+	 *
+	 * @return whether performance trace is enabled
+	 * @since 6.5
+	 */
+	public virtual bool IsPerformanceTraceEnabled() {
+		return performanceTrace;
+	}
 
-		/// <param name="variable">system variable to read</param>
-		/// <returns>value of the system variable</returns>
-		public abstract string Getenv(string variable);
+	private string GetOsName() {
+		return GetProperty("os.name");
+		//$NON-NLS-1$
+	}
 
-		/// <param name="key">of the system property to read</param>
-		/// <returns>value of the system property</returns>
-		public abstract string GetProperty(string key);
+	/*
+	 * Check tree path entry for validity.
+	 * <p>
+	 * Scans a multi-directory path string such as {@code "src/main.c"}.
+	 *
+	 * @param path path string to scan.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException path is invalid.
+	 * @since 3.6
+	 */
+	public virtual void CheckPath(string path) {
+		platformChecker.CheckPath(path);
+	}
 
-		/// <param name="parent">a config with values not found directly in the returned config
-		/// 	</param>
-		/// <param name="fs">
-		/// the file system abstraction which will be necessary to perform
-		/// certain file system operations.
-		/// </param>
-		/// <returns>the git configuration found in the user home</returns>
-		public abstract FileBasedConfig OpenUserConfig(Config parent, FS fs);
+	/*
+	 * Check tree path entry for validity.
+	 * <p>
+	 * Scans a multi-directory path string such as {@code "src/main.c"}.
+	 *
+	 * @param path
+	 *            path string to scan.
+	 * @throws org.eclipse.jgit.errors.CorruptObjectException
+	 *             path is invalid.
+	 * @since 4.2
+	 */
+	public virtual void CheckPath(byte[] path) {
+		platformChecker.CheckPath(path, 0, path.Length);
+	}
 
-		/// <param name="parent">
-		/// a config with values not found directly in the returned
-		/// config. Null is a reasonable value here.
-		/// </param>
-		/// <param name="fs">
-		/// the file system abstraction which will be necessary to perform
-		/// certain file system operations.
-		/// </param>
-		/// <returns>
-		/// the gitonfig configuration found in the system-wide "etc"
-		/// directory
-		/// </returns>
-		public abstract FileBasedConfig OpenSystemConfig(Config parent, FS fs);
-
-		/// <returns>the current system time</returns>
-		public abstract long GetCurrentTime();
-
-		/// <param name="when">TODO</param>
-		/// <returns>the local time zone</returns>
-		public abstract int GetTimezone(long when);
-
-		/// <returns>system time zone, possibly mocked for testing</returns>
-		/// <since>1.2</since>
-		public virtual TimeZoneInfo GetTimeZone()
+	static SystemReader() {
+		LOG = LoggerFactory.GetLogger(typeof(SystemReader));
+		performanceTrace = InitPerformanceTrace();
 		{
-			return System.TimeZoneInfo.Local;
+			SystemReader r = new SystemReader.Default();
+			r.Init();
+			DEFAULT = r;
 		}
-
-		/// <returns>the locale to use</returns>
-		/// <since>1.2</since>
-		public virtual CultureInfo GetLocale()
-		{
-			return CultureInfo.CurrentCulture;
-		}
-
-		/// <summary>Returns a simple date format instance as specified by the given pattern.
-		/// 	</summary>
-		/// <remarks>Returns a simple date format instance as specified by the given pattern.
-		/// 	</remarks>
-		/// <param name="pattern">
-		/// the pattern as defined in
-		/// <see cref="Sharpen.SimpleDateFormat.SimpleDateFormat(string)">Sharpen.SimpleDateFormat.SimpleDateFormat(string)
-		/// 	</see>
-		/// </param>
-		/// <returns>the simple date format</returns>
-		/// <since>2.0</since>
-		public virtual SimpleDateFormat GetSimpleDateFormat(string pattern)
-		{
-			return new SimpleDateFormat(pattern);
-		}
-
-		/// <summary>Returns a date/time format instance for the given styles.</summary>
-		/// <remarks>Returns a date/time format instance for the given styles.</remarks>
-		/// <param name="dateStyle">
-		/// the date style as specified in
-		/// <see cref="Sharpen.DateFormat.GetDateTimeInstance(int, int)">Sharpen.DateFormat.GetDateTimeInstance(int, int)
-		/// 	</see>
-		/// </param>
-		/// <param name="timeStyle">
-		/// the time style as specified in
-		/// <see cref="Sharpen.DateFormat.GetDateTimeInstance(int, int)">Sharpen.DateFormat.GetDateTimeInstance(int, int)
-		/// 	</see>
-		/// </param>
-		/// <returns>the date format</returns>
-		/// <since>2.0</since>
-		public virtual DateFormat GetDateTimeInstance(int dateStyle, int timeStyle)
-		{
-			return DateFormat.GetDateTimeInstance(dateStyle, timeStyle);
-		}
-
-		/// <returns>true if we are running on a Windows.</returns>
-		public virtual bool IsWindows()
-		{
-			string osDotName = AccessController.DoPrivileged(new _PrivilegedAction_251(this));
-			return osDotName.StartsWith("Windows");
-		}
-
-		private sealed class _PrivilegedAction_251 : PrivilegedAction<string>
-		{
-			public _PrivilegedAction_251(SystemReader _enclosing)
-			{
-				this._enclosing = _enclosing;
-			}
-
-			public string Run()
-			{
-				return this._enclosing.GetProperty("os.name");
-			}
-
-			private readonly SystemReader _enclosing;
-		}
-
-		/// <returns>true if we are running on Mac OS X</returns>
-		public virtual bool IsMacOS()
-		{
-			string osDotName = AccessController.DoPrivileged(new _PrivilegedAction_264(this));
-			return "Mac OS X".Equals(osDotName) || "Darwin".Equals(osDotName);
-		}
-
-		private sealed class _PrivilegedAction_264 : PrivilegedAction<string>
-		{
-			public _PrivilegedAction_264(SystemReader _enclosing)
-			{
-				this._enclosing = _enclosing;
-			}
-
-			public string Run()
-			{
-				return this._enclosing.GetProperty("os.name");
-			}
-
-			private readonly SystemReader _enclosing;
-		}
+		INSTANCE = DEFAULT;
 	}
 }

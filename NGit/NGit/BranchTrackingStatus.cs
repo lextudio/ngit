@@ -1,89 +1,55 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2011, Robin Stocker <robin@nibor.org>
+ * Copyright (C) 2012, Matthias Sohn <matthias.sohn@sap.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using NGit;
-using NGit.Revwalk;
-using NGit.Revwalk.Filter;
 using Sharpen;
+using RevCommit = NGit.Revwalk.RevCommit;
+using RevFilter = NGit.Revwalk.Filter.RevFilter;
+using RevWalk = NGit.Revwalk.RevWalk;
+using RevWalkUtils = NGit.Revwalk.RevWalkUtils;
 
-namespace NGit
-{
-	/// <summary>Status of a branch's relation to its remote-tracking branch.</summary>
-	/// <remarks>Status of a branch's relation to its remote-tracking branch.</remarks>
-	public class BranchTrackingStatus
-	{
-		/// <summary>
-		/// Compute the tracking status for the <code>branchName</code> in
-		/// <code>repository</code>.
-		/// </summary>
-		/// <remarks>
-		/// Compute the tracking status for the <code>branchName</code> in
-		/// <code>repository</code>.
-		/// </remarks>
-		/// <param name="repository">the git repository to compute the status from</param>
-		/// <param name="branchName">the local branch</param>
-		/// <returns>the tracking status, or null if it is not known</returns>
-		/// <exception cref="System.IO.IOException">System.IO.IOException</exception>
-		public static NGit.BranchTrackingStatus Of(Repository repository, string branchName
-			)
+/*
+ * Status of a branch's relation to its remote-tracking branch.
+ */
+public class BranchTrackingStatus {
+	/*
+	 * Compute the tracking status for the <code>branchName</code> in
+	 * <code>repository</code>.
+	 *
+	 * @param repository
+	 *            the git repository to compute the status from
+	 * @param branchName
+	 *            the local branch
+	 * @return the tracking status, or null if it is not known
+	 * @throws java.io.IOException
+	 *             if an IO error occurred
+	 */
+	public static BranchTrackingStatus Of(Repository repository, string branchName) {
+		string shortBranchName = Repository.ShortenRefName(branchName);
+		string fullBranchName = Constants.R_HEADS + shortBranchName;
+		BranchConfig branchConfig = new BranchConfig(repository.GetConfig(), shortBranchName);
+		string trackingBranch = branchConfig.GetTrackingBranch();
+		if (trackingBranch == null) {
+			return null;
+		}
+		Ref tracking = repository.ExactRef(trackingBranch);
+		if (tracking == null) {
+			return null;
+		}
+		Ref local = repository.ExactRef(fullBranchName);
+		if (local == null) {
+			return null;
+		}
+		using (RevWalk walk = new RevWalk(repository))
 		{
-			BranchConfig branchConfig = new BranchConfig(repository.GetConfig(), branchName);
-			string trackingBranch = branchConfig.GetTrackingBranch();
-			if (trackingBranch == null)
-			{
-				return null;
-			}
-			Ref tracking = repository.GetRef(trackingBranch);
-			if (tracking == null)
-			{
-				return null;
-			}
-			Ref local = repository.GetRef(branchName);
-			if (local == null)
-			{
-				return null;
-			}
-			RevWalk walk = new RevWalk(repository);
 			RevCommit localCommit = walk.ParseCommit(local.GetObjectId());
 			RevCommit trackingCommit = walk.ParseCommit(tracking.GetObjectId());
 			walk.SetRevFilter(RevFilter.MERGE_BASE);
@@ -94,45 +60,50 @@ namespace NGit
 			walk.SetRevFilter(RevFilter.ALL);
 			int aheadCount = RevWalkUtils.Count(walk, localCommit, mergeBase);
 			int behindCount = RevWalkUtils.Count(walk, trackingCommit, mergeBase);
-			return new NGit.BranchTrackingStatus(trackingBranch, aheadCount, behindCount);
+			return new BranchTrackingStatus(trackingBranch, aheadCount, behindCount);
 		}
+	}
 
-		private readonly string remoteTrackingBranch;
+	private readonly string remoteTrackingBranch;
 
-		private readonly int aheadCount;
+	private readonly int aheadCount;
 
-		private readonly int behindCount;
+	private readonly int behindCount;
 
-		private BranchTrackingStatus(string remoteTrackingBranch, int aheadCount, int behindCount
-			)
-		{
-			this.remoteTrackingBranch = remoteTrackingBranch;
-			this.aheadCount = aheadCount;
-			this.behindCount = behindCount;
-		}
+	private BranchTrackingStatus(string remoteTrackingBranch, int aheadCount, int behindCount) {
+		this.remoteTrackingBranch = remoteTrackingBranch;
+		this.aheadCount = aheadCount;
+		this.behindCount = behindCount;
+	}
 
-		/// <returns>full remote-tracking branch name</returns>
-		public virtual string GetRemoteTrackingBranch()
-		{
-			return remoteTrackingBranch;
-		}
+	/*
+	 * Get full remote-tracking branch name
+	 *
+	 * @return full remote-tracking branch name
+	 */
+	public virtual string GetRemoteTrackingBranch() {
+		return remoteTrackingBranch;
+	}
 
-		/// <returns>
-		/// number of commits that the local branch is ahead of the
-		/// remote-tracking branch
-		/// </returns>
-		public virtual int GetAheadCount()
-		{
-			return aheadCount;
-		}
+	/*
+	 * Get number of commits that the local branch is ahead of the
+	 * remote-tracking branch
+	 *
+	 * @return number of commits that the local branch is ahead of the
+	 *         remote-tracking branch
+	 */
+	public virtual int GetAheadCount() {
+		return aheadCount;
+	}
 
-		/// <returns>
-		/// number of commits that the local branch is behind of the
-		/// remote-tracking branch
-		/// </returns>
-		public virtual int GetBehindCount()
-		{
-			return behindCount;
-		}
+	/*
+	 * Get number of commits that the local branch is behind of the
+	 * remote-tracking branch
+	 *
+	 * @return number of commits that the local branch is behind of the
+	 *         remote-tracking branch
+	 */
+	public virtual int GetBehindCount() {
+		return behindCount;
 	}
 }

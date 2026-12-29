@@ -1,0 +1,490 @@
+/*
+ * Copyright (C) 2014, 2025 Andrey Loskutov <loskutov@gmx.de> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Ignore.Internal;
+
+using Sharpen;
+using FastIgnoreRule = NGit.Ignore.FastIgnoreRule;
+using InvalidPatternException = NGit.Errors.InvalidPatternException;
+using JGitText = NGit.Internal.JGitText;
+
+/*
+ * Various {@link java.lang.String} related utility methods, written mostly to
+ * avoid generation of new String objects (e.g. via splitting Strings etc).
+ */
+public class Strings {
+	internal static char GetPathSeparator(char? pathSeparator) {
+		return pathSeparator == null ? FastIgnoreRule.PATH_SEPARATOR : pathSeparator.CharValue();
+	}
+
+	/*
+	 * Strip trailing characters
+	 *
+	 * @param pattern
+	 *            non null
+	 * @param c
+	 *            character to remove
+	 * @return new string with all trailing characters removed
+	 */
+	public static string StripTrailing(string pattern, char c) {
+		for (int i = pattern.Length - 1; i >= 0; i--) {
+			char charAt = pattern[i];
+			if (charAt != c) {
+				if (i == pattern.Length - 1) {
+					return pattern;
+				}
+				return pattern.SubstringTo(0, i + 1);
+			}
+		}
+		return "";
+		//$NON-NLS-1$
+	}
+
+	/*
+	 * Check if pattern is a directory pattern ending with a path separator
+	 *
+	 * @param pattern
+	 *            non null
+	 * @return {@code true} if the last character, which is not whitespace, is a
+	 *         path separator
+	 */
+	public static bool IsDirectoryPattern(string pattern) {
+		for (int i = pattern.Length - 1; i >= 0; i--) {
+			char charAt = pattern[i];
+			if (!Character.IsWhitespace(charAt)) {
+				return charAt == FastIgnoreRule.PATH_SEPARATOR;
+			}
+		}
+		return false;
+	}
+
+	internal static int Count(string s, char c, bool ignoreFirstLast) {
+		int start = 0;
+		int count = 0;
+		int length = s.Length;
+		while (start < length) {
+			start = s.IndexOfOrdinal(c, start);
+			if (start == -1) {
+				break;
+			}
+			if (!ignoreFirstLast || (start != 0 && start != length - 1)) {
+				count++;
+			}
+			start++;
+		}
+		return count;
+	}
+
+	/*
+	 * Splits given string to substrings by given separator
+	 *
+	 * @param pattern
+	 *            non null
+	 * @param slash
+	 *            separator char
+	 * @return list of substrings
+	 */
+	public static List<string> Split(string pattern, char slash) {
+		int count = Count(pattern, slash, true);
+		if (count < 1) {
+			throw new System.InvalidOperationException("Pattern must have at least two segments: " + pattern);
+		}
+		//$NON-NLS-1$
+		List<string> segments = new ArrayList<string>(count);
+		int right = 0;
+		while (true) {
+			int left = right;
+			right = pattern.IndexOfOrdinal(slash, right);
+			if (right == -1) {
+				if (left < pattern.Length) {
+					segments.Add(pattern.Substring(left));
+				}
+				break;
+			}
+			if (right - left > 0) {
+				if (left == 1) {
+					segments.Add(pattern.SubstringTo(left - 1, right));
+				}
+				else if (right == pattern.Length - 1) {
+					segments.Add(pattern.SubstringTo(left, right + 1));
+				}
+				else {
+					segments.Add(pattern.SubstringTo(left, right));
+				}
+			}
+			right++;
+		}
+		return segments;
+	}
+
+	internal static bool IsWildCard(string pattern) {
+		return pattern.IndexOfOrdinal('*') != -1 || IsComplexWildcard(pattern);
+	}
+
+	private static bool IsComplexWildcard(string pattern) {
+		if (pattern.IndexOfOrdinal('[') != -1) {
+			return true;
+		}
+		if (pattern.IndexOfOrdinal('?') != -1) {
+			return true;
+		}
+		// check if the backslash escapes one of the glob special characters
+		// if not, backslash is not part of a regex and treated literally
+		int backSlash = pattern.IndexOfOrdinal('\\');
+		if (backSlash >= 0) {
+			int nextIdx = backSlash + 1;
+			if (pattern.Length == nextIdx) {
+				return false;
+			}
+			char nextChar = pattern[nextIdx];
+			// If the backslash _might_ escape a metacharacter, we have
+			// something complex
+			return nextChar == '?' || nextChar == '*' || nextChar == '[';
+		}
+		return false;
+	}
+
+	internal static Strings.PatternState CheckWildCards(string pattern) {
+		if (IsComplexWildcard(pattern)) {
+			return Strings.PatternState.COMPLEX;
+		}
+		int startIdx = pattern.IndexOfOrdinal('*');
+		if (startIdx < 0) {
+			return Strings.PatternState.NONE;
+		}
+		if (startIdx == pattern.Length - 1) {
+			return Strings.PatternState.TRAILING_ASTERISK_ONLY;
+		}
+		if (pattern.LastIndexOfOrdinal('*') == 0) {
+			return Strings.PatternState.LEADING_ASTERISK_ONLY;
+		}
+		return Strings.PatternState.COMPLEX;
+	}
+
+	internal class PatternState : Sharpen.Enum {
+		public static readonly PatternState LEADING_ASTERISK_ONLY = (PatternState)new PatternState().Init("LEADING_ASTERISK_ONLY", 0);
+
+		public static readonly PatternState TRAILING_ASTERISK_ONLY = (PatternState)new PatternState().Init("TRAILING_ASTERISK_ONLY", 1);
+
+		public static readonly PatternState COMPLEX = (PatternState)new PatternState().Init("COMPLEX", 2);
+
+		public static readonly PatternState NONE = (PatternState)new PatternState().Init("NONE", 3);
+
+		private static readonly PatternState[] values_ = { LEADING_ASTERISK_ONLY, TRAILING_ASTERISK_ONLY, COMPLEX, NONE };
+
+		public static PatternState[] Values() {
+			return (PatternState[])values_.Clone();
+		}
+
+		public static PatternState ValueOf(string name) {
+			return (PatternState)Sharpen.Enum.ValueOf(typeof(PatternState), name);
+		}
+	}
+
+	internal static readonly List<string> POSIX_CHAR_CLASSES = Arrays.AsList<string>("alnum", "alpha", "blank", "cntrl", "digit", "graph", "lower", "print", "punct", "space", "upper", "xdigit", "word");
+
+	private const string DL = "\\p{javaDigit}\\p{javaLetter}";
+
+	//$NON-NLS-1$
+	internal static readonly List<string> JAVA_CHAR_CLASSES = Arrays.AsList<string>("\\p{Alnum}", "\\p{javaLetter}", "\\p{Blank}", "\\p{Cntrl}", "\\p{javaDigit}", "[\\p{Graph}" + DL + "]", "\\p{Ll}", "[\\p{Print}" + DL + "]", "\\p{Punct}", "\\p{Space}", "\\p{Lu}", "\\p{XDigit}", "[" + DL + "_]");
+
+	// Collating symbols [[.a.]] or equivalence class expressions [[=a=]] are
+	// not supported by CLI git (at least not by 1.9.1)
+	internal static readonly Pattern UNSUPPORTED = Pattern.Compile("\\[\\[[.=]\\w+[.=]\\]\\]");
+
+	//$NON-NLS-1$
+	/*
+	 * Conversion from glob to Java regex following two sources:
+	 * <ul>
+	 * <li>http://man7.org/linux/man-pages/man7/glob.7.html
+	 * <li>org.eclipse.jgit.fnmatch.FileNameMatcher.java Seems that there are
+	 * various ways to define what "glob" can be.
+	 * </ul>
+	 *
+	 * @param pattern
+	 *            non null pattern
+	 *
+	 * @return Java regex pattern corresponding to given glob pattern
+	 * @throws InvalidPatternException
+	 *             if pattern is invalid
+	 */
+	internal static Pattern ConvertGlob(string pattern) {
+		if (UNSUPPORTED.Matcher(global::Sharpen.Strings.Chars(pattern)).Find()) {
+			throw new InvalidPatternException("Collating symbols [[.a.]] or equivalence class expressions [[=a=]] are not supported", pattern);
+		}
+		StringBuilder sb = new StringBuilder(pattern.Length);
+		int in_brackets = 0;
+		bool seenEscape = false;
+		bool ignoreLastBracket = false;
+		bool in_char_class = false;
+		// 6 is the length of the longest posix char class "xdigit"
+		char[] charClass = new char[6];
+		for (int i = 0; i < pattern.Length; i++) {
+			char c = pattern[i];
+			switch (c) {
+			case '*':
+				if (seenEscape || in_brackets > 0) {
+					sb.Append(c);
+				}
+				else {
+					sb.Append('.').Append(c);
+				}
+				break;
+			case '(':
+			// fall-through
+			case ')':
+			// fall-through
+			case '{':
+			// fall-through
+			case '}':
+			// fall-through
+			case '+':
+			// fall-through
+			case '$':
+			// fall-through
+			case '^':
+			// fall-through
+			case '|':
+				if (seenEscape || in_brackets > 0) {
+					sb.Append(c);
+				}
+				else {
+					sb.Append('\\').Append(c);
+				}
+				break;
+			case '.':
+				if (seenEscape || in_brackets > 0) {
+					sb.Append(c);
+				}
+				else {
+					sb.Append('\\').Append('.');
+				}
+				break;
+			case '?':
+				if (seenEscape || in_brackets > 0) {
+					sb.Append(c);
+				}
+				else {
+					sb.Append('.');
+				}
+				break;
+			case ':':
+				if (in_brackets > 0) {
+					if (LookBehind(sb) == '[' && Character.IsLetter(LookAhead(pattern, i))) {
+						in_char_class = true;
+					}
+				}
+				sb.Append(c);
+				break;
+			case '-':
+				if (in_brackets > 0) {
+					if (LookAhead(pattern, i) == ']') {
+						sb.Append('\\').Append(c);
+					}
+					else {
+						sb.Append(c);
+					}
+				}
+				else {
+					sb.Append(c);
+				}
+				break;
+			case '\\':
+				if (seenEscape) {
+					sb.Append(c);
+					seenEscape = false;
+					continue;
+				}
+				if (i + 1 == pattern.Length) {
+					// Lone backslash at end of pattern is dropped.
+					break;
+				}
+				char lookAhead = LookAhead(pattern, i);
+				if (in_brackets > 0 && (lookAhead == ']' || lookAhead == '[')) {
+					ignoreLastBracket = true;
+				}
+				if (lookAhead == '0' || (lookAhead >= 'a' && lookAhead <= 'z') || (lookAhead >= 'A' && lookAhead <= 'Z')) {
+					// Can be escaped in a glob pattern, but don't need to.
+					// Escaping these is invalid in a Java regexp. Glob patterns
+					// do not have the escaped constructs a Java regexp has
+					// (like \d, \Q, \x, or also \0).
+					break;
+				}
+				sb.Append(c);
+				break;
+			case '[':
+				if (in_brackets > 0) {
+					if (!seenEscape) {
+						sb.Append('\\');
+					}
+					sb.Append('[');
+					ignoreLastBracket = true;
+				}
+				else {
+					if (!seenEscape) {
+						in_brackets++;
+						ignoreLastBracket = false;
+					}
+					sb.Append('[');
+				}
+				break;
+			case ']':
+				if (seenEscape) {
+					sb.Append(']');
+					ignoreLastBracket = true;
+					break;
+				}
+				if (in_brackets <= 0) {
+					sb.Append('\\').Append(']');
+					ignoreLastBracket = true;
+					break;
+				}
+				char lookBehind = LookBehind(sb);
+				if ((lookBehind == '[' && !ignoreLastBracket) || lookBehind == '^') {
+					sb.Append('\\');
+					sb.Append(']');
+					ignoreLastBracket = true;
+				}
+				else {
+					ignoreLastBracket = false;
+					if (!in_char_class) {
+						in_brackets--;
+						sb.Append(']');
+					}
+					else {
+						in_char_class = false;
+						string charCl = CheckPosixCharClass(charClass);
+						// delete last \[:: chars and set the pattern
+						if (charCl != null) {
+							sb.SetLength(sb.Length() - 4);
+							sb.Append(charCl);
+						}
+						Reset(charClass);
+					}
+				}
+				break;
+			case '!':
+				if (in_brackets > 0) {
+					if (LookBehind(sb) == '[') {
+						sb.Append('^');
+					}
+					else {
+						sb.Append(c);
+					}
+				}
+				else {
+					sb.Append(c);
+				}
+				break;
+			default:
+				if (in_char_class) {
+					SetNext(charClass, c);
+				}
+				else {
+					sb.Append(c);
+				}
+				break;
+			}
+			// end switch
+			seenEscape = c == '\\';
+		}
+		// end for
+		if (in_brackets > 0) {
+			throw new InvalidPatternException("Not closed bracket?", pattern);
+		}
+		//$NON-NLS-1$
+		try {
+			return Pattern.Compile(sb.ToString(), Pattern.DOTALL);
+		}
+		catch (PatternSyntaxException e) {
+			throw new InvalidPatternException(MessageFormat.Format(JGitText.Get().invalidIgnoreRule, pattern), pattern, e);
+		}
+	}
+
+	/*
+	 * @param buffer
+	 *            buffer
+	 * @return zero of the buffer is empty, otherwise the last character from
+	 *         buffer
+	 */
+	private static char LookBehind(StringBuilder buffer) {
+		return buffer.Length() > 0 ? buffer.CharAt(buffer.Length() - 1) : unchecked((char)(0));
+	}
+
+	/*
+	 * Lookahead next character after given index in pattern
+	 *
+	 * @param pattern
+	 *            the pattern
+	 * @param i
+	 *            current pointer in the pattern
+	 * @return zero if the index is out of range, otherwise the next character
+	 *         from given position
+	 */
+	private static char LookAhead(string pattern, int i) {
+		int idx = i + 1;
+		return idx >= pattern.Length ? unchecked((char)(0)) : pattern[idx];
+	}
+
+	private static void SetNext(char[] buffer, char c) {
+		for (int i = 0; i < buffer.Length; i++) {
+			if (buffer[i] == 0) {
+				buffer[i] = c;
+				break;
+			}
+		}
+	}
+
+	private static void Reset(char[] buffer) {
+		for (int i = 0; i < buffer.Length; i++) {
+			buffer[i] = unchecked((char)(0));
+		}
+	}
+
+	private static string CheckPosixCharClass(char[] buffer) {
+		for (int i = 0; i < POSIX_CHAR_CLASSES.Size(); i++) {
+			string clazz = POSIX_CHAR_CLASSES.Get(i);
+			bool match = true;
+			for (int j = 0; j < clazz.Length; j++) {
+				if (buffer[j] != clazz[j]) {
+					match = false;
+					break;
+				}
+			}
+			if (match) {
+				return JAVA_CHAR_CLASSES.Get(i);
+			}
+		}
+		return null;
+	}
+
+	internal static string Unescape(string s) {
+		if (s.IndexOfOrdinal('\\') < 0) {
+			return s;
+		}
+		int len = s.Length;
+		StringBuilder sb = new StringBuilder(len);
+		for (int i = 0; i < len; i++) {
+			char ch = s[i];
+			if (ch == '\\') {
+				if (i + 1 < len) {
+					char next = s[i + 1];
+					if (next == '\\') {
+						sb.Append(ch);
+						i++;
+					}
+				}
+			}
+			else {
+				sb.Append(ch);
+			}
+		}
+		return sb.ToString();
+	}
+}

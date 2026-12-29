@@ -1,211 +1,188 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, Mathias Kinzler <mathias.kinzler@sap.com>
+ * Copyright (C) 2010, Chris Aniszczyk <caniszczyk@gmail.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Api;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.IO;
-using NGit;
-using NGit.Api;
-using NGit.Api.Errors;
-using NGit.Internal;
 using Sharpen;
+using ConfigConstants = NGit.ConfigConstants;
+using Constants = NGit.Constants;
+using DetachedHeadException = NGit.Api.Errors.DetachedHeadException;
+using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
+using JGitInternalException = NGit.Api.Errors.JGitInternalException;
+using JGitText = NGit.Internal.JGitText;
+using NoHeadException = NGit.Api.Errors.NoHeadException;
+using ObjectId = NGit.ObjectId;
+using Ref = NGit.Ref;
+using RefAlreadyExistsException = NGit.Api.Errors.RefAlreadyExistsException;
+using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
+using RefRename = NGit.RefRename;
+using RefUpdate = NGit.RefUpdate;
+using Repository = NGit.Repository;
+using StoredConfig = NGit.StoredConfig;
 
-namespace NGit.Api
-{
-	/// <summary>Used to rename branches.</summary>
-	/// <remarks>Used to rename branches.</remarks>
-	/// <seealso><a
-	/// *      href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"
-	/// *      >Git documentation about Branch</a></seealso>
-	public class RenameBranchCommand : GitCommand<Ref>
-	{
-		private string oldName;
+/*
+ * Used to rename branches.
+ *
+ * @see <a
+ *      href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"
+ *      >Git documentation about Branch</a>
+ */
+public class RenameBranchCommand : GitCommand<Ref> {
+	private string oldName;
 
-		private string newName;
+	private string newName;
 
-		/// <param name="repo"></param>
-		protected internal RenameBranchCommand(Repository repo) : base(repo)
-		{
+	/*
+	 * <p>
+	 * Constructor for RenameBranchCommand.
+	 * </p>
+	 *
+	 * @param repo
+	 *            the {@link org.eclipse.jgit.lib.Repository}
+	 */
+	protected internal RenameBranchCommand(Repository repo) : base(repo) {
+	}
+
+	public override Ref Call() {
+		CheckCallable();
+		if (newName == null) {
+			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().branchNameInvalid, "<null>"));
+			//$NON-NLS-1$
 		}
-
-		/// <exception cref="NGit.Api.Errors.RefNotFoundException">
-		/// if the old branch can not be found (branch with provided old
-		/// name does not exist or old name resolves to a tag)
-		/// </exception>
-		/// <exception cref="NGit.Api.Errors.InvalidRefNameException">
-		/// if the provided new name is <code>null</code> or otherwise
-		/// invalid
-		/// </exception>
-		/// <exception cref="NGit.Api.Errors.RefAlreadyExistsException">if a branch with the new name already exists
-		/// 	</exception>
-		/// <exception cref="NGit.Api.Errors.DetachedHeadException">
-		/// if rename is tried without specifying the old name and HEAD
-		/// is detached
-		/// </exception>
-		/// <exception cref="NGit.Api.Errors.GitAPIException"></exception>
-		public override Ref Call()
-		{
-			CheckCallable();
-			if (newName == null)
-			{
-				throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().branchNameInvalid
-					, "<null>"));
-			}
-			try
-			{
-				string fullOldName;
-				string fullNewName;
-				if (repo.GetRef(newName) != null)
-				{
-					throw new RefAlreadyExistsException(MessageFormat.Format(JGitText.Get().refAlreadyExists1
-						, newName));
-				}
-				if (oldName != null)
-				{
-					Ref @ref = repo.GetRef(oldName);
-					if (@ref == null)
-					{
-						throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved
-							, oldName));
+		try {
+			string fullOldName;
+			string fullNewName;
+			if (oldName != null) {
+				// Don't just rely on findRef -- if there are local and remote
+				// branches with the same name, and oldName is a short name, it
+				// does not uniquely identify the ref and we might end up
+				// renaming the wrong branch or finding a tag instead even
+				// if a unique branch for the name exists!
+				//
+				// OldName may be a either a short or a full name.
+				Ref @ref = repo.ExactRef(oldName);
+				if (@ref == null) {
+					@ref = repo.ExactRef(Constants.R_HEADS + oldName);
+					Ref ref2 = repo.ExactRef(Constants.R_REMOTES + oldName);
+					if (@ref != null && ref2 != null) {
+						throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().renameBranchFailedAmbiguous, oldName, @ref.GetName(), ref2.GetName()));
 					}
-					if (@ref.GetName().StartsWith(Constants.R_TAGS))
-					{
-						throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().renameBranchFailedBecauseTag
-							, oldName));
-					}
-					fullOldName = @ref.GetName();
-				}
-				else
-				{
-					fullOldName = repo.GetFullBranch();
-					if (ObjectId.IsId(fullOldName))
-					{
-						throw new DetachedHeadException();
-					}
-				}
-				if (fullOldName.StartsWith(Constants.R_REMOTES))
-				{
-					fullNewName = Constants.R_REMOTES + newName;
-				}
-				else
-				{
-					fullNewName = Constants.R_HEADS + newName;
-				}
-				if (!Repository.IsValidRefName(fullNewName))
-				{
-					throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().branchNameInvalid
-						, fullNewName));
-				}
-				RefRename rename = repo.RenameRef(fullOldName, fullNewName);
-				RefUpdate.Result renameResult = rename.Rename();
-				SetCallable(false);
-				if (RefUpdate.Result.RENAMED != renameResult)
-				{
-					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().renameBranchUnexpectedResult
-						, renameResult.ToString()));
-				}
-				if (fullNewName.StartsWith(Constants.R_HEADS))
-				{
-					string shortOldName = Sharpen.Runtime.Substring(fullOldName, Constants.R_HEADS.Length
-						);
-					StoredConfig repoConfig = repo.GetConfig();
-					// Copy all configuration values over to the new branch
-					foreach (string name in repoConfig.GetNames(ConfigConstants.CONFIG_BRANCH_SECTION
-						, shortOldName))
-					{
-						string[] values = repoConfig.GetStringList(ConfigConstants.CONFIG_BRANCH_SECTION, 
-							shortOldName, name);
-						if (values.Length == 0)
-						{
-							continue;
+					else if (@ref == null) {
+						if (ref2 != null) {
+							@ref = ref2;
 						}
-						// Keep any existing values already configured for the
-						// new branch name
-						string[] existing = repoConfig.GetStringList(ConfigConstants.CONFIG_BRANCH_SECTION
-							, newName, name);
-						if (existing.Length > 0)
-						{
-							string[] newValues = new string[values.Length + existing.Length];
-							System.Array.Copy(existing, 0, newValues, 0, existing.Length);
-							System.Array.Copy(values, 0, newValues, existing.Length, values.Length);
-							values = newValues;
+						else {
+							throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, oldName));
 						}
-						repoConfig.SetStringList(ConfigConstants.CONFIG_BRANCH_SECTION, newName, name, Arrays
-							.AsList(values));
 					}
-					repoConfig.UnsetSection(ConfigConstants.CONFIG_BRANCH_SECTION, shortOldName);
-					repoConfig.Save();
 				}
-				Ref resultRef = repo.GetRef(newName);
-				if (resultRef == null)
-				{
-					throw new JGitInternalException(JGitText.Get().renameBranchFailedUnknownReason);
+				fullOldName = @ref.GetName();
+			}
+			else {
+				fullOldName = repo.GetFullBranch();
+				if (fullOldName == null) {
+					throw new NoHeadException(JGitText.Get().invalidRepositoryStateNoHead);
 				}
-				return resultRef;
+				if (ObjectId.IsId(fullOldName)) {
+					throw new DetachedHeadException();
+				}
 			}
-			catch (IOException ioe)
-			{
-				throw new JGitInternalException(ioe.Message, ioe);
+			if (fullOldName.StartsWithOrdinal(Constants.R_REMOTES)) {
+				fullNewName = Constants.R_REMOTES + newName;
 			}
+			else if (fullOldName.StartsWithOrdinal(Constants.R_HEADS)) {
+				fullNewName = Constants.R_HEADS + newName;
+			}
+			else {
+				throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().renameBranchFailedNotABranch, fullOldName));
+			}
+			if (!Repository.IsValidRefName(fullNewName)) {
+				throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().branchNameInvalid, fullNewName));
+			}
+			if (repo.ExactRef(fullNewName) != null) {
+				throw new RefAlreadyExistsException(MessageFormat.Format(JGitText.Get().refAlreadyExists1, fullNewName));
+			}
+			RefRename rename = repo.RenameRef(fullOldName, fullNewName);
+			RefUpdate.Result renameResult = rename.Rename();
+			SetCallable(false);
+			if (RefUpdate.Result.RENAMED != renameResult) {
+				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().renameBranchUnexpectedResult, renameResult.Name()));
+			}
+			if (fullNewName.StartsWithOrdinal(Constants.R_HEADS)) {
+				string shortOldName = fullOldName.Substring(Constants.R_HEADS.Length);
+				StoredConfig repoConfig = repo.GetConfig();
+				// Copy all configuration values over to the new branch
+				foreach (string name in repoConfig.GetNames(ConfigConstants.CONFIG_BRANCH_SECTION, shortOldName)) {
+					string[] values = repoConfig.GetStringList(ConfigConstants.CONFIG_BRANCH_SECTION, shortOldName, name);
+					if (values.Length == 0) {
+						continue;
+					}
+					// Keep any existing values already configured for the
+					// new branch name
+					string[] existing = repoConfig.GetStringList(ConfigConstants.CONFIG_BRANCH_SECTION, newName, name);
+					if (existing.Length > 0) {
+						string[] newValues = new string[values.Length + existing.Length];
+						JavaSystem.Arraycopy(existing, 0, newValues, 0, existing.Length);
+						JavaSystem.Arraycopy(values, 0, newValues, existing.Length, values.Length);
+						values = newValues;
+					}
+					repoConfig.SetStringList(ConfigConstants.CONFIG_BRANCH_SECTION, newName, name, Arrays.AsList<string>(values));
+				}
+				repoConfig.UnsetSection(ConfigConstants.CONFIG_BRANCH_SECTION, shortOldName);
+				repoConfig.Save();
+			}
+			Ref resultRef = repo.ExactRef(fullNewName);
+			if (resultRef == null) {
+				throw new JGitInternalException(JGitText.Get().renameBranchFailedUnknownReason);
+			}
+			return resultRef;
 		}
+		catch (System.IO.IOException ioe) {
+			throw new JGitInternalException(ioe.Message, ioe);
+		}
+	}
 
-		/// <param name="newName">the new name</param>
-		/// <returns>this instance</returns>
-		public virtual NGit.Api.RenameBranchCommand SetNewName(string newName)
-		{
-			CheckCallable();
-			this.newName = newName;
-			return this;
-		}
+	/*
+	 * Sets the new short name of the branch.
+	 * <p>
+	 * The full name is constructed using the prefix of the branch to be renamed
+	 * defined by either {@link #setOldName(String)} or HEAD. If that old branch
+	 * is a local branch, the renamed branch also will be, and if the old branch
+	 * is a remote branch, so will be the renamed branch.
+	 * </p>
+	 *
+	 * @param newName
+	 *            the new name
+	 * @return this instance
+	 */
+	public virtual RenameBranchCommand SetNewName(string newName) {
+		CheckCallable();
+		this.newName = newName;
+		return this;
+	}
 
-		/// <param name="oldName">
-		/// the name of the branch to rename; if not set, the currently
-		/// checked out branch (if any) will be renamed
-		/// </param>
-		/// <returns>this instance</returns>
-		public virtual NGit.Api.RenameBranchCommand SetOldName(string oldName)
-		{
-			CheckCallable();
-			this.oldName = oldName;
-			return this;
-		}
+	/*
+	 * Sets the old name of the branch.
+	 * <p>
+	 * {@code oldName} may be a short or a full name. Using a full name is
+	 * recommended to unambiguously identify the branch to be renamed.
+	 * </p>
+	 *
+	 * @param oldName
+	 *            the name of the branch to rename; if not set, the currently
+	 *            checked out branch (if any) will be renamed
+	 * @return this instance
+	 */
+	public virtual RenameBranchCommand SetOldName(string oldName) {
+		CheckCallable();
+		this.oldName = oldName;
+		return this;
 	}
 }

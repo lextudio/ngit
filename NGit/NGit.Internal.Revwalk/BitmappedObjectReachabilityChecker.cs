@@ -1,0 +1,69 @@
+/*
+ * Copyright (C) 2020, Google LLC and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Internal.Revwalk;
+
+using Sharpen;
+using BitmapIndex = NGit.BitmapIndex;
+using BitmapWalker = NGit.Revwalk.BitmapWalker;
+using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
+using MissingObjectException = NGit.Errors.MissingObjectException;
+using ObjectReachabilityChecker = NGit.Revwalk.ObjectReachabilityChecker;
+using ObjectWalk = NGit.Revwalk.ObjectWalk;
+using RevObject = NGit.Revwalk.RevObject;
+
+/*
+ * Checks if all objects are reachable from certain starting points using
+ * bitmaps.
+ */
+public class BitmappedObjectReachabilityChecker : ObjectReachabilityChecker {
+	private readonly ObjectWalk walk;
+
+	/*
+	 * New instance of the reachability checker using a existing walk.
+	 *
+	 * @param walk
+	 *            ObjectWalk instance to reuse. Caller retains ownership.
+	 */
+	public BitmappedObjectReachabilityChecker(ObjectWalk walk) {
+		this.walk = walk;
+	}
+
+	/*
+	 * {@inheritDoc}
+	 *
+	 * This implementation tries to shortcut the check adding starters
+	 * incrementally. Ordering the starters by relevance can improve performance
+	 * in the average case.
+	 */
+	public virtual Optional<RevObject> AreAllReachable(Collection<RevObject> targets, Stream<RevObject> starters) {
+		try {
+			List<RevObject> remainingTargets = new ArrayList<RevObject>(targets);
+			BitmapWalker bitmapWalker = new BitmapWalker(walk, walk.GetObjectReader().GetBitmapIndex(), null);
+			Iterator<RevObject> starterIt = starters.Iterator();
+			BitmapIndex.BitmapBuilder seen = null;
+			while (starterIt.HasNext()) {
+				List<RevObject> asList = Arrays.AsList<RevObject>(starterIt.Next());
+				BitmapIndex.BitmapBuilder visited = bitmapWalker.FindObjects(asList, seen, true);
+				seen = seen == null ? visited : seen.Or(visited);
+				remainingTargets.RemoveIf(new PredicateLambda<RevObject>((arg0) => visited.Contains(arg0)));
+				if (remainingTargets.IsEmpty()) {
+					return Optional.Empty<RevObject>();
+				}
+			}
+			return Optional.Of<RevObject>(remainingTargets.Get(0));
+		}
+		catch (MissingObjectException e) {
+			throw new System.InvalidOperationException(Throwables.TextOf(e), e);
+		}
+		catch (IncorrectObjectTypeException e) {
+			throw new System.InvalidOperationException(Throwables.TextOf(e), e);
+		}
+	}
+}

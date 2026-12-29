@@ -1,512 +1,526 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2009, Google Inc. and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.Collections.Generic;
-using System.IO;
-using NGit;
-using NGit.Errors;
-using NGit.Storage.File;
-using NGit.Util;
 using Sharpen;
+using FS = NGit.Util.FS;
+using FileRepository = NGit.Internal.Storage.File.FileRepository;
+using IO = NGit.Util.IO;
+using RawParseUtils = NGit.Util.RawParseUtils;
+using RepositoryNotFoundException = NGit.Errors.RepositoryNotFoundException;
+using WorkQueue = NGit.Internal.WorkQueue;
 
-namespace NGit
-{
-	/// <summary>
-	/// Cache of active
-	/// <see cref="Repository">Repository</see>
-	/// instances.
-	/// </summary>
-	public class RepositoryCache
-	{
-		private static readonly NGit.RepositoryCache cache = new NGit.RepositoryCache();
+/*
+ * Cache of active {@link org.eclipse.jgit.lib.Repository} instances.
+ */
+public class RepositoryCache {
+	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(RepositoryCache));
 
-		/// <summary>Open an existing repository, reusing a cached instance if possible.</summary>
-		/// <remarks>
-		/// Open an existing repository, reusing a cached instance if possible.
-		/// <p>
-		/// When done with the repository, the caller must call
-		/// <see cref="Repository.Close()">Repository.Close()</see>
-		/// to decrement the repository's usage counter.
-		/// </remarks>
-		/// <param name="location">
-		/// where the local repository is. Typically a
-		/// <see cref="FileKey">FileKey</see>
-		/// .
-		/// </param>
-		/// <returns>the repository instance requested; caller must close when done.</returns>
-		/// <exception cref="System.IO.IOException">
-		/// the repository could not be read (likely its core.version
-		/// property is not supported).
-		/// </exception>
-		/// <exception cref="NGit.Errors.RepositoryNotFoundException">there is no repository at the given location.
-		/// 	</exception>
-		public static Repository Open(RepositoryCache.Key location)
-		{
-			return Open(location, true);
+	private static readonly RepositoryCache cache = new RepositoryCache();
+
+	/*
+	 * Open an existing repository, reusing a cached instance if possible.
+	 * <p>
+	 * When done with the repository, the caller must call
+	 * {@link org.eclipse.jgit.lib.Repository#close()} to decrement the
+	 * repository's usage counter.
+	 *
+	 * @param location
+	 *            where the local repository is. Typically a
+	 *            {@link org.eclipse.jgit.lib.RepositoryCache.FileKey}.
+	 * @return the repository instance requested; caller must close when done.
+	 * @throws java.io.IOException
+	 *             the repository could not be read (likely its core.version
+	 *             property is not supported).
+	 * @throws org.eclipse.jgit.errors.RepositoryNotFoundException
+	 *             there is no repository at the given location.
+	 */
+	public static Repository Open(RepositoryCache.Key location) {
+		return Open(location, true);
+	}
+
+	/*
+	 * Open a repository, reusing a cached instance if possible.
+	 * <p>
+	 * When done with the repository, the caller must call
+	 * {@link org.eclipse.jgit.lib.Repository#close()} to decrement the
+	 * repository's usage counter.
+	 *
+	 * @param location
+	 *            where the local repository is. Typically a
+	 *            {@link org.eclipse.jgit.lib.RepositoryCache.FileKey}.
+	 * @param mustExist
+	 *            If true, and the repository is not found, throws {@code
+	 *            RepositoryNotFoundException}. If false, a repository instance
+	 *            is created and registered anyway.
+	 * @return the repository instance requested; caller must close when done.
+	 * @throws java.io.IOException
+	 *             the repository could not be read (likely its core.version
+	 *             property is not supported).
+	 * @throws RepositoryNotFoundException
+	 *             There is no repository at the given location, only thrown if
+	 *             {@code mustExist} is true.
+	 */
+	public static Repository Open(RepositoryCache.Key location, bool mustExist) {
+		return cache.OpenRepository(location, mustExist);
+	}
+
+	/*
+	 * Register one repository into the cache.
+	 * <p>
+	 * During registration the cache automatically increments the usage counter,
+	 * permitting it to retain the reference. A
+	 * {@link org.eclipse.jgit.lib.RepositoryCache.FileKey} for the repository's
+	 * {@link org.eclipse.jgit.lib.Repository#getDirectory()} is used to index
+	 * the repository in the cache.
+	 * <p>
+	 * If another repository already is registered in the cache at this
+	 * location, the other instance is closed.
+	 *
+	 * @param db
+	 *            repository to register.
+	 */
+	public static void Register(Repository db) {
+		if (db.GetDirectory() != null) {
+			RepositoryCache.FileKey key = RepositoryCache.FileKey.Exact(db.GetDirectory(), db.GetFS());
+			cache.RegisterRepository(key, db);
 		}
+	}
 
-		/// <summary>Open a repository, reusing a cached instance if possible.</summary>
-		/// <remarks>
-		/// Open a repository, reusing a cached instance if possible.
-		/// <p>
-		/// When done with the repository, the caller must call
-		/// <see cref="Repository.Close()">Repository.Close()</see>
-		/// to decrement the repository's usage counter.
-		/// </remarks>
-		/// <param name="location">
-		/// where the local repository is. Typically a
-		/// <see cref="FileKey">FileKey</see>
-		/// .
-		/// </param>
-		/// <param name="mustExist">
-		/// If true, and the repository is not found, throws
-		/// <code>RepositoryNotFoundException</code>
-		/// . If false, a repository instance
-		/// is created and registered anyway.
-		/// </param>
-		/// <returns>the repository instance requested; caller must close when done.</returns>
-		/// <exception cref="System.IO.IOException">
-		/// the repository could not be read (likely its core.version
-		/// property is not supported).
-		/// </exception>
-		/// <exception cref="NGit.Errors.RepositoryNotFoundException">
-		/// There is no repository at the given location, only thrown if
-		/// <code>mustExist</code>
-		/// is true.
-		/// </exception>
-		public static Repository Open(RepositoryCache.Key location, bool mustExist)
-		{
-			return cache.OpenRepository(location, mustExist);
+	/*
+	 * Close and remove a repository from the cache.
+	 * <p>
+	 * Removes a repository from the cache, if it is still registered here, and
+	 * close it.
+	 *
+	 * @param db
+	 *            repository to unregister.
+	 */
+	public static void Close(Repository db) {
+		if (db.GetDirectory() != null) {
+			RepositoryCache.FileKey key = RepositoryCache.FileKey.Exact(db.GetDirectory(), db.GetFS());
+			cache.UnregisterAndCloseRepository(key);
 		}
+	}
 
-		/// <summary>Register one repository into the cache.</summary>
-		/// <remarks>
-		/// Register one repository into the cache.
-		/// <p>
-		/// During registration the cache automatically increments the usage counter,
-		/// permitting it to retain the reference. A
-		/// <see cref="FileKey">FileKey</see>
-		/// for the
-		/// repository's
-		/// <see cref="Repository.Directory()">Repository.Directory()</see>
-		/// is used to index the
-		/// repository in the cache.
-		/// <p>
-		/// If another repository already is registered in the cache at this
-		/// location, the other instance is closed.
-		/// </remarks>
-		/// <param name="db">repository to register.</param>
-		public static void Register(Repository db)
-		{
-			if (db.Directory != null)
-			{
-				RepositoryCache.FileKey key = RepositoryCache.FileKey.Exact(db.Directory, db.FileSystem
-					);
-				cache.RegisterRepository(key, db);
+	/*
+	 * Remove a repository from the cache.
+	 * <p>
+	 * Removes a repository from the cache, if it is still registered here. This
+	 * method will not close the repository, only remove it from the cache. See
+	 * {@link org.eclipse.jgit.lib.RepositoryCache#close(Repository)} to remove
+	 * and close the repository.
+	 *
+	 * @param db
+	 *            repository to unregister.
+	 * @since 4.3
+	 */
+	public static void Unregister(Repository db) {
+		if (db.GetDirectory() != null) {
+			Unregister(RepositoryCache.FileKey.Exact(db.GetDirectory(), db.GetFS()));
+		}
+	}
+
+	/*
+	 * Remove a repository from the cache.
+	 * <p>
+	 * Removes a repository from the cache, if it is still registered here. This
+	 * method will not close the repository, only remove it from the cache. See
+	 * {@link org.eclipse.jgit.lib.RepositoryCache#close(Repository)} to remove
+	 * and close the repository.
+	 *
+	 * @param location
+	 *            location of the repository to remove.
+	 * @since 4.1
+	 */
+	public static void Unregister(RepositoryCache.Key location) {
+		cache.UnregisterRepository(location);
+	}
+
+	/*
+	 * Get the locations of all repositories registered in the cache.
+	 *
+	 * @return the locations of all repositories registered in the cache.
+	 * @since 4.1
+	 */
+	public static Collection<RepositoryCache.Key> GetRegisteredKeys() {
+		return cache.GetKeys();
+	}
+
+	internal static bool IsCached(Repository repo) {
+		File gitDir = repo.GetDirectory();
+		if (gitDir == null) {
+			return false;
+		}
+		RepositoryCache.FileKey key = new RepositoryCache.FileKey(gitDir, repo.GetFS());
+		return cache.cacheMap.Get(key) == repo;
+	}
+
+	/*
+	 * Unregister all repositories from the cache.
+	 */
+	public static void Clear() {
+		cache.ClearAll();
+	}
+
+	internal static void ClearExpired() {
+		cache.ClearAllExpired();
+	}
+
+	internal static void Reconfigure(RepositoryCacheConfig repositoryCacheConfig) {
+		cache.ConfigureEviction(repositoryCacheConfig);
+	}
+
+	private readonly Map<RepositoryCache.Key, Repository> cacheMap;
+
+	private readonly RepositoryCache.Lock[] openLocks;
+
+	private ScheduledFuture<object> cleanupTask;
+
+	private long expireAfter;
+
+	private readonly object schedulerLock = new RepositoryCache.Lock();
+
+	private RepositoryCache() {
+		cacheMap = new ConcurrentHashMap<RepositoryCache.Key, Repository>();
+		openLocks = new RepositoryCache.Lock[4];
+		for (int i = 0; i < openLocks.Length; i++) {
+			openLocks[i] = new RepositoryCache.Lock();
+		}
+		ConfigureEviction(new RepositoryCacheConfig());
+	}
+
+	private void ConfigureEviction(RepositoryCacheConfig repositoryCacheConfig) {
+		expireAfter = repositoryCacheConfig.GetExpireAfter();
+		ScheduledThreadPoolExecutor scheduler = WorkQueue.GetExecutor();
+		lock (schedulerLock) {
+			if (cleanupTask != null) {
+				cleanupTask.Cancel(false);
 			}
-		}
-
-		/// <summary>Remove a repository from the cache.</summary>
-		/// <remarks>
-		/// Remove a repository from the cache.
-		/// <p>
-		/// Removes a repository from the cache, if it is still registered here,
-		/// permitting it to close.
-		/// </remarks>
-		/// <param name="db">repository to unregister.</param>
-		public static void Close(Repository db)
-		{
-			if (db.Directory != null)
-			{
-				RepositoryCache.FileKey key = RepositoryCache.FileKey.Exact(db.Directory, db.FileSystem
-					);
-				cache.UnregisterRepository(key);
+			long delay = repositoryCacheConfig.GetCleanupDelay();
+			if (delay == RepositoryCacheConfig.NO_CLEANUP) {
+				return;
 			}
+			cleanupTask = scheduler.ScheduleWithFixedDelay(new RunnableLambda(() => {
+				try {
+					cache.ClearAllExpired();
+				}
+				catch (System.Exception e) {
+					LOG.Error(e.Message, e);
+				}
+			}), delay, delay, TimeUnit.MILLISECONDS);
 		}
+	}
 
-		/// <summary>Unregister all repositories from the cache.</summary>
-		/// <remarks>Unregister all repositories from the cache.</remarks>
-		public static void Clear()
-		{
-			cache.ClearAll();
-		}
-
-		private readonly ConcurrentHashMap<RepositoryCache.Key, Reference<Repository>> cacheMap;
-
-		private readonly RepositoryCache.Lock[] openLocks;
-
-		public RepositoryCache()
-		{
-			cacheMap = new ConcurrentHashMap<RepositoryCache.Key, Reference<Repository>>();
-			openLocks = new RepositoryCache.Lock[4];
-			for (int i = 0; i < openLocks.Length; i++)
-			{
-				openLocks[i] = new RepositoryCache.Lock();
-			}
-		}
-
-		/// <exception cref="System.IO.IOException"></exception>
-		private Repository OpenRepository(RepositoryCache.Key location, bool mustExist)
-		{
-			Reference<Repository> @ref = cacheMap.Get(location);
-			Repository db = @ref != null ? @ref.Get() : null;
-			if (db == null)
-			{
-				lock (LockFor(location))
-				{
-					@ref = cacheMap.Get(location);
-					db = @ref != null ? @ref.Get() : null;
-					if (db == null)
-					{
-						db = location.Open(mustExist);
-						@ref = new SoftReference<Repository>(db);
-						cacheMap.Put(location, @ref);
-					}
+	private Repository OpenRepository(RepositoryCache.Key location, bool mustExist) {
+		Repository db = cacheMap.Get(location);
+		if (db == null) {
+			lock (LockFor(location)) {
+				db = cacheMap.Get(location);
+				if (db == null) {
+					db = location.Open(mustExist);
+					cacheMap.Put(location, db);
+				}
+				else {
+					db.IncrementOpen();
 				}
 			}
+		}
+		else {
 			db.IncrementOpen();
-			return db;
 		}
+		return db;
+	}
 
-		private void RegisterRepository(RepositoryCache.Key location, Repository db)
+	private void RegisterRepository(RepositoryCache.Key location, Repository db) {
+		using (Repository _ = cacheMap.Put(location, db))
 		{
-			db.IncrementOpen();
-			SoftReference<Repository> newRef = new SoftReference<Repository>(db);
-			Reference<Repository> oldRef = cacheMap.Put(location, newRef);
-			Repository oldDb = oldRef != null ? oldRef.Get() : null;
-			if (oldDb != null)
-			{
-				oldDb.Close();
-			}
+			// old repository is auto-closed
 		}
+	}
 
-		private void UnregisterRepository(RepositoryCache.Key location)
-		{
-			Reference<Repository> oldRef = Sharpen.Collections.Remove(cacheMap, location);
-			Repository oldDb = oldRef != null ? oldRef.Get() : null;
-			if (oldDb != null)
-			{
-				oldDb.Close();
-			}
-		}
+	private Repository UnregisterRepository(RepositoryCache.Key location) {
+		return cacheMap.Remove(location);
+	}
 
-		private void ClearAll()
-		{
-			for (int stage = 0; stage < 2; stage++)
-			{
-				for (Iterator<KeyValuePair<RepositoryCache.Key, Reference<Repository>>> i = cacheMap
-					.EntrySet().Iterator(); i.HasNext(); )
-				{
-					KeyValuePair<RepositoryCache.Key, Reference<Repository>> e = i.Next();
-					Repository db = e.Value.Get();
-					if (db != null)
-					{
-						db.Close();
-					}
-					i.Remove();
-				}
+	private bool IsExpired(Repository db) {
+		return db != null && db.useCnt.Get() <= 0 && (JavaSystem.CurrentTimeMillis() - db.closedAt.Get() > expireAfter);
+	}
+
+	private void UnregisterAndCloseRepository(RepositoryCache.Key location) {
+		lock (LockFor(location)) {
+			Repository oldDb = UnregisterRepository(location);
+			if (oldDb != null) {
+				oldDb.DoClose();
 			}
 		}
+	}
 
-		private RepositoryCache.Lock LockFor(RepositoryCache.Key location)
-		{
-			return openLocks[((int)(((uint)location.GetHashCode()) >> 1)) % openLocks.Length];
+	private Collection<RepositoryCache.Key> GetKeys() {
+		return new ArrayList<RepositoryCache.Key>(cacheMap.KeySet());
+	}
+
+	private void ClearAllExpired() {
+		foreach (Repository db in cacheMap.Values()) {
+			if (IsExpired(db)) {
+				Close(db);
+			}
+		}
+	}
+
+	private void ClearAll() {
+		foreach (RepositoryCache.Key k in cacheMap.KeySet()) {
+			UnregisterAndCloseRepository(k);
+		}
+	}
+
+	private RepositoryCache.Lock LockFor(RepositoryCache.Key location) {
+		return openLocks[(location.GetHashCode() >>> 1) % openLocks.Length];
+	}
+
+	internal class Lock {
+	}
+
+	/*
+	 * Abstract hash key for {@link RepositoryCache} entries.
+	 * <p>
+	 * A Key instance should be lightweight, and implement hashCode() and
+	 * equals() such that two Key instances are equal if they represent the same
+	 * Repository location.
+	 */
+	public interface Key {
+		/*
+		 * Called by {@link RepositoryCache#open(Key)} if it doesn't exist yet.
+		 * <p>
+		 * If a repository does not exist yet in the cache, the cache will call
+		 * this method to acquire a handle to it.
+		 *
+		 * @param mustExist
+		 *            true if the repository must exist in order to be opened;
+		 *            false if a new non-existent repository is permitted to be
+		 *            created (the caller is responsible for calling create).
+		 * @return the new repository instance.
+		 * @throws IOException
+		 *             the repository could not be read (likely its core.version
+		 *             property is not supported).
+		 * @throws RepositoryNotFoundException
+		 *             There is no repository at the given location, only thrown
+		 *             if {@code mustExist} is true.
+		 */
+		Repository Open(bool mustExist);
+	}
+
+	public sealed class KeyLambda(System.Func<bool, Repository> body) : Key {
+		public Repository Open(bool a0) {
+			return body(a0);
+		}
+	}
+
+	/* Location of a Repository, using the standard java.io.File API. */
+	public class FileKey : RepositoryCache.Key {
+		/*
+		 * Obtain a pointer to an exact location on disk.
+		 * <p>
+		 * No guessing is performed, the given location is exactly the GIT_DIR
+		 * directory of the repository.
+		 *
+		 * @param directory
+		 *            location where the repository database is.
+		 * @param fs
+		 *            the file system abstraction which will be necessary to
+		 *            perform certain file system operations.
+		 * @return a key for the given directory.
+		 * @see #lenient(File, FS)
+		 */
+		public static RepositoryCache.FileKey Exact(File directory, FS fs) {
+			return new RepositoryCache.FileKey(directory, fs);
 		}
 
-		private class Lock
-		{
-			// Used only for its monitor.
+		/*
+		 * Obtain a pointer to a location on disk.
+		 * <p>
+		 * The method performs some basic guessing to locate the repository.
+		 * Searched paths are:
+		 * <ol>
+		 * <li>{@code directory} // assume exact match</li>
+		 * <li>{@code directory} + "/.git" // assume working directory</li>
+		 * <li>{@code directory} + ".git" // assume bare</li>
+		 * </ol>
+		 *
+		 * @param directory
+		 *            location where the repository database might be.
+		 * @param fs
+		 *            the file system abstraction which will be necessary to
+		 *            perform certain file system operations.
+		 * @return a key for the given directory.
+		 * @see #exact(File, FS)
+		 */
+		public static RepositoryCache.FileKey Lenient(File directory, FS fs) {
+			File gitdir = Resolve(directory, fs);
+			return new RepositoryCache.FileKey(gitdir != null ? gitdir : directory, fs);
 		}
 
-		/// <summary>
-		/// Abstract hash key for
-		/// <see cref="RepositoryCache">RepositoryCache</see>
-		/// entries.
-		/// <p>
-		/// A Key instance should be lightweight, and implement hashCode() and
-		/// equals() such that two Key instances are equal if they represent the same
-		/// Repository location.
-		/// </summary>
-		public interface Key
-		{
-			/// <summary>
-			/// Called by
-			/// <see cref="RepositoryCache.Open(Key)">RepositoryCache.Open(Key)</see>
-			/// if it doesn't exist yet.
-			/// <p>
-			/// If a repository does not exist yet in the cache, the cache will call
-			/// this method to acquire a handle to it.
-			/// </summary>
-			/// <param name="mustExist">
-			/// true if the repository must exist in order to be opened;
-			/// false if a new non-existent repository is permitted to be
-			/// created (the caller is responsible for calling create).
-			/// </param>
-			/// <returns>the new repository instance.</returns>
-			/// <exception cref="System.IO.IOException">
-			/// the repository could not be read (likely its core.version
-			/// property is not supported).
-			/// </exception>
-			/// <exception cref="NGit.Errors.RepositoryNotFoundException">
-			/// There is no repository at the given location, only thrown
-			/// if
-			/// <code>mustExist</code>
-			/// is true.
-			/// </exception>
-			Repository Open(bool mustExist);
+		internal readonly File path;
+
+		internal readonly FS fs;
+
+		/*
+		 * Create a pointer to a location on disk.
+		 *
+		 * @param directory
+		 *            exact location of the repository.
+		 * @param fs
+		 *            the file system abstraction which will be necessary to
+		 *            perform certain file system operations.
+		 */
+		protected internal FileKey(File directory, FS fs) {
+			path = Canonical(directory);
+			this.fs = fs;
 		}
 
-		/// <summary>Location of a Repository, using the standard java.io.File API.</summary>
-		/// <remarks>Location of a Repository, using the standard java.io.File API.</remarks>
-		public class FileKey : RepositoryCache.Key
-		{
-			/// <summary>Obtain a pointer to an exact location on disk.</summary>
-			/// <remarks>
-			/// Obtain a pointer to an exact location on disk.
-			/// <p>
-			/// No guessing is performed, the given location is exactly the GIT_DIR
-			/// directory of the repository.
-			/// </remarks>
-			/// <param name="directory">location where the repository database is.</param>
-			/// <param name="fs">
-			/// the file system abstraction which will be necessary to
-			/// perform certain file system operations.
-			/// </param>
-			/// <returns>a key for the given directory.</returns>
-			/// <seealso cref="Lenient(Sharpen.FilePath, NGit.Util.FS)">Lenient(Sharpen.FilePath, NGit.Util.FS)
-			/// 	</seealso>
-			public static RepositoryCache.FileKey Exact(FilePath directory, FS fs)
-			{
-				return new RepositoryCache.FileKey(directory, fs);
+		internal static File Canonical(File path) {
+			try {
+				return path.GetCanonicalFile();
 			}
-
-			/// <summary>Obtain a pointer to a location on disk.</summary>
-			/// <remarks>
-			/// Obtain a pointer to a location on disk.
-			/// <p>
-			/// The method performs some basic guessing to locate the repository.
-			/// Searched paths are:
-			/// <ol>
-			/// <li>
-			/// <code>directory</code>
-			/// // assume exact match</li>
-			/// <li>
-			/// <code>directory</code>
-			/// + "/.git" // assume working directory</li>
-			/// <li>
-			/// <code>directory</code>
-			/// + ".git" // assume bare</li>
-			/// </ol>
-			/// </remarks>
-			/// <param name="directory">location where the repository database might be.</param>
-			/// <param name="fs">
-			/// the file system abstraction which will be necessary to
-			/// perform certain file system operations.
-			/// </param>
-			/// <returns>a key for the given directory.</returns>
-			/// <seealso cref="Exact(Sharpen.FilePath, NGit.Util.FS)">Exact(Sharpen.FilePath, NGit.Util.FS)
-			/// 	</seealso>
-			public static RepositoryCache.FileKey Lenient(FilePath directory, FS fs)
-			{
-				FilePath gitdir = Resolve(directory, fs);
-				return new RepositoryCache.FileKey(gitdir != null ? gitdir : directory, fs);
+			catch (System.IO.IOException e) {
+				return path.GetAbsoluteFile();
 			}
+		}
 
-			private readonly FilePath path;
+		/*
+		 * Get directory containing the repository database
+		 *
+		 * @return directory containing the repository database.
+		 */
+		public File GetFile() {
+			return path;
+		}
 
-			private readonly FS fs;
-
-			/// <param name="directory">exact location of the repository.</param>
-			/// <param name="fs">
-			/// the file system abstraction which will be necessary to
-			/// perform certain file system operations.
-			/// </param>
-			protected internal FileKey(FilePath directory, FS fs)
-			{
-				path = Canonical(directory);
-				this.fs = fs;
+		public virtual Repository Open(bool mustExist) {
+			if (mustExist && !IsGitRepository(path, fs)) {
+				throw new RepositoryNotFoundException(path);
 			}
+			return new FileRepository(path);
+		}
 
-			private static FilePath Canonical(FilePath path)
-			{
-				try
-				{
-					return path.GetCanonicalFile();
-				}
-				catch (IOException)
-				{
-					return path.GetAbsoluteFile();
-				}
+		public override int GetHashCode() {
+			return path.GetHashCode();
+		}
+
+		public override bool Equals(object o) {
+			return o is RepositoryCache.FileKey && path.Equals(((RepositoryCache.FileKey)o).path);
+		}
+
+		public override string ToString() {
+			return path.ToString();
+		}
+
+		/*
+		 * Guess if a directory contains a Git repository.
+		 * <p>
+		 * This method guesses by looking for the existence of some key files
+		 * and directories.
+		 *
+		 * @param dir
+		 *            the location of the directory to examine.
+		 * @param fs
+		 *            the file system abstraction which will be necessary to
+		 *            perform certain file system operations.
+		 * @return true if the directory "looks like" a Git repository; false if
+		 *         it doesn't look enough like a Git directory to really be a
+		 *         Git directory.
+		 */
+		public static bool IsGitRepository(File dir, FS fs) {
+			// check if common-dir available or fallback to git-dir
+			File commonDir;
+			try {
+				commonDir = fs.GetCommonDir(dir);
 			}
-
-			/// <returns>location supplied to the constructor.</returns>
-			public FilePath GetFile()
-			{
-				return path;
+			catch (System.IO.IOException e) {
+				commonDir = null;
 			}
-
-			/// <exception cref="System.IO.IOException"></exception>
-			public virtual Repository Open(bool mustExist)
-			{
-				if (mustExist && !IsGitRepository(path, fs))
-				{
-					throw new RepositoryNotFoundException(path);
-				}
-				return new FileRepository(path);
+			if (commonDir == null) {
+				commonDir = dir;
 			}
+			return fs.Resolve(commonDir, Constants.OBJECTS).Exists() && fs.Resolve(commonDir, "refs").Exists() && (fs.Resolve(commonDir, Constants.REFTABLE).Exists() || IsValidHead(new File(commonDir, Constants.HEAD)));
+		}
 
-			public override int GetHashCode()
-			{
-				return path.GetHashCode();
-			}
+		internal static bool IsValidHead(File head) {
+			string @ref = ReadFirstLine(head);
+			return @ref != null && (@ref.StartsWithOrdinal("ref: refs/") || ObjectId.IsId(@ref));
+			//$NON-NLS-1$
+		}
 
-			public override bool Equals(object o)
-			{
-				return o is RepositoryCache.FileKey && path.Equals(((RepositoryCache.FileKey)o).path
-					);
-			}
-
-			public override string ToString()
-			{
-				return path.ToString();
-			}
-
-			/// <summary>Guess if a directory contains a Git repository.</summary>
-			/// <remarks>
-			/// Guess if a directory contains a Git repository.
-			/// <p>
-			/// This method guesses by looking for the existence of some key files
-			/// and directories.
-			/// </remarks>
-			/// <param name="dir">the location of the directory to examine.</param>
-			/// <param name="fs">
-			/// the file system abstraction which will be necessary to
-			/// perform certain file system operations.
-			/// </param>
-			/// <returns>
-			/// true if the directory "looks like" a Git repository; false if
-			/// it doesn't look enough like a Git directory to really be a
-			/// Git directory.
-			/// </returns>
-			public static bool IsGitRepository(FilePath dir, FS fs)
-			{
-				return fs.Resolve(dir, "objects").Exists() && fs.Resolve(dir, "refs").Exists() &&
-					 IsValidHead(new FilePath(dir, Constants.HEAD));
-			}
-
-			private static bool IsValidHead(FilePath head)
-			{
-				string @ref = ReadFirstLine(head);
-				return @ref != null && (@ref.StartsWith("ref: refs/") || ObjectId.IsId(@ref));
-			}
-
-			private static string ReadFirstLine(FilePath head)
-			{
-				try
-				{
-					byte[] buf = IOUtil.ReadFully(head, 4096);
-					int n = buf.Length;
-					if (n == 0)
-					{
-						return null;
-					}
-					if (buf[n - 1] == '\n')
-					{
-						n--;
-					}
-					return RawParseUtils.Decode(buf, 0, n);
-				}
-				catch (IOException)
-				{
+		internal static string ReadFirstLine(File head) {
+			try {
+				byte[] buf = IO.ReadFully(head, 4096);
+				int n = buf.Length;
+				if (n == 0) {
 					return null;
 				}
+				if (buf[n - 1] == '\n') {
+					n--;
+				}
+				return RawParseUtils.Decode(buf, 0, n);
 			}
-
-			/// <summary>Guess the proper path for a Git repository.</summary>
-			/// <remarks>
-			/// Guess the proper path for a Git repository.
-			/// <p>
-			/// The method performs some basic guessing to locate the repository.
-			/// Searched paths are:
-			/// <ol>
-			/// <li>
-			/// <code>directory</code>
-			/// // assume exact match</li>
-			/// <li>
-			/// <code>directory</code>
-			/// + "/.git" // assume working directory</li>
-			/// <li>
-			/// <code>directory</code>
-			/// + ".git" // assume bare</li>
-			/// </ol>
-			/// </remarks>
-			/// <param name="directory">location to guess from. Several permutations are tried.</param>
-			/// <param name="fs">
-			/// the file system abstraction which will be necessary to
-			/// perform certain file system operations.
-			/// </param>
-			/// <returns>
-			/// the actual directory location if a better match is found;
-			/// null if there is no suitable match.
-			/// </returns>
-			public static FilePath Resolve(FilePath directory, FS fs)
-			{
-				if (IsGitRepository(directory, fs))
-				{
-					return directory;
-				}
-				if (IsGitRepository(new FilePath(directory, Constants.DOT_GIT), fs))
-				{
-					return new FilePath(directory, Constants.DOT_GIT);
-				}
-				string name = directory.GetName();
-				FilePath parent = directory.GetParentFile();
-				if (IsGitRepository(new FilePath(parent, name + Constants.DOT_GIT_EXT), fs))
-				{
-					return new FilePath(parent, name + Constants.DOT_GIT_EXT);
-				}
+			catch (System.IO.IOException e) {
 				return null;
 			}
+		}
+
+		/*
+		 * Guess the proper path for a Git repository.
+		 * <p>
+		 * The method performs some basic guessing to locate the repository.
+		 * Searched paths are:
+		 * <ol>
+		 * <li>{@code directory} // assume exact match</li>
+		 * <li>{@code directory} + "/.git" // assume working directory</li>
+		 * <li>{@code directory} + ".git" // assume bare</li>
+		 * </ol>
+		 *
+		 * @param directory
+		 *            location to guess from. Several permutations are tried.
+		 * @param fs
+		 *            the file system abstraction which will be necessary to
+		 *            perform certain file system operations.
+		 * @return the actual directory location if a better match is found;
+		 *         null if there is no suitable match.
+		 */
+		public static File Resolve(File directory, FS fs) {
+			// the folder itself
+			if (IsGitRepository(directory, fs)) {
+				return directory;
+			}
+			// the .git subfolder or file (reference)
+			File dotDir = new File(directory, Constants.DOT_GIT);
+			if (dotDir.IsFile()) {
+				try {
+					File refDir = BaseRepositoryBuilder.GetSymRef(directory, dotDir, fs);
+					if (refDir != null && IsGitRepository(refDir, fs)) {
+						return refDir;
+					}
+				}
+				catch (System.IO.IOException ignored) {
+					// Continue searching if gitdir ref isn't found
+				}
+			}
+			else if (IsGitRepository(dotDir, fs)) {
+				return dotDir;
+			}
+			// the folder extended with .git (bare)
+			File bareDir = new File(directory.GetParentFile(), directory.GetName() + Constants.DOT_GIT_EXT);
+			if (IsGitRepository(bareDir, fs)) {
+				return bareDir;
+			}
+			return null;
 		}
 	}
 }

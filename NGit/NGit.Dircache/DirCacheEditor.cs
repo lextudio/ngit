@@ -1,314 +1,400 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2008, 2009, Google Inc.
+ * Copyright (C) 2008, 2020 Shawn O. Pearce <spearce@spearce.org> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Dircache;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System;
-using System.Collections.Generic;
-using NGit;
-using NGit.Dircache;
-using NGit.Internal;
 using Sharpen;
+using Constants = NGit.Constants;
+using FileMode = NGit.FileMode;
+using JGitText = NGit.Internal.JGitText;
+using Paths = NGit.Util.Paths;
 
-namespace NGit.Dircache
-{
-	/// <summary>
-	/// Updates a
-	/// <see cref="DirCache">DirCache</see>
-	/// by supplying discrete edit commands.
-	/// <p>
-	/// An editor updates a DirCache by taking a list of
-	/// <see cref="PathEdit">PathEdit</see>
-	/// commands
-	/// and executing them against the entries of the destination cache to produce a
-	/// new cache. This edit style allows applications to insert a few commands and
-	/// then have the editor compute the proper entry indexes necessary to perform an
-	/// efficient in-order update of the index records. This can be easier to use
-	/// than
-	/// <see cref="DirCacheBuilder">DirCacheBuilder</see>
-	/// .
-	/// <p>
-	/// </summary>
-	/// <seealso cref="DirCacheBuilder">DirCacheBuilder</seealso>
-	public class DirCacheEditor : BaseDirCacheEditor
-	{
-		private sealed class _IComparer_71 : IComparer<DirCacheEditor.PathEdit>
-		{
-			public _IComparer_71()
-			{
+/*
+ * Updates a {@link org.eclipse.jgit.dircache.DirCache} by supplying discrete
+ * edit commands.
+ * <p>
+ * An editor updates a DirCache by taking a list of
+ * {@link org.eclipse.jgit.dircache.DirCacheEditor.PathEdit} commands and
+ * executing them against the entries of the destination cache to produce a new
+ * cache. This edit style allows applications to insert a few commands and then
+ * have the editor compute the proper entry indexes necessary to perform an
+ * efficient in-order update of the index records. This can be easier to use
+ * than {@link org.eclipse.jgit.dircache.DirCacheBuilder}.
+ *
+ * @see DirCacheBuilder
+ */
+public class DirCacheEditor : BaseDirCacheEditor {
+	private static readonly Comparator<DirCacheEditor.PathEdit> EDIT_CMP = new ComparatorLambda<DirCacheEditor.PathEdit>((o1, o2) => {
+		byte[] a = o1.path;
+		byte[] b = o2.path;
+		return DirCache.Cmp(a, a.Length, b, b.Length);
+	});
+
+	private readonly List<DirCacheEditor.PathEdit> edits;
+
+	private int editIdx;
+
+	/*
+	 * Construct a new editor.
+	 *
+	 * @param dc
+	 *            the cache this editor will eventually update.
+	 * @param ecnt
+	 *            estimated number of entries the editor will have upon
+	 *            completion. This sizes the initial entry table.
+	 */
+	protected internal DirCacheEditor(DirCache dc, int ecnt) : base(dc, ecnt) {
+		edits = new ArrayList<DirCacheEditor.PathEdit>();
+	}
+
+	/*
+	 * Append one edit command to the list of commands to be applied.
+	 * <p>
+	 * Edit commands may be added in any order chosen by the application. They
+	 * are automatically rearranged by the builder to provide the most efficient
+	 * update possible.
+	 *
+	 * @param edit
+	 *            another edit command.
+	 */
+	public virtual void Add(DirCacheEditor.PathEdit edit) {
+		edits.Add(edit);
+	}
+
+	public override bool Commit() {
+		if (edits.IsEmpty()) {
+			// No changes? Don't rewrite the index.
+			//
+			cache.Unlock();
+			return true;
+		}
+		return base.Commit();
+	}
+
+	public override void Finish() {
+		if (!edits.IsEmpty()) {
+			ApplyEdits();
+			Replace();
+		}
+	}
+
+	private void ApplyEdits() {
+		Collections.Sort<DirCacheEditor.PathEdit>(edits, EDIT_CMP);
+		editIdx = 0;
+		int maxIdx = cache.GetEntryCount();
+		int lastIdx = 0;
+		while (editIdx < edits.Size()) {
+			DirCacheEditor.PathEdit e = edits.Get(editIdx++);
+			int eIdx = cache.FindEntry(lastIdx, e.path, e.path.Length);
+			bool missing = eIdx < 0;
+			if (eIdx < 0) {
+				eIdx = -(eIdx + 1);
 			}
-
-			public int Compare(DirCacheEditor.PathEdit o1, DirCacheEditor.PathEdit o2)
-			{
-				byte[] a = o1.path;
-				byte[] b = o2.path;
-				return DirCache.Cmp(a, a.Length, b, b.Length);
+			int cnt = JavaMath.Min(eIdx, maxIdx) - lastIdx;
+			if (cnt > 0) {
+				FastKeep(lastIdx, cnt);
 			}
-		}
-
-		private static readonly IComparer<DirCacheEditor.PathEdit> EDIT_CMP = new _IComparer_71
-			();
-
-		private readonly IList<DirCacheEditor.PathEdit> edits;
-
-		/// <summary>Construct a new editor.</summary>
-		/// <remarks>Construct a new editor.</remarks>
-		/// <param name="dc">the cache this editor will eventually update.</param>
-		/// <param name="ecnt">
-		/// estimated number of entries the editor will have upon
-		/// completion. This sizes the initial entry table.
-		/// </param>
-		protected internal DirCacheEditor(DirCache dc, int ecnt) : base(dc, ecnt)
-		{
-			edits = new AList<DirCacheEditor.PathEdit>();
-		}
-
-		/// <summary>Append one edit command to the list of commands to be applied.</summary>
-		/// <remarks>
-		/// Append one edit command to the list of commands to be applied.
-		/// <p>
-		/// Edit commands may be added in any order chosen by the application. They
-		/// are automatically rearranged by the builder to provide the most efficient
-		/// update possible.
-		/// </remarks>
-		/// <param name="edit">another edit command.</param>
-		public virtual void Add(DirCacheEditor.PathEdit edit)
-		{
-			edits.AddItem(edit);
-		}
-
-		/// <exception cref="System.IO.IOException"></exception>
-		public override bool Commit()
-		{
-			if (edits.IsEmpty())
-			{
-				// No changes? Don't rewrite the index.
-				//
-				cache.Unlock();
-				return true;
-			}
-			return base.Commit();
-		}
-
-		public override void Finish()
-		{
-			if (!edits.IsEmpty())
-			{
-				ApplyEdits();
-				Replace();
-			}
-		}
-
-		private void ApplyEdits()
-		{
-			edits.Sort(EDIT_CMP);
-			int maxIdx = cache.GetEntryCount();
-			int lastIdx = 0;
-			foreach (DirCacheEditor.PathEdit e in edits)
-			{
-				int eIdx = cache.FindEntry(e.path, e.path.Length);
-				bool missing = eIdx < 0;
-				if (eIdx < 0)
-				{
-					eIdx = -(eIdx + 1);
-				}
-				int cnt = Math.Min(eIdx, maxIdx) - lastIdx;
-				if (cnt > 0)
-				{
-					FastKeep(lastIdx, cnt);
-				}
+			if (e is DirCacheEditor.DeletePath) {
 				lastIdx = missing ? eIdx : cache.NextEntry(eIdx);
-				if (e is DirCacheEditor.DeletePath)
-				{
-					continue;
+				continue;
+			}
+			if (e is DirCacheEditor.DeleteTree) {
+				lastIdx = cache.NextEntry(e.path, e.path.Length, eIdx);
+				continue;
+			}
+			if (missing) {
+				DirCacheEntry ent = new DirCacheEntry(e.path);
+				e.Apply(ent);
+				if (ent.GetRawMode() == 0) {
+					throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().fileModeNotSetForPath, ent.GetPathString()));
 				}
-				if (e is DirCacheEditor.DeleteTree)
-				{
-					lastIdx = cache.NextEntry(e.path, e.path.Length, eIdx);
-					continue;
-				}
-				DirCacheEntry ent;
-				if (missing)
-				{
-					ent = new DirCacheEntry(e.path);
-					e.Apply(ent);
-					if (ent.RawMode == 0)
-					{
-						throw new ArgumentException(MessageFormat.Format(JGitText.Get().fileModeNotSetForPath
-							, ent.PathString));
-					}
-				}
-				else
-				{
-					ent = cache.GetEntry(eIdx);
-					e.Apply(ent);
-				}
+				lastIdx = e.replace ? DeleteOverlappingSubtree(ent, eIdx) : eIdx;
 				FastAdd(ent);
 			}
-			int cnt_1 = maxIdx - lastIdx;
-			if (cnt_1 > 0)
-			{
-				FastKeep(lastIdx, cnt_1);
+			else {
+				lastIdx = cache.NextEntry(eIdx);
+				if (lastIdx > eIdx + 1) {
+					// Apply to all entries of the current path (different
+					// stages). If any apply() resets the stage to STAGE_0, take
+					// only that entry and omit all others.
+					DirCacheEntry[] tmp = new DirCacheEntry[lastIdx - eIdx];
+					int n = 0;
+					for (int i = eIdx; i < lastIdx; i++) {
+						DirCacheEntry ent = cache.GetEntry(i);
+						e.Apply(ent);
+						if (ent.GetStage() == DirCacheEntry.STAGE_0) {
+							FastAdd(ent);
+							n = 0;
+							break;
+						}
+						tmp[n++] = ent;
+					}
+					for (int i = 0; i < n; i++) {
+						FastAdd(tmp[i]);
+					}
+				}
+				else {
+					DirCacheEntry ent = cache.GetEntry(eIdx);
+					e.Apply(ent);
+					FastAdd(ent);
+				}
 			}
 		}
-
-		/// <summary>Any index record update.</summary>
-		/// <remarks>
-		/// Any index record update.
-		/// <p>
-		/// Applications should subclass and provide their own implementation for the
-		/// <see cref="Apply(DirCacheEntry)">Apply(DirCacheEntry)</see>
-		/// method. The editor will invoke apply once
-		/// for each record in the index which matches the path name. If there are
-		/// multiple records (for example in stages 1, 2 and 3), the edit instance
-		/// will be called multiple times, once for each stage.
-		/// </remarks>
-		public abstract class PathEdit
-		{
-			internal readonly byte[] path;
-
-			/// <summary>Create a new update command by path name.</summary>
-			/// <remarks>Create a new update command by path name.</remarks>
-			/// <param name="entryPath">path of the file within the repository.</param>
-			public PathEdit(string entryPath)
-			{
-				path = Constants.Encode(entryPath);
-			}
-
-			/// <summary>Create a new update command for an existing entry instance.</summary>
-			/// <remarks>Create a new update command for an existing entry instance.</remarks>
-			/// <param name="ent">
-			/// entry instance to match path of. Only the path of this
-			/// entry is actually considered during command evaluation.
-			/// </param>
-			public PathEdit(DirCacheEntry ent)
-			{
-				path = ent.path;
-			}
-
-			/// <summary>Apply the update to a single cache entry matching the path.</summary>
-			/// <remarks>
-			/// Apply the update to a single cache entry matching the path.
-			/// <p>
-			/// After apply is invoked the entry is added to the output table, and
-			/// will be included in the new index.
-			/// </remarks>
-			/// <param name="ent">
-			/// the entry being processed. All fields are zeroed out if
-			/// the path is a new path in the index.
-			/// </param>
-			public abstract void Apply(DirCacheEntry ent);
+		int cnt_1 = maxIdx - lastIdx;
+		if (cnt_1 > 0) {
+			FastKeep(lastIdx, cnt_1);
 		}
+	}
 
-		/// <summary>Deletes a single file entry from the index.</summary>
-		/// <remarks>
-		/// Deletes a single file entry from the index.
-		/// <p>
-		/// This deletion command removes only a single file at the given location,
-		/// but removes multiple stages (if present) for that path. To remove a
-		/// complete subtree use
-		/// <see cref="DeleteTree">DeleteTree</see>
-		/// instead.
-		/// </remarks>
-		/// <seealso cref="DeleteTree">DeleteTree</seealso>
-		public sealed class DeletePath : DirCacheEditor.PathEdit
-		{
-			/// <summary>Create a new deletion command by path name.</summary>
-			/// <remarks>Create a new deletion command by path name.</remarks>
-			/// <param name="entryPath">path of the file within the repository.</param>
-			public DeletePath(string entryPath) : base(entryPath)
-			{
+	private int DeleteOverlappingSubtree(DirCacheEntry ent, int eIdx) {
+		byte[] entPath = ent.path;
+		int entLen = entPath.Length;
+		// Delete any file that was previously processed and overlaps
+		// the parent directory for the new entry. Since the editor
+		// always processes entries in path order, binary search back
+		// for the overlap for each parent directory.
+		for (int p = Pdir(entPath, entLen); p > 0; p = Pdir(entPath, p)) {
+			int i = FindEntry(entPath, p);
+			if (i >= 0) {
+				// A file does overlap, delete the file from the array.
+				// No other parents can have overlaps as the file should
+				// have taken care of that itself.
+				int n = --entryCnt - i;
+				JavaSystem.Arraycopy(entries, i + 1, entries, i, n);
+				break;
 			}
-
-			/// <summary>Create a new deletion command for an existing entry instance.</summary>
-			/// <remarks>Create a new deletion command for an existing entry instance.</remarks>
-			/// <param name="ent">
-			/// entry instance to remove. Only the path of this entry is
-			/// actually considered during command evaluation.
-			/// </param>
-			public DeletePath(DirCacheEntry ent) : base(ent)
-			{
-			}
-
-			public override void Apply(DirCacheEntry ent)
-			{
-				throw new NotSupportedException(JGitText.Get().noApplyInDelete);
+			// If at least one other entry already exists in this parent
+			// directory there is no need to continue searching up the tree.
+			i = -(i + 1);
+			if (i < entryCnt && InDir(entries[i], entPath, p)) {
+				break;
 			}
 		}
+		int maxEnt = cache.GetEntryCount();
+		if (eIdx >= maxEnt) {
+			return maxEnt;
+		}
+		DirCacheEntry next = cache.GetEntry(eIdx);
+		if (Paths.Compare(next.path, 0, next.path.Length, 0, entPath, 0, entLen, FileMode.TYPE_TREE) < 0) {
+			// Next DirCacheEntry sorts before new entry as tree. Defer a
+			// DeleteTree command to delete any entries if they exist. This
+			// case only happens for A, A.c, A/c type of conflicts (rare).
+			InsertEdit(new DirCacheEditor.DeleteTree(entPath));
+			return eIdx;
+		}
+		// Next entry may be contained by the entry-as-tree, skip if so.
+		while (eIdx < maxEnt && InDir(cache.GetEntry(eIdx), entPath, entLen)) {
+			eIdx++;
+		}
+		return eIdx;
+	}
 
-		/// <summary>Recursively deletes all paths under a subtree.</summary>
-		/// <remarks>
-		/// Recursively deletes all paths under a subtree.
-		/// <p>
-		/// This deletion command is more generic than
-		/// <see cref="DeletePath">DeletePath</see>
-		/// as it can
-		/// remove all records which appear recursively under the same subtree.
-		/// Multiple stages are removed (if present) for any deleted entry.
-		/// <p>
-		/// This command will not remove a single file entry. To remove a single file
-		/// use
-		/// <see cref="DeletePath">DeletePath</see>
-		/// .
-		/// </remarks>
-		/// <seealso cref="DeletePath">DeletePath</seealso>
-		public sealed class DeleteTree : DirCacheEditor.PathEdit
-		{
-			/// <summary>Create a new tree deletion command by path name.</summary>
-			/// <remarks>Create a new tree deletion command by path name.</remarks>
-			/// <param name="entryPath">
-			/// path of the subtree within the repository. If the path
-			/// does not end with "/" a "/" is implicitly added to ensure
-			/// only the subtree's contents are matched by the command.
-			/// The special case "" (not "/"!) deletes all entries.
-			/// </param>
-			public DeleteTree(string entryPath) : base((entryPath.EndsWith("/") || entryPath.
-				Length == 0) ? entryPath : entryPath + "/")
-			{
+	private int FindEntry(byte[] p, int pLen) {
+		int low = 0;
+		int high = entryCnt;
+		while (low < high) {
+			int mid = (low + high) >>> 1;
+			int cmp = DirCache.Cmp(p, pLen, entries[mid]);
+			if (cmp < 0) {
+				high = mid;
 			}
+			else if (cmp == 0) {
+				while (mid > 0 && DirCache.Cmp(p, pLen, entries[mid - 1]) == 0) {
+					mid--;
+				}
+				return mid;
+			}
+			else {
+				low = mid + 1;
+			}
+		}
+		return -(low + 1);
+	}
 
-			public override void Apply(DirCacheEntry ent)
-			{
-				throw new NotSupportedException(JGitText.Get().noApplyInDelete);
+	private void InsertEdit(DirCacheEditor.DeleteTree d) {
+		for (int i = editIdx; i < edits.Size(); i++) {
+			int cmp = EDIT_CMP.Compare(d, edits.Get(i));
+			if (cmp < 0) {
+				edits.Add(i, d);
+				return;
 			}
+			else if (cmp == 0) {
+				return;
+			}
+		}
+		edits.Add(d);
+	}
+
+	private static bool InDir(DirCacheEntry e, byte[] path, int pLen) {
+		return e.path.Length > pLen && e.path[pLen] == '/' && DirCacheTree.Peq(path, e.path, pLen);
+	}
+
+	private static int Pdir(byte[] path, int e) {
+		for (e--; e > 0; e--) {
+			if (path[e] == '/') {
+				return e;
+			}
+		}
+		return 0;
+	}
+
+	/*
+	 * Any index record update.
+	 * <p>
+	 * Applications should subclass and provide their own implementation for the
+	 * {@link #apply(DirCacheEntry)} method. The editor will invoke apply once
+	 * for each record in the index which matches the path name. If there are
+	 * multiple records (for example in stages 1, 2 and 3), the edit instance
+	 * will be called multiple times, once for each stage. If any of these calls
+	 * resets the stage to 0, only this entry will be taken and entries for
+	 * other stages are discarded.
+	 */
+	public abstract class PathEdit {
+		internal readonly byte[] path;
+
+		internal bool replace = true;
+
+		/*
+		 * Create a new update command by path name.
+		 *
+		 * @param entryPath
+		 *            path of the file within the repository.
+		 */
+		public PathEdit(string entryPath) {
+			path = Constants.Encode(entryPath);
+		}
+
+		internal PathEdit(byte[] path) {
+			this.path = path;
+		}
+
+		/*
+		 * Create a new update command for an existing entry instance.
+		 *
+		 * @param ent
+		 *            entry instance to match path of. Only the path of this
+		 *            entry is actually considered during command evaluation.
+		 */
+		public PathEdit(DirCacheEntry ent) {
+			path = ent.path;
+		}
+
+		/*
+		 * Configure if a file can replace a directory (or vice versa).
+		 * <p>
+		 * Default is {@code true} as this is usually the desired behavior.
+		 *
+		 * @param ok
+		 *            if true a file can replace a directory, or a directory can
+		 *            replace a file.
+		 * @return {@code this}
+		 * @since 4.2
+		 */
+		public virtual DirCacheEditor.PathEdit SetReplace(bool ok) {
+			replace = ok;
+			return this;
+		}
+
+		/*
+		 * Apply the update to a single cache entry matching the path.
+		 * <p>
+		 * After apply is invoked the entry is added to the output table, and
+		 * will be included in the new index.
+		 *
+		 * @param ent
+		 *            the entry being processed. All fields are zeroed out if
+		 *            the path is a new path in the index.
+		 */
+		public abstract void Apply(DirCacheEntry ent);
+
+		public override string ToString() {
+			string p = DirCacheEntry.ToString(path);
+			return this.GetType().GetSimpleName() + '[' + p + ']';
+		}
+	}
+
+	/*
+	 * Deletes a single file entry from the index.
+	 * <p>
+	 * This deletion command removes only a single file at the given location,
+	 * but removes multiple stages (if present) for that path. To remove a
+	 * complete subtree use {@link DeleteTree} instead.
+	 *
+	 * @see DeleteTree
+	 */
+	public sealed class DeletePath : DirCacheEditor.PathEdit {
+		/*
+		 * Create a new deletion command by path name.
+		 *
+		 * @param entryPath
+		 *            path of the file within the repository.
+		 */
+		public DeletePath(string entryPath) : base(entryPath) {
+		}
+
+		/*
+		 * Create a new deletion command for an existing entry instance.
+		 *
+		 * @param ent
+		 *            entry instance to remove. Only the path of this entry is
+		 *            actually considered during command evaluation.
+		 */
+		public DeletePath(DirCacheEntry ent) : base(ent) {
+		}
+
+		public override void Apply(DirCacheEntry ent) {
+			throw new System.NotSupportedException(JGitText.Get().noApplyInDelete);
+		}
+	}
+
+	/*
+	 * Recursively deletes all paths under a subtree.
+	 * <p>
+	 * This deletion command is more generic than {@link DeletePath} as it can
+	 * remove all records which appear recursively under the same subtree.
+	 * Multiple stages are removed (if present) for any deleted entry.
+	 * <p>
+	 * This command will not remove a single file entry. To remove a single file
+	 * use {@link DeletePath}.
+	 *
+	 * @see DeletePath
+	 */
+	public sealed class DeleteTree : DirCacheEditor.PathEdit {
+		/*
+		 * Create a new tree deletion command by path name.
+		 *
+		 * @param entryPath
+		 *            path of the subtree within the repository. If the path
+		 *            does not end with "/" a "/" is implicitly added to ensure
+		 *            only the subtree's contents are matched by the command.
+		 *            The special case "" (not "/"!) deletes all entries.
+		 */
+		public DeleteTree(string entryPath) : base(entryPath.IsEmpty() || entryPath[entryPath.Length - 1] == '/' ? entryPath : entryPath + '/') {
+		}
+
+		internal DeleteTree(byte[] path) : base(AppendSlash(path)) {
+		}
+
+		internal static byte[] AppendSlash(byte[] path) {
+			int n = path.Length;
+			if (n > 0 && path[n - 1] != '/') {
+				byte[] r = new byte[n + 1];
+				JavaSystem.Arraycopy(path, 0, r, 0, n);
+				r[n] = unchecked((byte)('/'));
+				return r;
+			}
+			return path;
+		}
+
+		public override void Apply(DirCacheEntry ent) {
+			throw new System.NotSupportedException(JGitText.Get().noApplyInDelete);
 		}
 	}
 }

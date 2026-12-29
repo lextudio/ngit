@@ -1,392 +1,273 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2007, Robin Rosenberg <robin.rosenberg@dewire.com>
+ * Copyright (C) 2006-2008, Shawn O. Pearce <spearce@spearce.org> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using NGit;
 using Sharpen;
 
-namespace NGit
-{
-	/// <summary>Constants describing various file modes recognized by GIT.</summary>
-	/// <remarks>
-	/// Constants describing various file modes recognized by GIT.
-	/// <p>
-	/// GIT uses a subset of the available UNIX file permission bits. The
-	/// <code>FileMode</code> class provides access to constants defining the modes
-	/// actually used by GIT.
-	/// </p>
-	/// </remarks>
-	public abstract class FileMode
-	{
-		/// <summary>Mask to apply to a file mode to obtain its type bits.</summary>
-		/// <remarks>Mask to apply to a file mode to obtain its type bits.</remarks>
-		/// <seealso cref="TYPE_TREE">TYPE_TREE</seealso>
-		/// <seealso cref="TYPE_SYMLINK">TYPE_SYMLINK</seealso>
-		/// <seealso cref="TYPE_FILE">TYPE_FILE</seealso>
-		/// <seealso cref="TYPE_GITLINK">TYPE_GITLINK</seealso>
-		/// <seealso cref="TYPE_MISSING">TYPE_MISSING</seealso>
-		public const int TYPE_MASK = 0xf000;
+/*
+ * Constants describing various file modes recognized by GIT.
+ * <p>
+ * GIT uses a subset of the available UNIX file permission bits. The
+ * <code>FileMode</code> class provides access to constants defining the modes
+ * actually used by GIT.
+ * </p>
+ */
+public abstract class FileMode {
+	/*
+	 * Mask to apply to a file mode to obtain its type bits.
+	 *
+	 * @see #TYPE_TREE
+	 * @see #TYPE_SYMLINK
+	 * @see #TYPE_FILE
+	 * @see #TYPE_GITLINK
+	 * @see #TYPE_MISSING
+	 */
+	public const int TYPE_MASK = 61440;
 
-		/// <summary>
-		/// Bit pattern for
-		/// <see cref="TYPE_MASK">TYPE_MASK</see>
-		/// matching
-		/// <see cref="TREE">TREE</see>
-		/// .
-		/// </summary>
-		public const int TYPE_TREE = 0x4000;
+	/* Bit pattern for {@link #TYPE_MASK} matching {@link #TREE}. */
+	public const int TYPE_TREE = 16384;
 
-		/// <summary>
-		/// Bit pattern for
-		/// <see cref="TYPE_MASK">TYPE_MASK</see>
-		/// matching
-		/// <see cref="SYMLINK">SYMLINK</see>
-		/// .
-		/// </summary>
-		public const int TYPE_SYMLINK = 0xa000;
+	/* Bit pattern for {@link #TYPE_MASK} matching {@link #SYMLINK}. */
+	public const int TYPE_SYMLINK = 40960;
 
-		/// <summary>
-		/// Bit pattern for
-		/// <see cref="TYPE_MASK">TYPE_MASK</see>
-		/// matching
-		/// <see cref="REGULAR_FILE">REGULAR_FILE</see>
-		/// .
-		/// </summary>
-		public const int TYPE_FILE = 0x8000;
+	/* Bit pattern for {@link #TYPE_MASK} matching {@link #REGULAR_FILE}. */
+	public const int TYPE_FILE = 32768;
 
-		/// <summary>
-		/// Bit pattern for
-		/// <see cref="TYPE_MASK">TYPE_MASK</see>
-		/// matching
-		/// <see cref="GITLINK">GITLINK</see>
-		/// .
-		/// </summary>
-		public const int TYPE_GITLINK = 0xe000;
+	/* Bit pattern for {@link #TYPE_MASK} matching {@link #GITLINK}. */
+	public const int TYPE_GITLINK = 57344;
 
-		/// <summary>
-		/// Bit pattern for
-		/// <see cref="TYPE_MASK">TYPE_MASK</see>
-		/// matching
-		/// <see cref="MISSING">MISSING</see>
-		/// .
-		/// </summary>
-		public const int TYPE_MISSING = 0000000;
+	/* Bit pattern for {@link #TYPE_MASK} matching {@link #MISSING}. */
+	public const int TYPE_MISSING = 0;
 
-		private sealed class _FileMode_88 : NGit.FileMode
-		{
-			public _FileMode_88(int baseArg1, int baseArg2) : base(baseArg1, baseArg2)
-			{
-			}
-
-			public override bool Equals(int modeBits)
-			{
-				return (modeBits & NGit.FileMode.TYPE_MASK) == NGit.FileMode.TYPE_TREE;
-			}
+	internal sealed class FileMode_1 : FileMode {
+		internal FileMode_1(int base0_, int base1_) : base(base0_, base1_) {
 		}
 
-		/// <summary>Mode indicating an entry is a tree (aka directory).</summary>
-		/// <remarks>Mode indicating an entry is a tree (aka directory).</remarks>
-		public static readonly NGit.FileMode TREE = new _FileMode_88(TYPE_TREE, Constants
-			.OBJ_TREE);
+		public override bool Equals(int modeBits) {
+			return (modeBits & TYPE_MASK) == TYPE_TREE;
+		}
+	}
 
-		private sealed class _FileMode_97 : NGit.FileMode
-		{
-			public _FileMode_97(int baseArg1, int baseArg2) : base(baseArg1, baseArg2)
-			{
-			}
+	/*
+	 * Mode indicating an entry is a tree (aka directory).
+	 */
+	public static readonly FileMode TREE = new FileMode_1(TYPE_TREE, Constants.OBJ_TREE);
 
-			public override bool Equals(int modeBits)
-			{
-				return (modeBits & NGit.FileMode.TYPE_MASK) == NGit.FileMode.TYPE_SYMLINK;
-			}
+	internal sealed class FileMode_2 : FileMode {
+		internal FileMode_2(int base0_, int base1_) : base(base0_, base1_) {
 		}
 
-		/// <summary>Mode indicating an entry is a symbolic link.</summary>
-		/// <remarks>Mode indicating an entry is a symbolic link.</remarks>
-		public static readonly NGit.FileMode SYMLINK = new _FileMode_97(TYPE_SYMLINK, Constants
-			.OBJ_BLOB);
+		public override bool Equals(int modeBits) {
+			return (modeBits & TYPE_MASK) == TYPE_SYMLINK;
+		}
+	}
 
-		private sealed class _FileMode_106 : NGit.FileMode
-		{
-			public _FileMode_106(int baseArg1, int baseArg2) : base(baseArg1, baseArg2)
-			{
-			}
+	/* Mode indicating an entry is a symbolic link. */
+	public static readonly FileMode SYMLINK = new FileMode_2(TYPE_SYMLINK, Constants.OBJ_BLOB);
 
-			public override bool Equals(int modeBits)
-			{
-				return (modeBits & NGit.FileMode.TYPE_MASK) == NGit.FileMode.TYPE_FILE && (modeBits
-					 & 0x49) == 0;
-			}
+	internal sealed class FileMode_3 : FileMode {
+		internal FileMode_3(int base0_, int base1_) : base(base0_, base1_) {
 		}
 
-		/// <summary>Mode indicating an entry is a non-executable file.</summary>
-		/// <remarks>Mode indicating an entry is a non-executable file.</remarks>
-		public static readonly NGit.FileMode REGULAR_FILE = new _FileMode_106(0x81a4, Constants
-			.OBJ_BLOB);
+		public override bool Equals(int modeBits) {
+			return (modeBits & TYPE_MASK) == TYPE_FILE && (modeBits & 73) == 0;
+		}
+	}
 
-		private sealed class _FileMode_115 : NGit.FileMode
-		{
-			public _FileMode_115(int baseArg1, int baseArg2) : base(baseArg1, baseArg2)
-			{
-			}
+	/* Mode indicating an entry is a non-executable file. */
+	public static readonly FileMode REGULAR_FILE = new FileMode_3(33188, Constants.OBJ_BLOB);
 
-			public override bool Equals(int modeBits)
-			{
-				return (modeBits & NGit.FileMode.TYPE_MASK) == NGit.FileMode.TYPE_FILE && (modeBits
-					 & 0x49) != 0;
-			}
+	internal sealed class FileMode_4 : FileMode {
+		internal FileMode_4(int base0_, int base1_) : base(base0_, base1_) {
 		}
 
-		/// <summary>Mode indicating an entry is an executable file.</summary>
-		/// <remarks>Mode indicating an entry is an executable file.</remarks>
-		public static readonly NGit.FileMode EXECUTABLE_FILE = new _FileMode_115(0x81ed, 
-			Constants.OBJ_BLOB);
+		public override bool Equals(int modeBits) {
+			return (modeBits & TYPE_MASK) == TYPE_FILE && (modeBits & 73) != 0;
+		}
+	}
 
-		private sealed class _FileMode_124 : NGit.FileMode
-		{
-			public _FileMode_124(int baseArg1, int baseArg2) : base(baseArg1, baseArg2)
-			{
-			}
+	/* Mode indicating an entry is an executable file. */
+	public static readonly FileMode EXECUTABLE_FILE = new FileMode_4(33261, Constants.OBJ_BLOB);
 
-			public override bool Equals(int modeBits)
-			{
-				return (modeBits & NGit.FileMode.TYPE_MASK) == NGit.FileMode.TYPE_GITLINK;
-			}
+	internal sealed class FileMode_5 : FileMode {
+		internal FileMode_5(int base0_, int base1_) : base(base0_, base1_) {
 		}
 
-		/// <summary>Mode indicating an entry is a submodule commit in another repository.</summary>
-		/// <remarks>Mode indicating an entry is a submodule commit in another repository.</remarks>
-		public static readonly NGit.FileMode GITLINK = new _FileMode_124(TYPE_GITLINK, Constants
-			.OBJ_COMMIT);
+		public override bool Equals(int modeBits) {
+			return (modeBits & TYPE_MASK) == TYPE_GITLINK;
+		}
+	}
 
-		private sealed class _FileMode_133 : NGit.FileMode
-		{
-			public _FileMode_133(int baseArg1, int baseArg2) : base(baseArg1, baseArg2)
-			{
-			}
+	/* Mode indicating an entry is a submodule commit in another repository. */
+	public static readonly FileMode GITLINK = new FileMode_5(TYPE_GITLINK, Constants.OBJ_COMMIT);
 
-			public override bool Equals(int modeBits)
-			{
-				return modeBits == 0;
-			}
+	internal sealed class FileMode_6 : FileMode {
+		internal FileMode_6(int base0_, int base1_) : base(base0_, base1_) {
 		}
 
-		/// <summary>Mode indicating an entry is missing during parallel walks.</summary>
-		/// <remarks>Mode indicating an entry is missing during parallel walks.</remarks>
-		public static readonly NGit.FileMode MISSING = new _FileMode_133(TYPE_MISSING, Constants
-			.OBJ_BAD);
+		public override bool Equals(int modeBits) {
+			return modeBits == 0;
+		}
+	}
 
-		/// <summary>Convert a set of mode bits into a FileMode enumerated value.</summary>
-		/// <remarks>Convert a set of mode bits into a FileMode enumerated value.</remarks>
-		/// <param name="bits">the mode bits the caller has somehow obtained.</param>
-		/// <returns>the FileMode instance that represents the given bits.</returns>
-		public static NGit.FileMode FromBits(int bits)
-		{
-			switch (bits & TYPE_MASK)
-			{
-				case TYPE_MISSING:
-				{
-					if (bits == 0)
-					{
-						return MISSING;
-					}
-					break;
-				}
+	/* Mode indicating an entry is missing during parallel walks. */
+	public static readonly FileMode MISSING = new FileMode_6(TYPE_MISSING, Constants.OBJ_BAD);
 
-				case TYPE_TREE:
-				{
-					return TREE;
-				}
-
-				case TYPE_FILE:
-				{
-					if ((bits & 0x49) != 0)
-					{
-						return EXECUTABLE_FILE;
-					}
-					return REGULAR_FILE;
-				}
-
-				case TYPE_SYMLINK:
-				{
-					return SYMLINK;
-				}
-
-				case TYPE_GITLINK:
-				{
-					return GITLINK;
-				}
-			}
-			return new _FileMode_164(bits, bits, Constants.OBJ_BAD);
+	internal sealed class FileMode_7 : FileMode {
+		internal FileMode_7(int val_bits, int base0_, int base1_) : base(base0_, base1_) {
+			this.val_bits = val_bits;
 		}
 
-		private sealed class _FileMode_164 : NGit.FileMode
-		{
-			public _FileMode_164(int bits, int baseArg1, int baseArg2) : base(baseArg1, baseArg2
-				)
-			{
-				this.bits = bits;
-			}
-
-			public override bool Equals(int a)
-			{
-				return bits == a;
-			}
-
-			private readonly int bits;
+		public override bool Equals(int a) {
+			return val_bits == a;
 		}
 
-		private readonly byte[] octalBytes;
+		internal readonly int val_bits;
+	}
 
-		private readonly int modeBits;
-
-		private readonly int objectType;
-
-		private FileMode(int mode, int expType)
-		{
-			modeBits = mode;
-			objectType = expType;
-			if (mode != 0)
-			{
-				byte[] tmp = new byte[10];
-				int p = tmp.Length;
-				while (mode != 0)
-				{
-					tmp[--p] = unchecked((byte)((byte)('0') + (mode & 0x7)));
-					mode >>= 3;
-				}
-				octalBytes = new byte[tmp.Length - p];
-				for (int k = 0; k < octalBytes.Length; k++)
-				{
-					octalBytes[k] = tmp[p + k];
-				}
+	/*
+	 * Convert a set of mode bits into a FileMode enumerated value.
+	 *
+	 * @param bits
+	 *            the mode bits the caller has somehow obtained.
+	 * @return the FileMode instance that represents the given bits.
+	 */
+	public static FileMode FromBits(int bits) {
+		switch (bits & TYPE_MASK) {
+		case TYPE_MISSING:
+			if (bits == 0) {
+				return MISSING;
 			}
-			else
-			{
-				octalBytes = new byte[] { (byte)('0') };
+			break;
+		case TYPE_TREE:
+			return TREE;
+		case TYPE_FILE:
+			if ((bits & 73) != 0) {
+				return EXECUTABLE_FILE;
+			}
+			return REGULAR_FILE;
+		case TYPE_SYMLINK:
+			return SYMLINK;
+		case TYPE_GITLINK:
+			return GITLINK;
+		}
+		return new FileMode_7(bits, bits, Constants.OBJ_BAD);
+	}
+
+	private readonly byte[] octalBytes;
+
+	private readonly int modeBits;
+
+	private readonly int objectType;
+
+	private FileMode(int mode, int expType) {
+		modeBits = mode;
+		objectType = expType;
+		if (mode != 0) {
+			byte[] tmp = new byte[10];
+			int p = tmp.Length;
+			while (mode != 0) {
+				tmp[--p] = (byte)('0' + (mode & 7));
+				mode >>= 3;
+			}
+			octalBytes = new byte[tmp.Length - p];
+			for (int k = 0; k < octalBytes.Length; k++) {
+				octalBytes[k] = tmp[p + k];
 			}
 		}
-
-		/// <summary>
-		/// Test a file mode for equality with this
-		/// <see cref="FileMode">FileMode</see>
-		/// object.
-		/// </summary>
-		/// <param name="modebits"></param>
-		/// <returns>true if the mode bits represent the same mode as this object</returns>
-		public abstract bool Equals(int modebits);
-
-		/// <summary>Copy this mode as a sequence of octal US-ASCII bytes.</summary>
-		/// <remarks>
-		/// Copy this mode as a sequence of octal US-ASCII bytes.
-		/// <p>
-		/// The mode is copied as a sequence of octal digits using the US-ASCII
-		/// character encoding. The sequence does not use a leading '0' prefix to
-		/// indicate octal notation. This method is suitable for generation of a mode
-		/// string within a GIT tree object.
-		/// </p>
-		/// </remarks>
-		/// <param name="os">stream to copy the mode to.</param>
-		/// <exception cref="System.IO.IOException">the stream encountered an error during the copy.
-		/// 	</exception>
-		public virtual void CopyTo(OutputStream os)
-		{
-			os.Write(octalBytes);
+		else {
+			octalBytes = new byte[] { unchecked((byte)('0')) };
 		}
+	}
 
-		/// <summary>Copy this mode as a sequence of octal US-ASCII bytes.</summary>
-		/// <remarks>
-		/// Copy this mode as a sequence of octal US-ASCII bytes.
-		/// The mode is copied as a sequence of octal digits using the US-ASCII
-		/// character encoding. The sequence does not use a leading '0' prefix to
-		/// indicate octal notation. This method is suitable for generation of a mode
-		/// string within a GIT tree object.
-		/// </remarks>
-		/// <param name="buf">buffer to copy the mode to.</param>
-		/// <param name="ptr">
-		/// position within
-		/// <code>buf</code>
-		/// for first digit.
-		/// </param>
-		public virtual void CopyTo(byte[] buf, int ptr)
-		{
-			System.Array.Copy(octalBytes, 0, buf, ptr, octalBytes.Length);
-		}
+	/*
+	 * Test a file mode for equality with this
+	 * {@link org.eclipse.jgit.lib.FileMode} object.
+	 *
+	 * @param modeBits
+	 *            a int.
+	 * @return true if the mode bits represent the same mode as this object
+	 */
+	public abstract bool Equals(int modeBits);
 
-		/// <returns>
-		/// the number of bytes written by
-		/// <see cref="CopyTo(Sharpen.OutputStream)">CopyTo(Sharpen.OutputStream)</see>
-		/// .
-		/// </returns>
-		public virtual int CopyToLength()
-		{
-			return octalBytes.Length;
-		}
+	/*
+	 * Copy this mode as a sequence of octal US-ASCII bytes.
+	 * <p>
+	 * The mode is copied as a sequence of octal digits using the US-ASCII
+	 * character encoding. The sequence does not use a leading '0' prefix to
+	 * indicate octal notation. This method is suitable for generation of a mode
+	 * string within a GIT tree object.
+	 * </p>
+	 *
+	 * @param os
+	 *            stream to copy the mode to.
+	 * @throws java.io.IOException
+	 *             the stream encountered an error during the copy.
+	 */
+	public virtual void CopyTo(OutputStream os) {
+		os.Write(octalBytes);
+	}
 
-		/// <summary>Get the object type that should appear for this type of mode.</summary>
-		/// <remarks>
-		/// Get the object type that should appear for this type of mode.
-		/// <p>
-		/// See the object type constants in
-		/// <see cref="Constants">Constants</see>
-		/// .
-		/// </remarks>
-		/// <returns>one of the well known object type constants.</returns>
-		public virtual int GetObjectType()
-		{
-			return objectType;
-		}
+	/*
+	 * Copy this mode as a sequence of octal US-ASCII bytes.
+	 *
+	 * The mode is copied as a sequence of octal digits using the US-ASCII
+	 * character encoding. The sequence does not use a leading '0' prefix to
+	 * indicate octal notation. This method is suitable for generation of a mode
+	 * string within a GIT tree object.
+	 *
+	 * @param buf
+	 *            buffer to copy the mode to.
+	 * @param ptr
+	 *            position within {@code buf} for first digit.
+	 */
+	public virtual void CopyTo(byte[] buf, int ptr) {
+		JavaSystem.Arraycopy(octalBytes, 0, buf, ptr, octalBytes.Length);
+	}
 
-		/// <summary>Format this mode as an octal string (for debugging only).</summary>
-		/// <remarks>Format this mode as an octal string (for debugging only).</remarks>
-		public override string ToString()
-		{
-			return Sharpen.Extensions.ToOctalString(modeBits);
-		}
+	/*
+	 * Copy the number of bytes written by {@link #copyTo(OutputStream)}.
+	 *
+	 * @return the number of bytes written by {@link #copyTo(OutputStream)}.
+	 */
+	public virtual int CopyToLength() {
+		return octalBytes.Length;
+	}
 
-		/// <returns>The mode bits as an integer.</returns>
-		public virtual int GetBits()
-		{
-			return modeBits;
-		}
+	/*
+	 * Get the object type that should appear for this type of mode.
+	 * <p>
+	 * See the object type constants in {@link org.eclipse.jgit.lib.Constants}.
+	 *
+	 * @return one of the well known object type constants.
+	 */
+	public virtual int GetObjectType() {
+		return objectType;
+	}
+
+	/*
+	 * {@inheritDoc}
+	 * <p>
+	 * Format this mode as an octal string (for debugging only).
+	 */
+	public override string ToString() {
+		return Integer.ToOctalString(modeBits);
+	}
+
+	/*
+	 * Get the mode bits as an integer.
+	 *
+	 * @return The mode bits as an integer.
+	 */
+	public virtual int GetBits() {
+		return modeBits;
 	}
 }

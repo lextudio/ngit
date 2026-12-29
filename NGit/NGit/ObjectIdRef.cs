@@ -1,214 +1,236 @@
 /*
-This code is derived from jgit (http://eclipse.org/jgit).
-Copyright owners are documented in jgit's IP log.
+ * Copyright (C) 2010, Google Inc.
+ * Copyright (C) 2008, Shawn O. Pearce <spearce@spearce.org> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit;
 
-This program and the accompanying materials are made available
-under the terms of the Eclipse Distribution License v1.0 which
-accompanies this distribution, is reproduced below, and is
-available at http://www.eclipse.org/org/documents/edl-v10.php
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or
-without modification, are permitted provided that the following
-conditions are met:
-
-- Redistributions of source code must retain the above copyright
-  notice, this list of conditions and the following disclaimer.
-
-- Redistributions in binary form must reproduce the above
-  copyright notice, this list of conditions and the following
-  disclaimer in the documentation and/or other materials provided
-  with the distribution.
-
-- Neither the name of the Eclipse Foundation, Inc. nor the
-  names of its contributors may be used to endorse or promote
-  products derived from this software without specific prior
-  written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
-NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
-using System.Text;
-using NGit;
 using Sharpen;
 
-namespace NGit
-{
-	/// <summary>
-	/// A
-	/// <see cref="Ref">Ref</see>
-	/// that points directly at an
-	/// <see cref="ObjectId">ObjectId</see>
-	/// .
-	/// </summary>
-	public abstract class ObjectIdRef : Ref
-	{
-		/// <summary>Any reference whose peeled value is not yet known.</summary>
-		/// <remarks>Any reference whose peeled value is not yet known.</remarks>
-		public class Unpeeled : ObjectIdRef
-		{
-			/// <summary>Create a new ref pairing.</summary>
-			/// <remarks>Create a new ref pairing.</remarks>
-			/// <param name="st">method used to store this ref.</param>
-			/// <param name="name">name of this ref.</param>
-			/// <param name="id">
-			/// current value of the ref. May be null to indicate a ref
-			/// that does not exist yet.
-			/// </param>
-			protected internal Unpeeled(RefStorage st, string name, ObjectId id) : base(st, name
-				, id)
-			{
-			}
-
-			public override ObjectId GetPeeledObjectId()
-			{
-				return null;
-			}
-
-			public override bool IsPeeled()
-			{
-				return false;
-			}
+/*
+ * A {@link org.eclipse.jgit.lib.Ref} that points directly at an
+ * {@link org.eclipse.jgit.lib.ObjectId}.
+ */
+public abstract class ObjectIdRef : Ref {
+	/* Any reference whose peeled value is not yet known. */
+	public class Unpeeled : ObjectIdRef {
+		/*
+		 * Create a new ref pairing.
+		 *
+		 * @param st
+		 *            method used to store this ref.
+		 * @param name
+		 *            name of this ref.
+		 * @param id
+		 *            current value of the ref. May be {@code null} to indicate
+		 *            a ref that does not exist yet.
+		 */
+		public Unpeeled(Ref.Storage st, string name, ObjectId id) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
 		}
 
-		/// <summary>An annotated tag whose peeled object has been cached.</summary>
-		/// <remarks>An annotated tag whose peeled object has been cached.</remarks>
-		public class PeeledTag : ObjectIdRef
-		{
-			private readonly ObjectId peeledObjectId;
-
-			/// <summary>Create a new ref pairing.</summary>
-			/// <remarks>Create a new ref pairing.</remarks>
-			/// <param name="st">method used to store this ref.</param>
-			/// <param name="name">name of this ref.</param>
-			/// <param name="id">current value of the ref.</param>
-			/// <param name="p">
-			/// the first non-tag object that tag
-			/// <code>id</code>
-			/// points to.
-			/// </param>
-			public PeeledTag(RefStorage st, string name, ObjectId id, ObjectId p) : base(st, 
-				name, id)
-			{
-				peeledObjectId = p;
-			}
-
-			public override ObjectId GetPeeledObjectId()
-			{
-				return peeledObjectId;
-			}
-
-			public override bool IsPeeled()
-			{
-				return true;
-			}
+		/*
+		 * Create a new ref pairing with update index.
+		 *
+		 * @param st
+		 *            method used to store this ref.
+		 * @param name
+		 *            name of this ref.
+		 * @param id
+		 *            current value of the ref. May be {@code null} to indicate
+		 *            a ref that does not exist yet.
+		 * @param updateIndex
+		 *            number increasing with each update to the reference.
+		 * @since 5.3
+		 */
+		public Unpeeled(Ref.Storage st, string name, ObjectId id, long updateIndex) : base(st, name, id, updateIndex) {
 		}
 
-		/// <summary>A reference to a non-tag object coming from a cached source.</summary>
-		/// <remarks>A reference to a non-tag object coming from a cached source.</remarks>
-		public class PeeledNonTag : ObjectIdRef
-		{
-			/// <summary>Create a new ref pairing.</summary>
-			/// <remarks>Create a new ref pairing.</remarks>
-			/// <param name="st">method used to store this ref.</param>
-			/// <param name="name">name of this ref.</param>
-			/// <param name="id">
-			/// current value of the ref. May be null to indicate a ref
-			/// that does not exist yet.
-			/// </param>
-			protected internal PeeledNonTag(RefStorage st, string name, ObjectId id) : base(st
-				, name, id)
-			{
-			}
-
-			public override ObjectId GetPeeledObjectId()
-			{
-				return null;
-			}
-
-			public override bool IsPeeled()
-			{
-				return true;
-			}
+		public override ObjectId GetPeeledObjectId() {
+			return null;
 		}
 
-		private readonly string name;
-
-		private readonly RefStorage storage;
-
-		private readonly ObjectId objectId;
-
-		/// <summary>Create a new ref pairing.</summary>
-		/// <remarks>Create a new ref pairing.</remarks>
-		/// <param name="st">method used to store this ref.</param>
-		/// <param name="name">name of this ref.</param>
-		/// <param name="id">
-		/// current value of the ref. May be null to indicate a ref that
-		/// does not exist yet.
-		/// </param>
-		protected internal ObjectIdRef(RefStorage st, string name, ObjectId id)
-		{
-			this.name = name;
-			this.storage = st;
-			this.objectId = id;
-		}
-
-		public virtual string GetName()
-		{
-			return name;
-		}
-
-		public virtual bool IsSymbolic()
-		{
+		public override bool IsPeeled() {
 			return false;
 		}
-
-		public virtual Ref GetLeaf()
-		{
-			return this;
-		}
-
-		public virtual Ref GetTarget()
-		{
-			return this;
-		}
-
-		public virtual ObjectId GetObjectId()
-		{
-			return objectId;
-		}
-
-		public virtual RefStorage GetStorage()
-		{
-			return storage;
-		}
-
-		public override string ToString()
-		{
-			StringBuilder r = new StringBuilder();
-			r.Append("Ref[");
-			r.Append(GetName());
-			r.Append('=');
-			r.Append(ObjectId.ToString(GetObjectId()));
-			r.Append(']');
-			return r.ToString();
-		}
-
-		public abstract ObjectId GetPeeledObjectId();
-
-		public abstract bool IsPeeled();
 	}
+
+	/* An annotated tag whose peeled object has been cached. */
+	public class PeeledTag : ObjectIdRef {
+		internal readonly ObjectId peeledObjectId;
+
+		/*
+		 * Create a new ref pairing.
+		 *
+		 * @param st
+		 *            method used to store this ref.
+		 * @param name
+		 *            name of this ref.
+		 * @param id
+		 *            current value of the ref.
+		 * @param p
+		 *            the first non-tag object that tag {@code id} points to.
+		 */
+		public PeeledTag(Ref.Storage st, string name, ObjectId id, ObjectId p) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
+			peeledObjectId = p;
+		}
+
+		/*
+		 * Create a new ref pairing with update index.
+		 *
+		 * @param st
+		 *            method used to store this ref.
+		 * @param name
+		 *            name of this ref.
+		 * @param id
+		 *            current value of the ref. May be {@code null} to indicate
+		 *            a ref that does not exist yet.
+		 * @param p
+		 *            the first non-tag object that tag {@code id} points to.
+		 * @param updateIndex
+		 *            number increasing with each update to the reference.
+		 * @since 5.3
+		 */
+		public PeeledTag(Ref.Storage st, string name, ObjectId id, ObjectId p, long updateIndex) : base(st, name, id, updateIndex) {
+			peeledObjectId = p;
+		}
+
+		public override ObjectId GetPeeledObjectId() {
+			return peeledObjectId;
+		}
+
+		public override bool IsPeeled() {
+			return true;
+		}
+	}
+
+	/* A reference to a non-tag object coming from a cached source. */
+	public class PeeledNonTag : ObjectIdRef {
+		/*
+		 * Create a new ref pairing.
+		 *
+		 * @param st
+		 *            method used to store this ref.
+		 * @param name
+		 *            name of this ref.
+		 * @param id
+		 *            current value of the ref. May be {@code null} to indicate
+		 *            a ref that does not exist yet.
+		 */
+		public PeeledNonTag(Ref.Storage st, string name, ObjectId id) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
+		}
+
+		/*
+		 * Create a new ref pairing with update index.
+		 *
+		 * @param st
+		 *            method used to store this ref.
+		 * @param name
+		 *            name of this ref.
+		 * @param id
+		 *            current value of the ref. May be {@code null} to indicate
+		 *            a ref that does not exist yet.
+		 * @param updateIndex
+		 *            number increasing with each update to the reference.
+		 * @since 5.3
+		 */
+		public PeeledNonTag(Ref.Storage st, string name, ObjectId id, long updateIndex) : base(st, name, id, updateIndex) {
+		}
+
+		public override ObjectId GetPeeledObjectId() {
+			return null;
+		}
+
+		public override bool IsPeeled() {
+			return true;
+		}
+	}
+
+	private readonly string name;
+
+	private readonly Ref.Storage storage;
+
+	private readonly ObjectId objectId;
+
+	private readonly long updateIndex;
+
+	/*
+	 * Create a new ref pairing.
+	 *
+	 * @param st
+	 *            method used to store this ref.
+	 * @param name
+	 *            name of this ref.
+	 * @param id
+	 *            current value of the ref. May be {@code null} to indicate a
+	 *            ref that does not exist yet.
+	 * @param updateIndex
+	 *            number that increases with each ref update. Set to -1 if the
+	 *            storage doesn't support versioning.
+	 * @since 5.3
+	 */
+	protected internal ObjectIdRef(Ref.Storage st, string name, ObjectId id, long updateIndex) {
+		this.name = name;
+		this.storage = st;
+		this.objectId = id;
+		this.updateIndex = updateIndex;
+	}
+
+	public virtual string GetName() {
+		return name;
+	}
+
+	public virtual bool IsSymbolic() {
+		return false;
+	}
+
+	public virtual Ref GetLeaf() {
+		return this;
+	}
+
+	public virtual Ref GetTarget() {
+		return this;
+	}
+
+	public virtual ObjectId GetObjectId() {
+		return objectId;
+	}
+
+	public virtual Ref.Storage GetStorage() {
+		return storage;
+	}
+
+	/*
+	 * {@inheritDoc}
+	 * @since 5.3
+	 */
+	public virtual long GetUpdateIndex() {
+		if (updateIndex == Ref.UNDEFINED_UPDATE_INDEX) {
+			throw new System.NotSupportedException();
+		}
+		return updateIndex;
+	}
+
+	public override string ToString() {
+		StringBuilder r = new StringBuilder();
+		r.Append("Ref[");
+		//$NON-NLS-1$
+		r.Append(GetName());
+		r.Append('=');
+		r.Append(ObjectId.ToString(GetObjectId()));
+		r.Append('(');
+		r.Append(updateIndex);
+		// Print value, even if -1
+		r.Append(")]");
+		//$NON-NLS-1$
+		return r.ToString();
+	}
+
+	public abstract ObjectId GetPeeledObjectId();
+
+	public abstract bool IsPeeled();
 }
