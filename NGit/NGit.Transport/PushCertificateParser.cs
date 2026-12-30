@@ -259,7 +259,7 @@ public class PushCertificateParser {
 			return null;
 		}
 		try {
-			return new PushCertificate(version, pusher, pushee, receivedNonce, nonceStatus, Collections.UnmodifiableList(commands), Collections.UnmodifiableList(pushOptions), signature);
+			return new PushCertificate(version, pusher, pushee, receivedNonce, nonceStatus, Collections.UnmodifiableList<ReceiveCommand>(commands), Collections.UnmodifiableList<string>(pushOptions), signature);
 		}
 		catch (System.ArgumentException e) {
 			throw new System.IO.IOException(e.Message, e);

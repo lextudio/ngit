@@ -951,7 +951,7 @@ public class UploadPack : Closeable {
 	 * @return the requested Refs, omitting any that are null or missing.
 	 */
 	private static Map<string, Ref> MapRefs(Map<string, Ref> refs, List<string> names) {
-		return Collections.UnmodifiableMap(names.Stream().Map<Ref>(new FunctionLambda<string, Ref>((arg0) => refs.Get(arg0))).Filter(new PredicateLambda<Ref>((a0_) => Objects.NonNull(a0_))).Collect<RefMap, object>(RefMap.ToRefMap(new BinaryOperatorLambda<Ref>((a, b) => b))));
+		return Collections.UnmodifiableMap<string, Ref>(names.Stream().Map<Ref>(new FunctionLambda<string, Ref>((arg0) => refs.Get(arg0))).Filter(new PredicateLambda<Ref>((a0_) => Objects.NonNull(a0_))).Collect<RefMap, object>(RefMap.ToRefMap(new BinaryOperatorLambda<Ref>((a, b) => b))));
 	}
 
 	/*
@@ -979,7 +979,7 @@ public class UploadPack : Closeable {
 		if (refs == null && refFilter == RefFilter.DEFAULT && transferConfig.HasDefaultRefFilter()) {
 			// Fast path: no ref filtering is needed.
 			string[] ns = names.ToArray<string>(new string[0]);
-			return Collections.UnmodifiableMap(db.GetRefDatabase().ExactRef(ns));
+			return Collections.UnmodifiableMap<string, Ref>(db.GetRefDatabase().ExactRef(ns));
 		}
 		return MapRefs(GetAdvertisedOrDefaultRefs(), names);
 	}
@@ -1998,7 +1998,7 @@ public class UploadPack : Closeable {
 		Predicate<Ref> startsWithRefsHeads = new PredicateLambda<Ref>((@ref) => @ref.GetName().StartsWithOrdinal(Constants.R_HEADS));
 		Predicate<Ref> startsWithRefsTags = new PredicateLambda<Ref>((@ref) => @ref.GetName().StartsWithOrdinal(Constants.R_TAGS));
 		Predicate<Ref> allOther = new PredicateLambda<Ref>((@ref) => !startsWithRefsHeads.Test(@ref) && !startsWithRefsTags.Test(@ref));
-		return Stream.Concat(visibleRefs.Stream().Filter(startsWithRefsHeads), Stream.Concat(visibleRefs.Stream().Filter(startsWithRefsTags), visibleRefs.Stream().Filter(allOther)));
+		return Stream.Concat<Ref>(visibleRefs.Stream().Filter(startsWithRefsHeads), Stream.Concat<Ref>(visibleRefs.Stream().Filter(startsWithRefsTags), visibleRefs.Stream().Filter(allOther)));
 	}
 
 	private static ObjectId RefToObjectId(Ref @ref) {

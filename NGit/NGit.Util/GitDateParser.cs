@@ -33,7 +33,7 @@ public class GitDateParser {
 		internal ThreadLocal_1() {
 		}
 
-		protected internal override Map<Locale, Map<GitDateParser.ParseableSimpleDateFormat, SimpleDateFormat>> InitialValue() {
+		protected override Map<Locale, Map<GitDateParser.ParseableSimpleDateFormat, SimpleDateFormat>> InitialValue() {
 			return new HashMap<Locale, Map<GitDateParser.ParseableSimpleDateFormat, SimpleDateFormat>>();
 		}
 	}

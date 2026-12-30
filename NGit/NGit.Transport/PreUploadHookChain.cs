@@ -61,6 +61,6 @@ public class PreUploadHookChain : PreUploadHook {
 	}
 
 	private PreUploadHookChain(List<PreUploadHook> hooks) {
-		this.hooks = Collections.UnmodifiableList(hooks);
+		this.hooks = Collections.UnmodifiableList<PreUploadHook>(hooks);
 	}
 }

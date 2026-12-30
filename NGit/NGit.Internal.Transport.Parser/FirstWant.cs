@@ -77,7 +77,7 @@ public class FirstWant {
 				}
 			}
 			wantLine = line.SubstringTo(0, 45);
-			capabilities = Collections.UnmodifiableSet(opts);
+			capabilities = Collections.UnmodifiableSet<string>(opts);
 		}
 		else {
 			wantLine = line;

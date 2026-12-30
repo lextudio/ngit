@@ -84,7 +84,7 @@ public abstract class BaseConnection : Connection {
 	 *            does not get copied.
 	 */
 	protected internal virtual void Available(Map<string, Ref> all) {
-		advertisedRefs = Collections.UnmodifiableMap(all);
+		advertisedRefs = Collections.UnmodifiableMap<string, Ref>(all);
 	}
 
 	/*

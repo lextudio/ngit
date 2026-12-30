@@ -184,19 +184,19 @@ public class ObjectFormat : Sharpen.Enum {
 			//$NON-NLS-1$
 		}
 
-		protected internal override int EngineGetDigestLength() {
+		protected override int EngineGetDigestLength() {
 			return SHA1.GetNumBytes();
 		}
 
-		protected internal override void EngineUpdate(byte input) {
+		protected override void EngineUpdate(byte input) {
 			sha1.Update(input);
 		}
 
-		protected internal override void EngineUpdate(byte[] input, int offset, int len) {
+		protected override void EngineUpdate(byte[] input, int offset, int len) {
 			sha1.Update(input, offset, len);
 		}
 
-		protected internal override byte[] EngineDigest() {
+		protected override byte[] EngineDigest() {
 			try {
 				return sha1.Digest();
 			}
@@ -205,7 +205,7 @@ public class ObjectFormat : Sharpen.Enum {
 			}
 		}
 
-		protected internal override void EngineReset() {
+		protected override void EngineReset() {
 			sha1.Reset();
 		}
 	}

@@ -223,7 +223,7 @@ public sealed class LsRefsV2Request {
 		 * @return LsRefsV2Request the request
 		 */
 		public LsRefsV2Request Build() {
-			return new LsRefsV2Request(Collections.UnmodifiableList(refPrefixes), symrefs, peel, agent, Collections.UnmodifiableList(serverOptions), clientSID);
+			return new LsRefsV2Request(Collections.UnmodifiableList<string>(refPrefixes), symrefs, peel, agent, Collections.UnmodifiableList<string>(serverOptions), clientSID);
 		}
 	}
 }

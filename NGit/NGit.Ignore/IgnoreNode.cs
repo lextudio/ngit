@@ -132,7 +132,7 @@ public class IgnoreNode {
 	 * @return list of all ignore rules held by this node
 	 */
 	public virtual List<FastIgnoreRule> GetRules() {
-		return Collections.UnmodifiableList(rules);
+		return Collections.UnmodifiableList<FastIgnoreRule>(rules);
 	}
 
 	/*

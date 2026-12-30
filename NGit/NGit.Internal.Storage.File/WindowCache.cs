@@ -284,7 +284,7 @@ public class WindowCache {
 		}
 
 		public virtual Map<string, long?> GetOpenByteCountPerRepository() {
-			return Collections.UnmodifiableMap(openByteCountPerRepository.EntrySet().Stream().Collect<Map<string, long?>, object>(Collectors.ToMap<Map.Entry<string, LongAdder>, string, long?>(new FunctionLambda<Map.Entry<string, LongAdder>, string>((a0_) => a0_.GetKey()), new FunctionLambda<Map.Entry<string, LongAdder>, long?>((e) => Long.ValueOf(e.GetValue().Sum())), new BinaryOperatorLambda<long?>((u, v) => v))));
+			return Collections.UnmodifiableMap<string, long?>(openByteCountPerRepository.EntrySet().Stream().Collect<Map<string, long?>, object>(Collectors.ToMap<Map.Entry<string, LongAdder>, string, long?>(new FunctionLambda<Map.Entry<string, LongAdder>, string>((a0_) => a0_.GetKey()), new FunctionLambda<Map.Entry<string, LongAdder>, long?>((e) => Long.ValueOf(e.GetValue().Sum())), new BinaryOperatorLambda<long?>((u, v) => v))));
 		}
 	}
 
@@ -886,7 +886,7 @@ public class WindowCache {
 		}
 	}
 
-	internal interface PageRef<T> {
+	internal interface PageRef<out T> {
 		/*
 		 * Returns this reference object's referent. If this reference object
 		 * has been cleared, either by the program or by the garbage collector,

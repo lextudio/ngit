@@ -330,7 +330,7 @@ public class PackWriter : AutoCloseable {
 	 *            the shallow commits in the client
 	 */
 	public virtual void SetClientShallowCommits(Set<ObjectId> clientShallowCommits) {
-		stats.clientShallowCommits = Collections.UnmodifiableSet(new HashSet<ObjectId>(clientShallowCommits));
+		stats.clientShallowCommits = Collections.UnmodifiableSet<ObjectId>(new HashSet<ObjectId>(clientShallowCommits));
 	}
 
 	/*
@@ -1280,7 +1280,7 @@ public class PackWriter : AutoCloseable {
 					stats.thinPackBytes += typeStat.bytes;
 				}
 			}
-			stats.reusedPacks = Collections.UnmodifiableList(cachedPacks);
+			stats.reusedPacks = Collections.UnmodifiableList<CachedPack>(cachedPacks);
 			foreach (CachedPack pack in unwrittenCachedPacks) {
 				long deltaCnt = pack.GetDeltaCount();
 				stats.reusedObjects += pack.GetObjectCount();
@@ -1883,8 +1883,8 @@ public class PackWriter : AutoCloseable {
 	private void FindObjectsToPack<T0_, T1_, T2_>(ProgressMonitor countingMonitor, ObjectWalk walker, Set<T0_> want, Set<T1_> have, Set<T2_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
 		long countingStart = JavaSystem.CurrentTimeMillis();
 		BeginPhase(PackWriter.PackingPhase.COUNTING, countingMonitor, ProgressMonitor.UNKNOWN);
-		stats.interestingObjects = Collections.UnmodifiableSet(new HashSet<ObjectId>(Collections.ListOf<ObjectId>(want)));
-		stats.uninterestingObjects = Collections.UnmodifiableSet(new HashSet<ObjectId>(Collections.ListOf<ObjectId>(have)));
+		stats.interestingObjects = Collections.UnmodifiableSet<ObjectId>(new HashSet<ObjectId>(Collections.ListOf<ObjectId>(want)));
+		stats.uninterestingObjects = Collections.UnmodifiableSet<ObjectId>(new HashSet<ObjectId>(Collections.ListOf<ObjectId>(have)));
 		excludeFromBitmapSelection = Collections.SetOf<ObjectId>(noBitmaps);
 		canBuildBitmaps = config.IsBuildBitmaps() && !shallowPack && have.IsEmpty() && createBitmaps;
 		if (!shallowPack && useBitmaps) {
@@ -2017,7 +2017,7 @@ public class PackWriter : AutoCloseable {
 			}
 			countingMonitor.Update(1);
 		}
-		stats.rootCommits = Collections.UnmodifiableSet(roots);
+		stats.rootCommits = Collections.UnmodifiableSet<ObjectId>(roots);
 		if (shallowPack) {
 			foreach (RevCommit cmit in commits) {
 				AddObject(cmit, 0);

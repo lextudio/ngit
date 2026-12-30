@@ -276,7 +276,7 @@ public class DfsBlockCacheConfig {
 	 * not passed in through a setter.
 	 */
 	public virtual DfsBlockCacheConfig SetCacheHotMap(Map<PackExt, int?> cacheHotMap) {
-		this.cacheHotMap = Collections.UnmodifiableMap(cacheHotMap);
+		this.cacheHotMap = Collections.UnmodifiableMap<PackExt, int?>(cacheHotMap);
 		SetCacheHotMapToPackExtConfigs(this.cacheHotMap);
 		return this;
 	}

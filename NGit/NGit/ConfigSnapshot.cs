@@ -49,7 +49,7 @@ internal class ConfigSnapshot {
 		if (r == null) {
 			return Collections.EmptySet<string>();
 		}
-		return Collections.UnmodifiableSet(r);
+		return Collections.UnmodifiableSet<string>(r);
 	}
 
 	internal virtual Set<string> GetNames(string section, string subsection) {

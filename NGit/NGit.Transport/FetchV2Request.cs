@@ -377,7 +377,7 @@ public sealed class FetchV2Request : FetchRequest {
 		 * @return Initialized fetch request
 		 */
 		internal FetchV2Request Build() {
-			return new FetchV2Request(peerHas, wantedRefs, wantIds, clientShallowCommits, deepenSince, deepenNots, depth, filterSpec, doneReceived, waitForDone, clientCapabilities, agent, Collections.UnmodifiableList(serverOptions), sidebandAll, Collections.UnmodifiableList(packfileUriProtocols), clientSID);
+			return new FetchV2Request(peerHas, wantedRefs, wantIds, clientShallowCommits, deepenSince, deepenNots, depth, filterSpec, doneReceived, waitForDone, clientCapabilities, agent, Collections.UnmodifiableList<string>(serverOptions), sidebandAll, Collections.UnmodifiableList<string>(packfileUriProtocols), clientSID);
 		}
 	}
 }

@@ -969,7 +969,7 @@ public class ReceivePack {
 	 * @return all of the command received by the current request.
 	 */
 	public virtual List<ReceiveCommand> GetAllCommands() {
-		return Collections.UnmodifiableList(commands);
+		return Collections.UnmodifiableList<ReceiveCommand>(commands);
 	}
 
 	/*
@@ -2026,7 +2026,7 @@ public class ReceivePack {
 	 */
 	public virtual List<string> GetPushOptions() {
 		if (IsAllowPushOptions() && usePushOptions) {
-			return Collections.UnmodifiableList(pushOptions);
+			return Collections.UnmodifiableList<string>(pushOptions);
 		}
 		// The client doesn't support push options. Return null to
 		// distinguish this from the case where the client declared support

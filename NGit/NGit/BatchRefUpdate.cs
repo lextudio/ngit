@@ -309,7 +309,7 @@ public class BatchRefUpdate {
 	 * @return commands this update will process.
 	 */
 	public virtual List<ReceiveCommand> GetCommands() {
-		return Collections.UnmodifiableList(commands);
+		return Collections.UnmodifiableList<ReceiveCommand>(commands);
 	}
 
 	/*
@@ -379,7 +379,7 @@ public class BatchRefUpdate {
 	 */
 	public virtual List<ProposedTimestamp> GetProposedTimestamps() {
 		if (timestamps != null) {
-			return Collections.UnmodifiableList(timestamps);
+			return Collections.UnmodifiableList<ProposedTimestamp>(timestamps);
 		}
 		return Collections.EmptyList<ProposedTimestamp>();
 	}

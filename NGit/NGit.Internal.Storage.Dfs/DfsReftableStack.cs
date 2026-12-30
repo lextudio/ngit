@@ -63,7 +63,7 @@ public class DfsReftableStack : AutoCloseable {
 	 *         files were passed to {@link #open(DfsReader, List)}.
 	 */
 	public virtual List<DfsReftable> Files() {
-		return Collections.UnmodifiableList(files);
+		return Collections.UnmodifiableList<DfsReftable>(files);
 	}
 
 	/*
@@ -73,7 +73,7 @@ public class DfsReftableStack : AutoCloseable {
 	 *         passed to {@link #open(DfsReader, List)}.
 	 */
 	public virtual List<ReftableReader> Readers() {
-		return Collections.UnmodifiableList(tables);
+		return Collections.UnmodifiableList<ReftableReader>(tables);
 	}
 
 	public virtual void Close() {

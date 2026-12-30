@@ -1,0 +1,31 @@
+/*
+ * Copyright (C) 2018, 2021 Thomas Wolf <thomas.wolf@paranor.ch> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Internal.Transport.Sshd;
+
+using Sharpen;
+using ClientSession = SshdSharp.Client.Session.ClientSession;
+using Signature = SshdSharp.Common.Signature.Signature;
+using UserAuthPublicKey = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKey;
+using UserAuthPublicKeyFactory = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKeyFactory;
+
+/*
+ * A customized authentication factory for public key user authentication.
+ */
+public class JGitPublicKeyAuthFactory : UserAuthPublicKeyFactory {
+	/* The singleton {@link JGitPublicKeyAuthFactory}. */
+	public static readonly JGitPublicKeyAuthFactory FACTORY = new JGitPublicKeyAuthFactory();
+
+	private JGitPublicKeyAuthFactory() {
+	}
+
+	public override UserAuthPublicKey CreateUserAuth(ClientSession session) {
+		return new JGitPublicKeyAuthentication(GetSignatureFactories());
+	}
+}

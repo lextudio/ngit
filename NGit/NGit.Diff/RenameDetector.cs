@@ -366,7 +366,7 @@ public class RenameDetector {
 				objectReader.Close();
 			}
 		}
-		return Collections.UnmodifiableList(entries);
+		return Collections.UnmodifiableList<DiffEntry>(entries);
 	}
 
 	/*
@@ -426,7 +426,7 @@ public class RenameDetector {
 			deleted = null;
 			Collections.Sort<DiffEntry>(entries, DIFF_COMPARATOR);
 		}
-		return Collections.UnmodifiableList(entries);
+		return Collections.UnmodifiableList<DiffEntry>(entries);
 	}
 
 	/*

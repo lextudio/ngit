@@ -34,7 +34,7 @@ public class PushResult : OperationResult {
 	 * @return collection of remote refs updates
 	 */
 	public virtual Collection<RemoteRefUpdate> GetRemoteUpdates() {
-		return Collections.UnmodifiableCollection(remoteUpdates.Values());
+		return Collections.UnmodifiableCollection<RemoteRefUpdate>(remoteUpdates.Values());
 	}
 
 	/*

@@ -130,7 +130,7 @@ public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<Ref>
 	 * @since 3.5
 	 */
 	public virtual Map<string, Ref> CallAsMap() {
-		return Collections.UnmodifiableMap(Execute());
+		return Collections.UnmodifiableMap<string, Ref>(Execute());
 	}
 
 	private Map<string, Ref> Execute() {

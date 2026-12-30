@@ -101,7 +101,7 @@ public abstract class TransportProtocol {
 	 * @return immutable set of URIishFields that must be filled in.
 	 */
 	public virtual Set<TransportProtocol.URIishField> GetRequiredFields() {
-		return Collections.UnmodifiableSet(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.PATH));
+		return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.PATH));
 	}
 
 	/*

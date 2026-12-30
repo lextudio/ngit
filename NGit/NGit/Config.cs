@@ -1408,7 +1408,7 @@ public class Config {
 	}
 
 	private ConfigSnapshot NewState(List<ConfigLine> entries) {
-		return new ConfigSnapshot(Collections.UnmodifiableList(entries), GetBaseState());
+		return new ConfigSnapshot(Collections.UnmodifiableList<ConfigLine>(entries), GetBaseState());
 	}
 
 	/*
@@ -1700,7 +1700,7 @@ public class Config {
 	 * @param <T>
 	 *            type of the application model created by the parser.
 	 */
-	public interface SectionParser<T> {
+	public interface SectionParser<out T> {
 		/*
 		 * Create a model object from a configuration.
 		 *

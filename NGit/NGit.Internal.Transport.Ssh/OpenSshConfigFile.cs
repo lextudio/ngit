@@ -986,7 +986,7 @@ public class OpenSshConfigFile : SshConfigStore {
 			if (options == null) {
 				return Collections.EmptyMap<string, string>();
 			}
-			return Collections.UnmodifiableMap(options);
+			return Collections.UnmodifiableMap<string, string>(options);
 		}
 
 		/*
@@ -1006,7 +1006,7 @@ public class OpenSshConfigFile : SshConfigStore {
 			if (listOptions != null) {
 				allValues.PutAll(listOptions);
 			}
-			return Collections.UnmodifiableMap(allValues);
+			return Collections.UnmodifiableMap<string, List<string>>(allValues);
 		}
 
 		public override string ToString() {

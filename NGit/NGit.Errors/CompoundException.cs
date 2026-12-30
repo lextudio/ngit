@@ -38,7 +38,7 @@ public class CompoundException : System.Exception {
 	 *            Two or more exceptions that may have been the problem.
 	 */
 	public CompoundException(Collection<System.Exception> why) : base(Format(why)) {
-		causeList = Collections.UnmodifiableList(new ArrayList<System.Exception>(why));
+		causeList = Collections.UnmodifiableList<System.Exception>(new ArrayList<System.Exception>(why));
 	}
 
 	/*

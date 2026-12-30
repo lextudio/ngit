@@ -57,11 +57,11 @@ public class TransportGitSsh : SshTransport, PackTransport {
 		}
 
 		public override Set<TransportProtocol.URIishField> GetRequiredFields() {
-			return Collections.UnmodifiableSet(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
+			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
 		}
 
 		public override Set<TransportProtocol.URIishField> GetOptionalFields() {
-			return Collections.UnmodifiableSet(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
+			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
 		}
 
 		public override int GetDefaultPort() {
@@ -85,7 +85,7 @@ public class TransportGitSsh : SshTransport, PackTransport {
 		}
 
 		private void Init_() {
-			schemeSet = Collections.UnmodifiableSet(new LinkedHashSet<string>(Arrays.AsList<string>(schemeNames)));
+			schemeSet = Collections.UnmodifiableSet<string>(new LinkedHashSet<string>(Arrays.AsList<string>(schemeNames)));
 		}
 	}
 

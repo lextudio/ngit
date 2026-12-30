@@ -326,7 +326,7 @@ public class BlameGenerator : AutoCloseable {
 	 */
 	public virtual BlameGenerator SetIgnoreRevs<T0_>(Collection<T0_> ids) where T0_ : ObjectId {
 		if (ids != null && !ids.IsEmpty()) {
-			this.ignoreIds = Collections.UnmodifiableSet(new HashSet<ObjectId>(Collections.ListOf<ObjectId>(ids)));
+			this.ignoreIds = Collections.UnmodifiableSet<ObjectId>(new HashSet<ObjectId>(Collections.ListOf<ObjectId>(ids)));
 		}
 		else {
 			this.ignoreIds = Collections.EmptySet<ObjectId>();

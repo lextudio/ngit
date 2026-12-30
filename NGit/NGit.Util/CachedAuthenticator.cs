@@ -28,7 +28,7 @@ public abstract class CachedAuthenticator : Authenticator {
 		cached.Add(ca);
 	}
 
-	protected internal sealed override PasswordAuthentication GetPasswordAuthentication() {
+	protected sealed override PasswordAuthentication GetPasswordAuthentication() {
 		string host = GetRequestingHost();
 		int port = GetRequestingPort();
 		foreach (CachedAuthenticator.CachedAuthentication ca in cached) {

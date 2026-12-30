@@ -98,7 +98,7 @@ internal class PackDirectory {
 				list = ScanPacks(list);
 			}
 		} while (SearchPacksAgain(list));
-		return Collections.UnmodifiableCollection(Arrays.AsList<Pack>(list.packs));
+		return Collections.UnmodifiableCollection<Pack>(Arrays.AsList<Pack>(list.packs));
 	}
 
 	public override string ToString() {

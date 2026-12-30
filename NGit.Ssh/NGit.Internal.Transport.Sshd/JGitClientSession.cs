@@ -1,0 +1,647 @@
+/*
+ * Copyright (C) 2018, 2021 Thomas Wolf <thomas.wolf@paranor.ch> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Internal.Transport.Sshd;
+
+using Sharpen;
+using AttributeRepository = SshdSharp.Common.AttributeRepository;
+using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
+using BuiltinCiphers = SshdSharp.Common.Cipher.BuiltinCiphers;
+using BuiltinDHFactories = SshdSharp.Common.Kex.BuiltinDHFactories;
+using BuiltinSignatures = SshdSharp.Common.Signature.BuiltinSignatures;
+using Cipher = SshdSharp.Common.Cipher.Cipher;
+using CipherFactory = SshdSharp.Common.Cipher.CipherFactory;
+using ClientBuilder = SshdSharp.Client.ClientBuilder;
+using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
+using ClientSessionImpl = SshdSharp.Client.Session.ClientSessionImpl;
+using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
+using CredentialsProvider = NGit.Transport.CredentialsProvider;
+using DHFactory = SshdSharp.Common.Kex.DHFactory;
+using FactoryManager = SshdSharp.Common.FactoryManager;
+using FileNameMatcher = NGit.Fnmatch.FileNameMatcher;
+using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
+using InvalidPatternException = NGit.Errors.InvalidPatternException;
+using IoSession = SshdSharp.Common.Io.IoSession;
+using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using KexExtensionHandler = SshdSharp.Common.Kex.Extension.KexExtensionHandler;
+using KexExtensions = SshdSharp.Common.Kex.Extension.KexExtensions;
+using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
+using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using KeyPasswordProvider = NGit.Transport.Sshd.KeyPasswordProvider;
+using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
+using NamedResource = SshdSharp.Common.NamedResource;
+using PropertyResolver = SshdSharp.Common.PropertyResolver;
+using Readable = SshdSharp.Common.Util.Readable;
+using ServerKeyVerifier = SshdSharp.Client.Keyverifier.ServerKeyVerifier;
+using Session = SshdSharp.Common.Session.Session;
+using SignatureFactoriesHolder = SshdSharp.Common.Signature.SignatureFactoriesHolder;
+using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
+using SignatureFactory = SshdSharp.Common.Signature.SignatureFactory;
+using SshConstants = NGit.Transport.SshConstants;
+using StatefulProxyConnector = NGit.Internal.Transport.Sshd.Proxy.StatefulProxyConnector;
+using StringUtils = NGit.Util.StringUtils;
+
+/*
+ * A {@link org.apache.sshd.client.session.ClientSession ClientSession} that can
+ * be associated with the {@link HostConfigEntry} the session was created for.
+ * The {@link JGitSshClient} creates such sessions and sets this association.
+ * <p>
+ * Also provides for associating a JGit {@link CredentialsProvider} with a
+ * session.
+ * </p>
+ */
+public class JGitClientSession : ClientSessionImpl {
+	/*
+	 * Attribute set by {@link JGitSshClient} to make the
+	 * {@link KeyPasswordProvider} factory accessible via the session.
+	 */
+	public static readonly AttributeRepository.AttributeKey<Supplier<KeyPasswordProvider>> KEY_PASSWORD_PROVIDER_FACTORY = new AttributeRepository.AttributeKey<Supplier<KeyPasswordProvider>>();
+
+	/*
+	 * Default setting for the maximum number of bytes to read in the initial
+	 * protocol version exchange. 64kb is what OpenSSH &lt; 8.0 read; OpenSSH
+	 * 8.0 changed it to 8Mb, but that seems excessive for the purpose stated in
+	 * RFC 4253. The Apache MINA sshd default in
+	 * {@link org.apache.sshd.core.CoreModuleProperties#MAX_IDENTIFICATION_SIZE}
+	 * is 16kb.
+	 */
+	private const int DEFAULT_MAX_IDENTIFICATION_SIZE = 64 * 1024;
+
+	/*
+	 * Cipher implementations that we never ever want to use, even if Apache
+	 * MINA SSHD has implementations for them.
+	 */
+	private static readonly Set<CipherFactory> FORBIDDEN_CIPHERS = Collections.Singleton<CipherFactory>(BuiltinCiphers.none);
+
+	private HostConfigEntry hostConfig;
+
+	private CredentialsProvider credentialsProvider;
+
+	private bool isInitialKex = true;
+
+	private List<global::SshdSharp.Common.NamedFactory<Cipher>> ciphers;
+
+	private volatile StatefulProxyConnector proxyHandler;
+
+	/*
+	 * @param manager
+	 *            client factory manager
+	 * @param session
+	 *            the session
+	 * @throws Exception
+	 *             an error occurred
+	 */
+	public JGitClientSession(ClientFactoryManager manager, IoSession session) : base(manager, session) {
+	}
+
+	/*
+	 * Retrieves the {@link HostConfigEntry} this session was created for.
+	 *
+	 * @return the {@link HostConfigEntry}, or {@code null} if none set
+	 */
+	public virtual HostConfigEntry GetHostConfigEntry() {
+		return hostConfig;
+	}
+
+	/*
+	 * Sets the {@link HostConfigEntry} this session was created for.
+	 *
+	 * @param hostConfig
+	 *            the {@link HostConfigEntry}
+	 */
+	public virtual void SetHostConfigEntry(HostConfigEntry hostConfig) {
+		this.hostConfig = hostConfig;
+	}
+
+	/*
+	 * Sets the {@link CredentialsProvider} for this session.
+	 *
+	 * @param provider
+	 *            to set
+	 */
+	public virtual void SetCredentialsProvider(CredentialsProvider provider) {
+		credentialsProvider = provider;
+	}
+
+	/*
+	 * Retrieves the {@link CredentialsProvider} set for this session.
+	 *
+	 * @return the provider, or {@code null} if none is set.
+	 */
+	public virtual CredentialsProvider GetCredentialsProvider() {
+		return credentialsProvider;
+	}
+
+	/*
+	 * Sets a {@link StatefulProxyConnector} to handle proxy connection
+	 * protocols.
+	 *
+	 * @param handler
+	 *            to set
+	 */
+	public virtual void SetProxyHandler(StatefulProxyConnector handler) {
+		proxyHandler = handler;
+	}
+
+	protected override IoWriteFuture SendIdentification(string ident, List<string> extraLines) {
+		StatefulProxyConnector proxy = proxyHandler;
+		if (proxy != null) {
+			// We must not block here; the framework starts reading messages
+			// from the peer only once the initial sendKexInit() following
+			// this call to sendIdentification() has returned!
+			proxy.RunWhenDone(new CallableLambda<object>(() => {
+				base.SendIdentification(ident, extraLines);
+				return null;
+			}));
+			// Called only from the ClientSessionImpl constructor, where the
+			// return value is ignored.
+			return null;
+		}
+		return base.SendIdentification(ident, extraLines);
+	}
+
+	protected override byte[] SendKexInit() {
+		StatefulProxyConnector proxy = proxyHandler;
+		if (proxy != null) {
+			// We must not block here; the framework starts reading messages
+			// from the peer only once the initial sendKexInit() has
+			// returned!
+			proxy.RunWhenDone(new CallableLambda<object>(() => {
+				base.SendKexInit();
+				return null;
+			}));
+			// This is called only from the ClientSessionImpl
+			// constructor, where the return value is ignored.
+			return null;
+		}
+		return base.SendKexInit();
+	}
+
+	/*
+	 * {@inheritDoc}
+	 *
+	 * As long as we're still setting up the proxy connection, diverts messages
+	 * to the {@link StatefulProxyConnector}.
+	 */
+	public override void MessageReceived(Readable buffer) {
+		StatefulProxyConnector proxy = proxyHandler;
+		if (proxy != null) {
+			proxy.MessageReceived(GetIoSession(), buffer);
+		}
+		else {
+			base.MessageReceived(buffer);
+		}
+	}
+
+	internal virtual Set<string> GetAllAvailableSignatureAlgorithms() {
+		Set<string> allAvailable = new HashSet<string>();
+		BuiltinSignatures.VALUES.ForEach(new ConsumerLambda<BuiltinSignatures>((s) => allAvailable.Add(s.GetName())));
+		BuiltinSignatures.GetRegisteredExtensions().ForEach(new ConsumerLambda<SignatureFactory>((s) => allAvailable.Add(s.GetName())));
+		return allAvailable;
+	}
+
+	private void SetNewFactories(Collection<string> defaultFactories, Collection<string> finalFactories) {
+		// If new factory names were added make sure we actually have factories
+		// for them all.
+		//
+		// But add new ones at the end: we don't want to change the order for
+		// pubkey auth, and any new ones added here were not included in the
+		// default set for some reason, such as being deprecated or weak.
+		//
+		// The order for KEX is determined by the order in the proposal string,
+		// but the order in pubkey auth is determined by the order in the
+		// factory list (possibly overridden via ssh config
+		// PubkeyAcceptedAlgorithms; see JGitPublicKeyAuthentication).
+		Set<string> resultSet = new LinkedHashSet<string>(defaultFactories);
+		resultSet.AddAll(finalFactories);
+		((SignatureFactoriesManager)this).SetSignatureFactoriesNames(resultSet);
+	}
+
+	protected override string ResolveAvailableSignaturesProposal(FactoryManager manager) {
+		List<string> defaultSignatures = ((SignatureFactoriesHolder)this).GetSignatureFactoriesNames();
+		HostConfigEntry config = ((Session)this).ResolveAttribute<HostConfigEntry>(JGitSshClient.HOST_CONFIG_ENTRY);
+		string algorithms = config.GetProperty(SshConstants.HOST_KEY_ALGORITHMS);
+		if (!StringUtils.IsEmptyOrNull(algorithms)) {
+			List<string> result = ModifyAlgorithmList(defaultSignatures, GetAllAvailableSignatureAlgorithms(), algorithms, SshConstants.HOST_KEY_ALGORITHMS);
+			if (!result.IsEmpty()) {
+				if (log.IsDebugEnabled()) {
+					log.Debug(SshConstants.HOST_KEY_ALGORITHMS + ' ' + result);
+				}
+				SetNewFactories(defaultSignatures, result);
+				return Strings.Join(",", result);
+				//$NON-NLS-1$
+			}
+			log.Warn(MessageFormat.Format(SshdText.Get().configNoKnownAlgorithms, SshConstants.HOST_KEY_ALGORITHMS, algorithms));
+		}
+		// No HostKeyAlgorithms; using default -- change order to put existing
+		// keys first.
+		ServerKeyVerifier verifier = GetServerKeyVerifier();
+		if (verifier is ServerKeyLookup) {
+			SocketAddress remoteAddress = ResolvePeerAddress(((Session)this).ResolveAttribute<InetSocketAddress>(JGitSshClient.ORIGINAL_REMOTE_ADDRESS));
+			List<PublicKey> allKnownKeys = ((ServerKeyLookup)verifier).Lookup(this, remoteAddress);
+			Set<string> reordered = new LinkedHashSet<string>();
+			foreach (PublicKey key in allKnownKeys) {
+				if (key != null) {
+					string keyType = KeyUtils.GetKeyType(key);
+					if (keyType != null) {
+						if (KeyPairProvider.SSH_RSA.Equals(keyType)) {
+							// Add all available signatures for ssh-rsa.
+							reordered.Add(KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS);
+							reordered.Add(KeyUtils.RSA_SHA256_KEY_TYPE_ALIAS);
+						}
+						reordered.Add(keyType);
+					}
+				}
+			}
+			reordered.AddAll(defaultSignatures);
+			if (log.IsDebugEnabled()) {
+				log.Debug(SshConstants.HOST_KEY_ALGORITHMS + ' ' + reordered);
+			}
+			// Make sure we actually have factories for them all.
+			if (reordered.Size() > defaultSignatures.Size()) {
+				SetNewFactories(defaultSignatures, reordered);
+			}
+			return Strings.Join(",", reordered);
+			//$NON-NLS-1$
+		}
+		if (log.IsDebugEnabled()) {
+			log.Debug(SshConstants.HOST_KEY_ALGORITHMS + ' ' + defaultSignatures);
+		}
+		return Strings.Join(",", defaultSignatures);
+		//$NON-NLS-1$
+	}
+
+	private List<string> DetermineKexProposal() {
+		List<KeyExchangeFactory> kexFactories = GetKeyExchangeFactories();
+		List<string> defaultKexMethods = NamedResource.GetNameList<KeyExchangeFactory>(kexFactories);
+		HostConfigEntry config = ((Session)this).ResolveAttribute<HostConfigEntry>(JGitSshClient.HOST_CONFIG_ENTRY);
+		string algorithms = config.GetProperty(SshConstants.KEX_ALGORITHMS);
+		if (!StringUtils.IsEmptyOrNull(algorithms)) {
+			Set<string> allAvailable = new HashSet<string>();
+			BuiltinDHFactories.VALUES.ForEach(new ConsumerLambda<BuiltinDHFactories>((s) => allAvailable.Add(s.GetName())));
+			BuiltinDHFactories.GetRegisteredExtensions().ForEach(new ConsumerLambda<DHFactory>((s) => allAvailable.Add(s.GetName())));
+			List<string> result = ModifyAlgorithmList(defaultKexMethods, allAvailable, algorithms, SshConstants.KEX_ALGORITHMS);
+			if (!result.IsEmpty()) {
+				// If new ones were added, update the installed factories
+				Set<string> configuredKexMethods = new HashSet<string>(defaultKexMethods);
+				List<KeyExchangeFactory> newKexFactories = new ArrayList<KeyExchangeFactory>();
+				result.ForEach(new ConsumerLambda<string>((name) => {
+					if (!configuredKexMethods.Contains(name)) {
+						DHFactory factory = BuiltinDHFactories.ResolveFactory(name);
+						if (factory == null) {
+							// Should not occur here
+							if (log.IsDebugEnabled()) {
+								log.Debug("determineKexProposal({}) unknown KEX algorithm {} ignored", this, name);
+							}
+						}
+						else {
+							newKexFactories.Add(ClientBuilder.DH2KEX.Apply(factory));
+						}
+					}
+				}));
+				if (!newKexFactories.IsEmpty()) {
+					newKexFactories.AddAll(kexFactories);
+					SetKeyExchangeFactories(newKexFactories);
+				}
+				return result;
+			}
+			log.Warn(MessageFormat.Format(SshdText.Get().configNoKnownAlgorithms, SshConstants.KEX_ALGORITHMS, algorithms));
+		}
+		return defaultKexMethods;
+	}
+
+	protected override string ResolveSessionKexProposal(string hostKeyTypes) {
+		string kexMethods = Strings.Join(",", DetermineKexProposal());
+		//$NON-NLS-1$
+		if (isInitialKex) {
+			// First time
+			KexExtensionHandler extHandler = GetKexExtensionHandler();
+			if (extHandler != null && extHandler.IsKexExtensionsAvailable(this, KexExtensionHandler.AvailabilityPhase.PROPOSAL)) {
+				if (kexMethods.IsEmpty()) {
+					kexMethods = KexExtensions.CLIENT_KEX_EXTENSION;
+				}
+				else {
+					kexMethods += ',' + KexExtensions.CLIENT_KEX_EXTENSION;
+				}
+			}
+			isInitialKex = false;
+		}
+		if (log.IsDebugEnabled()) {
+			log.Debug(SshConstants.KEX_ALGORITHMS + ' ' + kexMethods);
+		}
+		return kexMethods;
+	}
+
+	public override List<global::SshdSharp.Common.NamedFactory<Cipher>> GetCipherFactories() {
+		if (ciphers == null) {
+			List<global::SshdSharp.Common.NamedFactory<Cipher>> defaultCiphers = base.GetCipherFactories();
+			HostConfigEntry config = ((Session)this).ResolveAttribute<HostConfigEntry>(JGitSshClient.HOST_CONFIG_ENTRY);
+			string algorithms = config.GetProperty(SshConstants.CIPHERS);
+			if (!StringUtils.IsEmptyOrNull(algorithms)) {
+				List<string> defaultCipherNames = defaultCiphers.Stream().Map<string>(new FunctionLambda<global::SshdSharp.Common.NamedFactory<Cipher>, string>((a0_) => a0_.GetName())).Collect<ArrayList<string>, object>(Collectors.ToCollection<string, ArrayList<string>>(new SupplierLambda<ArrayList<string>>(() => new ArrayList<string>())));
+				Set<string> allKnownCiphers = new HashSet<string>();
+				BuiltinCiphers.VALUES.Stream().Filter(new PredicateLambda<BuiltinCiphers>((c) => !FORBIDDEN_CIPHERS.Contains(c))).Filter(new PredicateLambda<BuiltinCiphers>((a0_) => a0_.IsSupported())).ForEach(new ConsumerLambda<BuiltinCiphers>((c) => allKnownCiphers.Add(c.GetName())));
+				BuiltinCiphers.GetRegisteredExtensions().Stream().Filter(new PredicateLambda<CipherFactory>((a0_) => a0_.IsSupported())).ForEach(new ConsumerLambda<CipherFactory>((c) => allKnownCiphers.Add(c.GetName())));
+				List<string> sessionCipherNames = ModifyAlgorithmList(defaultCipherNames, allKnownCiphers, algorithms, SshConstants.CIPHERS);
+				if (sessionCipherNames.IsEmpty()) {
+					log.Warn(MessageFormat.Format(SshdText.Get().configNoKnownAlgorithms, SshConstants.CIPHERS, algorithms));
+					ciphers = defaultCiphers;
+				}
+				else {
+					List<global::SshdSharp.Common.NamedFactory<Cipher>> sessionCiphers = new ArrayList<global::SshdSharp.Common.NamedFactory<Cipher>>(sessionCipherNames.Size());
+					sessionCipherNames.ForEach(new ConsumerLambda<string>((name) => sessionCiphers.Add(BuiltinCiphers.ResolveFactory(name))));
+					ciphers = sessionCiphers;
+				}
+			}
+			else {
+				ciphers = defaultCiphers;
+			}
+		}
+		return ciphers;
+	}
+
+	/*
+	 * Modifies a given algorithm list according to a list from the ssh config,
+	 * including add ('+'), remove ('-') and reordering ('^') operators.
+	 *
+	 * @param defaultList
+	 *            to modify
+	 * @param allAvailable
+	 *            all available values
+	 * @param fromConfig
+	 *            telling how to modify the {@code defaultList}, must not be
+	 *            {@code null} or empty
+	 * @param overrideKey
+	 *            ssh config key; used for logging
+	 * @return the modified list or {@code null} if {@code overrideKey} is not
+	 *         set
+	 */
+	public virtual List<string> ModifyAlgorithmList(List<string> defaultList, Set<string> allAvailable, string fromConfig, string overrideKey) {
+		Set<string> defaults = new LinkedHashSet<string>();
+		defaults.AddAll(defaultList);
+		switch (fromConfig[0]) {
+		case '+':
+			List<string> newSignatures = FilteredList(allAvailable, overrideKey, fromConfig.Substring(1));
+			defaults.AddAll(newSignatures);
+			return new ArrayList<string>(defaults);
+		case '-':
+			// This takes wildcard patterns!
+			RemoveFromList(defaults, overrideKey, fromConfig.Substring(1));
+			return new ArrayList<string>(defaults);
+		case '^':
+			// Specified entries go to the front of the default list
+			List<string> allSignatures = FilteredList(allAvailable, overrideKey, fromConfig.Substring(1));
+			Set<string> atFront = new HashSet<string>(allSignatures);
+			foreach (string sig in defaults) {
+				if (!atFront.Contains(sig)) {
+					allSignatures.Add(sig);
+				}
+			}
+			return allSignatures;
+		default:
+			// Default is overridden -- only accept the ones for which we do
+			// have an implementation.
+			return FilteredList(allAvailable, overrideKey, fromConfig);
+		}
+	}
+
+	private void RemoveFromList(Set<string> current, string key, string patterns) {
+		foreach (string toRemove in patterns.SplitRegex("\\s*,\\s*")) {
+			//$NON-NLS-1$
+			if (toRemove.IndexOfOrdinal('*') < 0 && toRemove.IndexOfOrdinal('?') < 0) {
+				current.Remove(toRemove);
+				continue;
+			}
+			try {
+				FileNameMatcher matcher = new FileNameMatcher(toRemove, null);
+				for (Iterator<string> i = current.Iterator(); i.HasNext(); ) {
+					matcher.Reset();
+					matcher.Append(i.Next());
+					if (matcher.IsMatch()) {
+						i.Remove();
+					}
+				}
+			}
+			catch (InvalidPatternException e) {
+				log.Warn(MessageFormat.Format(SshdText.Get().configInvalidPattern, key, toRemove));
+			}
+		}
+	}
+
+	private List<string> FilteredList(Set<string> known, string key, string values) {
+		List<string> newNames = new ArrayList<string>();
+		foreach (string newValue in values.SplitRegex("\\s*,\\s*")) {
+			//$NON-NLS-1$
+			if (known.Contains(newValue)) {
+				newNames.Add(newValue);
+			}
+			else {
+				log.Warn(MessageFormat.Format(SshdText.Get().configUnknownAlgorithm, this, newValue, key, values));
+			}
+		}
+		return newNames;
+	}
+
+	/*
+	 * Reads the RFC 4253, section 4.2 protocol version identification. The
+	 * Apache MINA sshd default implementation checks for NUL bytes also in any
+	 * preceding lines, whereas RFC 4253 requires such a check only for the
+	 * actual identification string starting with "SSH-". Likewise, the 255
+	 * character limit exists only for the identification string, not for the
+	 * preceding lines. CR-LF handling is also relaxed.
+	 *
+	 * @param buffer
+	 *            to read from
+	 * @param server
+	 *            whether we're an SSH server (should always be {@code false})
+	 * @return the lines read, with the server identification line last, or
+	 *         {@code null} if no identification line was found and more bytes
+	 *         are needed
+	 * @throws StreamCorruptedException
+	 *             if the identification is malformed
+	 * @see <a href="https://tools.ietf.org/html/rfc4253#section-4.2">RFC 4253,
+	 *      section 4.2</a>
+	 */
+	protected override List<string> DoReadIdentification(Buffer buffer, bool server) {
+		if (server) {
+			// Should never happen. No translation; internal bug.
+			throw new System.InvalidOperationException("doReadIdentification of client called with server=true");
+			//$NON-NLS-1$
+		}
+		int? maxIdentLength = CoreModuleProperties.MAX_IDENTIFICATION_SIZE.Get(this).OrElse(null);
+		int maxIdentSize;
+		if (maxIdentLength == null || maxIdentLength.IntValue() < DEFAULT_MAX_IDENTIFICATION_SIZE) {
+			maxIdentSize = DEFAULT_MAX_IDENTIFICATION_SIZE;
+			CoreModuleProperties.MAX_IDENTIFICATION_SIZE.Set(this, Integer.ValueOf(maxIdentSize));
+		}
+		else {
+			maxIdentSize = maxIdentLength.IntValue();
+		}
+		int current = buffer.Rpos();
+		int end = current + buffer.Available();
+		if (current >= end) {
+			return null;
+		}
+		byte[] raw = buffer.Array();
+		List<string> ident = new ArrayList<string>();
+		int start = current;
+		bool hasNul = false;
+		for (int i = current; i < end; i++) {
+			switch (raw[i]) {
+			case 0:
+				hasNul = true;
+				break;
+			case unchecked((byte)('\n')):
+				int eol = 1;
+				if (i > start && raw[i - 1] == '\r') {
+					eol++;
+				}
+				string line = Strings.New(raw, start, i + 1 - eol - start, StandardCharsets.UTF_8);
+				start = i + 1;
+				if (log.IsDebugEnabled()) {
+					log.Debug(MessageFormat.Format("doReadIdentification({0}) line: ", this) + StringUtils.EscapeControls(line));
+				}
+				ident.Add(line);
+				if (line.StartsWithOrdinal("SSH-")) {
+					//$NON-NLS-1$
+					if (hasNul) {
+						throw new StreamCorruptedException(MessageFormat.Format(SshdText.Get().serverIdWithNul, StringUtils.EscapeControls(line)));
+					}
+					if (line.Length + eol > 255) {
+						throw new StreamCorruptedException(MessageFormat.Format(SshdText.Get().serverIdTooLong, StringUtils.EscapeControls(line)));
+					}
+					buffer.Rpos(start);
+					return ident;
+				}
+				// If this were a server, we could throw an exception here: a
+				// client is not supposed to send any extra lines before its
+				// identification string.
+				hasNul = false;
+				break;
+			default:
+				break;
+			}
+			if (i - current + 1 >= maxIdentSize) {
+				string msg = MessageFormat.Format(SshdText.Get().serverIdNotReceived, Integer.ToString(maxIdentSize));
+				if (log.IsDebugEnabled()) {
+					log.Debug(msg);
+					log.Debug(buffer.ToHex());
+				}
+				throw new StreamCorruptedException(msg);
+			}
+		}
+		// Need more data
+		return null;
+	}
+
+	public override T GetAttribute<T>(AttributeRepository.AttributeKey<T> key) {
+		T value = base.GetAttribute<T>(key);
+		if (value == null) {
+			IoSession ioSession = GetIoSession();
+			if (ioSession != null) {
+				object obj = ioSession.GetAttribute(typeof(AttributeRepository));
+				if (obj is AttributeRepository) {
+					AttributeRepository sessionAttributes = (AttributeRepository)obj;
+					value = sessionAttributes.ResolveAttribute<T>(key);
+				}
+			}
+		}
+		return value;
+	}
+
+	public override PropertyResolver GetParentPropertyResolver() {
+		IoSession ioSession = GetIoSession();
+		if (ioSession != null) {
+			object obj = ioSession.GetAttribute(typeof(AttributeRepository));
+			if (obj is PropertyResolver) {
+				return (PropertyResolver)obj;
+			}
+		}
+		return base.GetParentPropertyResolver();
+	}
+
+	/*
+	 * An {@link AttributeRepository} that chains together two other attribute
+	 * sources in a hierarchy.
+	 */
+	public class ChainingAttributes : AttributeRepository {
+		internal readonly AttributeRepository @delegate;
+
+		internal readonly AttributeRepository parent;
+
+		/*
+		 * Create a new {@link ChainingAttributes} attribute source.
+		 *
+		 * @param self
+		 *            to search for attributes first
+		 * @param parent
+		 *            to search for attributes if not found in {@code self}
+		 */
+		public ChainingAttributes(AttributeRepository self, AttributeRepository parent) {
+			this.@delegate = self;
+			this.parent = parent;
+		}
+
+		public virtual int GetAttributesCount() {
+			return @delegate.GetAttributesCount();
+		}
+
+		public virtual T GetAttribute<T>(AttributeRepository.AttributeKey<T> key) {
+			return @delegate.GetAttribute<T>(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key));
+		}
+
+		public virtual Collection<object> AttributeKeys() {
+			return @delegate.AttributeKeys();
+		}
+
+		public virtual T ResolveAttribute<T>(AttributeRepository.AttributeKey<T> key) {
+			T value = GetAttribute<T>(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key));
+			if (value == null) {
+				return parent.GetAttribute<T>(key);
+			}
+			return value;
+		}
+	}
+
+	/*
+	 * A {@link ChainingAttributes} repository that doubles as a
+	 * {@link PropertyResolver}. The property map can be set via the attribute
+	 * key {@link SessionAttributes#PROPERTIES}.
+	 */
+	public class SessionAttributes : JGitClientSession.ChainingAttributes, PropertyResolver {
+		/* Key for storing a map of properties in the attributes. */
+		public static readonly AttributeRepository.AttributeKey<Map<string, object>> PROPERTIES = new AttributeRepository.AttributeKey<Map<string, object>>();
+
+		internal readonly PropertyResolver parentProperties;
+
+		/*
+		 * Creates a new {@link SessionAttributes} attribute and property
+		 * source.
+		 *
+		 * @param self
+		 *            to search for attributes first
+		 * @param parent
+		 *            to search for attributes if not found in {@code self}
+		 * @param parentProperties
+		 *            to search for properties if not found in {@code self}
+		 */
+		public SessionAttributes(AttributeRepository self, AttributeRepository parent, PropertyResolver parentProperties) : base(self, parent) {
+			this.parentProperties = parentProperties;
+		}
+
+		public virtual PropertyResolver GetParentPropertyResolver() {
+			return parentProperties;
+		}
+
+		public virtual Map<string, object> GetProperties() {
+			Map<string, object> props = GetAttribute<Map<string, object>>(PROPERTIES);
+			return props == null ? Collections.EmptyMap<string, object>() : props;
+		}
+	}
+}

@@ -253,7 +253,7 @@ public abstract class ReftableDatabase {
 		finally {
 			@lock.Unlock();
 		}
-		return Collections.UnmodifiableList(all);
+		return Collections.UnmodifiableList<Ref>(all);
 	}
 
 	/*
@@ -302,7 +302,7 @@ public abstract class ReftableDatabase {
 		finally {
 			@lock.Unlock();
 		}
-		return Collections.UnmodifiableList(results);
+		return Collections.UnmodifiableList<Ref>(results);
 	}
 
 	/*

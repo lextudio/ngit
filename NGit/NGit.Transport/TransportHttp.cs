@@ -119,11 +119,11 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 
 		public override Set<TransportProtocol.URIishField> GetRequiredFields() {
-			return Collections.UnmodifiableSet(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
+			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
 		}
 
 		public override Set<TransportProtocol.URIishField> GetOptionalFields() {
-			return Collections.UnmodifiableSet(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
+			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
 		}
 
 		public override int GetDefaultPort() {
@@ -139,7 +139,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 
 		private void Init_() {
-			schemeSet = Collections.UnmodifiableSet(new LinkedHashSet<string>(Arrays.AsList<string>(schemeNames)));
+			schemeSet = Collections.UnmodifiableSet<string>(new LinkedHashSet<string>(Arrays.AsList<string>(schemeNames)));
 		}
 	}
 
@@ -159,11 +159,11 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 
 		public override Set<TransportProtocol.URIishField> GetRequiredFields() {
-			return Collections.UnmodifiableSet(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
+			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
 		}
 
 		public override Set<TransportProtocol.URIishField> GetOptionalFields() {
-			return Collections.UnmodifiableSet(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
+			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
 		}
 
 		public override int GetDefaultPort() {
@@ -522,7 +522,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	 * @since 6.6
 	 */
 	public virtual Map<string, string> GetAdditionalHeaders() {
-		return Collections.UnmodifiableMap(headers);
+		return Collections.UnmodifiableMap<string, string>(headers);
 	}
 
 	private NoRemoteRepositoryException CreateNotFoundException(URIish u, URL url, string msg) {

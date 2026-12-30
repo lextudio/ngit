@@ -202,7 +202,7 @@ public abstract class Transport : AutoCloseable {
 				protocols.Remove(@ref);
 			}
 		}
-		return Collections.UnmodifiableList(res);
+		return Collections.UnmodifiableList<TransportProtocol>(res);
 	}
 
 	/*

@@ -91,7 +91,7 @@ public class CommitGraphWriter {
 		List<CommitGraphWriter.ChunkHeader> chunks = new ArrayList<CommitGraphWriter.ChunkHeader>();
 		chunks.AddAll(CreateCoreChunks(hashsz, graphCommits));
 		chunks.AddAll(CreateBloomFilterChunkHeaders(bloomFilterChunks));
-		chunks = Collections.UnmodifiableList(chunks);
+		chunks = Collections.UnmodifiableList<CommitGraphWriter.ChunkHeader>(chunks);
 		long expectedSize = CalculateExpectedSize(chunks);
 		try {
 			CancellableDigestOutputStream @out = new CancellableDigestOutputStream(monitor, commitGraphStream);
@@ -117,7 +117,7 @@ public class CommitGraphWriter {
 		if (graphCommits.GetExtraEdgeCnt() > 0) {
 			chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_EXTRA_EDGE_LIST, graphCommits.GetExtraEdgeCnt() * 4));
 		}
-		return Collections.UnmodifiableList(chunks);
+		return Collections.UnmodifiableList<CommitGraphWriter.ChunkHeader>(chunks);
 	}
 
 	private static List<CommitGraphWriter.ChunkHeader> CreateBloomFilterChunkHeaders(CommitGraphWriter.BloomFilterChunks bloomFilterChunks) {
@@ -126,7 +126,7 @@ public class CommitGraphWriter {
 			chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_BLOOM_FILTER_INDEX, bloomFilterChunks.index));
 			chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_BLOOM_FILTER_DATA, bloomFilterChunks.data));
 		}
-		return Collections.UnmodifiableList(chunks);
+		return Collections.UnmodifiableList<CommitGraphWriter.ChunkHeader>(chunks);
 	}
 
 	private static long CalculateExpectedSize(List<CommitGraphWriter.ChunkHeader> chunks) {

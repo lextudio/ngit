@@ -142,7 +142,7 @@ public class AttributesRule {
 	 *         <code>null</code>)
 	 */
 	public virtual List<Attribute> GetAttributes() {
-		return Collections.UnmodifiableList(attributes);
+		return Collections.UnmodifiableList<Attribute>(attributes);
 	}
 
 	/*

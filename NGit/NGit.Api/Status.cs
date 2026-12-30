@@ -71,7 +71,7 @@ public class Status {
 	 *         if you call {@code git add ...} on a newly created file)
 	 */
 	public virtual Set<string> GetAdded() {
-		return Collections.UnmodifiableSet(diff.GetAdded());
+		return Collections.UnmodifiableSet<string>(diff.GetAdded());
 	}
 
 	/*
@@ -81,7 +81,7 @@ public class Status {
 	 *         you modify an existing file and call 'git add ...' on it)
 	 */
 	public virtual Set<string> GetChanged() {
-		return Collections.UnmodifiableSet(diff.GetChanged());
+		return Collections.UnmodifiableSet<string>(diff.GetChanged());
 	}
 
 	/*
@@ -91,7 +91,7 @@ public class Status {
 	 *         if you call 'git rm ...' on a existing file)
 	 */
 	public virtual Set<string> GetRemoved() {
-		return Collections.UnmodifiableSet(diff.GetRemoved());
+		return Collections.UnmodifiableSet<string>(diff.GetRemoved());
 	}
 
 	/*
@@ -101,7 +101,7 @@ public class Status {
 	 *         you call 'rm ...' on a existing file)
 	 */
 	public virtual Set<string> GetMissing() {
-		return Collections.UnmodifiableSet(diff.GetMissing());
+		return Collections.UnmodifiableSet<string>(diff.GetMissing());
 	}
 
 	/*
@@ -112,7 +112,7 @@ public class Status {
 	 *         index)
 	 */
 	public virtual Set<string> GetModified() {
-		return Collections.UnmodifiableSet(diff.GetModified());
+		return Collections.UnmodifiableSet<string>(diff.GetModified());
 	}
 
 	/*
@@ -123,7 +123,7 @@ public class Status {
 	 *         index)
 	 */
 	public virtual Set<string> GetUntracked() {
-		return Collections.UnmodifiableSet(diff.GetUntracked());
+		return Collections.UnmodifiableSet<string>(diff.GetUntracked());
 	}
 
 	/*
@@ -132,7 +132,7 @@ public class Status {
 	 * @return set of directories that are not ignored, and not in the index.
 	 */
 	public virtual Set<string> GetUntrackedFolders() {
-		return Collections.UnmodifiableSet(diff.GetUntrackedFolders());
+		return Collections.UnmodifiableSet<string>(diff.GetUntrackedFolders());
 	}
 
 	/*
@@ -142,7 +142,7 @@ public class Status {
 	 *         modify file that was modified by someone else in the meantime)
 	 */
 	public virtual Set<string> GetConflicting() {
-		return Collections.UnmodifiableSet(diff.GetConflicting());
+		return Collections.UnmodifiableSet<string>(diff.GetConflicting());
 	}
 
 	/*
@@ -153,7 +153,7 @@ public class Status {
 	 * @since 3.0
 	 */
 	public virtual Map<string, IndexDiff.StageState> GetConflictingStageState() {
-		return Collections.UnmodifiableMap(diff.GetConflictingStageStates());
+		return Collections.UnmodifiableMap<string, IndexDiff.StageState>(diff.GetConflictingStageStates());
 	}
 
 	/*
@@ -162,7 +162,7 @@ public class Status {
 	 * @return set of files and folders that are ignored and not in the index.
 	 */
 	public virtual Set<string> GetIgnoredNotInIndex() {
-		return Collections.UnmodifiableSet(diff.GetIgnoredNotInIndex());
+		return Collections.UnmodifiableSet<string>(diff.GetIgnoredNotInIndex());
 	}
 
 	/*

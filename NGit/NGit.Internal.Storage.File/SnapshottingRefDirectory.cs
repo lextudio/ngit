@@ -141,7 +141,7 @@ public class SnapshottingRefDirectory : RefDirectory {
 		}
 	}
 
-	internal interface SupplierThrowsException<R, E> where E : System.Exception {
+	internal interface SupplierThrowsException<out R, E> where E : System.Exception {
 		R Call();
 	}
 

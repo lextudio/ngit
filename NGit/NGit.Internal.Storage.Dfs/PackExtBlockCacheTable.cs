@@ -106,7 +106,7 @@ internal class PackExtBlockCacheTable : DfsBlockCacheTable {
 		blockCacheTables.AddAll(packExtBlockCacheTables.Values());
 		string name = defaultBlockCacheTable.GetName() + "," + packExtBlockCacheTables.Values().Stream().Map<string>(new FunctionLambda<DfsBlockCacheTable, string>((a0_) => a0_.GetName())).Sorted().Collect<string, object>(Collectors.Joining(Strings.Chars(",")));
 		//$NON-NLS-1$
-		return new PackExtBlockCacheTable(name, defaultBlockCacheTable, List.CopyOf(blockCacheTables), packExtBlockCacheTables);
+		return new PackExtBlockCacheTable(name, defaultBlockCacheTable, List.CopyOf<DfsBlockCacheTable>(blockCacheTables), packExtBlockCacheTables);
 	}
 
 	private PackExtBlockCacheTable(string name, DfsBlockCacheTable defaultBlockCacheTable, List<DfsBlockCacheTable> blockCacheTableList, Map<PackExt, DfsBlockCacheTable> extBlockCacheTables) {

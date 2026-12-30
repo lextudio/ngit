@@ -39,7 +39,7 @@ public class LRUMap<K, V> : LinkedHashMap<K, V> {
 		this.limit = limit;
 	}
 
-	protected internal override bool RemoveEldestEntry(Map.Entry<K, V> eldest) {
+	protected override bool RemoveEldestEntry(Map.Entry<K, V> eldest) {
 		return Size() > limit;
 	}
 }

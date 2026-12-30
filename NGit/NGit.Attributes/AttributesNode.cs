@@ -84,6 +84,6 @@ public class AttributesNode {
 	 * @return list of all ignore rules held by this node
 	 */
 	public virtual List<AttributesRule> GetRules() {
-		return Collections.UnmodifiableList(rules);
+		return Collections.UnmodifiableList<AttributesRule>(rules);
 	}
 }

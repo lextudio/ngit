@@ -138,7 +138,7 @@ public abstract class RefDatabase {
 				conflicting.Add(existing);
 			}
 		}
-		return Collections.UnmodifiableList(conflicting);
+		return Collections.UnmodifiableList<string>(conflicting);
 	}
 
 	/*
@@ -401,7 +401,7 @@ public abstract class RefDatabase {
 			string p = prefix.Substring(lastSlash + 1);
 			result = coarseRefs.EntrySet().Stream().Filter(new PredicateLambda<Map.Entry<string, Ref>>((e) => e.GetKey().StartsWithOrdinal(p))).Map<Ref>(new FunctionLambda<Map.Entry<string, Ref>, Ref>((e) => e.GetValue())).Collect<List<Ref>, object>(Collectors.ToList<Ref>());
 		}
-		return Collections.UnmodifiableList(result);
+		return Collections.UnmodifiableList<Ref>(result);
 	}
 
 	/*
@@ -428,7 +428,7 @@ public abstract class RefDatabase {
 		foreach (string exclude in excludes) {
 			refs = refs.Filter(new PredicateLambda<Ref>((r) => !r.GetName().StartsWithOrdinal(exclude)));
 		}
-		return Collections.UnmodifiableList(refs.Collect<List<Ref>, object>(Collectors.ToList<Ref>()));
+		return Collections.UnmodifiableList<Ref>(refs.Collect<List<Ref>, object>(Collectors.ToList<Ref>()));
 	}
 
 	/*
@@ -452,7 +452,7 @@ public abstract class RefDatabase {
 		foreach (string prefix in prefixes) {
 			result.AddAll(GetRefsByPrefix(prefix));
 		}
-		return Collections.UnmodifiableList(result);
+		return Collections.UnmodifiableList<Ref>(result);
 	}
 
 	/*

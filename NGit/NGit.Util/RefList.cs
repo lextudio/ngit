@@ -85,7 +85,7 @@ public class RefList<T> : Iterable<Ref> where T : Ref {
 	 */
 	public List<Ref> AsList() {
 		List<Ref> r = Arrays.AsList<Ref>(list).SubList(0, cnt);
-		return Collections.UnmodifiableList(r);
+		return Collections.UnmodifiableList<Ref>(r);
 	}
 
 	/*

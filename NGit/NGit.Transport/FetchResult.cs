@@ -56,7 +56,7 @@ public class FetchResult : OperationResult {
 	 * @since 4.7
 	 */
 	public virtual Map<string, FetchResult> SubmoduleResults() {
-		return Collections.UnmodifiableMap(submodules);
+		return Collections.UnmodifiableMap<string, FetchResult>(submodules);
 	}
 
 	public override string ToString() {

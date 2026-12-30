@@ -262,7 +262,7 @@ public class RepoProject : Comparable<RepoProject> {
 	 * @return Immutable copy of {@code copyfiles}
 	 */
 	public virtual List<RepoProject.CopyFile> GetCopyFiles() {
-		return Collections.UnmodifiableList(copyfiles);
+		return Collections.UnmodifiableList<RepoProject.CopyFile>(copyfiles);
 	}
 
 	/*
@@ -272,7 +272,7 @@ public class RepoProject : Comparable<RepoProject> {
 	 * @since 4.8
 	 */
 	public virtual List<RepoProject.LinkFile> GetLinkFiles() {
-		return Collections.UnmodifiableList(linkfiles);
+		return Collections.UnmodifiableList<RepoProject.LinkFile>(linkfiles);
 	}
 
 	/*

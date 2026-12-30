@@ -246,7 +246,7 @@ public class DiffTools {
 	 * @return the user defined tools
 	 */
 	public virtual Map<string, ExternalDiffTool> GetUserDefinedTools() {
-		return Collections.UnmodifiableMap(userDefinedTools);
+		return Collections.UnmodifiableMap<string, ExternalDiffTool>(userDefinedTools);
 	}
 
 	/*
@@ -267,7 +267,7 @@ public class DiffTools {
 				predefTool.SetAvailable(ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, predefTool.GetPath()));
 			}
 		}
-		return Collections.UnmodifiableMap(predefinedTools);
+		return Collections.UnmodifiableMap<string, ExternalDiffTool>(predefinedTools);
 	}
 
 	/*

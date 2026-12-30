@@ -70,7 +70,7 @@ public class RefDirectory : RefDatabase {
 	public const string PACKED_REFS_HEADER = "# pack-refs with:";
 
 	//$NON-NLS-1$
-	private static readonly List<int?> RETRY_SLEEP_MS = Collections.UnmodifiableList(Arrays.AsList<int?>(0, 100, 200, 400, 800, 1600));
+	private static readonly List<int?> RETRY_SLEEP_MS = Collections.UnmodifiableList<int?>(Arrays.AsList<int?>(0, 100, 200, 400, 800, 1600));
 
 	private readonly FileRepository parent;
 

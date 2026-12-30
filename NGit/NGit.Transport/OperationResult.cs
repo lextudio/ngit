@@ -53,7 +53,7 @@ public abstract class OperationResult {
 	 *         empty/newly created repository).
 	 */
 	public virtual Collection<Ref> GetAdvertisedRefs() {
-		return Collections.UnmodifiableCollection(advertisedRefs.Values());
+		return Collections.UnmodifiableCollection<Ref>(advertisedRefs.Values());
 	}
 
 	/*
@@ -78,7 +78,7 @@ public abstract class OperationResult {
 	 *         there were no local tracking refs updated.
 	 */
 	public virtual Collection<TrackingRefUpdate> GetTrackingRefUpdates() {
-		return Collections.UnmodifiableCollection(updates.Values());
+		return Collections.UnmodifiableCollection<TrackingRefUpdate>(updates.Values());
 	}
 
 	/*

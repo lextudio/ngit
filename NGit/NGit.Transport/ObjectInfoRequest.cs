@@ -75,7 +75,7 @@ public sealed class ObjectInfoRequest {
 		 * @return ObjectInfoRequest the request
 		 */
 		public ObjectInfoRequest Build() {
-			return new ObjectInfoRequest(Collections.UnmodifiableList(objectIDs));
+			return new ObjectInfoRequest(Collections.UnmodifiableList<ObjectId>(objectIDs));
 		}
 	}
 }

@@ -297,7 +297,7 @@ public class MergeTools {
 	 * @return the user defined tools
 	 */
 	public virtual Map<string, ExternalMergeTool> GetUserDefinedTools() {
-		return Collections.UnmodifiableMap(userDefinedTools);
+		return Collections.UnmodifiableMap<string, ExternalMergeTool>(userDefinedTools);
 	}
 
 	/*
@@ -318,7 +318,7 @@ public class MergeTools {
 				predefTool.SetAvailable(ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, predefTool.GetPath()));
 			}
 		}
-		return Collections.UnmodifiableMap(predefinedTools);
+		return Collections.UnmodifiableMap<string, ExternalMergeTool>(predefinedTools);
 	}
 
 	/*

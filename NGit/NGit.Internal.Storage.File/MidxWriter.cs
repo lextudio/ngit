@@ -144,6 +144,6 @@ public class MidxWriter {
 				output.AddAll(coveredPacks);
 			}
 		}
-		return Collections.UnmodifiableList(output);
+		return Collections.UnmodifiableList<Pack>(output);
 	}
 }

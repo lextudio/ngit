@@ -253,7 +253,7 @@ public class RemoteConfig {
 	 * @return the set of URIs known to this remote.
 	 */
 	public virtual List<URIish> GetURIs() {
-		return Collections.UnmodifiableList(uris);
+		return Collections.UnmodifiableList<URIish>(uris);
 	}
 
 	/*
@@ -287,7 +287,7 @@ public class RemoteConfig {
 	 * @return the set of URIs known to this remote.
 	 */
 	public virtual List<URIish> GetPushURIs() {
-		return Collections.UnmodifiableList(pushURIs);
+		return Collections.UnmodifiableList<URIish>(pushURIs);
 	}
 
 	/*
@@ -321,7 +321,7 @@ public class RemoteConfig {
 	 * @return set of specs used by default when fetching.
 	 */
 	public virtual List<RefSpec> GetFetchRefSpecs() {
-		return Collections.UnmodifiableList(fetch);
+		return Collections.UnmodifiableList<RefSpec>(fetch);
 	}
 
 	/*
@@ -379,7 +379,7 @@ public class RemoteConfig {
 	 * @return set of specs used by default when pushing.
 	 */
 	public virtual List<RefSpec> GetPushRefSpecs() {
-		return Collections.UnmodifiableList(push);
+		return Collections.UnmodifiableList<RefSpec>(push);
 	}
 
 	/*

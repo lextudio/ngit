@@ -34,19 +34,19 @@ public sealed class NullMessageDigest : MessageDigest {
 		//$NON-NLS-1$
 	}
 
-	protected internal override void EngineUpdate(byte input) {
+	protected override void EngineUpdate(byte input) {
 		// empty
 	}
 
-	protected internal override void EngineUpdate(byte[] input, int offset, int len) {
+	protected override void EngineUpdate(byte[] input, int offset, int len) {
 		// empty
 	}
 
-	protected internal override byte[] EngineDigest() {
+	protected override byte[] EngineDigest() {
 		return digest;
 	}
 
-	protected internal override void EngineReset() {
+	protected override void EngineReset() {
 		// empty
 	}
 }

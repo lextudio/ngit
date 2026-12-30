@@ -20,7 +20,7 @@ using Sharpen;
  * @param <T>
  *            type of identifier supplied to the call that made the queue.
  */
-public interface AsyncObjectLoaderQueue<T> : AsyncOperation where T : ObjectId {
+public interface AsyncObjectLoaderQueue<out T> : AsyncOperation where T : ObjectId {
 	/*
 	 * Position this queue onto the next available result.
 	 *

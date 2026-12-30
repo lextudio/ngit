@@ -1,0 +1,159 @@
+/*
+ * Copyright (C) 2022 Thomas Wolf <thomas.wolf@paranor.ch> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Internal.Transport.Sshd;
+
+using Sharpen;
+using ClientSession = SshdSharp.Client.Session.ClientSession;
+using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
+using PasswordAuthenticationReporter = SshdSharp.Client.Auth.Password.PasswordAuthenticationReporter;
+using PublicKeyAuthenticationReporter = SshdSharp.Client.Auth.Pubkey.PublicKeyAuthenticationReporter;
+using UserAuthPassword = SshdSharp.Client.Auth.Password.UserAuthPassword;
+using UserAuthPublicKey = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKey;
+
+/*
+ * Provides a log of authentication attempts for a {@link ClientSession}.
+ */
+public class AuthenticationLogger {
+	private readonly List<string> messages = new ArrayList<string>();
+
+	internal sealed class PublicKeyAuthenticationReporter_1 : PublicKeyAuthenticationReporter {
+		internal PublicKeyAuthenticationReporter_1(AuthenticationLogger outer_) {
+			this.outer_ = outer_;
+		}
+
+		internal bool hasAttempts;
+
+		public void SignalAuthenticationAttempt(ClientSession session, string service, KeyPair identity, string signature) {
+			hasAttempts = true;
+			string message;
+			if (identity.GetPrivate() == null) {
+				// SSH agent key
+				message = MessageFormat.Format(SshdText.Get().authPubkeyAttemptAgent, UserAuthPublicKey.NAME, KeyUtils.GetKeyType(identity), CachingKeyPairProvider.GetKeyId(session, identity), signature);
+			}
+			else {
+				message = MessageFormat.Format(SshdText.Get().authPubkeyAttempt, UserAuthPublicKey.NAME, KeyUtils.GetKeyType(identity), CachingKeyPairProvider.GetKeyId(session, identity), signature);
+			}
+			outer_.messages.Add(message);
+		}
+
+		public void SignalAuthenticationExhausted(ClientSession session, string service) {
+			string message;
+			if (hasAttempts) {
+				message = MessageFormat.Format(SshdText.Get().authPubkeyExhausted, UserAuthPublicKey.NAME);
+			}
+			else {
+				message = MessageFormat.Format(SshdText.Get().authPubkeyNoKeys, UserAuthPublicKey.NAME);
+			}
+			outer_.messages.Add(message);
+			hasAttempts = false;
+		}
+
+		public void SignalAuthenticationFailure(ClientSession session, string service, KeyPair identity, bool partial, List<string> serverMethods) {
+			string message;
+			if (partial) {
+				message = MessageFormat.Format(SshdText.Get().authPubkeyPartialSuccess, UserAuthPublicKey.NAME, KeyUtils.GetKeyType(identity), CachingKeyPairProvider.GetKeyId(session, identity), serverMethods);
+			}
+			else {
+				message = MessageFormat.Format(SshdText.Get().authPubkeyFailure, UserAuthPublicKey.NAME, KeyUtils.GetKeyType(identity), CachingKeyPairProvider.GetKeyId(session, identity));
+			}
+			outer_.messages.Add(message);
+		}
+
+		internal readonly AuthenticationLogger outer_;
+	}
+
+	// We're interested in this log only in the failure case, so we don't need
+	// to log authentication success.
+	private PublicKeyAuthenticationReporter pubkeyLogger;
+
+	internal sealed class PasswordAuthenticationReporter_2 : PasswordAuthenticationReporter {
+		internal PasswordAuthenticationReporter_2(AuthenticationLogger outer_) {
+			this.outer_ = outer_;
+		}
+
+		internal int attempts;
+
+		public void SignalAuthenticationAttempt(ClientSession session, string service, string oldPassword, bool modified, string newPassword) {
+			attempts++;
+			string message;
+			if (modified) {
+				message = MessageFormat.Format(SshdText.Get().authPasswordChangeAttempt, UserAuthPassword.NAME, Integer.ValueOf(attempts));
+			}
+			else {
+				message = MessageFormat.Format(SshdText.Get().authPasswordAttempt, UserAuthPassword.NAME, Integer.ValueOf(attempts));
+			}
+			outer_.messages.Add(message);
+		}
+
+		public void SignalAuthenticationExhausted(ClientSession session, string service) {
+			string message;
+			if (attempts > 0) {
+				message = MessageFormat.Format(SshdText.Get().authPasswordExhausted, UserAuthPassword.NAME);
+			}
+			else {
+				message = MessageFormat.Format(SshdText.Get().authPasswordNotTried, UserAuthPassword.NAME);
+			}
+			outer_.messages.Add(message);
+			attempts = 0;
+		}
+
+		public void SignalAuthenticationFailure(ClientSession session, string service, string password, bool partial, List<string> serverMethods) {
+			string message;
+			if (partial) {
+				message = MessageFormat.Format(SshdText.Get().authPasswordPartialSuccess, UserAuthPassword.NAME, serverMethods);
+			}
+			else {
+				message = MessageFormat.Format(SshdText.Get().authPasswordFailure, UserAuthPassword.NAME);
+			}
+			outer_.messages.Add(message);
+		}
+
+		internal readonly AuthenticationLogger outer_;
+	}
+
+	private PasswordAuthenticationReporter passwordLogger;
+
+	/*
+	 * Creates a new {@link AuthenticationLogger} and configures the
+	 * {@link ClientSession} to report authentication attempts through this
+	 * instance.
+	 *
+	 * @param session
+	 *            to configure
+	 */
+	public AuthenticationLogger(ClientSession session) {
+		Init_();
+		session.SetPublicKeyAuthenticationReporter(pubkeyLogger);
+		session.SetPasswordAuthenticationReporter(passwordLogger);
+		// TODO: keyboard-interactive? sshd 2.8.0 has no callback
+		// interface for it.
+	}
+
+	/*
+	 * Retrieves the log messages for the authentication attempts.
+	 *
+	 * @return the messages as an unmodifiable list
+	 */
+	public virtual List<string> GetLog() {
+		return Collections.UnmodifiableList<string>(messages);
+	}
+
+	/*
+	 * Drops all previously recorded log messages.
+	 */
+	public virtual void Clear() {
+		messages.Clear();
+	}
+
+	private void Init_() {
+		pubkeyLogger = new PublicKeyAuthenticationReporter_1(this);
+		passwordLogger = new PasswordAuthenticationReporter_2(this);
+	}
+}

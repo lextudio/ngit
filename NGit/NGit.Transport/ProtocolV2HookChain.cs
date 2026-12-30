@@ -68,6 +68,6 @@ public class ProtocolV2HookChain : ProtocolV2Hook {
 	}
 
 	private ProtocolV2HookChain(List<ProtocolV2Hook> hooks) {
-		this.hooks = Collections.UnmodifiableList(hooks);
+		this.hooks = Collections.UnmodifiableList<ProtocolV2Hook>(hooks);
 	}
 }

@@ -87,7 +87,7 @@ public class IterativeConnectivityChecker : ConnectivityChecker {
 	 *            Haves server expects client to depend on.
 	 */
 	public virtual void SetForcedHaves(Set<ObjectId> forcedHaves) {
-		this.forcedHaves = Collections.UnmodifiableSet(forcedHaves);
+		this.forcedHaves = Collections.UnmodifiableSet<ObjectId>(forcedHaves);
 	}
 
 	private static Set<ObjectId> ExtractAdvertisedParentCommits(Set<ObjectId> newRefs, Set<ObjectId> advertisedHaves, RevWalk rw) {

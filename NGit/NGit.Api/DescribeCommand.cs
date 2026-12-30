@@ -469,7 +469,7 @@ public class DescribeCommand : GitCommand<string> {
 			if (candidates.IsEmpty()) {
 				return always ? w.GetObjectReader().Abbreviate(target, AbbrevConfig.CapAbbrev(abbrev)).Name() : null;
 			}
-			Candidate_2 best = Collections.Min(candidates, new ComparatorLambda<Candidate_2>((o1, o2) => o1.depth - o2.depth));
+			Candidate_2 best = Collections.Min<Candidate_2>(candidates, new ComparatorLambda<Candidate_2>((o1, o2) => o1.depth - o2.depth));
 			return best.Describe(target);
 		}
 		catch (System.IO.IOException e) {

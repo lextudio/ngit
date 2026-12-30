@@ -224,7 +224,7 @@ public interface PackBitmapIndex {
 	 * @param <T>
 	 *            the return type which is expected from {@link #get()}
 	 */
-	public interface SupplierWithIOException<T> {
+	public interface SupplierWithIOException<out T> {
 		/*
 		 * Get result.
 		 *

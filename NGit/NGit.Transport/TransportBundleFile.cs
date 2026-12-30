@@ -71,7 +71,7 @@ internal class TransportBundleFile : Transport, TransportBundle {
 		}
 
 		private void Init_() {
-			schemeSet = Collections.UnmodifiableSet(new LinkedHashSet<string>(Arrays.AsList<string>(schemeNames)));
+			schemeSet = Collections.UnmodifiableSet<string>(new LinkedHashSet<string>(Arrays.AsList<string>(schemeNames)));
 		}
 	}
 

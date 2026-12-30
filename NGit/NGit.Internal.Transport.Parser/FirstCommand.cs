@@ -55,7 +55,7 @@ public sealed class FirstCommand {
 				options.Put(c, null);
 			}
 		}
-		return new FirstCommand(line.SubstringTo(0, nul), Collections.UnmodifiableMap(options));
+		return new FirstCommand(line.SubstringTo(0, nul), Collections.UnmodifiableMap<string, string>(options));
 	}
 
 	private FirstCommand(string line, Map<string, string> capabilities) {

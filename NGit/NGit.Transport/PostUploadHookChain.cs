@@ -82,6 +82,6 @@ public class PostUploadHookChain : PostUploadHook {
 	}
 
 	private PostUploadHookChain(List<PostUploadHook> hooks) {
-		this.hooks = Collections.UnmodifiableList(hooks);
+		this.hooks = Collections.UnmodifiableList<PostUploadHook>(hooks);
 	}
 }
