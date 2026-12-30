@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   test:
@@ -25,6 +26,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 11.0.x
+      - run: dotnet nuget update source lextudio --source https://nuget.pkg.github.com/lextudio/index.json --username lextudio --password '${{ secrets.GITHUB_TOKEN }}' --store-password-in-clear-text
       - run: dotnet test --project LeXtudio.EmbeddedGit.Tests -c Release
 
   pack:
@@ -40,6 +42,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 11.0.x
+      - run: dotnet nuget update source lextudio --source https://nuget.pkg.github.com/lextudio/index.json --username lextudio --password '${{ secrets.GITHUB_TOKEN }}' --store-password-in-clear-text
       - shell: pwsh
         run: ./pack.ps1 -Tag '${{ github.ref_type == 'tag' && github.ref_name || '' }}'
       # With the .snupkg, which GitHub Packages does not take.

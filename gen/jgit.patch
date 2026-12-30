@@ -1,3 +1,672 @@
+diff --git a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/AuthenticationLogger.java b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/AuthenticationLogger.java
+index add79b3..cc4e9bf 100644
+--- a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/AuthenticationLogger.java
++++ b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/AuthenticationLogger.java
+@@ -152,56 +152,6 @@ public void signalAuthenticationFailure(ClientSession session,
+ 		}
+ 	};
+ 
+-	private final GssApiWithMicAuthenticationReporter gssLogger = new GssApiWithMicAuthenticationReporter() {
+-
+-		private boolean hasAttempts;
+-
+-		@Override
+-		public void signalAuthenticationAttempt(ClientSession session,
+-				String service, String mechanism) {
+-			hasAttempts = true;
+-			String message = MessageFormat.format(
+-					SshdText.get().authGssApiAttempt,
+-					GssApiWithMicAuthFactory.NAME, mechanism);
+-			messages.add(message);
+-		}
+-
+-		@Override
+-		public void signalAuthenticationExhausted(ClientSession session,
+-				String service) {
+-			String message;
+-			if (hasAttempts) {
+-				message = MessageFormat.format(
+-						SshdText.get().authGssApiExhausted,
+-						GssApiWithMicAuthFactory.NAME);
+-			} else {
+-				message = MessageFormat.format(
+-						SshdText.get().authGssApiNotTried,
+-						GssApiWithMicAuthFactory.NAME);
+-			}
+-			messages.add(message);
+-			hasAttempts = false;
+-		}
+-
+-		@Override
+-		public void signalAuthenticationFailure(ClientSession session,
+-				String service, String mechanism, boolean partial,
+-				List<String> serverMethods) {
+-			String message;
+-			if (partial) {
+-				message = MessageFormat.format(
+-						SshdText.get().authGssApiPartialSuccess,
+-						GssApiWithMicAuthFactory.NAME, mechanism,
+-						serverMethods);
+-			} else {
+-				message = MessageFormat.format(
+-						SshdText.get().authGssApiFailure,
+-						GssApiWithMicAuthFactory.NAME, mechanism);
+-			}
+-			messages.add(message);
+-		}
+-	};
+-
+ 	/**
+ 	 * Creates a new {@link AuthenticationLogger} and configures the
+ 	 * {@link ClientSession} to report authentication attempts through this
+@@ -213,9 +163,6 @@ public void signalAuthenticationFailure(ClientSession session,
+ 	public AuthenticationLogger(ClientSession session) {
+ 		session.setPublicKeyAuthenticationReporter(pubkeyLogger);
+ 		session.setPasswordAuthenticationReporter(passwordLogger);
+-		session.setAttribute(
+-				GssApiWithMicAuthenticationReporter.GSS_AUTHENTICATION_REPORTER,
+-				gssLogger);
+ 		// TODO: keyboard-interactive? sshd 2.8.0 has no callback
+ 		// interface for it.
+ 	}
+diff --git a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/CachingKeyPairProvider.java b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/CachingKeyPairProvider.java
+index cbd6a64..ee28b09 100644
+--- a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/CachingKeyPairProvider.java
++++ b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/CachingKeyPairProvider.java
+@@ -126,7 +126,7 @@ private KeyPair loadKey(SessionContext session, Path path)
+ 			log.warn(format(SshdText.get().identityFileNotFound, path));
+ 			return null;
+ 		}
+-		IoResource<Path> resource = getIoResource(session, path);
++		IoResource<?> resource = getIoResource(session, path);
+ 		if (cache == null) {
+ 			return loadKey(session, resource, path, getPasswordFinder());
+ 		}
+diff --git a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitClientSession.java b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitClientSession.java
+index 1ec4c78..a25696b 100644
+--- a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitClientSession.java
++++ b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitClientSession.java
+@@ -20,7 +20,6 @@
+ import java.util.ArrayList;
+ import java.util.Collection;
+ import java.util.Collections;
+-import java.util.EnumSet;
+ import java.util.HashSet;
+ import java.util.Iterator;
+ import java.util.LinkedHashSet;
+@@ -96,8 +95,8 @@ public class JGitClientSession extends ClientSessionImpl {
+ 	 * Cipher implementations that we never ever want to use, even if Apache
+ 	 * MINA SSHD has implementations for them.
+ 	 */
+-	private static final Set<? extends CipherFactory> FORBIDDEN_CIPHERS = EnumSet
+-			.of(BuiltinCiphers.none);
++	private static final Set<CipherFactory> FORBIDDEN_CIPHERS = Collections
++			.singleton(BuiltinCiphers.none);
+ 
+ 	private HostConfigEntry hostConfig;
+ 
+@@ -671,7 +670,7 @@ public <T> T getAttribute(AttributeKey<T> key) {
+ 		}
+ 
+ 		@Override
+-		public Collection<AttributeKey<?>> attributeKeys() {
++		public Collection<Object> attributeKeys() {
+ 			return delegate.attributeKeys();
+ 		}
+ 
+diff --git a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitPublicKeyAuthentication.java b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitPublicKeyAuthentication.java
+index d9154aa..37db02d 100644
+--- a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitPublicKeyAuthentication.java
++++ b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitPublicKeyAuthentication.java
+@@ -56,7 +56,6 @@
+ import org.apache.sshd.common.signature.SignatureFactoriesManager;
+ import org.apache.sshd.common.util.GenericUtils;
+ import org.eclipse.jgit.internal.transport.ssh.OpenSshConfigFile;
+-import org.eclipse.jgit.internal.transport.sshd.pkcs11.Pkcs11Provider;
+ import org.eclipse.jgit.transport.CredentialItem;
+ import org.eclipse.jgit.transport.CredentialsProvider;
+ import org.eclipse.jgit.transport.SshConstants;
+@@ -499,51 +498,10 @@ private Iterable<KeyAgentIdentity> getPkcs11Keys() throws IOException {
+ 			if (StringUtils.isEmptyOrNull(value) || NONE.equals(value)) {
+ 				return null;
+ 			}
+-			if (value.startsWith("~/") //$NON-NLS-1$
+-					|| value.startsWith('~' + File.separator)) {
+-				value = new File(FS.DETECTED.userHome(), value.substring(2))
+-						.toString();
+-			}
+-			Path library = Paths.get(value);
+-			if (!library.isAbsolute()) {
+-				throw new IOException(format(SshdText.get().pkcs11NotAbsolute,
+-						hostConfig.getHost(), hostConfig.getHostName(),
+-						PKCS11_PROVIDER, value));
+-			}
+-			if (!Files.isRegularFile(library)) {
+-				throw new IOException(format(SshdText.get().pkcs11NonExisting,
+-						hostConfig.getHost(), hostConfig.getHostName(),
+-						PKCS11_PROVIDER, value));
+-			}
+-			try {
+-				int slotListIndex = OpenSshConfigFile.positive(
+-						hostConfig.getProperty(PKCS11_SLOT_LIST_INDEX));
+-				Pkcs11Provider provider = Pkcs11Provider.getProvider(library,
+-						slotListIndex);
+-				if (provider == null) {
+-					throw new UnsupportedOperationException();
+-				}
+-				Iterable<KeyAgentIdentity> pkcs11Identities = provider
+-						.getKeys(getSession());
+-				if (GenericUtils.isEmpty(pkcs11Identities)) {
+-					log.warn(LOG_FORMAT, format(SshdText.get().pkcs11NoKeys,
++			throw new UnsupportedOperationException(
++					format(SshdText.get().pkcs11Unsupported,
+ 							hostConfig.getHost(), hostConfig.getHostName(),
+ 							PKCS11_PROVIDER, value));
+-					return null;
+-				}
+-				return pkcs11Identities;
+-			} catch (UnsupportedOperationException e) {
+-				throw new UnsupportedOperationException(format(
+-						SshdText.get().pkcs11Unsupported, hostConfig.getHost(),
+-						hostConfig.getHostName(), PKCS11_PROVIDER, value), e);
+-			} catch (Exception e) {
+-				checkCancellation(e);
+-				throw new IOException(
+-						format(SshdText.get().pkcs11FailedInstantiation,
+-								hostConfig.getHost(), hostConfig.getHostName(),
+-								PKCS11_PROVIDER, value),
+-						e);
+-			}
+ 		}
+ 
+ 		private void checkCancellation(Throwable e) {
+diff --git a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitSshClient.java b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitSshClient.java
+index 6e9bd62..84a75ca 100644
+--- a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitSshClient.java
++++ b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/JGitSshClient.java
+@@ -176,7 +176,7 @@ private AttributeRepository sessionAttributes(AttributeRepository parent,
+ 		// AttributeRepository for the new session where it will find them.
+ 		// We can set the host config only once the session object has been
+ 		// created.
+-		Map<AttributeKey<?>, Object> data = new HashMap<>();
++		Map<Object, Object> data = new HashMap<>();
+ 		data.put(HOST_CONFIG_ENTRY, hostConfig);
+ 		data.put(ORIGINAL_REMOTE_ADDRESS, originalAddress);
+ 		data.put(TARGET_SERVER, new SshdSocketAddress(originalAddress));
+diff --git a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/agent/ConnectorFactoryProvider.java b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/agent/ConnectorFactoryProvider.java
+index aba7a76..c6aefd0 100644
+--- a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/agent/ConnectorFactoryProvider.java
++++ b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/agent/ConnectorFactoryProvider.java
+@@ -9,30 +9,17 @@
+  */
+ package org.eclipse.jgit.internal.transport.sshd.agent;
+ 
+-import java.util.Iterator;
+-import java.util.ServiceLoader;
+-
+ import org.eclipse.jgit.transport.sshd.agent.ConnectorFactory;
+ 
+ /**
+- * Provides a {@link ConnectorFactory} obtained via the {@link ServiceLoader}.
++ * Provides a {@link ConnectorFactory} for the agents of the system.
+  */
+ public final class ConnectorFactoryProvider {
+ 
+ 	private static volatile ConnectorFactory INSTANCE = loadDefaultFactory();
+ 
+ 	private static ConnectorFactory loadDefaultFactory() {
+-		ServiceLoader<ConnectorFactory> loader = ServiceLoader
+-				.load(ConnectorFactory.class);
+-		Iterator<ConnectorFactory> iter = loader.iterator();
+-		while (iter.hasNext()) {
+-			ConnectorFactory candidate = iter.next();
+-			if (candidate.isSupported()) {
+-				return candidate;
+-			}
+-		}
+-		return null;
+-
++		return new SystemConnectorFactory();
+ 	}
+ 
+ 	/**
+@@ -49,7 +36,7 @@ public static ConnectorFactory getDefaultFactory() {
+ 	 *
+ 	 * @param factory
+ 	 *            {@link ConnectorFactory} to use, or {@code null} to use the
+-	 *            factory discovered via the {@link ServiceLoader}.
++	 *            factory for the agents of the system.
+ 	 */
+ 	public static void setDefaultFactory(ConnectorFactory factory) {
+ 		INSTANCE = factory == null ? loadDefaultFactory() : factory;
+diff --git a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/proxy/HttpClientConnector.java b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/proxy/HttpClientConnector.java
+index f0a3cb6..c3d265b 100644
+--- a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/proxy/HttpClientConnector.java
++++ b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/proxy/HttpClientConnector.java
+@@ -27,13 +27,10 @@
+ import org.apache.sshd.common.util.buffer.Buffer;
+ import org.apache.sshd.common.util.buffer.ByteArrayBuffer;
+ import org.eclipse.jgit.annotations.NonNull;
+-import org.eclipse.jgit.internal.transport.sshd.GssApiMechanisms;
+ import org.eclipse.jgit.internal.transport.sshd.SshdText;
+ import org.eclipse.jgit.internal.transport.sshd.auth.AuthenticationHandler;
+ import org.eclipse.jgit.internal.transport.sshd.auth.BasicAuthentication;
+-import org.eclipse.jgit.internal.transport.sshd.auth.GssApiAuthentication;
+ import org.eclipse.jgit.util.Base64;
+-import org.ietf.jgss.GSSContext;
+ 
+ /**
+  * Simple HTTP proxy connector using Basic Authentication.
+@@ -52,8 +49,6 @@ public class HttpClientConnector extends AbstractClientProxyConnector {
+ 
+ 	private HttpAuthenticationHandler basic;
+ 
+-	private HttpAuthenticationHandler negotiate;
+-
+ 	private List<HttpAuthenticationHandler> availableAuthentications;
+ 
+ 	private Iterator<HttpAuthenticationHandler> clientAuthentications;
+@@ -66,8 +61,7 @@ public class HttpClientConnector extends AbstractClientProxyConnector {
+ 
+ 	/**
+ 	 * Creates a new {@link HttpClientConnector}. The connector supports
+-	 * anonymous proxy connections as well as Basic and Negotiate
+-	 * authentication.
++	 * anonymous proxy connections as well as Basic authentication.
+ 	 *
+ 	 * @param proxyAddress
+ 	 *            of the proxy server we're connecting to
+@@ -81,8 +75,7 @@ public HttpClientConnector(@NonNull InetSocketAddress proxyAddress,
+ 
+ 	/**
+ 	 * Creates a new {@link HttpClientConnector}. The connector supports
+-	 * anonymous proxy connections as well as Basic and Negotiate
+-	 * authentication. If a user name and password are given, the connector
++	 * anonymous proxy connections as well as Basic authentication. If a user name and password are given, the connector
+ 	 * tries pre-emptive Basic authentication.
+ 	 *
+ 	 * @param proxyAddress
+@@ -99,9 +92,7 @@ public HttpClientConnector(@NonNull InetSocketAddress proxyAddress,
+ 			char[] proxyPassword) {
+ 		super(proxyAddress, remoteAddress, proxyUser, proxyPassword);
+ 		basic = new HttpBasicAuthentication();
+-		negotiate = new NegotiateAuthentication();
+ 		availableAuthentications = new ArrayList<>(2);
+-		availableAuthentications.add(negotiate);
+ 		availableAuthentications.add(basic);
+ 		clientAuthentications = availableAuthentications.iterator();
+ 		data = new Accumulator(MAX_REPLY_LENGTH,
+@@ -350,43 +341,4 @@ public String getToken() throws Exception {
+ 		}
+ 
+ 	}
+-
+-	/**
+-	 * @see <a href="https://tools.ietf.org/html/rfc4559">RFC 4559</a>
+-	 */
+-	private class NegotiateAuthentication
+-			extends GssApiAuthentication<AuthenticationChallenge, String>
+-			implements HttpAuthenticationHandler {
+-
+-		public NegotiateAuthentication() {
+-			super(proxyAddress);
+-		}
+-
+-		@Override
+-		public String getName() {
+-			return "Negotiate"; //$NON-NLS-1$
+-		}
+-
+-		@Override
+-		public String getToken() throws Exception {
+-			return getName() + ' ' + Base64.encodeBytes(token);
+-		}
+-
+-		@Override
+-		protected GSSContext createContext() throws Exception {
+-			return GssApiMechanisms.createContext(GssApiMechanisms.SPNEGO,
+-					GssApiMechanisms.getCanonicalName(proxyAddress));
+-		}
+-
+-		@Override
+-		protected byte[] extractToken(AuthenticationChallenge input)
+-				throws Exception {
+-			String received = input.getToken();
+-			if (received == null) {
+-				return new byte[0];
+-			}
+-			return Base64.decode(received);
+-		}
+-
+-	}
+ }
+diff --git a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/proxy/Socks5ClientConnector.java b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/proxy/Socks5ClientConnector.java
+index 0fb639e..b959692 100644
+--- a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/proxy/Socks5ClientConnector.java
++++ b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/internal/transport/sshd/proxy/Socks5ClientConnector.java
+@@ -16,6 +16,7 @@
+ import java.io.IOException;
+ import java.net.InetAddress;
+ import java.net.InetSocketAddress;
++import java.net.UnknownHostException;
+ 
+ import org.apache.sshd.client.session.ClientSession;
+ import org.apache.sshd.common.io.IoSession;
+@@ -24,13 +25,10 @@
+ import org.apache.sshd.common.util.buffer.BufferUtils;
+ import org.apache.sshd.common.util.buffer.ByteArrayBuffer;
+ import org.eclipse.jgit.annotations.NonNull;
+-import org.eclipse.jgit.internal.transport.sshd.GssApiMechanisms;
+ import org.eclipse.jgit.internal.transport.sshd.SshdText;
+ import org.eclipse.jgit.internal.transport.sshd.auth.AuthenticationHandler;
+ import org.eclipse.jgit.internal.transport.sshd.auth.BasicAuthentication;
+-import org.eclipse.jgit.internal.transport.sshd.auth.GssApiAuthentication;
+ import org.eclipse.jgit.transport.SshConstants;
+-import org.ietf.jgss.GSSContext;
+ 
+ /**
+  * A {@link AbstractClientProxyConnector} to connect through a SOCKS5 proxy.
+@@ -84,7 +82,7 @@ public class Socks5ClientConnector extends AbstractClientProxyConnector {
+ 	private enum SocksAuthenticationMethod {
+ 
+ 		ANONYMOUS(0),
+-		GSSAPI(1),
++		// GSSAPI(1),
+ 		PASSWORD(2),
+ 		// CHALLENGE_HANDSHAKE(3),
+ 		// CHALLENGE_RESPONSE(5),
+@@ -122,9 +120,6 @@ public void handleMessage(Socks5ClientConnector connector,
+ 				case PASSWORD:
+ 					connector.doPasswordAuth(session);
+ 					break;
+-				case GSSAPI:
+-					connector.doGssApiAuth(session);
+-					break;
+ 				default:
+ 					throw new IOException(
+ 							format(SshdText.get().proxyCannotAuthenticate,
+@@ -167,21 +162,14 @@ public void handleMessage(Socks5ClientConnector connector,
+ 
+ 	private AuthenticationHandler<Buffer, Buffer> authenticator;
+ 
+-	private GSSContext context;
+-
+ 	private byte[] authenticationProposals;
+ 
+ 	// Part of the connect reply received so far, while it is incomplete
+ 	private Buffer pendingReply;
+ 
+-	// True while an empty GSS-API token may still precede the connect reply
+-	// (only after GSS-API authentication, RFC 1961)
+-	private boolean emptyGssTokenPossible;
+-
+ 	/**
+ 	 * Creates a new {@link Socks5ClientConnector}. The connector supports
+-	 * anonymous connections as well as username-password or Kerberos5 (GSS-API)
+-	 * authentication.
++	 * anonymous connections as well as username-password authentication.
+ 	 *
+ 	 * @param proxyAddress
+ 	 *            of the proxy server we're connecting to
+@@ -195,8 +183,7 @@ public Socks5ClientConnector(@NonNull InetSocketAddress proxyAddress,
+ 
+ 	/**
+ 	 * Creates a new {@link Socks5ClientConnector}. The connector supports
+-	 * anonymous connections as well as username-password or Kerberos5 (GSS-API)
+-	 * authentication.
++	 * anonymous connections as well as username-password authentication.
+ 	 *
+ 	 * @param proxyAddress
+ 	 *            of the proxy server we're connecting to
+@@ -222,7 +209,6 @@ public void sendClientProxyMetadata(ClientSession sshSession)
+ 		// Send the initial request
+ 		Buffer buffer = new ByteArrayBuffer(5, false);
+ 		buffer.putByte(SOCKS_VERSION_5);
+-		context = getGSSContext(remoteAddress);
+ 		authenticationProposals = getAuthenticationProposals();
+ 		buffer.putByte((byte) authenticationProposals.length);
+ 		buffer.putRawBytes(authenticationProposals);
+@@ -231,13 +217,10 @@ public void sendClientProxyMetadata(ClientSession sshSession)
+ 	}
+ 
+ 	private byte[] getAuthenticationProposals() {
+-		byte[] proposals = new byte[3];
++		byte[] proposals = new byte[2];
+ 		int i = 0;
+ 		proposals[i++] = SocksAuthenticationMethod.ANONYMOUS.getValue();
+ 		proposals[i++] = SocksAuthenticationMethod.PASSWORD.getValue();
+-		if (context != null) {
+-			proposals[i++] = SocksAuthenticationMethod.GSSAPI.getValue();
+-		}
+ 		if (i == proposals.length) {
+ 			return proposals;
+ 		}
+@@ -247,8 +230,6 @@ private byte[] getAuthenticationProposals() {
+ 	}
+ 
+ 	private void sendConnectInfo(IoSession session) throws Exception {
+-		GssApiMechanisms.closeContextSilently(context);
+-
+ 		byte[] rawAddress = getRawAddress(remoteAddress);
+ 		byte[] remoteName = null;
+ 		byte type;
+@@ -294,21 +275,13 @@ private void sendConnectInfo(IoSession session) throws Exception {
+ 	}
+ 
+ 	private void doPasswordAuth(IoSession session) throws Exception {
+-		GssApiMechanisms.closeContextSilently(context);
+ 		authenticator = new SocksBasicAuthentication();
+ 		session.addCloseFutureListener(_ -> close());
+ 		startAuth(session);
+ 	}
+ 
+-	private void doGssApiAuth(IoSession session) throws Exception {
+-		emptyGssTokenPossible = true;
+-		authenticator = new SocksGssApiAuthentication();
+-		session.addCloseFutureListener(_ -> close());
+-		startAuth(session);
+-	}
+-
+ 	private void close() {
+-		AuthenticationHandler<?, ?> handler = authenticator;
++		AuthenticationHandler<Buffer, Buffer> handler = authenticator;
+ 		authenticator = null;
+ 		if (handler != null) {
+ 			handler.close();
+@@ -366,32 +339,6 @@ void receiveConnectReply(Buffer data) throws Exception {
+ 			pendingReply.putBuffer(data);
+ 			reply = pendingReply;
+ 		}
+-		if (emptyGssTokenPossible && reply.available() > 0) {
+-			int pos = reply.rpos();
+-			if (reply.rawByte(pos) == 1) {
+-				if (reply.available() < 4) {
+-					keepReply(reply);
+-					return;
+-				}
+-				// Special case: when GSS-API authentication completes, the
+-				// client moves into CONNECTING as soon as the GSS context is
+-				// established and sends the connect request. This is per RFC
+-				// 1961. But for the server, RFC 1961 says it _should_ send an
+-				// empty token even if none generated when its server side
+-				// context is established. That means we may actually get an
+-				// empty token here. That message is 4 bytes long (and has
+-				// content 0x01, 0x01, 0x00, 0x00). We simply skip this message
+-				// if we get it here. If the server for whatever reason sends
+-				// back a "GSS failed" message (it shouldn't, at this point)
+-				// it will be two bytes 0x01 0xFF, which will fail the version
+-				// check.
+-				if (reply.rawByte(pos + 1) == 1 && reply.rawByte(pos + 2) == 0
+-						&& reply.rawByte(pos + 3) == 0) {
+-					reply.rpos(pos + 4);
+-				}
+-			}
+-			emptyGssTokenPossible = false;
+-		}
+ 		if (reply.available() == 0) {
+ 			pendingReply = null;
+ 			return;
+@@ -559,18 +506,15 @@ private SocksAuthenticationMethod getAuthMethod(byte value) {
+ 	}
+ 
+ 	private static byte[] getRawAddress(@NonNull InetSocketAddress address) {
+-		InetAddress ipAddress = GssApiMechanisms.resolve(address);
+-		return ipAddress == null ? null : ipAddress.getAddress();
+-	}
+-
+-	private static GSSContext getGSSContext(
+-			@NonNull InetSocketAddress address) {
+-		if (!GssApiMechanisms.getSupportedMechanisms()
+-				.contains(GssApiMechanisms.KERBEROS_5)) {
+-			return null;
++		InetAddress ipAddress = address.getAddress();
++		if (ipAddress == null) {
++			try {
++				ipAddress = InetAddress.getByName(address.getHostString());
++			} catch (UnknownHostException e) {
++				return null;
++			}
+ 		}
+-		return GssApiMechanisms.createContext(GssApiMechanisms.KERBEROS_5,
+-				GssApiMechanisms.getCanonicalName(address));
++		return ipAddress.getAddress();
+ 	}
+ 
+ 	/**
+@@ -637,75 +581,4 @@ public Buffer getToken() throws IOException {
+ 			}
+ 		}
+ 	}
+-
+-	/**
+-	 * @see <a href="https://tools.ietf.org/html/rfc1961">RFC 1961</a>
+-	 */
+-	private class SocksGssApiAuthentication
+-			extends GssApiAuthentication<Buffer, Buffer> {
+-
+-		private static final byte SOCKS5_GSSAPI_VERSION = 1;
+-
+-		private static final byte SOCKS5_GSSAPI_TOKEN = 1;
+-
+-		private static final int SOCKS5_GSSAPI_FAILURE = 0xFF;
+-
+-		public SocksGssApiAuthentication() {
+-			super(proxyAddress);
+-		}
+-
+-		@Override
+-		protected GSSContext createContext() throws Exception {
+-			return context;
+-		}
+-
+-		@Override
+-		public Buffer getToken() throws Exception {
+-			if (token == null) {
+-				return null;
+-			}
+-			Buffer buffer = new ByteArrayBuffer(4 + token.length, false);
+-			buffer.putByte(SOCKS5_GSSAPI_VERSION);
+-			buffer.putByte(SOCKS5_GSSAPI_TOKEN);
+-			buffer.putByte((byte) ((token.length >> 8) & 0xFF));
+-			buffer.putByte((byte) (token.length & 0xFF));
+-			buffer.putRawBytes(token);
+-			return buffer;
+-		}
+-
+-		@Override
+-		protected byte[] extractToken(Buffer input) throws Exception {
+-			if (context == null) {
+-				return null;
+-			}
+-			int version = input.getUByte();
+-			if (version != SOCKS5_GSSAPI_VERSION) {
+-				throw new IOException(
+-						format(SshdText.get().proxySocksGssApiVersionMismatch,
+-								remoteAddress, Integer.toString(version)));
+-			}
+-			int msgType = input.getUByte();
+-			if (msgType == SOCKS5_GSSAPI_FAILURE) {
+-				throw new IOException(format(
+-						SshdText.get().proxySocksGssApiFailure, remoteAddress));
+-			} else if (msgType != SOCKS5_GSSAPI_TOKEN) {
+-				throw new IOException(format(
+-						SshdText.get().proxySocksGssApiUnknownMessage,
+-						remoteAddress, Integer.toHexString(msgType & 0xFF)));
+-			}
+-			if (input.available() >= 2) {
+-				int length = (input.getUByte() << 8) + input.getUByte();
+-				if (input.available() >= length) {
+-					byte[] value = new byte[length];
+-					if (length > 0) {
+-						input.getRawBytes(value);
+-					}
+-					return value;
+-				}
+-			}
+-			throw new IOException(
+-					format(SshdText.get().proxySocksGssApiMessageTooShort,
+-							remoteAddress));
+-		}
+-	}
+ }
+diff --git a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/transport/sshd/SshdSession.java b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/transport/sshd/SshdSession.java
+index 8ffeb76..79781b9 100644
+--- a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/transport/sshd/SshdSession.java
++++ b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/transport/sshd/SshdSession.java
+@@ -22,6 +22,7 @@
+ import java.util.ArrayList;
+ import java.util.Collection;
+ import java.util.Collections;
++import java.util.HashMap;
+ import java.util.EnumSet;
+ import java.util.List;
+ import java.util.Map;
+@@ -324,9 +325,13 @@ public Process exec(String commandName, int timeout) throws IOException {
+ 	@Override
+ 	public Process exec(String commandName, Map<String, String> environment,
+ 			int timeout) throws IOException {
++		Map<String, Object> variables = new HashMap<>();
++		for (Map.Entry<String, String> variable : environment.entrySet()) {
++			variables.put(variable.getKey(), variable.getValue());
++		}
+ 		@SuppressWarnings("resource")
+ 		ChannelExec exec = session.createExecChannel(commandName, null,
+-				environment);
++				variables);
+ 		if (timeout <= 0) {
+ 			try {
+ 				exec.open().verify();
+diff --git a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/transport/sshd/SshdSessionFactory.java b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/transport/sshd/SshdSessionFactory.java
+index 8b41e86..956361e 100644
+--- a/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/transport/sshd/SshdSessionFactory.java
++++ b/org.eclipse.jgit.ssh.apache/src/org/eclipse/jgit/transport/sshd/SshdSessionFactory.java
+@@ -46,7 +46,6 @@
+ import org.eclipse.jgit.errors.TransportException;
+ import org.eclipse.jgit.internal.transport.ssh.OpenSshConfigFile;
+ import org.eclipse.jgit.internal.transport.sshd.CachingKeyPairProvider;
+-import org.eclipse.jgit.internal.transport.sshd.GssApiWithMicAuthFactory;
+ import org.eclipse.jgit.internal.transport.sshd.JGitPublicKeyAuthFactory;
+ import org.eclipse.jgit.internal.transport.sshd.JGitServerKeyVerifier;
+ import org.eclipse.jgit.internal.transport.sshd.JGitSshClient;
+@@ -620,7 +619,7 @@ private FilePasswordProvider createFilePasswordProvider(
+ 
+ 	/**
+ 	 * Gets the user authentication mechanisms (or rather, factories for them).
+-	 * By default this returns gssapi-with-mic, public-key, password, and
++	 * By default this returns public-key, password, and
+ 	 * keyboard-interactive, in that order. The order is only significant if the
+ 	 * ssh config does <em>not</em> set {@code PreferredAuthentications}; if it
+ 	 * is set, the order defined there will be taken.
+@@ -633,8 +632,7 @@ private List<UserAuthFactory> getUserAuthFactories() {
+ 		// bug https://issues.apache.org/jira/projects/SSHD/issues/SSHD-866 .
+ 		// Password auth doesn't have this problem.
+ 		return Collections.unmodifiableList(
+-				Arrays.asList(GssApiWithMicAuthFactory.INSTANCE,
+-						JGitPublicKeyAuthFactory.FACTORY,
++				Arrays.asList(JGitPublicKeyAuthFactory.FACTORY,
+ 						UserAuthPasswordFactory.INSTANCE,
+ 						UserAuthKeyboardInteractiveFactory.INSTANCE));
+ 	}
 diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/api/ArchiveCommand.java b/org.eclipse.jgit/src/org/eclipse/jgit/api/ArchiveCommand.java
 index 81b3611..11470d7 100644
 --- a/org.eclipse.jgit/src/org/eclipse/jgit/api/ArchiveCommand.java

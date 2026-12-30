@@ -1,18 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- NGit.*/ and resources/ are made by gen/convert.ps1; change nothing there by hand. own/ is written in C#. -->
   <PropertyGroup>
-    <AssemblyName>NGit.Ssh</AssemblyName>
-    <RootNamespace>NGit.Transport.Sshnet</RootNamespace>
     <PackageId>LeXtudio.NGit.Ssh</PackageId>
-    <Version>8.1.0-preview.1</Version>
-    <Description>SSH for LeXtudio.NGit over SSH.NET: the configuration and the known hosts of OpenSSH, keys, the agent, jump hosts and SFTP.</Description>
+    <Version>8.1.0-preview.2</Version>
+    <Authors>LeXtudio Inc., JGit contributors</Authors>
+    <Description>SSH for LeXtudio.NGit: the SSH layer of Eclipse JGit over Apache MINA SSHD, both converted from Java to C#.</Description>
     <PackageTags>git jgit ngit ssh</PackageTags>
     <PackageLicenseExpression>BSD-3-Clause</PackageLicenseExpression>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>annotations</Nullable>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- Warnings about how the converted code is written. -->
+    <NoWarn>$(NoWarn);CA2200;CS0108;CS0109;CS0114;CS0162;CS0164;CS0168;CS0169;CS0219;CS0414;CS0420;CS0649;CS0659;CS0661;CS0728;CS9107;CS9113;CS9124;CS9264;SYSLIB0051</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="SSH.NET" Version="2026.0.1" />
+    <Compile Include="NGit*/**/*.cs;own/*.cs" />
+    <EmbeddedResource Include="resources/**/*.properties" LogicalName="%(Filename)%(Extension)" />
     <ProjectReference Include="../NGit/NGit.csproj" />
     <None Include="../LICENSE;README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- From the checkout beside this one when it is there. -->
+    <PackageReference Include="LeXtudio.SshdSharp" Version="2.21.0-preview.1" Condition="!Exists('$(SshdRoot)')" />
+    <ProjectReference Include="$(SshdRoot)/SshdSharp/SshdSharp.csproj" Condition="Exists('$(SshdRoot)')" />
   </ItemGroup>
 </Project>

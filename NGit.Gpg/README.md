@@ -1,6 +1,6 @@
 # LeXtudio.NGit.Gpg
 
-GPG signatures for [LeXtudio.NGit](https://github.com/lextudio/ngit), over [Bouncy Castle](https://github.com/bcgit/bc-csharp). It does not need the program `gpg`,
+GPG signatures for [LeXtudio.NGit](https://github.com/lextudio/ngit), over [Bouncy Castle](https://github.com/lextudio/bc-csharp/tree/generated), in the package `LeXtudio.BouncyCastle.Cryptography`, which is generated from the Java library. It does not need the program `gpg`,
 and it is a package of its own so that NGit needs no other library.
 
 ```csharp

@@ -6,6 +6,8 @@
     <RepositoryUrl>https://github.com/lextudio/ngit</RepositoryUrl>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <SharpenRoot Condition="'$(SharpenRoot)' == ''">$(MSBuildThisFileDirectory)../sharpen</SharpenRoot>
+    <SshdRoot Condition="'$(SshdRoot)' == ''">$(MSBuildThisFileDirectory)../sshd-sharp</SshdRoot>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- NGit.*/ and resources/ are made by gen/convert.ps1; change nothing there by hand. ../Sharpen is what JGit needs of the Java library. -->
+  <!-- NGit.*/ and resources/ are made by gen/convert.ps1; change nothing there by hand. own/ is written in C#. -->
   <PropertyGroup>
     <PackageId>LeXtudio.NGit</PackageId>
     <Version>8.1.0-preview.1</Version>
@@ -13,8 +13,13 @@
     <NoWarn>$(NoWarn);CA2200;CS0108;CS0109;CS0114;CS0162;CS0164;CS0168;CS0169;CS0219;CS0414;CS0420;CS0649;CS0659;CS0661;CS0728;CS9107;CS9113;CS9124;CS9264;SYSLIB0051</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="NGit*/**/*.cs;../Sharpen/*.cs" />
+    <Compile Include="NGit*/**/*.cs;own/*.cs" />
     <EmbeddedResource Include="resources/**/*.properties" LogicalName="%(Filename)%(Extension)" />
     <None Include="../LICENSE;README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- What JGit needs of the Java library, from the checkout beside this one when it is there. -->
+    <PackageReference Include="LeXtudio.Sharpen" Version="1.0.0-preview.1" Condition="!Exists('$(SharpenRoot)')" />
+    <ProjectReference Include="$(SharpenRoot)/Sharpen/Sharpen.csproj" Condition="Exists('$(SharpenRoot)')" />
   </ItemGroup>
 </Project>

@@ -1,23 +1,34 @@
 # LeXtudio.NGit.Ssh
 
-SSH for [LeXtudio.NGit](https://github.com/lextudio/ngit), over [SSH.NET](https://github.com/sshnet/SSH.NET). It is a package of its own so that NGit needs no other library.
+SSH for [LeXtudio.NGit](https://github.com/lextudio/ngit): the module `org.eclipse.jgit.ssh.apache` of JGit, over [SshdSharp](https://github.com/lextudio/sshd-sharp),
+which is Apache MINA SSHD. Both are converted from Java to C#. It is a package of its own so that NGit needs no other library.
 
 ```csharp
 using NGit.Transport;
-using NGit.Transport.Sshnet;
+using NGit.Transport.Sshd;
 
-SshSessionFactory.SetInstance(new SshNetSessionFactory());
+var home = new Sharpen.File(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+SshSessionFactory.SetInstance(new SshdSessionFactoryBuilder()
+    .SetHomeDirectory(home)
+    .SetSshDirectory(new Sharpen.File(home, ".ssh"))
+    .Build(null));
 ```
 
 After that NGit takes addresses such as `git@github.com:lextudio/ngit.git`, `ssh://` and `sftp://`. A program that the environment variable `GIT_SSH` names still goes first.
+The behaviour and the configuration are those of JGit, so its documentation applies: `~/.ssh/config`, `known_hosts`, key files with and without passphrase, certificates,
+jump hosts (`ProxyJump`), passwords and the questions of a server. Questions go to the `CredentialsProvider` of the command.
 
-- **Configuration:** `~/.ssh/config` with `HostName`, `Port`, `User`, `IdentityFile`, `IdentitiesOnly`, `IdentityAgent`, `PreferredAuthentications`, `NumberOfPasswordPrompts`,
-  `BatchMode`, `ConnectTimeout`, `StrictHostKeyChecking`, `UserKnownHostsFile`, `HashKnownHosts`, `HostKeyAlias` and `ProxyJump`. Another folder than `~/.ssh` is set with `SshFolder`.
-- **Keys of servers** are checked with `known_hosts`, and new ones are added after a question. A changed or revoked key ends the command.
-- **Signing in:** key files, an agent (`SSH_AUTH_SOCK`, or the one of Windows), passwords, and the questions of a server.
-- **Questions** go to the `CredentialsProvider` of the command. Without one, a server that is not known is refused.
+## What differs from JGit
 
-Not supported: `ProxyCommand` and `Include` (both are ignored), `Match` (as in JGit, the lines under it count for the `Host` above it), certificates, GSSAPI, PKCS#11, and version 2 of git's protocol, because SSH.NET cannot set the environment of a command.
-On the way through a jump host, a port on the loopback interface of the machine leads to the server while the command runs.
+- **Agent:** the one of OpenSSH, over `SSH_AUTH_SOCK` or `IdentityAgent`, on Windows over its pipe. Pageant is not supported.
+- **Not there:** GSSAPI (also for proxies) and PKCS#11.
 
-Licensed like NGit: the Eclipse Distribution License 1.0 (BSD-3-Clause). SSH.NET is under the MIT license.
+## What differs from OpenSSH
+
+This is how JGit and MINA SSHD behave:
+
+- An entry of `known_hosts` without a port counts for port 22 only, also `*`. For another port write `[host]:port`, also with `@revoked`.
+- If `known_hosts` does not exist, there is a second question whether to create it.
+- `ProxyCommand` is not supported.
+
+Licensed like NGit: the Eclipse Distribution License 1.0 (BSD-3-Clause). SshdSharp is under the Apache License 2.0.

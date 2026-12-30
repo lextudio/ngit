@@ -1,91 +1,53 @@
 #!/usr/bin/env pwsh
-# Converts JGit to C#: into NGit/, one folder for each namespace, and NGit/resources. Needs git and a JDK 25.
+# Converts JGit to C#: into NGit/ and NGit.Ssh/, one folder for each namespace, and their resources. Needs git, a JDK 25 and, beside this
+# checkout, those of https://github.com/lextudio/sharpen, which has the converter, and https://github.com/lextudio/sshd-sharp, whose
+# gen/convert.ps1 ran before: SSH is written against its Java sources.
 #
-#   gen/convert.ps1
+#   gen/convert.ps1 [-Sharpen folder] [-Sshd folder]
 #
-# sources.json names the commit of JGit, what is left out of it, and the Java parser of Eclipse, from Maven Central. jgit.patch holds the changes
-# of the Java sources. The work is done in gen/work.
+# sources.json names the commit of JGit, what is left out of it (leftOut) and what has a counterpart written in C# (replaced). jgit.patch holds
+# the changes of the Java sources, stubs/ and stubs-ssh/ the Java side of what exists in C# only. The work is done in gen/work.
+param([string]$Sharpen = "$PSScriptRoot/../../sharpen", [string]$Sshd = "$PSScriptRoot/../../sshd-sharp")
 $ErrorActionPreference = 'Stop'
-$root = [IO.Path]::GetFullPath("$PSScriptRoot/..")
+Import-Module "$Sharpen/converter/Converter.psm1" -Force
 $work = "$PSScriptRoot/work"
+$target = [IO.Path]::GetFullPath("$PSScriptRoot/../NGit")
 $sources = [IO.File]::ReadAllText("$PSScriptRoot/sources.json") | ConvertFrom-Json
 
-function Invoke-Program([string]$program) {
-    & $program @args | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "$program $($args[0..2] -join ' ') failed." }
+Get-Sources $sources.repository $sources.commit "$PSScriptRoot/jgit.patch" "$work/jgit"
+Clear-Folder "$work/java"
+foreach ($module in $sources.modules) { Copy-Folder "$work/jgit/$module/src" "$work/java" '*.java' }
+Remove-Listed "$work/java/org/eclipse/jgit" $sources.leftOut
+foreach ($file in [IO.Directory]::GetFiles("$work/java", 'package-info.java', [IO.SearchOption]::AllDirectories)) { [IO.File]::Delete($file) }
+Invoke-Javac "$PSScriptRoot/stubs" "$work/stubs" '.'
+
+function Write-Converted([string]$target, [string[]]$modules) {
+    foreach ($folder in [IO.Directory]::GetDirectories($target, 'NGit*') + "$target/resources") { if ([IO.Directory]::Exists($folder)) { [IO.Directory]::Delete($folder, $true) } }
+    Copy-Converted "$work/cs" $target
+    foreach ($module in $modules) { Copy-Folder "$work/jgit/$module/resources" "$target/resources" '*.properties' }
+    Write-Host "$([IO.Directory]::GetFiles($target, '*.cs', [IO.SearchOption]::AllDirectories).Length) files in $target"
 }
+$roots = @{ 'org.eclipse.jgit' = 'NGit'; 'org.eclipse.jgit.lib' = 'NGit' }
 
-function Clear-Folder([string]$folder) {
-    if ([IO.Directory]::Exists($folder)) { [IO.Directory]::Delete($folder, $true) }
-    [void][IO.Directory]::CreateDirectory($folder)
+Convert-Java "$work/java" "$work/stubs" $roots "$work/cs"
+Write-Converted $target $sources.modules
+
+# SSH, with the sources of the two libraries that it uses.
+$ssh = $sources.ssh
+if (-not [IO.Directory]::Exists("$Sshd/gen/work/java")) { throw "Run gen/convert.ps1 in $Sshd first." }
+Copy-Folder "$Sshd/gen/work/java" "$work/java" '*.java'
+Copy-Folder "$work/jgit/$($ssh.module)/src" "$work/java" '*.java'
+Remove-Listed "$work/java/org/eclipse/jgit" $ssh.leftOut
+Copy-Folder "$PSScriptRoot/stubs-ssh" "$work/java" '*.java'
+foreach ($file in [IO.Directory]::GetFiles("$work/java", 'package-info.java', [IO.SearchOption]::AllDirectories)) { [IO.File]::Delete($file) }
+# The stubs give way to the libraries that SSHD is compiled with.
+Clear-Folder "$work/library"
+Copy-Folder "$Sshd/gen/work/library" "$work/library" '*.class'
+foreach ($file in [IO.Directory]::GetFiles("$work/stubs", '*.class', [IO.SearchOption]::AllDirectories)) {
+    $copy = "$work/library/$([IO.Path]::GetRelativePath("$work/stubs", $file))"
+    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($copy))
+    if (-not [IO.File]::Exists($copy)) { [IO.File]::Copy($file, $copy) }
 }
-
-function Copy-Folder([string]$from, [string]$to, [string]$files) {
-    foreach ($file in [IO.Directory]::GetFiles($from, $files, [IO.SearchOption]::AllDirectories)) {
-        $copy = "$to/$([IO.Path]::GetRelativePath($from, $file))"
-        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($copy))
-        [IO.File]::Copy($file, $copy)
-    }
-}
-
-function Get-JavaFiles([string]$folder) { return [IO.Directory]::GetFiles($folder, '*.java', [IO.SearchOption]::AllDirectories) }
-
-<# Compiles Java files. Their names go into a file, because a command line cannot hold as many. #>
-function Invoke-Javac([string[]]$files, [string]$output, [string]$classPath) {
-    Clear-Folder $output
-    [IO.File]::WriteAllLines("$work/files.txt", $files.ForEach({ '"' + $_.Replace('\', '/') + '"' }))
-    Invoke-Program javac '-nowarn' '-Xlint:none' '-proc:none' '-encoding' 'UTF-8' '-d' $output '-cp' $classPath "@$work/files.txt"
-}
-
-$jars = "$work/jars"
-[void][IO.Directory]::CreateDirectory($jars)
-foreach ($jar in $sources.jars) {
-    $file = "$jars/$([IO.Path]::GetFileName($jar.path))"
-    if (-not [IO.File]::Exists($file)) { Invoke-WebRequest "https://repo1.maven.org/maven2/$($jar.path)" -OutFile $file }
-    if ((Get-FileHash $file -Algorithm SHA256).Hash -ine $jar.sha256) { throw "$file is not the file that sources.json names." }
-}
-
-Write-Host 'JGit'
-$jgit = "$work/jgit"
-if (-not [IO.Directory]::Exists("$jgit/.git")) { Invoke-Program git init '-q' $jgit }
-Invoke-Program git '-C' $jgit fetch '-q' '--depth' '1' $sources.repository $sources.commit
-Invoke-Program git '-C' $jgit '-c' 'core.autocrlf=false' checkout '-q' '--force' $sources.commit
-Invoke-Program git '-C' $jgit clean '-fdxq'
-Invoke-Program git '-C' $jgit apply "$PSScriptRoot/jgit.patch"
-# All modules go into one folder of sources.
-$java = "$work/java"
-Clear-Folder $java
-foreach ($module in $sources.modules) { Copy-Folder "$jgit/$module/src" $java '*.java' }
-foreach ($path in $sources.leftOut.ForEach({ "$java/org/eclipse/jgit/$_" })) {
-    if ([IO.Directory]::Exists($path)) { [IO.Directory]::Delete($path, $true) }
-    elseif ([IO.File]::Exists($path)) { [IO.File]::Delete($path) }
-    else { throw "JGit has no $path any more. Update sources.json." }
-}
-foreach ($file in [IO.Directory]::GetFiles($java, 'package-info.java', [IO.SearchOption]::AllDirectories)) { [IO.File]::Delete($file) }
-
-Write-Host 'The converter'
-Invoke-Javac (Get-JavaFiles "$PSScriptRoot/stubs") "$work/stubs" $jars
-$parser = [IO.Directory]::GetFiles($jars, '*.jar') -join [IO.Path]::PathSeparator
-Invoke-Javac (Get-JavaFiles "$PSScriptRoot/src") "$work/converter" $parser
-$converter = "$work/converter$([IO.Path]::PathSeparator)$parser"
-# Newer words of Java become older ones, in place. The result is still Java, which javac checks.
-Invoke-Program java '-Xmx6g' '-cp' $converter ngit.gen.Desugar $java "$work/stubs"
-Invoke-Javac (Get-JavaFiles $java) "$work/checked" "$work/stubs"
-Clear-Folder "$work/cs"
-Invoke-Program java '-Xmx8g' '-cp' $converter ngit.gen.Translator $java "$work/cs" "$work/stubs"
-
-$target = "$root/NGit"
-foreach ($folder in [IO.Directory]::GetDirectories($target, 'NGit*') + "$target/resources") { if ([IO.Directory]::Exists($folder)) { [IO.Directory]::Delete($folder, $true) } }
-$files = [IO.Directory]::GetFiles("$work/cs", '*.cs', [IO.SearchOption]::AllDirectories)
-foreach ($file in $files) {
-    $text = [IO.File]::ReadAllText($file)
-    if ($text -cnotmatch '(?m)^namespace ([\w.]+);') {
-        if (($text -creplace '(?s)/\*.*?\*/').Trim()) { throw "$file has no namespace." }
-        continue  # an annotation, of which nothing is left
-    }
-    $folder = "$target/$($Matches[1])"
-    [void][IO.Directory]::CreateDirectory($folder)
-    [IO.File]::Copy($file, "$folder/$([IO.Path]::GetFileName($file))")
-}
-foreach ($module in $sources.modules) { Copy-Folder "$jgit/$module/resources" "$target/resources" '*.properties' }
-Write-Host "$([IO.Directory]::GetFiles($target, '*.cs', [IO.SearchOption]::AllDirectories).Length) files in $target"
+Convert-Java "$work/java" "$work/library" ($roots + @{ 'org.apache.sshd' = 'SshdSharp' }) "$work/cs" $ssh.packages
+Remove-Listed "$work/cs/org/eclipse/jgit" $ssh.replaced.ForEach({ [IO.Path]::ChangeExtension($_, '.cs') })
+Write-Converted ([IO.Path]::GetFullPath("$PSScriptRoot/../NGit.Ssh")) $ssh.module
