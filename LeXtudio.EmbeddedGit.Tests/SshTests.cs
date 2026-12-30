@@ -89,8 +89,9 @@ public sealed class SshTests : IDisposable
 			free.Start();
 			port = ((IPEndPoint)free.LocalEndpoint).Port;
 		}
-		// The server of Windows has no PAM, and its SFTP is a program.
-		string rest = windows == null ? "PidFile none\nUsePAM no\nSubsystem sftp internal-sftp\n" : "Subsystem sftp sftp-server.exe\nLogLevel DEBUG1\n";
+		// The server of Windows has no PAM, and its SFTP is a program. As a jump host it takes "localhost" for connected at
+		// the first address, ::1, also when nothing listens there.
+		string rest = windows == null ? "PidFile none\nUsePAM no\nSubsystem sftp internal-sftp\n" : "ListenAddress ::1\nSubsystem sftp sftp-server.exe\nLogLevel DEBUG1\n";
 		work.Write("sshd_config", $"Port {port}\nListenAddress 127.0.0.1\nHostKey {At("server")}\nHostKey {At("server-rsa")}\nAuthorizedKeysFile {At("key.pub")}\nStrictModes no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n{rest}");
 		work.Write("ssh/config", $"Host *\n\tIdentityAgent none\n{configuration}Host box\n\tHostName 127.0.0.1\n\tPort {port}\n\tIdentityFile {At("key")}\n");
 		Start(sshd!, "-D", "-E", At("sshd.log"), "-f", At("sshd_config"));
