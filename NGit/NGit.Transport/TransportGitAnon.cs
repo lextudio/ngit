@@ -24,7 +24,7 @@ using TransportException = NGit.Errors.TransportException;
  * source projects, as there are no authentication or authorization overheads.
  */
 internal class TransportGitAnon : TcpTransport, PackTransport {
-	internal const int GIT_PORT = 9418;
+	internal const int GIT_PORT = Daemon.DEFAULT_PORT;
 
 	internal sealed class TransportProtocol_1 : TransportProtocol {
 		internal TransportProtocol_1() {

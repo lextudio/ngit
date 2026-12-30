@@ -11,6 +11,8 @@ namespace NGit.Api;
 
 using Sharpen;
 using ConfigConstants = NGit.ConfigConstants;
+using DfsGarbageCollector = NGit.Internal.Storage.Dfs.DfsGarbageCollector;
+using DfsRepository = NGit.Internal.Storage.Dfs.DfsRepository;
 using FileRepository = NGit.Internal.Storage.File.FileRepository;
 using GC = NGit.Internal.Storage.File.GC;
 using GcConfig = NGit.GcConfig;
@@ -227,6 +229,12 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 				catch (ExecutionException e) {
 					throw new JGitInternalException(JGitText.Get().gcFailed, e);
 				}
+			}
+			else if (repo is DfsRepository) {
+				DfsGarbageCollector gc = new DfsGarbageCollector((DfsRepository)repo);
+				gc.SetPackConfig(pconfig);
+				gc.Pack(monitor);
+				return new Properties();
 			}
 			else {
 				throw new System.NotSupportedException(MessageFormat.Format(JGitText.Get().unsupportedGC, repo.GetType().ToString()));

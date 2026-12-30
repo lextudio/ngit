@@ -1,0 +1,548 @@
+/*
+ * Copyright (C) 2011, Google Inc. and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Internal.Storage.Dfs;
+
+using Sharpen;
+using AnyObjectId = NGit.AnyObjectId;
+using CountingOutputStream = NGit.Util.Io.CountingOutputStream;
+using JGitText = NGit.Internal.JGitText;
+using NullProgressMonitor = NGit.NullProgressMonitor;
+using ObjectId = NGit.ObjectId;
+using ObjectIdSet = NGit.ObjectIdSet;
+using PackConfig = NGit.Storage.Pack.PackConfig;
+using PackExt = NGit.Internal.Storage.Pack.PackExt;
+using PackIndex = NGit.Internal.Storage.File.PackIndex;
+using PackReverseIndex = NGit.Internal.Storage.File.PackReverseIndex;
+using PackStatistics = NGit.Storage.Pack.PackStatistics;
+using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
+using ProgressMonitor = NGit.ProgressMonitor;
+using ReftableCompactor = NGit.Internal.Storage.Reftable.ReftableCompactor;
+using ReftableConfig = NGit.Internal.Storage.Reftable.ReftableConfig;
+using ReftableReader = NGit.Internal.Storage.Reftable.ReftableReader;
+using RevFlag = NGit.Revwalk.RevFlag;
+using RevObject = NGit.Revwalk.RevObject;
+using RevWalk = NGit.Revwalk.RevWalk;
+using StoredObjectRepresentation = NGit.Internal.Storage.Pack.StoredObjectRepresentation;
+
+/*
+ * Combine several pack files into one pack.
+ * <p>
+ * The compactor combines several pack files together by including all objects
+ * contained in each pack file into the same output pack. If an object appears
+ * multiple times, it is only included once in the result. Because the new pack
+ * is constructed by enumerating the indexes of the source packs, it is quicker
+ * than doing a full repack of the repository, however the result is not nearly
+ * as space efficient as new delta compression is disabled.
+ * <p>
+ * This method is suitable for quickly combining several packs together after
+ * receiving a number of small fetch or push operations into a repository,
+ * allowing the system to maintain reasonable read performance without expending
+ * a lot of time repacking the entire repository.
+ */
+public class DfsPackCompactor {
+	private readonly DfsRepository repo;
+
+	private readonly List<DfsPackFile> srcPacks;
+
+	private readonly List<DfsReftable> srcReftables;
+
+	private readonly List<ObjectIdSet> exclude;
+
+	private readonly List<DfsPackDescription> prune;
+
+	private PackStatistics newStats;
+
+	private DfsPackDescription outDesc;
+
+	private ReftableConfig reftableConfig;
+
+	private RevWalk rw;
+
+	private RevFlag added;
+
+	private RevFlag isBase;
+
+	/*
+	 * Hook invoked after the compact calculation is done, but before committing
+	 * the resulting packs.
+	 * <p>
+	 * The hook implementations must not modify the incoming collections.
+	 * Instead, they should return any extra packs to commit or remove in a
+	 * {@link Packs} record, which the caller will combine with the calculated
+	 * results.
+	 */
+	public interface PreCommitHook {
+		/*
+		 * Extra packs to commit and remove as result of the hook execution.
+		 *
+		 * @param toCommit
+		 *            packs that this hook wants to add to the compactor
+		 *            transaction
+		 * @param toRemove
+		 *            packs that this hook wants to remove in the compactor
+		 *            transaction
+		 */
+		public sealed class Packs {
+			internal readonly List<DfsPackDescription> toCommit;
+
+			internal readonly List<DfsPackDescription> toRemove;
+
+			internal Packs(List<DfsPackDescription> toCommit, List<DfsPackDescription> toRemove) {
+				this.toCommit = toCommit;
+				this.toRemove = toRemove;
+			}
+
+			/* @return toCommit */
+			public List<DfsPackDescription> ToCommit() {
+				return toCommit;
+			}
+
+			/* @return toRemove */
+			public List<DfsPackDescription> ToRemove() {
+				return toRemove;
+			}
+
+			public override bool Equals(object o) {
+				if (!(o is DfsPackCompactor.PreCommitHook.Packs)) {
+					return false;
+				}
+				DfsPackCompactor.PreCommitHook.Packs other = (DfsPackCompactor.PreCommitHook.Packs)o;
+				return true && Objects.Equals(toCommit, other.toCommit) && Objects.Equals(toRemove, other.toRemove);
+			}
+
+			public override int GetHashCode() {
+				return Objects.Hash(toCommit, toRemove);
+			}
+
+			public override string ToString() {
+				return "Packs[" + "toCommit=" + toCommit + ", toRemove=" + toRemove + "]";
+			}
+		}
+
+		/*
+		 * Apply the hook.
+		 *
+		 * @param newPacks
+		 *            new packs created by this compaction. Read only.
+		 * @param removedPacks
+		 *            packs that are being replaced by this compaction. Read
+		 *            only.
+		 * @return Packs containing extra packs to commit and remove, or null if
+		 *         none.
+		 * @throws IOException
+		 *             an error occurred in the hook.
+		 */
+		DfsPackCompactor.PreCommitHook.Packs Apply(List<DfsPackDescription> newPacks, Set<DfsPackDescription> removedPacks);
+	}
+
+	public sealed class PreCommitHookLambda(System.Func<List<DfsPackDescription>, Set<DfsPackDescription>, DfsPackCompactor.PreCommitHook.Packs> body) : PreCommitHook {
+		public DfsPackCompactor.PreCommitHook.Packs Apply(List<DfsPackDescription> a0, Set<DfsPackDescription> a1) {
+			return body(a0, a1);
+		}
+	}
+
+	private DfsPackCompactor.PreCommitHook preCommitHook;
+
+	/*
+	 * Set the pre-commit hook.
+	 *
+	 * @param hook
+	 *            pre-commit hook.
+	 * @return {@code this}
+	 */
+	public virtual DfsPackCompactor SetPreCommitHook(DfsPackCompactor.PreCommitHook hook) {
+		this.preCommitHook = hook;
+		return this;
+	}
+
+	/*
+	 * Initialize a pack compactor.
+	 *
+	 * @param repository
+	 *            repository objects to be packed will be read from.
+	 */
+	public DfsPackCompactor(DfsRepository repository) {
+		repo = repository;
+		srcPacks = new ArrayList<DfsPackFile>();
+		srcReftables = new ArrayList<DfsReftable>();
+		exclude = new ArrayList<ObjectIdSet>(4);
+		prune = new ArrayList<DfsPackDescription>();
+	}
+
+	/*
+	 * Set configuration to write a reftable.
+	 *
+	 * @param cfg
+	 *            configuration to write a reftable. Reftable compacting is
+	 *            disabled (default) when {@code cfg} is {@code null}.
+	 * @return {@code this}
+	 */
+	public virtual DfsPackCompactor SetReftableConfig(ReftableConfig cfg) {
+		reftableConfig = cfg;
+		return this;
+	}
+
+	/*
+	 * Add a pack to be compacted.
+	 * <p>
+	 * All of the objects in this pack will be copied into the resulting pack.
+	 * The resulting pack will order objects according to the source pack's own
+	 * description ordering (which is based on creation date), and then by the
+	 * order the objects appear in the source pack.
+	 *
+	 * @param pack
+	 *            a pack to combine into the resulting pack.
+	 * @return {@code this}
+	 */
+	public virtual DfsPackCompactor Add(DfsPackFile pack) {
+		srcPacks.Add(pack);
+		return this;
+	}
+
+	/*
+	 * Add a reftable to be compacted.
+	 *
+	 * @param table
+	 *            a reftable to combine.
+	 * @return {@code this}
+	 */
+	public virtual DfsPackCompactor Add(DfsReftable table) {
+		srcReftables.Add(table);
+		return this;
+	}
+
+	/*
+	 * Exclude objects from the compacted pack.
+	 *
+	 * @param set
+	 *            objects to not include.
+	 * @return {@code this}.
+	 */
+	public virtual DfsPackCompactor Exclude(ObjectIdSet set) {
+		exclude.Add(set);
+		return this;
+	}
+
+	/*
+	 * Exclude objects from the compacted pack.
+	 *
+	 * @param pack
+	 *            objects to not include.
+	 * @return {@code this}.
+	 * @throws java.io.IOException
+	 *             pack index cannot be loaded.
+	 */
+	public virtual DfsPackCompactor Exclude(DfsPackFile pack) {
+		ObjectIdSet objectIdSet;
+		using (DfsReader ctx = (DfsReader)repo.NewObjectReader())
+		{
+			objectIdSet = pack.AsObjectIdSet(ctx);
+		}
+		return Exclude(objectIdSet);
+	}
+
+	/*
+	 * Delete also this pack when writing to the db the compacted packs
+	 *
+	 * @param pack
+	 *            a pack to delete
+	 * @return {@code this}
+	 */
+	public virtual DfsPackCompactor Prune(DfsPackFile pack) {
+		prune.Add(pack.GetPackDescription());
+		return this;
+	}
+
+	/*
+	 * Compact the pack files together.
+	 *
+	 * @param pm
+	 *            progress monitor to receive updates on as packing may take a
+	 *            while, depending on the size of the repository.
+	 * @throws java.io.IOException
+	 *             the packs cannot be compacted.
+	 */
+	public virtual void Compact(ProgressMonitor pm) {
+		if (pm == null) {
+			pm = NullProgressMonitor.INSTANCE;
+		}
+		DfsObjDatabase objdb = repo.GetObjectDatabase();
+		try {
+			using (DfsReader ctx = objdb.NewReader())
+			{
+				if (reftableConfig != null && !srcReftables.IsEmpty()) {
+					CompactReftables(ctx);
+				}
+				CompactPacks(ctx, pm);
+				List<DfsPackDescription> commit = new ArrayList<DfsPackDescription>(GetNewPacks());
+				Set<DfsPackDescription> remove = ToPrune();
+				if (preCommitHook != null) {
+					DfsPackCompactor.PreCommitHook.Packs extra = preCommitHook.Apply(commit, remove);
+					if (extra != null) {
+						commit.AddAll(extra.ToCommit());
+						remove.AddAll(extra.ToRemove());
+					}
+				}
+				if (!commit.IsEmpty() || !remove.IsEmpty()) {
+					objdb.CommitPack(commit, remove);
+				}
+			}
+		}
+		finally {
+			rw = null;
+		}
+	}
+
+	private void CompactPacks(DfsReader ctx, ProgressMonitor pm) {
+		DfsObjDatabase objdb = repo.GetObjectDatabase();
+		PackConfig pc = new PackConfig(repo);
+		pc.SetIndexVersion(2);
+		pc.SetDeltaCompress(false);
+		pc.SetReuseDeltas(true);
+		pc.SetReuseObjects(true);
+		using (PackWriter pw = new PackWriter(pc, ctx))
+		{
+			pw.SetDeltaBaseAsOffset(true);
+			pw.SetReuseDeltaCommits(false);
+			AddObjectsToPack(pw, ctx, pm);
+			if (pw.GetObjectCount() == 0) {
+				return;
+			}
+			bool rollback = true;
+			InitOutDesc(objdb);
+			try {
+				WritePack(objdb, outDesc, pw, pm);
+				WriteIndex(objdb, outDesc, pw);
+				WriteObjectSizeIndex(objdb, outDesc, pw);
+				PackStatistics stats = pw.GetStatistics();
+				outDesc.SetPackStats(stats);
+				newStats = stats;
+				rollback = false;
+			}
+			finally {
+				if (rollback) {
+					objdb.RollbackPack(Collections.SingletonList<DfsPackDescription>(outDesc));
+				}
+			}
+		}
+	}
+
+	private long EstimatePackSize() {
+		// Every pack file contains 12 bytes of header and 20 bytes of trailer.
+		// Include the final pack file header and trailer size here and ignore
+		// the same from individual pack files.
+		long size = 32;
+		foreach (DfsPackFile pack in srcPacks) {
+			size += pack.GetPackDescription().GetFileSize(PackExt.PACK) - 32;
+		}
+		return size;
+	}
+
+	private void CompactReftables(DfsReader ctx) {
+		DfsObjDatabase objdb = repo.GetObjectDatabase();
+		Collections.Sort<DfsReftable>(srcReftables, objdb.ReftableComparator());
+		InitOutDesc(objdb);
+		using (DfsReftableStack stack = DfsReftableStack.Open(ctx, srcReftables))
+		using (DfsOutputStream @out = objdb.WriteFile(outDesc, PackExt.REFTABLE))
+		{
+			ReftableCompactor compact = new ReftableCompactor(@out);
+			compact.AddAll(stack.Readers());
+			compact.SetIncludeDeletes(true);
+			compact.SetConfig(ConfigureReftable(reftableConfig, @out));
+			compact.Compact();
+			outDesc.AddFileExt(PackExt.REFTABLE);
+			outDesc.SetReftableStats(compact.GetStats());
+		}
+	}
+
+	private void InitOutDesc(DfsObjDatabase objdb) {
+		if (outDesc == null) {
+			outDesc = objdb.NewPack(DfsObjDatabase.PackSource.COMPACT, EstimatePackSize());
+		}
+	}
+
+	/*
+	 * Get all of the source packs that fed into this compaction.
+	 *
+	 * @return all of the source packs that fed into this compaction.
+	 */
+	public virtual Collection<DfsPackDescription> GetSourcePacks() {
+		Set<DfsPackDescription> src = new HashSet<DfsPackDescription>();
+		foreach (DfsPackFile pack in srcPacks) {
+			src.Add(pack.GetPackDescription());
+		}
+		foreach (DfsReftable table in srcReftables) {
+			src.Add(table.GetPackDescription());
+		}
+		return src;
+	}
+
+	/*
+	 * Get new packs created by this compaction.
+	 *
+	 * @return new packs created by this compaction.
+	 */
+	public virtual List<DfsPackDescription> GetNewPacks() {
+		return outDesc != null ? Collections.SingletonList<DfsPackDescription>(outDesc) : Collections.EmptyList<DfsPackDescription>();
+	}
+
+	/*
+	 * Get statistics corresponding to the {@link #getNewPacks()}.
+	 * May be null if statistics are not available.
+	 *
+	 * @return statistics corresponding to the {@link #getNewPacks()}.
+	 *
+	 */
+	public virtual List<PackStatistics> GetNewPackStatistics() {
+		return outDesc != null ? Collections.SingletonList<PackStatistics>(newStats) : Collections.EmptyList<PackStatistics>();
+	}
+
+	private Set<DfsPackDescription> ToPrune() {
+		Set<DfsPackDescription> packs = new HashSet<DfsPackDescription>();
+		foreach (DfsPackFile pack in srcPacks) {
+			packs.Add(pack.GetPackDescription());
+		}
+		Set<DfsPackDescription> reftables = new HashSet<DfsPackDescription>();
+		foreach (DfsReftable table in srcReftables) {
+			reftables.Add(table.GetPackDescription());
+		}
+		for (Iterator<DfsPackDescription> i = packs.Iterator(); i.HasNext(); ) {
+			DfsPackDescription d = i.Next();
+			if (d.HasFileExt(PackExt.REFTABLE) && !reftables.Contains(d)) {
+				i.Remove();
+			}
+		}
+		for (Iterator<DfsPackDescription> i = reftables.Iterator(); i.HasNext(); ) {
+			DfsPackDescription d = i.Next();
+			if (d.HasFileExt(PackExt.PACK) && !packs.Contains(d)) {
+				i.Remove();
+			}
+		}
+		Set<DfsPackDescription> toPrune = new HashSet<DfsPackDescription>();
+		toPrune.AddAll(packs);
+		toPrune.AddAll(reftables);
+		toPrune.AddAll(prune);
+		return toPrune;
+	}
+
+	private void AddObjectsToPack(PackWriter pw, DfsReader ctx, ProgressMonitor pm) {
+		// Sort packs by description ordering, this places newer packs before
+		// older packs, allowing the PackWriter to be handed newer objects
+		// first and older objects last.
+		Collections.Sort<DfsPackFile>(srcPacks, Comparator.Comparing<DfsPackFile, DfsPackDescription>(new FunctionLambda<DfsPackFile, DfsPackDescription>((a0_) => a0_.GetPackDescription()), DfsPackDescription.ObjectLookupComparator()));
+		rw = new RevWalk(ctx);
+		added = rw.NewFlag("ADDED");
+		//$NON-NLS-1$
+		isBase = rw.NewFlag("IS_BASE");
+		//$NON-NLS-1$
+		List<RevObject> baseObjects = new global::NGit.Util.BlockList<RevObject>();
+		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.UNKNOWN);
+		foreach (DfsPackFile src in srcPacks) {
+			List<DfsPackCompactor.ObjectIdWithOffset> want = ToInclude(src, ctx);
+			if (want.IsEmpty()) {
+				continue;
+			}
+			PackReverseIndex rev = src.GetReverseIdx(ctx);
+			DfsObjectRepresentation rep = new DfsObjectRepresentation(src);
+			foreach (DfsPackCompactor.ObjectIdWithOffset id in want) {
+				int type = src.GetObjectType(ctx, id.offset);
+				RevObject obj = rw.LookupAny(id, type);
+				if (obj.Has(added)) {
+					continue;
+				}
+				pm.Update(1);
+				pw.AddObject(obj);
+				obj.Add(added);
+				src.FillRepresentation(rep, id.offset, ctx, rev);
+				if (rep.GetFormat() != StoredObjectRepresentation.PACK_DELTA) {
+					continue;
+				}
+				RevObject @base = rw.LookupAny(rep.GetDeltaBase(), type);
+				if (!@base.Has(added) && !@base.Has(isBase)) {
+					baseObjects.Add(@base);
+					@base.Add(isBase);
+				}
+			}
+		}
+		foreach (RevObject obj in baseObjects) {
+			if (!obj.Has(added)) {
+				pm.Update(1);
+				pw.AddObject(obj);
+				obj.Add(added);
+			}
+		}
+		pm.EndTask();
+	}
+
+	private List<DfsPackCompactor.ObjectIdWithOffset> ToInclude(DfsPackFile src, DfsReader ctx) {
+		PackIndex srcIdx = src.GetPackIndex(ctx);
+		List<DfsPackCompactor.ObjectIdWithOffset> want = new global::NGit.Util.BlockList<DfsPackCompactor.ObjectIdWithOffset>((int)srcIdx.GetObjectCount());
+		foreach (PackIndex.MutableEntry ent in srcIdx) {
+			ObjectId id = ent.ToObjectId();
+			RevObject obj = rw.LookupOrNull(id);
+			if (obj != null && (obj.Has(added) || obj.Has(isBase))) {
+				continue;
+			}
+			foreach (ObjectIdSet e in exclude) {
+				if (e.Contains(id)) {
+					goto SCAN_continue;
+				}
+			}
+			want.Add(new DfsPackCompactor.ObjectIdWithOffset(id, ent.GetOffset()));
+			SCAN_continue: ;
+		}
+		Collections.Sort<DfsPackCompactor.ObjectIdWithOffset>(want, new ComparatorLambda<DfsPackCompactor.ObjectIdWithOffset>((a, b) => Long.Signum(a.offset - b.offset)));
+		return want;
+	}
+
+	private static void WritePack(DfsObjDatabase objdb, DfsPackDescription pack, PackWriter pw, ProgressMonitor pm) {
+		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.PACK))
+		{
+			pw.WritePack(pm, pm, @out);
+			pack.AddFileExt(PackExt.PACK);
+			pack.SetBlockSize(PackExt.PACK, @out.BlockSize());
+		}
+	}
+
+	private static void WriteIndex(DfsObjDatabase objdb, DfsPackDescription pack, PackWriter pw) {
+		pw.WriteIndex(objdb.GetPackIndexWriter(pack, pw.GetIndexVersion()));
+	}
+
+	private static void WriteObjectSizeIndex(DfsObjDatabase objdb, DfsPackDescription pack, PackWriter pw) {
+		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.OBJECT_SIZE_INDEX))
+		{
+			CountingOutputStream cnt = new CountingOutputStream(@out);
+			pw.WriteObjectSizeIndex(cnt);
+			if (cnt.GetCount() > 0) {
+				pack.AddFileExt(PackExt.OBJECT_SIZE_INDEX);
+				pack.SetFileSize(PackExt.OBJECT_SIZE_INDEX, cnt.GetCount());
+				pack.SetBlockSize(PackExt.OBJECT_SIZE_INDEX, @out.BlockSize());
+			}
+		}
+	}
+
+	internal static ReftableConfig ConfigureReftable(ReftableConfig cfg, DfsOutputStream @out) {
+		int bs = @out.BlockSize();
+		if (bs > 0) {
+			cfg = new ReftableConfig(cfg);
+			cfg.SetRefBlockSize(bs);
+			cfg.SetAlignBlocks(true);
+		}
+		return cfg;
+	}
+
+	internal class ObjectIdWithOffset : ObjectId {
+		internal readonly long offset;
+
+		internal ObjectIdWithOffset(AnyObjectId id, long ofs) : base(id) {
+			offset = ofs;
+		}
+	}
+}
