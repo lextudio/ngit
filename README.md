@@ -10,11 +10,12 @@ The fork has the same idea and layout. The code is new: it was converted from to
 
 ## Packages
 
-Both are on lextudio's [GitHub Packages](https://github.com/orgs/lextudio/packages) and need .NET 11.
+They are on lextudio's [GitHub Packages](https://github.com/orgs/lextudio/packages) and need .NET 11.
 
 | Package | What it is |
 |---|---|
 | `LeXtudio.NGit` | JGit's API in C#. [Its README](NGit/README.md) says what is left out |
+| `LeXtudio.NGit.Ssh` | SSH for it, over SSH.NET. [Its README](NGit.Ssh/README.md) says how to use it |
 | `LeXtudio.EmbeddedGit` | the commands of git (`clone`, `status`, `commit` ...) with the options and the output of the real one, for a program that cannot start another program. [Its README](LeXtudio.EmbeddedGit/README.md) names them |
 
 ```csharp
@@ -32,8 +33,8 @@ foreach (RevCommit commit in git.Log().SetMaxCount(5).Call())
 The names are those of JGit with a capital letter, so JGit's documentation applies: `setDirectory` is `SetDirectory`. What JGit takes from the Java library is in the
 namespace `Sharpen`, for example `Sharpen.File` for `java.io.File`.
 
-A program for the old NGit needs changes. The names follow the same rules, but JGit's own API has changed since 2012. SSH works only through a program that the
-environment variable `GIT_SSH` names, such as `ssh`; the old NGit had a library for it.
+A program for the old NGit needs changes. The names follow the same rules, but JGit's own API has changed since 2012. SSH, which the old
+NGit had built in, is in the package `LeXtudio.NGit.Ssh`.
 
 ## Folders
 
@@ -41,6 +42,7 @@ environment variable `GIT_SSH` names, such as `ssh`; the old NGit had a library 
 |---|---|
 | `NGit/` | JGit in C#, one folder for each namespace. `gen/convert.ps1` writes it; nobody changes it by hand |
 | `Sharpen/` | the part of the Java library that JGit needs, written for .NET. It is compiled into `NGit.dll`. Only the name is left of the old converter Sharpen, which this repository no longer uses |
+| `NGit.Ssh/` | SSH for NGit |
 | `LeXtudio.EmbeddedGit/` | the commands of git over NGit |
 | `LeXtudio.EmbeddedGit.Tests/` | runs the same commands with the installed git and compares |
 | `gen/` | the converter, with Eclipse's Java parser |
@@ -52,7 +54,7 @@ dotnet build ngit.slnx -c Release
 dotnet test --project LeXtudio.EmbeddedGit.Tests -c Release
 ```
 
-This needs the .NET 11 SDK, and git for the tests. CI runs them on Windows and Linux. To publish, change `Version` in the projects that changed, that of `NGit` in any case,
+This needs the .NET 11 SDK, and git for the tests. Those for Git LFS and SSH are skipped where there is no `git-lfs` or `sshd`. CI runs them on Windows and Linux. To publish, change `Version` in the projects that changed, that of `NGit` in any case,
 and push the tag `v<version of LeXtudio.NGit>`.
 
 ## Taking a newer JGit
@@ -69,5 +71,5 @@ expect the exact size of what Java's zlib writes, use the encoding EUC-JP, or te
 
 ## License
 
-NGit has the license of JGit, the Eclipse Distribution License 1.0 (BSD-3-Clause), with one file under MIT: see [LICENSE](LICENSE). The same license applies to `Sharpen/` and
-`gen/`. `LeXtudio.EmbeddedGit` is under the [MIT license](LeXtudio.EmbeddedGit/LICENSE).
+NGit has the license of JGit, the Eclipse Distribution License 1.0 (BSD-3-Clause), with one file under MIT: see [LICENSE](LICENSE). The same license applies to `Sharpen/`,
+`NGit.Ssh/` and `gen/`. `LeXtudio.EmbeddedGit` is under the [MIT license](LeXtudio.EmbeddedGit/LICENSE).

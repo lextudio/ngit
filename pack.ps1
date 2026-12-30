@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 $dotnet = $env:DOTNET ? $env:DOTNET : 'dotnet'
 $output = "$PSScriptRoot/artifacts/packages"
 if ([IO.Directory]::Exists($output)) { [IO.Directory]::Delete($output, $true) }
-foreach ($project in 'NGit/NGit.csproj', 'LeXtudio.EmbeddedGit/LeXtudio.EmbeddedGit.csproj') {
+foreach ($project in 'NGit/NGit.csproj', 'NGit.Ssh/NGit.Ssh.csproj', 'LeXtudio.EmbeddedGit/LeXtudio.EmbeddedGit.csproj') {
     & $dotnet pack "$PSScriptRoot/$project" -c Release -o $output '-nologo' '-v:q'
     if ($LASTEXITCODE -ne 0) { throw "$project was not packed." }
 }

@@ -1,0 +1,245 @@
+using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
+using NGit.Api;
+using NGit.Transport;
+using NGit.Transport.Sshnet;
+
+namespace LeXtudio.EmbeddedGit.Tests;
+
+/// <summary>SSH of NGit with the sshd of the machine, which runs as the user of the tests and knows only keys that a test makes.</summary>
+public sealed class SshTests : IDisposable
+{
+	static readonly string? sshd = OperatingSystem.IsWindows() ? null : new[] { "/usr/sbin/sshd", "/usr/bin/sshd" }.FirstOrDefault(System.IO.File.Exists);
+
+	readonly Workspace work = new();
+	readonly List<Process> running = [];
+	readonly Asker asker = new();
+	int port;
+
+	public void Dispose()
+	{
+		SshSessionFactory.SetInstance(null);
+		foreach (Process process in running) {
+			process.Kill(entireProcessTree: true);
+			process.WaitForExit();
+			process.Dispose();
+		}
+		work.Dispose();
+	}
+
+	string At(string name) => Path.Combine(work.Root, name);
+
+	static string RunTool(string name, params string[] arguments)
+	{
+		using Process process = Process.Start(new ProcessStartInfo(name, arguments) { RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true })!;
+		process.StandardInput.Close();
+		string text = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
+		process.WaitForExit();
+		Assert.True(process.ExitCode == 0, $"{name}: {text}");
+		return text;
+	}
+
+	void MakeKey(string file, string passphrase = "", string type = "ed25519") => RunTool("ssh-keygen", "-q", "-t", type, "-N", passphrase, "-C", "test", "-f", At(file));
+
+	void Start(string name, params string[] arguments) => running.Add(Process.Start(new ProcessStartInfo(name, arguments) { RedirectStandardError = true, RedirectStandardOutput = true, RedirectStandardInput = true })!);
+
+	static void WaitFor(Func<bool> isDone)
+	{
+		for (int i = 0; !isDone(); i++) {
+			Assert.True(i < 100, "It did not start.");
+			Thread.Sleep(100);
+		}
+	}
+
+	/// <summary>A server that lets "key" in, the repositories "served" with a commit, and an SSH folder "ssh" for NGit.</summary>
+	void MakeServer(string configuration = "")
+	{
+		Assert.SkipWhen(sshd == null, "There is no sshd.");
+		work.Create("ssh");
+		if (!System.IO.File.Exists(At("key.pub")))
+			MakeKey("key");
+		MakeKey("server");
+		MakeKey("server-rsa", type: "rsa");
+		using (var free = new TcpListener(IPAddress.Loopback, 0)) {
+			free.Start();
+			port = ((IPEndPoint)free.LocalEndpoint).Port;
+		}
+		work.Write("sshd_config", $"Port {port}\nListenAddress 127.0.0.1\nHostKey {At("server")}\nHostKey {At("server-rsa")}\nAuthorizedKeysFile {At("key.pub")}\nPidFile none\nStrictModes no\nUsePAM no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nSubsystem sftp internal-sftp\n");
+		work.Write("ssh/config", $"Host *\n\tIdentityAgent none\n{configuration}Host box\n\tHostName 127.0.0.1\n\tPort {port}\n\tIdentityFile {At("key")}\n");
+		Start(sshd!, "-D", "-e", "-f", At("sshd_config"));
+		WaitFor(() => {
+			try {
+				using var client = new TcpClient();
+				client.Connect(IPAddress.Loopback, port);
+				return true;
+			} catch (SocketException) {
+				return false;
+			}
+		});
+		work.Create("one");
+		work.DoInstalled("one", "init", "-q");
+		work.Write("one/a.txt", "one\n");
+		work.DoInstalled("one", "add", ".");
+		work.DoInstalled("one", "commit", "-q", "-m", "First");
+		work.DoInstalled("", "clone", "-q", "--bare", "one", "served");
+		SshSessionFactory.SetInstance(new SshNetSessionFactory { SshFolder = At("ssh") });
+	}
+
+	string Address => "ssh://box" + At("served");
+
+	Git Clone(string address, string folder) => Git.CloneRepository().SetURI(address).SetDirectory(new Sharpen.File(At(folder))).SetCredentialsProvider(asker).Call();
+
+	string[] KnownHosts => System.IO.File.ReadAllLines(At("ssh/known_hosts"));
+
+	[Fact]
+	public void A_clone_and_a_push_go_through_the_server()
+	{
+		MakeServer();
+		using (Git git = Clone(Address, "two")) {
+			Assert.Equal("one\n", work.Read("two/a.txt"));
+			Assert.Contains("cannot be established", asker.Asked.Single());
+			Assert.StartsWith($"[127.0.0.1]:{port} ", KnownHosts.Single());
+
+			work.Write("two/big.txt", string.Concat(Enumerable.Range(0, 200_000).Select(i => $"line {i * 7919 % 100_003}\n")));
+			work.DoInstalled("two", "add", ".");
+			work.DoInstalled("two", "commit", "-q", "-m", "Second");
+			git.Push().SetCredentialsProvider(asker).Call();
+		}
+		Assert.Equal(work.DoInstalled("two", "rev-parse", "HEAD"), work.DoInstalled("served", "rev-parse", "main"));
+		Clone("box:" + At("served"), "three").Close(); // The short form of the address.
+		Assert.Equal(work.Read("two/big.txt"), work.Read("three/big.txt"));
+		Assert.Single(asker.Asked); // The server is known now.
+
+		Exception failure = Assert.ThrowsAny<Exception>(() => Clone("ssh://box" + At("nothing"), "four"));
+		Assert.Contains("nothing", failure.ToString());
+	}
+
+	[Fact]
+	public void Another_key_of_the_server_stops_the_command()
+	{
+		MakeServer();
+		MakeKey("other");
+		string other = string.Join(' ', work.Read("other.pub").Split(' ').Take(2));
+		work.Write("ssh/known_hosts", $"[127.0.0.1]:{port} {other}\n");
+		asker.Answer = false;
+		Assert.Contains("REMOTE HOST IDENTIFICATION HAS CHANGED", Assert.ThrowsAny<Exception>(() => Clone(Address, "two")).ToString());
+		Assert.Single(asker.Asked);
+		Assert.Contains(other, KnownHosts.Single());
+
+		asker.Answer = true;
+		Clone(Address, "three").Close();
+		Assert.DoesNotContain(other, KnownHosts.Single());
+
+		work.Write("ssh/known_hosts", $"@revoked * {string.Join(' ', work.Read("server.pub").Split(' ').Take(2))}\n");
+		Assert.Contains("revoked", Assert.ThrowsAny<Exception>(() => Clone(Address, "four")).ToString());
+	}
+
+	[Theory]
+	[InlineData("yes", false), InlineData("accept-new", true), InlineData("no", true)]
+	public void The_configuration_says_who_is_trusted(string strictness, bool works)
+	{
+		MakeServer($"\tStrictHostKeyChecking {strictness}\n\tHashKnownHosts yes\n");
+		if (works) {
+			Clone(Address, "two").Close();
+			Assert.StartsWith("|1|", KnownHosts.Single());
+			Assert.Contains("found", RunTool("ssh-keygen", "-F", $"[127.0.0.1]:{port}", "-f", At("ssh/known_hosts")));
+			Clone(Address, "three").Close();
+			Assert.Single(KnownHosts);
+		} else
+			Assert.Contains("cannot be established", Assert.ThrowsAny<Exception>(() => Clone(Address, "two")).ToString());
+		Assert.Empty(asker.Asked);
+	}
+
+	[Fact]
+	public void The_known_type_of_key_is_asked_for()
+	{
+		MakeServer("\tStrictHostKeyChecking yes\n");
+		work.Write("ssh/known_hosts", $"other,[127.0.0.*]:{port},!nobody {work.Read("server-rsa.pub")}");
+		Clone(Address, "two").Close();
+	}
+
+	[Fact]
+	public void The_passphrase_of_a_key_is_asked_for()
+	{
+		MakeKey("key", "open sesame");
+		MakeServer("\tStrictHostKeyChecking no\n");
+		asker.Passwords = ["wrong", "open sesame"];
+		Clone(Address, "two").Close();
+		Assert.Equal(2, asker.Asked.Count);
+		Assert.Contains("needs a passphrase", asker.Asked[0]);
+
+		asker.Passwords = [];
+		Assert.Contains("canceled", Assert.ThrowsAny<Exception>(() => Clone(Address, "three")).ToString());
+		work.Write("key.pub", "");
+	}
+
+	[Theory]
+	[InlineData("ed25519"), InlineData("rsa"), InlineData("ecdsa")]
+	public void An_agent_signs(string type)
+	{
+		MakeKey("key", type: type);
+		MakeServer("\tStrictHostKeyChecking no\n");
+		string socket = Path.Combine(Path.GetTempPath(), $"ngit-{Environment.ProcessId}-{type}");
+		Start("ssh-agent", "-D", "-a", socket);
+		WaitFor(() => System.IO.File.Exists(socket));
+		using (Process add = Process.Start(new ProcessStartInfo("ssh-add", ["-q", At("key")]) { Environment = { ["SSH_AUTH_SOCK"] = socket } })!) {
+			add.WaitForExit();
+			Assert.Equal(0, add.ExitCode);
+		}
+		System.IO.File.Move(At("key"), At("away"));
+		work.Write("ssh/config", $"Host box\n\tStrictHostKeyChecking no\n\tHostName 127.0.0.1\n\tPort {port}\n\tIdentityAgent {socket}\n\tIdentityFile {At("key")}\n\tIdentitiesOnly yes\n");
+		Clone(Address, "two").Close();
+		Assert.Empty(asker.Asked);
+	}
+
+	[Fact]
+	public void A_jump_host_is_on_the_way()
+	{
+		MakeServer("\tStrictHostKeyChecking accept-new\n");
+		work.Write("ssh/config", $"{work.Read("ssh/config")}Host far\n\tHostName localhost\n\tPort {port}\n\tIdentityFile {At("key")}\n\tProxyJump box\n");
+		Clone("far:" + At("served"), "two").Close();
+		Assert.Equal([$"[127.0.0.1]:{port}", $"[localhost]:{port}"], KnownHosts.Select(l => l.Split(' ')[0]));
+	}
+
+	[Fact]
+	public void Sftp_reads_and_writes_a_repository()
+	{
+		MakeServer("\tStrictHostKeyChecking no\n");
+		using Git git = Clone("sftp://box" + At("served"), "two");
+		Assert.Equal("one\n", work.Read("two/a.txt"));
+		work.Write("two/b.txt", "two\n");
+		git.Add().AddFilepattern(".").Call();
+		git.Commit().SetMessage("Second").SetAuthor("Ada", "ada@example.com").SetCommitter("Ada", "ada@example.com").Call();
+		git.Push().SetCredentialsProvider(asker).Call();
+		Assert.Equal(work.DoInstalled("two", "rev-parse", "HEAD"), work.DoInstalled("served", "rev-parse", "main"));
+		work.DoInstalled("served", "fsck", "--strict");
+	}
+
+	/// <summary>The user: says yes or no, and has some passwords.</summary>
+	sealed class Asker : CredentialsProvider
+	{
+		public List<string> Asked { get; } = [];
+		public bool Answer { get; set; } = true;
+		public Queue<string>? PasswordsLeft { get; private set; }
+		public string[] Passwords { set => PasswordsLeft = new(value); }
+
+		public override bool IsInteractive() => true;
+		public override bool Supports(params CredentialItem[] items) => true;
+
+		public override bool Get(URIish uri, params CredentialItem[] items)
+		{
+			Asked.Add(string.Join('\n', items.Select(i => i.GetPromptText())));
+			foreach (CredentialItem item in items) {
+				if (item is CredentialItem.YesNoType yes)
+					yes.SetValue(Answer);
+				else if (item is CredentialItem.Password password) {
+					if (PasswordsLeft == null || !PasswordsLeft.TryDequeue(out string? next))
+						return false;
+					password.SetValue(next.ToCharArray());
+				}
+			}
+			return true;
+		}
+	}
+}

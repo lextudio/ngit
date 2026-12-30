@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="LeXtudio.EmbeddedGit.Tests/LeXtudio.EmbeddedGit.Tests.csproj" />
   <Project Path="LeXtudio.EmbeddedGit/LeXtudio.EmbeddedGit.csproj" />
+  <Project Path="NGit.Ssh/NGit.Ssh.csproj" />
   <Project Path="NGit/NGit.csproj" />
 </Solution>

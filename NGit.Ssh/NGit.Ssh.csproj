@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>NGit.Ssh</AssemblyName>
+    <RootNamespace>NGit.Transport.Sshnet</RootNamespace>
+    <PackageId>LeXtudio.NGit.Ssh</PackageId>
+    <Version>8.1.0-preview.1</Version>
+    <Description>SSH for LeXtudio.NGit over SSH.NET: the configuration and the known hosts of OpenSSH, keys, the agent, jump hosts and SFTP.</Description>
+    <PackageTags>git jgit ngit ssh</PackageTags>
+    <PackageLicenseExpression>BSD-3-Clause</PackageLicenseExpression>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>annotations</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SSH.NET" Version="2026.0.1" />
+    <ProjectReference Include="../NGit/NGit.csproj" />
+    <None Include="../LICENSE;README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

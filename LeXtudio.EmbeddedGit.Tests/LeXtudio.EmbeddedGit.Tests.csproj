@@ -10,5 +10,6 @@
     <Using Include="Xunit" />
     <PackageReference Include="xunit.v3" Version="3.2.2" />
     <ProjectReference Include="../LeXtudio.EmbeddedGit/LeXtudio.EmbeddedGit.csproj" />
+    <ProjectReference Include="../NGit.Ssh/NGit.Ssh.csproj" />
   </ItemGroup>
 </Project>
