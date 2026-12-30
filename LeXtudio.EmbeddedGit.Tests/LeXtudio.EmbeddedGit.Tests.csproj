@@ -10,6 +10,9 @@
     <Using Include="Xunit" />
     <PackageReference Include="xunit.v3" Version="3.2.2" />
     <ProjectReference Include="../LeXtudio.EmbeddedGit/LeXtudio.EmbeddedGit.csproj" />
+    <ProjectReference Include="../NGit.Gpg/NGit.Gpg.csproj" />
     <ProjectReference Include="../NGit.Ssh/NGit.Ssh.csproj" />
+    <!-- Keys of the tests of JGit. -->
+    <EmbeddedResource Include="gpg/*" LogicalName="gpg/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

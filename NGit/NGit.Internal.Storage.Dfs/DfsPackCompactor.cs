@@ -94,7 +94,7 @@ public class DfsPackCompactor {
 
 			internal readonly List<DfsPackDescription> toRemove;
 
-			internal Packs(List<DfsPackDescription> toCommit, List<DfsPackDescription> toRemove) {
+			public Packs(List<DfsPackDescription> toCommit, List<DfsPackDescription> toRemove) {
 				this.toCommit = toCommit;
 				this.toRemove = toRemove;
 			}

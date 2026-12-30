@@ -96,7 +96,7 @@ public interface SignatureVerifier {
 
 		internal readonly string message;
 
-		internal SignatureVerification(string verifierName, Date creationDate, string signer, string keyFingerprint, string keyUser, bool verified, bool expired, SignatureVerifier.TrustLevel trustLevel, string message) {
+		public SignatureVerification(string verifierName, Date creationDate, string signer, string keyFingerprint, string keyUser, bool verified, bool expired, SignatureVerifier.TrustLevel trustLevel, string message) {
 			this.verifierName = verifierName;
 			this.creationDate = creationDate;
 			this.signer = signer;
