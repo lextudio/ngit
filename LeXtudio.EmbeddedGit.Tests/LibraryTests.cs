@@ -1,0 +1,166 @@
+using NGit.Api;
+using NGit.Gitrepo;
+using NGit.Internal.Diffmergetool;
+using NGit.Internal.Storage.Dfs;
+using NGit.Revplot;
+using NGit.Storage.File;
+using NGit.Transport;
+using NGit.Transport.Resolver;
+using Sharpen;
+using Path = System.IO.Path;
+
+namespace LeXtudio.EmbeddedGit.Tests;
+
+/// <summary>Parts of NGit that no command uses: the daemon, repositories in memory, manifests, the graph of the history, tools of the user.</summary>
+public sealed class LibraryTests : IDisposable
+{
+	readonly Workspace work = new();
+
+	public void Dispose() => work.Dispose();
+
+	/// <summary>A repository "one" with a side branch that was merged.</summary>
+	void MakeHistory()
+	{
+		work.Create("one");
+		work.DoInstalled("one", "init", "-q");
+		string[][] steps = [["commit", "-m", "First"], ["checkout", "-b", "side"], ["commit", "-m", "Side"], ["checkout", "main"], ["commit", "-m", "Main"], ["merge", "--no-ff", "-m", "Together", "side"]];
+		int day = 1;
+		foreach (string[] step in steps) {
+			if (step[0] == "commit") {
+				work.Write($"one/{step[2]}.txt", step[2] + "\n");
+				work.DoInstalled("one", "add", ".");
+			}
+			var (code, text) = work.RunInstalled("one", step, date: $"2026-01-0{day++}T12:00:00Z");
+			Assert.True(code == 0, text);
+		}
+	}
+
+	static Daemon Serve(RepositoryResolver<DaemonClient> resolver, out string address)
+	{
+		var daemon = new Daemon(new InetSocketAddress("127.0.0.1", 0));
+		daemon.SetRepositoryResolver(resolver);
+		daemon.Start();
+		address = $"git://127.0.0.1:{daemon.GetAddress().GetPort()}/";
+		return daemon;
+	}
+
+	NGit.Repository Open(string folder) => new FileRepositoryBuilder().SetWorkTree(new Sharpen.File(Path.Combine(work.Root, folder))).Build();
+
+	[Fact]
+	public void The_installed_git_works_with_the_daemon()
+	{
+		MakeHistory();
+		work.DoInstalled("", "clone", "-q", "--bare", "one", "served/one.git");
+		Daemon daemon = Serve(new FileResolver<DaemonClient>(new Sharpen.File(Path.Combine(work.Root, "served")), true), out string address);
+		address += "one.git";
+		try {
+			Assert.Equal(work.DoInstalled("", "ls-remote", "served/one.git"), work.DoInstalled("", "ls-remote", address));
+			work.DoInstalled("", "clone", "-q", address, "two");
+			Assert.Equal(work.DoInstalled("one", "log", "--graph", "--format=%H %s"), work.DoInstalled("two", "log", "--graph", "--format=%H %s"));
+			Git.CloneRepository().SetURI(address).SetDirectory(new Sharpen.File(Path.Combine(work.Root, "three"))).Call().Close();
+			Assert.Equal(work.DoInstalled("one", "rev-parse", "HEAD"), work.DoInstalled("three", "rev-parse", "HEAD"));
+
+			work.DoInstalled("two", "commit", "-q", "--allow-empty", "-m", "From two");
+			Assert.NotEqual(0, work.RunInstalled("two", ["push", "-q"]).Code); // Off, as in the daemon of git.
+			work.DoInstalled("served/one.git", "config", "daemon.receivepack", "true");
+			work.DoInstalled("two", "push", "-q");
+			Assert.Equal(work.DoInstalled("two", "rev-parse", "HEAD"), work.DoInstalled("served/one.git", "rev-parse", "main"));
+		} finally {
+			daemon.StopAndWait();
+		}
+	}
+
+	[Fact]
+	public void A_repository_in_memory_takes_and_gives_a_history()
+	{
+		MakeHistory();
+		using var memory = new InMemoryRepository(new DfsRepositoryDescription("memory"));
+		Daemon daemon = Serve(new RepositoryResolverLambda<DaemonClient>((_, _) => {
+			memory.IncrementOpen();
+			return memory;
+		}), out string address);
+		try {
+			daemon.GetService("git-receive-pack").SetEnabled(true);
+			work.DoInstalled("one", "push", "-q", address + "memory", "main", "side");
+			new Git(memory).Gc().Call();
+			FsckErrors(new DfsFsck(memory), 0);
+			work.DoInstalled("", "clone", "-q", "--mirror", address + "memory", "back");
+		} finally {
+			daemon.StopAndWait();
+		}
+		Assert.Equal(work.DoInstalled("one", "for-each-ref"), work.DoInstalled("back", "for-each-ref"));
+		work.DoInstalled("back", "fsck", "--strict");
+	}
+
+	[Fact]
+	public void Fsck_finds_a_broken_commit()
+	{
+		using var memory = new InMemoryRepository(new DfsRepositoryDescription("memory"));
+		using (NGit.ObjectInserter inserter = memory.NewObjectInserter()) {
+			inserter.Insert(NGit.Constants.OBJ_COMMIT, System.Text.Encoding.UTF8.GetBytes("tree nothing\n"));
+			inserter.Flush();
+		}
+		FsckErrors(new DfsFsck(memory), 1);
+	}
+
+	static void FsckErrors(DfsFsck fsck, int broken)
+	{
+		var errors = fsck.Check(null);
+		Assert.Equal(broken, errors.GetCorruptObjects().Size());
+		Assert.Equal(0, errors.GetMissingObjects().Size());
+		Assert.Equal(0, errors.GetCorruptIndices().Size());
+	}
+
+	[Fact]
+	public void A_manifest_of_repo_becomes_submodules()
+	{
+		MakeHistory();
+		work.DoInstalled("", "clone", "-q", "--bare", "one", "all/one.git");
+		work.DoInstalled("", "init", "-q", "--bare", "super");
+		string all = new Uri(Path.Combine(work.Root, "all") + "/").AbsoluteUri;
+		string manifest = $"""
+			<?xml version="1.0" encoding="UTF-8"?>
+			<manifest>
+				<remote name="here" fetch="{all}" />
+				<default revision="main" remote="here" />
+				<project path="parts/one" name="one.git" groups="a" />
+				<project path="parts/two" name="two.git" groups="notdefault" />
+			</manifest>
+			""";
+		using (NGit.Repository super = new FileRepositoryBuilder().SetGitDir(new Sharpen.File(Path.Combine(work.Root, "super"))).Build())
+			new RepoCommand(super).SetInputStream(new ByteArrayInputStream(System.Text.Encoding.UTF8.GetBytes(manifest))).SetURI(all).SetTargetBranch("main").Call();
+		Assert.Contains(work.DoInstalled("one", "rev-parse", "HEAD").Trim() + "\tparts/one", work.DoInstalled("super", "ls-tree", "-r", "main"));
+		Assert.Equal("parts/one\n", work.DoInstalled("super", "config", "--blob", "main:.gitmodules", "submodule.one.git.path"));
+		Assert.DoesNotContain("two", work.DoInstalled("super", "ls-tree", "-r", "main"));
+	}
+
+	[Fact]
+	public void The_graph_puts_the_side_branch_into_a_second_lane()
+	{
+		MakeHistory();
+		using NGit.Repository one = Open("one");
+		using var walk = new PlotWalk(one);
+		walk.MarkStart(walk.ParseCommit(one.Resolve("HEAD")));
+		var list = new PlotCommitList<PlotLane>();
+		list.Source(walk);
+		list.FillTo(int.MaxValue);
+		var lanes = Enumerable.Range(0, list.Size()).Select(i => list.Get(i)).Select(c => $"{c.GetShortMessage()} {c.GetLane().GetPosition()} {c.GetChildCount()} {c.GetRefCount()}");
+		Assert.Equal(["Together 0 0 2", "Main 0 1 0", "Side 1 1 1", "First 0 2 0"], lanes);
+	}
+
+	[Fact]
+	public void A_tool_of_the_user_gets_both_files()
+	{
+		Assert.SkipWhen(OperatingSystem.IsWindows(), "The command is one of a Unix shell.");
+		MakeHistory();
+		work.DoInstalled("one", "config", "diff.tool", "mine");
+		work.DoInstalled("one", "config", "difftool.mine.cmd", "cat \"$LOCAL\" \"$REMOTE\"");
+		using NGit.Repository one = Open("one");
+		var tools = new DiffTools(one);
+		Assert.Equal("mine", tools.GetDefaultToolName(false));
+		var folder = new Sharpen.File(Path.Combine(work.Root, "one"));
+		var result = tools.Compare(new FileElement("Main.txt", FileElement.Type.LOCAL, folder), new FileElement("Side.txt", FileElement.Type.REMOTE, folder), tools.GetUserDefinedTools().Get("mine"), true);
+		Assert.Equal(0, result.GetRc());
+		Assert.Equal("Main\nSide\n", System.Text.Encoding.UTF8.GetString(result.GetStdout().ToByteArray()));
+	}
+}

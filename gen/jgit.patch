@@ -107,32 +107,6 @@ index 81b3611..11470d7 100644
  		if (format == null)
  			fmt = formatBySuffix(suffix);
  		else
-diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/api/GarbageCollectCommand.java b/org.eclipse.jgit/src/org/eclipse/jgit/api/GarbageCollectCommand.java
-index a16be79..4372e24 100644
---- a/org.eclipse.jgit/src/org/eclipse/jgit/api/GarbageCollectCommand.java
-+++ b/org.eclipse.jgit/src/org/eclipse/jgit/api/GarbageCollectCommand.java
-@@ -20,8 +20,6 @@
- import org.eclipse.jgit.api.errors.GitAPIException;
- import org.eclipse.jgit.api.errors.JGitInternalException;
- import org.eclipse.jgit.internal.JGitText;
--import org.eclipse.jgit.internal.storage.dfs.DfsGarbageCollector;
--import org.eclipse.jgit.internal.storage.dfs.DfsRepository;
- import org.eclipse.jgit.internal.storage.file.FileRepository;
- import org.eclipse.jgit.internal.storage.file.GC;
- import org.eclipse.jgit.internal.storage.file.GC.RepoStatistics;
-@@ -239,12 +237,6 @@ public Properties call() throws GitAPIException {
- 						| ExecutionException e) {
- 					throw new JGitInternalException(JGitText.get().gcFailed, e);
- 				}
--			} else if (repo instanceof DfsRepository) {
--				DfsGarbageCollector gc =
--					new DfsGarbageCollector((DfsRepository) repo);
--				gc.setPackConfig(pconfig);
--				gc.pack(monitor);
--				return new Properties();
- 			} else {
- 				throw new UnsupportedOperationException(MessageFormat.format(
- 						JGitText.get().unsupportedGC,
 diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/api/InitCommand.java b/org.eclipse.jgit/src/org/eclipse/jgit/api/InitCommand.java
 index 2fb2eed..ed4f43c 100644
 --- a/org.eclipse.jgit/src/org/eclipse/jgit/api/InitCommand.java
@@ -313,6 +287,378 @@ index 92a2277..22b6842 100644
  		}
  	}
  
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/ClockBlockCacheTable.java b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/ClockBlockCacheTable.java
+index 587d482..f4d970a 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/ClockBlockCacheTable.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/ClockBlockCacheTable.java
+@@ -22,6 +22,7 @@
+ 
+ import org.eclipse.jgit.internal.JGitText;
+ import org.eclipse.jgit.internal.storage.dfs.DfsBlockCache.ReadableChannelSupplier;
++import org.eclipse.jgit.internal.storage.dfs.DfsBlockCache.AnyRef;
+ import org.eclipse.jgit.internal.storage.dfs.DfsBlockCache.Ref;
+ import org.eclipse.jgit.internal.storage.dfs.DfsBlockCache.RefLoader;
+ import org.eclipse.jgit.internal.storage.pack.PackExt;
+@@ -88,7 +89,7 @@ final class ClockBlockCacheTable implements DfsBlockCacheTable {
+ 	private final ReentrantLock clockLock;
+ 
+ 	/** Current position of the clock. */
+-	private Ref clockHand;
++	private AnyRef clockHand;
+ 
+ 	private final DfsBlockCacheStats dfsBlockCacheStats;
+ 
+@@ -130,7 +131,7 @@ final class ClockBlockCacheTable implements DfsBlockCacheTable {
+ 
+ 		clockLock = new ReentrantLock(/* fair= */ true);
+ 		String none = ""; //$NON-NLS-1$
+-		clockHand = new Ref<>(
++		clockHand = new AnyRef(
+ 				DfsStreamKey.of(new DfsRepositoryDescription(none), none, null),
+ 				-1, 0, null);
+ 		clockHand.next = clockHand;
+@@ -356,8 +357,8 @@ private void reserveSpace(long reserve, DfsStreamKey key) {
+ 			long live = LongStream.of(dfsBlockCacheStats.getCurrentSize()).sum()
+ 					+ reserve;
+ 			if (maxBytes < live) {
+-				Ref prev = clockHand;
+-				Ref hand = clockHand.next;
++				AnyRef prev = clockHand;
++				AnyRef hand = clockHand.next;
+ 				do {
+ 					if (hand.isHot()) {
+ 						// Value was recently touched. Cache is still hot so
+@@ -372,7 +373,7 @@ private void reserveSpace(long reserve, DfsStreamKey key) {
+ 
+ 					// No recent access since last scan, kill
+ 					// value and remove from clock.
+-					Ref dead = hand;
++					AnyRef dead = hand;
+ 					hand = hand.next;
+ 					prev.next = hand;
+ 					dead.next = null;
+@@ -400,13 +401,13 @@ private void creditSpace(long credit, DfsStreamKey key) {
+ 	}
+ 
+ 	@SuppressWarnings("unchecked")
+-	private void addToClock(Ref ref, long credit) {
++	private void addToClock(AnyRef ref, long credit) {
+ 		clockLock.lock();
+ 		try {
+ 			if (credit != 0) {
+ 				dfsBlockCacheStats.addToLiveBytes(ref.key, -credit);
+ 			}
+-			Ref ptr = clockHand;
++			AnyRef ptr = clockHand;
+ 			ref.next = ptr.next;
+ 			ptr.next = ref;
+ 			clockHand = ref;
+@@ -416,16 +417,20 @@ private void addToClock(Ref ref, long credit) {
+ 	}
+ 
+ 	private <T> T scan(HashEntry n, DfsStreamKey key, long position) {
+-		Ref<T> r = scanRef(n, key, position);
+-		return r != null ? r.get() : null;
++		AnyRef r = scanAnyRef(n, key, position);
++		return r != null ? (T) r.getValue() : null;
+ 	}
+ 
+ 	@SuppressWarnings("unchecked")
+ 	private <T> Ref<T> scanRef(HashEntry n, DfsStreamKey key, long position) {
++		return (Ref<T>) scanAnyRef(n, key, position);
++	}
++
++	private AnyRef scanAnyRef(HashEntry n, DfsStreamKey key, long position) {
+ 		for (; n != null; n = n.next) {
+-			Ref<T> r = n.ref;
++			AnyRef r = n.ref;
+ 			if (r.position == position && r.key.equals(key)) {
+-				return r.get() != null ? r : null;
++				return r.getValue() != null ? r : null;
+ 			}
+ 		}
+ 		return null;
+@@ -441,7 +446,7 @@ private ReentrantLock lockForRef(DfsStreamKey key) {
+ 		return refLocks[key.packExtPos][slot];
+ 	}
+ 
+-	private void reportIndexRequested(Ref<?> ref, boolean cacheHit,
++	private void reportIndexRequested(AnyRef ref, boolean cacheHit,
+ 			long start) {
+ 		if (indexEventConsumer == null || !isIndexExtPos(ref.key.packExtPos)) {
+ 			return;
+@@ -456,7 +461,7 @@ private void reportIndexRequested(Ref<?> ref, boolean cacheHit,
+ 				Duration.ofNanos(sinceLastEvictionNanos));
+ 	}
+ 
+-	private void reportIndexEvicted(Ref<?> dead) {
++	private void reportIndexEvicted(AnyRef dead) {
+ 		if (indexEventConsumer == null
+ 				|| !indexEventConsumer.shouldReportEvictedEvent()
+ 				|| !isIndexExtPos(dead.key.packExtPos)) {
+@@ -478,9 +483,9 @@ private static final class HashEntry {
+ 		final HashEntry next;
+ 
+ 		/** The referenced object. */
+-		final Ref ref;
++		final AnyRef ref;
+ 
+-		HashEntry(HashEntry n, Ref r) {
++		HashEntry(HashEntry n, AnyRef r) {
+ 			next = n;
+ 			ref = r;
+ 		}
+@@ -497,7 +502,7 @@ private static HashEntry clean(HashEntry top) {
+ 		}
+ 	}
+ 
+-	private EvictKey createEvictKey(Ref<?> ref) {
++	private EvictKey createEvictKey(AnyRef ref) {
+ 		return new EvictKey(hash, ref);
+ 	}
+ 
+@@ -549,7 +554,7 @@ private static final class EvictKey {
+ 
+ 		private final long position;
+ 
+-		EvictKey(Hash hash, Ref<?> ref) {
++		EvictKey(Hash hash, AnyRef ref) {
+ 			this.hash = hash;
+ 			keyHash = ref.key.hash;
+ 			packExtPos = ref.key.packExtPos;
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsBlockCache.java b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsBlockCache.java
+index f8e0831..9ae0e1c 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsBlockCache.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsBlockCache.java
+@@ -282,30 +282,30 @@ private BlockCacheStats getAggregatedBlockCacheStats() {
+ 				.fromStatsList(dfsBlockCacheTable.getBlockCacheStats());
+ 	}
+ 
+-	static final class Ref<T> {
++	static class AnyRef {
+ 		final DfsStreamKey key;
+ 
+ 		final long position;
+ 
+ 		final long size;
+ 
+-		volatile T value;
++		volatile Object value;
+ 
+-		Ref next;
++		AnyRef next;
+ 
+ 		private volatile int hotCount;
+ 
+ 		private final AtomicInteger totalHitCount = new AtomicInteger();
+ 
+-		Ref(DfsStreamKey key, long position, long size, T v) {
++		AnyRef(DfsStreamKey key, long position, long size, Object v) {
+ 			this.key = key;
+ 			this.position = position;
+ 			this.size = size;
+ 			this.value = v;
+ 		}
+ 
+-		T get() {
+-			T v = value;
++		Object getValue() {
++			Object v = value;
+ 			if (v != null) {
+ 				markHotter();
+ 			}
+@@ -336,6 +336,17 @@ int getTotalHitCount() {
+ 		}
+ 	}
+ 
++	static final class Ref<T> extends AnyRef {
++		Ref(DfsStreamKey key, long position, long size, T v) {
++			super(key, position, size, v);
++		}
++
++		@SuppressWarnings("unchecked")
++		T get() {
++			return (T) getValue();
++		}
++	}
++
+ 	@FunctionalInterface
+ 	interface RefLoader<T> {
+ 		Ref<T> load() throws IOException;
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsPackDescription.java b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsPackDescription.java
+index b32a624..5145bd7 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsPackDescription.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsPackDescription.java
+@@ -156,7 +156,7 @@ static Comparator<DfsPackDescription> reuseComparator() {
+ 	private long estimatedPackSize;
+ 
+ 	// Packs required by this pack (because it is e.g. a multipack index)
+-	private List<? extends DfsPackDescription> coveredPacks = Collections.EMPTY_LIST;
++	private List<? extends DfsPackDescription> coveredPacks = Collections.emptyList();
+ 
+ 	private DfsPackDescription multiPackIndexBase;
+ 
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsReader.java b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsReader.java
+index 2272cc5..d69bcbb 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsReader.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsReader.java
+@@ -289,13 +289,13 @@ public Set<ObjectId> getShallowCommits() {
+ 		return Collections.emptySet();
+ 	}
+ 
+-	private static final Comparator<FoundObject<?>> FOUND_OBJECT_SORT = (
+-			FoundObject<?> a, FoundObject<?> b) -> {
++	private static <T extends ObjectId> int compareFoundObjects(
++			FoundObject<T> a, FoundObject<T> b) {
+ 		int cmp = a.packIndex - b.packIndex;
+ 		if (cmp == 0)
+ 			cmp = Long.signum(a.offset - b.offset);
+ 		return cmp;
+-	};
++	}
+ 
+ 	private static class FoundObject<T extends ObjectId> {
+ 		final T id;
+@@ -335,7 +335,7 @@ private <T extends ObjectId> Iterable<FoundObject<T>> findAll(
+ 		for (T t : pending) {
+ 			r.add(new FoundObject<>(t));
+ 		}
+-		Collections.sort(r, FOUND_OBJECT_SORT);
++		Collections.sort(r, (a, b) -> compareFoundObjects(a, b));
+ 		return r;
+ 	}
+ 
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsRepositoryBuilder.java b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsRepositoryBuilder.java
+index ab5f7fe..27f1b59 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsRepositoryBuilder.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/DfsRepositoryBuilder.java
+@@ -18,14 +18,9 @@
+ 
+ /**
+  * Constructs a {@link org.eclipse.jgit.internal.storage.dfs.DfsRepository}.
+- *
+- * @param <B>
+- *            type of the builder class.
+- * @param <R>
+- *            type of the repository class.
+  */
+-public abstract class DfsRepositoryBuilder<B extends DfsRepositoryBuilder, R extends DfsRepository>
+-		extends BaseRepositoryBuilder<B, R> {
++public abstract class DfsRepositoryBuilder
++		extends BaseRepositoryBuilder {
+ 	private DfsReaderOptions readerOptions;
+ 
+ 	private DfsRepositoryDescription repoDesc;
+@@ -46,9 +41,9 @@ public DfsReaderOptions getReaderOptions() {
+ 	 *            new reader options object.
+ 	 * @return {@code this}
+ 	 */
+-	public B setReaderOptions(DfsReaderOptions opt) {
++	public DfsRepositoryBuilder setReaderOptions(DfsReaderOptions opt) {
+ 		readerOptions = opt;
+-		return self();
++		return this;
+ 	}
+ 
+ 	/**
+@@ -67,19 +62,19 @@ public DfsRepositoryDescription getRepositoryDescription() {
+ 	 *            new repository description object.
+ 	 * @return {@code this}
+ 	 */
+-	public B setRepositoryDescription(DfsRepositoryDescription desc) {
++	public DfsRepositoryBuilder setRepositoryDescription(DfsRepositoryDescription desc) {
+ 		repoDesc = desc;
+-		return self();
++		return this;
+ 	}
+ 
+ 	@Override
+-	public B setup() throws IllegalArgumentException, IOException {
++	public DfsRepositoryBuilder setup() throws IllegalArgumentException, IOException {
+ 		super.setup();
+ 		if (getReaderOptions() == null)
+ 			setReaderOptions(new DfsReaderOptions());
+ 		if (getRepositoryDescription() == null)
+ 			setRepositoryDescription(new DfsRepositoryDescription());
+-		return self();
++		return this;
+ 	}
+ 
+ 	/**
+@@ -92,41 +87,41 @@ public B setup() throws IllegalArgumentException, IOException {
+ 	 * exception is thrown to the caller.
+ 	 */
+ 	@Override
+-	public abstract R build() throws IOException;
++	public abstract DfsRepository build() throws IOException;
+ 
+ 	// We don't support local file IO and thus shouldn't permit these to set.
+ 
+ 	@Override
+-	public B setGitDir(File gitDir) {
++	public DfsRepositoryBuilder setGitDir(File gitDir) {
+ 		if (gitDir != null)
+ 			throw new IllegalArgumentException();
+-		return self();
++		return this;
+ 	}
+ 
+ 	@Override
+-	public B setObjectDirectory(File objectDirectory) {
++	public DfsRepositoryBuilder setObjectDirectory(File objectDirectory) {
+ 		if (objectDirectory != null)
+ 			throw new IllegalArgumentException();
+-		return self();
++		return this;
+ 	}
+ 
+ 	@Override
+-	public B addAlternateObjectDirectory(File other) {
++	public DfsRepositoryBuilder addAlternateObjectDirectory(File other) {
+ 		throw new UnsupportedOperationException(
+ 				JGitText.get().unsupportedAlternates);
+ 	}
+ 
+ 	@Override
+-	public B setWorkTree(File workTree) {
++	public DfsRepositoryBuilder setWorkTree(File workTree) {
+ 		if (workTree != null)
+ 			throw new IllegalArgumentException();
+-		return self();
++		return this;
+ 	}
+ 
+ 	@Override
+-	public B setIndexFile(File indexFile) {
++	public DfsRepositoryBuilder setIndexFile(File indexFile) {
+ 		if (indexFile != null)
+ 			throw new IllegalArgumentException();
+-		return self();
++		return this;
+ 	}
+ }
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/InMemoryRepository.java b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/InMemoryRepository.java
+index b9c68f7..6ea447d 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/InMemoryRepository.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/dfs/InMemoryRepository.java
+@@ -41,7 +41,7 @@
+ public class InMemoryRepository extends DfsRepository {
+ 	/** Builder for in-memory repositories. */
+ 	public static class Builder
+-			extends DfsRepositoryBuilder<Builder, InMemoryRepository> {
++			extends DfsRepositoryBuilder {
+ 		@Override
+ 		public InMemoryRepository build() throws IOException {
+ 			return new InMemoryRepository(this);
+@@ -61,7 +61,7 @@ public InMemoryRepository build() throws IOException {
+ 	 *            description of the repository.
+ 	 */
+ 	public InMemoryRepository(DfsRepositoryDescription repoDesc) {
+-		this(new Builder().setRepositoryDescription(repoDesc));
++		this((Builder) new Builder().setRepositoryDescription(repoDesc));
+ 	}
+ 
+ 	InMemoryRepository(Builder builder) {
 diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/RefDirectory.java b/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/RefDirectory.java
 index 867cfc0..f83a15a 100644
 --- a/org.eclipse.jgit/src/org/eclipse/jgit/internal/storage/file/RefDirectory.java
@@ -1052,6 +1398,128 @@ index e29af61..bde0807 100644
  	}
  
  	/**
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/revplot/AbstractPlotRenderer.java b/org.eclipse.jgit/src/org/eclipse/jgit/revplot/AbstractPlotRenderer.java
+index 18a4b88..daba0a3 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/revplot/AbstractPlotRenderer.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/revplot/AbstractPlotRenderer.java
+@@ -59,14 +59,15 @@ public abstract class AbstractPlotRenderer<TLane extends PlotLane, TColor> {
+ 	 *            total height (in pixels) of this cell.
+ 	 */
+ 	@SuppressWarnings("unchecked")
+-	protected void paintCommit(PlotCommit<TLane> commit, int h) {
++	protected void paintCommit(PlotCommit commit, int h) {
+ 		final int dotSize = computeDotSize(h);
+-		final TLane myLane = commit.getLane();
++		final TLane myLane = (TLane) commit.getLane();
+ 		final int myLaneX = laneC(myLane);
+ 		final TColor myColor = laneColor(myLane);
+ 
+ 		int maxCenter = myLaneX;
+-		for (TLane passingLane : (TLane[]) commit.passingLanes) {
++		for (PlotLane passing : commit.passingLanes) {
++			final TLane passingLane = (TLane) passing;
+ 			final int cx = laneC(passingLane);
+ 			final TColor c = laneColor(passingLane);
+ 			drawLine(c, cx, 0, cx, h, LINE_WIDTH);
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/revplot/PlotCommit.java b/org.eclipse.jgit/src/org/eclipse/jgit/revplot/PlotCommit.java
+index d301b47..81ae017 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/revplot/PlotCommit.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/revplot/PlotCommit.java
+@@ -17,11 +17,9 @@
+ /**
+  * A commit reference to a commit in the DAG.
+  *
+- * @param <L>
+- *            type of lane being used by the plotter.
+  * @see PlotCommitList
+  */
+-public class PlotCommit<L extends PlotLane> extends RevCommit {
++public class PlotCommit extends RevCommit {
+ 	static final PlotCommit[] NO_CHILDREN = {};
+ 
+ 	static final PlotLane[] NO_LANES = {};
+@@ -188,8 +186,8 @@ public final Ref getRef(int nth) {
+ 	 * @return the assigned lane for this commit.
+ 	 */
+ 	@SuppressWarnings("unchecked")
+-	public final L getLane() {
+-		return (L) lane;
++	public final PlotLane getLane() {
++		return lane;
+ 	}
+ 
+ 	@Override
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/revplot/PlotCommitList.java b/org.eclipse.jgit/src/org/eclipse/jgit/revplot/PlotCommitList.java
+index 3177de1..bb41821 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/revplot/PlotCommitList.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/revplot/PlotCommitList.java
+@@ -36,7 +36,7 @@
+  *            type of lane used by the application.
+  */
+ public class PlotCommitList<L extends PlotLane> extends
+-		RevCommitList<PlotCommit<L>> {
++		RevCommitList<PlotCommit> {
+ 	static final int MAX_LENGTH = 25;
+ 
+ 	private int positionsAllocated;
+@@ -83,7 +83,7 @@ public void source(RevWalk w) {
+ 	 *            collection to add the passing lanes into.
+ 	 */
+ 	@SuppressWarnings("unchecked")
+-	public void findPassingThrough(final PlotCommit<L> currCommit,
++	public void findPassingThrough(final PlotCommit currCommit,
+ 			final Collection<L> result) {
+ 		for (PlotLane p : currCommit.passingLanes)
+ 			result.add((L) p);
+@@ -91,7 +91,7 @@ public void findPassingThrough(final PlotCommit<L> currCommit,
+ 
+ 	@SuppressWarnings("ReferenceEquality")
+ 	@Override
+-	protected void enter(int index, PlotCommit<L> currCommit) {
++	protected void enter(int index, PlotCommit currCommit) {
+ 		setupChildren(currCommit);
+ 
+ 		final int nChildren = currCommit.getChildCount();
+@@ -103,7 +103,7 @@ protected void enter(int index, PlotCommit<L> currCommit) {
+ 			// Stay in the same lane as the child.
+ 
+ 			@SuppressWarnings("unchecked")
+-			final PlotCommit<L> c = currCommit.children[0];
++			final PlotCommit c = currCommit.children[0];
+ 			currCommit.lane = c.lane;
+ 			Integer len = laneLength.get(currCommit.lane);
+ 			len = len != null ? Integer.valueOf(len.intValue() + 1)
+@@ -130,7 +130,7 @@ protected void enter(int index, PlotCommit<L> currCommit) {
+ 
+ 			for (int i = 0; i < nChildren; i++) {
+ 				@SuppressWarnings("unchecked")
+-				final PlotCommit<L> c = currCommit.children[i];
++				final PlotCommit c = currCommit.children[i];
+ 				if (c.getParent(0) == currCommit) {
+ 					Integer len = laneLength.get(c.lane);
+ 					// we may be the first parent for multiple lines of
+@@ -329,7 +329,7 @@ private void closeLane(PlotLane lane) {
+ 		}
+ 	}
+ 
+-	private void setupChildren(PlotCommit<L> currCommit) {
++	private void setupChildren(PlotCommit currCommit) {
+ 		final int nParents = currCommit.getParentCount();
+ 		for (int i = 0; i < nParents; i++)
+ 			((PlotCommit) currCommit.getParent(i)).addChild(currCommit);
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/revplot/PlotWalk.java b/org.eclipse.jgit/src/org/eclipse/jgit/revplot/PlotWalk.java
+index 88c2d23..cd7b2c7 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/revplot/PlotWalk.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/revplot/PlotWalk.java
+@@ -112,7 +112,7 @@ protected RevCommit createCommit(AnyObjectId id, int graphPos) {
+ 	@Override
+ 	public RevCommit next() throws MissingObjectException,
+ 			IncorrectObjectTypeException, IOException {
+-		PlotCommit<?> pc = (PlotCommit) super.next();
++		PlotCommit pc = (PlotCommit) super.next();
+ 		if (pc != null)
+ 			pc.refs = getRefs(pc);
+ 		return pc;
 diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/storage/file/FileRepositoryBuilder.java b/org.eclipse.jgit/src/org/eclipse/jgit/storage/file/FileRepositoryBuilder.java
 index d476a0d..59ac54a 100644
 --- a/org.eclipse.jgit/src/org/eclipse/jgit/storage/file/FileRepositoryBuilder.java
@@ -1107,6 +1575,43 @@ index 105cba7..bbca5c3 100644
  		return factory != null ? factory.get() : new RepositoryBuilder();
  	}
  
+diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/transport/Daemon.java b/org.eclipse.jgit/src/org/eclipse/jgit/transport/Daemon.java
+index 221188a..9db636f 100644
+--- a/org.eclipse.jgit/src/org/eclipse/jgit/transport/Daemon.java
++++ b/org.eclipse.jgit/src/org/eclipse/jgit/transport/Daemon.java
+@@ -80,7 +80,9 @@ public Daemon(InetSocketAddress addr) {
+ 		myAddress = addr;
+ 		processors = new ThreadGroup("Git-Daemon"); //$NON-NLS-1$
+ 
+-		repositoryResolver = (RepositoryResolver<DaemonClient>) RepositoryResolver.NONE;
++		repositoryResolver = (DaemonClient req, String name) -> {
++			throw new RepositoryNotFoundException(name);
++		};
+ 
+ 		uploadPackFactory = (DaemonClient req, Repository db) -> {
+ 			UploadPack up = new UploadPack(db);
+@@ -235,7 +237,9 @@ public void setUploadPackFactory(UploadPackFactory<DaemonClient> factory) {
+ 		if (factory != null)
+ 			uploadPackFactory = factory;
+ 		else
+-			uploadPackFactory = (UploadPackFactory<DaemonClient>) UploadPackFactory.DISABLED;
++			uploadPackFactory = (DaemonClient req, Repository db) -> {
++				throw new ServiceNotEnabledException();
++			};
+ 	}
+ 
+ 	/**
+@@ -259,7 +263,9 @@ public void setReceivePackFactory(ReceivePackFactory<DaemonClient> factory) {
+ 		if (factory != null)
+ 			receivePackFactory = factory;
+ 		else
+-			receivePackFactory = (ReceivePackFactory<DaemonClient>) ReceivePackFactory.DISABLED;
++			receivePackFactory = (DaemonClient req, Repository db) -> {
++				throw new ServiceNotEnabledException();
++			};
+ 	}
+ 
+ 	private class Acceptor extends Thread {
 diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/transport/ReceiveCommand.java b/org.eclipse.jgit/src/org/eclipse/jgit/transport/ReceiveCommand.java
 index bfc75f0..e52e0f8 100644
 --- a/org.eclipse.jgit/src/org/eclipse/jgit/transport/ReceiveCommand.java
@@ -1134,19 +1639,6 @@ index f6def25..1bea661 100644
  		register(TransportGitAnon.PROTO_GIT);
  		register(TransportSftp.PROTO_SFTP);
  		register(TransportHttp.PROTO_FTP);
-diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/transport/TransportGitAnon.java b/org.eclipse.jgit/src/org/eclipse/jgit/transport/TransportGitAnon.java
-index 43b3f6c..1df405c 100644
---- a/org.eclipse.jgit/src/org/eclipse/jgit/transport/TransportGitAnon.java
-+++ b/org.eclipse.jgit/src/org/eclipse/jgit/transport/TransportGitAnon.java
-@@ -40,7 +40,7 @@
-  * source projects, as there are no authentication or authorization overheads.
-  */
- class TransportGitAnon extends TcpTransport implements PackTransport {
--	static final int GIT_PORT = Daemon.DEFAULT_PORT;
-+	static final int GIT_PORT = 9418;
- 
- 	static final TransportProtocol PROTO_GIT = new TransportProtocol() {
- 		@Override
 diff --git a/org.eclipse.jgit/src/org/eclipse/jgit/transport/UploadPack.java b/org.eclipse.jgit/src/org/eclipse/jgit/transport/UploadPack.java
 index 4aa4e1f..aae1b9b 100644
 --- a/org.eclipse.jgit/src/org/eclipse/jgit/transport/UploadPack.java
