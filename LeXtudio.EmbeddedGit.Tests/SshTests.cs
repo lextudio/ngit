@@ -10,7 +10,11 @@ namespace LeXtudio.EmbeddedGit.Tests;
 /// <summary>SSH of NGit with the sshd of the machine, which runs as the user of the tests and knows only keys that a test makes.</summary>
 public sealed class SshTests : IDisposable
 {
-	static readonly string? sshd = OperatingSystem.IsWindows() ? null : new[] { "/usr/sbin/sshd", "/usr/bin/sshd" }.FirstOrDefault(System.IO.File.Exists);
+	// On Windows only where it was set up for this, as the workflow does: with bash of Git as the shell of the server, and the agent running.
+	static readonly string? windows = OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("TEST_WINDOWS_SSHD") != null
+		? Path.Combine(Environment.SystemDirectory, "OpenSSH") : null;
+	static readonly string? sshd = OperatingSystem.IsWindows() ? windows == null ? null : Path.Combine(windows, "sshd.exe")
+		: new[] { "/usr/sbin/sshd", "/usr/bin/sshd" }.FirstOrDefault(System.IO.File.Exists);
 
 	readonly Workspace work = new();
 	readonly List<Process> running = [];
@@ -20,6 +24,7 @@ public sealed class SshTests : IDisposable
 
 	public void Dispose()
 	{
+		bool failed = TestContext.Current.TestState?.Result == TestResult.Failed;
 		SshSessionFactory.SetInstance(null);
 		factory?.Close();
 		foreach (Process process in running) {
@@ -27,10 +32,19 @@ public sealed class SshTests : IDisposable
 			process.WaitForExit();
 			process.Dispose();
 		}
+		if (failed && System.IO.File.Exists(At("sshd.log")))
+			TestContext.Current.TestOutputHelper?.WriteLine(System.IO.File.ReadAllText(At("sshd.log")));
 		work.Dispose();
 	}
 
-	string At(string name) => Path.Combine(work.Root, name);
+	// With forward slashes, which also Windows and its OpenSSH take.
+	string At(string name) => Path.Combine(work.Root, name).Replace('\\', '/');
+
+	/// <summary>The path in the address of a repository: a folder of Windows begins with its drive.</summary>
+	string There(string name) => At(name) is var path && path.StartsWith('/') ? path : "/" + path;
+
+	// A program of OpenSSH: on Windows the one of the system, not another one in the path.
+	static string Tool(string name) => windows == null ? name : Path.Combine(windows, name + ".exe");
 
 	static string RunTool(string name, params string[] arguments)
 	{
@@ -42,7 +56,7 @@ public sealed class SshTests : IDisposable
 		return text;
 	}
 
-	void MakeKey(string file, string passphrase = "", string type = "ed25519") => RunTool("ssh-keygen", "-q", "-t", type, "-N", passphrase, "-C", "test", "-f", At(file));
+	void MakeKey(string file, string passphrase = "", string type = "ed25519") => RunTool(Tool("ssh-keygen"), "-q", "-t", type, "-N", passphrase, "-C", "test", "-f", At(file));
 
 	void Start(string name, params string[] arguments) => running.Add(Process.Start(new ProcessStartInfo(name, arguments) { RedirectStandardError = true, RedirectStandardOutput = true, RedirectStandardInput = true })!);
 
@@ -68,9 +82,11 @@ public sealed class SshTests : IDisposable
 			free.Start();
 			port = ((IPEndPoint)free.LocalEndpoint).Port;
 		}
-		work.Write("sshd_config", $"Port {port}\nListenAddress 127.0.0.1\nHostKey {At("server")}\nHostKey {At("server-rsa")}\nAuthorizedKeysFile {At("key.pub")}\nPidFile none\nStrictModes no\nUsePAM no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nSubsystem sftp internal-sftp\n");
+		// The server of Windows has no PAM, and its SFTP is a program.
+		string rest = windows == null ? "PidFile none\nUsePAM no\nSubsystem sftp internal-sftp\n" : "Subsystem sftp sftp-server.exe\n";
+		work.Write("sshd_config", $"Port {port}\nListenAddress 127.0.0.1\nHostKey {At("server")}\nHostKey {At("server-rsa")}\nAuthorizedKeysFile {At("key.pub")}\nStrictModes no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n{rest}");
 		work.Write("ssh/config", $"Host *\n\tIdentityAgent none\n{configuration}Host box\n\tHostName 127.0.0.1\n\tPort {port}\n\tIdentityFile {At("key")}\n");
-		Start(sshd!, "-D", "-e", "-f", At("sshd_config"));
+		Start(sshd!, "-D", "-E", At("sshd.log"), "-f", At("sshd_config"));
 		WaitFor(() => {
 			try {
 				using var client = new TcpClient();
@@ -89,7 +105,7 @@ public sealed class SshTests : IDisposable
 		SshSessionFactory.SetInstance(factory = new SshdSessionFactoryBuilder().SetHomeDirectory(new Sharpen.File(work.Root)).SetSshDirectory(new Sharpen.File(At("ssh"))).Build(null));
 	}
 
-	string Address => "ssh://box" + At("served");
+	string Address => "ssh://box" + There("served");
 
 	Git Clone(string address, string folder) => Git.CloneRepository().SetURI(address).SetDirectory(new Sharpen.File(At(folder))).SetCredentialsProvider(asker).Call();
 
@@ -115,7 +131,7 @@ public sealed class SshTests : IDisposable
 		Assert.Equal(work.Read("two/big.txt"), work.Read("three/big.txt"));
 		Assert.Single(asker.Asked); // The server is known now.
 
-		Exception failure = Assert.ThrowsAny<Exception>(() => Clone("ssh://box" + At("nothing"), "four"));
+		Exception failure = Assert.ThrowsAny<Exception>(() => Clone("ssh://box" + There("nothing"), "four"));
 		Assert.Contains("nothing", failure.ToString());
 	}
 
@@ -150,7 +166,7 @@ public sealed class SshTests : IDisposable
 		if (works) {
 			Clone(Address, "two").Close();
 			Assert.StartsWith("|1|", KnownHosts.Single());
-			Assert.Contains("found", RunTool("ssh-keygen", "-F", $"[127.0.0.1]:{port}", "-f", At("ssh/known_hosts")));
+			Assert.Contains("found", RunTool(Tool("ssh-keygen"), "-F", $"[127.0.0.1]:{port}", "-f", At("ssh/known_hosts")));
 			Clone(Address, "three").Close();
 			Assert.Single(KnownHosts);
 		} else
@@ -187,17 +203,28 @@ public sealed class SshTests : IDisposable
 	{
 		MakeKey("key", type: type);
 		MakeServer("\tStrictHostKeyChecking no\n");
-		string socket = Path.Combine(Path.GetTempPath(), $"ngit-{Environment.ProcessId}-{type}");
-		Start("ssh-agent", "-D", "-a", socket);
-		WaitFor(() => System.IO.File.Exists(socket));
-		using (Process add = Process.Start(new ProcessStartInfo("ssh-add", ["-q", At("key")]) { Environment = { ["SSH_AUTH_SOCK"] = socket } })!) {
-			add.WaitForExit();
-			Assert.Equal(0, add.ExitCode);
+		// Windows has one agent, a service with a pipe, which is found without a word in the configuration.
+		string identityAgent = "";
+		if (windows == null) {
+			string socket = Path.Combine(Path.GetTempPath(), $"ngit-{Environment.ProcessId}-{type}");
+			Start("ssh-agent", "-D", "-a", socket);
+			WaitFor(() => System.IO.File.Exists(socket));
+			using (Process add = Process.Start(new ProcessStartInfo("ssh-add", ["-q", At("key")]) { Environment = { ["SSH_AUTH_SOCK"] = socket } })!) {
+				add.WaitForExit();
+				Assert.Equal(0, add.ExitCode);
+			}
+			identityAgent = $"\tIdentityAgent {socket}\n";
+		} else
+			RunTool(Tool("ssh-add"), "-q", At("key"));
+		try {
+			System.IO.File.Move(At("key"), At("away"));
+			work.Write("ssh/config", $"Host box\n\tStrictHostKeyChecking no\n\tHostName 127.0.0.1\n\tPort {port}\n{identityAgent}\tIdentityFile {At("key")}\n\tIdentitiesOnly yes\n");
+			Clone(Address, "two").Close();
+			Assert.Empty(asker.Asked);
+		} finally {
+			if (windows != null)
+				RunTool(Tool("ssh-add"), "-q", "-d", At("key.pub"));
 		}
-		System.IO.File.Move(At("key"), At("away"));
-		work.Write("ssh/config", $"Host box\n\tStrictHostKeyChecking no\n\tHostName 127.0.0.1\n\tPort {port}\n\tIdentityAgent {socket}\n\tIdentityFile {At("key")}\n\tIdentitiesOnly yes\n");
-		Clone(Address, "two").Close();
-		Assert.Empty(asker.Asked);
 	}
 
 	[Fact]
@@ -213,7 +240,7 @@ public sealed class SshTests : IDisposable
 	public void Sftp_reads_and_writes_a_repository()
 	{
 		MakeServer("\tStrictHostKeyChecking no\n");
-		using Git git = Clone("sftp://box" + At("served"), "two");
+		using Git git = Clone("sftp://box" + There("served"), "two");
 		Assert.Equal("one\n", work.Read("two/a.txt"));
 		work.Write("two/b.txt", "two\n");
 		git.Add().AddFilepattern(".").Call();
