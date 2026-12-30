@@ -18,6 +18,20 @@ After that NGit takes addresses such as `git@github.com:lextudio/ngit.git`, `ssh
 The behaviour and the configuration are those of JGit, so its documentation applies: `~/.ssh/config`, `known_hosts`, key files with and without passphrase, certificates,
 jump hosts (`ProxyJump`), passwords and the questions of a server. Questions go to the `CredentialsProvider` of the command.
 
+## Signed commits and tags
+
+As JGit finds nothing by itself here, say once that signatures with SSH keys are made and checked by this package:
+
+```csharp
+using NGit.Signing.Ssh;
+
+Signers.Set(GpgConfig.GpgFormat.SSH, new SshSignerFactory().Create());
+SignatureVerifiers.Set(GpgConfig.GpgFormat.SSH, new SshSignatureVerifierFactory().Create());
+```
+
+After that the settings of git say the rest: `gpg.format = ssh`, `user.signingKey` (the file of a key, or `key::ssh-ed25519 ...` for one in the agent) or
+`gpg.ssh.defaultKeyCommand`, and for checking `gpg.ssh.allowedSignersFile` and `gpg.ssh.revocationFile`. Certificates work, too.
+
 ## What differs from JGit
 
 - **Agent:** the one of OpenSSH, over `SSH_AUTH_SOCK` or `IdentityAgent`, on Windows over its pipe. Pageant is not supported.

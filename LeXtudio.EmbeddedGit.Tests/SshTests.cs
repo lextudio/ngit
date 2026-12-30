@@ -8,7 +8,7 @@ using NGit.Transport.Sshd;
 namespace LeXtudio.EmbeddedGit.Tests;
 
 /// <summary>SSH of NGit with the sshd of the machine, which runs as the user of the tests and knows only keys that a test makes.</summary>
-public sealed class SshTests : IDisposable
+public sealed partial class SshTests : IDisposable
 {
 	// On Windows only where it was set up for this, as the workflow does: with bash of Git as the shell of the server, and the agent running.
 	static readonly string? windows = OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("TEST_WINDOWS_SSHD") != null
@@ -29,6 +29,7 @@ public sealed class SshTests : IDisposable
 	public void Dispose()
 	{
 		Sharpen.LoggerFactory.Write = null!;
+		ForgetSigning();
 		bool failed = TestContext.Current.TestState?.Result == TestResult.Failed;
 		SshSessionFactory.SetInstance(null);
 		factory?.Close();
