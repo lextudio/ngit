@@ -52,7 +52,7 @@ public class LfsFactory {
 	 *            {@link LfsFactory} implementation to use.
 	 */
 	public static void SetInstance(LfsFactory instance) {
-		instance = instance;
+		LfsFactory.instance = instance;
 	}
 
 	/*

@@ -1,0 +1,203 @@
+/*
+ * Copyright (C) 2016, 2021 Christian Halstrick <christian.halstrick@sap.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Lfs;
+
+using Sharpen;
+using AnyLongObjectId = NGit.Lfs.Lib.AnyLongObjectId;
+using Constants = NGit.Constants;
+using FilterCommand = NGit.Attributes.FilterCommand;
+using FilterCommandFactory = NGit.Attributes.FilterCommandFactory;
+using FilterCommandFactoryLambda = NGit.Attributes.FilterCommandFactoryLambda;
+using FilterCommandRegistry = NGit.Attributes.FilterCommandRegistry;
+using HttpConnection = NGit.Transport.Http.HttpConnection;
+using HttpSupport = NGit.Util.HttpSupport;
+using LfsConnectionFactory = NGit.Lfs.Internal.LfsConnectionFactory;
+using LfsText = NGit.Lfs.Internal.LfsText;
+using Repository = NGit.Repository;
+
+/*
+ * Built-in LFS smudge filter
+ *
+ * When content is read from git's object-database and written to the filesystem
+ * and this filter is configured for that content, then this filter will replace
+ * the content of LFS pointer files with the original content. This happens e.g.
+ * when a checkout needs to update a working tree file which is under LFS
+ * control.
+ *
+ * @since 4.6
+ */
+public class SmudgeFilter : FilterCommand {
+	/*
+	 * Max number of bytes to copy in a single {@link #run()} call.
+	 */
+	private const int MAX_COPY_BYTES = 1024 * 1024 * 256;
+
+	/*
+	 * The factory is responsible for creating instances of
+	 * {@link org.eclipse.jgit.lfs.SmudgeFilter}
+	 */
+	public static readonly FilterCommandFactory FACTORY = new FilterCommandFactoryLambda((a0_, a1_, a2_) => new SmudgeFilter(a0_, a1_, a2_));
+
+	/*
+	 * Register this filter in JGit
+	 */
+	internal static void Register() {
+		FilterCommandRegistry.Register(Constants.BUILTIN_FILTER_PREFIX + global::NGit.Lfs.Lib.Constants.ATTR_FILTER_DRIVER_PREFIX + Constants.ATTR_FILTER_TYPE_SMUDGE, FACTORY);
+	}
+
+	/*
+	 * Constructor for SmudgeFilter.
+	 *
+	 * @param db
+	 *            a {@link org.eclipse.jgit.lib.Repository} object.
+	 * @param in
+	 *            a {@link java.io.InputStream} object. The stream is closed in
+	 *            any case.
+	 * @param out
+	 *            a {@link java.io.OutputStream} object.
+	 * @throws java.io.IOException
+	 *             in case of an error
+	 */
+	public SmudgeFilter(Repository db, InputStream @in, OutputStream @out) : this(@in.MarkSupported() ? @in : new BufferedInputStream(@in), @out, db) {
+	}
+
+	private SmudgeFilter(InputStream @in, OutputStream @out, Repository db) : base(@in, @out) {
+		InputStream from = @in;
+		try {
+			LfsPointer res = LfsPointer.ParseLfsPointer(from);
+			if (res != null) {
+				AnyLongObjectId oid = res.GetOid();
+				Lfs lfs = new Lfs(db);
+				Path mediaFile = lfs.GetMediaFile(oid);
+				if (!Files.Exists(mediaFile)) {
+					DownloadLfsResource(lfs, db, res);
+				}
+				this.@in = Files.NewInputStream(mediaFile);
+			}
+			else {
+				// Not swapped; stream was reset, don't close!
+				from = null;
+			}
+		}
+		finally {
+			if (from != null) {
+				from.Close();
+				// Close the swapped-out stream
+			}
+		}
+	}
+
+	/*
+	 * Download content which is hosted on a LFS server
+	 *
+	 * @param lfs
+	 *            local {@link Lfs} storage.
+	 * @param db
+	 *            the repository to work with
+	 * @param res
+	 *            the objects to download
+	 * @return the paths of all mediafiles which have been downloaded
+	 * @throws IOException
+	 *             if an IO error occurred
+	 * @since 4.11
+	 */
+	public static Collection<Path> DownloadLfsResource(Lfs lfs, Repository db, params LfsPointer[] res) {
+		Collection<Path> downloadedPaths = new ArrayList<Path>();
+		Map<string, LfsPointer> oidStr2ptr = new HashMap<string, LfsPointer>();
+		foreach (LfsPointer p in res) {
+			oidStr2ptr.Put(p.GetOid().Name(), p);
+		}
+		HttpConnection lfsServerConn = LfsConnectionFactory.GetLfsConnection(db, HttpSupport.METHOD_POST, Protocol.OPERATION_DOWNLOAD);
+		Gson gson = Protocol.Gson();
+		lfsServerConn.GetOutputStream().Write(gson.ToJson(LfsConnectionFactory.ToRequest(Protocol.OPERATION_DOWNLOAD, res)).GetBytes(StandardCharsets.UTF_8));
+		int responseCode = lfsServerConn.GetResponseCode();
+		if (!(responseCode == HttpConnection.HTTP_OK || responseCode == HttpConnection.HTTP_NOT_AUTHORITATIVE)) {
+			throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, lfsServerConn.GetURL(), Integer.ValueOf(responseCode)));
+		}
+		using (JsonReader reader = new JsonReader(new InputStreamReader(lfsServerConn.GetInputStream(), StandardCharsets.UTF_8)))
+		{
+			Protocol.Response resp = gson.FromJson<Protocol.Response>(reader, typeof(Protocol.Response));
+			foreach (Protocol.ObjectInfo o in resp.objects) {
+				if (o.error != null) {
+					throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().protocolError, Integer.ValueOf(o.error.code), o.error.message));
+				}
+				if (o.actions == null) {
+					continue;
+				}
+				LfsPointer ptr = oidStr2ptr.Get(o.oid);
+				if (ptr == null) {
+					// received an object we didn't request
+					continue;
+				}
+				if (ptr.GetSize() != o.size) {
+					throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().inconsistentContentLength, lfsServerConn.GetURL(), Long.ValueOf(ptr.GetSize()), Long.ValueOf(o.size)));
+				}
+				Protocol.Action downloadAction = o.actions.Get(Protocol.OPERATION_DOWNLOAD);
+				if (downloadAction == null || downloadAction.href == null) {
+					continue;
+				}
+				HttpConnection contentServerConn = LfsConnectionFactory.GetLfsContentConnection(db, downloadAction, HttpSupport.METHOD_GET);
+				responseCode = contentServerConn.GetResponseCode();
+				if (responseCode != HttpConnection.HTTP_OK) {
+					throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, contentServerConn.GetURL(), Integer.ValueOf(responseCode)));
+				}
+				Path path = lfs.GetMediaFile(ptr.GetOid());
+				Path parent = path.GetParent();
+				if (parent != null) {
+					parent.ToFile().Mkdirs();
+				}
+				using (InputStream contentIn = contentServerConn.GetInputStream())
+				{
+					long bytesCopied = Files.Copy(contentIn, path);
+					if (bytesCopied != o.size) {
+						throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().wrongAmountOfDataReceived, contentServerConn.GetURL(), Long.ValueOf(bytesCopied), Long.ValueOf(o.size)));
+					}
+					downloadedPaths.Add(path);
+				}
+			}
+		}
+		return downloadedPaths;
+	}
+
+	public override int Run() {
+		try {
+			int totalRead = 0;
+			int length = 0;
+			if (@in != null) {
+				byte[] buf = new byte[8192];
+				while ((length = @in.Read(buf)) != -1) {
+					@out.Write(buf, 0, length);
+					totalRead += length;
+					// when threshold reached, loop back to the caller.
+					// otherwise we could only support files up to 2GB (int
+					// return type) properly. we will be called again as long as
+					// we don't return -1 here.
+					if (totalRead >= MAX_COPY_BYTES) {
+						// leave streams open - we need them in the next call.
+						return totalRead;
+					}
+				}
+			}
+			if (totalRead == 0 && length == -1) {
+				// we're totally done :) cleanup all streams
+				@in.Close();
+				@out.Close();
+				return length;
+			}
+			return totalRead;
+		}
+		catch (System.IO.IOException e) {
+			@in.Close();
+			// clean up - we swapped this stream.
+			@out.Close();
+			throw e;
+		}
+	}
+}

@@ -1,0 +1,87 @@
+/*
+ * Copyright (C) 2018, Markus Duft <markus.duft@ssi-schaefer.com> and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Distribution License v. 1.0 which is available at
+ * https://www.eclipse.org/org/documents/edl-v10.php.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+namespace NGit.Lfs;
+
+using Sharpen;
+using ConfigConstants = NGit.ConfigConstants;
+using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
+using FS = NGit.Util.FS;
+using InvalidConfigurationException = NGit.Api.Errors.InvalidConfigurationException;
+using LfsFactory = NGit.Util.LfsFactory;
+using Repository = NGit.Repository;
+using StoredConfig = NGit.StoredConfig;
+using SystemReader = NGit.Util.SystemReader;
+
+/*
+ * Installs all required LFS properties for the current user, analogous to 'git
+ * lfs install', but defaulting to using JGit builtin hooks.
+ *
+ * @since 4.11
+ */
+public class InstallBuiltinLfsCommand : LfsFactory.LfsInstallCommand {
+	private static readonly string[] ARGS_USER = new string[] { "lfs", "install" };
+
+	//$NON-NLS-1$//$NON-NLS-2$
+	private static readonly string[] ARGS_LOCAL = new string[] { "lfs", "install", "--local" };
+
+	//$NON-NLS-1$
+	private Repository repository;
+
+	/*
+	 * {@inheritDoc}
+	 *
+	 * @throws IOException
+	 *             if an I/O error occurs while accessing a git config or
+	 *             executing {@code git lfs install} in an external process
+	 * @throws InvalidConfigurationException
+	 *             if a git configuration is invalid
+	 * @throws InterruptedException
+	 *             if the current thread is interrupted while waiting for the
+	 *             {@code git lfs install} executed in an external process
+	 */
+	public virtual object Call() {
+		StoredConfig cfg = null;
+		if (repository == null) {
+			try {
+				cfg = SystemReader.GetInstance().GetUserConfig();
+			}
+			catch (ConfigInvalidException e) {
+				throw new InvalidConfigurationException(e.Message, e);
+			}
+		}
+		else {
+			cfg = repository.GetConfig();
+		}
+		cfg.SetBoolean(ConfigConstants.CONFIG_FILTER_SECTION, ConfigConstants.CONFIG_SECTION_LFS, ConfigConstants.CONFIG_KEY_USEJGITBUILTIN, true);
+		cfg.SetBoolean(ConfigConstants.CONFIG_FILTER_SECTION, ConfigConstants.CONFIG_SECTION_LFS, ConfigConstants.CONFIG_KEY_REQUIRED, true);
+		cfg.Save();
+		// try to run git lfs install, we really don't care if it is present
+		// and/or works here (yet).
+		ProcessBuilder builder = FS.DETECTED.RunInShell("git", repository == null ? ARGS_USER : ARGS_LOCAL);
+		if (repository != null) {
+			builder.Directory(repository.IsBare() ? repository.GetDirectory() : repository.GetWorkTree());
+		}
+		FS.DETECTED.RunProcess(builder, null, null, (string)(null));
+		return null;
+	}
+
+	/*
+	 * Set the repository to install LFS for
+	 *
+	 * @param repo
+	 *            the repository to install LFS into locally instead of the user
+	 *            configuration
+	 * @return this command
+	 */
+	public virtual LfsFactory.LfsInstallCommand SetRepository(Repository repo) {
+		this.repository = repo;
+		return this;
+	}
+}
