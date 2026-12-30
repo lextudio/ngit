@@ -39,6 +39,7 @@ public sealed class LfsTests : IDisposable
 	{
 		var config = repository.GetConfig();
 		config.SetBoolean("filter", "lfs", "useJGitBuiltin", true);
+		config.SetBoolean("filter", "lfs", "required", true);
 		config.SetString("lfs", null, "url", server.Address + "/info/lfs");
 		config.SetString("user", null, "name", "Ada");
 		config.SetString("user", null, "email", "ada@example.com");

@@ -1,5 +1,6 @@
 using System.Net;
 using NGit.Transport;
+using NGit.Transport.Http;
 using NGit.Util;
 
 namespace LeXtudio.EmbeddedGit;
@@ -22,10 +23,16 @@ public static class EmbeddedGit
 			cancellationToken.ThrowIfCancellationRequested();
 			using var run = new Run(host, cancellationToken);
 			Settings.Use(host.HomeFolder);
+			HttpConnectionFactory connections = HttpTransport.GetConnectionFactory();
 			HttpTransport.SetConnectionFactory(new ConnectionFactory(run));
 			int code;
-			using (var command = new Command(run, host, Path.GetFullPath(folder)))
+			try {
+				using var command = new Command(run, host, Path.GetFullPath(folder));
 				code = command.Execute(values);
+			} finally {
+				// Others in this process use NGit too, and this factory knows only what a command asks.
+				HttpTransport.SetConnectionFactory(connections);
+			}
 			run.Failure?.Throw();
 			cancellationToken.ThrowIfCancellationRequested();
 			return code;
