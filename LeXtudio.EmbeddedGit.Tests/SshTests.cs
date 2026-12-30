@@ -19,11 +19,16 @@ public sealed class SshTests : IDisposable
 	readonly Workspace work = new();
 	readonly List<Process> running = [];
 	readonly Asker asker = new();
+	readonly System.Collections.Concurrent.ConcurrentQueue<string> log = new();
 	SshdSessionFactory? factory;
 	int port;
 
+	// What the client logs is shown when a test fails, with what the server logs.
+	public SshTests() => Sharpen.LoggerFactory.Write = (level, name, text, error) => log.Enqueue($"{level} {name}: {text} {error}");
+
 	public void Dispose()
 	{
+		Sharpen.LoggerFactory.Write = null!;
 		bool failed = TestContext.Current.TestState?.Result == TestResult.Failed;
 		SshSessionFactory.SetInstance(null);
 		factory?.Close();
@@ -32,8 +37,10 @@ public sealed class SshTests : IDisposable
 			process.WaitForExit();
 			process.Dispose();
 		}
-		if (failed && System.IO.File.Exists(At("sshd.log")))
-			TestContext.Current.TestOutputHelper?.WriteLine(System.IO.File.ReadAllText(At("sshd.log")));
+		if (failed) {
+			string server = System.IO.File.Exists(At("sshd.log")) ? System.IO.File.ReadAllText(At("sshd.log")) : "";
+			TestContext.Current.TestOutputHelper?.WriteLine($"client:\n{string.Join('\n', log.TakeLast(150))}\nserver:\n{server}");
+		}
 		work.Dispose();
 	}
 
@@ -83,7 +90,7 @@ public sealed class SshTests : IDisposable
 			port = ((IPEndPoint)free.LocalEndpoint).Port;
 		}
 		// The server of Windows has no PAM, and its SFTP is a program.
-		string rest = windows == null ? "PidFile none\nUsePAM no\nSubsystem sftp internal-sftp\n" : "Subsystem sftp sftp-server.exe\n";
+		string rest = windows == null ? "PidFile none\nUsePAM no\nSubsystem sftp internal-sftp\n" : "Subsystem sftp sftp-server.exe\nLogLevel DEBUG1\n";
 		work.Write("sshd_config", $"Port {port}\nListenAddress 127.0.0.1\nHostKey {At("server")}\nHostKey {At("server-rsa")}\nAuthorizedKeysFile {At("key.pub")}\nStrictModes no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n{rest}");
 		work.Write("ssh/config", $"Host *\n\tIdentityAgent none\n{configuration}Host box\n\tHostName 127.0.0.1\n\tPort {port}\n\tIdentityFile {At("key")}\n");
 		Start(sshd!, "-D", "-E", At("sshd.log"), "-f", At("sshd_config"));
@@ -240,7 +247,10 @@ public sealed class SshTests : IDisposable
 	public void Sftp_reads_and_writes_a_repository()
 	{
 		MakeServer("\tStrictHostKeyChecking no\n");
-		using Git git = Clone("sftp://box" + There("served"), "two");
+		// JGit takes the slash from before a drive, and SFTP then sees a relative path. So on Windows the folder is named from the home.
+		string served = windows == null ? There("served")
+			: "/~/" + Path.GetRelativePath(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), At("served")).Replace('\\', '/');
+		using Git git = Clone("sftp://box" + served, "two");
 		Assert.Equal("one\n", work.Read("two/a.txt"));
 		work.Write("two/b.txt", "two\n");
 		git.Add().AddFilepattern(".").Call();
