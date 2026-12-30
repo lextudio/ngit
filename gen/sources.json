@@ -1,6 +1,10 @@
 {
   "repository": "https://github.com/eclipse-jgit/jgit.git",
   "commit": "cb6e8e80e5b31e27c3143ef8917082944ff064e8",
+  "modules": [
+    "org.eclipse.jgit",
+    "org.eclipse.jgit.lfs"
+  ],
   "leftOut": [
     "transport/AmazonS3.java",
     "transport/AwsRequestSignerV4.java",

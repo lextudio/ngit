@@ -61,8 +61,8 @@ and push the tag `v<version of LeXtudio.NGit>`.
 2. Run `gen/convert.ps1`. It gets JGit and the parser, applies `gen/jgit.patch`, and writes `NGit/`. It needs git and a JDK 25.
 3. When the patch no longer applies, or a compiler complains, change `gen/jgit.patch`, the converter in `gen/src`, or `Sharpen/`.
 
-`Desugar.java` writes newer words of Java as older ones, and `Translator.java` translates the result. The files in `gen/stubs` stand for three libraries that JGit uses;
-the converter needs their types, and `Sharpen/Libraries.cs` has them in C#.
+`Desugar.java` writes newer words of Java as older ones, and `Translator.java` translates the result. The files in `gen/stubs` stand for four libraries that JGit uses;
+the converter needs their types, and `Sharpen/Libraries.cs` and `Sharpen/Json.cs` have them in C#.
 
 JGit's own tests are not in this repository yet. Converted in the same way, they gave 5992 passed, 17 failed and 43 skipped on macOS on 2026-12-29. The 17 need Git LFS,
 expect the exact size of what Java's zlib writes, use the encoding EUC-JP, or test details of Java.

@@ -10,7 +10,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EnableDefaultItems>false</EnableDefaultItems>
     <!-- Warnings about how the converted code is written. -->
-    <NoWarn>$(NoWarn);CA2200;CS0108;CS0109;CS0114;CS0162;CS0164;CS0168;CS0169;CS0219;CS0414;CS0420;CS0649;CS0659;CS0661;CS0728;CS1717;CS9107;CS9113;CS9124;CS9264;SYSLIB0051</NoWarn>
+    <NoWarn>$(NoWarn);CA2200;CS0108;CS0109;CS0114;CS0162;CS0164;CS0168;CS0169;CS0219;CS0414;CS0420;CS0649;CS0659;CS0661;CS0728;CS9107;CS9113;CS9124;CS9264;SYSLIB0051</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="NGit*/**/*.cs;../Sharpen/*.cs" />

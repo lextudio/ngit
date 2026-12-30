@@ -20,6 +20,14 @@ function Clear-Folder([string]$folder) {
     [void][IO.Directory]::CreateDirectory($folder)
 }
 
+function Copy-Folder([string]$from, [string]$to, [string]$files) {
+    foreach ($file in [IO.Directory]::GetFiles($from, $files, [IO.SearchOption]::AllDirectories)) {
+        $copy = "$to/$([IO.Path]::GetRelativePath($from, $file))"
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($copy))
+        [IO.File]::Copy($file, $copy)
+    }
+}
+
 function Get-JavaFiles([string]$folder) { return [IO.Directory]::GetFiles($folder, '*.java', [IO.SearchOption]::AllDirectories) }
 
 <# Compiles Java files. Their names go into a file, because a command line cannot hold as many. #>
@@ -44,7 +52,10 @@ Invoke-Program git '-C' $jgit fetch '-q' '--depth' '1' $sources.repository $sour
 Invoke-Program git '-C' $jgit '-c' 'core.autocrlf=false' checkout '-q' '--force' $sources.commit
 Invoke-Program git '-C' $jgit clean '-fdxq'
 Invoke-Program git '-C' $jgit apply "$PSScriptRoot/jgit.patch"
-$java = "$jgit/org.eclipse.jgit/src"
+# All modules go into one folder of sources.
+$java = "$work/java"
+Clear-Folder $java
+foreach ($module in $sources.modules) { Copy-Folder "$jgit/$module/src" $java '*.java' }
 foreach ($path in $sources.leftOut.ForEach({ "$java/org/eclipse/jgit/$_" })) {
     if ([IO.Directory]::Exists($path)) { [IO.Directory]::Delete($path, $true) }
     elseif ([IO.File]::Exists($path)) { [IO.File]::Delete($path) }
@@ -76,10 +87,5 @@ foreach ($file in $files) {
     [void][IO.Directory]::CreateDirectory($folder)
     [IO.File]::Copy($file, "$folder/$([IO.Path]::GetFileName($file))")
 }
-$resources = "$jgit/org.eclipse.jgit/resources"
-foreach ($file in [IO.Directory]::GetFiles($resources, '*.properties', [IO.SearchOption]::AllDirectories)) {
-    $copy = "$target/resources/$([IO.Path]::GetRelativePath($resources, $file))"
-    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($copy))
-    [IO.File]::Copy($file, $copy)
-}
+foreach ($module in $sources.modules) { Copy-Folder "$jgit/$module/resources" "$target/resources" '*.properties' }
 Write-Host "$([IO.Directory]::GetFiles($target, '*.cs', [IO.SearchOption]::AllDirectories).Length) files in $target"
