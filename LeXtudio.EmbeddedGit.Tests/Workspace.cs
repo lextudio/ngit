@@ -52,9 +52,15 @@ sealed class Workspace : IDisposable
 		process.StandardInput.Write(input);
 		process.StandardInput.Close();
 		Task<string> errors = process.StandardError.ReadToEndAsync();
-		string output = process.StandardOutput.ReadToEnd();
+		Task<string> output = process.StandardOutput.ReadToEndAsync();
+		// A git that waits for something would keep the whole run going without a word about which command it is.
+		if (!Task.WaitAll([output, errors], TimeSpan.FromMinutes(2)))
+		{
+			process.Kill(entireProcessTree: true);
+			throw new TimeoutException($"git {string.Join(' ', arguments)} did not end, in {folder}.");
+		}
 		process.WaitForExit();
-		return (process.ExitCode, output + errors.Result);
+		return (process.ExitCode, output.Result + errors.Result);
 	}
 
 	public (int Code, string Text) Run(string folder, string[] arguments, GitHost? like = null, string? input = null, CancellationToken cancellationToken = default)
