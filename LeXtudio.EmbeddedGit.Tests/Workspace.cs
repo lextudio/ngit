@@ -43,6 +43,8 @@ sealed class Workspace : IDisposable
 		start.Environment["GIT_CONFIG_GLOBAL"] = Path.Combine(Home, ".gitconfig");
 		start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
 		start.Environment["GIT_TERMINAL_PROMPT"] = "0";
+		// "rebase --continue" asks for an editor; the message stays as git proposes it.
+		start.Environment["GIT_EDITOR"] = "true";
 		start.Environment["LC_ALL"] = "C";
 		if (date != null)
 			start.Environment["GIT_AUTHOR_DATE"] = start.Environment["GIT_COMMITTER_DATE"] = date;
