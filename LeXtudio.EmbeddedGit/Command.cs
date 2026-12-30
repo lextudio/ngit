@@ -107,6 +107,8 @@ sealed partial class Command(Run run, GitHost host, string folder) : IDisposable
 	readonly bool isTerminal = host.IsTerminal;
 	/// <summary>-q, which every command knows.</summary>
 	bool isQuiet;
+	/// <summary>What is done here is only a part of something else.</summary>
+	bool isMuted;
 	/// <summary>--literal-pathspecs: paths are never patterns.</summary>
 	bool isLiteral;
 	Repository? opened;
@@ -117,9 +119,14 @@ sealed partial class Command(Run run, GitHost host, string folder) : IDisposable
 
 	// ---- Output
 
-	void Put(ReadOnlySpan<byte> bytes) => run.Write(false, bytes);
+	void Put(ReadOnlySpan<byte> bytes) => Write(false, bytes);
 	void Say(string text) => Put(Encoding.UTF8.GetBytes(text));
-	void SayError(string text) => run.Write(true, Encoding.UTF8.GetBytes(text));
+	void SayError(string text) => Write(true, Encoding.UTF8.GetBytes(text));
+	void Write(bool isError, ReadOnlySpan<byte> bytes)
+	{
+		if (!isMuted)
+			run.Write(isError, bytes);
+	}
 	void Note(string text)
 	{
 		if (!isQuiet)
@@ -142,6 +149,9 @@ sealed partial class Command(Run run, GitHost host, string folder) : IDisposable
 		("push", (c, a) => c.Push(a), true, "send your commits; -u origin <branch> for a new branch"),
 		("fetch", (c, a) => c.Fetch(a), true, "get the commits of the remote, and merge nothing"),
 		("merge", (c, a) => c.Merge(a), true, "merge a branch into this one; --abort"),
+		("rebase", (c, a) => c.Rebase(a), true, "make your commits again on top of another branch; --continue, --abort"),
+		("cherry-pick", (c, a) => c.PlayAgain(a, false), true, "make the change of a commit here too; -x, -n, --continue, --abort"),
+		("revert", (c, a) => c.PlayAgain(a, true), true, "take back the change of a commit with a new one"),
 		("branch", (c, a) => c.Branch(a), true, "list, create, rename (-m) and delete (-d) branches; -a, -v"),
 		("switch", (c, a) => c.Switch(a), true, "go to another branch; -c <name> for a new one"),
 		("checkout", (c, a) => c.Checkout(a), true, "go to a branch or commit, or take back files"),
@@ -172,16 +182,16 @@ sealed partial class Command(Run run, GitHost host, string folder) : IDisposable
 		("--version", (c, _) => c.Version(), false, null),
 	];
 
-	static readonly string[] missing = ["rebase", "cherry-pick", "revert", "bisect", "worktree", "am"];
+	static readonly string[] missing = ["bisect", "worktree", "am"];
 
 	int Help()
 	{
 		Say("A git that needs no installation:\n\n");
 		foreach (var (name, _, _, help) in commands) {
 			if (help != null)
-				Say($"   {name,-10} {help}\n");
+				Say($"   {name,-12} {help}\n");
 		}
-		Say("\nIt has no rebase, cherry-pick, revert, hooks, Git LFS and SSH.\n");
+		Say("\nIt has no hooks, Git LFS and SSH.\n");
 		return 0;
 	}
 

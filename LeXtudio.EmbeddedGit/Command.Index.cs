@@ -121,9 +121,11 @@ partial class Command
 		return 0;
 	}
 
-	/// <summary>A merge, or whatever else was going on, is over.</summary>
+	/// <summary>A merge, or whatever else was going on, is over. Of several commits only the one that was being made is.</summary>
 	void EndOperation()
 	{
+		if ((IsPicking || IsReverting) && ReadState(SequencerTodo) is { } todo && !todo.Contains('\n'))
+			DeleteStates(Sequencer);
 		foreach (string name in (string[])["MERGE_HEAD", "MERGE_MODE", "MERGE_MSG", "SQUASH_MSG", "CHERRY_PICK_HEAD", "REVERT_HEAD"])
 			File.Delete(InGitFolder(name));
 	}
@@ -223,7 +225,7 @@ partial class Command
 	}
 
 	/// <summary>Files in conflict as one side has them. The conflict stays.</summary>
-	void TakeSide(PathList paths, bool isOurs)
+	int TakeSide(PathList paths, bool isOurs)
 	{
 		var entries = new List<DirCacheEntry>();
 		foreach (var sides in Entries(repository.ReadDirCache()).Where(entry => paths.Includes(entry.GetPathString())).GroupBy(entry => entry.GetPathString())) {
@@ -233,6 +235,7 @@ partial class Command
 				entries.Add(sides.FirstOrDefault(entry => entry.GetStage() == (isOurs ? 2 : 3)) ?? throw Fail(1, $"error: path '{sides.Key}' does not have {(isOurs ? "our" : "their")} version"));
 		}
 		WriteFiles(entries);
+		return entries.Count;
 	}
 
 	// ---- Commits
@@ -271,16 +274,18 @@ partial class Command
 		arguments.End();
 		if (arguments.Count > 0)
 			throw Fail(129, "error: this git commits what is staged, not single paths: use git add first");
-		if (all)
-			Stage([.. Scan(repository, null, false, true).Where(item => item.IsChanged || item.Sides != null).Select(item => item.Path)]);
-		if (repository.ReadDirCache().HasUnmergedPaths())
-			throw Fail(128, "error: Committing is not possible because you have unmerged files.\nFix them up in the work tree, and then use 'git add <file>'.");
-
 		RevCommit? head = FindHead();
 		if (amend && head == null)
 			throw Fail(128, "fatal: You have nothing to amend.");
 		if (amend && IsMerging)
 			throw Fail(128, "fatal: You are in the middle of a merge -- cannot amend.");
+		if (amend && IsPicking)
+			throw Fail(128, "fatal: You are in the middle of a cherry-pick -- cannot amend.");
+		if (all)
+			Stage([.. Scan(repository, null, false, true).Where(item => item.IsChanged || item.Sides != null).Select(item => item.Path)]);
+		StopIfUnmerged();
+
+		RevCommit? picked = amend ? null : FindState(PickHead);
 		var parents = new List<ObjectId>();
 		if (amend)
 			parents.AddRange(head!.GetParents());
@@ -291,28 +296,24 @@ partial class Command
 				parents.AddRange(repository.ReadMergeHeads());
 		}
 		bool isMerge = !amend && parents.Count > 1;
-		message ??= amend ? head!.GetFullMessage() : isMerge ? repository.ReadMergeCommitMsg() : null;
+		message ??= amend ? head!.GetFullMessage() : ReadState(MergeMessage);
 		message ??= repository.ReadSquashCommitMsg() ?? throw Fail(1, "error: there is no editor for the message: use git commit -m \"...\"");
 		message = Clean(message, hasComments: true);
 		if (message == "")
 			throw Fail(1, "Aborting commit due to empty commit message.");
 		ObjectId tree = WriteTree();
 		if (!amend && !empty && !isMerge && (head != null ? tree.Equals((object)head.GetTree()) : !FilesOf(tree).Any())) {
+			if (picked != null)
+				SayError(emptyPick);
 			Status(new([]));
 			return 1;
 		}
 		PersonIdent user = FindUser();
-		ObjectId id = WriteCommit(tree, parents, amend ? head!.GetAuthorIdent() : user, user, message);
+		ObjectId id = WriteCommit(tree, parents, amend ? head!.GetAuthorIdent() : picked?.GetAuthorIdent() ?? user, user, message);
 		string subject = message.Split('\n')[0];
-		SetReference("HEAD", id, $"commit{(amend ? " (amend)" : isMerge ? " (merge)" : head == null ? " (initial)" : "")}: {subject}");
+		SetReference("HEAD", id, $"commit{(amend ? " (amend)" : isMerge ? " (merge)" : picked != null ? " (cherry-pick)" : head == null ? " (initial)" : "")}: {subject}");
 		EndOperation();
-		if (isQuiet)
-			return 0;
-		Say($"[{(HeadName is { } name ? NameOfHead(name) : "detached HEAD")}{(head == null ? " (root-commit)" : "")} {Short(id)}] {subject}\n");
-		if (amend)
-			Say($" Date: {ToDate(head!.GetAuthorIdent())}\n");
-		RevCommit? before = amend ? parents.Count > 0 ? ParseCommit(parents[0]) : null : head;
-		Print(CompareTrees(before?.GetTree(), tree), new() { HasShortStat = true, HasSummary = true, HasRenames = true });
+		PrintNewCommit(ParseCommit(id), (amend ? parents.Count > 0 ? ParseCommit(parents[0]) : null : head)?.GetTree(), hasDate: amend || picked != null);
 		return 0;
 	}
 
@@ -386,7 +387,7 @@ partial class Command
 		}
 		var rows = new List<(string Mark, string Color, string Name, Ref? Branch)>();
 		if (HeadName == null && !remotes && head != null)
-			rows.Add(("*", Color(Green), $"(HEAD detached at {Short(head)})", null));
+			rows.Add(("*", Color(Green), IsRebasing ? $"(no branch, rebasing {(ReadState("rebase-merge/head-name") is { } name && name != Detached ? NameOfHead(name) : $"{Detached} {ReadState("rebase-merge/orig-head")![..7]}")})" : $"(HEAD detached at {Short(head)})", null));
 		if (!remotes || all)
 			rows.AddRange(References("refs/heads/").Select(branch => branch.GetName() == HeadName ? ("*", Color(Green), NameOfHead(branch.GetName()), (Ref?)branch) : (" ", "", NameOfHead(branch.GetName()), branch)));
 		if (remotes || all)
@@ -479,7 +480,7 @@ partial class Command
 			Print(CompareFiles(FindHead()?.GetTree(), true, PathList.All), new() { HasKinds = true });
 	}
 
-	int SwitchTo(string name, string? start, bool isNew, bool mayDetach)
+	int SwitchTo(string name, string? start, bool isNew, bool mayDetach, bool detaches = false)
 	{
 		RevCommit commit;
 		if (isNew) {
@@ -501,13 +502,13 @@ partial class Command
 				start = start[13..];
 			if (start != null && FindRemoteBranch(start) is { } followed && SplitRemoteBranch(followed.GetLeaf().GetName()) is var (remote, remoteName))
 				SetUpstream(name, remote, remoteName);
-		} else if (FindBranch(name) is { } branch) {
+		} else if (!detaches && FindBranch(name) is { } branch) {
 			if (branch.GetName() == HeadName) {
 				Note($"Already on '{name}'\n");
 				return 0;
 			}
 			CheckOutCommit(ParseCommit(branch.GetObjectId()));
-		} else if (FindRemoteBranch("origin/" + name) is { } remote) {
+		} else if (!detaches && FindRemoteBranch("origin/" + name) is { } remote) {
 			commit = ParseCommit(remote.GetObjectId());
 			CheckOutCommit(commit);
 			CreateBranch(name, commit, false, $"branch: Created from refs/remotes/origin/{name}");
@@ -541,14 +542,14 @@ partial class Command
 		arguments.End();
 		if (name != null ? arguments.Count > 1 : arguments.Count != 1)
 			throw Fail(128, $"fatal: {(name != null ? "only one reference expected" : "missing branch or commit argument")}");
-		return name != null ? SwitchTo(name, arguments.Count > 0 ? arguments[0] : null, true, false) : SwitchTo(arguments[0], null, false, detach);
+		return name != null ? SwitchTo(name, arguments.Count > 0 ? arguments[0] : null, true, false) : SwitchTo(arguments[0], null, false, detach, detach);
 	}
 
 	int Checkout(Arguments arguments)
 	{
 		string? name = arguments.Value("-b");
-		bool ours = arguments.Flag("--ours"), theirs = arguments.Flag("--theirs");
-		arguments.Flag("--track", "--detach"); // As always with the branch of a remote.
+		bool ours = arguments.Flag("--ours"), theirs = arguments.Flag("--theirs"), detach = arguments.Flag("--detach");
+		arguments.Flag("--track"); // As always with the branch of a remote.
 		TakeInputPaths(arguments);
 		int separator = arguments.End();
 		if (name != null)
@@ -556,14 +557,16 @@ partial class Command
 		if (ours || theirs) {
 			if (ours && theirs || separator > 0 || arguments.Count == 0)
 				throw Fail(128, "fatal: --ours and --theirs need paths, and no commit");
-			TakeSide(ToPaths(arguments, 0), ours);
+			int taken = TakeSide(ToPaths(arguments, 0), ours);
+			if (separator < 0)
+				Note($"Updated {Plural(taken, "path")} from the index\n");
 			return 0;
 		}
 		if (arguments.Count == 0)
 			return 0;
 		bool hasRevision = separator > 0 || separator < 0 && (TryFind(arguments[0]) != null || arguments.Count == 1 && FindRemoteBranch("origin/" + arguments[0]) != null);
 		if (hasRevision && arguments.Count == 1)
-			return SwitchTo(arguments[0], null, false, true);
+			return SwitchTo(arguments[0], null, false, true, detach);
 		int count = CheckOutPaths(hasRevision ? arguments[0] : null, ToPaths(arguments, hasRevision ? 1 : 0, hasPatterns: true), hasRevision, true);
 		if (separator < 0 && arguments.Count > 0 && !isQuiet)
 			SayError($"Updated {Plural(count, "path")} from {(hasRevision ? Short(ToTree(FindObject(arguments[0]), arguments[0])) : "the index")}\n");

@@ -63,31 +63,92 @@ public sealed class RemoteTests : IDisposable
 		Assert.Equal("5", workspace.DoInstalled("server/r.git", "rev-list", "--count", "main").Trim());
 	}
 
-	/// <summary>It says so before it changes or fetches anything.</summary>
-	[Theory]
-	[InlineData("--rebase")]
-	[InlineData("--rebase=merges")]
-	[InlineData("-r")]
-	public void PullsWithoutRebase(string option)
+	/// <summary>A clone with a commit of its own, and a new one at the server.</summary>
+	void Diverge()
 	{
 		workspace.Do("", "clone", Repository, "mine");
-		workspace.Write("seed/theirs.txt", "theirs\n");
-		workspace.DoInstalled("seed", "add", ".");
-		workspace.DoInstalled("seed", "commit", "-qm", "Theirs");
-		workspace.DoInstalled("seed", "push", "-q", "../server/r.git", "main");
-		workspace.Write("mine/own.txt", "own\n");
-		workspace.Do("mine", "add", "own.txt");
-		workspace.Do("mine", "commit", "-m", "Own");
-		workspace.Write("mine/own.txt", "changed\n");
-		workspace.Write("mine/new.txt", "new\n");
-		string before = State();
-		var (code, text) = workspace.Run("mine", ["pull", "--no-edit", option]);
-		Assert.Equal(1, code);
-		Assert.Equal("error: the built-in git cannot do this: it has no rebase.\n", text);
-		Assert.Equal(before, State());
-		Assert.Equal("changed\n", workspace.Read("mine/own.txt"));
+		PushTheirs("theirs");
+		Commit("mine", "own");
+	}
 
-		string State() => workspace.DoInstalled("mine", "for-each-ref") + workspace.DoInstalled("mine", "status", "--porcelain=v2", "--branch") + workspace.DoInstalled("mine", "diff");
+	void PushTheirs(string name, params string[] options)
+	{
+		Commit("seed", name);
+		workspace.DoInstalled("seed", ["push", "-q", .. options, "../server/r.git", "main"]);
+	}
+
+	void Commit(string folder, string name)
+	{
+		workspace.Write($"{folder}/{name}.txt", name + "\n");
+		workspace.DoInstalled(folder, "add", ".");
+		workspace.DoInstalled(folder, "commit", "-qm", name);
+	}
+
+	string Subjects() => workspace.DoInstalled("mine", "log", "--format=%s").Replace('\n', ' ');
+
+	[Theory]
+	[InlineData("--rebase", null)]
+	[InlineData("-r", null)]
+	[InlineData("--rebase=true", "false")]
+	[InlineData(null, "true")]
+	public void PullsWithRebase(string? option, string? setting)
+	{
+		Diverge();
+		if (setting != null)
+			workspace.DoInstalled("mine", "config", "pull.rebase", setting);
+		string[] command = ["pull", "--no-edit", .. option != null ? (string[])[option] : []];
+		workspace.Write("mine/own.txt", "changed\n");
+		var (code, text) = workspace.Run("mine", command);
+		Assert.Equal(128, code);
+		Assert.Equal("error: cannot pull with rebase: You have unstaged changes.\nerror: Please commit or stash them.\n", text);
+		text = workspace.Do("mine", [.. command, "--autostash"]);
+		Assert.Contains("Successfully rebased and updated refs/heads/main.\n", text);
+		Assert.Equal("own theirs Seed ", Subjects());
+		Assert.Equal("changed\n", workspace.Read("mine/own.txt"));
+		workspace.DoInstalled("mine", "checkout", "-q", ".");
+		Assert.Contains("Current branch main is up to date.\n", workspace.Do("mine", command));
+		PushTheirs("more");
+		workspace.DoInstalled("mine", "reset", "-q", "--hard", "origin/main");
+		Assert.Contains("Fast-forward\n", workspace.Do("mine", command));
+		Assert.Equal("more theirs Seed ", Subjects());
+	}
+
+	[Theory]
+	[InlineData("--rebase=merges", "it has no rebase with 'merges'")]
+	[InlineData("--no-rebase", null)]
+	[InlineData("--rebase=false", null)]
+	public void PullsWithoutRebase(string option, string? message)
+	{
+		Diverge();
+		workspace.DoInstalled("mine", "config", "pull.rebase", "true");
+		string before = workspace.DoInstalled("mine", "for-each-ref");
+		var (code, text) = workspace.Run("mine", ["pull", "--no-edit", option]);
+		if (message == null) {
+			Assert.Equal(0, code);
+			Assert.StartsWith("Merge branch 'main' of ", Subjects());
+			return;
+		}
+		Assert.Equal(1, code);
+		Assert.Contains(message, text);
+		Assert.Equal(before, workspace.DoInstalled("mine", "for-each-ref")); // It says so before it fetches.
+	}
+
+	/// <summary>What the server has thrown away does not come back, though the branch here still has it.</summary>
+	[Fact]
+	public void FollowsARewrittenBranch()
+	{
+		PushTheirs("old");
+		workspace.Do("", "clone", Repository, "mine");
+		Commit("mine", "own");
+		workspace.DoInstalled("seed", "reset", "-q", "--hard", "HEAD~1");
+		PushTheirs("new", "--force");
+		workspace.Do("mine", "pull", "--rebase");
+		Assert.Equal("own new Seed ", Subjects());
+		workspace.DoInstalled("seed", "reset", "-q", "--hard", "HEAD~1");
+		PushTheirs("newer", "--force");
+		workspace.Do("mine", "fetch");
+		workspace.Do("mine", "rebase");
+		Assert.Equal("own newer Seed ", Subjects());
 	}
 
 	[Fact]

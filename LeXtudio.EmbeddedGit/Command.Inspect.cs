@@ -56,7 +56,7 @@ partial class Command
 		PersonIdent author = commit.GetAuthorIdent();
 		Say($"Author: {author.GetName()} <{author.GetEmailAddress()}>\nDate:   {ToDate(author)}\n\n");
 		foreach (string line in LinesOfMessage(commit.GetFullMessage()))
-			Say(line == "" ? "\n" : $"    {line}\n");
+			Say($"    {line}\n");
 	}
 
 	string FormatPerson(PersonIdent who, char what, char kind) => what switch {

@@ -190,12 +190,12 @@ partial class Command
 	}
 
 	/// <summary>Gives index and working tree, which are as `ours`, what was merged.</summary>
-	void PutMerged(ObjectId ours, Merged merged, Func<string, string> refusal)
+	void PutMerged(ObjectId ours, Merged merged, Func<string[], string> refusal)
 	{
 		var files = merged.Files.Values.Concat(merged.Conflicts.Where(conflict => conflict.File != null).Select(conflict => conflict.File!));
 		ObjectId tree = WriteTree(files);
 		string[] changed = [.. CompareTrees(ours, tree).Select(delta => delta.New.Path)];
-		CheckOut(ours, tree, refusal(string.Concat(FindObstacles(changed).Select(path => $"\t{path}\n"))));
+		CheckOut(ours, tree, () => refusal(changed));
 		if (merged.Conflicts.Count == 0)
 			return;
 		var paths = merged.Conflicts.Select(conflict => conflict.Path).ToHashSet();
@@ -208,6 +208,18 @@ partial class Command
 	{
 		var wanted = paths.ToHashSet();
 		return paths.Length == 0 ? [] : Scan(repository, null, false, true, new(paths, false), Unknown.Files).Select(item => item.Path).Where(wanted.Contains);
+	}
+
+	/// <summary>Why files cannot get what a command has for them.</summary>
+	/// <param name="before">What the index has.</param>
+	string TellWhatIsInTheWay(ObjectId before, string[] changed, string action, string next)
+	{
+		var known = FilesOf(before).Select(file => file.Path).ToHashSet();
+		string[] ours = [.. FindObstacles(changed).Where(known.Contains)], unknown = [.. changed.Where(path => !known.Contains(path) && Exists(root + path))];
+		return (ours.Length == 0 ? "" : $"error: Your local changes to the following files would be overwritten by {action}:\n{ToList(ours)}Please commit your changes or stash them before you {next}.\n")
+			+ (unknown.Length == 0 ? "" : $"error: The following untracked working tree files would be overwritten by {action}:\n{ToList(unknown)}Please move or remove them before you {next}.\n") + "Aborting";
+
+		static string ToList(string[] paths) => string.Concat(paths.Order(StringComparer.Ordinal).Select(path => $"\t{path}\n"));
 	}
 
 	void PrintConflicts(List<Conflict> conflicts, string ourName, string theirName)
@@ -233,7 +245,7 @@ partial class Command
 			PersonIdent author = commit.GetAuthorIdent();
 			text.Append($"\ncommit {commit.Name()}\nAuthor: {author.GetName()} <{author.GetEmailAddress()}>\nDate:   {ToDate(author)}\n\n");
 			foreach (string line in LinesOf(commit.GetFullMessage()))
-				text.Append(line == "" ? "\n" : $"    {line}\n");
+				text.Append($"    {line}\n");
 		}
 		repository.WriteSquashCommitMsg(text.ToString());
 	}
@@ -241,7 +253,14 @@ partial class Command
 	/// <summary>Takes back what a merge has done, but not the user's other changes.</summary>
 	int AbortMerge()
 	{
-		ObjectId tree = FindHead()!.GetTree();
+		RestoreTree(FindHead()!.GetTree());
+		EndOperation();
+		return 0;
+	}
+
+	/// <summary>Gives index and files what a tree has, where the index has something else. The user's changes in other files stay.</summary>
+	void RestoreTree(ObjectId tree)
+	{
 		var paths = Scan(repository, tree, true, false).Select(item => item.Path).ToHashSet();
 		List<DirCacheEntry> before = [.. FilesOf(tree).Where(file => paths.Contains(file.Path)).Select(file => NewEntry(file.Path, file.Mode, file.Id))];
 		foreach (string path in paths.Except(before.Select(entry => entry.GetPathString()))) {
@@ -251,16 +270,18 @@ partial class Command
 		}
 		WriteFiles(before);
 		EditIndex(all => all.Where(entry => !paths.Contains(entry.GetPathString())).Concat(before));
-		EndOperation();
-		return 0;
 	}
 
 	const string refusedMerge = "error: Your local changes to files would be overwritten by merge.\nPlease commit your changes before you merge.\nAborting";
 
 	int Merge(RevCommit theirs, string theirName, string message, MergeKind kind, string action = "merge")
 	{
+		if (FindUnmerged().Length > 0)
+			throw Fail(128, $"error: Merging is not possible because you have unmerged files.\n{unmergedHint}fatal: Exiting because of an unresolved conflict.");
 		if (IsMerging)
 			throw Fail(128, "fatal: You have not concluded your merge (MERGE_HEAD exists).\nPlease, commit your changes before you merge.");
+		if (IsPicking)
+			throw Fail(128, "fatal: You have not concluded your cherry-pick (CHERRY_PICK_HEAD exists).\nPlease, commit your changes before you merge.");
 		RevCommit? ours = FindHead();
 		if (ours != null && IsMerged(theirs, ours)) {
 			Say("Already up to date.\n");
@@ -370,8 +391,6 @@ partial class Command
 		RevCommit head = FindHead() ?? throw Fail(1, "You do not have the initial commit yet");
 		if (repository.ReadDirCache().HasUnmergedPaths())
 			throw Fail(1, "error: there are files in conflict. Resolve them first.");
-		var settings = repository.GetConfig().Get<UserConfig>(UserConfig.KEY); // Nobody else sees it.
-		PersonIdent user = settings.IsCommitterNameImplicit() || settings.IsCommitterEmailImplicit() ? new("git", "git@stash") : new(repository);
 		List<Item> items = Scan(repository, head.GetTree(), true, true, null, hasUnknown ? Unknown.Files : Unknown.None, all);
 		List<string> unknown = [.. items.Where(item => (item.IsUnknown || item.IsIgnored) && !item.Path.EndsWith('/')).Select(item => item.Path)];
 		if (unknown.Count == 0 && !items.Any(item => item.IsStaged || item.IsChanged))
@@ -380,6 +399,25 @@ partial class Command
 				Say("No local changes to save\n");
 			return 0;
 		}
+		var (commit, text) = MakeStash(head, message, items, unknown);
+		SetReference(Stashed, commit, text);
+
+		foreach (string path in unknown) {
+			File.Delete(root + path);
+			DeleteEmptyFolders(path);
+		}
+		ForceOut(keepsIndex ? WriteTree() : head.GetTree());
+		EndOperation(); // A merge that was going on is in the entry.
+		if (!isQuiet)
+			Say($"Saved working directory and index state {text}\n");
+		return 0;
+	}
+
+	/// <summary>The commit with all changes, and what it is called. Nothing knows it yet.</summary>
+	(ObjectId Commit, string Text) MakeStash(RevCommit head, string? message, List<Item> items, List<string> unknown)
+	{
+		var settings = repository.GetConfig().Get<UserConfig>(UserConfig.KEY); // Nobody else sees it.
+		PersonIdent user = settings.IsCommitterNameImplicit() || settings.IsCommitterEmailImplicit() ? new("git", "git@stash") : new(repository);
 		string branch = HeadName is { } name ? NameOfHead(name) : "(no branch)", about = $"{branch}: {Short(head)} {head.GetShortMessage()}";
 		ObjectId index = WriteTree(), indexCommit = WriteCommit(index, [head], user, user, $"index on {about}\n");
 		string text = string.IsNullOrEmpty(message) ? $"WIP on {about}" : $"On {branch}: {message}";
@@ -395,17 +433,7 @@ partial class Command
 				files[item.Path] = IsModule(item.FileMode) ? new(item.Path, item.FileMode, item.FileId) : ToBlob(item.Path);
 		}
 		ObjectId commit = WriteCommit(WriteTree(files.Values), parents, user, user, string.IsNullOrEmpty(message) ? text + "\n" : text);
-		SetReference(Stashed, commit, text);
-
-		foreach (string path in unknown) {
-			File.Delete(root + path);
-			DeleteEmptyFolders(path);
-		}
-		ForceOut(keepsIndex ? index : head.GetTree());
-		EndOperation(); // A merge that was going on is in the entry.
-		if (!isQuiet)
-			Say($"Saved working directory and index state {text}\n");
-		return 0;
+		return (commit, text);
 
 		Side ToBlob(string path)
 		{
@@ -449,7 +477,7 @@ partial class Command
 		}
 		Merged merged = MergeTrees(before, head, commit.GetTree(), "Stash base", "Updated upstream", "Stashed changes");
 		try {
-			PutMerged(head, merged, paths => $"error: Your local changes to the following files would be overwritten by merge:\n{paths}Please commit your changes or stash them before you merge.\nAborting\n");
+			PutMerged(head, merged, changed => TellWhatIsInTheWay(head, changed, "merge", "merge") + "\n");
 		} catch (CommandException e) when (e.Code == 1) {
 			SayError(e.Message);
 			return End(1);

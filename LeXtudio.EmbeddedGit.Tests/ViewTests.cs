@@ -72,6 +72,9 @@ public sealed class ViewTests : ComparingTests
 	[InlineData("write b.txt mine\nmerge topic\nmerge --abort")] // The change that was there stays.
 	[InlineData("merge topic\n--literal-pathspecs checkout --ours --pathspec-from-file=- --pathspec-file-nul < a.txt\\0\nadd a.txt\nrm --quiet --force gone.txt\ncommit --quiet -m Solved")]
 	[InlineData("merge topic\ncheckout --quiet --theirs a.txt\ncheckout --quiet --theirs gone.txt\nreset --quiet --mixed HEAD --")]
+	[InlineData("cherry-pick topic\nls-files --unmerged -z\nrev-parse --verify --quiet CHERRY_PICK_HEAD\n--literal-pathspecs checkout --theirs --pathspec-from-file=- --pathspec-file-nul < a.txt\\0\nadd a.txt gone.txt\nstatus --porcelain=v2 --branch -z\ncherry-pick --continue")]
+	[InlineData("rebase topic\nrev-parse --verify --quiet REBASE_HEAD\nfor-each-ref --points-at=REBASE_HEAD --format=%(refname:short)\nadd a.txt gone.txt\nstatus --porcelain=v2 -z\nrebase --continue")]
+	[InlineData("checkout --quiet --detach topic --\nrebase --autostash main\nrebase --abort\nstatus -sb")]
 	public void SolvesConflicts(string commands) => Compare(Conflict + commands);
 
 	[Theory]
@@ -99,9 +102,7 @@ public sealed class ViewTests : ComparingTests
 	}
 
 	[Theory]
-	[InlineData("rebase main")]
-	[InlineData("cherry-pick HEAD")]
-	[InlineData("revert HEAD")]
+	[InlineData("am x.patch")]
 	[InlineData("bisect start")]
 	public void SaysWhatItDoesNotHave(string command)
 	{

@@ -23,6 +23,9 @@ public abstract class ComparingTests : IDisposable
 
 	static readonly string[] States = ["status --porcelain", "stash list", "tag -n9", "diff", "diff --cached", "for-each-ref --format=%(refname)", "log --all --topo-order --format=%s%n%b"];
 
+	/// <summary>More that has to be the same after each command, as arguments of the installed git.</summary>
+	private protected virtual string[] MoreStates => [];
+
 	/// <summary>
 	/// Runs the commands, one per line, and compares what they say and leave behind. "write file text" changes a file, "real ..." prepares both
 	/// with the installed git, and what follows " &lt; " is the input, with \n and \0.
@@ -54,15 +57,19 @@ public abstract class ComparingTests : IDisposable
 			// A stash that fails gives 1 or 128, depending on the version of git.
 			bool isStash = arguments[0] == "stash";
 			string expectedCode = isStash && expected.Code != 0 ? "failed" : expected.Code.ToString(), code = isStash && result.Code != 0 ? "failed" : result.Code.ToString();
-			Assert.Equal($"{command}: {expectedCode}\n{Clean(expected.Text)}", $"{command}: {code}\n{Clean(result.Text)}");
-			foreach (string state in States)
-				Assert.Equal($"{command}, {state}\n{Clean(workspace.DoInstalled("real", state.Split(' ')))}", $"{command}, {state}\n{Clean(workspace.DoInstalled("own", state.Split(' ')))}");
+			Same($"{command}: {expectedCode}\n{Clean(expected.Text)}", $"{command}: {code}\n{Clean(result.Text)}");
+			foreach (string state in States.Concat(MoreStates))
+				Same($"{command}, {state}\n{Clean(workspace.DoInstalled("real", state.Split(' ')))}", $"{command}, {state}\n{Clean(workspace.DoInstalled("own", state.Split(' ')))}");
 		}
 		workspace.DoInstalled("own", "fsck", "--strict");
 	}
 
+	/// <summary>With both texts whole if they differ.</summary>
+	static void Same(string expected, string actual) => Assert.True(expected == actual, $"The installed git:\n{expected}\nThis one:\n{actual}");
+
 	const string Date = "2020-01-02T03:04:05Z"; // The same for all, as the order can depend on it.
 
-	/// <summary>The commits of the two have different times. The real one also says which files it merges, and names renamed ones.</summary>
-	static string Clean(string text) => Regex.Replace(Regex.Replace(text, @"\b[0-9a-f]{7,40}\b", "#"), @"Auto-merging .*\n|Already up to date.\n| rename .*%\)\n|Date: .*", "").Replace('\0', '|');
+	/// <summary>The commits of the two have different times. The real one also says which files it merges, and names renamed ones. NGit makes no entry in the log of a reference that
+	/// stays where it is.</summary>
+	static string Clean(string text) => Regex.Replace(Regex.Replace(text, @"\b[0-9a-f]{7,40}\b", "#"), @"Auto-merging .*\n|Already up to date.\n| rename .*%\)\n|Date: .*|(?<=\n|^)reset: moving to .*\n", "").Replace('\0', '|');
 }

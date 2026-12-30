@@ -66,7 +66,10 @@ partial class Command
 	void PrintBranchState(RevCommit? commit)
 	{
 		if (HeadName is not { } name) {
-			Say($"HEAD detached at {Short(commit!)}\n");
+			if (IsRebasing)
+				PrintRebaseSteps();
+			else
+				Say($"HEAD detached at {Short(commit!)}\n");
 			return;
 		}
 		Say($"On branch {NameOfHead(name)}\n");
@@ -198,9 +201,12 @@ partial class Command
 		if (IsMerging)
 			Say(conflicts.Count > 0 ? "You have unmerged paths.\n  (fix conflicts, use \"git add <file>\" and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\n"
 				: "All conflicts fixed but you are still merging.\n  (use \"git commit\" to conclude merge)\n\n");
-		PrintPart(changes, change => change.Index, "Changes to be committed:", commit == null ? "  (use \"git rm --cached <file>...\" to unstage)\n" : "  (use \"git restore --staged <file>...\" to unstage)\n", Green);
+		PrintReplayState(conflicts.Count > 0);
+		PrintPart(changes, change => change.Index, "Changes to be committed:", IsMerging || IsPicking ? "" : commit == null ? "  (use \"git rm --cached <file>...\" to unstage)\n" : "  (use \"git restore --staged <file>...\" to unstage)\n", Green);
 		if (conflicts.Count > 0) {
-			Say($"Unmerged paths:\n{(IsMerging ? "" : "  (use \"git restore --staged <file>...\" to unstage)\n")}  (use \"git add <file>...\" to mark resolution)\n");
+			int[] stages = [.. conflicts.Select(change => change.Item.Sides!.Select((side, place) => side == null ? 0 : 1 << place).Sum())];
+			string use = stages.Any(stage => stage is 3 or 5) || stages.Contains(1) && stages.Any(stage => stage != 1) ? "add/rm <file>...\" as appropriate to mark resolution" : stages.Contains(1) ? "rm <file>...\" to mark resolution" : "add <file>...\" to mark resolution";
+			Say($"Unmerged paths:\n{(IsMerging || IsPicking ? "" : "  (use \"git restore --staged <file>...\" to unstage)\n")}  (use \"git {use})\n");
 			foreach (Change change in conflicts) {
 				string what = $"{change.Index}{change.Files}" switch {
 					"AA" => "both added:      ", "DD" => "both deleted:    ", "AU" => "added by us:     ", "UA" => "added by them:   ", "DU" => "deleted by us:   ", "UD" => "deleted by them: ", _ => "both modified:   ",

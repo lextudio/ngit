@@ -185,7 +185,9 @@ partial class Command
 	}
 
 	/// <summary>Makes index and files of one tree those of another one. Changes that are not committed stay, or the command ends with this text.</summary>
-	void CheckOut(ObjectId? from, ObjectId to, string conflict)
+	void CheckOut(ObjectId? from, ObjectId to, string conflict) => CheckOut(from, to, () => conflict);
+
+	void CheckOut(ObjectId? from, ObjectId to, Func<string> conflict)
 	{
 		DirCache index = LockIndex();
 		try {
@@ -195,7 +197,7 @@ partial class Command
 			checkout.Checkout();
 			SayWhatStays(checkout);
 		} catch (NGit.Errors.CheckoutConflictException) {
-			throw Fail(1, conflict);
+			throw Fail(1, conflict());
 		} finally {
 			index.Unlock();
 		}

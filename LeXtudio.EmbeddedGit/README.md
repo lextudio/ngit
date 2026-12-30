@@ -3,9 +3,10 @@
 A `git` that runs in the process of its caller, in managed code: for an application that cannot start programs, as on iOS.
 
 It is a layer of commands over `LeXtudio.NGit`, which is Eclipse JGit converted to C#. The commands have the options and the output of the real git:
-clone, status, diff, add, commit, pull, push, fetch, merge, branch, switch, checkout, restore, reset, rm, log, show, blame, remote, submodule, stash,
+clone, status, diff, add, commit, pull, push, fetch, merge, rebase, cherry-pick, revert, branch, switch, checkout, restore, reset, rm, log, show, blame, remote, submodule, stash,
 tag, config, init, ls-files, ls-tree, cat-file, rev-parse, for-each-ref, diff-tree, ls-remote, apply and clean.
-It has no rebase, cherry-pick, revert, hooks, signatures, credential helpers, Git LFS and SSH.
+There is no editor: a message is given with the command, or is the one that git has for it, and a rebase makes all commits as they are.
+It has no hooks, signatures, credential helpers, Git LFS and SSH.
 Every address is taken as one of HTTPS, also one for SSH; only this machine may use plain HTTP.
 
 ```csharp

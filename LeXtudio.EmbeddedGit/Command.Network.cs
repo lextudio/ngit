@@ -164,13 +164,26 @@ partial class Command
 	int Pull(Arguments arguments)
 	{
 		bool onlyForward = arguments.Flag("--ff-only");
-		arguments.Flag("--no-rebase", "--no-edit", "--ff", "--rebase=false");
-		if (arguments.TakeFirst(option => option is "-r" or "--rebase" || option.StartsWith("--rebase=")) != null)
-			throw Fail(1, "error: the built-in git cannot do this: it has no rebase.");
+		arguments.Flag("--no-edit", "--ff");
+		string? rebase = arguments.TakeFirst(option => option is "-r" or "--rebase" or "--no-rebase" || option.StartsWith("--rebase="));
+		bool? stashes = arguments.Flag("--autostash") ? true : arguments.Flag("--no-autostash") ? false : null;
 		arguments.End();
 		string? head = HeadName;
 		if (head == null && arguments.Count < 2)
 			throw Fail(1, "You are not currently on a branch.\nPlease specify which branch you want to merge with: git pull <remote> <branch>");
+		StoredConfig config = repository.GetConfig();
+		string how = rebase switch {
+			"-r" or "--rebase" => "true", "--no-rebase" => "false", { } option => option[9..],
+			_ => onlyForward ? "false" : (head == null ? null : config.GetString("branch", NameOfHead(head), "rebase")) ?? config.GetString("pull", null, "rebase") ?? "false",
+		};
+		bool isRebase = how.ToLowerInvariant() switch {
+			"true" or "yes" or "on" or "1" or "" => true, "false" or "no" or "off" or "0" => false, _ => throw Fail(1, $"error: the built-in git cannot do this: it has no rebase with '{how}'."),
+		};
+		bool isStashing = stashes ?? config.GetBoolean("rebase", "autostash", false);
+		if (isRebase && IsRebasing)
+			throw Fail(128, "fatal: a rebase is in progress. End it with git rebase --continue or --abort.");
+		if (isRebase && FindHead() != null && !isStashing && HasChanges("pull with rebase"))
+			return 128;
 		RemoteConfig remote = FindRemote(arguments.Count > 0 ? arguments[0] : UsualRemote);
 		Fetch(remote, []);
 		string prefix = $"refs/remotes/{remote.GetName()}/";
@@ -182,6 +195,8 @@ partial class Command
 		} else
 			name = FindUpstream(head!) is var (upstream, id) && id != null ? upstream : throw Fail(1, "There is no tracking information for the current branch.\nPlease specify which branch you want to merge with: git pull <remote> <branch>");
 		RevCommit theirs = ParseCommit(FindRef(name)!.GetObjectId());
+		if (isRebase && FindHead() is { } ours && !IsMerged(ours, theirs))
+			return Rebase(FindFork(name, ours) ?? theirs, theirs, theirs.Name(), null, isStashing, "pull --rebase");
 		string branch = name.StartsWith(prefix) ? name[prefix.Length..] : Shorten(name);
 		return Merge(theirs, theirs.Name(), $"Merge branch '{branch}' of {UrlOf(remote)}", onlyForward ? MergeKind.OnlyForward : MergeKind.Usual, "pull");
 	}
