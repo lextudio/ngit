@@ -3,7 +3,7 @@
     <AssemblyName>NGit.Gpg</AssemblyName>
     <RootNamespace>NGit.Gpg.Bc</RootNamespace>
     <PackageId>LeXtudio.NGit.Gpg</PackageId>
-    <Version>8.1.0-preview.1</Version>
+    <Version>8.1.0-preview.2</Version>
     <Description>GPG signatures for LeXtudio.NGit over Bouncy Castle: signs commits and tags with the keys of GnuPG and checks signatures, without the program gpg.</Description>
     <PackageTags>git jgit ngit gpg openpgp</PackageTags>
     <PackageLicenseExpression>BSD-3-Clause</PackageLicenseExpression>
