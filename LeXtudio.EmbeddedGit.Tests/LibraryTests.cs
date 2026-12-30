@@ -44,6 +44,9 @@ public sealed class LibraryTests : IDisposable
 		return daemon;
 	}
 
+	// Over git://, the send-pack of Git for Windows never ends with the side band: a limitation it documents under "sendpack.sideband".
+	static readonly string[] push = OperatingSystem.IsWindows() ? ["-c", "sendpack.sideband=false", "push", "-q"] : ["push", "-q"];
+
 	NGit.Repository Open(string folder) => new FileRepositoryBuilder().SetWorkTree(new Sharpen.File(Path.Combine(work.Root, folder))).Build();
 
 	[Fact]
@@ -61,9 +64,9 @@ public sealed class LibraryTests : IDisposable
 			Assert.Equal(work.DoInstalled("one", "rev-parse", "HEAD"), work.DoInstalled("three", "rev-parse", "HEAD"));
 
 			work.DoInstalled("two", "commit", "-q", "--allow-empty", "-m", "From two");
-			Assert.NotEqual(0, work.RunInstalled("two", ["push", "-q"]).Code); // Off, as in the daemon of git.
+			Assert.NotEqual(0, work.RunInstalled("two", push).Code); // Off, as in the daemon of git.
 			work.DoInstalled("served/one.git", "config", "daemon.receivepack", "true");
-			work.DoInstalled("two", "push", "-q");
+			work.DoInstalled("two", push);
 			Assert.Equal(work.DoInstalled("two", "rev-parse", "HEAD"), work.DoInstalled("served/one.git", "rev-parse", "main"));
 		} finally {
 			daemon.StopAndWait();
@@ -81,7 +84,7 @@ public sealed class LibraryTests : IDisposable
 		}), out string address);
 		try {
 			daemon.GetService("git-receive-pack").SetEnabled(true);
-			work.DoInstalled("one", "push", "-q", address + "memory", "main", "side");
+			work.DoInstalled("one", [.. push, address + "memory", "main", "side"]);
 			new Git(memory).Gc().Call();
 			FsckErrors(new DfsFsck(memory), 0);
 			work.DoInstalled("", "clone", "-q", "--mirror", address + "memory", "back");
