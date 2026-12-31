@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.4.0-preview.4</Version>
+    <Version>0.4.0-preview.5</Version>
     <Description>A git that runs in the process of its caller and needs no installation: the commands of git over LeXtudio.NGit.</Description>
     <PackageTags>git ngit ios</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
