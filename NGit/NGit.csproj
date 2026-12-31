@@ -2,7 +2,7 @@
   <!-- NGit.*/ and resources/ are made by gen/convert.ps1; change nothing there by hand. own/ is written in C#. -->
   <PropertyGroup>
     <PackageId>LeXtudio.NGit</PackageId>
-    <Version>8.1.0-preview.3</Version>
+    <Version>8.1.0-preview.4</Version>
     <Authors>LeXtudio Inc., JGit contributors</Authors>
     <Description>A managed implementation of git: Eclipse JGit, converted from Java to C#.</Description>
     <PackageTags>git jgit ngit</PackageTags>
