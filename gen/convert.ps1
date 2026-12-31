@@ -29,7 +29,7 @@ function Write-Converted([string]$target, [string[]]$modules) {
 }
 $roots = @{ 'org.eclipse.jgit' = 'NGit'; 'org.eclipse.jgit.lib' = 'NGit' }
 
-Convert-Java "$work/java" "$work/stubs" $roots "$work/cs"
+Convert-Java "$work/java" "$work/stubs" $roots "$work/cs" -enums "$PSScriptRoot/enums.txt"
 Write-Converted $target $sources.modules
 
 # SSH, with the sources of the two libraries that it uses.

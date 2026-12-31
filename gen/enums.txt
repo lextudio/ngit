@@ -1,0 +1,2 @@
+# Groups of constants of JGit that are enums in C# too: name, the constants, and the parameters that take them.
+GitObjectType org.eclipse.jgit.lib.Constants.OBJ_ org.eclipse.jgit.lib.ObjectInserter.insert:type org.eclipse.jgit.lib.ObjectInserter.insert:objectType org.eclipse.jgit.lib.ObjectInserter.idFor:type org.eclipse.jgit.lib.ObjectInserter.idFor:objectType org.eclipse.jgit.lib.ObjectReader.open:typeHint org.eclipse.jgit.revwalk.RevWalk.lookupAny:type

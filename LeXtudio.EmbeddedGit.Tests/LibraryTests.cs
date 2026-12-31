@@ -1,3 +1,4 @@
+using NGit;
 using NGit.Api;
 using NGit.Gitrepo;
 using NGit.Internal.Diffmergetool;
@@ -74,6 +75,16 @@ public sealed class LibraryTests : IDisposable
 		config.SetString("alias", null, "co", "checkout");
 		config.Save();
 		Assert.Equal(1, changes);
+	}
+
+	[Fact]
+	public void An_object_type_is_taken_as_an_enum()
+	{
+		MakeHistory();
+		using var inserter = Open("one").NewObjectInserter();
+		byte[] data = "text\n"u8.ToArray();
+		Assert.Equal(inserter.IdFor(NGit.Constants.ObjBlob, data), inserter.IdFor(NGit.GitObjectType.Blob, data));
+		Assert.Equal((int)NGit.GitObjectType.Commit, NGit.Constants.ObjCommit);
 	}
 
 	[Fact]
