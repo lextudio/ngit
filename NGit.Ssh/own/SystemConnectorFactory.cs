@@ -7,10 +7,10 @@ using Sharpen;
 namespace NGit.Internal.Transport.Sshd.Agent;
 
 /// <summary>The agent of OpenSSH: over a socket of Unix, whose path is in SSH_AUTH_SOCK, or over a pipe of Windows.</summary>
-public sealed class SystemConnectorFactory : ConnectorFactory {
+public sealed class SystemConnectorFactory : IConnectorFactory {
 	private const string pipes = @"\\.\pipe\", variable = "SSH_AUTH_SOCK";
 
-	private sealed class Descriptor(string agent, string name) : ConnectorFactory.ConnectorDescriptor {
+	private sealed class Descriptor(string agent, string name) : IConnectorFactory.IConnectorDescriptor {
 		public string IdentityAgent => agent;
 		public string DisplayName => name;
 	}
@@ -18,7 +18,7 @@ public sealed class SystemConnectorFactory : ConnectorFactory {
 	private static readonly Descriptor one = OperatingSystem.IsWindows() ? new(pipes + "openssh-ssh-agent", "OpenSSH agent") : new(variable, "ssh-agent");
 
 	/// <param name="identityAgent">IdentityAgent of the configuration: a path, "SSH_AUTH_SOCK" or "$NAME".</param>
-	public Connector Create(string identityAgent, File homeDir) {
+	public IConnector Create(string identityAgent, File homeDir) {
 		string address = identityAgent switch {
 			null or "" or variable => NGit.Util.SystemReader.GetInstance().Getenv(variable),
 			['$', .. var name] => NGit.Util.SystemReader.GetInstance().Getenv(name.Trim('{', '}')),
@@ -29,8 +29,8 @@ public sealed class SystemConnectorFactory : ConnectorFactory {
 
 	public bool IsSupported => true;
 	public string Name => "system";
-	public Collection<ConnectorFactory.ConnectorDescriptor> SupportedConnectors => Collections.Singleton<ConnectorFactory.ConnectorDescriptor>(one);
-	public ConnectorFactory.ConnectorDescriptor DefaultConnector => one;
+	public Collection<IConnectorFactory.IConnectorDescriptor> SupportedConnectors => Collections.Singleton<IConnectorFactory.IConnectorDescriptor>(one);
+	public IConnectorFactory.IConnectorDescriptor DefaultConnector => one;
 
 	private sealed class SystemConnector(string address) : AbstractConnector {
 		private System.IO.Stream agent;

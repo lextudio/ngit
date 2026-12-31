@@ -135,10 +135,10 @@ partial class Command
 	}
 
 	/// <summary>What a remote has.</summary>
-	List<Ref> ListRefs(RemoteConfig remote, bool isPush = false)
+	List<IRef> ListRefs(RemoteConfig remote, bool isPush = false)
 	{
 		using Transport transport = Open(remote, isPush);
-		NGit.Transport.Connection connection = isPush ? transport.OpenPush() : transport.OpenFetch();
+		NGit.Transport.IConnection connection = isPush ? transport.OpenPush() : transport.OpenFetch();
 		try {
 			return [.. connection.Refs.OrderBy(reference => reference.Name, StringComparer.Ordinal)];
 		} finally {
@@ -255,7 +255,7 @@ partial class Command
 		return new(source, target, new(repository, source == "HEAD" ? "HEAD" : "refs/heads/" + source, id, full, force || isCareful, tracking, expected), false, force || isCareful);
 	}
 
-	Parcel PackNothing(RemoteConfig remote, string name, List<Ref> known)
+	Parcel PackNothing(RemoteConfig remote, string name, List<IRef> known)
 	{
 		string failure = $"\nerror: failed to push some refs to '{UrlOf(remote, true)}'";
 		string[] found = [.. ((string[])["refs/heads/" + name, "refs/tags/" + name, .. name.StartsWith("refs/") ? [name] : Array.Empty<string>()]).Where(full => known.Any(reference => reference.Name == full))];
@@ -276,7 +276,7 @@ partial class Command
 		progressName = remote.Name;
 		string url = UrlOf(remote, true);
 		var parcels = new List<Parcel>();
-		List<Ref>? known = null;
+		List<IRef>? known = null;
 		foreach (string given in arguments.From(1)) {
 			if (isDelete || given.Length > 1 && given[0] == ':')
 				parcels.Add(PackNothing(remote, given.TrimStart(':'), known ??= ListRefs(remote, isPush: true)));
@@ -381,7 +381,7 @@ partial class Command
 			}
 			config.UnsetSection("remote", arguments[1]);
 			config.Save();
-			foreach (Ref reference in References($"refs/remotes/{arguments[1]}/").OrderBy(reference => reference.IsSymbolic ? 0 : 1).ToArray()) {
+			foreach (IRef reference in References($"refs/remotes/{arguments[1]}/").OrderBy(reference => reference.IsSymbolic ? 0 : 1).ToArray()) {
 				RefUpdate update = repository.UpdateRef(reference.Name, true); // Of a symbolic one only itself.
 				update.IsForceUpdate = true;
 				Check(update.Delete(), reference.Name);
@@ -404,7 +404,7 @@ partial class Command
 			remote.AddURI(new(name));
 		} else
 			remote = FindRemote(name);
-		foreach (Ref reference in ListRefs(remote)) {
+		foreach (IRef reference in ListRefs(remote)) {
 			string full = reference.Name;
 			if ((tags || branches) && !(tags && full.StartsWith("refs/tags/")) && !(branches && full.StartsWith("refs/heads/")))
 				continue;
@@ -471,15 +471,15 @@ partial class Command
 	void FillClone(string address, string? wanted, int depth)
 	{
 		string message = $"clone: from {address}";
-		var there = new Dictionary<string, Ref>();
+		var there = new Dictionary<string, IRef>();
 		Fetch(FindRemote("origin"), [], depth > 0 ? TagOpt.AutoFollow : TagOpt.FetchTags, depth: depth, use: result => {
-			foreach (Ref reference in result.AdvertisedRefs)
+			foreach (IRef reference in result.AdvertisedRefs)
 				there[reference.Name] = reference;
 		});
 		string? main = null;
 		if (there.GetValueOrDefault("HEAD") is { } head) {
 			main = head.IsSymbolic ? head.Target.Name : ((string[])["refs/heads/main", "refs/heads/master", .. there.Keys.Where(name => name.StartsWith("refs/heads/")).Order(StringComparer.Ordinal)])
-				.FirstOrDefault(name => there.TryGetValue(name, out Ref? branch) && branch.ObjectId.Equals((object)head.ObjectId));
+				.FirstOrDefault(name => there.TryGetValue(name, out IRef? branch) && branch.ObjectId.Equals((object)head.ObjectId));
 			if (main != null && there.ContainsKey(main))
 				repository.UpdateRef("refs/remotes/origin/HEAD").Link("refs/remotes/origin/" + NameOfHead(main));
 		}

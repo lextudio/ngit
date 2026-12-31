@@ -179,7 +179,7 @@ partial class Command
 		}
 	}
 
-	sealed class Content(byte[] bytes) : DirCacheCheckout.StreamSupplier
+	sealed class Content(byte[] bytes) : DirCacheCheckout.IStreamSupplier
 	{
 		public Sharpen.InputStream Load() => new Sharpen.NetInputStream(new MemoryStream(bytes));
 	}
@@ -225,7 +225,7 @@ partial class Command
 	}
 
 	/// <summary>NGit's progress as the one of the host.</summary>
-	sealed class Monitor(Command command, string? always = null) : ProgressMonitor
+	sealed class Monitor(Command command, string? always = null) : IProgressMonitor
 	{
 		string? phase;
 		int done, total;

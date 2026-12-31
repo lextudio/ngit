@@ -103,7 +103,7 @@ partial class Command
 	List<Delta> CompareToParent(RevCommit commit, PathList paths) =>
 		CompareTrees(commit.ParentCount > 0 ? ParseCommit(commit.GetParent(0)).Tree : null, commit.Tree, paths);
 
-	Ref? FindAnyRef(string name)
+	IRef? FindAnyRef(string name)
 	{
 		try {
 			return repository.FindRef(name);
@@ -114,9 +114,9 @@ partial class Command
 
 	int LogSteps(string name, string format, string end, long limit)
 	{
-		Ref reference = FindAnyRef(name) ?? throw NotFound(name);
+		IRef reference = FindAnyRef(name) ?? throw NotFound(name);
 		int number = 0;
-		foreach (ReflogEntry step in repository.RefDatabase.GetReflogReader(reference)?.GetReverseEntries() ?? new Sharpen.ArrayList<ReflogEntry>()) {
+		foreach (IReflogEntry step in repository.RefDatabase.GetReflogReader(reference)?.GetReverseEntries() ?? new Sharpen.ArrayList<IReflogEntry>()) {
 			if (number == limit)
 				break;
 			PrintFormatted(ParseCommit(step.NewId), format, (Shorten(reference.Name), number++, step.Comment));
@@ -166,7 +166,7 @@ partial class Command
 		}
 		bool hasStart = first > 0 || all;
 		if (all) {
-			foreach (Ref reference in References()) {
+			foreach (IRef reference in References()) {
 				if (Peel(Parse(reference.ObjectId)) is RevCommit)
 					Add(reference.ObjectId, false, reference.Name);
 			}

@@ -144,14 +144,14 @@ sealed class Run(GitHost host, CancellationToken cancellationToken) : IDisposabl
 	public void Dispose() => waiting.Dispose();
 }
 
-sealed class ConnectionFactory(Run run) : HttpConnectionFactory
+sealed class ConnectionFactory(Run run) : IHttpConnectionFactory
 {
-	public HttpConnection Create(URL address) => new Connection(run, address);
-	public HttpConnection Create(URL address, Proxy proxy) => new Connection(run, address); // The host's client knows it.
+	public IHttpConnection Create(URL address) => new Connection(run, address);
+	public IHttpConnection Create(URL address, Proxy proxy) => new Connection(run, address); // The host's client knows it.
 }
 
 /// <summary>One request of NGit, which the host's client makes.</summary>
-sealed class Connection(Run run, URL address) : HttpConnection
+sealed class Connection(Run run, URL address) : IHttpConnection
 {
 	readonly Dictionary<string, string> headers = new(StringComparer.OrdinalIgnoreCase);
 	readonly ByteArrayOutputStream body = new();

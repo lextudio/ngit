@@ -70,7 +70,7 @@ public sealed class GpgTests : IDisposable
 	static CommitCommand Commit(Git git, CredentialsProvider? provider = null) =>
 		git.Commit().SetAllowEmpty(true).SetMessage("Signed").SetAuthor("Ada", "ada@example.com").SetCommitter("Ada", "ada@example.com").SetSign(true).SetCredentialsProvider(provider);
 
-	static NGit.SignatureVerifier.SignatureVerification Verify(Git git, string name = "HEAD") => Assert.Single(git.VerifySignature().AddName(name).Call().Values().ToArray(Array.Empty<VerificationResult>())).Verification;
+	static NGit.ISignatureVerifier.SignatureVerification Verify(Git git, string name = "HEAD") => Assert.Single(git.VerifySignature().AddName(name).Call().Values().ToArray(Array.Empty<IVerificationResult>())).Verification;
 
 	[Theory]
 	[InlineData("ed25519", ""), InlineData("ed25519", "open sesame"), InlineData("rsa2048", "Schlüssel"), InlineData("dsa2048", ""), InlineData("nistp256", ""), InlineData("nistp384", "x"), InlineData("nistp521", "")]

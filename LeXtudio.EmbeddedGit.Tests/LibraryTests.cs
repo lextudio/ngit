@@ -35,7 +35,7 @@ public sealed class LibraryTests : IDisposable
 		}
 	}
 
-	static Daemon Serve(RepositoryResolver<DaemonClient> resolver, out string address)
+	static Daemon Serve(IRepositoryResolver<DaemonClient> resolver, out string address)
 	{
 		var daemon = new Daemon(new InetSocketAddress("127.0.0.1", 0));
 		daemon.SetRepositoryResolver(resolver);
@@ -58,6 +58,22 @@ public sealed class LibraryTests : IDisposable
 		var (code, text) = work.Run("one", ["branch", "held"]);
 		Assert.Equal(128, code);
 		Assert.Contains("fatal: cannot change 'refs/heads/held': lock failure", text);
+	}
+
+	[Fact]
+	public void An_event_of_the_configuration_is_added_and_removed()
+	{
+		MakeHistory();
+		var config = Open("one").GetConfig();
+		int changes = 0;
+		System.Action<NGit.Events.ConfigChangedEvent> counting = _ => changes++;
+		config.ConfigChanged += counting;
+		config.SetString("alias", null, "st", "status");
+		config.Save();
+		config.ConfigChanged -= counting;
+		config.SetString("alias", null, "co", "checkout");
+		config.Save();
+		Assert.Equal(1, changes);
 	}
 
 	[Fact]

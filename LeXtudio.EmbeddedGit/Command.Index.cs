@@ -385,13 +385,13 @@ partial class Command
 			CreateBranch(arguments[0], FindCommit(start), force, $"branch: Created from {start}");
 			return 0;
 		}
-		var rows = new List<(string Mark, string Color, string Name, Ref? Branch)>();
+		var rows = new List<(string Mark, string Color, string Name, IRef? Branch)>();
 		if (HeadName == null && !remotes && head != null)
 			rows.Add(("*", Color(Green), IsRebasing ? $"(no branch, rebasing {(ReadState("rebase-merge/head-name") is { } name && name != Detached ? NameOfHead(name) : $"{Detached} {ReadState("rebase-merge/orig-head")![..7]}")})" : $"(HEAD detached at {Short(head)})", null));
 		if (!remotes || all)
-			rows.AddRange(References("refs/heads/").Select(branch => branch.Name == HeadName ? ("*", Color(Green), NameOfHead(branch.Name), (Ref?)branch) : (" ", "", NameOfHead(branch.Name), branch)));
+			rows.AddRange(References("refs/heads/").Select(branch => branch.Name == HeadName ? ("*", Color(Green), NameOfHead(branch.Name), (IRef?)branch) : (" ", "", NameOfHead(branch.Name), branch)));
 		if (remotes || all)
-			rows.AddRange(References("refs/remotes/").Select(branch => (" ", Color(Red), (all ? "remotes/" : "") + branch.Name[13..], (Ref?)branch)));
+			rows.AddRange(References("refs/remotes/").Select(branch => (" ", Color(Red), (all ? "remotes/" : "") + branch.Name[13..], (IRef?)branch)));
 		int width = rows.Count == 0 ? 0 : rows.Max(row => row.Name.Length);
 		foreach (var (mark, color, name, branch) in rows) {
 			Say($"{mark} {color}{(verbose ? name.PadRight(width) : name)}{Plain}");
@@ -411,7 +411,7 @@ partial class Command
 
 	void DeleteBranch(string name, bool isRemote, bool force, RevCommit? head)
 	{
-		Ref branch = (isRemote ? FindRemoteBranch(name) : FindBranch(name)) ?? throw Fail(1, $"error: branch '{name}' not found");
+		IRef branch = (isRemote ? FindRemoteBranch(name) : FindBranch(name)) ?? throw Fail(1, $"error: branch '{name}' not found");
 		if (branch.Name == HeadName)
 			throw Fail(1, $"error: cannot delete branch '{name}' used by worktree at '{root!.TrimEnd('/')}'");
 		ObjectId id = branch.ObjectId;

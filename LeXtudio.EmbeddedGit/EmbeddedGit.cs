@@ -23,7 +23,7 @@ public static class EmbeddedGit
 			cancellationToken.ThrowIfCancellationRequested();
 			using var run = new Run(host, cancellationToken);
 			Settings.Use(host.HomeFolder);
-			HttpConnectionFactory connections = HttpTransport.GetConnectionFactory();
+			IHttpConnectionFactory connections = HttpTransport.GetConnectionFactory();
 			HttpTransport.SetConnectionFactory(new ConnectionFactory(run));
 			int code;
 			try {

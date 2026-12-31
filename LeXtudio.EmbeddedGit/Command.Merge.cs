@@ -360,7 +360,7 @@ partial class Command
 
 	const string Stashed = "refs/stash";
 
-	Sharpen.List<ReflogEntry> FindEntries() => FindRef(Stashed) is { } stash ? repository.RefDatabase.GetReflogReader(stash).GetReverseEntries() : new Sharpen.ArrayList<ReflogEntry>();
+	Sharpen.List<IReflogEntry> FindEntries() => FindRef(Stashed) is { } stash ? repository.RefDatabase.GetReflogReader(stash).GetReverseEntries() : new Sharpen.ArrayList<IReflogEntry>();
 
 	/// <summary>An entry as the user names it: "stash@{1}", "1", or nothing for the newest.</summary>
 	(int Place, string Name, RevCommit Commit) Choose(Arguments arguments)
@@ -567,7 +567,7 @@ partial class Command
 			if (arguments.Count > 0)
 				throw Fail(129, "usage: git stash list");
 			int place = 0;
-			foreach (ReflogEntry entry in FindEntries())
+			foreach (IReflogEntry entry in FindEntries())
 				Say($"stash@{{{place++}}}: {entry.Comment}\n");
 			return 0;
 		case "show":

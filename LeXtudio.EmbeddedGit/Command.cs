@@ -448,9 +448,9 @@ sealed partial class Command(Run run, GitHost host, string folder) : IDisposable
 	/// <summary>The full name of the current branch, or null if there is none.</summary>
 	string? HeadName => repository.ExactRef("HEAD") is { } head && head.IsSymbolic ? head.Target.Name : null;
 
-	Ref? FindRef(string name) => NGit.Repository.IsValidRefName(name) ? repository.ExactRef(name) : null;
-	Ref? FindBranch(string name) => FindRef("refs/heads/" + name);
-	Ref? FindRemoteBranch(string name) => FindRef("refs/remotes/" + name);
+	IRef? FindRef(string name) => NGit.Repository.IsValidRefName(name) ? repository.ExactRef(name) : null;
+	IRef? FindBranch(string name) => FindRef("refs/heads/" + name);
+	IRef? FindRemoteBranch(string name) => FindRef("refs/remotes/" + name);
 
 	byte[] ReadBlob(ObjectId id)
 	{

@@ -46,7 +46,7 @@ partial class Command
 		}
 	}
 
-	IEnumerable<Ref> References(string prefix = "refs/") => repository.RefDatabase.GetRefsByPrefix(prefix).Where(reference => reference.ObjectId != null).OrderBy(reference => reference.Name, StringComparer.Ordinal);
+	IEnumerable<IRef> References(string prefix = "refs/") => repository.RefDatabase.GetRefsByPrefix(prefix).Where(reference => reference.ObjectId != null).OrderBy(reference => reference.Name, StringComparer.Ordinal);
 
 	static string TypeOf(AnyObjectId from) => from is RevObject found ? Constants.TypeString(found.Type) : "";
 	static string MessageOf(RevObject from) => from switch { RevTag tag => tag.FullMessage, RevCommit commit => commit.FullMessage, _ => "" };
@@ -65,7 +65,7 @@ partial class Command
 		Say(text != "" && hasBrackets ? $"[{text}]" : text);
 	}
 
-	void PrintAtom(string atom, Ref reference, RevObject found)
+	void PrintAtom(string atom, IRef reference, RevObject found)
 	{
 		string name = reference.Name;
 		if (atom.StartsWith('*')) {
@@ -101,7 +101,7 @@ partial class Command
 			throw Fail(128, $"fatal: unknown field name: {atom}");
 	}
 
-	void PrintName(string format, Ref reference, RevObject found)
+	void PrintName(string format, IRef reference, RevObject found)
 	{
 		for (int i = 0; i < format.Length; i++) {
 			if (format[i] != '%' || i + 1 == format.Length)
@@ -143,7 +143,7 @@ partial class Command
 			while (walk.Next() is { } commit)
 				known.Add(commit.Name());
 		}
-		foreach (Ref reference in References()) {
+		foreach (IRef reference in References()) {
 			if (arguments.Count > 0 && !arguments.From(0).Any(pattern => PathList.IsAt(reference.Name, pattern)))
 				continue;
 			RevObject found;

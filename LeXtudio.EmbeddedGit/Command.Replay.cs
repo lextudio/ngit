@@ -376,7 +376,7 @@ partial class Command
 		if (FindRef(upstream) is not { } reference || repository.RefDatabase.GetReflogReader(reference) is not { } reader)
 			return null;
 		var seen = new HashSet<ObjectId> { reference.ObjectId };
-		foreach (ReflogEntry entry in reader.GetReverseEntries()) {
+		foreach (IReflogEntry entry in reader.GetReverseEntries()) {
 			foreach (ObjectId id in (ObjectId[])[entry.NewId, entry.OldId]) {
 				if (!IsZero(id) && repository.ObjectDatabase.Has(id))
 					seen.Add(id);
