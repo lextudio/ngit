@@ -18,11 +18,11 @@ public interface IRefsChangedListener : IRepositoryListener {
 	/// <param name="event">information about the changes.</param>
 	void OnRefsChanged(RefsChangedEvent @event);
 
-/// <summary>A listener that calls what it is given.</summary>
-public sealed class Handlers : IRefsChangedListener {
-	public System.Action<RefsChangedEvent> WhenRefsChanged { get; set; }
-	public void OnRefsChanged(RefsChangedEvent a0) => WhenRefsChanged?.Invoke(a0);
-}
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : IRefsChangedListener {
+		public System.Action<RefsChangedEvent> WhenRefsChanged { get; set; }
+		public void OnRefsChanged(RefsChangedEvent a0) => WhenRefsChanged?.Invoke(a0);
+	}
 }
 
 public sealed class RefsChangedListenerLambda(System.Action<RefsChangedEvent> body) : IRefsChangedListener {

@@ -86,39 +86,39 @@ public class ListenerList {
 		}
 	}
 
-/// <summary>Raised where <see cref="AddConfigChangedListener"/> would tell a listener.</summary>
-public event System.Action<ConfigChangedEvent> ConfigChanged {
-	add => Sharpen.Events.Add(this, "ConfigChanged", value, () => {
-		var listener = new IConfigChangedListener.Handlers { WhenConfigChanged = value };
-		return AddConfigChangedListener(listener).Remove;
-	});
-	remove => Sharpen.Events.Remove(this, "ConfigChanged", value);
-}
+	/// <summary>Raised where <see cref="AddConfigChangedListener"/> would tell a listener.</summary>
+	public event System.Action<ConfigChangedEvent> ConfigChanged {
+		add => Sharpen.Events.Add(this, "ConfigChanged", value, () => {
+			var listener = new IConfigChangedListener.Handlers { WhenConfigChanged = value };
+			return AddConfigChangedListener(listener).Remove;
+		});
+		remove => Sharpen.Events.Remove(this, "ConfigChanged", value);
+	}
 
-/// <summary>Raised where <see cref="AddIndexChangedListener"/> would tell a listener.</summary>
-public event System.Action<IndexChangedEvent> IndexChanged {
-	add => Sharpen.Events.Add(this, "IndexChanged", value, () => {
-		var listener = new IIndexChangedListener.Handlers { WhenIndexChanged = value };
-		return AddIndexChangedListener(listener).Remove;
-	});
-	remove => Sharpen.Events.Remove(this, "IndexChanged", value);
-}
+	/// <summary>Raised where <see cref="AddIndexChangedListener"/> would tell a listener.</summary>
+	public event System.Action<IndexChangedEvent> IndexChanged {
+		add => Sharpen.Events.Add(this, "IndexChanged", value, () => {
+			var listener = new IIndexChangedListener.Handlers { WhenIndexChanged = value };
+			return AddIndexChangedListener(listener).Remove;
+		});
+		remove => Sharpen.Events.Remove(this, "IndexChanged", value);
+	}
 
-/// <summary>Raised where <see cref="AddRefsChangedListener"/> would tell a listener.</summary>
-public event System.Action<RefsChangedEvent> RefsChanged {
-	add => Sharpen.Events.Add(this, "RefsChanged", value, () => {
-		var listener = new IRefsChangedListener.Handlers { WhenRefsChanged = value };
-		return AddRefsChangedListener(listener).Remove;
-	});
-	remove => Sharpen.Events.Remove(this, "RefsChanged", value);
-}
+	/// <summary>Raised where <see cref="AddRefsChangedListener"/> would tell a listener.</summary>
+	public event System.Action<RefsChangedEvent> RefsChanged {
+		add => Sharpen.Events.Add(this, "RefsChanged", value, () => {
+			var listener = new IRefsChangedListener.Handlers { WhenRefsChanged = value };
+			return AddRefsChangedListener(listener).Remove;
+		});
+		remove => Sharpen.Events.Remove(this, "RefsChanged", value);
+	}
 
-/// <summary>Raised where <see cref="AddWorkingTreeModifiedListener"/> would tell a listener.</summary>
-public event System.Action<WorkingTreeModifiedEvent> WorkingTreeModified {
-	add => Sharpen.Events.Add(this, "WorkingTreeModified", value, () => {
-		var listener = new IWorkingTreeModifiedListener.Handlers { WhenWorkingTreeModified = value };
-		return AddWorkingTreeModifiedListener(listener).Remove;
-	});
-	remove => Sharpen.Events.Remove(this, "WorkingTreeModified", value);
-}
+	/// <summary>Raised where <see cref="AddWorkingTreeModifiedListener"/> would tell a listener.</summary>
+	public event System.Action<WorkingTreeModifiedEvent> WorkingTreeModified {
+		add => Sharpen.Events.Add(this, "WorkingTreeModified", value, () => {
+			var listener = new IWorkingTreeModifiedListener.Handlers { WhenWorkingTreeModified = value };
+			return AddWorkingTreeModifiedListener(listener).Remove;
+		});
+		remove => Sharpen.Events.Remove(this, "WorkingTreeModified", value);
+	}
 }

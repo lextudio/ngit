@@ -57,11 +57,11 @@ public class ShutdownHook : Sharpen.Enum {
 		/// </remarks>
 		void OnShutdown();
 
-	/// <summary>A listener that calls what it is given.</summary>
-	public sealed class Handlers : ShutdownHook.IListener {
-		public System.Action WhenShutdown { get; set; }
-		public void OnShutdown() => WhenShutdown?.Invoke();
-	}
+		/// <summary>A listener that calls what it is given.</summary>
+		public sealed class Handlers : ShutdownHook.IListener {
+			public System.Action WhenShutdown { get; set; }
+			public void OnShutdown() => WhenShutdown?.Invoke();
+		}
 	}
 
 	public sealed class ListenerLambda(System.Action body) : IListener {

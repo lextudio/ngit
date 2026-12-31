@@ -26,11 +26,11 @@ public interface IWorkingTreeModifiedListener : IRepositoryListener {
 	/// </param>
 	void OnWorkingTreeModified(WorkingTreeModifiedEvent @event);
 
-/// <summary>A listener that calls what it is given.</summary>
-public sealed class Handlers : IWorkingTreeModifiedListener {
-	public System.Action<WorkingTreeModifiedEvent> WhenWorkingTreeModified { get; set; }
-	public void OnWorkingTreeModified(WorkingTreeModifiedEvent a0) => WhenWorkingTreeModified?.Invoke(a0);
-}
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : IWorkingTreeModifiedListener {
+		public System.Action<WorkingTreeModifiedEvent> WhenWorkingTreeModified { get; set; }
+		public void OnWorkingTreeModified(WorkingTreeModifiedEvent a0) => WhenWorkingTreeModified?.Invoke(a0);
+	}
 }
 
 public sealed class WorkingTreeModifiedListenerLambda(System.Action<WorkingTreeModifiedEvent> body) : IWorkingTreeModifiedListener {

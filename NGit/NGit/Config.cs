@@ -1491,12 +1491,12 @@ public class Config {
 		bool MatchConfigValue(string @in);
 	}
 
-/// <summary>Raised where <see cref="AddChangeListener"/> would tell a listener.</summary>
-public event System.Action<ConfigChangedEvent> ConfigChanged {
-	add => Sharpen.Events.Add(this, "ConfigChanged", value, () => {
-		var listener = new IConfigChangedListener.Handlers { WhenConfigChanged = value };
-		return AddChangeListener(listener).Remove;
-	});
-	remove => Sharpen.Events.Remove(this, "ConfigChanged", value);
-}
+	/// <summary>Raised where <see cref="AddChangeListener"/> would tell a listener.</summary>
+	public event System.Action<ConfigChangedEvent> ConfigChanged {
+		add => Sharpen.Events.Add(this, "ConfigChanged", value, () => {
+			var listener = new IConfigChangedListener.Handlers { WhenConfigChanged = value };
+			return AddChangeListener(listener).Remove;
+		});
+		remove => Sharpen.Events.Remove(this, "ConfigChanged", value);
+	}
 }

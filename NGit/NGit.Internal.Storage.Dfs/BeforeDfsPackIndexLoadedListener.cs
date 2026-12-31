@@ -22,11 +22,11 @@ public interface IBeforeDfsPackIndexLoadedListener : IRepositoryListener {
 	/// <param name="event">information about the packs.</param>
 	void OnBeforeDfsPackIndexLoaded(BeforeDfsPackIndexLoadedEvent @event);
 
-/// <summary>A listener that calls what it is given.</summary>
-public sealed class Handlers : IBeforeDfsPackIndexLoadedListener {
-	public System.Action<BeforeDfsPackIndexLoadedEvent> WhenBeforeDfsPackIndexLoaded { get; set; }
-	public void OnBeforeDfsPackIndexLoaded(BeforeDfsPackIndexLoadedEvent a0) => WhenBeforeDfsPackIndexLoaded?.Invoke(a0);
-}
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : IBeforeDfsPackIndexLoadedListener {
+		public System.Action<BeforeDfsPackIndexLoadedEvent> WhenBeforeDfsPackIndexLoaded { get; set; }
+		public void OnBeforeDfsPackIndexLoaded(BeforeDfsPackIndexLoadedEvent a0) => WhenBeforeDfsPackIndexLoaded?.Invoke(a0);
+	}
 }
 
 public sealed class BeforeDfsPackIndexLoadedListenerLambda(System.Action<BeforeDfsPackIndexLoadedEvent> body) : IBeforeDfsPackIndexLoadedListener {

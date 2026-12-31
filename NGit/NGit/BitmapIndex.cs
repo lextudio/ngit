@@ -54,13 +54,13 @@ public interface IBitmapIndex {
 		/// <summary>No-op instance</summary>
 		[Sharpen.JavaName("NOOP")] public static readonly IBitmapIndex.IBitmapLookupListener Noop = new BitmapLookupListener_1();
 
-	/// <summary>A listener that calls what it is given.</summary>
-	public sealed class Handlers : IBitmapIndex.IBitmapLookupListener {
-		public System.Action<AnyObjectId> WhenBitmapFound { get; set; }
-		public void OnBitmapFound(AnyObjectId a0) => WhenBitmapFound?.Invoke(a0);
-		public System.Action<AnyObjectId> WhenBitmapNotFound { get; set; }
-		public void OnBitmapNotFound(AnyObjectId a0) => WhenBitmapNotFound?.Invoke(a0);
-	}
+		/// <summary>A listener that calls what it is given.</summary>
+		public sealed class Handlers : IBitmapIndex.IBitmapLookupListener {
+			public System.Action<AnyObjectId> WhenBitmapFound { get; set; }
+			public void OnBitmapFound(AnyObjectId a0) => WhenBitmapFound?.Invoke(a0);
+			public System.Action<AnyObjectId> WhenBitmapNotFound { get; set; }
+			public void OnBitmapNotFound(AnyObjectId a0) => WhenBitmapNotFound?.Invoke(a0);
+		}
 	}
 
 	/// <summary>

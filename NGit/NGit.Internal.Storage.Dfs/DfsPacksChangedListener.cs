@@ -19,11 +19,11 @@ public interface IDfsPacksChangedListener : IRepositoryListener {
 	/// <param name="event">information about the packs.</param>
 	void OnPacksChanged(DfsPacksChangedEvent @event);
 
-/// <summary>A listener that calls what it is given.</summary>
-public sealed class Handlers : IDfsPacksChangedListener {
-	public System.Action<DfsPacksChangedEvent> WhenPacksChanged { get; set; }
-	public void OnPacksChanged(DfsPacksChangedEvent a0) => WhenPacksChanged?.Invoke(a0);
-}
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : IDfsPacksChangedListener {
+		public System.Action<DfsPacksChangedEvent> WhenPacksChanged { get; set; }
+		public void OnPacksChanged(DfsPacksChangedEvent a0) => WhenPacksChanged?.Invoke(a0);
+	}
 }
 
 public sealed class DfsPacksChangedListenerLambda(System.Action<DfsPacksChangedEvent> body) : IDfsPacksChangedListener {

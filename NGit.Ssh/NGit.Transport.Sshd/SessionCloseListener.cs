@@ -21,11 +21,11 @@ public interface ISessionCloseListener {
 	/// <param name="session">that was closed.</param>
 	void SessionClosed(SshdSession session);
 
-/// <summary>A listener that calls what it is given.</summary>
-public sealed class Handlers : ISessionCloseListener {
-	public System.Action<SshdSession> WhenSessionClosed { get; set; }
-	public void SessionClosed(SshdSession a0) => WhenSessionClosed?.Invoke(a0);
-}
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : ISessionCloseListener {
+		public System.Action<SshdSession> WhenSessionClosed { get; set; }
+		public void SessionClosed(SshdSession a0) => WhenSessionClosed?.Invoke(a0);
+	}
 }
 
 public sealed class SessionCloseListenerLambda(System.Action<SshdSession> body) : ISessionCloseListener {

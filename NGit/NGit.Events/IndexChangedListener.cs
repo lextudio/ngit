@@ -18,11 +18,11 @@ public interface IIndexChangedListener : IRepositoryListener {
 	/// <param name="event">information about the changes.</param>
 	void OnIndexChanged(IndexChangedEvent @event);
 
-/// <summary>A listener that calls what it is given.</summary>
-public sealed class Handlers : IIndexChangedListener {
-	public System.Action<IndexChangedEvent> WhenIndexChanged { get; set; }
-	public void OnIndexChanged(IndexChangedEvent a0) => WhenIndexChanged?.Invoke(a0);
-}
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : IIndexChangedListener {
+		public System.Action<IndexChangedEvent> WhenIndexChanged { get; set; }
+		public void OnIndexChanged(IndexChangedEvent a0) => WhenIndexChanged?.Invoke(a0);
+	}
 }
 
 public sealed class IndexChangedListenerLambda(System.Action<IndexChangedEvent> body) : IIndexChangedListener {

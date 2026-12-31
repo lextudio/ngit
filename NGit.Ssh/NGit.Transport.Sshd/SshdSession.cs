@@ -539,13 +539,13 @@ public class SshdSession : IRemoteSession2 {
 		internal readonly SshdSession outer_;
 	}
 
-/// <summary>Raised where <see cref="AddCloseListener"/> would tell a listener.</summary>
-public event System.Action<SshdSession> SessionClosed {
-	add => Sharpen.Events.Add(this, "SessionClosed", value, () => {
-		var listener = new ISessionCloseListener.Handlers { WhenSessionClosed = value };
-		AddCloseListener(listener);
-		return () => RemoveCloseListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionClosed", value);
-}
+	/// <summary>Raised where <see cref="AddCloseListener"/> would tell a listener.</summary>
+	public event System.Action<SshdSession> SessionClosed {
+		add => Sharpen.Events.Add(this, "SessionClosed", value, () => {
+			var listener = new ISessionCloseListener.Handlers { WhenSessionClosed = value };
+			AddCloseListener(listener);
+			return () => RemoveCloseListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionClosed", value);
+	}
 }

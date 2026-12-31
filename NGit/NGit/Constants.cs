@@ -15,6 +15,8 @@ using Sharpen;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using JGitText = NGit.Internal.JGitText;
 using MutableInteger = NGit.Util.MutableInteger;
+using RevObject = NGit.Revwalk.RevObject;
+using RevWalk = NGit.Revwalk.RevWalk;
 
 /// <summary>Misc. constants and helpers used throughout JGit.</summary>
 public sealed class Constants {
@@ -670,4 +672,45 @@ public sealed class Constants {
 		EmptyBlobId = ObjectId.FromString("e69de29bb2d1d6434b8b29ae775ad8c2e48c5391");
 		EmptyTreeId = ObjectId.FromString("4b825dc642cb6eb9a060e54bf8d69288fbee4904");
 	}
+}
+
+/// <summary>The constants OBJ_* of Java.</summary>
+public enum GitObjectType {
+	/// <summary>OBJ_BAD</summary>
+	Bad = -1,
+	/// <summary>OBJ_EXT</summary>
+	Ext = 0,
+	/// <summary>OBJ_COMMIT</summary>
+	Commit = 1,
+	/// <summary>OBJ_TREE</summary>
+	Tree = 2,
+	/// <summary>OBJ_BLOB</summary>
+	Blob = 3,
+	/// <summary>OBJ_TAG</summary>
+	Tag = 4,
+	/// <summary>OBJ_TYPE_5</summary>
+	Type5 = 5,
+	/// <summary>OBJ_OFS_DELTA</summary>
+	OfsDelta = 6,
+	/// <summary>OBJ_REF_DELTA</summary>
+	RefDelta = 7,
+}
+
+public static class GitObjectTypeExtensions {
+	/// <summary>As the method that takes the number.</summary>
+	public static ObjectId Insert(this ObjectInserter self, GitObjectType type, byte[] data) => self.Insert((int)type, data);
+	/// <summary>As the method that takes the number.</summary>
+	public static ObjectId Insert(this ObjectInserter self, GitObjectType type, byte[] data, int off, int len) => self.Insert((int)type, data, off, len);
+	/// <summary>As the method that takes the number.</summary>
+	public static ObjectId Insert(this ObjectInserter self, GitObjectType objectType, long length, InputStream @in) => self.Insert((int)objectType, length, @in);
+	/// <summary>As the method that takes the number.</summary>
+	public static ObjectId IdFor(this ObjectInserter self, GitObjectType type, byte[] data) => self.IdFor((int)type, data);
+	/// <summary>As the method that takes the number.</summary>
+	public static ObjectId IdFor(this ObjectInserter self, GitObjectType type, byte[] data, int off, int len) => self.IdFor((int)type, data, off, len);
+	/// <summary>As the method that takes the number.</summary>
+	public static ObjectId IdFor(this ObjectInserter self, GitObjectType objectType, long length, InputStream @in) => self.IdFor((int)objectType, length, @in);
+	/// <summary>As the method that takes the number.</summary>
+	public static ObjectLoader Open(this ObjectReader self, AnyObjectId objectId, GitObjectType typeHint) => self.Open(objectId, (int)typeHint);
+	/// <summary>As the method that takes the number.</summary>
+	public static RevObject LookupAny(this RevWalk self, AnyObjectId id, GitObjectType type) => self.LookupAny(id, (int)type);
 }

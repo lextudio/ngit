@@ -18,11 +18,11 @@ public interface IConfigChangedListener : IRepositoryListener {
 	/// <param name="event">information about the changes.</param>
 	void OnConfigChanged(ConfigChangedEvent @event);
 
-/// <summary>A listener that calls what it is given.</summary>
-public sealed class Handlers : IConfigChangedListener {
-	public System.Action<ConfigChangedEvent> WhenConfigChanged { get; set; }
-	public void OnConfigChanged(ConfigChangedEvent a0) => WhenConfigChanged?.Invoke(a0);
-}
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : IConfigChangedListener {
+		public System.Action<ConfigChangedEvent> WhenConfigChanged { get; set; }
+		public void OnConfigChanged(ConfigChangedEvent a0) => WhenConfigChanged?.Invoke(a0);
+	}
 }
 
 public sealed class ConfigChangedListenerLambda(System.Action<ConfigChangedEvent> body) : IConfigChangedListener {
