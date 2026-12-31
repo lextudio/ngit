@@ -17,16 +17,23 @@ using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
 /// fired whenever a <see cref="DirCacheCheckout"/> modifies
 /// (adds/deletes/updates) files in the working tree.
 /// </summary>
-public interface WorkingTreeModifiedListener : RepositoryListener {
+[Sharpen.JavaName("WorkingTreeModifiedListener")]
+public interface IWorkingTreeModifiedListener : IRepositoryListener {
 	/// <summary>Respond to working tree modifications.</summary>
 	/// <param name="event">
 	/// a <see cref="WorkingTreeModifiedEvent"/>
 	///            object.
 	/// </param>
 	void OnWorkingTreeModified(WorkingTreeModifiedEvent @event);
+
+/// <summary>A listener that calls what it is given.</summary>
+public sealed class Handlers : IWorkingTreeModifiedListener {
+	public System.Action<WorkingTreeModifiedEvent> WhenWorkingTreeModified { get; set; }
+	public void OnWorkingTreeModified(WorkingTreeModifiedEvent a0) => WhenWorkingTreeModified?.Invoke(a0);
+}
 }
 
-public sealed class WorkingTreeModifiedListenerLambda(System.Action<WorkingTreeModifiedEvent> body) : WorkingTreeModifiedListener {
+public sealed class WorkingTreeModifiedListenerLambda(System.Action<WorkingTreeModifiedEvent> body) : IWorkingTreeModifiedListener {
 	public void OnWorkingTreeModified(WorkingTreeModifiedEvent a0) {
 		body(a0);
 	}

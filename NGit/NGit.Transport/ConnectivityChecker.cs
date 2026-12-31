@@ -10,21 +10,22 @@
 namespace NGit.Transport;
 
 using Sharpen;
+using IProgressMonitor = NGit.IProgressMonitor;
 using ObjectId = NGit.ObjectId;
-using ProgressMonitor = NGit.ProgressMonitor;
 using RevWalk = NGit.Revwalk.RevWalk;
 
 /// <summary>
 /// Checks that a received pack only depends on objects which are reachable from
 /// a defined set of references.
 /// </summary>
-public interface ConnectivityChecker {
+[Sharpen.JavaName("ConnectivityChecker")]
+public interface IConnectivityChecker {
 	/// <summary>Checks connectivity of the commit graph after pack uploading.</summary>
 	/// <param name="connectivityCheckInfo">Input for the connectivity check.</param>
 	/// <param name="haves">Set of references known for client.</param>
 	/// <param name="pm">Monitor to publish progress to.</param>
 	/// <exception cref="System.IO.IOException">an error occurred during connectivity checking.</exception>
-	void CheckConnectivity(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, ProgressMonitor pm);
+	void CheckConnectivity(IConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, IProgressMonitor pm);
 
 	/// <summary>
 	/// POJO which is used to pass all information which is needed to perform
@@ -98,8 +99,8 @@ public interface ConnectivityChecker {
 	}
 }
 
-public sealed class ConnectivityCheckerLambda(System.Action<ConnectivityChecker.ConnectivityCheckInfo, Set<ObjectId>, ProgressMonitor> body) : ConnectivityChecker {
-	public void CheckConnectivity(ConnectivityChecker.ConnectivityCheckInfo a0, Set<ObjectId> a1, ProgressMonitor a2) {
+public sealed class ConnectivityCheckerLambda(System.Action<IConnectivityChecker.ConnectivityCheckInfo, Set<ObjectId>, IProgressMonitor> body) : IConnectivityChecker {
+	public void CheckConnectivity(IConnectivityChecker.ConnectivityCheckInfo a0, Set<ObjectId> a1, IProgressMonitor a2) {
 		body(a0, a1, a2);
 	}
 }

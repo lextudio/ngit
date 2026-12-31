@@ -12,8 +12,8 @@ namespace NGit.Transport;
 using Sharpen;
 using Base64 = NGit.Util.Base64;
 using GSSManagerFactory = NGit.Util.GSSManagerFactory;
-using HttpConnection = NGit.Transport.Http.HttpConnection;
 using HttpSupport = NGit.Util.HttpSupport;
+using IHttpConnection = NGit.Transport.Http.IHttpConnection;
 
 /// <summary>Support class to populate user authentication data on a connection.</summary>
 /// <remarks>
@@ -139,7 +139,7 @@ internal abstract class HttpAuthMethod {
 	/// <param name="conn">the connection that failed.</param>
 	/// <param name="ignoreTypes">authentication types to be ignored.</param>
 	/// <returns>new authentication method to try.</returns>
-	internal static HttpAuthMethod ScanResponse(HttpConnection conn, Collection<HttpAuthMethod.Type> ignoreTypes) {
+	internal static HttpAuthMethod ScanResponse(IHttpConnection conn, Collection<HttpAuthMethod.Type> ignoreTypes) {
 		Map<string, List<string>> headers = conn.HeaderFields;
 		HttpAuthMethod authentication = HttpAuthMethod.Type.None.Method(EmptyString);
 		foreach (Map.Entry<string, List<string>> entry in headers.EntrySet()) {
@@ -230,7 +230,7 @@ internal abstract class HttpAuthMethod {
 	/// <summary>Update connection properties based on this authentication method.</summary>
 	/// <param name="conn">the connection to configure</param>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	internal abstract void ConfigureRequest(HttpConnection conn);
+	internal abstract void ConfigureRequest(IHttpConnection conn);
 
 	/// <summary>Gives the method type associated to this http auth method</summary>
 	/// <returns>the method type</returns>
@@ -249,7 +249,7 @@ internal abstract class HttpAuthMethod {
 			// Do nothing when no authentication is enabled.
 		}
 
-		internal override void ConfigureRequest(HttpConnection conn) {
+		internal override void ConfigureRequest(IHttpConnection conn) {
 			// Do nothing when no authentication is enabled.
 		}
 	}
@@ -268,7 +268,7 @@ internal abstract class HttpAuthMethod {
 			this.pass = password;
 		}
 
-		internal override void ConfigureRequest(HttpConnection conn) {
+		internal override void ConfigureRequest(IHttpConnection conn) {
 			string ident = user + ":" + pass;
 			//$NON-NLS-1$
 			string enc = Base64.EncodeBytes(ident.GetBytes(StandardCharsets.UTF_8));
@@ -307,7 +307,7 @@ internal abstract class HttpAuthMethod {
 			this.pass = password;
 		}
 
-		internal override void ConfigureRequest(HttpConnection conn) {
+		internal override void ConfigureRequest(IHttpConnection conn) {
 			Map<string, string> r = new LinkedHashMap<string, string>();
 			string realm = @params.Get("realm");
 			//$NON-NLS-1$
@@ -502,7 +502,7 @@ internal abstract class HttpAuthMethod {
 			// not used
 		}
 
-		internal override void ConfigureRequest(HttpConnection conn) {
+		internal override void ConfigureRequest(IHttpConnection conn) {
 			GSSManager gssManager = GssManagerFactory.NewInstance(conn.URL);
 			string host = conn.URL.GetHost();
 			string peerName = "HTTP@" + host.ToLowerCase(Locale.ROOT);

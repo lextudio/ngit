@@ -14,6 +14,7 @@ using ConfigConstants = NGit.ConfigConstants;
 using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
 using Constants = NGit.Constants;
 using FetchResult = NGit.Transport.FetchResult;
+using IProgressMonitor = NGit.IProgressMonitor;
 using InvalidConfigurationException = NGit.Api.Errors.InvalidConfigurationException;
 using InvalidRemoteException = NGit.Api.Errors.InvalidRemoteException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
@@ -42,7 +43,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 
 	private List<RefSpec> refSpecs;
 
-	private global::NGit.ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	private bool checkFetchedObjects;
 
@@ -56,7 +57,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 
 	private SubmoduleConfig.FetchRecurseSubmodulesMode submoduleRecurseMode = null;
 
-	private FetchCommand.Callback callback;
+	private FetchCommand.ICallback callback;
 
 	private bool isForceUpdate;
 
@@ -71,13 +72,14 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	private bool unshallow;
 
 	/// <summary>Callback for status of fetch operation.</summary>
-	public interface Callback {
+	[Sharpen.JavaName("Callback")]
+	public interface ICallback {
 		/// <summary>Notify fetching a submodule.</summary>
 		/// <param name="name">the submodule name.</param>
 		void FetchingSubmodule(string name);
 	}
 
-	public sealed class CallbackLambda(System.Action<string> body) : Callback {
+	public sealed class CallbackLambda(System.Action<string> body) : ICallback {
 		public void FetchingSubmodule(string a0) {
 			body(a0);
 		}
@@ -301,16 +303,16 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 
 	/// <summary>Get progress monitor</summary>
 	/// <value>the progress monitor for the fetch operation</value>
-	public virtual global::NGit.ProgressMonitor ProgressMonitor => monitor;
+	public virtual IProgressMonitor ProgressMonitor => monitor;
 
 	/// <summary>
 	/// The progress monitor associated with the fetch operation. By default,
 	/// this is set to <c>NullProgressMonitor</c>
 	/// </summary>
 	/// <seealso cref="NullProgressMonitor"/>
-	/// <param name="monitor">a <see cref="global::NGit.ProgressMonitor"/></param>
+	/// <param name="monitor">a <see cref="IProgressMonitor"/></param>
 	/// <returns><c>this</c></returns>
-	public virtual FetchCommand SetProgressMonitor(global::NGit.ProgressMonitor monitor) {
+	public virtual FetchCommand SetProgressMonitor(IProgressMonitor monitor) {
 		CheckCallable();
 		if (monitor == null) {
 			monitor = NullProgressMonitor.Instance;
@@ -404,7 +406,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	/// <summary>Register a progress callback.</summary>
 	/// <param name="callback">the callback</param>
 	/// <returns><c>this</c></returns>
-	public virtual FetchCommand SetCallback(FetchCommand.Callback callback) {
+	public virtual FetchCommand SetCallback(FetchCommand.ICallback callback) {
 		this.callback = callback;
 		return this;
 	}

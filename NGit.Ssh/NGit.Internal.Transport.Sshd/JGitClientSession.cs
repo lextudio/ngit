@@ -10,42 +10,46 @@
 namespace NGit.Internal.Transport.Sshd;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BuiltinCiphers = SshdSharp.Common.Cipher.BuiltinCiphers;
 using BuiltinDHFactories = SshdSharp.Common.Kex.BuiltinDHFactories;
 using BuiltinSignatures = SshdSharp.Common.Signature.BuiltinSignatures;
-using Cipher = SshdSharp.Common.Cipher.Cipher;
-using CipherFactory = SshdSharp.Common.Cipher.CipherFactory;
 using ClientBuilder = SshdSharp.Client.ClientBuilder;
-using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using ClientSessionImpl = SshdSharp.Client.Session.ClientSessionImpl;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
-using DHFactory = SshdSharp.Common.Kex.DHFactory;
 using FileNameMatcher = NGit.Fnmatch.FileNameMatcher;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using ICipher = SshdSharp.Common.Cipher.ICipher;
+using ICipherFactory = SshdSharp.Common.Cipher.ICipherFactory;
+using IClientFactoryManager = SshdSharp.Client.IClientFactoryManager;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IDHFactory = SshdSharp.Common.Kex.IDHFactory;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IKexExtensionHandler = SshdSharp.Common.Kex.Extension.IKexExtensionHandler;
+using IKeyExchangeFactory = SshdSharp.Common.Kex.IKeyExchangeFactory;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using IKeyPasswordProvider = NGit.Transport.Sshd.IKeyPasswordProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
+using IReadable = SshdSharp.Common.Util.IReadable;
+using IServerKeyVerifier = SshdSharp.Client.Keyverifier.IServerKeyVerifier;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISignatureFactoriesHolder = SshdSharp.Common.Signature.ISignatureFactoriesHolder;
+using ISignatureFactoriesManager = SshdSharp.Common.Signature.ISignatureFactoriesManager;
+using ISignatureFactory = SshdSharp.Common.Signature.ISignatureFactory;
+using IStatefulProxyConnector = NGit.Internal.Transport.Sshd.Proxy.IStatefulProxyConnector;
 using InvalidPatternException = NGit.Errors.InvalidPatternException;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using KexExtensions = SshdSharp.Common.Kex.Extension.KexExtensions;
-using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
-using KeyPasswordProvider = NGit.Transport.Sshd.KeyPasswordProvider;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
-using Readable = SshdSharp.Common.Util.Readable;
-using Session = SshdSharp.Common.Session.Session;
-using SignatureFactoriesHolder = SshdSharp.Common.Signature.SignatureFactoriesHolder;
-using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
-using SignatureFactory = SshdSharp.Common.Signature.SignatureFactory;
 using SshConstants = NGit.Transport.SshConstants;
-using StatefulProxyConnector = NGit.Internal.Transport.Sshd.Proxy.StatefulProxyConnector;
 using StringUtils = NGit.Util.StringUtils;
 
 /// <summary>
-/// A <see cref="ClientSession">ClientSession</see> that can
+/// A <see cref="IClientSession">ClientSession</see> that can
 /// be associated with the <see cref="HostConfigEntry"/> the session was created for.
 /// The <see cref="JGitSshClient"/> creates such sessions and sets this association.
 /// </summary>
@@ -56,9 +60,9 @@ using StringUtils = NGit.Util.StringUtils;
 public class JGitClientSession : ClientSessionImpl {
 	/// <summary>
 	/// Attribute set by <see cref="JGitSshClient"/> to make the
-	/// <see cref="KeyPasswordProvider"/> factory accessible via the session.
+	/// <see cref="IKeyPasswordProvider"/> factory accessible via the session.
 	/// </summary>
-	[Sharpen.JavaName("KEY_PASSWORD_PROVIDER_FACTORY")] public static readonly AttributeRepository.AttributeKey<Supplier<KeyPasswordProvider>> KeyPasswordProviderFactory = new AttributeRepository.AttributeKey<Supplier<KeyPasswordProvider>>();
+	[Sharpen.JavaName("KEY_PASSWORD_PROVIDER_FACTORY")] public static readonly IAttributeRepository.AttributeKey<Supplier<IKeyPasswordProvider>> KeyPasswordProviderFactory = new IAttributeRepository.AttributeKey<Supplier<IKeyPasswordProvider>>();
 
 	/// <summary>
 	/// Default setting for the maximum number of bytes to read in the initial
@@ -74,7 +78,7 @@ public class JGitClientSession : ClientSessionImpl {
 	/// Cipher implementations that we never ever want to use, even if Apache
 	/// MINA SSHD has implementations for them.
 	/// </summary>
-	[Sharpen.JavaName("FORBIDDEN_CIPHERS")] private static readonly Set<CipherFactory> ForbiddenCiphers = Collections.Singleton<CipherFactory>(BuiltinCiphers.none);
+	[Sharpen.JavaName("FORBIDDEN_CIPHERS")] private static readonly Set<ICipherFactory> ForbiddenCiphers = Collections.Singleton<ICipherFactory>(BuiltinCiphers.none);
 
 	private global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig;
 
@@ -82,14 +86,14 @@ public class JGitClientSession : ClientSessionImpl {
 
 	private bool isInitialKex = true;
 
-	private List<global::SshdSharp.Common.NamedFactory<Cipher>> ciphers;
+	private List<global::SshdSharp.Common.INamedFactory<ICipher>> ciphers;
 
-	private volatile StatefulProxyConnector proxyHandler;
+	private volatile IStatefulProxyConnector proxyHandler;
 
 	/// <param name="manager">client factory manager</param>
 	/// <param name="session">the session</param>
 	/// <exception cref="System.Exception">an error occurred</exception>
-	public JGitClientSession(ClientFactoryManager manager, global::SshdSharp.Common.Io.IoSession session) : base(manager, session) {
+	public JGitClientSession(IClientFactoryManager manager, IIoSession session) : base(manager, session) {
 	}
 
 	/// <summary>
@@ -119,16 +123,16 @@ public class JGitClientSession : ClientSessionImpl {
 	}
 
 	/// <summary>
-	/// Sets a <see cref="StatefulProxyConnector"/> to handle proxy connection
+	/// Sets a <see cref="IStatefulProxyConnector"/> to handle proxy connection
 	/// protocols.
 	/// </summary>
 	/// <param name="handler">to set</param>
-	public virtual void SetProxyHandler(StatefulProxyConnector handler) {
+	public virtual void SetProxyHandler(IStatefulProxyConnector handler) {
 		proxyHandler = handler;
 	}
 
-	protected override IoWriteFuture SendIdentification(string ident, List<string> extraLines) {
-		StatefulProxyConnector proxy = proxyHandler;
+	protected override IIoWriteFuture SendIdentification(string ident, List<string> extraLines) {
+		IStatefulProxyConnector proxy = proxyHandler;
 		if (proxy != null) {
 			// We must not block here; the framework starts reading messages
 			// from the peer only once the initial sendKexInit() following
@@ -145,7 +149,7 @@ public class JGitClientSession : ClientSessionImpl {
 	}
 
 	protected override byte[] SendKexInit() {
-		StatefulProxyConnector proxy = proxyHandler;
+		IStatefulProxyConnector proxy = proxyHandler;
 		if (proxy != null) {
 			// We must not block here; the framework starts reading messages
 			// from the peer only once the initial sendKexInit() has
@@ -163,10 +167,10 @@ public class JGitClientSession : ClientSessionImpl {
 
 	/// <summary>
 	/// As long as we're still setting up the proxy connection, diverts messages
-	/// to the <see cref="StatefulProxyConnector"/>.
+	/// to the <see cref="IStatefulProxyConnector"/>.
 	/// </summary>
-	public override void MessageReceived(Readable buffer) {
-		StatefulProxyConnector proxy = proxyHandler;
+	public override void MessageReceived(IReadable buffer) {
+		IStatefulProxyConnector proxy = proxyHandler;
 		if (proxy != null) {
 			proxy.MessageReceived(IoSession, buffer);
 		}
@@ -179,7 +183,7 @@ public class JGitClientSession : ClientSessionImpl {
 		get {
 			Set<string> allAvailable = new HashSet<string>();
 			BuiltinSignatures.VALUES.ForEach(new ConsumerLambda<BuiltinSignatures>((s) => allAvailable.Add(s.Name)));
-			BuiltinSignatures.GetRegisteredExtensions().ForEach(new ConsumerLambda<SignatureFactory>((s) => allAvailable.Add(s.Name)));
+			BuiltinSignatures.GetRegisteredExtensions().ForEach(new ConsumerLambda<ISignatureFactory>((s) => allAvailable.Add(s.Name)));
 			return allAvailable;
 		}
 	}
@@ -198,12 +202,12 @@ public class JGitClientSession : ClientSessionImpl {
 		// PubkeyAcceptedAlgorithms; see JGitPublicKeyAuthentication).
 		Set<string> resultSet = new LinkedHashSet<string>(defaultFactories);
 		resultSet.AddAll(finalFactories);
-		((SignatureFactoriesManager)this).SetSignatureFactoriesNames(resultSet);
+		((ISignatureFactoriesManager)this).SetSignatureFactoriesNames(resultSet);
 	}
 
-	protected override string ResolveAvailableSignaturesProposal(global::SshdSharp.Common.FactoryManager manager) {
-		List<string> defaultSignatures = ((SignatureFactoriesHolder)this).SignatureFactoriesNames;
-		global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((Session)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HostConfigEntry);
+	protected override string ResolveAvailableSignaturesProposal(IFactoryManager manager) {
+		List<string> defaultSignatures = ((ISignatureFactoriesHolder)this).SignatureFactoriesNames;
+		global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((ISession)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HostConfigEntry);
 		string algorithms = config.GetProperty(SshConstants.HostKeyAlgorithms);
 		if (!StringUtils.IsEmptyOrNull(algorithms)) {
 			List<string> result = ModifyAlgorithmList(defaultSignatures, AllAvailableSignatureAlgorithms, algorithms, SshConstants.HostKeyAlgorithms);
@@ -219,16 +223,16 @@ public class JGitClientSession : ClientSessionImpl {
 		}
 		// No HostKeyAlgorithms; using default -- change order to put existing
 		// keys first.
-		global::SshdSharp.Client.Keyverifier.ServerKeyVerifier verifier = ServerKeyVerifier;
-		if (verifier is ServerKeyLookup) {
-			SocketAddress remoteAddress = ResolvePeerAddress(((Session)this).ResolveAttribute<InetSocketAddress>(JGitSshClient.OriginalRemoteAddress));
-			List<PublicKey> allKnownKeys = ((ServerKeyLookup)verifier).Lookup(this, remoteAddress);
+		IServerKeyVerifier verifier = ServerKeyVerifier;
+		if (verifier is IServerKeyLookup) {
+			SocketAddress remoteAddress = ResolvePeerAddress(((ISession)this).ResolveAttribute<InetSocketAddress>(JGitSshClient.OriginalRemoteAddress));
+			List<PublicKey> allKnownKeys = ((IServerKeyLookup)verifier).Lookup(this, remoteAddress);
 			Set<string> reordered = new LinkedHashSet<string>();
 			foreach (PublicKey key in allKnownKeys) {
 				if (key != null) {
 					string keyType = KeyUtils.GetKeyType(key);
 					if (keyType != null) {
-						if (KeyPairProvider.SshRsa.Equals(keyType)) {
+						if (IKeyPairProvider.SshRsa.Equals(keyType)) {
 							// Add all available signatures for ssh-rsa.
 							reordered.Add(KeyUtils.RsaSha512KeyTypeAlias);
 							reordered.Add(KeyUtils.RsaSha256KeyTypeAlias);
@@ -256,22 +260,22 @@ public class JGitClientSession : ClientSessionImpl {
 	}
 
 	private List<string> DetermineKexProposal() {
-		List<KeyExchangeFactory> kexFactories = KeyExchangeFactories;
-		List<string> defaultKexMethods = NamedResource.GetNameList<KeyExchangeFactory>(kexFactories);
-		global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((Session)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HostConfigEntry);
+		List<IKeyExchangeFactory> kexFactories = KeyExchangeFactories;
+		List<string> defaultKexMethods = INamedResource.GetNameList<IKeyExchangeFactory>(kexFactories);
+		global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((ISession)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HostConfigEntry);
 		string algorithms = config.GetProperty(SshConstants.KexAlgorithms);
 		if (!StringUtils.IsEmptyOrNull(algorithms)) {
 			Set<string> allAvailable = new HashSet<string>();
 			BuiltinDHFactories.VALUES.ForEach(new ConsumerLambda<BuiltinDHFactories>((s) => allAvailable.Add(s.Name)));
-			BuiltinDHFactories.GetRegisteredExtensions().ForEach(new ConsumerLambda<DHFactory>((s) => allAvailable.Add(s.Name)));
+			BuiltinDHFactories.GetRegisteredExtensions().ForEach(new ConsumerLambda<IDHFactory>((s) => allAvailable.Add(s.Name)));
 			List<string> result = ModifyAlgorithmList(defaultKexMethods, allAvailable, algorithms, SshConstants.KexAlgorithms);
 			if (!result.IsEmpty()) {
 				// If new ones were added, update the installed factories
 				Set<string> configuredKexMethods = new HashSet<string>(defaultKexMethods);
-				List<KeyExchangeFactory> newKexFactories = new ArrayList<KeyExchangeFactory>();
+				List<IKeyExchangeFactory> newKexFactories = new ArrayList<IKeyExchangeFactory>();
 				result.ForEach(new ConsumerLambda<string>((name) => {
 					if (!configuredKexMethods.Contains(name)) {
-						DHFactory factory = BuiltinDHFactories.ResolveFactory(name);
+						IDHFactory factory = BuiltinDHFactories.ResolveFactory(name);
 						if (factory == null) {
 							// Should not occur here
 							if (log.IsDebugEnabled()) {
@@ -299,8 +303,8 @@ public class JGitClientSession : ClientSessionImpl {
 		//$NON-NLS-1$
 		if (isInitialKex) {
 			// First time
-			global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
-			if (extHandler != null && extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.Proposal)) {
+			IKexExtensionHandler extHandler = KexExtensionHandler;
+			if (extHandler != null && extHandler.IsKexExtensionsAvailable(this, IKexExtensionHandler.AvailabilityPhase.Proposal)) {
 				if (kexMethods.IsEmpty()) {
 					kexMethods = KexExtensions.ClientKexExtension;
 				}
@@ -316,24 +320,24 @@ public class JGitClientSession : ClientSessionImpl {
 		return kexMethods;
 	}
 
-	public override List<global::SshdSharp.Common.NamedFactory<Cipher>> CipherFactories {
+	public override List<global::SshdSharp.Common.INamedFactory<ICipher>> CipherFactories {
 		get {
 			if (ciphers == null) {
-				List<global::SshdSharp.Common.NamedFactory<Cipher>> defaultCiphers = base.CipherFactories;
-				global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((Session)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HostConfigEntry);
+				List<global::SshdSharp.Common.INamedFactory<ICipher>> defaultCiphers = base.CipherFactories;
+				global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((ISession)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HostConfigEntry);
 				string algorithms = config.GetProperty(SshConstants.Ciphers);
 				if (!StringUtils.IsEmptyOrNull(algorithms)) {
-					List<string> defaultCipherNames = defaultCiphers.Stream().Map<string>(new FunctionLambda<global::SshdSharp.Common.NamedFactory<Cipher>, string>((a0_) => a0_.Name)).Collect<ArrayList<string>, object>(Collectors.ToCollection<string, ArrayList<string>>(new SupplierLambda<ArrayList<string>>(() => new ArrayList<string>())));
+					List<string> defaultCipherNames = defaultCiphers.Stream().Map<string>(new FunctionLambda<global::SshdSharp.Common.INamedFactory<ICipher>, string>((a0_) => a0_.Name)).Collect<ArrayList<string>, object>(Collectors.ToCollection<string, ArrayList<string>>(new SupplierLambda<ArrayList<string>>(() => new ArrayList<string>())));
 					Set<string> allKnownCiphers = new HashSet<string>();
 					BuiltinCiphers.VALUES.Stream().Filter(new PredicateLambda<BuiltinCiphers>((c) => !ForbiddenCiphers.Contains(c))).Filter(new PredicateLambda<BuiltinCiphers>((a0_) => a0_.IsSupported)).ForEach(new ConsumerLambda<BuiltinCiphers>((c) => allKnownCiphers.Add(c.Name)));
-					BuiltinCiphers.GetRegisteredExtensions().Stream().Filter(new PredicateLambda<CipherFactory>((a0_) => a0_.IsSupported)).ForEach(new ConsumerLambda<CipherFactory>((c) => allKnownCiphers.Add(c.Name)));
+					BuiltinCiphers.GetRegisteredExtensions().Stream().Filter(new PredicateLambda<ICipherFactory>((a0_) => a0_.IsSupported)).ForEach(new ConsumerLambda<ICipherFactory>((c) => allKnownCiphers.Add(c.Name)));
 					List<string> sessionCipherNames = ModifyAlgorithmList(defaultCipherNames, allKnownCiphers, algorithms, SshConstants.Ciphers);
 					if (sessionCipherNames.IsEmpty()) {
 						log.Warn(MessageFormat.Format(SshdText.Get().configNoKnownAlgorithms, SshConstants.Ciphers, algorithms));
 						ciphers = defaultCiphers;
 					}
 					else {
-						List<global::SshdSharp.Common.NamedFactory<Cipher>> sessionCiphers = new ArrayList<global::SshdSharp.Common.NamedFactory<Cipher>>(sessionCipherNames.Size());
+						List<global::SshdSharp.Common.INamedFactory<ICipher>> sessionCiphers = new ArrayList<global::SshdSharp.Common.INamedFactory<ICipher>>(sessionCipherNames.Size());
 						sessionCipherNames.ForEach(new ConsumerLambda<string>((name) => sessionCiphers.Add(BuiltinCiphers.ResolveFactory(name))));
 						ciphers = sessionCiphers;
 					}
@@ -516,14 +520,14 @@ public class JGitClientSession : ClientSessionImpl {
 		return null;
 	}
 
-	public override T GetAttribute<T>(AttributeRepository.AttributeKey<T> key) {
+	public override T GetAttribute<T>(IAttributeRepository.AttributeKey<T> key) {
 		T value = base.GetAttribute<T>(key);
 		if (value == null) {
-			global::SshdSharp.Common.Io.IoSession ioSession = IoSession;
+			IIoSession ioSession = IoSession;
 			if (ioSession != null) {
-				object obj = ioSession.GetAttribute(typeof(AttributeRepository));
-				if (obj is AttributeRepository) {
-					AttributeRepository sessionAttributes = (AttributeRepository)obj;
+				object obj = ioSession.GetAttribute(typeof(IAttributeRepository));
+				if (obj is IAttributeRepository) {
+					IAttributeRepository sessionAttributes = (IAttributeRepository)obj;
 					value = sessionAttributes.ResolveAttribute<T>(key);
 				}
 			}
@@ -531,13 +535,13 @@ public class JGitClientSession : ClientSessionImpl {
 		return value;
 	}
 
-	public override PropertyResolver ParentPropertyResolver {
+	public override IPropertyResolver ParentPropertyResolver {
 		get {
-			global::SshdSharp.Common.Io.IoSession ioSession = IoSession;
+			IIoSession ioSession = IoSession;
 			if (ioSession != null) {
-				object obj = ioSession.GetAttribute(typeof(AttributeRepository));
-				if (obj is PropertyResolver) {
-					return (PropertyResolver)obj;
+				object obj = ioSession.GetAttribute(typeof(IAttributeRepository));
+				if (obj is IPropertyResolver) {
+					return (IPropertyResolver)obj;
 				}
 			}
 			return base.ParentPropertyResolver;
@@ -545,34 +549,34 @@ public class JGitClientSession : ClientSessionImpl {
 	}
 
 	/// <summary>
-	/// An <see cref="AttributeRepository"/> that chains together two other attribute
+	/// An <see cref="IAttributeRepository"/> that chains together two other attribute
 	/// sources in a hierarchy.
 	/// </summary>
-	public class ChainingAttributes : AttributeRepository {
-		internal readonly AttributeRepository @delegate;
+	public class ChainingAttributes : IAttributeRepository {
+		internal readonly IAttributeRepository @delegate;
 
-		internal readonly AttributeRepository parent;
+		internal readonly IAttributeRepository parent;
 
 		/// <summary>Create a new <see cref="JGitClientSession.ChainingAttributes"/> attribute source.</summary>
 		/// <param name="self">to search for attributes first</param>
 		/// <param name="parent">to search for attributes if not found in <c>self</c></param>
-		public ChainingAttributes(AttributeRepository self, AttributeRepository parent) {
+		public ChainingAttributes(IAttributeRepository self, IAttributeRepository parent) {
 			this.@delegate = self;
 			this.parent = parent;
 		}
 
 		public virtual int AttributesCount => @delegate.AttributesCount;
 
-		public virtual T GetAttribute<T>(AttributeRepository.AttributeKey<T> key) {
-			return @delegate.GetAttribute<T>(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key));
+		public virtual T GetAttribute<T>(IAttributeRepository.AttributeKey<T> key) {
+			return @delegate.GetAttribute<T>(Objects.RequireNonNull<IAttributeRepository.AttributeKey<T>>(key));
 		}
 
 		public virtual Collection<object> AttributeKeys() {
 			return @delegate.AttributeKeys();
 		}
 
-		public virtual T ResolveAttribute<T>(AttributeRepository.AttributeKey<T> key) {
-			T value = GetAttribute<T>(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key));
+		public virtual T ResolveAttribute<T>(IAttributeRepository.AttributeKey<T> key) {
+			T value = GetAttribute<T>(Objects.RequireNonNull<IAttributeRepository.AttributeKey<T>>(key));
 			if (value == null) {
 				return parent.GetAttribute<T>(key);
 			}
@@ -582,14 +586,14 @@ public class JGitClientSession : ClientSessionImpl {
 
 	/// <summary>
 	/// A <see cref="JGitClientSession.ChainingAttributes"/> repository that doubles as a
-	/// <see cref="PropertyResolver"/>. The property map can be set via the attribute
+	/// <see cref="IPropertyResolver"/>. The property map can be set via the attribute
 	/// key <see cref="JGitClientSession.SessionAttributes.PROPERTIES"/>.
 	/// </summary>
-	public class SessionAttributes : JGitClientSession.ChainingAttributes, PropertyResolver {
+	public class SessionAttributes : JGitClientSession.ChainingAttributes, IPropertyResolver {
 		/// <summary>Key for storing a map of properties in the attributes.</summary>
-		public static readonly AttributeRepository.AttributeKey<Map<string, object>> PROPERTIES = new AttributeRepository.AttributeKey<Map<string, object>>();
+		public static readonly IAttributeRepository.AttributeKey<Map<string, object>> PROPERTIES = new IAttributeRepository.AttributeKey<Map<string, object>>();
 
-		internal readonly PropertyResolver parentProperties;
+		internal readonly IPropertyResolver parentProperties;
 
 		/// <summary>
 		/// Creates a new <see cref="JGitClientSession.SessionAttributes"/> attribute and property
@@ -598,11 +602,11 @@ public class JGitClientSession : ClientSessionImpl {
 		/// <param name="self">to search for attributes first</param>
 		/// <param name="parent">to search for attributes if not found in <c>self</c></param>
 		/// <param name="parentProperties">to search for properties if not found in <c>self</c></param>
-		public SessionAttributes(AttributeRepository self, AttributeRepository parent, PropertyResolver parentProperties) : base(self, parent) {
+		public SessionAttributes(IAttributeRepository self, IAttributeRepository parent, IPropertyResolver parentProperties) : base(self, parent) {
 			this.parentProperties = parentProperties;
 		}
 
-		public virtual PropertyResolver ParentPropertyResolver => parentProperties;
+		public virtual IPropertyResolver ParentPropertyResolver => parentProperties;
 
 		public virtual Map<string, object> Properties {
 			get {

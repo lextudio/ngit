@@ -11,7 +11,7 @@ namespace NGit.Attributes;
 
 using Sharpen;
 using FastIgnoreRule = NGit.Ignore.FastIgnoreRule;
-using IMatcher = NGit.Ignore.IMatcher;
+using IIMatcher = NGit.Ignore.IIMatcher;
 using InvalidPatternException = NGit.Errors.InvalidPatternException;
 using PathMatcher = NGit.Ignore.Internal.PathMatcher;
 
@@ -74,7 +74,7 @@ public class AttributesRule {
 
 	private readonly bool dirOnly;
 
-	private readonly IMatcher matcher;
+	private readonly IIMatcher matcher;
 
 	/// <summary>
 	/// Create a new attribute rule with the given pattern. Assumes that the
@@ -113,7 +113,7 @@ public class AttributesRule {
 			pattern = "/" + pattern;
 			//$NON-NLS-1$
 		}
-		IMatcher candidateMatcher = IMatcher.NoMatch;
+		IIMatcher candidateMatcher = IIMatcher.NoMatch;
 		try {
 			candidateMatcher = PathMatcher.CreatePathMatcher(pattern, Character.ValueOf(FastIgnoreRule.PathSeparator), dirOnly);
 		}

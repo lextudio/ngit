@@ -27,16 +27,16 @@ public sealed class SignatureVerifiers {
 
 	[Sharpen.JavaName("SSH_PREFIX")] private static readonly byte[] SshPrefix = Constants.SshSignaturePrefix.GetBytes(StandardCharsets.US_ASCII);
 
-	[Sharpen.JavaName("FACTORIES")] private static readonly Map<GpgConfig.GpgFormat, SignatureVerifierFactory> Factories = LoadSignatureVerifiers();
+	[Sharpen.JavaName("FACTORIES")] private static readonly Map<GpgConfig.GpgFormat, ISignatureVerifierFactory> Factories = LoadSignatureVerifiers();
 
-	[Sharpen.JavaName("VERIFIERS")] private static readonly Map<GpgConfig.GpgFormat, SignatureVerifier> Verifiers = new ConcurrentHashMap<GpgConfig.GpgFormat, SignatureVerifier>();
+	[Sharpen.JavaName("VERIFIERS")] private static readonly Map<GpgConfig.GpgFormat, ISignatureVerifier> Verifiers = new ConcurrentHashMap<GpgConfig.GpgFormat, ISignatureVerifier>();
 
-	private static Map<GpgConfig.GpgFormat, SignatureVerifierFactory> LoadSignatureVerifiers() {
-		Map<GpgConfig.GpgFormat, SignatureVerifierFactory> result = new EnumMap<GpgConfig.GpgFormat, SignatureVerifierFactory>(typeof(GpgConfig.GpgFormat));
+	private static Map<GpgConfig.GpgFormat, ISignatureVerifierFactory> LoadSignatureVerifiers() {
+		Map<GpgConfig.GpgFormat, ISignatureVerifierFactory> result = new EnumMap<GpgConfig.GpgFormat, ISignatureVerifierFactory>(typeof(GpgConfig.GpgFormat));
 		try {
-			foreach (SignatureVerifierFactory factory in ServiceLoader.Load<SignatureVerifierFactory>(typeof(SignatureVerifierFactory))) {
+			foreach (ISignatureVerifierFactory factory in ServiceLoader.Load<ISignatureVerifierFactory>(typeof(ISignatureVerifierFactory))) {
 				GpgConfig.GpgFormat format = factory.Type;
-				SignatureVerifierFactory existing = result.Get(format);
+				ISignatureVerifierFactory existing = result.Get(format);
 				if (existing != null) {
 					Log.Warn("{}", MessageFormat.Format(JGitText.Get().signatureServiceConflict, "SignatureVerifierFactory", format, ((object)existing).GetType().GetCanonicalName(), ((object)factory).GetType().GetCanonicalName()));
 				}
@@ -56,14 +56,14 @@ public sealed class SignatureVerifiers {
 	}
 
 	/// <summary>
-	/// Retrieves a <see cref="Signer"/> that can produce signatures of the given type
+	/// Retrieves a <see cref="ISigner"/> that can produce signatures of the given type
 	/// <c>format</c>.
 	/// </summary>
 	/// <param name="format"><see cref="GpgConfig.GpgFormat"/> the signer must support</param>
-	/// <returns>a <see cref="Signer"/>, or <c>null</c> if none is available</returns>
-	public static SignatureVerifier Get(GpgConfig.GpgFormat format) {
-		return Verifiers.ComputeIfAbsent(format, new FunctionLambda<GpgConfig.GpgFormat, SignatureVerifier>((f) => {
-			SignatureVerifierFactory factory = Factories.Get(format);
+	/// <returns>a <see cref="ISigner"/>, or <c>null</c> if none is available</returns>
+	public static ISignatureVerifier Get(GpgConfig.GpgFormat format) {
+		return Verifiers.ComputeIfAbsent(format, new FunctionLambda<GpgConfig.GpgFormat, ISignatureVerifier>((f) => {
+			ISignatureVerifierFactory factory = Factories.Get(format);
 			if (factory == null) {
 				return null;
 			}
@@ -74,12 +74,12 @@ public sealed class SignatureVerifiers {
 	/// <summary>Sets a specific signature verifier to use for a specific signature type.</summary>
 	/// <param name="format">signature type to set the <c>verifier</c> for</param>
 	/// <param name="verifier">
-	/// the <see cref="SignatureVerifier"/> to use for signatures of type
+	/// the <see cref="ISignatureVerifier"/> to use for signatures of type
 	///            <c>format</c>; if <c>null</c>, a default implementation, if
 	///            available, may be used.
 	/// </param>
-	public static void Set(GpgConfig.GpgFormat format, SignatureVerifier verifier) {
-		SignatureVerifier previous;
+	public static void Set(GpgConfig.GpgFormat format, ISignatureVerifier verifier) {
+		ISignatureVerifier previous;
 		if (verifier == null) {
 			previous = Verifiers.Remove(format);
 		}
@@ -96,13 +96,13 @@ public sealed class SignatureVerifiers {
 	/// <param name="config">the <see cref="GpgConfig"/> to use</param>
 	/// <param name="object">to verify</param>
 	/// <returns>
-	/// a <see cref="SignatureVerifier.SignatureVerification"/> describing the
+	/// a <see cref="ISignatureVerifier.SignatureVerification"/> describing the
 	///         outcome of the verification, or <c>null</c> if the object does
 	///         not have a signature of a known type
 	/// </returns>
 	/// <exception cref="System.IO.IOException">if an error occurs getting a public key</exception>
 	/// <exception cref="JGitInternalException">if signature verification fails</exception>
-	public static SignatureVerifier.SignatureVerification Verify(Repository repository, GpgConfig config, RevObject @object) {
+	public static ISignatureVerifier.SignatureVerification Verify(Repository repository, GpgConfig config, RevObject @object) {
 		if (@object is RevCommit) {
 			RevCommit commit = (RevCommit)@object;
 			byte[] signatureData = commit.RawGpgSignature;
@@ -149,18 +149,18 @@ public sealed class SignatureVerifiers {
 	/// <param name="data">to verify the signature of</param>
 	/// <param name="signature">the given signature of the <c>data</c></param>
 	/// <returns>
-	/// a <see cref="SignatureVerifier.SignatureVerification"/> describing the
+	/// a <see cref="ISignatureVerifier.SignatureVerification"/> describing the
 	///         outcome of the verification, or <c>null</c> if the signature
 	///         type is unknown
 	/// </returns>
 	/// <exception cref="System.IO.IOException">if an error occurs getting a public key</exception>
 	/// <exception cref="JGitInternalException">if signature verification fails</exception>
-	public static SignatureVerifier.SignatureVerification Verify(Repository repository, GpgConfig config, byte[] data, byte[] signature) {
+	public static ISignatureVerifier.SignatureVerification Verify(Repository repository, GpgConfig config, byte[] data, byte[] signature) {
 		GpgConfig.GpgFormat format = GetFormat(signature);
 		if (format == null) {
 			return null;
 		}
-		SignatureVerifier verifier = Get(format);
+		ISignatureVerifier verifier = Get(format);
 		if (verifier == null) {
 			return null;
 		}

@@ -16,28 +16,28 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BuiltinSignatures = SshdSharp.Common.Signature.BuiltinSignatures;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using CanceledException = NGit.Api.Errors.CanceledException;
-using Connector = NGit.Transport.Sshd.Agent.Connector;
-using ConnectorFactory = NGit.Transport.Sshd.Agent.ConnectorFactory;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using FS = NGit.Util.FS;
 using GpgConfig = NGit.GpgConfig;
 using GpgSignature = NGit.GpgSignature;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
-using KeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.KeyPairResourceParser;
-using KeyPasswordProvider = NGit.Transport.Sshd.KeyPasswordProvider;
+using IConnector = NGit.Transport.Sshd.Agent.IConnector;
+using IConnectorFactory = NGit.Transport.Sshd.Agent.IConnectorFactory;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using IKeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.IKeyPairResourceParser;
+using IKeyPasswordProvider = NGit.Transport.Sshd.IKeyPasswordProvider;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
+using IPublicKeyEntryResolver = SshdSharp.Common.Config.Keys.IPublicKeyEntryResolver;
+using IPublicKeyIdentity = SshdSharp.Client.Auth.Pubkey.IPublicKeyIdentity;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
+using ISignature = SshdSharp.Common.Signature.ISignature;
+using ISigner = NGit.ISigner;
 using KeyPasswordProviderFactory = NGit.Transport.Sshd.KeyPasswordProviderFactory;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using PasswordProviderWrapper = NGit.Internal.Transport.Sshd.PasswordProviderWrapper;
 using PersonIdent = NGit.PersonIdent;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
-using PublicKeyEntryResolver = SshdSharp.Common.Config.Keys.PublicKeyEntryResolver;
-using PublicKeyIdentity = SshdSharp.Client.Auth.Pubkey.PublicKeyIdentity;
 using Repository = NGit.Repository;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
-using Signature = SshdSharp.Common.Signature.Signature;
-using Signer = NGit.Signer;
 using SshAgentClient = NGit.Internal.Transport.Sshd.Agent.SshAgentClient;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 using StringUtils = NGit.Util.StringUtils;
@@ -45,9 +45,9 @@ using SystemReader = NGit.Util.SystemReader;
 using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 using UnsupportedSigningFormatException = NGit.Api.Errors.UnsupportedSigningFormatException;
 
-/// <summary>A <see cref="Signer"/> to create SSH signatures.</summary>
+/// <summary>A <see cref="ISigner"/> to create SSH signatures.</summary>
 /// <seealso href="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.sshsig"/>
-public class SshSigner : Signer {
+public class SshSigner : ISigner {
 	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(SshSigner));
 
 	[Sharpen.JavaName("GIT_KEY_PREFIX")] private const string GitKeyPrefix = "key::";
@@ -85,7 +85,7 @@ public class SshSigner : Signer {
 			// this: there might be older command implementations (like just
 			// calling "ssh-add -L") that return keys without prefix.
 		}
-		PublicKeyIdentity identity;
+		IPublicKeyIdentity identity;
 		try {
 			identity = GetIdentity(key, committer, credentialsProvider);
 		}
@@ -94,13 +94,13 @@ public class SshSigner : Signer {
 		}
 		string algorithm = KeyUtils.GetKeyType(identity.KeyIdentity.GetPublic());
 		switch (algorithm) {
-		case KeyPairProvider.SshDss:
-		case KeyPairProvider.SshDssCert:
+		case IKeyPairProvider.SshDss:
+		case IKeyPairProvider.SshDssCert:
 			throw new UnsupportedSigningFormatException(SshdText.Get().signInvalidKeyDSA);
-		case KeyPairProvider.SshRsa:
+		case IKeyPairProvider.SshRsa:
 			algorithm = KeyUtils.RsaSha512KeyTypeAlias;
 			break;
-		case KeyPairProvider.SshRsaCert:
+		case IKeyPairProvider.SshRsaCert:
 			algorithm = KeyUtils.RsaSha512CertTypeAlias;
 			break;
 		default:
@@ -192,7 +192,7 @@ public class SshSigner : Signer {
 		//$NON-NLS-1$
 	}
 
-	private static PublicKeyIdentity GetIdentity(string signingKey, PersonIdent committer, CredentialsProvider credentials) {
+	private static IPublicKeyIdentity GetIdentity(string signingKey, PersonIdent committer, CredentialsProvider credentials) {
 		if (StringUtils.IsEmptyOrNull(signingKey)) {
 			throw new System.ArgumentException(SshdText.Get().signNoSigningKey);
 		}
@@ -200,14 +200,14 @@ public class SshSigner : Signer {
 		PrivateKey privateKey = null;
 		File keyFile = null;
 		if (signingKey.StartsWithOrdinal(GitKeyPrefix)) {
-			publicKey = PublicKeyEntry.ParsePublicKeyEntry(signingKey.Substring(GitKeyPrefix.Length)).ResolvePublicKey(null, Collections.EmptyMap<string, string>(), PublicKeyEntryResolver.Failing);
+			publicKey = PublicKeyEntry.ParsePublicKeyEntry(signingKey.Substring(GitKeyPrefix.Length)).ResolvePublicKey(null, Collections.EmptyMap<string, string>(), IPublicKeyEntryResolver.Failing);
 		}
 		else if (signingKey.StartsWithOrdinal("~/") || signingKey.StartsWithOrdinal('~' + File.separator)) {
 			keyFile = new File(FS.Detected.UserHome(), signingKey.Substring(2));
 		}
 		else {
 			try {
-				publicKey = PublicKeyEntry.ParsePublicKeyEntry(signingKey).ResolvePublicKey(null, Collections.EmptyMap<string, string>(), PublicKeyEntryResolver.Failing);
+				publicKey = PublicKeyEntry.ParsePublicKeyEntry(signingKey).ResolvePublicKey(null, Collections.EmptyMap<string, string>(), IPublicKeyEntryResolver.Failing);
 			}
 			catch (System.ArgumentException e) {
 				// Ignore and try to read as a file
@@ -233,7 +233,7 @@ public class SshSigner : Signer {
 							}
 							else {
 								PublicKey original = publicKey;
-								if (publicKey is OpenSshCertificate cert) {
+								if (publicKey is IOpenSshCertificate cert) {
 									original = cert.CertPubKey;
 								}
 								if (KeyUtils.CompareKeys(original, pk)) {
@@ -260,7 +260,7 @@ public class SshSigner : Signer {
 		if (publicKey == null) {
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().signNoPublicKey, signingKey));
 		}
-		if (publicKey is OpenSshCertificate cert_1) {
+		if (publicKey is IOpenSshCertificate cert_1) {
 			string message = SshCertificateUtils.Verify(cert_1, committer.WhenAsInstant);
 			if (message != null) {
 				throw new System.IO.IOException(message);
@@ -311,11 +311,11 @@ public class SshSigner : Signer {
 		if (!Files.IsRegularFile(path)) {
 			return null;
 		}
-		KeyPairResourceParser parser = SecurityUtils.GetKeyPairResourceParser();
+		IKeyPairResourceParser parser = SecurityUtils.GetKeyPairResourceParser();
 		if (parser != null) {
 			PasswordProviderWrapper provider = null;
 			if (credentials != null) {
-				provider = new PasswordProviderWrapper(new SupplierLambda<KeyPasswordProvider>(() => KeyPasswordProviderFactory.GetInstance().Apply(credentials)));
+				provider = new PasswordProviderWrapper(new SupplierLambda<IKeyPasswordProvider>(() => KeyPasswordProviderFactory.GetInstance().Apply(credentials)));
 			}
 			try {
 				Collection<KeyPair> keyPairs = parser.LoadKeyPairs(null, path, provider);
@@ -364,7 +364,7 @@ public class SshSigner : Signer {
 		return !(StringUtils.IsEmptyOrNull(key) && StringUtils.IsEmptyOrNull(config.SshDefaultKeyCommand));
 	}
 
-	internal class KeyPairIdentity : PublicKeyIdentity {
+	internal class KeyPairIdentity : IPublicKeyIdentity {
 		internal readonly KeyPair pair;
 
 		internal KeyPairIdentity(KeyPair pair) {
@@ -373,12 +373,12 @@ public class SshSigner : Signer {
 
 		public virtual KeyPair KeyIdentity => pair;
 
-		public virtual Map.Entry<string, byte[]> Sign(SessionContext session, string algo, byte[] data) {
+		public virtual Map.Entry<string, byte[]> Sign(ISessionContext session, string algo, byte[] data) {
 			BuiltinSignatures factory = BuiltinSignatures.FromFactoryName(algo);
 			if (factory == null || !factory.IsSupported) {
 				throw new GeneralSecurityException(MessageFormat.Format(SshdText.Get().signUnknownSignatureAlgorithm, algo));
 			}
-			Signature signer = factory.Create();
+			ISignature signer = factory.Create();
 			signer.InitSigner(null, pair.GetPrivate());
 			signer.Update(null, data);
 			return new AbstractMap.SimpleImmutableEntry<string, byte[]>(factory.Name, signer.Sign(null));
@@ -389,9 +389,9 @@ public class SshSigner : Signer {
 		internal AgentIdentity(PublicKey publicKey) : base(new KeyPair(publicKey, null)) {
 		}
 
-		public override Map.Entry<string, byte[]> Sign(SessionContext session, string algo, byte[] data) {
-			ConnectorFactory factory = ConnectorFactory.GetDefault();
-			Connector connector = factory == null ? null : factory.Create("", null);
+		public override Map.Entry<string, byte[]> Sign(ISessionContext session, string algo, byte[] data) {
+			IConnectorFactory factory = IConnectorFactory.GetDefault();
+			IConnector connector = factory == null ? null : factory.Create("", null);
 			//$NON-NLS-1$
 			if (connector == null) {
 				throw new System.IO.IOException(SshdText.Get().signNoAgent);

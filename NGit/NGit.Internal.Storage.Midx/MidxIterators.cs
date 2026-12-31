@@ -10,8 +10,8 @@
 namespace NGit.Internal.Storage.Midx;
 
 using Sharpen;
+using IPackIndex = NGit.Internal.Storage.File.IPackIndex;
 using MutableObjectId = NGit.MutableObjectId;
-using PackIndex = NGit.Internal.Storage.File.PackIndex;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 
 /// <summary>Helpers for midx iterators</summary>
@@ -26,7 +26,7 @@ public sealed class MidxIterators {
 	/// a midx iterator that returns the objects of the pack index in the
 	///         original iterator order
 	/// </returns>
-	public static MultiPackIndex.MidxIterator FromPackIndexIterator(string packName, PackIndex idx) {
+	public static IMultiPackIndex.IMidxIterator FromPackIndexIterator(string packName, IPackIndex idx) {
 		return new MidxIterators.MidxIteratorOverPackIndex(packName, idx);
 	}
 
@@ -37,7 +37,7 @@ public sealed class MidxIterators {
 	/// <param name="packName">pack name this iterator is going over</param>
 	/// <param name="objects">objects in the pack, sorted in SHA-1 order</param>
 	/// <returns>a midx iterator that returns the objects in list order</returns>
-	public static MultiPackIndex.MidxIterator FromObjectsToPack<T0_>(string packName, List<T0_> objects) where T0_ : PackedObjectInfo {
+	public static IMultiPackIndex.IMidxIterator FromObjectsToPack<T0_>(string packName, List<T0_> objects) where T0_ : PackedObjectInfo {
 		return new MidxIterators.MidxIteratorOverObjectsToPack(packName, Collections.ListOf<PackedObjectInfo>(objects));
 	}
 
@@ -56,7 +56,7 @@ public sealed class MidxIterators {
 	/// iterator covers 3 packs, packIds of the second iterator are increased by
 	/// 3.</para>
 	/// </remarks>
-	public static MultiPackIndex.MidxIterator Join(List<MultiPackIndex.MidxIterator> iterators) {
+	public static IMultiPackIndex.IMidxIterator Join(List<IMultiPackIndex.IMidxIterator> iterators) {
 		return new MidxIterators.JoinMidxIterator(iterators);
 	}
 
@@ -66,7 +66,7 @@ public sealed class MidxIterators {
 	///            duplicates, the first one is returned and others skipped.
 	/// </param>
 	/// <returns>iterator without duplicates.</returns>
-	public static MultiPackIndex.MidxIterator Dedup(MultiPackIndex.MidxIterator source) {
+	public static IMultiPackIndex.IMidxIterator Dedup(IMultiPackIndex.IMidxIterator source) {
 		return new MidxIterators.DedupMidxIterator(source);
 	}
 
@@ -74,24 +74,24 @@ public sealed class MidxIterators {
 	}
 
 	/// <summary>Convert a PackIndex iterator into a MidxIterator</summary>
-	internal class MidxIteratorOverPackIndex : MultiPackIndex.MidxIterator {
+	internal class MidxIteratorOverPackIndex : IMultiPackIndex.IMidxIterator {
 		internal readonly List<string> packNames;
 
-		internal readonly PackIndex idx;
+		internal readonly IPackIndex idx;
 
-		internal Iterator<PackIndex.MutableEntry> idxIt;
+		internal Iterator<IPackIndex.MutableEntry> idxIt;
 
 		internal bool peeked;
 
-		internal readonly MultiPackIndex.MutableEntry entry = new MultiPackIndex.MutableEntry();
+		internal readonly IMultiPackIndex.MutableEntry entry = new IMultiPackIndex.MutableEntry();
 
-		internal MidxIteratorOverPackIndex(string packName, PackIndex idx) {
+		internal MidxIteratorOverPackIndex(string packName, IPackIndex idx) {
 			this.packNames = List.Of<string>(packName);
 			this.idx = idx;
 			this.idxIt = idx.Iterator();
 		}
 
-		public virtual MultiPackIndex.MutableEntry Peek() {
+		public virtual IMultiPackIndex.MutableEntry Peek() {
 			if (peeked) {
 				return entry;
 			}
@@ -109,7 +109,7 @@ public sealed class MidxIterators {
 			return idxIt.HasNext();
 		}
 
-		public virtual MultiPackIndex.MutableEntry Next() {
+		public virtual IMultiPackIndex.MutableEntry Next() {
 			if (peeked) {
 				peeked = false;
 				return entry;
@@ -119,7 +119,7 @@ public sealed class MidxIterators {
 		}
 
 		internal void ReadNext() {
-			PackIndex.MutableEntry idx = idxIt.Next();
+			IPackIndex.MutableEntry idx = idxIt.Next();
 			idx.CopyOidTo(entry.oid);
 			entry.packOffset.SetValues(0, idx.Offset);
 		}
@@ -132,21 +132,21 @@ public sealed class MidxIterators {
 	}
 
 	/// <summary>Convert a SHA-1 sorted list of PackedObjectInfo into a MidxIterator</summary>
-	internal class MidxIteratorOverObjectsToPack : MultiPackIndex.MidxIterator {
+	internal class MidxIteratorOverObjectsToPack : IMultiPackIndex.IMidxIterator {
 		internal readonly List<string> packNames;
 
 		internal readonly List<PackedObjectInfo> objects;
 
 		internal int position;
 
-		internal readonly MultiPackIndex.MutableEntry entry = new MultiPackIndex.MutableEntry();
+		internal readonly IMultiPackIndex.MutableEntry entry = new IMultiPackIndex.MutableEntry();
 
 		internal MidxIteratorOverObjectsToPack(string packName, List<PackedObjectInfo> objects) {
 			this.packNames = List.Of<string>(packName);
 			this.objects = objects;
 		}
 
-		public virtual MultiPackIndex.MutableEntry Peek() {
+		public virtual IMultiPackIndex.MutableEntry Peek() {
 			if (position >= objects.Size()) {
 				throw new NoSuchElementException();
 			}
@@ -160,7 +160,7 @@ public sealed class MidxIterators {
 			return position < objects.Size();
 		}
 
-		public virtual MultiPackIndex.MutableEntry Next() {
+		public virtual IMultiPackIndex.MutableEntry Next() {
 			if (position >= objects.Size()) {
 				throw new NoSuchElementException();
 			}
@@ -179,43 +179,43 @@ public sealed class MidxIterators {
 		}
 	}
 
-	internal class JoinMidxIterator : MultiPackIndex.MidxIterator {
+	internal class JoinMidxIterator : IMultiPackIndex.IMidxIterator {
 		internal readonly List<string> packNames;
 
-		internal readonly List<MultiPackIndex.MidxIterator> indexIterators;
+		internal readonly List<IMultiPackIndex.IMidxIterator> indexIterators;
 
 		internal readonly int[] packCountAgg;
 
-		internal readonly MultiPackIndex.MutableEntry local = new MultiPackIndex.MutableEntry();
+		internal readonly IMultiPackIndex.MutableEntry local = new IMultiPackIndex.MutableEntry();
 
-		public JoinMidxIterator(List<MultiPackIndex.MidxIterator> indexIterators) {
+		public JoinMidxIterator(List<IMultiPackIndex.IMidxIterator> indexIterators) {
 			this.indexIterators = indexIterators;
 			packCountAgg = new int[indexIterators.Size()];
 			for (int i = 1; i < indexIterators.Size(); i++) {
 				packCountAgg[i] = indexIterators.Get(i - 1).PackNames.Size() + packCountAgg[i - 1];
 			}
-			packNames = indexIterators.Stream().Map<List<string>>(new FunctionLambda<MultiPackIndex.MidxIterator, List<string>>((a0_) => a0_.PackNames)).FlatMap<string>(new FunctionLambda<List<string>, Stream<string>>((a0_) => a0_.Stream())).ToList();
+			packNames = indexIterators.Stream().Map<List<string>>(new FunctionLambda<IMultiPackIndex.IMidxIterator, List<string>>((a0_) => a0_.PackNames)).FlatMap<string>(new FunctionLambda<List<string>, Stream<string>>((a0_) => a0_.Stream())).ToList();
 		}
 
-		public virtual MultiPackIndex.MutableEntry Peek() {
+		public virtual IMultiPackIndex.MutableEntry Peek() {
 			int p = Best();
-			MultiPackIndex.MidxIterator it = indexIterators.Get(p);
+			IMultiPackIndex.IMidxIterator it = indexIterators.Get(p);
 			return ShiftPackId(it.Peek(), packCountAgg[p]);
 		}
 
 		public virtual List<string> PackNames => packNames;
 
 		public virtual bool HasNext() {
-			return indexIterators.Stream().AnyMatch(new PredicateLambda<MultiPackIndex.MidxIterator>((a0_) => a0_.HasNext()));
+			return indexIterators.Stream().AnyMatch(new PredicateLambda<IMultiPackIndex.IMidxIterator>((a0_) => a0_.HasNext()));
 		}
 
-		public virtual MultiPackIndex.MutableEntry Next() {
+		public virtual IMultiPackIndex.MutableEntry Next() {
 			int p = Best();
-			MultiPackIndex.MidxIterator it = indexIterators.Get(p);
+			IMultiPackIndex.IMidxIterator it = indexIterators.Get(p);
 			return ShiftPackId(it.Next(), packCountAgg[p]);
 		}
 
-		internal MultiPackIndex.MutableEntry ShiftPackId(MultiPackIndex.MutableEntry entry, int shift) {
+		internal IMultiPackIndex.MutableEntry ShiftPackId(IMultiPackIndex.MutableEntry entry, int shift) {
 			local.Fill(entry, shift);
 			return local;
 		}
@@ -223,9 +223,9 @@ public sealed class MidxIterators {
 		internal int Best() {
 			int winnerPos = -1;
 			int winnerPackShift = 0;
-			MultiPackIndex.MidxIterator winner = null;
+			IMultiPackIndex.IMidxIterator winner = null;
 			for (int index = 0; index < indexIterators.Size(); index++) {
-				MultiPackIndex.MidxIterator current = indexIterators.Get(index);
+				IMultiPackIndex.IMidxIterator current = indexIterators.Get(index);
 				if (!current.HasNext()) {
 					continue;
 				}
@@ -241,7 +241,7 @@ public sealed class MidxIterators {
 			return winnerPos;
 		}
 
-		internal static int CompareEntries(MultiPackIndex.MutableEntry a, int aPackShift, MultiPackIndex.MutableEntry b, int bPackShift) {
+		internal static int CompareEntries(IMultiPackIndex.MutableEntry a, int aPackShift, IMultiPackIndex.MutableEntry b, int bPackShift) {
 			int cmp = a.oid.CompareTo(b.oid);
 			if (cmp != 0) {
 				return cmp;
@@ -250,31 +250,31 @@ public sealed class MidxIterators {
 		}
 
 		public virtual void Reset() {
-			indexIterators.Stream().ForEach(new ConsumerLambda<MultiPackIndex.MidxIterator>((a0_) => a0_.Reset()));
+			indexIterators.Stream().ForEach(new ConsumerLambda<IMultiPackIndex.IMidxIterator>((a0_) => a0_.Reset()));
 			local.Clear();
 		}
 	}
 
-	internal class DedupMidxIterator : MultiPackIndex.MidxIterator {
-		internal readonly MultiPackIndex.MidxIterator src;
+	internal class DedupMidxIterator : IMultiPackIndex.IMidxIterator {
+		internal readonly IMultiPackIndex.IMidxIterator src;
 
 		internal readonly MutableObjectId lastOid = new MutableObjectId();
 
-		internal MultiPackIndex.MutableEntry next;
+		internal IMultiPackIndex.MutableEntry next;
 
-		internal readonly MultiPackIndex.MutableEntry copy = new MultiPackIndex.MutableEntry();
+		internal readonly IMultiPackIndex.MutableEntry copy = new IMultiPackIndex.MutableEntry();
 
 		/// <summary>
 		/// Iterator over sorted by sha1 entries that removes duplicates choosing
 		/// the first one found.
 		/// </summary>
 		/// <param name="src">iterator in sha1 order</param>
-		internal DedupMidxIterator(MultiPackIndex.MidxIterator src) {
+		internal DedupMidxIterator(IMultiPackIndex.IMidxIterator src) {
 			this.src = src;
 			ReadNext();
 		}
 
-		public virtual MultiPackIndex.MutableEntry Peek() {
+		public virtual IMultiPackIndex.MutableEntry Peek() {
 			return next;
 		}
 
@@ -284,7 +284,7 @@ public sealed class MidxIterators {
 			return next != null;
 		}
 
-		public virtual MultiPackIndex.MutableEntry Next() {
+		public virtual IMultiPackIndex.MutableEntry Next() {
 			copy.Fill(next, 0);
 			ReadNext();
 			return copy;

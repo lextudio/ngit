@@ -14,7 +14,7 @@ using Sharpen;
 
 /// <summary>Describes a modification made to a repository.</summary>
 /// <typeparam name="T">type of listener this event dispatches to.</typeparam>
-public abstract class RepositoryEvent<T> where T : RepositoryListener {
+public abstract class RepositoryEvent<T> where T : IRepositoryListener {
 	internal global::NGit.Repository repository;
 
 	/// <summary>Get the repository that was changed</summary>

@@ -105,7 +105,7 @@ public class HttpConfig {
 
 	//$NON-NLS-1$
 	/// <summary>Config values for http.followRedirect.</summary>
-	public class HttpRedirectMode : Sharpen.Enum, Config.ConfigEnum {
+	public class HttpRedirectMode : Sharpen.Enum, Config.IConfigEnum {
 		/// <summary>Always follow redirects (up to the http.maxRedirects limit).</summary>
 		[Sharpen.JavaName("TRUE")] public static readonly HttpRedirectMode True = (HttpRedirectMode)new HttpRedirectMode("true").Init("TRUE", 0);
 

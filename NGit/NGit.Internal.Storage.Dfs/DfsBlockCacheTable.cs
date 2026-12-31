@@ -12,7 +12,8 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 
 /// <summary>Block cache table.</summary>
-public interface DfsBlockCacheTable {
+[Sharpen.JavaName("DfsBlockCacheTable")]
+public interface IDfsBlockCacheTable {
 	/// <summary>Quickly check if the cache contains block 0 of the given stream.</summary>
 	/// <param name="key">the file to check.</param>
 	/// <returns>true if block 0 (the first block) is in the cache.</returns>
@@ -30,7 +31,7 @@ public interface DfsBlockCacheTable {
 	/// <param name="fileChannel">supplier for channel to read <c>pack</c>.</param>
 	/// <returns>the object reference.</returns>
 	/// <exception cref="System.IO.IOException">the reference was not in the cache and could not be loaded.</exception>
-	DfsBlock GetOrLoad(BlockBasedFile file, long position, DfsReader dfsReader, DfsBlockCache.ReadableChannelSupplier fileChannel);
+	DfsBlock GetOrLoad(BlockBasedFile file, long position, DfsReader dfsReader, DfsBlockCache.IReadableChannelSupplier fileChannel);
 
 	/// <summary>Look up a cached object, creating and loading it if it doesn't exist.</summary>
 	/// <param name="key">the stream key of the pack.</param>
@@ -38,7 +39,7 @@ public interface DfsBlockCacheTable {
 	/// <param name="loader">the function to load the reference.</param>
 	/// <returns>the object reference.</returns>
 	/// <exception cref="System.IO.IOException">the reference was not in the cache and could not be loaded.</exception>
-	DfsBlockCache.Ref<T> GetOrLoadRef<T>(DfsStreamKey key, long position, DfsBlockCache.RefLoader<T> loader);
+	DfsBlockCache.Ref<T> GetOrLoadRef<T>(DfsStreamKey key, long position, DfsBlockCache.IRefLoader<T> loader);
 
 	/// <summary>Put a block in the block cache.</summary>
 	/// <param name="v">the block to put in the cache.</param>
@@ -77,23 +78,24 @@ public interface DfsBlockCacheTable {
 	/// <returns>the object identified by (key, position).</returns>
 	T Get<T>(DfsStreamKey key, long position);
 
-	/// <summary>Get the list of <see cref="DfsBlockCacheTable.BlockCacheStats"/> held by this cache.</summary>
-	/// <returns>the list of <see cref="DfsBlockCacheTable.BlockCacheStats"/> held by this cache.</returns>
+	/// <summary>Get the list of <see cref="IDfsBlockCacheTable.IBlockCacheStats"/> held by this cache.</summary>
+	/// <returns>the list of <see cref="IDfsBlockCacheTable.IBlockCacheStats"/> held by this cache.</returns>
 	/// <remarks>
-	/// The returned list has a <see cref="DfsBlockCacheTable.BlockCacheStats"/> per configured cache
-	/// table, with a minimum of 1 <see cref="DfsBlockCacheTable.BlockCacheStats"/> object returned.
+	/// The returned list has a <see cref="IDfsBlockCacheTable.IBlockCacheStats"/> per configured cache
+	/// table, with a minimum of 1 <see cref="IDfsBlockCacheTable.IBlockCacheStats"/> object returned.
 	///
 	/// Use <see cref="AggregatedBlockCacheStats"/> to combine the results of the stats
 	/// in the list for an aggregated view of the cache's stats.
 	/// </remarks>
-	List<DfsBlockCacheTable.BlockCacheStats> GetBlockCacheStats();
+	List<IDfsBlockCacheTable.IBlockCacheStats> GetBlockCacheStats();
 
 	/// <summary>Get the name of the table.</summary>
 	/// <value>this table's name.</value>
 	string Name { get; }
 
 	/// <summary>Provides methods used with Block Cache statistics.</summary>
-	public interface BlockCacheStats {
+	[Sharpen.JavaName("BlockCacheStats")]
+	public interface IBlockCacheStats {
 		/// <summary>Get the name of the block cache generating this instance.</summary>
 		/// <value>this cache's name.</value>
 		string Name { get; }

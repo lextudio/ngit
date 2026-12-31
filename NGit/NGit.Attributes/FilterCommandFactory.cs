@@ -16,7 +16,8 @@ using Repository = NGit.Repository;
 /// The factory responsible for creating instances of
 /// <see cref="FilterCommand"/>.
 /// </summary>
-public interface FilterCommandFactory {
+[Sharpen.JavaName("FilterCommandFactory")]
+public interface IFilterCommandFactory {
 	/// <summary>Create a new <see cref="FilterCommand"/>.</summary>
 	/// <param name="db">the repository this command should work on</param>
 	/// <param name="in">the <c>java.io.InputStream</c> this command should read from</param>
@@ -29,7 +30,7 @@ public interface FilterCommandFactory {
 	FilterCommand Create(Repository db, InputStream @in, OutputStream @out);
 }
 
-public sealed class FilterCommandFactoryLambda(System.Func<Repository, InputStream, OutputStream, FilterCommand> body) : FilterCommandFactory {
+public sealed class FilterCommandFactoryLambda(System.Func<Repository, InputStream, OutputStream, FilterCommand> body) : IFilterCommandFactory {
 	public FilterCommand Create(Repository a0, InputStream a1, OutputStream a2) {
 		return body(a0, a1, a2);
 	}

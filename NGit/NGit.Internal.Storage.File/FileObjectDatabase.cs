@@ -12,6 +12,7 @@ namespace NGit.Internal.Storage.File;
 using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
+using ICommitGraph = NGit.Internal.Storage.Commitgraph.ICommitGraph;
 using ObjectDatabase = NGit.ObjectDatabase;
 using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
@@ -72,5 +73,5 @@ public abstract class FileObjectDatabase : ObjectDatabase {
 
 	public abstract Collection<Pack> Packs { get; }
 
-	public abstract Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph { get; }
+	public abstract Optional<ICommitGraph> CommitGraph { get; }
 }

@@ -10,8 +10,8 @@
 namespace NGit.Internal.Transport.Sshd;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
-using Signature = SshdSharp.Common.Signature.Signature;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using ISignature = SshdSharp.Common.Signature.ISignature;
 using UserAuthPublicKey = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKey;
 using UserAuthPublicKeyFactory = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKeyFactory;
 
@@ -23,7 +23,7 @@ public class JGitPublicKeyAuthFactory : UserAuthPublicKeyFactory {
 	private JGitPublicKeyAuthFactory() {
 	}
 
-	public override UserAuthPublicKey CreateUserAuth(ClientSession session) {
+	public override UserAuthPublicKey CreateUserAuth(IClientSession session) {
 		return new JGitPublicKeyAuthentication(SignatureFactories);
 	}
 }

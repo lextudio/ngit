@@ -12,7 +12,7 @@ namespace NGit;
 using Sharpen;
 
 /// <summary>
-/// Wrapper around the general <see cref="ProgressMonitor"/> to
+/// Wrapper around the general <see cref="IProgressMonitor"/> to
 /// make it thread safe.
 ///
 /// Updates to the underlying ProgressMonitor are made only from the thread that
@@ -24,8 +24,8 @@ using Sharpen;
 /// may be invoked from a worker thread. All other methods of the ProgressMonitor
 /// interface can only be called from the thread that allocates this wrapper.
 /// </summary>
-public class ThreadSafeProgressMonitor : ProgressMonitor {
-	private readonly ProgressMonitor pm;
+public class ThreadSafeProgressMonitor : IProgressMonitor {
+	private readonly IProgressMonitor pm;
 
 	private readonly ReentrantLock @lock;
 
@@ -39,7 +39,7 @@ public class ThreadSafeProgressMonitor : ProgressMonitor {
 
 	/// <summary>Wrap a ProgressMonitor to be thread safe.</summary>
 	/// <param name="pm">the underlying monitor to receive events.</param>
-	public ThreadSafeProgressMonitor(ProgressMonitor pm) {
+	public ThreadSafeProgressMonitor(IProgressMonitor pm) {
 		this.pm = pm;
 		this.@lock = new ReentrantLock();
 		this.mainThread = Thread.CurrentThread();

@@ -18,6 +18,7 @@ using Constants = NGit.Constants;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using CountingOutputStream = NGit.Util.Io.CountingOutputStream;
 using IO = NGit.Util.IO;
+using IPackIndex = NGit.Internal.Storage.File.IPackIndex;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
 using LargeObjectException = NGit.Errors.LargeObjectException;
@@ -28,7 +29,6 @@ using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
 using ObjectStream = NGit.ObjectStream;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
-using PackIndex = NGit.Internal.Storage.File.PackIndex;
 using PackObjectSizeIndexWriter = NGit.Internal.Storage.File.PackObjectSizeIndexWriter;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 using SHA1 = NGit.Util.Sha1.SHA1;
@@ -158,7 +158,7 @@ public class DfsInserter : ObjectInserter {
 		packOut.Close();
 		packOut = null;
 		SortObjectsById();
-		PackIndex index = WritePackIndex(packDsc, packHash, objectList);
+		IPackIndex index = WritePackIndex(packDsc, packHash, objectList);
 		WriteObjectSizeIndex(packDsc, objectList);
 		db.CommitPack(Collections.SingletonList<DfsPackDescription>(packDsc), null);
 		rollback = false;
@@ -260,20 +260,20 @@ public class DfsInserter : ObjectInserter {
 		return null;
 	}
 
-	internal virtual PackIndex WritePackIndex(DfsPackDescription pack, byte[] packHash, List<PackedObjectInfo> list) {
+	internal virtual IPackIndex WritePackIndex(DfsPackDescription pack, byte[] packHash, List<PackedObjectInfo> list) {
 		pack.SetIndexVersion(IndexVersion);
 		pack.SetObjectCount(list.Size());
 		// If there are less than 58,000 objects, the entire index fits in under
 		// 2 MiB. Callers will probably need the index immediately, so buffer
 		// the index in process and load from the buffer.
-		PackIndex packIndex = null;
+		IPackIndex packIndex = null;
 		using (TemporaryBuffer.Heap buf = MaybeGetTemporaryBuffer(list))
 		using (DfsOutputStream os = db.WriteFile(pack, PackExt.Index))
 		using (CountingOutputStream cnt = new CountingOutputStream(os))
 		{
 			if (buf != null) {
 				Index(buf, packHash, list);
-				packIndex = PackIndex.Read(buf.OpenInputStream());
+				packIndex = IPackIndex.Read(buf.OpenInputStream());
 				buf.WriteTo(cnt, null);
 			}
 			else {

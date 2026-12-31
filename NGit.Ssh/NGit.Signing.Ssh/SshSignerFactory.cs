@@ -11,15 +11,15 @@ namespace NGit.Signing.Ssh;
 
 using Sharpen;
 using GpgConfig = NGit.GpgConfig;
-using Signer = NGit.Signer;
-using SignerFactory = NGit.SignerFactory;
+using ISigner = NGit.ISigner;
+using ISignerFactory = NGit.ISignerFactory;
 using SshSigner = NGit.Internal.Signing.Ssh.SshSigner;
 
 /// <summary>Factory creating <see cref="SshSigner"/>s.</summary>
-public sealed class SshSignerFactory : SignerFactory {
+public sealed class SshSignerFactory : ISignerFactory {
 	public GpgConfig.GpgFormat Type => GpgConfig.GpgFormat.Ssh;
 
-	public Signer Create() {
+	public ISigner Create() {
 		return new SshSigner();
 	}
 }

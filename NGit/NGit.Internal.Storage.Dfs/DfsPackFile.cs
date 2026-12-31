@@ -15,30 +15,30 @@ using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
 using BinaryDelta = NGit.Internal.Storage.Pack.BinaryDelta;
-using BitmapIndex = NGit.BitmapIndex;
 using ChangedPathFilter = NGit.Internal.Storage.Commitgraph.ChangedPathFilter;
-using CommitGraph = NGit.Internal.Storage.Commitgraph.CommitGraph;
 using CommitGraphLoader = NGit.Internal.Storage.Commitgraph.CommitGraphLoader;
 using Config = NGit.Config;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
+using IBitmapIndex = NGit.IBitmapIndex;
+using ICommitGraph = NGit.Internal.Storage.Commitgraph.ICommitGraph;
+using IObjectIdSet = NGit.IObjectIdSet;
+using IPackBitmapIndex = NGit.Internal.Storage.File.IPackBitmapIndex;
+using IPackIndex = NGit.Internal.Storage.File.IPackIndex;
+using IPackObjectSizeIndex = NGit.Internal.Storage.File.IPackObjectSizeIndex;
+using IPackReverseIndex = NGit.Internal.Storage.File.IPackReverseIndex;
 using JGitText = NGit.Internal.JGitText;
 using LargeObjectException = NGit.Errors.LargeObjectException;
 using LongList = NGit.Util.LongList;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
-using ObjectIdSet = NGit.ObjectIdSet;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
-using PackBitmapIndex = NGit.Internal.Storage.File.PackBitmapIndex;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
-using PackIndex = NGit.Internal.Storage.File.PackIndex;
 using PackInvalidException = NGit.Errors.PackInvalidException;
-using PackObjectSizeIndex = NGit.Internal.Storage.File.PackObjectSizeIndex;
 using PackObjectSizeIndexLoader = NGit.Internal.Storage.File.PackObjectSizeIndexLoader;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
-using PackReverseIndex = NGit.Internal.Storage.File.PackReverseIndex;
 using PackReverseIndexFactory = NGit.Internal.Storage.File.PackReverseIndexFactory;
 using Repository = NGit.Repository;
 using StoredObjectRepresentation = NGit.Internal.Storage.Pack.StoredObjectRepresentation;
@@ -55,27 +55,27 @@ public class DfsPackFile : BlockBasedFile {
 	/// <summary>Order objects by offset</summary>
 	[Sharpen.JavaName("OFFSET_SORT")] protected internal static readonly Comparator<DfsObjectToPack> OffsetSort = new ComparatorLambda<DfsObjectToPack>((a, b) => Long.Signum(a.Offset - b.Offset));
 
-	/// <summary>Loader for the default file-based <see cref="PackBitmapIndex"/> implementation.</summary>
-	[Sharpen.JavaName("DEFAULT_BITMAP_LOADER")] public static readonly DfsPackFile.PackBitmapIndexLoader DefaultBitmapLoader = new DfsPackFile.StreamPackBitmapIndexLoader();
+	/// <summary>Loader for the default file-based <see cref="IPackBitmapIndex"/> implementation.</summary>
+	[Sharpen.JavaName("DEFAULT_BITMAP_LOADER")] public static readonly DfsPackFile.IPackBitmapIndexLoader DefaultBitmapLoader = new DfsPackFile.StreamPackBitmapIndexLoader();
 
 	/// <summary>Index mapping <see cref="ObjectId"/> to position within the pack stream.</summary>
-	private volatile PackIndex index;
+	private volatile IPackIndex index;
 
 	/// <summary>Reverse version of <c>index</c> mapping position to <see cref="ObjectId"/>.</summary>
-	private volatile PackReverseIndex reverseIndex;
+	private volatile IPackReverseIndex reverseIndex;
 
 	/// <summary>Index of compressed bitmap mapping entire object graph.</summary>
-	private volatile PackBitmapIndex bitmapIndex;
+	private volatile IPackBitmapIndex bitmapIndex;
 
 	/// <summary>Index of compressed commit graph mapping entire object graph.</summary>
-	private volatile CommitGraph commitGraph;
+	private volatile ICommitGraph commitGraph;
 
-	private readonly DfsPackFile.PackBitmapIndexLoader bitmapLoader;
+	private readonly DfsPackFile.IPackBitmapIndexLoader bitmapLoader;
 
 	/// <summary>Index by size</summary>
 	private bool objectSizeIndexLoadAttempted;
 
-	private volatile PackObjectSizeIndex objectSizeIndex;
+	private volatile IPackObjectSizeIndex objectSizeIndex;
 
 	/// <summary>Objects we have tried to read, and discovered to be corrupt.</summary>
 	/// <remarks>
@@ -88,7 +88,7 @@ public class DfsPackFile : BlockBasedFile {
 	/// <summary>Lock for <c>corruptObjects</c>.</summary>
 	private readonly object corruptObjectsLock = new object();
 
-	private readonly DfsPackFile.IndexFactory indexFactory;
+	private readonly DfsPackFile.IIndexFactory indexFactory;
 
 	/// <summary>Returns the indexes for this pack.</summary>
 	/// <remarks>
@@ -99,14 +99,16 @@ public class DfsPackFile : BlockBasedFile {
 	/// Implementations decide if/how to cache the indexes. The calling
 	/// DfsPackFile will keep the reference to the index as long as it needs it.</para>
 	/// </remarks>
-	public interface IndexFactory {
+	[Sharpen.JavaName("IndexFactory")]
+	public interface IIndexFactory {
 		/// <summary>Take care of loading the primary and reverse indexes for this pack.</summary>
-		public interface PackIndexes {
+		[Sharpen.JavaName("PackIndexes")]
+		public interface IPackIndexes {
 			/// <summary>Load the primary index for the pack.</summary>
 			/// <param name="ctx">reader to find the raw bytes</param>
 			/// <returns>a primary index</returns>
 			/// <exception cref="System.IO.IOException">a problem finding/parsing the index</exception>
-			PackIndex Index(DfsReader ctx);
+			IPackIndex Index(DfsReader ctx);
 
 			/// <summary>Load the reverse index of the pack</summary>
 			/// <param name="ctx">reader to find the raw bytes</param>
@@ -116,16 +118,16 @@ public class DfsPackFile : BlockBasedFile {
 			/// </param>
 			/// <returns>the reverse index of the pack</returns>
 			/// <exception cref="System.IO.IOException">a problem finding/parsing the reverse index</exception>
-			PackReverseIndex ReverseIndex(DfsReader ctx, PackIndex idx);
+			IPackReverseIndex ReverseIndex(DfsReader ctx, IPackIndex idx);
 		}
 
 		/// <summary>Returns a provider of the primary and reverse indexes of this pack</summary>
-		/// <returns>an implementation of the <see cref="DfsPackFile.IndexFactory.PackIndexes"/> interface</returns>
-		DfsPackFile.IndexFactory.PackIndexes GetPackIndexes();
+		/// <returns>an implementation of the <see cref="DfsPackFile.IIndexFactory.IPackIndexes"/> interface</returns>
+		DfsPackFile.IIndexFactory.IPackIndexes GetPackIndexes();
 	}
 
-	public sealed class IndexFactoryLambda(System.Func<DfsPackFile.IndexFactory.PackIndexes> body) : IndexFactory {
-		public DfsPackFile.IndexFactory.PackIndexes GetPackIndexes() {
+	public sealed class IndexFactoryLambda(System.Func<DfsPackFile.IIndexFactory.IPackIndexes> body) : IIndexFactory {
+		public DfsPackFile.IIndexFactory.IPackIndexes GetPackIndexes() {
 			return body();
 		}
 	}
@@ -141,7 +143,7 @@ public class DfsPackFile : BlockBasedFile {
 	/// <param name="desc">description of the pack within the DFS</param>
 	/// <param name="bitmapLoader">loader to get the bitmaps of this pack (if any)</param>
 	/// <param name="indexFactory">an IndexFactory to get references to the indexes of this pack</param>
-	public DfsPackFile(DfsBlockCache cache, DfsPackDescription desc, DfsPackFile.PackBitmapIndexLoader bitmapLoader, DfsPackFile.IndexFactory indexFactory) : base(cache, desc, PackExt.Pack) {
+	public DfsPackFile(DfsBlockCache cache, DfsPackDescription desc, DfsPackFile.IPackBitmapIndexLoader bitmapLoader, DfsPackFile.IIndexFactory indexFactory) : base(cache, desc, PackExt.Pack) {
 		int bs = desc.GetBlockSize(PackExt.Pack);
 		if (bs > 0) {
 			SetBlockSize(bs);
@@ -160,8 +162,8 @@ public class DfsPackFile : BlockBasedFile {
 	/// <value>whether the pack index file is loaded and cached in memory.</value>
 	public virtual bool IsIndexLoaded => index != null;
 
-	internal virtual void SetPackIndex(PackIndex idx) {
-		cache.PutRef<PackIndex>(desc.GetStreamKey(PackExt.Index), idx.GetMemorySize(), idx);
+	internal virtual void SetPackIndex(IPackIndex idx) {
+		cache.PutRef<IPackIndex>(desc.GetStreamKey(PackExt.Index), idx.GetMemorySize(), idx);
 		index = idx;
 	}
 
@@ -173,7 +175,7 @@ public class DfsPackFile : BlockBasedFile {
 	/// To use when the caller only needs to check inclusion (without specific
 	/// order or getting offsets).
 	/// </remarks>
-	public virtual ObjectIdSet AsObjectIdSet(DfsReader ctx) {
+	public virtual IObjectIdSet AsObjectIdSet(DfsReader ctx) {
 		return GetPackIndex(ctx);
 	}
 
@@ -184,14 +186,14 @@ public class DfsPackFile : BlockBasedFile {
 	/// </param>
 	/// <returns>the PackIndex.</returns>
 	/// <exception cref="System.IO.IOException">the pack index is not available, or is corrupt.</exception>
-	public virtual PackIndex GetPackIndex(DfsReader ctx) {
+	public virtual IPackIndex GetPackIndex(DfsReader ctx) {
 		if (index != null) {
 			return index;
 		}
 		if (invalid) {
 			throw new PackInvalidException(FileName, invalidatingCause);
 		}
-		Repository.GetGlobalListenerList().Dispatch<BeforeDfsPackIndexLoadedListener>(new BeforeDfsPackIndexLoadedEvent(this));
+		Repository.GetGlobalListenerList().Dispatch<IBeforeDfsPackIndexLoadedListener>(new BeforeDfsPackIndexLoadedEvent(this));
 		try {
 			index = indexFactory.GetPackIndexes().Index(ctx);
 			if (index == null) {
@@ -217,7 +219,7 @@ public class DfsPackFile : BlockBasedFile {
 	/// </param>
 	/// <returns>the BitmapIndex.</returns>
 	/// <exception cref="System.IO.IOException">the bitmap index is not available, or is corrupt.</exception>
-	public virtual PackBitmapIndex GetBitmapIndex(DfsReader ctx) {
+	public virtual IPackBitmapIndex GetBitmapIndex(DfsReader ctx) {
 		if (invalid || IsGarbage || !bitmapLoader.HasBitmaps(desc)) {
 			return null;
 		}
@@ -225,7 +227,7 @@ public class DfsPackFile : BlockBasedFile {
 			return bitmapIndex;
 		}
 		if (!bitmapLoader.KeepInDfs(desc)) {
-			DfsPackFile.PackBitmapIndexLoader.LoadResult result = bitmapLoader.LoadPackBitmapIndex(ctx, this);
+			DfsPackFile.IPackBitmapIndexLoader.LoadResult result = bitmapLoader.LoadPackBitmapIndex(ctx, this);
 			if (bitmapIndex == null && result.bitmapIndex != null) {
 				bitmapIndex = result.bitmapIndex;
 			}
@@ -233,14 +235,14 @@ public class DfsPackFile : BlockBasedFile {
 		}
 		DfsStreamKey bitmapKey = desc.GetStreamKey(PackExt.BitmapIndex);
 		AtomicBoolean cacheHit = new AtomicBoolean(true);
-		DfsBlockCache.Ref<PackBitmapIndex> idxref = cache.GetOrLoadRef<PackBitmapIndex>(bitmapKey, RefPosition, new DfsBlockCache.RefLoaderLambda<PackBitmapIndex>(() => {
+		DfsBlockCache.Ref<IPackBitmapIndex> idxref = cache.GetOrLoadRef<IPackBitmapIndex>(bitmapKey, RefPosition, new DfsBlockCache.RefLoaderLambda<IPackBitmapIndex>(() => {
 			cacheHit.Set(false);
 			return LoadBitmapIndex(ctx, bitmapKey);
 		}));
 		if (cacheHit.Get()) {
 			ctx.stats.bitmapCacheHit++;
 		}
-		PackBitmapIndex bmidx = idxref.Get();
+		IPackBitmapIndex bmidx = idxref.Get();
 		if (bitmapIndex == null && bmidx != null) {
 			bitmapIndex = bmidx;
 		}
@@ -254,11 +256,11 @@ public class DfsPackFile : BlockBasedFile {
 	///            the index is not already loaded in memory.
 	/// </param>
 	/// <returns>
-	/// <see cref="CommitGraph"/>,
+	/// <see cref="ICommitGraph"/>,
 	///         null if pack doesn't have it.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">the Commit Graph is not available, or is corrupt.</exception>
-	public virtual CommitGraph GetCommitGraph(DfsReader ctx) {
+	public virtual ICommitGraph GetCommitGraph(DfsReader ctx) {
 		if (invalid || IsGarbage || !desc.HasFileExt(PackExt.CommitGraph)) {
 			return null;
 		}
@@ -268,14 +270,14 @@ public class DfsPackFile : BlockBasedFile {
 		}
 		DfsStreamKey commitGraphKey = desc.GetStreamKey(PackExt.CommitGraph);
 		AtomicBoolean cacheHit = new AtomicBoolean(true);
-		DfsBlockCache.Ref<CommitGraph> cgref = cache.GetOrLoadRef<CommitGraph>(commitGraphKey, RefPosition, new DfsBlockCache.RefLoaderLambda<CommitGraph>(() => {
+		DfsBlockCache.Ref<ICommitGraph> cgref = cache.GetOrLoadRef<ICommitGraph>(commitGraphKey, RefPosition, new DfsBlockCache.RefLoaderLambda<ICommitGraph>(() => {
 			cacheHit.Set(false);
 			return LoadCommitGraph(ctx, commitGraphKey, changedPathsVersion);
 		}));
 		if (cacheHit.Get()) {
 			ctx.stats.commitGraphCacheHit++;
 		}
-		CommitGraph cg = cgref.Get();
+		ICommitGraph cg = cgref.Get();
 		if (commitGraph == null && cg != null) {
 			commitGraph = cg;
 		}
@@ -290,7 +292,7 @@ public class DfsPackFile : BlockBasedFile {
 	/// </param>
 	/// <returns>the PackReverseIndex</returns>
 	/// <exception cref="System.IO.IOException">the pack index is not available, or is corrupt</exception>
-	public virtual PackReverseIndex GetReverseIdx(DfsReader ctx) {
+	public virtual IPackReverseIndex GetReverseIdx(DfsReader ctx) {
 		if (reverseIndex != null) {
 			return reverseIndex;
 		}
@@ -303,7 +305,7 @@ public class DfsPackFile : BlockBasedFile {
 		return reverseIndex;
 	}
 
-	private PackObjectSizeIndex GetObjectSizeIndex(DfsReader ctx) {
+	private IPackObjectSizeIndex GetObjectSizeIndex(DfsReader ctx) {
 		if (objectSizeIndex != null) {
 			return objectSizeIndex;
 		}
@@ -314,14 +316,14 @@ public class DfsPackFile : BlockBasedFile {
 		DfsStreamKey objSizeKey = desc.GetStreamKey(PackExt.ObjectSizeIndex);
 		AtomicBoolean cacheHit = new AtomicBoolean(true);
 		try {
-			DfsBlockCache.Ref<PackObjectSizeIndex> sizeIdxRef = cache.GetOrLoadRef<PackObjectSizeIndex>(objSizeKey, RefPosition, new DfsBlockCache.RefLoaderLambda<PackObjectSizeIndex>(() => {
+			DfsBlockCache.Ref<IPackObjectSizeIndex> sizeIdxRef = cache.GetOrLoadRef<IPackObjectSizeIndex>(objSizeKey, RefPosition, new DfsBlockCache.RefLoaderLambda<IPackObjectSizeIndex>(() => {
 				cacheHit.Set(false);
 				return LoadObjectSizeIndex(ctx, objSizeKey);
 			}));
 			if (cacheHit.Get()) {
 				ctx.stats.objectSizeIndexCacheHit++;
 			}
-			PackObjectSizeIndex sizeIdx = sizeIdxRef.Get();
+			IPackObjectSizeIndex sizeIdx = sizeIdxRef.Get();
 			if (objectSizeIndex == null && sizeIdx != null) {
 				objectSizeIndex = sizeIdx;
 			}
@@ -428,7 +430,7 @@ public class DfsPackFile : BlockBasedFile {
 			ctx.Pin(this, 0);
 			ctx.Unpin();
 		}
-		using (ReadableChannel rc = ctx.db.OpenFile(desc, PackExt.Pack))
+		using (IReadableChannel rc = ctx.db.OpenFile(desc, PackExt.Pack))
 		{
 			int sz = ctx.Options.StreamPackBufferSize;
 			if (sz > 0) {
@@ -444,7 +446,7 @@ public class DfsPackFile : BlockBasedFile {
 		}
 	}
 
-	private void CopyPackThroughCache(PackOutputStream @out, DfsReader ctx, ReadableChannel rc) {
+	private void CopyPackThroughCache(PackOutputStream @out, DfsReader ctx, IReadableChannel rc) {
 		long position = 12;
 		long remaining = length - (12 + 20);
 		while (0 < remaining) {
@@ -460,7 +462,7 @@ public class DfsPackFile : BlockBasedFile {
 		}
 	}
 
-	private long CopyPackBypassCache(PackOutputStream @out, ReadableChannel rc) {
+	private long CopyPackBypassCache(PackOutputStream @out, IReadableChannel rc) {
 		ByteBuffer buf = NewCopyBuffer(@out, rc);
 		long position = 12;
 		long remaining = length - (12 + 20);
@@ -496,7 +498,7 @@ public class DfsPackFile : BlockBasedFile {
 		return position;
 	}
 
-	private ByteBuffer NewCopyBuffer(PackOutputStream @out, ReadableChannel rc) {
+	private ByteBuffer NewCopyBuffer(PackOutputStream @out, IReadableChannel rc) {
 		int bs = BlockSize(rc);
 		byte[] copyBuf = @out.CopyBuffer;
 		if (bs > copyBuf.Length) {
@@ -1001,7 +1003,7 @@ public class DfsPackFile : BlockBasedFile {
 	/// <returns>minimum size for indexing in bytes</returns>
 	/// <exception cref="System.IO.IOException">no object size index or a problem loading it.</exception>
 	internal virtual int GetObjectSizeIndexThreshold(DfsReader ctx) {
-		PackObjectSizeIndex idx = GetObjectSizeIndex(ctx);
+		IPackObjectSizeIndex idx = GetObjectSizeIndex(ctx);
 		if (idx == null) {
 			throw new System.IO.IOException("Asking threshold of non-existing obj-size");
 			//$NON-NLS-1$
@@ -1040,7 +1042,7 @@ public class DfsPackFile : BlockBasedFile {
 			throw new System.ArgumentException("Invalid index position");
 			//$NON-NLS-1$
 		}
-		PackObjectSizeIndex sizeIdx = GetObjectSizeIndex(ctx);
+		IPackObjectSizeIndex sizeIdx = GetObjectSizeIndex(ctx);
 		if (sizeIdx == null) {
 			throw new System.InvalidOperationException("Asking indexed size from a pack without object size index");
 			//$NON-NLS-1$
@@ -1063,8 +1065,8 @@ public class DfsPackFile : BlockBasedFile {
 	/// </para><para>
 	/// The list could contain more than one pack in the multipack-index case.</para>
 	/// </remarks>
-	internal virtual List<DfsPackFile> FullyIncludedIn(DfsReader ctx, BitmapIndex.BitmapBuilder need) {
-		PackBitmapIndex bi = this.GetBitmapIndex(ctx);
+	internal virtual List<DfsPackFile> FullyIncludedIn(DfsReader ctx, IBitmapIndex.IBitmapBuilder need) {
+		IPackBitmapIndex bi = this.GetBitmapIndex(ctx);
 		if (bi != null && need.RemoveAllOrNone(bi)) {
 			return Collections.SingletonList<DfsPackFile>(this);
 		}
@@ -1094,7 +1096,7 @@ public class DfsPackFile : BlockBasedFile {
 	/// <param name="ctx">a reader</param>
 	/// <param name="rev">reverse index of this pack</param>
 	/// <exception cref="System.IO.IOException">an error reading the object from disk</exception>
-	internal virtual void FillRepresentation(DfsObjectRepresentation r, long offset, DfsReader ctx, PackReverseIndex rev) {
+	internal virtual void FillRepresentation(DfsObjectRepresentation r, long offset, DfsReader ctx, IPackReverseIndex rev) {
 		r.offset = offset;
 		byte[] ib = ctx.tempId;
 		ReadFully(offset, ib, 0, 20, ctx);
@@ -1168,13 +1170,13 @@ public class DfsPackFile : BlockBasedFile {
 		}
 	}
 
-	private DfsBlockCache.Ref<PackObjectSizeIndex> LoadObjectSizeIndex(DfsReader ctx, DfsStreamKey objectSizeIndexKey) {
+	private DfsBlockCache.Ref<IPackObjectSizeIndex> LoadObjectSizeIndex(DfsReader ctx, DfsStreamKey objectSizeIndexKey) {
 		ctx.stats.readObjectSizeIndex++;
 		long start = JavaSystem.NanoTime();
 		long size = 0;
 		System.Exception parsingError = null;
 		try {
-			using (ReadableChannel rc = ctx.db.OpenFile(desc, PackExt.ObjectSizeIndex))
+			using (IReadableChannel rc = ctx.db.OpenFile(desc, PackExt.ObjectSizeIndex))
 			{
 				try {
 					objectSizeIndex = PackObjectSizeIndexLoader.Load(AlignTo8kBlocks(rc));
@@ -1187,34 +1189,34 @@ public class DfsPackFile : BlockBasedFile {
 		}
 		catch (System.IO.IOException e) {
 			// No object size index in this pack
-			return new DfsBlockCache.Ref<PackObjectSizeIndex>(objectSizeIndexKey, RefPosition, 0, null);
+			return new DfsBlockCache.Ref<IPackObjectSizeIndex>(objectSizeIndexKey, RefPosition, 0, null);
 		}
 		if (parsingError != null) {
 			throw new System.IO.IOException(MessageFormat.Format(DfsText.Get().shortReadOfIndex, desc.GetFileName(PackExt.ObjectSizeIndex)), parsingError);
 		}
 		ctx.stats.readObjectSizeIndexBytes += size;
 		ctx.stats.readObjectSizeIndexMicros += BlockBasedFile.ElapsedMicros(start);
-		return new DfsBlockCache.Ref<PackObjectSizeIndex>(objectSizeIndexKey, RefPosition, size, objectSizeIndex);
+		return new DfsBlockCache.Ref<IPackObjectSizeIndex>(objectSizeIndexKey, RefPosition, size, objectSizeIndex);
 	}
 
-	private DfsBlockCache.Ref<PackBitmapIndex> LoadBitmapIndex(DfsReader ctx, DfsStreamKey bitmapKey) {
+	private DfsBlockCache.Ref<IPackBitmapIndex> LoadBitmapIndex(DfsReader ctx, DfsStreamKey bitmapKey) {
 		ctx.stats.readBitmap++;
 		long start = JavaSystem.NanoTime();
-		DfsPackFile.PackBitmapIndexLoader.LoadResult result = bitmapLoader.LoadPackBitmapIndex(ctx, this);
+		DfsPackFile.IPackBitmapIndexLoader.LoadResult result = bitmapLoader.LoadPackBitmapIndex(ctx, this);
 		bitmapIndex = result.bitmapIndex;
 		ctx.stats.readBitmapIdxBytes += result.bytesRead;
 		ctx.stats.readBitmapIdxMicros += BlockBasedFile.ElapsedMicros(start);
-		return new DfsBlockCache.Ref<PackBitmapIndex>(bitmapKey, RefPosition, result.bytesRead, result.bitmapIndex);
+		return new DfsBlockCache.Ref<IPackBitmapIndex>(bitmapKey, RefPosition, result.bytesRead, result.bitmapIndex);
 	}
 
-	private DfsBlockCache.Ref<CommitGraph> LoadCommitGraph(DfsReader ctx, DfsStreamKey cgkey, int changedPathsVersion) {
+	private DfsBlockCache.Ref<ICommitGraph> LoadCommitGraph(DfsReader ctx, DfsStreamKey cgkey, int changedPathsVersion) {
 		ctx.stats.readCommitGraph++;
 		long start = JavaSystem.NanoTime();
 		try {
-			using (ReadableChannel rc = ctx.db.OpenFile(desc, PackExt.CommitGraph))
+			using (IReadableChannel rc = ctx.db.OpenFile(desc, PackExt.CommitGraph))
 			{
 				long size;
-				CommitGraph cg;
+				ICommitGraph cg;
 				try {
 					// We always load changedPathsFilters. When disabled with 0,
 					// caller hides them with a wrapper
@@ -1226,7 +1228,7 @@ public class DfsPackFile : BlockBasedFile {
 					ctx.stats.readCommitGraphMicros += BlockBasedFile.ElapsedMicros(start);
 				}
 				commitGraph = cg;
-				return new DfsBlockCache.Ref<CommitGraph>(cgkey, RefPosition, size, cg);
+				return new DfsBlockCache.Ref<ICommitGraph>(cgkey, RefPosition, size, cg);
 			}
 		}
 		catch (System.IO.IOException e) {
@@ -1247,7 +1249,7 @@ public class DfsPackFile : BlockBasedFile {
 		}
 	}
 
-	internal static InputStream AlignTo8kBlocks(ReadableChannel rc) {
+	internal static InputStream AlignTo8kBlocks(IReadableChannel rc) {
 		// TODO(ifrade): This is not reading from DFS, so the channel should
 		// know better the right blocksize. I don't know why this was done in
 		// the first place, verify and remove if not needed.
@@ -1264,7 +1266,8 @@ public class DfsPackFile : BlockBasedFile {
 	}
 
 	/// <summary>Loads the PackBitmapIndex associated with this packfile</summary>
-	public interface PackBitmapIndexLoader {
+	[Sharpen.JavaName("PackBitmapIndexLoader")]
+	public interface IPackBitmapIndexLoader {
 		/// <summary>Does this pack has bitmaps associated?</summary>
 		/// <param name="desc">the pack</param>
 		/// <returns>true if the pack has bitmaps</returns>
@@ -1288,7 +1291,7 @@ public class DfsPackFile : BlockBasedFile {
 		/// <param name="pack">the pack</param>
 		/// <returns>the pack bitmap index and bytes size (when applicable)</returns>
 		/// <exception cref="System.IO.IOException">error accessing storage</exception>
-		DfsPackFile.PackBitmapIndexLoader.LoadResult LoadPackBitmapIndex(DfsReader ctx, DfsPackFile pack);
+		DfsPackFile.IPackBitmapIndexLoader.LoadResult LoadPackBitmapIndex(DfsReader ctx, DfsPackFile pack);
 
 		/// <summary>
 		/// The instance of the pack bitmap index and the amount of bytes loaded.
@@ -1297,8 +1300,8 @@ public class DfsPackFile : BlockBasedFile {
 		/// loading.
 		/// </summary>
 		public class LoadResult {
-			/// <summary>The loaded <see cref="PackBitmapIndex"/>.</summary>
-			public readonly PackBitmapIndex bitmapIndex;
+			/// <summary>The loaded <see cref="IPackBitmapIndex"/>.</summary>
+			public readonly IPackBitmapIndex bitmapIndex;
 
 			/// <summary>The bytes read upon initial load (may be 0).</summary>
 			public readonly long bytesRead;
@@ -1306,7 +1309,7 @@ public class DfsPackFile : BlockBasedFile {
 			/// <summary>Constructs the LoadResult.</summary>
 			/// <param name="packBitmapIndex">the loaded index.</param>
 			/// <param name="bytesRead">the bytes read upon loading.</param>
-			public LoadResult(PackBitmapIndex packBitmapIndex, long bytesRead) {
+			public LoadResult(IPackBitmapIndex packBitmapIndex, long bytesRead) {
 				this.bitmapIndex = packBitmapIndex;
 				this.bytesRead = bytesRead;
 			}
@@ -1314,7 +1317,7 @@ public class DfsPackFile : BlockBasedFile {
 	}
 
 	/// <summary>Load the packbitmapindex from the BITMAP_INDEX pack extension</summary>
-	internal sealed class StreamPackBitmapIndexLoader : DfsPackFile.PackBitmapIndexLoader {
+	internal sealed class StreamPackBitmapIndexLoader : DfsPackFile.IPackBitmapIndexLoader {
 		public bool HasBitmaps(DfsPackDescription desc) {
 			return desc.HasFileExt(PackExt.BitmapIndex);
 		}
@@ -1323,20 +1326,20 @@ public class DfsPackFile : BlockBasedFile {
 			return true;
 		}
 
-		public DfsPackFile.PackBitmapIndexLoader.LoadResult LoadPackBitmapIndex(DfsReader ctx, DfsPackFile pack) {
+		public DfsPackFile.IPackBitmapIndexLoader.LoadResult LoadPackBitmapIndex(DfsReader ctx, DfsPackFile pack) {
 			DfsPackDescription desc = pack.PackDescription;
 			try {
-				using (ReadableChannel rc = ctx.db.OpenFile(desc, PackExt.BitmapIndex))
+				using (IReadableChannel rc = ctx.db.OpenFile(desc, PackExt.BitmapIndex))
 				{
 					long size;
-					PackBitmapIndex bmidx;
+					IPackBitmapIndex bmidx;
 					try {
-						bmidx = PackBitmapIndex.Read(DfsPackFile.AlignTo8kBlocks(rc), new PackBitmapIndex.SupplierWithIOExceptionLambda<PackIndex>(() => pack.GetPackIndex(ctx)), new PackBitmapIndex.SupplierWithIOExceptionLambda<PackReverseIndex>(() => pack.GetReverseIdx(ctx)), ctx.Options.ShouldLoadRevIndexInParallel());
+						bmidx = IPackBitmapIndex.Read(DfsPackFile.AlignTo8kBlocks(rc), new IPackBitmapIndex.SupplierWithIOExceptionLambda<IPackIndex>(() => pack.GetPackIndex(ctx)), new IPackBitmapIndex.SupplierWithIOExceptionLambda<IPackReverseIndex>(() => pack.GetReverseIdx(ctx)), ctx.Options.ShouldLoadRevIndexInParallel());
 					}
 					finally {
 						size = rc.Position();
 					}
-					return new DfsPackFile.PackBitmapIndexLoader.LoadResult(bmidx, size);
+					return new DfsPackFile.IPackBitmapIndexLoader.LoadResult(bmidx, size);
 				}
 			}
 			catch (System.IO.EndOfStreamException e) {
@@ -1352,7 +1355,7 @@ public class DfsPackFile : BlockBasedFile {
 	/// An index factory backed by Dfs streams and references cached in
 	/// DfsBlockCache
 	/// </summary>
-	public sealed class CachedStreamIndexFactory : DfsPackFile.IndexFactory {
+	public sealed class CachedStreamIndexFactory : DfsPackFile.IIndexFactory {
 		internal readonly DfsPackFile.CachedStreamPackIndexes indexes;
 
 		/// <summary>An index factory</summary>
@@ -1362,7 +1365,7 @@ public class DfsPackFile : BlockBasedFile {
 			this.indexes = new DfsPackFile.CachedStreamPackIndexes(cache, desc);
 		}
 
-		public DfsPackFile.IndexFactory.PackIndexes GetPackIndexes() {
+		public DfsPackFile.IIndexFactory.IPackIndexes GetPackIndexes() {
 			return indexes;
 		}
 	}
@@ -1371,7 +1374,7 @@ public class DfsPackFile : BlockBasedFile {
 	/// Load primary and reverse index from Dfs streams and cache the references
 	/// in DfsBlockCache.
 	/// </summary>
-	public sealed class CachedStreamPackIndexes : DfsPackFile.IndexFactory.PackIndexes {
+	public sealed class CachedStreamPackIndexes : DfsPackFile.IIndexFactory.IPackIndexes {
 		internal readonly DfsBlockCache cache;
 
 		internal readonly DfsPackDescription desc;
@@ -1384,16 +1387,16 @@ public class DfsPackFile : BlockBasedFile {
 			this.desc = desc;
 		}
 
-		public PackIndex Index(DfsReader ctx) {
+		public IPackIndex Index(DfsReader ctx) {
 			DfsStreamKey idxKey = desc.GetStreamKey(PackExt.Index);
 			// Keep the value parsed in the loader, in case the Ref<> is
 			// nullified in ClockBlockCacheTable#reserveSpace
 			// before we read its value.
-			AtomicReference<PackIndex> loadedRef = new AtomicReference<PackIndex>(null);
-			DfsBlockCache.Ref<PackIndex> cachedRef = cache.GetOrLoadRef<PackIndex>(idxKey, RefPosition, new DfsBlockCache.RefLoaderLambda<PackIndex>(() => {
-				DfsPackFile.RefWithSize<PackIndex> idx = LoadPackIndex(ctx, desc);
+			AtomicReference<IPackIndex> loadedRef = new AtomicReference<IPackIndex>(null);
+			DfsBlockCache.Ref<IPackIndex> cachedRef = cache.GetOrLoadRef<IPackIndex>(idxKey, RefPosition, new DfsBlockCache.RefLoaderLambda<IPackIndex>(() => {
+				DfsPackFile.RefWithSize<IPackIndex> idx = LoadPackIndex(ctx, desc);
 				loadedRef.Set(idx.@ref);
-				return new DfsBlockCache.Ref<PackIndex>(idxKey, RefPosition, idx.size, idx.@ref);
+				return new DfsBlockCache.Ref<IPackIndex>(idxKey, RefPosition, idx.size, idx.@ref);
 			}));
 			if (loadedRef.Get() == null) {
 				ctx.stats.idxCacheHit++;
@@ -1401,16 +1404,16 @@ public class DfsPackFile : BlockBasedFile {
 			return cachedRef.Get() != null ? cachedRef.Get() : loadedRef.Get();
 		}
 
-		internal static DfsPackFile.RefWithSize<PackIndex> LoadPackIndex(DfsReader ctx, DfsPackDescription desc) {
+		internal static DfsPackFile.RefWithSize<IPackIndex> LoadPackIndex(DfsReader ctx, DfsPackDescription desc) {
 			try {
 				ctx.stats.readIdx++;
 				long start = JavaSystem.NanoTime();
 				try {
-					using (ReadableChannel rc = ctx.db.OpenFile(desc, PackExt.Index))
+					using (IReadableChannel rc = ctx.db.OpenFile(desc, PackExt.Index))
 					{
-						PackIndex idx = PackIndex.Read(DfsPackFile.AlignTo8kBlocks(rc));
+						IPackIndex idx = IPackIndex.Read(DfsPackFile.AlignTo8kBlocks(rc));
 						ctx.stats.readIdxBytes += rc.Position();
-						return new DfsPackFile.RefWithSize<PackIndex>(idx, idx.GetMemorySize());
+						return new DfsPackFile.RefWithSize<IPackIndex>(idx, idx.GetMemorySize());
 					}
 				}
 				finally {
@@ -1425,16 +1428,16 @@ public class DfsPackFile : BlockBasedFile {
 			}
 		}
 
-		public PackReverseIndex ReverseIndex(DfsReader ctx, PackIndex idx) {
+		public IPackReverseIndex ReverseIndex(DfsReader ctx, IPackIndex idx) {
 			DfsStreamKey revKey = desc.GetStreamKey(PackExt.ReverseIndex);
 			// Keep the value parsed in the loader, in case the Ref<> is
 			// nullified in ClockBlockCacheTable#reserveSpace
 			// before we read its value.
-			AtomicReference<PackReverseIndex> loadedRef = new AtomicReference<PackReverseIndex>(null);
-			DfsBlockCache.Ref<PackReverseIndex> cachedRef = cache.GetOrLoadRef<PackReverseIndex>(revKey, RefPosition, new DfsBlockCache.RefLoaderLambda<PackReverseIndex>(() => {
-				DfsPackFile.RefWithSize<PackReverseIndex> ridx = LoadReverseIdx(ctx, idx);
+			AtomicReference<IPackReverseIndex> loadedRef = new AtomicReference<IPackReverseIndex>(null);
+			DfsBlockCache.Ref<IPackReverseIndex> cachedRef = cache.GetOrLoadRef<IPackReverseIndex>(revKey, RefPosition, new DfsBlockCache.RefLoaderLambda<IPackReverseIndex>(() => {
+				DfsPackFile.RefWithSize<IPackReverseIndex> ridx = LoadReverseIdx(ctx, idx);
 				loadedRef.Set(ridx.@ref);
-				return new DfsBlockCache.Ref<PackReverseIndex>(revKey, RefPosition, ridx.size, ridx.@ref);
+				return new DfsBlockCache.Ref<IPackReverseIndex>(revKey, RefPosition, ridx.size, ridx.@ref);
 			}));
 			if (loadedRef.Get() == null) {
 				ctx.stats.ridxCacheHit++;
@@ -1442,12 +1445,12 @@ public class DfsPackFile : BlockBasedFile {
 			return cachedRef.Get() != null ? cachedRef.Get() : loadedRef.Get();
 		}
 
-		internal static DfsPackFile.RefWithSize<PackReverseIndex> LoadReverseIdx(DfsReader ctx, PackIndex idx) {
+		internal static DfsPackFile.RefWithSize<IPackReverseIndex> LoadReverseIdx(DfsReader ctx, IPackIndex idx) {
 			ctx.stats.readReverseIdx++;
 			long start = JavaSystem.NanoTime();
-			PackReverseIndex revidx = PackReverseIndexFactory.ComputeFromIndex(idx);
+			IPackReverseIndex revidx = PackReverseIndexFactory.ComputeFromIndex(idx);
 			ctx.stats.readReverseIdxMicros += BlockBasedFile.ElapsedMicros(start);
-			return new DfsPackFile.RefWithSize<PackReverseIndex>(revidx, idx.GetObjectCount() * 8);
+			return new DfsPackFile.RefWithSize<IPackReverseIndex>(revidx, idx.GetObjectCount() * 8);
 		}
 	}
 
@@ -1463,10 +1466,10 @@ public class DfsPackFile : BlockBasedFile {
 	}
 
 	/// <summary>Decorator to hide the ChangedPathFilters from the underlying commit graph</summary>
-	internal sealed class CommitGraphWithoutCpf : CommitGraph {
-		internal readonly CommitGraph @delegate;
+	internal sealed class CommitGraphWithoutCpf : ICommitGraph {
+		internal readonly ICommitGraph @delegate;
 
-		internal CommitGraphWithoutCpf(CommitGraph @delegate) {
+		internal CommitGraphWithoutCpf(ICommitGraph @delegate) {
 			this.@delegate = @delegate;
 		}
 
@@ -1474,7 +1477,7 @@ public class DfsPackFile : BlockBasedFile {
 			return @delegate.FindGraphPosition(commit);
 		}
 
-		public CommitGraph.CommitData GetCommitData(int graphPos) {
+		public ICommitGraph.ICommitData GetCommitData(int graphPos) {
 			return @delegate.GetCommitData(graphPos);
 		}
 
@@ -1489,7 +1492,7 @@ public class DfsPackFile : BlockBasedFile {
 		public long CommitCnt => @delegate.CommitCnt;
 
 		/// <returns>delegate</returns>
-		public CommitGraph Delegate() {
+		public ICommitGraph Delegate() {
 			return @delegate;
 		}
 

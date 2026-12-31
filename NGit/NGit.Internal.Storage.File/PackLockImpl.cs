@@ -13,13 +13,13 @@ using Sharpen;
 using Constants = NGit.Constants;
 using FS = NGit.Util.FS;
 using FileUtils = NGit.Util.FileUtils;
-using PackLock = NGit.Transport.PackLock;
+using IPackLock = NGit.Transport.IPackLock;
 
 /// <summary>
 /// Keeps track of a <see cref="Pack"/>'s
 /// associated <c>.keep</c> file.
 /// </summary>
-public class PackLockImpl : PackLock {
+public class PackLockImpl : IPackLock {
 	private readonly File keepFile;
 
 	/// <summary>Create a new lock for a pack file.</summary>

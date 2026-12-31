@@ -14,7 +14,7 @@ using SystemReader = NGit.Util.SystemReader;
 using WorkQueue = NGit.Internal.WorkQueue;
 
 /// <summary>ProgressMonitor that batches update events.</summary>
-public abstract class BatchingProgressMonitor : ProgressMonitor {
+public abstract class BatchingProgressMonitor : IProgressMonitor {
 	private static bool performanceTrace = SystemReader.GetInstance().IsPerformanceTraceEnabled;
 
 	private long delayStartTime;
@@ -143,7 +143,7 @@ public abstract class BatchingProgressMonitor : ProgressMonitor {
 		/// <summary>Title of the current task.</summary>
 		internal readonly string taskName;
 
-		/// <summary>Number of work units, or <see cref="ProgressMonitor.Unknown"/>.</summary>
+		/// <summary>Number of work units, or <see cref="IProgressMonitor.Unknown"/>.</summary>
 		internal readonly int totalWork;
 
 		/// <summary>True when timer expires and output should occur on next update.</summary>
@@ -181,7 +181,7 @@ public abstract class BatchingProgressMonitor : ProgressMonitor {
 
 		internal virtual void Update(BatchingProgressMonitor pm, int completed) {
 			lastWork += completed;
-			if (totalWork == ProgressMonitor.Unknown) {
+			if (totalWork == IProgressMonitor.Unknown) {
 				// Only display once per second, as the alarm fires.
 				if (display) {
 					pm.OnUpdate(taskName, lastWork, ElapsedTime());
@@ -213,7 +213,7 @@ public abstract class BatchingProgressMonitor : ProgressMonitor {
 
 		internal virtual void End(BatchingProgressMonitor pm) {
 			if (output) {
-				if (totalWork == ProgressMonitor.Unknown) {
+				if (totalWork == IProgressMonitor.Unknown) {
 					pm.OnEndTask(taskName, lastWork, ElapsedTime());
 				}
 				else {

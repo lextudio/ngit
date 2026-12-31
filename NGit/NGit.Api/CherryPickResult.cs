@@ -10,7 +10,7 @@
 namespace NGit.Api;
 
 using Sharpen;
-using Ref = NGit.Ref;
+using IRef = NGit.IRef;
 using ResolveMerger = NGit.Merge.ResolveMerger;
 using RevCommit = NGit.Revwalk.RevCommit;
 
@@ -72,14 +72,14 @@ public class CherryPickResult {
 
 	private readonly RevCommit newHead;
 
-	private readonly List<Ref> cherryPickedRefs;
+	private readonly List<IRef> cherryPickedRefs;
 
 	private readonly Map<string, ResolveMerger.MergeFailureReason> failingPaths;
 
 	/// <summary>Constructor for CherryPickResult</summary>
 	/// <param name="newHead">commit the head points at after this cherry-pick</param>
 	/// <param name="cherryPickedRefs">list of successfully cherry-picked <c>Ref</c>'s</param>
-	public CherryPickResult(RevCommit newHead, List<Ref> cherryPickedRefs) {
+	public CherryPickResult(RevCommit newHead, List<IRef> cherryPickedRefs) {
 		this.status = CherryPickResult.CherryPickStatus.Ok;
 		this.newHead = newHead;
 		this.cherryPickedRefs = cherryPickedRefs;
@@ -130,7 +130,7 @@ public class CherryPickResult {
 	///         <c>null</c> if <see cref="CherryPickResult.Status"/> is not
 	///         <see cref="CherryPickResult.CherryPickStatus.Ok"/>
 	/// </value>
-	public virtual List<Ref> CherryPickedRefs => cherryPickedRefs;
+	public virtual List<IRef> CherryPickedRefs => cherryPickedRefs;
 
 	/// <summary>Get the list of paths causing this cherry-pick to fail</summary>
 	/// <value>

@@ -14,6 +14,7 @@ using ConfigConstants = NGit.ConfigConstants;
 using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
 using FileUtils = NGit.Util.FileUtils;
 using GitAPIException = NGit.Api.Errors.GitAPIException;
+using IRef = NGit.IRef;
 using InvalidConfigurationException = NGit.Api.Errors.InvalidConfigurationException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
@@ -21,7 +22,6 @@ using NoHeadException = NGit.Api.Errors.NoHeadException;
 using ObjectId = NGit.ObjectId;
 using PathFilter = NGit.Treewalk.Filter.PathFilter;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
-using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevTree = NGit.Revwalk.RevTree;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -132,7 +132,7 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 	/// <exception cref="GitAPIException">if JGit API failed</exception>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private SubmoduleDeinitCommand.SubmoduleDeinitStatus CheckDirty(RevWalk revWalk, string path) {
-		Ref head = repo.ExactRef("HEAD");
+		IRef head = repo.ExactRef("HEAD");
 		//$NON-NLS-1$
 		if (head == null) {
 			throw new NoHeadException(JGitText.Get().invalidRepositoryStateNoHead);

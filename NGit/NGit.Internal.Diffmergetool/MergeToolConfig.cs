@@ -17,7 +17,7 @@ using ConfigConstants = NGit.ConfigConstants;
 /// <summary>Keeps track of merge tool related configuration options.</summary>
 public class MergeToolConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<MergeToolConfig> Key = new Config.SectionParserLambda<MergeToolConfig>((a0_) => new MergeToolConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.ISectionParser<MergeToolConfig> Key = new Config.SectionParserLambda<MergeToolConfig>((a0_) => new MergeToolConfig(a0_));
 
 	private readonly string toolName;
 
@@ -31,7 +31,7 @@ public class MergeToolConfig {
 
 	private readonly bool writeToTemp;
 
-	private readonly Map<string, ExternalMergeTool> tools;
+	private readonly Map<string, IExternalMergeTool> tools;
 
 	private MergeToolConfig(Config rc) {
 		toolName = rc.GetString(ConfigConstants.ConfigMergeSection, null, ConfigConstants.ConfigKeyTool);
@@ -40,7 +40,7 @@ public class MergeToolConfig {
 		keepBackup = rc.GetBoolean(ConfigConstants.ConfigMergetoolSection, ConfigConstants.ConfigKeyKeepBackup, true);
 		keepTemporaries = rc.GetBoolean(ConfigConstants.ConfigMergetoolSection, ConfigConstants.ConfigKeyKeepTemporaries, false);
 		writeToTemp = rc.GetBoolean(ConfigConstants.ConfigMergetoolSection, ConfigConstants.ConfigKeyWriteToTemp, false);
-		tools = new HashMap<string, ExternalMergeTool>();
+		tools = new HashMap<string, IExternalMergeTool>();
 		Set<string> subsections = rc.GetSubsections(ConfigConstants.ConfigMergetoolSection);
 		foreach (string name in subsections) {
 			string cmd = rc.GetString(ConfigConstants.ConfigMergetoolSection, name, ConfigConstants.ConfigKeyCmd);
@@ -85,7 +85,7 @@ public class MergeToolConfig {
 
 	/// <summary>Get the tools map</summary>
 	/// <value>the tools map</value>
-	public virtual Map<string, ExternalMergeTool> Tools => tools;
+	public virtual Map<string, IExternalMergeTool> Tools => tools;
 
 	/// <summary>Get tool names</summary>
 	/// <value>the tool names</value>

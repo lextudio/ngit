@@ -10,10 +10,11 @@
 namespace NGit.Internal.Transport.Sshd;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 
 /// <summary>Offers operations to retrieve server keys from known_hosts files.</summary>
-public interface ServerKeyLookup {
+[Sharpen.JavaName("ServerKeyLookup")]
+public interface IServerKeyLookup {
 	/// <summary>Retrieves all public keys known for a given remote.</summary>
 	/// <param name="session">
 	/// needed to determine the config files if specified in the ssh
@@ -21,11 +22,11 @@ public interface ServerKeyLookup {
 	/// </param>
 	/// <param name="remote">to find entries for</param>
 	/// <returns>a possibly empty list of entries found, including revoked ones</returns>
-	List<PublicKey> Lookup(ClientSession session, SocketAddress remote);
+	List<PublicKey> Lookup(IClientSession session, SocketAddress remote);
 }
 
-public sealed class ServerKeyLookupLambda(System.Func<ClientSession, SocketAddress, List<PublicKey>> body) : ServerKeyLookup {
-	public List<PublicKey> Lookup(ClientSession a0, SocketAddress a1) {
+public sealed class ServerKeyLookupLambda(System.Func<IClientSession, SocketAddress, List<PublicKey>> body) : IServerKeyLookup {
+	public List<PublicKey> Lookup(IClientSession a0, SocketAddress a1) {
 		return body(a0, a1);
 	}
 }

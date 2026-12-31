@@ -14,13 +14,13 @@ using Constants = NGit.Constants;
 using FileUtils = NGit.Util.FileUtils;
 using Git = NGit.Api.Git;
 using GitAPIException = NGit.Api.Errors.GitAPIException;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using JGitText = NGit.Internal.JGitText;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using PersonIdent = NGit.PersonIdent;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RefDatabase = NGit.RefDatabase;
 using RepoText = NGit.Gitrepo.Internal.RepoText;
 using RevCommit = NGit.Revwalk.RevCommit;
@@ -56,15 +56,15 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 
 	private PersonIdent author;
 
-	private RepoCommand.RemoteReader callback;
+	private RepoCommand.IRemoteReader callback;
 
 	private InputStream inputStream;
 
-	private ManifestParser.IncludedFileReader includedReader;
+	private ManifestParser.IIncludedFileReader includedReader;
 
 	private BareSuperprojectWriter.BareWriterConfig bareWriterConfig = BareSuperprojectWriter.BareWriterConfig.GetDefault();
 
-	private ProgressMonitor monitor;
+	private IProgressMonitor monitor;
 
 	private readonly List<BareSuperprojectWriter.ExtraContent> extraContents = new ArrayList<BareSuperprojectWriter.ExtraContent>();
 
@@ -76,7 +76,8 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 	/// repository to read the file. Callers may have their own quicker
 	/// implementation.
 	/// </summary>
-	public interface RemoteReader {
+	[Sharpen.JavaName("RemoteReader")]
+	public interface IRemoteReader {
 		/// <summary>Read a remote ref sha1.</summary>
 		/// <param name="uri">The URI of the remote repository</param>
 		/// <param name="ref">
@@ -143,11 +144,11 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 		public global::NGit.FileMode FileMode => fileMode;
 	}
 
-	/// <summary>A default implementation of <see cref="RepoCommand.RemoteReader"/> callback.</summary>
-	public class DefaultRemoteReader : RepoCommand.RemoteReader {
+	/// <summary>A default implementation of <see cref="RepoCommand.IRemoteReader"/> callback.</summary>
+	public class DefaultRemoteReader : RepoCommand.IRemoteReader {
 		public virtual ObjectId Sha1(string uri, string @ref) {
-			Map<string, Ref> map = Git.LsRemoteRepository().SetRemote(uri).CallAsMap();
-			Ref r = RefDatabase.FindRef(map, @ref);
+			Map<string, IRef> map = Git.LsRemoteRepository().SetRemote(uri).CallAsMap();
+			IRef r = RefDatabase.FindRef(map, @ref);
 			return r != null ? r.ObjectId : null;
 		}
 
@@ -330,9 +331,9 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 	/// this is set to <c>NullProgressMonitor</c>
 	/// </summary>
 	/// <seealso cref="NullProgressMonitor"/>
-	/// <param name="monitor">a <see cref="ProgressMonitor"/></param>
+	/// <param name="monitor">a <see cref="IProgressMonitor"/></param>
 	/// <returns>this command</returns>
-	public virtual RepoCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual RepoCommand SetProgressMonitor(IProgressMonitor monitor) {
 		this.monitor = monitor;
 		return this;
 	}
@@ -373,11 +374,11 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 	/// This is only used in bare repositories.
 	/// </summary>
 	/// <param name="callback">
-	/// a <see cref="RepoCommand.RemoteReader"/>
+	/// a <see cref="RepoCommand.IRemoteReader"/>
 	///            object.
 	/// </param>
 	/// <returns>this command</returns>
-	public virtual RepoCommand SetRemoteReader(RepoCommand.RemoteReader callback) {
+	public virtual RepoCommand SetRemoteReader(RepoCommand.IRemoteReader callback) {
 		this.callback = callback;
 		return this;
 	}
@@ -385,11 +386,11 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 	/// <summary>Set the IncludedFileReader callback.</summary>
 	/// <param name="reader">
 	/// a
-	///            <see cref="ManifestParser.IncludedFileReader"/>
+	///            <see cref="ManifestParser.IIncludedFileReader"/>
 	///            object.
 	/// </param>
 	/// <returns>this command</returns>
-	public virtual RepoCommand SetIncludedFileReader(ManifestParser.IncludedFileReader reader) {
+	public virtual RepoCommand SetIncludedFileReader(ManifestParser.IIncludedFileReader reader) {
 		this.includedReader = reader;
 		return this;
 	}

@@ -18,7 +18,7 @@ using CoreConfig = NGit.CoreConfig;
 /// <summary>Options used by the <see cref="WorkingTreeIterator"/>.</summary>
 public class WorkingTreeOptions {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<WorkingTreeOptions> Key = new Config.SectionParserLambda<WorkingTreeOptions>((a0_) => new WorkingTreeOptions(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.ISectionParser<WorkingTreeOptions> Key = new Config.SectionParserLambda<WorkingTreeOptions>((a0_) => new WorkingTreeOptions(a0_));
 
 	private readonly bool fileMode;
 

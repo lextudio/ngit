@@ -21,6 +21,9 @@ using Constants = NGit.Constants;
 using ContentMergeStrategy = NGit.Merge.ContentMergeStrategy;
 using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
 using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
+using IWorkingTreeModifiedListener = NGit.Events.IWorkingTreeModifiedListener;
 using InvalidMergeHeadsException = NGit.Api.Errors.InvalidMergeHeadsException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
@@ -32,8 +35,6 @@ using NoHeadException = NGit.Api.Errors.NoHeadException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using ObjectIdRef = NGit.ObjectIdRef;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 using ResolveMerger = NGit.Merge.ResolveMerger;
 using RevCommit = NGit.Revwalk.RevCommit;
@@ -42,7 +43,6 @@ using RevWalkUtils = NGit.Revwalk.RevWalkUtils;
 using SquashMessageFormatter = NGit.Merge.SquashMessageFormatter;
 using StringUtils = NGit.Util.StringUtils;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
-using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
 /// <summary>
 /// A class used to execute a <c>Merge</c> command. It has setters for all
@@ -58,7 +58,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 
 	private MergeCommand.ConflictStyle conflictStyle;
 
-	private List<Ref> commits = new ArrayList<Ref>();
+	private List<IRef> commits = new ArrayList<IRef>();
 
 	private bool? squash;
 
@@ -68,7 +68,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 
 	private bool insertChangeId;
 
-	private ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Values for the "merge.conflictStyle" git config.</summary>
 	public class ConflictStyle : Sharpen.Enum {
@@ -94,7 +94,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 	/// <c>--ff</c>, <c>--no-ff</c> and <c>--ff-only</c>
 	/// options under <c>branch.&lt;name&gt;.mergeoptions</c>.
 	/// </summary>
-	public class FastForwardMode : Sharpen.Enum, Config.ConfigEnum {
+	public class FastForwardMode : Sharpen.Enum, Config.IConfigEnum {
 		/// <summary>
 		/// Corresponds to the default --ff option (for a fast forward update the
 		/// branch pointer only).
@@ -219,7 +219,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 		try {
 			using (RevWalk revWalk = new RevWalk(repo))
 			{
-				Ref head = repo.ExactRef(Constants.Head);
+				IRef head = repo.ExactRef(Constants.Head);
 				if (head == null) {
 					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}
@@ -227,7 +227,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 				//$NON-NLS-1$
 				// Check for FAST_FORWARD, ALREADY_UP_TO_DATE
 				// we know for now there is only one commit
-				Ref @ref = commits.Get(0);
+				IRef @ref = commits.Get(0);
 				refLogMessage.Append(@ref.Name);
 				// handle annotated tags
 				@ref = repo.RefDatabase.Peel(@ref);
@@ -326,7 +326,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 						failingPaths = resolveMerger.GetFailingPaths();
 						unmergedPaths = resolveMerger.UnmergedPaths;
 						if (!resolveMerger.ModifiedFiles.IsEmpty()) {
-							repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(resolveMerger.ModifiedFiles, null));
+							repo.FireEvent<IWorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(resolveMerger.ModifiedFiles, null));
 						}
 					}
 					else {
@@ -473,7 +473,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 	/// <summary>Reference to a commit to be merged with the current head</summary>
 	/// <param name="aCommit">a reference to a commit which is merged with the current head</param>
 	/// <returns><c>this</c></returns>
-	public virtual MergeCommand Include(Ref aCommit) {
+	public virtual MergeCommand Include(IRef aCommit) {
 		CheckCallable();
 		commits.Add(aCommit);
 		return this;
@@ -491,7 +491,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 	/// <param name="aCommit">the Id of a commit which is merged with the current head</param>
 	/// <returns><c>this</c></returns>
 	public virtual MergeCommand Include(string name, AnyObjectId aCommit) {
-		return Include(new ObjectIdRef.Unpeeled(Ref.Storage.Loose, name, aCommit.Copy()));
+		return Include(new ObjectIdRef.Unpeeled(IRef.Storage.Loose, name, aCommit.Copy()));
 	}
 
 	/// <summary>
@@ -580,7 +580,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 	/// <seealso cref="NullProgressMonitor"/>
 	/// <param name="monitor">A progress monitor</param>
 	/// <returns>this instance</returns>
-	public virtual MergeCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual MergeCommand SetProgressMonitor(IProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.Instance;
 		}

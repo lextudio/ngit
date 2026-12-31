@@ -36,7 +36,7 @@ public class NoteMapMerger {
 
 	private readonly Repository db;
 
-	private readonly NoteMerger noteMerger;
+	private readonly INoteMerger noteMerger;
 
 	private readonly MergeStrategy nonNotesMergeStrategy;
 
@@ -48,13 +48,13 @@ public class NoteMapMerger {
 
 	/// <summary>
 	/// Constructs a NoteMapMerger with custom
-	/// <see cref="NoteMerger"/> and custom
+	/// <see cref="INoteMerger"/> and custom
 	/// <see cref="MergeStrategy"/>.
 	/// </summary>
 	/// <param name="db">Git repository</param>
 	/// <param name="noteMerger">note merger for merging conflicting changes on a note</param>
 	/// <param name="nonNotesMergeStrategy">merge strategy for merging non-note entries</param>
-	public NoteMapMerger(Repository db, NoteMerger noteMerger, MergeStrategy nonNotesMergeStrategy) {
+	public NoteMapMerger(Repository db, INoteMerger noteMerger, MergeStrategy nonNotesMergeStrategy) {
 		this.db = db;
 		this.reader = db.NewObjectReader();
 		this.inserter = db.NewObjectInserter();

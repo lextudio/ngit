@@ -23,8 +23,9 @@ using ObjectId = NGit.ObjectId;
 /// Most phases of UploadPack will try to report the exception's message text to
 /// the end-user over the client's protocol connection.
 /// </remarks>
-public interface PreUploadHook {
-	internal sealed class PreUploadHook_1 : PreUploadHook {
+[Sharpen.JavaName("PreUploadHook")]
+public interface IPreUploadHook {
+	internal sealed class PreUploadHook_1 : IPreUploadHook {
 		internal PreUploadHook_1() {
 		}
 
@@ -42,7 +43,7 @@ public interface PreUploadHook {
 	}
 
 	/// <summary>A simple no-op hook.</summary>
-	[Sharpen.JavaName("NULL")] public static readonly PreUploadHook Null = new PreUploadHook_1();
+	[Sharpen.JavaName("NULL")] public static readonly IPreUploadHook Null = new PreUploadHook_1();
 
 	/// <summary>Invoked before negotiation round is started.</summary>
 	/// <param name="up">the upload pack instance handling the connection.</param>

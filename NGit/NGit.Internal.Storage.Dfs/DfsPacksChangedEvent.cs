@@ -15,10 +15,10 @@ using Sharpen;
 /// Describes a change to the list of packs in a
 /// <see cref="DfsRepository"/>.
 /// </summary>
-public class DfsPacksChangedEvent : global::NGit.Events.RepositoryEvent<DfsPacksChangedListener> {
-	public override System.Type ListenerType => typeof(DfsPacksChangedListener);
+public class DfsPacksChangedEvent : global::NGit.Events.RepositoryEvent<IDfsPacksChangedListener> {
+	public override System.Type ListenerType => typeof(IDfsPacksChangedListener);
 
-	public override void Dispatch(DfsPacksChangedListener listener) {
+	public override void Dispatch(IDfsPacksChangedListener listener) {
 		listener.OnPacksChanged(this);
 	}
 }

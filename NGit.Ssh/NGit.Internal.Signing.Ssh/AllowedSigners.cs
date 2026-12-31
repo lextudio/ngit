@@ -10,9 +10,9 @@
 namespace NGit.Internal.Signing.Ssh;
 
 using Sharpen;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using OpenSshConfigFile = NGit.Internal.Transport.Ssh.OpenSshConfigFile;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
@@ -152,7 +152,7 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 	public string IsAllowed(PublicKey key, string @namespace, string name, Instant time) {
 		AllowedSigners.State currentState = Refresh();
 		PublicKey keyToCheck = key;
-		if (key is OpenSshCertificate certificate) {
+		if (key is IOpenSshCertificate certificate) {
 			AllowedSigners.AllowedEntry entry = Find(currentState, certificate.CaPubKey, @namespace, name, time, Certificates);
 			if (entry != null) {
 				Collection<string> principals = certificate.Principals;

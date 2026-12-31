@@ -14,10 +14,10 @@ using Repository = NGit.Repository;
 
 /// <summary>Registry for built-in filters</summary>
 public class FilterCommandRegistry {
-	private static Map<string, FilterCommandFactory> filterCommandRegistry = new ConcurrentHashMap<string, FilterCommandFactory>();
+	private static Map<string, IFilterCommandFactory> filterCommandRegistry = new ConcurrentHashMap<string, IFilterCommandFactory>();
 
 	/// <summary>
-	/// Register a <see cref="FilterCommandFactory"/>
+	/// Register a <see cref="IFilterCommandFactory"/>
 	/// responsible for creating
 	/// <see cref="FilterCommand"/>s for a certain command
 	/// name. If the factory f1 is registered for the name "jgit://builtin/x"
@@ -35,12 +35,12 @@ public class FilterCommandRegistry {
 	/// the previous factory associated with <c>commandName</c>, or
 	///         <c>null</c> if there was no mapping for <c>commandName</c>
 	/// </returns>
-	public static FilterCommandFactory Register(string filterCommandName, FilterCommandFactory factory) {
+	public static IFilterCommandFactory Register(string filterCommandName, IFilterCommandFactory factory) {
 		return filterCommandRegistry.Put(filterCommandName, factory);
 	}
 
 	/// <summary>
-	/// Unregister the <see cref="FilterCommandFactory"/>
+	/// Unregister the <see cref="IFilterCommandFactory"/>
 	/// registered for the given command name
 	/// </summary>
 	/// <param name="filterCommandName">the FilterCommandFactory's filter command name</param>
@@ -48,13 +48,13 @@ public class FilterCommandRegistry {
 	/// the previous factory associated with <c>filterCommandName</c>,
 	///         or <c>null</c> if there was no mapping for <c>commandName</c>
 	/// </returns>
-	public static FilterCommandFactory Unregister(string filterCommandName) {
+	public static IFilterCommandFactory Unregister(string filterCommandName) {
 		return filterCommandRegistry.Remove(filterCommandName);
 	}
 
 	/// <summary>
 	/// Check whether any
-	/// <see cref="FilterCommandFactory"/> is registered
+	/// <see cref="IFilterCommandFactory"/> is registered
 	/// for a given command name
 	/// </summary>
 	/// <param name="filterCommandName">the name for which the registry should be checked</param>
@@ -66,7 +66,7 @@ public class FilterCommandRegistry {
 	/// <summary>Get registered filter commands</summary>
 	/// <returns>
 	/// Set of commandNames for which a
-	///         <see cref="FilterCommandFactory"/> is
+	///         <see cref="IFilterCommandFactory"/> is
 	///         registered
 	/// </returns>
 	public static Set<string> GetRegisteredFilterCommands() {
@@ -99,7 +99,7 @@ public class FilterCommandRegistry {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static FilterCommand CreateFilterCommand(string filterCommandName, Repository db, InputStream @in, OutputStream @out) {
-		FilterCommandFactory cf = filterCommandRegistry.Get(filterCommandName);
+		IFilterCommandFactory cf = filterCommandRegistry.Get(filterCommandName);
 		return (cf == null) ? null : cf.Create(db, @in, @out);
 	}
 }

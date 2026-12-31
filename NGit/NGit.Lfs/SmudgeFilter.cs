@@ -13,11 +13,11 @@ using Sharpen;
 using AnyLongObjectId = NGit.Lfs.Lib.AnyLongObjectId;
 using Constants = NGit.Constants;
 using FilterCommand = NGit.Attributes.FilterCommand;
-using FilterCommandFactory = NGit.Attributes.FilterCommandFactory;
 using FilterCommandFactoryLambda = NGit.Attributes.FilterCommandFactoryLambda;
 using FilterCommandRegistry = NGit.Attributes.FilterCommandRegistry;
-using HttpConnection = NGit.Transport.Http.HttpConnection;
 using HttpSupport = NGit.Util.HttpSupport;
+using IFilterCommandFactory = NGit.Attributes.IFilterCommandFactory;
+using IHttpConnection = NGit.Transport.Http.IHttpConnection;
 using LfsConnectionFactory = NGit.Lfs.Internal.LfsConnectionFactory;
 using LfsText = NGit.Lfs.Internal.LfsText;
 using Repository = NGit.Repository;
@@ -39,7 +39,7 @@ public class SmudgeFilter : FilterCommand {
 	/// The factory is responsible for creating instances of
 	/// <see cref="SmudgeFilter"/>
 	/// </summary>
-	[Sharpen.JavaName("FACTORY")] public static readonly FilterCommandFactory Factory = new FilterCommandFactoryLambda((a0_, a1_, a2_) => new SmudgeFilter(a0_, a1_, a2_));
+	[Sharpen.JavaName("FACTORY")] public static readonly IFilterCommandFactory Factory = new FilterCommandFactoryLambda((a0_, a1_, a2_) => new SmudgeFilter(a0_, a1_, a2_));
 
 	/// <summary>Register this filter in JGit</summary>
 	internal static void Register() {
@@ -95,17 +95,17 @@ public class SmudgeFilter : FilterCommand {
 		foreach (LfsPointer p in res) {
 			oidStr2ptr.Put(p.Oid.Name(), p);
 		}
-		HttpConnection lfsServerConn = LfsConnectionFactory.GetLfsConnection(db, HttpSupport.MethodPost, Protocol.OperationDownload);
-		Gson gson = Protocol.Gson();
-		lfsServerConn.OutputStream.Write(gson.ToJson(LfsConnectionFactory.ToRequest(Protocol.OperationDownload, res)).GetBytes(StandardCharsets.UTF_8));
+		IHttpConnection lfsServerConn = LfsConnectionFactory.GetLfsConnection(db, HttpSupport.MethodPost, IProtocol.OperationDownload);
+		Gson gson = IProtocol.Gson();
+		lfsServerConn.OutputStream.Write(gson.ToJson(LfsConnectionFactory.ToRequest(IProtocol.OperationDownload, res)).GetBytes(StandardCharsets.UTF_8));
 		int responseCode = lfsServerConn.ResponseCode;
-		if (!(responseCode == HttpConnection.HttpOk || responseCode == HttpConnection.HttpNotAuthoritative)) {
+		if (!(responseCode == IHttpConnection.HttpOk || responseCode == IHttpConnection.HttpNotAuthoritative)) {
 			throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, lfsServerConn.URL, Integer.ValueOf(responseCode)));
 		}
 		using (JsonReader reader = new JsonReader(new InputStreamReader(lfsServerConn.InputStream, StandardCharsets.UTF_8)))
 		{
-			Protocol.Response resp = gson.FromJson<Protocol.Response>(reader, typeof(Protocol.Response));
-			foreach (Protocol.ObjectInfo o in resp.objects) {
+			IProtocol.Response resp = gson.FromJson<IProtocol.Response>(reader, typeof(IProtocol.Response));
+			foreach (IProtocol.ObjectInfo o in resp.objects) {
 				if (o.error != null) {
 					throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().protocolError, Integer.ValueOf(o.error.code), o.error.message));
 				}
@@ -120,13 +120,13 @@ public class SmudgeFilter : FilterCommand {
 				if (ptr.Size != o.size) {
 					throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().inconsistentContentLength, lfsServerConn.URL, Long.ValueOf(ptr.Size), Long.ValueOf(o.size)));
 				}
-				Protocol.Action downloadAction = o.actions.Get(Protocol.OperationDownload);
+				IProtocol.Action downloadAction = o.actions.Get(IProtocol.OperationDownload);
 				if (downloadAction == null || downloadAction.href == null) {
 					continue;
 				}
-				HttpConnection contentServerConn = LfsConnectionFactory.GetLfsContentConnection(db, downloadAction, HttpSupport.MethodGet);
+				IHttpConnection contentServerConn = LfsConnectionFactory.GetLfsContentConnection(db, downloadAction, HttpSupport.MethodGet);
 				responseCode = contentServerConn.ResponseCode;
-				if (responseCode != HttpConnection.HttpOk) {
+				if (responseCode != IHttpConnection.HttpOk) {
 					throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, contentServerConn.URL, Integer.ValueOf(responseCode)));
 				}
 				Path path = lfs.GetMediaFile(ptr.Oid);

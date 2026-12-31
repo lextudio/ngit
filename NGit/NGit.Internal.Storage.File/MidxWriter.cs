@@ -13,18 +13,18 @@ using Sharpen;
 using Base64 = NGit.Util.Base64;
 using Constants = NGit.Constants;
 using FileUtils = NGit.Util.FileUtils;
+using IPackBitmapIndexWriter = NGit.Internal.Storage.Pack.IPackBitmapIndexWriter;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using MidxMetadataReader = NGit.Internal.Storage.Midx.MidxMetadataReader;
 using MultiPackIndexWriter = NGit.Internal.Storage.Midx.MultiPackIndexWriter;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
 using PackBitmapCalculator = NGit.Internal.Storage.Pack.PackBitmapCalculator;
-using PackBitmapIndexWriter = NGit.Internal.Storage.Pack.PackBitmapIndexWriter;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackIndexMerger = NGit.Internal.Storage.Midx.PackIndexMerger;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RefAdvancerWalk = NGit.Internal.Revwalk.RefAdvancerWalk;
 using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
@@ -41,7 +41,7 @@ public class MidxWriter {
 	/// <param name="midxOut">file to write the resulting midx</param>
 	/// <param name="packConfig">config for the bitmap writing. Null to skip writing bitmaps.</param>
 	/// <exception cref="System.IO.IOException">an error reading any of the input packs or indexes</exception>
-	public static void WriteMidx(ProgressMonitor pm, Repository repo, Collection<Pack> packs, File midxOut, PackConfig packConfig) {
+	public static void WriteMidx(IProgressMonitor pm, Repository repo, Collection<Pack> packs, File midxOut, PackConfig packConfig) {
 		List<Pack> packList = FlattenMidxPackList(packs).Stream().Sorted(Comparator.Comparing<Pack, string>(new FunctionLambda<Pack, string>((a0_) => a0_.PackName))).ToList();
 		if (packList.Size() < MinPacksForMidx) {
 			return;
@@ -96,10 +96,10 @@ public class MidxWriter {
 		}
 	}
 
-	private static void CreateAndAttachBitmaps(ProgressMonitor pm, Repository repo, File midxBitmapsOut, byte[] checksum, PackIndexMerger data, PackConfig cfg) {
+	private static void CreateAndAttachBitmaps(IProgressMonitor pm, Repository repo, File midxBitmapsOut, byte[] checksum, PackIndexMerger data, PackConfig cfg) {
 		// TODO(ifrade): Verify we duplicate the behaviour about tags of regular
 		// bitmapping
-		List<ObjectId> allHeads = repo.RefDatabase.GetRefsByPrefix(Constants.RHeads).Stream().Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => a0_.ObjectId)).Filter(new PredicateLambda<ObjectId>((a0_) => Objects.NonNull(a0_))).ToList();
+		List<ObjectId> allHeads = repo.RefDatabase.GetRefsByPrefix(Constants.RHeads).Stream().Map<ObjectId>(new FunctionLambda<IRef, ObjectId>((a0_) => a0_.ObjectId)).Filter(new PredicateLambda<ObjectId>((a0_) => Objects.NonNull(a0_))).ToList();
 		if (allHeads.IsEmpty()) {
 			return;
 		}
@@ -114,7 +114,7 @@ public class MidxWriter {
 		calculator.Calculate(repo.NewObjectReader(), NullProgressMonitor.Instance, commitCount, inPack, new HashSet<ObjectId>(), writeBitmaps);
 		using (FileOutputStream @out = new FileOutputStream(midxBitmapsOut.GetAbsolutePath()))
 		{
-			PackBitmapIndexWriter pbiWriter = new PackBitmapIndexWriterV1(@out);
+			IPackBitmapIndexWriter pbiWriter = new PackBitmapIndexWriterV1(@out);
 			pbiWriter.Write(writeBitmaps, checksum);
 		}
 	}

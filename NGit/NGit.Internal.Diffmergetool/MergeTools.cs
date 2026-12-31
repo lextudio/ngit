@@ -31,9 +31,9 @@ public class MergeTools {
 
 	private readonly Repository repo;
 
-	private readonly Map<string, ExternalMergeTool> predefinedTools;
+	private readonly Map<string, IExternalMergeTool> predefinedTools;
 
-	private readonly Map<string, ExternalMergeTool> userDefinedTools;
+	private readonly Map<string, IExternalMergeTool> userDefinedTools;
 
 	/// <summary>Creates the external merge-tools manager for given repository.</summary>
 	/// <param name="repo">the repository</param>
@@ -80,7 +80,7 @@ public class MergeTools {
 	/// </param>
 	/// <returns>the optional result of executing the tool if it was executed</returns>
 	/// <exception cref="ToolException">when the tool fails</exception>
-	public virtual Optional<FS.ExecutionResult> Merge(FileElement localFile, FileElement remoteFile, FileElement mergedFile, FileElement baseFile, File tempDir, Optional<string> toolName, BooleanTriState prompt, bool gui, PromptContinueHandler promptHandler, InformNoToolHandler noToolHandler) {
+	public virtual Optional<FS.ExecutionResult> Merge(FileElement localFile, FileElement remoteFile, FileElement mergedFile, FileElement baseFile, File tempDir, Optional<string> toolName, BooleanTriState prompt, bool gui, IPromptContinueHandler promptHandler, IInformNoToolHandler noToolHandler) {
 		string toolNameToUse;
 		if (toolName == null) {
 			throw new ToolException(JGitText.Get().diffToolNullError);
@@ -110,7 +110,7 @@ public class MergeTools {
 				return Optional.Empty<FS.ExecutionResult>();
 			}
 		}
-		ExternalMergeTool tool = GetTool(toolNameToUse);
+		IExternalMergeTool tool = GetTool(toolNameToUse);
 		if (tool == null) {
 			throw new ToolException("External merge tool is not defined: " + toolNameToUse);
 			//$NON-NLS-1$
@@ -130,7 +130,7 @@ public class MergeTools {
 	/// <param name="tool">the selected tool</param>
 	/// <returns>the execution result from tool</returns>
 	/// <exception cref="ToolException">if the tool failed</exception>
-	public virtual FS.ExecutionResult Merge(FileElement localFile, FileElement remoteFile, FileElement mergedFile, FileElement baseFile, File tempDir, ExternalMergeTool tool) {
+	public virtual FS.ExecutionResult Merge(FileElement localFile, FileElement remoteFile, FileElement mergedFile, FileElement baseFile, File tempDir, IExternalMergeTool tool) {
 		FileElement backup = null;
 		FS.ExecutionResult result = null;
 		try {
@@ -242,9 +242,9 @@ public class MergeTools {
 	/// <value>set of predefined available tools</value>
 	public virtual Set<string> PredefinedAvailableTools {
 		get {
-			Map<string, ExternalMergeTool> defTools = GetPredefinedTools(true);
+			Map<string, IExternalMergeTool> defTools = GetPredefinedTools(true);
 			Set<string> availableTools = new LinkedHashSet<string>();
-			foreach (Map.Entry<string, ExternalMergeTool> elem in defTools.EntrySet()) {
+			foreach (Map.Entry<string, IExternalMergeTool> elem in defTools.EntrySet()) {
 				if (elem.GetValue().IsAvailable) {
 					availableTools.Add(elem.GetKey());
 				}
@@ -255,7 +255,7 @@ public class MergeTools {
 
 	/// <summary>Get user defined tools</summary>
 	/// <value>the user defined tools</value>
-	public virtual Map<string, ExternalMergeTool> UserDefinedTools => Collections.UnmodifiableMap<string, ExternalMergeTool>(userDefinedTools);
+	public virtual Map<string, IExternalMergeTool> UserDefinedTools => Collections.UnmodifiableMap<string, IExternalMergeTool>(userDefinedTools);
 
 	/// <summary>Get predefined tools map.</summary>
 	/// <param name="checkAvailability">
@@ -268,14 +268,14 @@ public class MergeTools {
 	/// the predefined tools with optionally checked availability (long
 	///         running operation)
 	/// </returns>
-	public virtual Map<string, ExternalMergeTool> GetPredefinedTools(bool checkAvailability) {
+	public virtual Map<string, IExternalMergeTool> GetPredefinedTools(bool checkAvailability) {
 		if (checkAvailability) {
-			foreach (ExternalMergeTool tool in predefinedTools.Values()) {
+			foreach (IExternalMergeTool tool in predefinedTools.Values()) {
 				PreDefinedMergeTool predefTool = (PreDefinedMergeTool)tool;
 				predefTool.SetAvailable(ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, predefTool.Path));
 			}
 		}
-		return Collections.UnmodifiableMap<string, ExternalMergeTool>(predefinedTools);
+		return Collections.UnmodifiableMap<string, IExternalMergeTool>(predefinedTools);
 	}
 
 	/// <summary>Get first available tool name.</summary>
@@ -283,7 +283,7 @@ public class MergeTools {
 	public virtual string FirstAvailableTool {
 		get {
 			string name = null;
-			foreach (ExternalMergeTool tool in predefinedTools.Values()) {
+			foreach (IExternalMergeTool tool in predefinedTools.Values()) {
 				if (ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, tool.Path)) {
 					name = tool.Name;
 					break;
@@ -304,8 +304,8 @@ public class MergeTools {
 		return gui ? config.DefaultGuiToolName : config.DefaultToolName;
 	}
 
-	private ExternalMergeTool GetTool(string name) {
-		ExternalMergeTool tool = userDefinedTools.Get(name);
+	private IExternalMergeTool GetTool(string name) {
+		IExternalMergeTool tool = userDefinedTools.Get(name);
 		if (tool == null) {
 			tool = predefinedTools.Get(name);
 		}
@@ -319,19 +319,19 @@ public class MergeTools {
 		}
 	}
 
-	private Map<string, ExternalMergeTool> SetupPredefinedTools() {
-		Map<string, ExternalMergeTool> tools = new TreeMap<string, ExternalMergeTool>();
+	private Map<string, IExternalMergeTool> SetupPredefinedTools() {
+		Map<string, IExternalMergeTool> tools = new TreeMap<string, IExternalMergeTool>();
 		foreach (CommandLineMergeTool tool in CommandLineMergeTool.Values()) {
 			tools.Put(tool.Name(), new PreDefinedMergeTool(tool));
 		}
 		return tools;
 	}
 
-	private Map<string, ExternalMergeTool> SetupUserDefinedTools(Map<string, ExternalMergeTool> predefTools) {
-		Map<string, ExternalMergeTool> tools = new TreeMap<string, ExternalMergeTool>();
-		Map<string, ExternalMergeTool> userTools = config.Tools;
+	private Map<string, IExternalMergeTool> SetupUserDefinedTools(Map<string, IExternalMergeTool> predefTools) {
+		Map<string, IExternalMergeTool> tools = new TreeMap<string, IExternalMergeTool>();
+		Map<string, IExternalMergeTool> userTools = config.Tools;
 		foreach (string name in userTools.KeySet()) {
-			ExternalMergeTool userTool = userTools.Get(name);
+			IExternalMergeTool userTool = userTools.Get(name);
 			// if mergetool.<name>.cmd is defined we have user defined tool
 			if (userTool.Command != null) {
 				tools.Put(name, userTool);

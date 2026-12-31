@@ -57,7 +57,7 @@ public abstract class RefDatabase {
 
 	/// <summary>
 	/// With versioning, each reference has a version number that increases on
-	/// update. See <see cref="Ref.UpdateIndex"/>.
+	/// update. See <see cref="IRef.UpdateIndex"/>.
 	/// </summary>
 	/// <returns>true if the implementation assigns update indices to references.</returns>
 	public virtual bool HasVersioning() {
@@ -99,7 +99,7 @@ public abstract class RefDatabase {
 	/// <exception cref="System.IO.IOException">if an error occurred</exception>
 	/// <seealso cref="RefDatabase.IsNameConflicting"/>
 	public virtual Collection<string> GetConflictingNames(string name) {
-		Map<string, Ref> allRefs = GetRefs(All);
+		Map<string, IRef> allRefs = GetRefs(All);
 		// Cannot be nested within an existing reference.
 		int lastSlash = name.LastIndexOfOrdinal('/');
 		while (0 < lastSlash) {
@@ -191,7 +191,7 @@ public abstract class RefDatabase {
 	/// To read a specific reference without using @{link #SEARCH_PATH}, see
 	/// <see cref="RefDatabase.ExactRef"/>.</para>
 	/// </remarks>
-	public Ref FindRef(string name) {
+	public IRef FindRef(string name) {
 		string[] names = new string[SearchPath.Length];
 		for (int i = 0; i < SearchPath.Length; i++) {
 			names[i] = SearchPath[i] + name;
@@ -207,7 +207,7 @@ public abstract class RefDatabase {
 	/// Unlike <see cref="RefDatabase.FindRef"/>, this method expects an unshortened reference
 	/// name and does not search using the standard <see cref="RefDatabase.SearchPath"/>.
 	/// </remarks>
-	public abstract Ref ExactRef(string name);
+	public abstract IRef ExactRef(string name);
 
 	/// <summary>Read the specified references.</summary>
 	/// <param name="refs">the unabbreviated names of references to look up.</param>
@@ -221,10 +221,10 @@ public abstract class RefDatabase {
 	/// a map from reference names to refs.  Any named references that do not
 	/// exist will not be included in the returned map.
 	/// </remarks>
-	public virtual Map<string, Ref> ExactRef(params string[] refs) {
-		Map<string, Ref> result = new HashMap<string, Ref>(refs.Length);
+	public virtual Map<string, IRef> ExactRef(params string[] refs) {
+		Map<string, IRef> result = new HashMap<string, IRef>(refs.Length);
 		foreach (string name in refs) {
-			Ref @ref = ExactRef(name);
+			IRef @ref = ExactRef(name);
 			if (@ref != null) {
 				result.Put(name, @ref);
 			}
@@ -240,9 +240,9 @@ public abstract class RefDatabase {
 	/// This method expects a list of unshortened reference names and returns
 	/// the first that exists.
 	/// </remarks>
-	public virtual Ref FirstExactRef(params string[] refs) {
+	public virtual IRef FirstExactRef(params string[] refs) {
 		foreach (string name in refs) {
-			Ref @ref = ExactRef(name);
+			IRef @ref = ExactRef(name);
 			if (@ref != null) {
 				return @ref;
 			}
@@ -265,19 +265,19 @@ public abstract class RefDatabase {
 	/// Callers interested in only a portion of the ref hierarchy can call
 	/// <see cref="RefDatabase.GetRefsByPrefix"/> instead.</para>
 	/// </remarks>
-	public virtual List<Ref> GetRefs() {
+	public virtual List<IRef> GetRefs() {
 		return GetRefsByPrefix(All);
 	}
 
 	/// <summary>Get the reflog reader</summary>
 	/// <param name="refName">a <c>java.lang.String</c> object.</param>
 	/// <returns>
-	/// a <see cref="ReflogReader"/> for the supplied
+	/// a <see cref="IReflogReader"/> for the supplied
 	///         refname, or <c>null</c> if the named ref does not exist.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">the ref could not be accessed.</exception>
-	public virtual ReflogReader GetReflogReader(string refName) {
-		Ref @ref = ExactRef(refName);
+	public virtual IReflogReader GetReflogReader(string refName) {
+		IRef @ref = ExactRef(refName);
 		if (@ref == null) {
 			return null;
 		}
@@ -286,9 +286,9 @@ public abstract class RefDatabase {
 
 	/// <summary>Get the reflog reader.</summary>
 	/// <param name="ref">a Ref</param>
-	/// <returns>a <see cref="ReflogReader"/> for the supplied ref.</returns>
+	/// <returns>a <see cref="IReflogReader"/> for the supplied ref.</returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	public abstract ReflogReader GetReflogReader(Ref @ref);
+	public abstract IReflogReader GetReflogReader(IRef @ref);
 
 	/// <summary>Get a section of the reference namespace.</summary>
 	/// <param name="prefix">
@@ -303,7 +303,7 @@ public abstract class RefDatabase {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">the reference space cannot be accessed.</exception>
 	/// <remarks>Deprecated. use <see cref="RefDatabase.GetRefsByPrefix"/> instead</remarks>
-	public abstract Map<string, Ref> GetRefs(string prefix);
+	public abstract Map<string, IRef> GetRefs(string prefix);
 
 	/// <summary>Returns refs whose names start with a given prefix.</summary>
 	/// <param name="prefix">
@@ -317,8 +317,8 @@ public abstract class RefDatabase {
 	/// <see cref="RefDatabase"/> should override this method directly if a better
 	/// implementation is possible.
 	/// </remarks>
-	public virtual List<Ref> GetRefsByPrefix(string prefix) {
-		Map<string, Ref> coarseRefs;
+	public virtual List<IRef> GetRefsByPrefix(string prefix) {
+		Map<string, IRef> coarseRefs;
 		int lastSlash = prefix.LastIndexOfOrdinal('/');
 		if (lastSlash == -1) {
 			coarseRefs = GetRefs(All);
@@ -326,15 +326,15 @@ public abstract class RefDatabase {
 		else {
 			coarseRefs = GetRefs(prefix.SubstringTo(0, lastSlash + 1));
 		}
-		List<Ref> result;
+		List<IRef> result;
 		if (lastSlash + 1 == prefix.Length) {
-			result = coarseRefs.Values().Stream().Collect<List<Ref>, object>(Collectors.ToList<Ref>());
+			result = coarseRefs.Values().Stream().Collect<List<IRef>, object>(Collectors.ToList<IRef>());
 		}
 		else {
 			string p = prefix.Substring(lastSlash + 1);
-			result = coarseRefs.EntrySet().Stream().Filter(new PredicateLambda<Map.Entry<string, Ref>>((e) => e.GetKey().StartsWithOrdinal(p))).Map<Ref>(new FunctionLambda<Map.Entry<string, Ref>, Ref>((e) => e.GetValue())).Collect<List<Ref>, object>(Collectors.ToList<Ref>());
+			result = coarseRefs.EntrySet().Stream().Filter(new PredicateLambda<Map.Entry<string, IRef>>((e) => e.GetKey().StartsWithOrdinal(p))).Map<IRef>(new FunctionLambda<Map.Entry<string, IRef>, IRef>((e) => e.GetValue())).Collect<List<IRef>, object>(Collectors.ToList<IRef>());
 		}
-		return Collections.UnmodifiableList<Ref>(result);
+		return Collections.UnmodifiableList<IRef>(result);
 	}
 
 	/// <summary>
@@ -353,12 +353,12 @@ public abstract class RefDatabase {
 	/// <see cref="RefDatabase"/> should override this method directly if a better
 	/// implementation is possible.
 	/// </remarks>
-	public virtual List<Ref> GetRefsByPrefixWithExclusions(string include, Set<string> excludes) {
-		Stream<Ref> refs = GetRefs(include).Values().Stream();
+	public virtual List<IRef> GetRefsByPrefixWithExclusions(string include, Set<string> excludes) {
+		Stream<IRef> refs = GetRefs(include).Values().Stream();
 		foreach (string exclude in excludes) {
-			refs = refs.Filter(new PredicateLambda<Ref>((r) => !r.Name.StartsWithOrdinal(exclude)));
+			refs = refs.Filter(new PredicateLambda<IRef>((r) => !r.Name.StartsWithOrdinal(exclude)));
 		}
-		return Collections.UnmodifiableList<Ref>(refs.Collect<List<Ref>, object>(Collectors.ToList<Ref>()));
+		return Collections.UnmodifiableList<IRef>(refs.Collect<List<IRef>, object>(Collectors.ToList<IRef>()));
 	}
 
 	/// <summary>Returns refs whose names start with one of the given prefixes.</summary>
@@ -374,12 +374,12 @@ public abstract class RefDatabase {
 	/// Implementors of <see cref="RefDatabase"/> should override this method directly
 	/// if a better implementation is possible.
 	/// </remarks>
-	public virtual List<Ref> GetRefsByPrefix(params string[] prefixes) {
-		List<Ref> result = new ArrayList<Ref>();
+	public virtual List<IRef> GetRefsByPrefix(params string[] prefixes) {
+		List<IRef> result = new ArrayList<IRef>();
 		foreach (string prefix in prefixes) {
 			result.AddAll(GetRefsByPrefix(prefix));
 		}
-		return Collections.UnmodifiableList<Ref>(result);
+		return Collections.UnmodifiableList<IRef>(result);
 	}
 
 	/// <summary>
@@ -389,7 +389,7 @@ public abstract class RefDatabase {
 	/// </summary>
 	/// <param name="id"><see cref="ObjectId"/> to resolve</param>
 	/// <returns>
-	/// a <c>Set</c> of <see cref="Ref"/>s whose tips point to the provided
+	/// a <c>Set</c> of <see cref="IRef"/>s whose tips point to the provided
 	///         id.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">the reference space cannot be accessed.</exception>
@@ -398,8 +398,8 @@ public abstract class RefDatabase {
 	/// <see cref="RefDatabase"/> should override this method directly if a better
 	/// implementation is possible.
 	/// </remarks>
-	public virtual Set<Ref> GetTipsWithSha1(ObjectId id) {
-		return GetRefs().Stream().Filter(new PredicateLambda<Ref>((r) => id.Equals(r.ObjectId) || id.Equals(r.PeeledObjectId))).Collect<Set<Ref>, object>(Collectors.ToSet<Ref>());
+	public virtual Set<IRef> GetTipsWithSha1(ObjectId id) {
+		return GetRefs().Stream().Filter(new PredicateLambda<IRef>((r) => id.Equals(r.ObjectId) || id.Equals(r.PeeledObjectId))).Collect<Set<IRef>, object>(Collectors.ToSet<IRef>());
 	}
 
 	/// <summary>
@@ -437,7 +437,7 @@ public abstract class RefDatabase {
 	/// <c>getRefs()</c> but are accepted by <see cref="RefDatabase.FindRef"/>
 	/// and <see cref="RefDatabase.ExactRef"/>.
 	/// </remarks>
-	public abstract List<Ref> GetAdditionalRefs();
+	public abstract List<IRef> GetAdditionalRefs();
 
 	/// <summary>Peel a possibly unpeeled reference by traversing the annotated tags.</summary>
 	/// <param name="ref">The reference to peel</param>
@@ -452,12 +452,12 @@ public abstract class RefDatabase {
 	/// <para>
 	/// If the reference cannot be peeled (as it does not refer to an annotated
 	/// tag) the peeled id stays null, but
-	/// <see cref="Ref.IsPeeled"/> will be true.
+	/// <see cref="IRef.IsPeeled"/> will be true.
 	/// </para><para>
-	/// Implementors should check <see cref="Ref.IsPeeled"/>
+	/// Implementors should check <see cref="IRef.IsPeeled"/>
 	/// before performing any additional work effort.</para>
 	/// </remarks>
-	public abstract Ref Peel(Ref @ref);
+	public abstract IRef Peel(IRef @ref);
 
 	/// <summary>Triggers a refresh of all internal data structures.</summary>
 	/// <remarks>
@@ -481,10 +481,10 @@ public abstract class RefDatabase {
 	///            "refs/heads/master" in map.
 	/// </param>
 	/// <returns>The first ref matching the name, or <c>null</c> if not found.</returns>
-	public static Ref FindRef(Map<string, Ref> map, string name) {
+	public static IRef FindRef(Map<string, IRef> map, string name) {
 		foreach (string prefix in SearchPath) {
 			string fullname = prefix + name;
-			Ref @ref = map.Get(fullname);
+			IRef @ref = map.Get(fullname);
 			if (@ref != null) {
 				return @ref;
 			}
@@ -496,7 +496,7 @@ public abstract class RefDatabase {
 	/// <param name="pm">a progress monitor</param>
 	/// <param name="packRefs"><see cref="PackRefsCommand"/> to control ref packing behavior</param>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	public virtual void PackRefs(ProgressMonitor pm, PackRefsCommand packRefs) {
+	public virtual void PackRefs(IProgressMonitor pm, PackRefsCommand packRefs) {
 		// nothing
 	}
 }

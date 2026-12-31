@@ -12,10 +12,11 @@ namespace NGit.Transport;
 using Sharpen;
 
 /// <summary>
-/// A <see cref="RemoteSession"/> that supports passing environment variables to
+/// A <see cref="IRemoteSession"/> that supports passing environment variables to
 /// commands.
 /// </summary>
-public interface RemoteSession2 : RemoteSession {
+[Sharpen.JavaName("RemoteSession2")]
+public interface IRemoteSession2 : IRemoteSession {
 	/// <summary>
 	/// Creates a new remote <c>Process</c> to execute the given command. The
 	/// returned process's streams exist and are connected, and execution of the

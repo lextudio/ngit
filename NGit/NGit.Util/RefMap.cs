@@ -11,8 +11,8 @@ namespace NGit.Util;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
+using IRef = NGit.IRef;
 using ObjectId = NGit.ObjectId;
-using Ref = NGit.Ref;
 using RefComparator = NGit.RefComparator;
 
 /// <summary>Specialized Map to present a <c>RefDatabase</c> namespace.</summary>
@@ -21,7 +21,7 @@ using RefComparator = NGit.RefComparator;
 /// Although not declared as a <c>java.util.SortedMap</c>, iterators from this
 /// map's projections always return references in
 /// <see cref="RefComparator"/> ordering. The map's internal
-/// representation is a sorted array of <see cref="Ref"/> objects,
+/// representation is a sorted array of <see cref="IRef"/> objects,
 /// which means lookup and replacement is O(log N), while insertion and removal
 /// can be as expensive as O(N + log N) while the list expands or contracts.
 /// Since this is not a general map implementation, all entries must be keyed by
@@ -33,7 +33,7 @@ using RefComparator = NGit.RefComparator;
 /// namespace of the packed-refs file, the loose refs/ directory tree, and the
 /// resolved form of any symbolic references.</para>
 /// </remarks>
-public class RefMap : AbstractMap<string, Ref> {
+public class RefMap : AbstractMap<string, IRef> {
 	/// <summary>Prefix denoting the reference subspace this map contains.</summary>
 	/// <remarks>
 	/// All reference names in this map must start with this prefix. If the
@@ -42,7 +42,7 @@ public class RefMap : AbstractMap<string, Ref> {
 	internal readonly string prefix;
 
 	/// <summary>Immutable collection of the packed references at construction time.</summary>
-	internal RefList<Ref> packed;
+	internal RefList<IRef> packed;
 
 	/// <summary>Immutable collection of the loose references at construction time.</summary>
 	/// <remarks>
@@ -51,7 +51,7 @@ public class RefMap : AbstractMap<string, Ref> {
 	/// are typically unresolved, so they only tell us who their target is, but
 	/// not the current value of the target.
 	/// </remarks>
-	internal RefList<Ref> loose;
+	internal RefList<IRef> loose;
 
 	/// <summary>Immutable collection of resolved symbolic references.</summary>
 	/// <remarks>
@@ -60,21 +60,21 @@ public class RefMap : AbstractMap<string, Ref> {
 	/// from <c>loose</c>. Every entry in this list must be matched by an entry
 	/// in <c>loose</c>, otherwise it might be omitted by the map.
 	/// </remarks>
-	internal RefList<Ref> resolved;
+	internal RefList<IRef> resolved;
 
 	internal int size;
 
 	internal bool sizeIsValid;
 
-	private Set<Map.Entry<string, Ref>> entrySet;
+	private Set<Map.Entry<string, IRef>> entrySet;
 
 	/// <summary>Construct an empty map with a small initial capacity.</summary>
 	public RefMap() {
 		prefix = "";
 		//$NON-NLS-1$
-		packed = RefList.EmptyList<Ref>();
-		loose = RefList.EmptyList<Ref>();
-		resolved = RefList.EmptyList<Ref>();
+		packed = RefList.EmptyList<IRef>();
+		loose = RefList.EmptyList<IRef>();
+		resolved = RefList.EmptyList<IRef>();
 	}
 
 	/// <summary>Construct a map to merge 3 collections together.</summary>
@@ -97,7 +97,7 @@ public class RefMap : AbstractMap<string, Ref> {
 	///            list <c>loose</c>, if an item appears in both. Items in this
 	///            list must also appear in <c>loose</c>.
 	/// </param>
-	public RefMap(string prefix, RefList<Ref> packed, RefList<Ref> loose, RefList<Ref> resolved) {
+	public RefMap(string prefix, RefList<IRef> packed, RefList<IRef> loose, RefList<IRef> resolved) {
 		this.prefix = prefix;
 		this.packed = RefList.Of(packed);
 		this.loose = RefList.Of(loose);
@@ -108,9 +108,9 @@ public class RefMap : AbstractMap<string, Ref> {
 		return Get(name) != null;
 	}
 
-	public override Ref Get(object key) {
+	public override IRef Get(object key) {
 		string name = ToRefName((string)key);
-		Ref @ref = resolved.Get(name);
+		IRef @ref = resolved.Get(name);
 		if (@ref == null) {
 			@ref = loose.Get(name);
 		}
@@ -120,7 +120,7 @@ public class RefMap : AbstractMap<string, Ref> {
 		return @ref;
 	}
 
-	public override Ref Put(string keyName, Ref value) {
+	public override IRef Put(string keyName, IRef value) {
 		string name = ToRefName(keyName);
 		if (!name.Equals(value.Name)) {
 			throw new System.ArgumentException();
@@ -128,26 +128,26 @@ public class RefMap : AbstractMap<string, Ref> {
 		if (!resolved.IsEmpty) {
 			// Collapse the resolved list into the loose list so we
 			// can discard it and stop joining the two together.
-			foreach (Ref @ref in resolved) {
+			foreach (IRef @ref in resolved) {
 				loose = loose.Put(@ref);
 			}
-			resolved = RefList.EmptyList<Ref>();
+			resolved = RefList.EmptyList<IRef>();
 		}
 		int idx = loose.Find(name);
 		if (0 <= idx) {
-			Ref prior = loose.Get(name);
+			IRef prior = loose.Get(name);
 			loose = loose.Set(idx, value);
 			return prior;
 		}
-		Ref prior_1 = Get(keyName);
+		IRef prior_1 = Get(keyName);
 		loose = loose.Add(idx, value);
 		sizeIsValid = false;
 		return prior_1;
 	}
 
-	public override Ref Remove(object key) {
+	public override IRef Remove(object key) {
 		string name = ToRefName((string)key);
-		Ref res = null;
+		IRef res = null;
 		int idx;
 		if (0 <= (idx = packed.Find(name))) {
 			res = packed.Get(name);
@@ -171,12 +171,12 @@ public class RefMap : AbstractMap<string, Ref> {
 		return EntrySet().IsEmpty();
 	}
 
-	internal sealed class AbstractSet_1 : AbstractSet<Map.Entry<string, Ref>> {
+	internal sealed class AbstractSet_1 : AbstractSet<Map.Entry<string, IRef>> {
 		internal AbstractSet_1(RefMap outer_) {
 			this.outer_ = outer_;
 		}
 
-		public override global::Sharpen.Iterator<Map.Entry<string, Ref>> Iterator() {
+		public override global::Sharpen.Iterator<Map.Entry<string, IRef>> Iterator() {
 			return new RefMap.SetIterator(this.outer_);
 		}
 
@@ -200,9 +200,9 @@ public class RefMap : AbstractMap<string, Ref> {
 		}
 
 		public override void Clear() {
-			outer_.packed = RefList.EmptyList<Ref>();
-			outer_.loose = RefList.EmptyList<Ref>();
-			outer_.resolved = RefList.EmptyList<Ref>();
+			outer_.packed = RefList.EmptyList<IRef>();
+			outer_.loose = RefList.EmptyList<IRef>();
+			outer_.resolved = RefList.EmptyList<IRef>();
 			outer_.size = 0;
 			outer_.sizeIsValid = true;
 		}
@@ -210,7 +210,7 @@ public class RefMap : AbstractMap<string, Ref> {
 		internal readonly RefMap outer_;
 	}
 
-	public override Set<Map.Entry<string, Ref>> EntrySet() {
+	public override Set<Map.Entry<string, IRef>> EntrySet() {
 		if (entrySet == null) {
 			entrySet = new AbstractSet_1(this);
 		}
@@ -221,7 +221,7 @@ public class RefMap : AbstractMap<string, Ref> {
 		StringBuilder r = new StringBuilder();
 		bool first = true;
 		r.Append('[');
-		foreach (Ref @ref in Values()) {
+		foreach (IRef @ref in Values()) {
 			if (first) {
 				first = false;
 			}
@@ -235,11 +235,11 @@ public class RefMap : AbstractMap<string, Ref> {
 		return r.ToString();
 	}
 
-	/// <summary>Create a <c>Collector</c> for <see cref="Ref"/>.</summary>
+	/// <summary>Create a <c>Collector</c> for <see cref="IRef"/>.</summary>
 	/// <param name="mergeFunction">merge function</param>
-	/// <returns><c>Collector</c> for <see cref="Ref"/></returns>
-	public static Collector<Ref, object, RefMap> ToRefMap(BinaryOperator<Ref> mergeFunction) {
-		return Collectors.CollectingAndThen<Ref, object, RefList<Ref>, RefMap>(RefList.ToRefList<Ref>(mergeFunction), new FunctionLambda<RefList<Ref>, RefMap>((refs) => new RefMap("", refs, RefList.EmptyList<Ref>(), RefList.EmptyList<Ref>())));
+	/// <returns><c>Collector</c> for <see cref="IRef"/></returns>
+	public static Collector<IRef, object, RefMap> ToRefMap(BinaryOperator<IRef> mergeFunction) {
+		return Collectors.CollectingAndThen<IRef, object, RefList<IRef>, RefMap>(RefList.ToRefList<IRef>(mergeFunction), new FunctionLambda<RefList<IRef>, RefMap>((refs) => new RefMap("", refs, RefList.EmptyList<IRef>(), RefList.EmptyList<IRef>())));
 	}
 
 	private string ToRefName(string name) {
@@ -249,7 +249,7 @@ public class RefMap : AbstractMap<string, Ref> {
 		return name;
 	}
 
-	internal virtual string ToMapKey(Ref @ref) {
+	internal virtual string ToMapKey(IRef @ref) {
 		string name = @ref.Name;
 		if (0 < prefix.Length) {
 			name = name.Substring(prefix.Length);
@@ -257,14 +257,14 @@ public class RefMap : AbstractMap<string, Ref> {
 		return name;
 	}
 
-	internal class SetIterator : Iterator<Map.Entry<string, Ref>> {
+	internal class SetIterator : Iterator<Map.Entry<string, IRef>> {
 		internal int packedIdx;
 
 		internal int looseIdx;
 
 		internal int resolvedIdx;
 
-		internal Map.Entry<string, Ref> next;
+		internal Map.Entry<string, IRef> next;
 
 		internal SetIterator(RefMap outer_) {
 			this.outer_ = outer_;
@@ -282,19 +282,19 @@ public class RefMap : AbstractMap<string, Ref> {
 			return next != null;
 		}
 
-		public virtual Map.Entry<string, Ref> Next() {
+		public virtual Map.Entry<string, IRef> Next() {
 			if (HasNext()) {
-				Map.Entry<string, Ref> r = next;
+				Map.Entry<string, IRef> r = next;
 				next = Peek();
 				return r;
 			}
 			throw new NoSuchElementException();
 		}
 
-		public virtual Map.Entry<string, Ref> Peek() {
+		public virtual Map.Entry<string, IRef> Peek() {
 			if (packedIdx < outer_.packed.Size() && looseIdx < outer_.loose.Size()) {
-				Ref p = outer_.packed.Get(packedIdx);
-				Ref l = outer_.loose.Get(looseIdx);
+				IRef p = outer_.packed.Get(packedIdx);
+				IRef l = outer_.loose.Get(looseIdx);
 				int cmp = RefComparator.CompareTo(p, l);
 				if (cmp < 0) {
 					packedIdx++;
@@ -315,9 +315,9 @@ public class RefMap : AbstractMap<string, Ref> {
 			return null;
 		}
 
-		internal Ref ResolveLoose(Ref l) {
+		internal IRef ResolveLoose(IRef l) {
 			if (resolvedIdx < outer_.resolved.Size()) {
-				Ref r = outer_.resolved.Get(resolvedIdx);
+				IRef r = outer_.resolved.Get(resolvedIdx);
 				int cmp = RefComparator.CompareTo(l, r);
 				if (cmp == 0) {
 					resolvedIdx++;
@@ -332,7 +332,7 @@ public class RefMap : AbstractMap<string, Ref> {
 			return l;
 		}
 
-		internal RefMap.Ent ToEntry(Ref p) {
+		internal RefMap.Ent ToEntry(IRef p) {
 			if (p.Name.StartsWithOrdinal(outer_.prefix)) {
 				return new RefMap.Ent(this.outer_, p);
 			}
@@ -349,10 +349,10 @@ public class RefMap : AbstractMap<string, Ref> {
 		internal readonly RefMap outer_;
 	}
 
-	internal class Ent : Map.Entry<string, Ref> {
-		internal Ref @ref;
+	internal class Ent : Map.Entry<string, IRef> {
+		internal IRef @ref;
 
-		internal Ent(RefMap outer_, Ref @ref) {
+		internal Ent(RefMap outer_, IRef @ref) {
 			this.outer_ = outer_;
 			this.@ref = @ref;
 		}
@@ -361,12 +361,12 @@ public class RefMap : AbstractMap<string, Ref> {
 			return outer_.ToMapKey(@ref);
 		}
 
-		public virtual Ref GetValue() {
+		public virtual IRef GetValue() {
 			return @ref;
 		}
 
-		public virtual Ref SetValue(Ref value) {
-			Ref prior = outer_.Put(GetKey(), value);
+		public virtual IRef SetValue(IRef value) {
+			IRef prior = outer_.Put(GetKey(), value);
 			@ref = value;
 			return prior;
 		}
@@ -379,8 +379,8 @@ public class RefMap : AbstractMap<string, Ref> {
 			if (obj is RefMap.Ent entry) {
 				object key = entry.GetKey();
 				object val = entry.GetValue();
-				if (key is string && val is Ref) {
-					Ref r = (Ref)val;
+				if (key is string && val is IRef) {
+					IRef r = (IRef)val;
 					if (r.Name.Equals(@ref.Name)) {
 						ObjectId a = r.ObjectId;
 						ObjectId b = @ref.ObjectId;

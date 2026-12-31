@@ -11,15 +11,15 @@ namespace NGit.Api;
 
 using Sharpen;
 using Constants = NGit.Constants;
+using IReflogEntry = NGit.IReflogEntry;
+using IReflogReader = NGit.IReflogReader;
 using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using JGitText = NGit.Internal.JGitText;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
-using ReflogEntry = NGit.ReflogEntry;
-using ReflogReader = NGit.ReflogReader;
 
 /// <summary>The reflog command</summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-reflog.html"/>
-public class ReflogCommand : GitCommand<Collection<ReflogEntry>> {
+public class ReflogCommand : GitCommand<Collection<IReflogEntry>> {
 	private string @ref = Constants.Head;
 
 	/// <summary>Constructor for ReflogCommand.</summary>
@@ -40,10 +40,10 @@ public class ReflogCommand : GitCommand<Collection<ReflogEntry>> {
 	}
 
 	/// <summary>Run the reflog command</summary>
-	public override Collection<ReflogEntry> Call() {
+	public override Collection<IReflogEntry> Call() {
 		CheckCallable();
 		try {
-			ReflogReader reader = repo.RefDatabase.GetReflogReader(@ref);
+			IReflogReader reader = repo.RefDatabase.GetReflogReader(@ref);
 			if (reader == null) {
 				throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, @ref));
 			}

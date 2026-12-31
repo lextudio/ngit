@@ -15,7 +15,8 @@ using Sharpen;
 /// Provider of URIs corresponding to cached packs. For use with the
 /// "packfile-uris" feature.
 /// </summary>
-public interface CachedPackUriProvider {
+[Sharpen.JavaName("CachedPackUriProvider")]
+public interface ICachedPackUriProvider {
 	/// <summary>Get pack info</summary>
 	/// <param name="pack">
 	/// the cached pack for which to check if a corresponding URI
@@ -30,7 +31,7 @@ public interface CachedPackUriProvider {
 	/// if a URI corresponds to the cached pack, an object containing the
 	///         URI and some other information; null otherwise
 	/// </returns>
-	CachedPackUriProvider.PackInfo GetInfo(CachedPack pack, Collection<string> protocolsSupported);
+	ICachedPackUriProvider.PackInfo GetInfo(CachedPack pack, Collection<string> protocolsSupported);
 
 	/// <summary>Information about a packfile.</summary>
 	public class PackInfo {
@@ -64,8 +65,8 @@ public interface CachedPackUriProvider {
 	}
 }
 
-public sealed class CachedPackUriProviderLambda(System.Func<CachedPack, Collection<string>, CachedPackUriProvider.PackInfo> body) : CachedPackUriProvider {
-	public CachedPackUriProvider.PackInfo GetInfo(CachedPack a0, Collection<string> a1) {
+public sealed class CachedPackUriProviderLambda(System.Func<CachedPack, Collection<string>, ICachedPackUriProvider.PackInfo> body) : ICachedPackUriProvider {
+	public ICachedPackUriProvider.PackInfo GetInfo(CachedPack a0, Collection<string> a1) {
 		return body(a0, a1);
 	}
 }

@@ -12,17 +12,17 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using Base64 = NGit.Util.Base64;
 using Constants = NGit.Constants;
+using IPackBitmapIndexWriter = NGit.Internal.Storage.Pack.IPackBitmapIndexWriter;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using MultiPackIndexWriter = NGit.Internal.Storage.Midx.MultiPackIndexWriter;
 using ObjectId = NGit.ObjectId;
 using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
 using PackBitmapCalculator = NGit.Internal.Storage.Pack.PackBitmapCalculator;
 using PackBitmapIndexBuilder = NGit.Internal.Storage.File.PackBitmapIndexBuilder;
-using PackBitmapIndexWriter = NGit.Internal.Storage.Pack.PackBitmapIndexWriter;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackIndexMerger = NGit.Internal.Storage.Midx.PackIndexMerger;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RefAdvancerWalk = NGit.Internal.Revwalk.RefAdvancerWalk;
 using RevCommit = NGit.Revwalk.RevCommit;
 
@@ -149,7 +149,7 @@ public class DfsMidxWriter {
 	///         as parameter.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">an error opening the packs or writing the stream.</exception>
-	public static DfsPackDescription WriteMidx(ProgressMonitor pm, DfsObjDatabase objdb, List<DfsPackFile> packs, DfsPackDescription @base, PackConfig packConfig) {
+	public static DfsPackDescription WriteMidx(IProgressMonitor pm, DfsObjDatabase objdb, List<DfsPackFile> packs, DfsPackDescription @base, PackConfig packConfig) {
 		using (DfsReader ctx = objdb.NewReader())
 		{
 			PackIndexMerger.Builder dataBuilder = PackIndexMerger.DoBuilder();
@@ -183,7 +183,7 @@ public class DfsMidxWriter {
 	///         as parameter.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">an error writing the stream.</exception>
-	public static DfsPackDescription WriteMidx(ProgressMonitor pm, DfsObjDatabase objdb, PackIndexMerger data, List<DfsPackDescription> packs, DfsPackDescription @base, PackConfig packConfig) {
+	public static DfsPackDescription WriteMidx(IProgressMonitor pm, DfsObjDatabase objdb, PackIndexMerger data, List<DfsPackDescription> packs, DfsPackDescription @base, PackConfig packConfig) {
 		byte[] checksum;
 		DfsPackDescription midxPackDesc = objdb.NewPack(DfsObjDatabase.PackSource.Gc);
 		long writeMidxStart = JavaSystem.CurrentTimeMillis();
@@ -212,11 +212,11 @@ public class DfsMidxWriter {
 		return midxPackDesc;
 	}
 
-	private static DfsMidxWriter.BitmapStats CreateAndAttachBitmaps(ProgressMonitor pm, DfsRepository db, DfsPackDescription desc, byte[] checksum, PackIndexMerger data, PackConfig cfg) {
+	private static DfsMidxWriter.BitmapStats CreateAndAttachBitmaps(IProgressMonitor pm, DfsRepository db, DfsPackDescription desc, byte[] checksum, PackIndexMerger data, PackConfig cfg) {
 		long prepareStart = JavaSystem.CurrentTimeMillis();
 		// TODO(ifrade): Verify we duplicate the behaviour about tags of regular
 		// bitmapping
-		List<ObjectId> allHeads = db.RefDatabase.GetRefsByPrefix(Constants.RHeads).Stream().Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((r) => r.ObjectId)).Filter(new PredicateLambda<ObjectId>((a0_) => Objects.NonNull(a0_))).ToList();
+		List<ObjectId> allHeads = db.RefDatabase.GetRefsByPrefix(Constants.RHeads).Stream().Map<ObjectId>(new FunctionLambda<IRef, ObjectId>((r) => r.ObjectId)).Filter(new PredicateLambda<ObjectId>((a0_) => Objects.NonNull(a0_))).ToList();
 		if (allHeads.IsEmpty()) {
 			return DfsMidxWriter.BitmapStats.Zero;
 		}
@@ -235,7 +235,7 @@ public class DfsMidxWriter {
 			calculator.Calculate(ctx, pm, commitCount, inPack, new HashSet<ObjectId>(), writeBitmaps);
 			long writeStart = JavaSystem.CurrentTimeMillis();
 			long timeBuilding = writeStart - buildStart;
-			PackBitmapIndexWriter pbiWriter = db.ObjectDatabase.GetPackBitmapIndexWriter(desc);
+			IPackBitmapIndexWriter pbiWriter = db.ObjectDatabase.GetPackBitmapIndexWriter(desc);
 			pbiWriter.Write(writeBitmaps, checksum);
 			long timeWriting = JavaSystem.CurrentTimeMillis() - writeStart;
 			return new DfsMidxWriter.BitmapStats(timePreparing, timeBuilding, timeWriting);

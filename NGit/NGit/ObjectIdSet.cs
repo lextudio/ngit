@@ -10,23 +10,24 @@
 namespace NGit;
 
 using Sharpen;
-using PackIndex = NGit.Internal.Storage.File.PackIndex;
+using IPackIndex = NGit.Internal.Storage.File.IPackIndex;
 
 /// <summary>Simple set of ObjectIds.</summary>
 /// <remarks>
 /// Usually backed by a read-only data structure such as
-/// <see cref="PackIndex"/>. Mutable types like
+/// <see cref="IPackIndex"/>. Mutable types like
 /// <see cref="ObjectIdOwnerMap{V}"/> also implement the interface by
 /// checking keys.
 /// </remarks>
-public interface ObjectIdSet {
+[Sharpen.JavaName("ObjectIdSet")]
+public interface IObjectIdSet {
 	/// <summary>Returns true if the objectId is contained within the collection.</summary>
 	/// <param name="objectId">the objectId to find</param>
 	/// <returns>whether the collection contains the objectId.</returns>
 	bool Contains(AnyObjectId objectId);
 }
 
-public sealed class ObjectIdSetLambda(System.Func<AnyObjectId, bool> body) : ObjectIdSet {
+public sealed class ObjectIdSetLambda(System.Func<AnyObjectId, bool> body) : IObjectIdSet {
 	public bool Contains(AnyObjectId a0) {
 		return body(a0);
 	}

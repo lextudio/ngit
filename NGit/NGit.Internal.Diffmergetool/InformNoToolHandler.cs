@@ -15,7 +15,8 @@ using Sharpen;
 /// A handler for when the diff/merge tool manager wants to inform the user that
 /// no tool has been configured and one of the default tools will be used.
 /// </summary>
-public interface InformNoToolHandler {
+[Sharpen.JavaName("InformNoToolHandler")]
+public interface IInformNoToolHandler {
 	/// <summary>
 	/// Inform the user, that no tool is configured and that one of the given
 	/// tools is used.
@@ -24,7 +25,7 @@ public interface InformNoToolHandler {
 	void Inform(List<string> toolNames);
 }
 
-public sealed class InformNoToolHandlerLambda(System.Action<List<string>> body) : InformNoToolHandler {
+public sealed class InformNoToolHandlerLambda(System.Action<List<string>> body) : IInformNoToolHandler {
 	public void Inform(List<string> a0) {
 		body(a0);
 	}

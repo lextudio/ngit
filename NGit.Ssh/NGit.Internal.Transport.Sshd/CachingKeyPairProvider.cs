@@ -10,35 +10,36 @@
 namespace NGit.Internal.Transport.Sshd;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using FileKeyPairProvider = SshdSharp.Common.Keyprovider.FileKeyPairProvider;
-using KeyCache = NGit.Transport.Sshd.KeyCache;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using IKeyCache = NGit.Transport.Sshd.IKeyCache;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/// <summary>A <see cref="FileKeyPairProvider"/> that uses an external <see cref="KeyCache"/>.</summary>
+/// <summary>A <see cref="FileKeyPairProvider"/> that uses an external <see cref="IKeyCache"/>.</summary>
 public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
 	/// <summary>
-	/// An attribute set on the <see cref="SessionContext"/> recording loaded keys by
+	/// An attribute set on the <see cref="ISessionContext"/> recording loaded keys by
 	/// fingerprint. This enables us to provide nicer output by showing key
 	/// paths, if possible. Users can identify key identities used easier by
 	/// filename than by fingerprint.
 	/// </summary>
-	[Sharpen.JavaName("KEY_PATHS_BY_FINGERPRINT")] public static readonly AttributeRepository.AttributeKey<Map<string, Path>> KeyPathsByFingerprint = new AttributeRepository.AttributeKey<Map<string, Path>>();
+	[Sharpen.JavaName("KEY_PATHS_BY_FINGERPRINT")] public static readonly IAttributeRepository.AttributeKey<Map<string, Path>> KeyPathsByFingerprint = new IAttributeRepository.AttributeKey<Map<string, Path>>();
 
-	private readonly KeyCache cache;
+	private readonly IKeyCache cache;
 
 	/// <summary>
 	/// Creates a new <see cref="CachingKeyPairProvider"/> using the given
-	/// <see cref="KeyCache"/>. If the cache is <c>null</c>, this is a simple
+	/// <see cref="IKeyCache"/>. If the cache is <c>null</c>, this is a simple
 	/// <see cref="FileKeyPairProvider"/>.
 	/// </summary>
 	/// <param name="paths">to load keys from</param>
 	/// <param name="cache">to use, may be <c>null</c> if no external caching is desired</param>
-	public CachingKeyPairProvider(List<Path> paths, KeyCache cache) : base(paths) {
+	public CachingKeyPairProvider(List<Path> paths, IKeyCache cache) : base(paths) {
 		this.cache = cache;
 	}
 
@@ -46,7 +47,7 @@ public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
 		return Iterator(null);
 	}
 
-	private global::Sharpen.Iterator<KeyPair> Iterator(SessionContext session) {
+	private global::Sharpen.Iterator<KeyPair> Iterator(ISessionContext session) {
 		Collection<Path> resources = Paths;
 		if (resources.IsEmpty()) {
 			return Collections.EmptyListIterator<KeyPair>();
@@ -54,11 +55,11 @@ public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
 		return new CachingKeyPairProvider.CancellingKeyPairIterator(this, session, resources);
 	}
 
-	public override Iterable<KeyPair> LoadKeys(SessionContext session) {
+	public override Iterable<KeyPair> LoadKeys(ISessionContext session) {
 		return new IterableLambda<KeyPair>(() => Iterator(session));
 	}
 
-	internal static string GetKeyId(ClientSession session, KeyPair identity) {
+	internal static string GetKeyId(IClientSession session, KeyPair identity) {
 		string fingerprint = KeyUtils.GetFingerPrint(identity.GetPublic());
 		Map<string, Path> registered = session.GetAttribute<Map<string, Path>>(KeyPathsByFingerprint);
 		if (registered != null) {
@@ -85,12 +86,12 @@ public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
 		return fingerprint;
 	}
 
-	private KeyPair LoadKey(SessionContext session, Path path) {
+	private KeyPair LoadKey(ISessionContext session, Path path) {
 		if (!Files.Exists(path)) {
 			log.Warn(MessageFormat.Format(SshdText.Get().identityFileNotFound, path));
 			return null;
 		}
-		global::SshdSharp.Common.Util.Io.Resource.IoResource<object> resource = GetIoResource(session, path);
+		global::SshdSharp.Common.Util.Io.Resource.IIoResource<object> resource = GetIoResource(session, path);
 		if (cache == null) {
 			return LoadKey(session, resource, path, PasswordFinder);
 		}
@@ -117,7 +118,7 @@ public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
 		return key;
 	}
 
-	private KeyPair LoadKey(SessionContext session, NamedResource resource, Path path, global::SshdSharp.Common.Config.Keys.FilePasswordProvider passwordProvider) {
+	private KeyPair LoadKey(ISessionContext session, INamedResource resource, Path path, IFilePasswordProvider passwordProvider) {
 		using (InputStream stream = Files.NewInputStream(path))
 		{
 			Iterable<KeyPair> ids = SecurityUtils.LoadKeyPairIdentities(session, resource, stream, passwordProvider);
@@ -157,7 +158,7 @@ public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
 	}
 
 	internal class CancellingKeyPairIterator : global::Sharpen.Iterator<KeyPair> {
-		internal readonly SessionContext context;
+		internal readonly ISessionContext context;
 
 		internal readonly global::Sharpen.Iterator<Path> paths;
 
@@ -165,7 +166,7 @@ public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
 
 		internal bool nextSet;
 
-		public CancellingKeyPairIterator(CachingKeyPairProvider outer_, SessionContext session, Collection<Path> resources) {
+		public CancellingKeyPairIterator(CachingKeyPairProvider outer_, ISessionContext session, Collection<Path> resources) {
 			this.outer_ = outer_;
 			List<Path> copy = new ArrayList<Path>(resources.Size());
 			copy.AddAll(resources);

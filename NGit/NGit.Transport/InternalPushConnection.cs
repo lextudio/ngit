@@ -20,15 +20,15 @@ internal class InternalPushConnection<C> : BasePackPushConnection {
 	internal Thread worker;
 
 	/// <summary>Constructor for InternalPushConnection.</summary>
-	/// <param name="transport">a <see cref="PackTransport"/></param>
+	/// <param name="transport">a <see cref="IPackTransport"/></param>
 	/// <param name="receivePackFactory">
 	/// a
-	///            <see cref="global::NGit.Transport.Resolver.ReceivePackFactory{C}"/>
+	///            <see cref="global::NGit.Transport.Resolver.IReceivePackFactory{C}"/>
 	/// </param>
 	/// <param name="req">a request</param>
 	/// <param name="remote">the <see cref="Repository"/></param>
 	/// <exception cref="TransportException">if any.</exception>
-	public InternalPushConnection(PackTransport transport, global::NGit.Transport.Resolver.ReceivePackFactory<C> receivePackFactory, C req, Repository remote) : base(transport) {
+	public InternalPushConnection(IPackTransport transport, global::NGit.Transport.Resolver.IReceivePackFactory<C> receivePackFactory, C req, Repository remote) : base(transport) {
 		PipedInputStream in_r;
 		PipedOutputStream in_w;
 		PipedInputStream out_r;
@@ -65,7 +65,7 @@ internal class InternalPushConnection<C> : BasePackPushConnection {
 	}
 
 	internal sealed class Thread_1 : Thread {
-		internal Thread_1(InternalPushConnection<C> outer_, global::NGit.Transport.Resolver.ReceivePackFactory<C> val_receivePackFactory, C val_req, Repository val_remote, PipedInputStream val_out_r, PipedOutputStream val_in_w, string base0_) : base(base0_) {
+		internal Thread_1(InternalPushConnection<C> outer_, global::NGit.Transport.Resolver.IReceivePackFactory<C> val_receivePackFactory, C val_req, Repository val_remote, PipedInputStream val_out_r, PipedOutputStream val_in_w, string base0_) : base(base0_) {
 			this.outer_ = outer_;
 			this.val_receivePackFactory = val_receivePackFactory;
 			this.val_req = val_req;
@@ -110,7 +110,7 @@ internal class InternalPushConnection<C> : BasePackPushConnection {
 			}
 		}
 
-		internal readonly global::NGit.Transport.Resolver.ReceivePackFactory<C> val_receivePackFactory;
+		internal readonly global::NGit.Transport.Resolver.IReceivePackFactory<C> val_receivePackFactory;
 
 		internal readonly C val_req;
 

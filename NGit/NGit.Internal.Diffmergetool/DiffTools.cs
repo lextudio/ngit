@@ -31,9 +31,9 @@ public class DiffTools {
 
 	private readonly Repository repo;
 
-	private readonly Map<string, ExternalDiffTool> predefinedTools;
+	private readonly Map<string, IExternalDiffTool> predefinedTools;
 
-	private readonly Map<string, ExternalDiffTool> userDefinedTools;
+	private readonly Map<string, IExternalDiffTool> userDefinedTools;
 
 	/// <summary>Creates the external diff-tools manager for given repository.</summary>
 	/// <param name="repo">the repository</param>
@@ -81,7 +81,7 @@ public class DiffTools {
 	/// </param>
 	/// <returns>the optional result of executing the tool if it was executed</returns>
 	/// <exception cref="ToolException">when the tool fails</exception>
-	public virtual Optional<FS.ExecutionResult> Compare(FileElement localFile, FileElement remoteFile, Optional<string> toolName, BooleanTriState prompt, bool gui, BooleanTriState trustExitCode, PromptContinueHandler promptHandler, InformNoToolHandler noToolHandler) {
+	public virtual Optional<FS.ExecutionResult> Compare(FileElement localFile, FileElement remoteFile, Optional<string> toolName, BooleanTriState prompt, bool gui, BooleanTriState trustExitCode, IPromptContinueHandler promptHandler, IInformNoToolHandler noToolHandler) {
 		string toolNameToUse;
 		if (toolName == null) {
 			throw new ToolException(JGitText.Get().diffToolNullError);
@@ -114,7 +114,7 @@ public class DiffTools {
 		else {
 			trust = config.IsTrustExitCode;
 		}
-		ExternalDiffTool tool = GetTool(toolNameToUse);
+		IExternalDiffTool tool = GetTool(toolNameToUse);
 		if (tool == null) {
 			throw new ToolException("External diff tool is not defined: " + toolNameToUse);
 			//$NON-NLS-1$
@@ -129,7 +129,7 @@ public class DiffTools {
 	/// <param name="trustExitCode">the "trust exit code" option</param>
 	/// <returns>the execution result from tool</returns>
 	/// <exception cref="ToolException">when the tool fails</exception>
-	public virtual FS.ExecutionResult Compare(FileElement localFile, FileElement remoteFile, ExternalDiffTool tool, bool trustExitCode) {
+	public virtual FS.ExecutionResult Compare(FileElement localFile, FileElement remoteFile, IExternalDiffTool tool, bool trustExitCode) {
 		try {
 			if (tool == null) {
 				throw new ToolException(JGitText.Get().diffToolNotSpecifiedInGitAttributesError);
@@ -197,9 +197,9 @@ public class DiffTools {
 	/// <value>set of predefined available tools</value>
 	public virtual Set<string> PredefinedAvailableTools {
 		get {
-			Map<string, ExternalDiffTool> defTools = GetPredefinedTools(true);
+			Map<string, IExternalDiffTool> defTools = GetPredefinedTools(true);
 			Set<string> availableTools = new LinkedHashSet<string>();
-			foreach (Map.Entry<string, ExternalDiffTool> elem in defTools.EntrySet()) {
+			foreach (Map.Entry<string, IExternalDiffTool> elem in defTools.EntrySet()) {
 				if (elem.GetValue().IsAvailable) {
 					availableTools.Add(elem.GetKey());
 				}
@@ -210,7 +210,7 @@ public class DiffTools {
 
 	/// <summary>Get user defined tools map.</summary>
 	/// <value>the user defined tools</value>
-	public virtual Map<string, ExternalDiffTool> UserDefinedTools => Collections.UnmodifiableMap<string, ExternalDiffTool>(userDefinedTools);
+	public virtual Map<string, IExternalDiffTool> UserDefinedTools => Collections.UnmodifiableMap<string, IExternalDiffTool>(userDefinedTools);
 
 	/// <summary>Get predefined tools map.</summary>
 	/// <param name="checkAvailability">
@@ -223,21 +223,21 @@ public class DiffTools {
 	/// the predefined tools with optionally checked availability (long
 	///         running operation)
 	/// </returns>
-	public virtual Map<string, ExternalDiffTool> GetPredefinedTools(bool checkAvailability) {
+	public virtual Map<string, IExternalDiffTool> GetPredefinedTools(bool checkAvailability) {
 		if (checkAvailability) {
-			foreach (ExternalDiffTool tool in predefinedTools.Values()) {
+			foreach (IExternalDiffTool tool in predefinedTools.Values()) {
 				PreDefinedDiffTool predefTool = (PreDefinedDiffTool)tool;
 				predefTool.SetAvailable(ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, predefTool.Path));
 			}
 		}
-		return Collections.UnmodifiableMap<string, ExternalDiffTool>(predefinedTools);
+		return Collections.UnmodifiableMap<string, IExternalDiffTool>(predefinedTools);
 	}
 
 	/// <summary>Get first available tool name.</summary>
 	/// <value>the name of first available predefined tool or null</value>
 	public virtual string FirstAvailableTool {
 		get {
-			foreach (ExternalDiffTool tool in predefinedTools.Values()) {
+			foreach (IExternalDiffTool tool in predefinedTools.Values()) {
 				if (ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, tool.Path)) {
 					return tool.Name;
 				}
@@ -264,27 +264,27 @@ public class DiffTools {
 	/// <value>is interactive (config prompt enabled) ?</value>
 	public virtual bool IsInteractive => config.IsPrompt;
 
-	private ExternalDiffTool GetTool(string name) {
-		ExternalDiffTool tool = userDefinedTools.Get(name);
+	private IExternalDiffTool GetTool(string name) {
+		IExternalDiffTool tool = userDefinedTools.Get(name);
 		if (tool == null) {
 			tool = predefinedTools.Get(name);
 		}
 		return tool;
 	}
 
-	private static Map<string, ExternalDiffTool> SetupPredefinedTools() {
-		Map<string, ExternalDiffTool> tools = new TreeMap<string, ExternalDiffTool>();
+	private static Map<string, IExternalDiffTool> SetupPredefinedTools() {
+		Map<string, IExternalDiffTool> tools = new TreeMap<string, IExternalDiffTool>();
 		foreach (CommandLineDiffTool tool in CommandLineDiffTool.Values()) {
 			tools.Put(tool.Name(), new PreDefinedDiffTool(tool));
 		}
 		return tools;
 	}
 
-	private Map<string, ExternalDiffTool> SetupUserDefinedTools(Map<string, ExternalDiffTool> predefTools) {
-		Map<string, ExternalDiffTool> tools = new TreeMap<string, ExternalDiffTool>();
-		Map<string, ExternalDiffTool> userTools = config.Tools;
+	private Map<string, IExternalDiffTool> SetupUserDefinedTools(Map<string, IExternalDiffTool> predefTools) {
+		Map<string, IExternalDiffTool> tools = new TreeMap<string, IExternalDiffTool>();
+		Map<string, IExternalDiffTool> userTools = config.Tools;
 		foreach (string name in userTools.KeySet()) {
-			ExternalDiffTool userTool = userTools.Get(name);
+			IExternalDiffTool userTool = userTools.Get(name);
 			// if difftool.<name>.cmd is defined we have user defined tool
 			if (userTool.Command != null) {
 				tools.Put(name, userTool);

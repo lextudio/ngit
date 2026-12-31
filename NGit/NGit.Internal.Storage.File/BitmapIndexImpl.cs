@@ -11,32 +11,32 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
-using BitmapIndex = NGit.BitmapIndex;
 using BitmapObject = NGit.BitmapObject;
 using Constants = NGit.Constants;
+using IBitmapIndex = NGit.IBitmapIndex;
 using JGitText = NGit.Internal.JGitText;
 
 /// <summary>A compressed bitmap representation of the entire object graph.</summary>
-public class BitmapIndexImpl : BitmapIndex {
+public class BitmapIndexImpl : IBitmapIndex {
 	[Sharpen.JavaName("EXTRA_BITS")] private const int ExtraBits = 10 * 1024;
 
-	internal readonly global::NGit.Internal.Storage.File.PackBitmapIndex packIndex;
+	internal readonly IPackBitmapIndex packIndex;
 
 	internal readonly BitmapIndexImpl.MutableBitmapIndex mutableIndex;
 
 	internal readonly int indexObjectCount;
 
-	private BitmapIndex.BitmapLookupListener listener = BitmapIndex.BitmapLookupListener.Noop;
+	private IBitmapIndex.IBitmapLookupListener listener = IBitmapIndex.IBitmapLookupListener.Noop;
 
 	/// <summary>Creates a BitmapIndex that is back by Compressed bitmaps.</summary>
 	/// <param name="packIndex">the bitmap index for the pack.</param>
-	public BitmapIndexImpl(global::NGit.Internal.Storage.File.PackBitmapIndex packIndex) {
+	public BitmapIndexImpl(IPackBitmapIndex packIndex) {
 		this.packIndex = packIndex;
 		mutableIndex = new BitmapIndexImpl.MutableBitmapIndex();
 		indexObjectCount = packIndex.GetObjectCount();
 	}
 
-	internal virtual global::NGit.Internal.Storage.File.PackBitmapIndex PackBitmapIndex => packIndex;
+	internal virtual IPackBitmapIndex PackBitmapIndex => packIndex;
 
 	public virtual BitmapIndexImpl.CompressedBitmap GetBitmap(AnyObjectId objectId) {
 		EWAHCompressedBitmap compressed = packIndex.GetBitmap(objectId);
@@ -52,7 +52,7 @@ public class BitmapIndexImpl : BitmapIndex {
 		return new BitmapIndexImpl.CompressedBitmapBuilder(this);
 	}
 
-	public virtual void AddBitmapLookupListener(BitmapIndex.BitmapLookupListener l) {
+	public virtual void AddBitmapLookupListener(IBitmapIndex.IBitmapLookupListener l) {
 		if (l == null) {
 			throw new System.ArgumentException(JGitText.Get().bitmapUseNoopNoListener);
 		}
@@ -175,7 +175,7 @@ public class BitmapIndexImpl : BitmapIndex {
 		}
 	}
 
-	public sealed class CompressedBitmapBuilder : global::NGit.BitmapIndex.BitmapBuilder {
+	public sealed class CompressedBitmapBuilder : IBitmapIndex.IBitmapBuilder {
 		internal BitmapIndexImpl.ComboBitset bitset;
 
 		internal readonly BitmapIndexImpl bitmapIndex;
@@ -190,7 +190,7 @@ public class BitmapIndexImpl : BitmapIndex {
 			return 0 <= position && bitset.Contains(position);
 		}
 
-		public global::NGit.BitmapIndex.BitmapBuilder AddObject(AnyObjectId objectId, int type) {
+		public IBitmapIndex.IBitmapBuilder AddObject(AnyObjectId objectId, int type) {
 			bitset.Set(bitmapIndex.FindOrInsert(objectId, type));
 			return this;
 		}
@@ -202,17 +202,17 @@ public class BitmapIndexImpl : BitmapIndex {
 			}
 		}
 
-		public BitmapIndexImpl.CompressedBitmapBuilder Or(global::NGit.BitmapIndex.Bitmap other) {
+		public BitmapIndexImpl.CompressedBitmapBuilder Or(IBitmapIndex.IBitmap other) {
 			bitset.Or(EwahBitmap(other));
 			return this;
 		}
 
-		public BitmapIndexImpl.CompressedBitmapBuilder AndNot(global::NGit.BitmapIndex.Bitmap other) {
+		public BitmapIndexImpl.CompressedBitmapBuilder AndNot(IBitmapIndex.IBitmap other) {
 			bitset.AndNot(EwahBitmap(other));
 			return this;
 		}
 
-		public BitmapIndexImpl.CompressedBitmapBuilder Xor(global::NGit.BitmapIndex.Bitmap other) {
+		public BitmapIndexImpl.CompressedBitmapBuilder Xor(IBitmapIndex.IBitmap other) {
 			bitset.Xor(EwahBitmap(other));
 			return this;
 		}
@@ -230,7 +230,7 @@ public class BitmapIndexImpl : BitmapIndex {
 			return bitset.Combine().Cardinality();
 		}
 
-		public bool RemoveAllOrNone(global::NGit.Internal.Storage.File.PackBitmapIndex index) {
+		public bool RemoveAllOrNone(IPackBitmapIndex index) {
 			if (!bitmapIndex.packIndex.Equals(index)) {
 				return false;
 			}
@@ -249,7 +249,7 @@ public class BitmapIndexImpl : BitmapIndex {
 			return Build().RetrieveCompressed();
 		}
 
-		internal EWAHCompressedBitmap EwahBitmap(global::NGit.BitmapIndex.Bitmap other) {
+		internal EWAHCompressedBitmap EwahBitmap(IBitmapIndex.IBitmap other) {
 			if (other is BitmapIndexImpl.CompressedBitmap) {
 				BitmapIndexImpl.CompressedBitmap b = (BitmapIndexImpl.CompressedBitmap)other;
 				if (b.bitmapIndex != bitmapIndex) {
@@ -267,46 +267,44 @@ public class BitmapIndexImpl : BitmapIndex {
 			throw new System.ArgumentException();
 		}
 
-		global::NGit.BitmapIndex.BitmapBuilder global::NGit.BitmapIndex.BitmapBuilder.AndNot(global::NGit.BitmapIndex.Bitmap a0) {
+		IBitmapIndex.IBitmapBuilder IBitmapIndex.IBitmapBuilder.AndNot(IBitmapIndex.IBitmap a0) {
 			return AndNot(a0);
 		}
 
-		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.BitmapBuilder.Build() {
+		IBitmapIndex.IBitmap IBitmapIndex.IBitmapBuilder.Build() {
 			return Build();
 		}
 
-		global::NGit.BitmapIndex global::NGit.BitmapIndex.BitmapBuilder.BitmapIndex => BitmapIndex;
+		IBitmapIndex IBitmapIndex.IBitmapBuilder.BitmapIndex => BitmapIndex;
 
-		global::NGit.BitmapIndex.BitmapBuilder global::NGit.BitmapIndex.BitmapBuilder.Or(global::NGit.BitmapIndex.Bitmap a0) {
+		IBitmapIndex.IBitmapBuilder IBitmapIndex.IBitmapBuilder.Or(IBitmapIndex.IBitmap a0) {
 			return Or(a0);
 		}
 
-		global::NGit.BitmapIndex.BitmapBuilder global::NGit.BitmapIndex.BitmapBuilder.Xor(global::NGit.BitmapIndex.Bitmap a0) {
+		IBitmapIndex.IBitmapBuilder IBitmapIndex.IBitmapBuilder.Xor(IBitmapIndex.IBitmap a0) {
 			return Xor(a0);
 		}
 
-		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.Bitmap.AndNot(global::NGit.BitmapIndex.Bitmap a0) {
+		IBitmapIndex.IBitmap IBitmapIndex.IBitmap.AndNot(IBitmapIndex.IBitmap a0) {
 			return AndNot(a0);
 		}
 
-		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.Bitmap.Or(global::NGit.BitmapIndex.Bitmap a0) {
+		IBitmapIndex.IBitmap IBitmapIndex.IBitmap.Or(IBitmapIndex.IBitmap a0) {
 			return Or(a0);
 		}
 
-		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.Bitmap.Xor(global::NGit.BitmapIndex.Bitmap a0) {
+		IBitmapIndex.IBitmap IBitmapIndex.IBitmap.Xor(IBitmapIndex.IBitmap a0) {
 			return Xor(a0);
 		}
 	}
 
-	/// <summary>
-	/// Wrapper for a <c>EWAHCompressedBitmap</c> and <see cref="global::NGit.Internal.Storage.File.PackBitmapIndex"/>.
-	/// </summary>
+	/// <summary>Wrapper for a <c>EWAHCompressedBitmap</c> and <see cref="IPackBitmapIndex"/>.</summary>
 	/// <remarks>
 	/// For a EWAHCompressedBitmap <c>bitmap</c> representing a vector of
 	/// bits, <c>new CompressedBitmap(bitmap, bitmapIndex)</c> represents the
 	/// objects at those positions in <c>bitmapIndex.packIndex</c>.
 	/// </remarks>
-	public sealed class CompressedBitmap : BitmapIndex.Bitmap {
+	public sealed class CompressedBitmap : IBitmapIndex.IBitmap {
 		internal readonly EWAHCompressedBitmap bitmap;
 
 		internal readonly BitmapIndexImpl bitmapIndex;
@@ -319,15 +317,15 @@ public class BitmapIndexImpl : BitmapIndex {
 			this.bitmapIndex = bitmapIndex;
 		}
 
-		public BitmapIndexImpl.CompressedBitmap Or(BitmapIndex.Bitmap other) {
+		public BitmapIndexImpl.CompressedBitmap Or(IBitmapIndex.IBitmap other) {
 			return new BitmapIndexImpl.CompressedBitmap(bitmap.Or(EwahBitmap(other)), bitmapIndex);
 		}
 
-		public BitmapIndexImpl.CompressedBitmap AndNot(BitmapIndex.Bitmap other) {
+		public BitmapIndexImpl.CompressedBitmap AndNot(IBitmapIndex.IBitmap other) {
 			return new BitmapIndexImpl.CompressedBitmap(bitmap.AndNot(EwahBitmap(other)), bitmapIndex);
 		}
 
-		public BitmapIndexImpl.CompressedBitmap Xor(BitmapIndex.Bitmap other) {
+		public BitmapIndexImpl.CompressedBitmap Xor(IBitmapIndex.IBitmap other) {
 			return new BitmapIndexImpl.CompressedBitmap(bitmap.Xor(EwahBitmap(other)), bitmapIndex);
 		}
 
@@ -429,7 +427,7 @@ public class BitmapIndexImpl : BitmapIndex {
 			return bitmap;
 		}
 
-		internal EWAHCompressedBitmap EwahBitmap(BitmapIndex.Bitmap other) {
+		internal EWAHCompressedBitmap EwahBitmap(IBitmapIndex.IBitmap other) {
 			if (other is BitmapIndexImpl.CompressedBitmap) {
 				BitmapIndexImpl.CompressedBitmap b = (BitmapIndexImpl.CompressedBitmap)other;
 				if (b.bitmapIndex != bitmapIndex) {
@@ -447,15 +445,15 @@ public class BitmapIndexImpl : BitmapIndex {
 			throw new System.ArgumentException();
 		}
 
-		BitmapIndex.Bitmap BitmapIndex.Bitmap.AndNot(BitmapIndex.Bitmap a0) {
+		IBitmapIndex.IBitmap IBitmapIndex.IBitmap.AndNot(IBitmapIndex.IBitmap a0) {
 			return AndNot(a0);
 		}
 
-		BitmapIndex.Bitmap BitmapIndex.Bitmap.Or(BitmapIndex.Bitmap a0) {
+		IBitmapIndex.IBitmap IBitmapIndex.IBitmap.Or(IBitmapIndex.IBitmap a0) {
 			return Or(a0);
 		}
 
-		BitmapIndex.Bitmap BitmapIndex.Bitmap.Xor(BitmapIndex.Bitmap a0) {
+		IBitmapIndex.IBitmap IBitmapIndex.IBitmap.Xor(IBitmapIndex.IBitmap a0) {
 			return Xor(a0);
 		}
 	}
@@ -525,11 +523,11 @@ public class BitmapIndexImpl : BitmapIndex {
 		return mask;
 	}
 
-	BitmapIndex.Bitmap BitmapIndex.GetBitmap(AnyObjectId a0) {
+	IBitmapIndex.IBitmap IBitmapIndex.GetBitmap(AnyObjectId a0) {
 		return GetBitmap(a0);
 	}
 
-	BitmapIndex.BitmapBuilder BitmapIndex.NewBitmapBuilder() {
+	IBitmapIndex.IBitmapBuilder IBitmapIndex.NewBitmapBuilder() {
 		return NewBitmapBuilder();
 	}
 }

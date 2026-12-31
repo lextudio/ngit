@@ -10,27 +10,27 @@
 namespace NGit.Internal.Transport.Sshd;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using CredentialItem = NGit.Transport.CredentialItem;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
-using Session = SshdSharp.Common.Session.Session;
-using SessionListener = SshdSharp.Common.Session.SessionListener;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISessionListener = SshdSharp.Common.Session.ISessionListener;
+using IUserInteraction = SshdSharp.Client.Auth.Keyboard.IUserInteraction;
 using SshConstants = NGit.Transport.SshConstants;
 using URIish = NGit.Transport.URIish;
-using UserInteraction = SshdSharp.Client.Auth.Keyboard.UserInteraction;
 
 /// <summary>
-/// A <see cref="UserInteraction"/> callback implementation based on a
+/// A <see cref="IUserInteraction"/> callback implementation based on a
 /// <see cref="CredentialsProvider"/>.
 /// </summary>
-public class JGitUserInteraction : UserInteraction {
+public class JGitUserInteraction : IUserInteraction {
 	private readonly CredentialsProvider provider;
 
 	/// <summary>
 	/// We need to reset the JGit credentials provider if we have repeated
 	/// attempts.
 	/// </summary>
-	private readonly Map<Session, SessionListener> ongoing = new ConcurrentHashMap<Session, SessionListener>();
+	private readonly Map<ISession, ISessionListener> ongoing = new ConcurrentHashMap<ISession, ISessionListener>();
 
 	/// <summary>
 	/// Creates a new <see cref="JGitUserInteraction"/> for interactive password input
@@ -41,11 +41,11 @@ public class JGitUserInteraction : UserInteraction {
 		this.provider = provider;
 	}
 
-	public virtual bool IsInteractionAllowed(ClientSession session) {
+	public virtual bool IsInteractionAllowed(IClientSession session) {
 		return provider != null && provider.IsInteractive;
 	}
 
-	public virtual string[] Interactive(ClientSession session, string name, string instruction, string lang, string[] prompt, bool[] echo) {
+	public virtual string[] Interactive(IClientSession session, string name, string instruction, string lang, string[] prompt, bool[] echo) {
 		// This is keyboard-interactive or password authentication
 		List<CredentialItem> items = new ArrayList<CredentialItem>();
 		int numberOfHiddenInputs = 0;
@@ -91,7 +91,7 @@ public class JGitUserInteraction : UserInteraction {
 		// have hidden inputs. Otherwise add a session listener that will remove
 		// itself once authenticated.
 		if (numberOfHiddenInputs > 0) {
-			SessionListener listener = ongoing.Get(session);
+			ISessionListener listener = ongoing.Get(session);
 			if (listener != null) {
 				provider.Reset(uri);
 			}
@@ -115,12 +115,12 @@ public class JGitUserInteraction : UserInteraction {
 		throw new AuthenticationCanceledException();
 	}
 
-	public virtual string ResolveAuthPasswordAttempt(ClientSession session) {
+	public virtual string ResolveAuthPasswordAttempt(IClientSession session) {
 		string[] results = Interactive(session, null, null, "", new string[] { SshdText.Get().passwordPrompt }, new bool[] { false });
 		return (results == null || results.Length == 0) ? null : results[0];
 	}
 
-	public virtual string GetUpdatedPassword(ClientSession session, string prompt, string lang) {
+	public virtual string GetUpdatedPassword(IClientSession session, string prompt, string lang) {
 		// TODO Implement password update in password authentication?
 		return null;
 	}
@@ -136,24 +136,24 @@ public class JGitUserInteraction : UserInteraction {
 	}
 
 	/// <summary>
-	/// A <see cref="SessionListener"/> that removes itself from the session when
+	/// A <see cref="ISessionListener"/> that removes itself from the session when
 	/// authentication is done or the session is closed.
 	/// </summary>
-	internal class SessionAuthMarker : SessionListener {
-		internal readonly Map<Session, SessionListener> registered;
+	internal class SessionAuthMarker : ISessionListener {
+		internal readonly Map<ISession, ISessionListener> registered;
 
-		public SessionAuthMarker(Map<Session, SessionListener> registered) {
+		public SessionAuthMarker(Map<ISession, ISessionListener> registered) {
 			this.registered = registered;
 		}
 
-		public virtual void SessionEvent(Session session, SessionListener.Event @event) {
-			if (@event == SessionListener.Event.Authenticated) {
+		public virtual void SessionEvent(ISession session, ISessionListener.Event @event) {
+			if (@event == ISessionListener.Event.Authenticated) {
 				session.RemoveSessionListener(this);
 				registered.Remove(session, this);
 			}
 		}
 
-		public virtual void SessionClosed(Session session) {
+		public virtual void SessionClosed(ISession session) {
 			session.RemoveSessionListener(this);
 			registered.Remove(session, this);
 		}

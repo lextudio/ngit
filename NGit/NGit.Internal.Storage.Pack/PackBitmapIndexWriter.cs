@@ -16,14 +16,15 @@ using PackBitmapIndexBuilder = NGit.Internal.Storage.File.PackBitmapIndexBuilder
 /// Represents a function that accepts a collection of bitmaps and write them
 /// into storage.
 /// </summary>
-public interface PackBitmapIndexWriter {
+[Sharpen.JavaName("PackBitmapIndexWriter")]
+public interface IPackBitmapIndexWriter {
 	/// <param name="bitmaps">list of bitmaps to be written to a bitmap index</param>
 	/// <param name="packChecksum">checksum of the pack that the bitmap index refers to</param>
 	/// <exception cref="System.IO.IOException">thrown in case of IO errors while writing the bitmap index</exception>
 	void Write(PackBitmapIndexBuilder bitmaps, byte[] packChecksum);
 }
 
-public sealed class PackBitmapIndexWriterLambda(System.Action<PackBitmapIndexBuilder, byte[]> body) : PackBitmapIndexWriter {
+public sealed class PackBitmapIndexWriterLambda(System.Action<PackBitmapIndexBuilder, byte[]> body) : IPackBitmapIndexWriter {
 	public void Write(PackBitmapIndexBuilder a0, byte[] a1) {
 		body(a0, a1);
 	}

@@ -74,7 +74,7 @@ public abstract class BlockBasedFile {
 		return (pos / size) * size;
 	}
 
-	internal virtual int BlockSize(ReadableChannel rc) {
+	internal virtual int BlockSize(IReadableChannel rc) {
 		// If the block alignment is not yet known, discover it. Prefer the
 		// larger size from either the cache or the file itself.
 		int size = blockSize;
@@ -100,7 +100,7 @@ public abstract class BlockBasedFile {
 		}
 	}
 
-	internal virtual DfsBlock ReadOneBlock(long pos, DfsReader ctx, ReadableChannel rc) {
+	internal virtual DfsBlock ReadOneBlock(long pos, DfsReader ctx, IReadableChannel rc) {
 		if (invalid) {
 			throw new PackInvalidException(FileName, invalidatingCause);
 		}
@@ -152,7 +152,7 @@ public abstract class BlockBasedFile {
 		}
 	}
 
-	internal static int Read(ReadableChannel rc, ByteBuffer buf) {
+	internal static int Read(IReadableChannel rc, ByteBuffer buf) {
 		int n;
 		do {
 			n = rc.Read(buf);
@@ -165,14 +165,14 @@ public abstract class BlockBasedFile {
 	}
 
 	/// <summary>A supplier of readable channel that opens the channel lazily.</summary>
-	internal class LazyChannel : AutoCloseable, DfsBlockCache.ReadableChannelSupplier {
+	internal class LazyChannel : AutoCloseable, DfsBlockCache.IReadableChannelSupplier {
 		internal readonly DfsReader ctx;
 
 		internal readonly DfsPackDescription desc;
 
 		internal readonly PackExt ext;
 
-		internal ReadableChannel rc;
+		internal IReadableChannel rc;
 
 		internal LazyChannel(DfsReader ctx, DfsPackDescription desc, PackExt ext) {
 			this.ctx = ctx;
@@ -180,7 +180,7 @@ public abstract class BlockBasedFile {
 			this.ext = ext;
 		}
 
-		public virtual ReadableChannel Get() {
+		public virtual IReadableChannel Get() {
 			if (rc == null) {
 				rc = ctx.db.OpenFile(desc, ext);
 			}

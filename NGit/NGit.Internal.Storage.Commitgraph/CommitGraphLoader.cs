@@ -37,7 +37,7 @@ public class CommitGraphLoader {
 	/// implementation for that format will be constructed and returned to the
 	/// caller. The file may or may not be held open by the returned instance.
 	/// </remarks>
-	public static CommitGraph Open(File graphFile) {
+	public static ICommitGraph Open(File graphFile) {
 		using (SilentFileInputStream fd = new SilentFileInputStream(graphFile))
 		{
 			try {
@@ -66,7 +66,7 @@ public class CommitGraphLoader {
 	/// implementation for that format will be constructed and returned to the
 	/// caller. The file may or may not be held open by the returned instance.
 	/// </remarks>
-	public static CommitGraph Read(InputStream fd) {
+	public static ICommitGraph Read(InputStream fd) {
 		int changedPathsVersion;
 		try {
 			Config config = SystemReader.GetInstance().JGitConfig;
@@ -109,7 +109,7 @@ public class CommitGraphLoader {
 	/// implementation for that format will be constructed and returned to the
 	/// caller. The file may or may not be held open by the returned instance.
 	/// </remarks>
-	public static CommitGraph Read(InputStream fd, int changedPathsVersion) {
+	public static ICommitGraph Read(InputStream fd, int changedPathsVersion) {
 		byte[] hdr = new byte[8];
 		IO.ReadFully(fd, hdr, 0, hdr.Length);
 		int magic = NB.DecodeInt32(hdr, 0);

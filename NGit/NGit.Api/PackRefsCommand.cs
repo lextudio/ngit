@@ -11,14 +11,14 @@
 namespace NGit.Api;
 
 using Sharpen;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NullProgressMonitor = NGit.NullProgressMonitor;
-using ProgressMonitor = NGit.ProgressMonitor;
 
 /// <summary>Optimize storage of references.</summary>
 public class PackRefsCommand : GitCommand<string> {
-	private ProgressMonitor monitor;
+	private IProgressMonitor monitor;
 
 	private bool all;
 
@@ -31,7 +31,7 @@ public class PackRefsCommand : GitCommand<string> {
 	/// <summary>Set progress monitor</summary>
 	/// <param name="monitor">a progress monitor</param>
 	/// <returns>this instance</returns>
-	public virtual PackRefsCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual PackRefsCommand SetProgressMonitor(IProgressMonitor monitor) {
 		this.monitor = monitor;
 		return this;
 	}

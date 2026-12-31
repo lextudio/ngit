@@ -11,18 +11,19 @@ namespace NGit.Internal.Transport.Sshd.Proxy;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
-using IoSession = SshdSharp.Common.Io.IoSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IReadable = SshdSharp.Common.Util.IReadable;
 using JGitClientSession = NGit.Internal.Transport.Sshd.JGitClientSession;
-using Readable = SshdSharp.Common.Util.Readable;
 
-/// <summary>Basic common functionality for a <see cref="StatefulProxyConnector"/>.</summary>
-public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
-	internal interface ThrowingConsumer<T> {
+/// <summary>Basic common functionality for a <see cref="IStatefulProxyConnector"/>.</summary>
+public abstract class AbstractClientProxyConnector : IStatefulProxyConnector {
+	[Sharpen.JavaName("ThrowingConsumer")]
+	internal interface IThrowingConsumer<T> {
 		void Consume(T arg);
 	}
 
-	internal sealed class ThrowingConsumerLambda<T>(System.Action<T> body) : ThrowingConsumer<T> {
+	internal sealed class ThrowingConsumerLambda<T>(System.Action<T> body) : IThrowingConsumer<T> {
 		public void Consume(T a0) {
 			body(a0);
 		}
@@ -43,7 +44,7 @@ public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 
 	private long lastProxyOperationTime = 0L;
 
-	private AbstractClientProxyConnector.ThrowingConsumer<Readable> trailingDataHandler;
+	private AbstractClientProxyConnector.IThrowingConsumer<IReadable> trailingDataHandler;
 
 	/// <summary>The ultimate remote address to connect to.</summary>
 	protected internal readonly InetSocketAddress remoteAddress;
@@ -74,13 +75,13 @@ public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 	/// session.
 	/// </summary>
 	/// <param name="session">to initialize for</param>
-	protected internal virtual void Init(ClientSession session) {
-		long millis = session.GetLongProperty(StatefulProxyConnector.TimeoutProperty, 0);
+	protected internal virtual void Init(IClientSession session) {
+		long millis = session.GetLongProperty(IStatefulProxyConnector.TimeoutProperty, 0);
 		remainingProxyProtocolTime = (millis > 0) ? TimeUnit.MILLISECONDS.ToNanos(millis) : DefaultProxyTimeoutNanos;
 		if (session is JGitClientSession) {
 			JGitClientSession s = (JGitClientSession)session;
 			unregister.Set(new RunnableLambda(() => s.SetProxyHandler(null)));
-			trailingDataHandler = new AbstractClientProxyConnector.ThrowingConsumerLambda<Readable>((arg0) => s.MessageReceived(arg0));
+			trailingDataHandler = new AbstractClientProxyConnector.ThrowingConsumerLambda<IReadable>((arg0) => s.MessageReceived(arg0));
 			s.SetProxyHandler(this);
 		}
 		else {
@@ -166,7 +167,7 @@ public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 		proxyPassword = new char[0];
 	}
 
-	public abstract void MessageReceived(IoSession a0, Readable a1);
+	public abstract void MessageReceived(IIoSession a0, IReadable a1);
 
-	public abstract void SendClientProxyMetadata(ClientSession a0);
+	public abstract void SendClientProxyMetadata(IClientSession a0);
 }

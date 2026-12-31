@@ -22,6 +22,9 @@ using DirCacheEditor = NGit.Dircache.DirCacheEditor;
 using DirCacheEntry = NGit.Dircache.DirCacheEntry;
 using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using FileMode = NGit.FileMode;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
+using IWorkingTreeModifiedListener = NGit.Events.IWorkingTreeModifiedListener;
 using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
@@ -29,8 +32,6 @@ using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RefAlreadyExistsException = NGit.Api.Errors.RefAlreadyExistsException;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using RefUpdate = NGit.RefUpdate;
@@ -40,7 +41,6 @@ using RevWalk = NGit.Revwalk.RevWalk;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using UnmergedPathException = NGit.Errors.UnmergedPathException;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
-using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
 /// <summary>Checkout a branch to the working tree.</summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-checkout.html"/>
@@ -81,7 +81,7 @@ using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 /// 		.setStartPoint(&quot;origin/stable&quot;).call();
 /// </code></para>
 /// </remarks>
-public class CheckoutCommand : GitCommand<Ref> {
+public class CheckoutCommand : GitCommand<IRef> {
 	/// <summary>Stage to check out, see <see cref="CheckoutCommand.SetStage"/>.</summary>
 	public class Stage : Sharpen.Enum {
 		/// <summary>Base stage (#1)</summary>
@@ -136,7 +136,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 
 	private Set<string> actuallyModifiedPaths;
 
-	private ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Constructor for CheckoutCommand</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
@@ -144,7 +144,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 		this.paths = new ArrayList<string>();
 	}
 
-	public override Ref Call() {
+	public override IRef Call() {
 		CheckCallable();
 		try {
 			ProcessOptions();
@@ -171,7 +171,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 					command.Call();
 				}
 			}
-			Ref headRef = repo.ExactRef(Constants.Head);
+			IRef headRef = repo.ExactRef(Constants.Head);
 			if (headRef == null) {
 				// TODO Git CLI supports checkout from unborn branch, we should
 				// also allow this
@@ -228,7 +228,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 			finally {
 				dc.Unlock();
 			}
-			Ref @ref = repo.FindRef(name);
+			IRef @ref = repo.FindRef(name);
 			if (@ref != null && !@ref.Name.StartsWithOrdinal(Constants.RHeads)) {
 				@ref = null;
 			}
@@ -284,7 +284,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 		}
 	}
 
-	private string GetShortBranchName(Ref headRef) {
+	private string GetShortBranchName(IRef headRef) {
 		if (headRef.IsSymbolic) {
 			return global::NGit.Repository.ShortenRefName(headRef.Target.Name);
 		}
@@ -300,7 +300,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 	/// <summary>Set progress monitor</summary>
 	/// <param name="monitor">a progress monitor</param>
 	/// <returns>this instance</returns>
-	public virtual CheckoutCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual CheckoutCommand SetProgressMonitor(IProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.Instance;
 		}
@@ -406,7 +406,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 				WorkingTreeModifiedEvent @event = new WorkingTreeModifiedEvent(actuallyModifiedPaths, null);
 				actuallyModifiedPaths = null;
 				if (!@event.IsEmpty()) {
-					repo.FireEvent<WorkingTreeModifiedListener>(@event);
+					repo.FireEvent<IWorkingTreeModifiedListener>(@event);
 				}
 			}
 		}
@@ -561,7 +561,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 		}
 		//$NON-NLS-1$
 		if (orphan) {
-			Ref refToCheck = repo.ExactRef(BranchName);
+			IRef refToCheck = repo.ExactRef(BranchName);
 			if (refToCheck != null) {
 				throw new RefAlreadyExistsException(MessageFormat.Format(JGitText.Get().refAlreadyExists, name));
 			}

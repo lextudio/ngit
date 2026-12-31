@@ -11,7 +11,7 @@ namespace NGit.Internal.Transport.Sshd.Proxy;
 
 using Sharpen;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using Readable = SshdSharp.Common.Util.Readable;
+using IReadable = SshdSharp.Common.Util.IReadable;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
 /// <summary>Accumulates bytes until the first occurrence of a given byte sequence.</summary>
@@ -47,7 +47,7 @@ internal class Accumulator {
 	///         marker, <c>false</c> otherwise
 	/// </returns>
 	/// <exception cref="System.IO.IOException">if the limit is exceeded</exception>
-	internal virtual bool Accumulate(Readable input) {
+	internal virtual bool Accumulate(IReadable input) {
 		int lastCheck = buf.Available();
 		buf.PutBuffer(input);
 		int len = buf.Available();

@@ -34,7 +34,7 @@ public class MultiPackIndexLoader {
 	/// implementation for that format will be constructed and returned to the
 	/// caller. The file may or may not be held open by the returned instance.
 	/// </remarks>
-	public static MultiPackIndex Open(File midxFile) {
+	public static IMultiPackIndex Open(File midxFile) {
 		using (SilentFileInputStream fd = new SilentFileInputStream(midxFile))
 		using (InputStream @in = new BufferedInputStream(fd))
 		{
@@ -67,7 +67,7 @@ public class MultiPackIndexLoader {
 	/// implementation for that format will be constructed and returned to the
 	/// caller. The file may or may not be held open by the returned instance.
 	/// </remarks>
-	public static MultiPackIndex Read(InputStream fd) {
+	public static IMultiPackIndex Read(InputStream fd) {
 		byte[] hdr = new byte[12];
 		IO.ReadFully(fd, hdr, 0, hdr.Length);
 		int magic = NB.DecodeInt32(hdr, 0);
@@ -267,7 +267,7 @@ public class MultiPackIndexLoader {
 		}
 
 		/// <summary>Create builder</summary>
-		/// <returns>A builder of <see cref="MultiPackIndex"/>.</returns>
+		/// <returns>A builder of <see cref="IMultiPackIndex"/>.</returns>
 		internal static MultiPackIndexLoader.MultiPackIndexBuilder Builder() {
 			return new MultiPackIndexLoader.MultiPackIndexBuilder(Constants.ObjectIdLength);
 		}
@@ -328,7 +328,7 @@ public class MultiPackIndexLoader {
 			return this;
 		}
 
-		internal virtual MultiPackIndex Build() {
+		internal virtual IMultiPackIndex Build() {
 			AssertChunkNotNull(oidBucketFanout, MultiPackIndexConstants.MidxChunkidOidfanout);
 			AssertChunkNotNull(oidBuckets, MultiPackIndexConstants.MidxChunkidOidlookup);
 			AssertChunkNotNull(packNames, MultiPackIndexConstants.MidxChunkidPacknames);

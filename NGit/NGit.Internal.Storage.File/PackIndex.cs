@@ -16,12 +16,12 @@ using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using IO = NGit.Util.IO;
+using IObjectIdSet = NGit.IObjectIdSet;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using MutableObjectId = NGit.MutableObjectId;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
-using ObjectIdSet = NGit.ObjectIdSet;
 using SilentFileInputStream = NGit.Util.Io.SilentFileInputStream;
 using UnsupportedPackIndexVersionException = NGit.Errors.UnsupportedPackIndexVersionException;
 
@@ -35,7 +35,8 @@ using UnsupportedPackIndexVersionException = NGit.Errors.UnsupportedPackIndexVer
 /// itself, but it is faster to access for random requests because data is stored
 /// by ObjectId.
 /// </remarks>
-public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
+[Sharpen.JavaName("PackIndex")]
+public interface IPackIndex : Iterable<IPackIndex.MutableEntry>, IObjectIdSet {
 	/// <summary>Open an existing pack <c>.idx</c> file for reading.</summary>
 	/// <param name="idxFile">existing pack .idx to read.</param>
 	/// <returns>access implementation for the requested file.</returns>
@@ -49,11 +50,11 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 	/// implementation for that format will be constructed and returned to the
 	/// caller. The file may or may not be held open by the returned instance.
 	/// </remarks>
-	public static PackIndex Open(File idxFile) {
+	public static IPackIndex Open(File idxFile) {
 		try {
 			using (SilentFileInputStream fd = new SilentFileInputStream(idxFile))
 			{
-				return PackIndex.Read(fd);
+				return IPackIndex.Read(fd);
 			}
 		}
 		catch (System.IO.FileNotFoundException e) {
@@ -78,10 +79,10 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 	/// implementation for that format will be constructed and returned to the
 	/// caller. The file may or may not be held open by the returned instance.
 	/// </remarks>
-	public static PackIndex Read(InputStream fd) {
+	public static IPackIndex Read(InputStream fd) {
 		byte[] hdr = new byte[8];
 		IO.ReadFully(fd, hdr, 0, hdr.Length);
-		if (PackIndex.IsTOC(hdr)) {
+		if (IPackIndex.IsTOC(hdr)) {
 			int v = NB.DecodeInt32(hdr, 4);
 			switch (v) {
 			case 2:
@@ -132,7 +133,7 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 	/// <param name="nthPosition">
 	/// position within the traversal of <c>iterator()</c> that the
 	///            caller needs the object for. The first returned
-	///            <see cref="PackIndex.MutableEntry"/>
+	///            <see cref="IPackIndex.MutableEntry"/>
 	///            is 0, the second is 1, etc.
 	/// </param>
 	/// <returns>the ObjectId for the corresponding entry.</returns>
@@ -154,7 +155,7 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 	/// unsigned 32 bit position within the traversal of
 	///            <c>iterator()</c> that the caller needs the object for. The
 	///            first returned
-	///            <see cref="PackIndex.MutableEntry"/>
+	///            <see cref="IPackIndex.MutableEntry"/>
 	///            is 0, the second is 1, etc. Positions past 2**31-1 are
 	///            negative, but still valid.
 	/// </param>
@@ -186,7 +187,7 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 	/// <param name="nthPosition">
 	/// unsigned 32 bit position within the traversal of
 	///            <c>iterator()</c> for which the caller needs the offset. The
-	///            first returned <see cref="PackIndex.MutableEntry"/> is 0, the second is 1,
+	///            first returned <see cref="IPackIndex.MutableEntry"/> is 0, the second is 1,
 	///            etc. Positions past 2**31-1 are negative, but still valid.
 	/// </param>
 	/// <returns>the offset in a pack for the corresponding entry.</returns>
@@ -276,8 +277,8 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 
 		/// <summary>Clone the entry</summary>
 		/// <returns>a complete copy of this entry, that won't modify</returns>
-		public virtual PackIndex.MutableEntry CloneEntry() {
-			PackIndex.MutableEntry r = new PackIndex.MutableEntry();
+		public virtual IPackIndex.MutableEntry CloneEntry() {
+			IPackIndex.MutableEntry r = new IPackIndex.MutableEntry();
 			r.idBuffer.FromObjectId(idBuffer);
 			r.offset = offset;
 			return r;
@@ -293,14 +294,14 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 		///         object is less than, equal to, or greater than the specified
 		///         object.
 		/// </returns>
-		public virtual int CompareBySha1To(PackIndex.MutableEntry other) {
+		public virtual int CompareBySha1To(IPackIndex.MutableEntry other) {
 			return idBuffer.CompareTo(other.idBuffer);
 		}
 
 		/// <summary>Copy the current ObjectId to dest</summary>
 		/// <param name="dest">destination for the object id</param>
 		/// <remarks>
-		/// Like <see cref="PackIndex.MutableEntry.ToObjectId"/>, but reusing the destination instead of
+		/// Like <see cref="IPackIndex.MutableEntry.ToObjectId"/>, but reusing the destination instead of
 		/// creating a new ObjectId instance.
 		/// </remarks>
 		public virtual void CopyOidTo(MutableObjectId dest) {
@@ -309,10 +310,10 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 	}
 
 	/// <summary>Base implementation of the iterator over index entries.</summary>
-	public abstract class EntriesIterator : global::Sharpen.Iterator<PackIndex.MutableEntry> {
+	public abstract class EntriesIterator : global::Sharpen.Iterator<IPackIndex.MutableEntry> {
 		internal readonly long objectCount;
 
-		internal readonly PackIndex.MutableEntry entry = new PackIndex.MutableEntry();
+		internal readonly IPackIndex.MutableEntry entry = new IPackIndex.MutableEntry();
 
 		/// <summary>Counts number of entries accessed so far.</summary>
 		internal long returnedNumber = 0;
@@ -331,7 +332,7 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 		/// Implementation must update <c>returnedNumber</c> before returning
 		/// element.
 		/// </summary>
-		public virtual PackIndex.MutableEntry Next() {
+		public virtual IPackIndex.MutableEntry Next() {
 			ReadNext();
 			returnedNumber++;
 			return entry;
@@ -340,7 +341,7 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 		/// <summary>Used by subclasses to load the next entry into the MutableEntry.</summary>
 		/// <remarks>
 		/// Subclasses are expected to populate the entry with
-		/// <see cref="PackIndex.EntriesIterator.SetIdBuffer"/> and <see cref="PackIndex.EntriesIterator.SetOffset"/>.
+		/// <see cref="IPackIndex.EntriesIterator.SetIdBuffer"/> and <see cref="IPackIndex.EntriesIterator.SetOffset"/>.
 		/// </remarks>
 		protected internal abstract void ReadNext();
 
@@ -375,7 +376,7 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 		}
 	}
 
-	bool ObjectIdSet.Contains(AnyObjectId a0) {
+	bool IObjectIdSet.Contains(AnyObjectId a0) {
 		return Contains(a0);
 	}
 }

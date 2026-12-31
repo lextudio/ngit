@@ -13,13 +13,13 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using CachedPack = NGit.Internal.Storage.Pack.CachedPack;
 using Constants = NGit.Constants;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 
@@ -55,7 +55,7 @@ public class BundleWriter {
 
 	private PackConfig packConfig;
 
-	private ObjectCountCallback callback;
+	private IObjectCountCallback callback;
 
 	/// <summary>Create a writer for a bundle.</summary>
 	/// <param name="repo">repository where objects are stored.</param>
@@ -115,7 +115,7 @@ public class BundleWriter {
 	/// This is a utility function for:
 	/// <c>include(r.getName(), r.getObjectId())</c>.
 	/// </remarks>
-	public virtual void Include(Ref r) {
+	public virtual void Include(IRef r) {
 		Include(r.Name, r.ObjectId);
 		if (r.PeeledObjectId != null) {
 			tagTargets.Add(r.PeeledObjectId);
@@ -171,7 +171,7 @@ public class BundleWriter {
 	///             stream.
 	/// </exception>
 	/// <remarks>This method can only be called once per BundleWriter instance.</remarks>
-	public virtual void WriteBundle(ProgressMonitor monitor, OutputStream os) {
+	public virtual void WriteBundle(IProgressMonitor monitor, OutputStream os) {
 		using (PackWriter packWriter = NewPackWriter())
 		{
 			packWriter.SetObjectCountCallback(callback);
@@ -195,7 +195,7 @@ public class BundleWriter {
 				packWriter.PreparePack(cachedPacks);
 			}
 			Writer w = new OutputStreamWriter(os, StandardCharsets.UTF_8);
-			w.Write(TransportBundle.V2BundleSignature);
+			w.Write(ITransportBundle.V2BundleSignature);
 			w.Write('\n');
 			char[] tmp = new char[Constants.ObjectIdStringLength];
 			foreach (RevCommit a in assume) {
@@ -227,7 +227,7 @@ public class BundleWriter {
 		return new PackWriter(pc, reader != null ? reader : db.NewObjectReader());
 	}
 
-	/// <summary>Set the <see cref="ObjectCountCallback"/>.</summary>
+	/// <summary>Set the <see cref="IObjectCountCallback"/>.</summary>
 	/// <param name="callback">the callback to set</param>
 	/// <returns>this object for chaining.</returns>
 	/// <remarks>
@@ -238,7 +238,7 @@ public class BundleWriter {
 	/// This callback will be passed on to
 	/// <see cref="PackWriter.SetObjectCountCallback"/>.</para>
 	/// </remarks>
-	public virtual BundleWriter SetObjectCountCallback(ObjectCountCallback callback) {
+	public virtual BundleWriter SetObjectCountCallback(IObjectCountCallback callback) {
 		this.callback = callback;
 		return this;
 	}

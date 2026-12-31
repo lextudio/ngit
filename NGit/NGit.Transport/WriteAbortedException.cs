@@ -14,7 +14,7 @@ using Sharpen;
 /// <summary>An exception to be thrown when the write operation is aborted.</summary>
 /// <remarks>
 /// That can be thrown inside
-/// <see cref="ObjectCountCallback.SetObjectCount"/>.
+/// <see cref="IObjectCountCallback.SetObjectCount"/>.
 /// </remarks>
 public class WriteAbortedException : System.IO.IOException {
 	/// <summary>Construct a <c>WriteAbortedException</c>.</summary>

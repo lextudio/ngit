@@ -14,9 +14,10 @@ using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
 using Config = NGit.Config;
 using Constants = NGit.Constants;
+using IBitmapIndex = NGit.IBitmapIndex;
+using IMultiPackIndex = NGit.Internal.Storage.Midx.IMultiPackIndex;
 using JGitText = NGit.Internal.JGitText;
 using MidxMetadataReader = NGit.Internal.Storage.Midx.MidxMetadataReader;
-using MultiPackIndex = NGit.Internal.Storage.Midx.MultiPackIndex;
 using MultiPackIndexLoader = NGit.Internal.Storage.Midx.MultiPackIndexLoader;
 using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
@@ -36,7 +37,7 @@ public class PackMidx : Pack {
 
 	private readonly PackMidx.OffsetCalculator offsetCalculator;
 
-	private volatile global::NGit.Internal.Util.Optionally<MultiPackIndex> midx = global::NGit.Internal.Util.Optionally.DoEmpty<MultiPackIndex>();
+	private volatile global::NGit.Internal.Util.IOptionally<IMultiPackIndex> midx = global::NGit.Internal.Util.IOptionally.DoEmpty<IMultiPackIndex>();
 
 	// TODO(ifrade): Encapsulate invalid/invalidatingCause in Pack to reuse here
 	private System.IO.IOException invalidatingCause;
@@ -77,8 +78,8 @@ public class PackMidx : Pack {
 	/// <value>packs covered by this midx</value>
 	public override List<Pack> CoveredPacks => packsInIdOrder;
 
-	protected internal override List<Pack> FullyIncludedIn(global::NGit.BitmapIndex.BitmapBuilder needBitmaps) {
-		PackBitmapIndex bitmapIndex = BitmapIndex;
+	protected internal override List<Pack> FullyIncludedIn(IBitmapIndex.IBitmapBuilder needBitmaps) {
+		IPackBitmapIndex bitmapIndex = BitmapIndex;
 		if (needBitmaps.RemoveAllOrNone(bitmapIndex)) {
 			return CoveredPacks;
 		}
@@ -87,7 +88,7 @@ public class PackMidx : Pack {
 
 	// The index views are created on each call, so that only the Optionally
 	// holding the midx keeps it reachable.
-	public override PackIndex Index {
+	public override IPackIndex Index {
 		get {
 			try {
 				return new PackMidx.MidxPackIndex(Midx, offsetCalculator);
@@ -98,7 +99,7 @@ public class PackMidx : Pack {
 		}
 	}
 
-	public override PackReverseIndex ReverseIdx {
+	public override IPackReverseIndex ReverseIdx {
 		get {
 			try {
 				return new PackMidx.MidxPackReverseIndex(Midx, offsetCalculator);
@@ -144,23 +145,23 @@ public class PackMidx : Pack {
 			foreach (Pack p in CoveredPacks) {
 				p.CloseIndices();
 			}
-			midx = global::NGit.Internal.Util.Optionally.DoEmpty<MultiPackIndex>();
+			midx = global::NGit.Internal.Util.IOptionally.DoEmpty<IMultiPackIndex>();
 			base.CloseIndices();
 		}
 	}
 
-	public override global::Sharpen.Iterator<PackIndex.MutableEntry> Iterator() {
+	public override global::Sharpen.Iterator<IPackIndex.MutableEntry> Iterator() {
 		return Index.Iterator();
 	}
 
 	internal override long ObjectCount => Midx.ObjectCount;
 
 	internal override ObjectId FindObjectForOffset(long offset) {
-		MultiPackIndex.PackOffset decode = offsetCalculator.Decode(offset);
+		IMultiPackIndex.PackOffset decode = offsetCalculator.Decode(offset);
 		if (decode == null) {
 			return null;
 		}
-		MultiPackIndex theMidx = Midx;
+		IMultiPackIndex theMidx = Midx;
 		int bitmapPosition = theMidx.FindBitmapPosition(decode);
 		if (bitmapPosition < 0) {
 			throw new System.InvalidOperationException("Object in midx without ridx position");
@@ -202,7 +203,7 @@ public class PackMidx : Pack {
 	}
 
 	internal override ByteArrayWindow Read(long pos, int size) {
-		MultiPackIndex.PackOffset po = offsetCalculator.Decode(pos);
+		IMultiPackIndex.PackOffset po = offsetCalculator.Decode(pos);
 		if (po == null) {
 			throw new System.ArgumentException("Invalid offset " + pos);
 		}
@@ -210,7 +211,7 @@ public class PackMidx : Pack {
 	}
 
 	internal override ByteWindow Mmap(long pos, int size) {
-		MultiPackIndex.PackOffset po = offsetCalculator.Decode(pos);
+		IMultiPackIndex.PackOffset po = offsetCalculator.Decode(pos);
 		if (po == null) {
 			throw new System.ArgumentException("Invalid offset " + pos);
 		}
@@ -218,7 +219,7 @@ public class PackMidx : Pack {
 	}
 
 	internal override ObjectLoader Load(WindowCursor curs, long pos) {
-		MultiPackIndex.PackOffset po = offsetCalculator.Decode(pos);
+		IMultiPackIndex.PackOffset po = offsetCalculator.Decode(pos);
 		if (po == null) {
 			throw new System.ArgumentException("Invalid offset " + pos);
 		}
@@ -226,7 +227,7 @@ public class PackMidx : Pack {
 	}
 
 	internal override byte[] GetDeltaHeader(WindowCursor wc, long pos) {
-		MultiPackIndex.PackOffset po = offsetCalculator.Decode(pos);
+		IMultiPackIndex.PackOffset po = offsetCalculator.Decode(pos);
 		if (po == null) {
 			throw new System.ArgumentException("Invalid offset " + pos);
 		}
@@ -234,7 +235,7 @@ public class PackMidx : Pack {
 	}
 
 	internal override int GetObjectType(WindowCursor curs, long pos) {
-		MultiPackIndex.PackOffset po = offsetCalculator.Decode(pos);
+		IMultiPackIndex.PackOffset po = offsetCalculator.Decode(pos);
 		if (po == null) {
 			throw new System.ArgumentException("Invalid offset " + pos);
 		}
@@ -250,7 +251,7 @@ public class PackMidx : Pack {
 	}
 
 	internal override long GetObjectSize(WindowCursor curs, long pos) {
-		MultiPackIndex.PackOffset po = offsetCalculator.Decode(pos);
+		IMultiPackIndex.PackOffset po = offsetCalculator.Decode(pos);
 		if (po == null) {
 			throw new System.ArgumentException("Invalid offset " + pos);
 		}
@@ -265,9 +266,9 @@ public class PackMidx : Pack {
 		return packsInIdOrder.Get(Midx.GetPackId(pos)).Representation(curs, objectId);
 	}
 
-	private MultiPackIndex Midx {
+	private IMultiPackIndex Midx {
 		get {
-			Optional<MultiPackIndex> optional = midx.Optional;
+			Optional<IMultiPackIndex> optional = midx.Optional;
 			if (optional.IsPresent()) {
 				return optional.Get();
 			}
@@ -275,18 +276,18 @@ public class PackMidx : Pack {
 		}
 	}
 
-	private MultiPackIndex MemoizeMidxIfNeeded() {
+	private IMultiPackIndex MemoizeMidxIfNeeded() {
 		lock (this) {
 			if (Invalid()) {
 				throw new PackInvalidException(PackFile, invalidatingCause);
 			}
-			Optional<MultiPackIndex> optional = midx.Optional;
+			Optional<IMultiPackIndex> optional = midx.Optional;
 			if (optional.IsPresent()) {
 				return optional.Get();
 			}
 			try {
-				MultiPackIndex loadedMidx = MultiPackIndexLoader.Open(PackFile);
-				midx = Optionally<MultiPackIndex>(loadedMidx);
+				IMultiPackIndex loadedMidx = MultiPackIndexLoader.Open(PackFile);
+				midx = Optionally<IMultiPackIndex>(loadedMidx);
 				return loadedMidx;
 			}
 			catch (System.IO.IOException e) {
@@ -315,55 +316,55 @@ public class PackMidx : Pack {
 		// TODO: Callers of this method only need primitive packId and offset
 		// values. Providing primitive lookup methods on OffsetCalculator would
 		// avoid allocating a PackOffset instance per call.
-		internal virtual MultiPackIndex.PackOffset Decode(long totalOffset) {
+		internal virtual IMultiPackIndex.PackOffset Decode(long totalOffset) {
 			if (totalOffset < 0) {
 				return null;
 			}
 			for (int i = accSizes.Length - 1; i >= 0; i--) {
 				if (totalOffset >= accSizes[i]) {
-					return MultiPackIndex.PackOffset.Create(i, totalOffset - accSizes[i]);
+					return IMultiPackIndex.PackOffset.Create(i, totalOffset - accSizes[i]);
 				}
 			}
 			return null;
 		}
 	}
 
-	internal class MidxPackIndex : PackIndex {
-		internal readonly MultiPackIndex midx;
+	internal class MidxPackIndex : IPackIndex {
+		internal readonly IMultiPackIndex midx;
 
 		internal readonly PackMidx.OffsetCalculator offsetCalculator;
 
-		internal MidxPackIndex(MultiPackIndex midx, PackMidx.OffsetCalculator offsetCalculator) {
+		internal MidxPackIndex(IMultiPackIndex midx, PackMidx.OffsetCalculator offsetCalculator) {
 			this.midx = midx;
 			this.offsetCalculator = offsetCalculator;
 		}
 
-		internal sealed class Iterator_1 : global::Sharpen.Iterator<PackIndex.MutableEntry> {
-			internal Iterator_1(PackMidx.MidxPackIndex outer_, MultiPackIndex.MidxIterator val_it) {
+		internal sealed class Iterator_1 : global::Sharpen.Iterator<IPackIndex.MutableEntry> {
+			internal Iterator_1(PackMidx.MidxPackIndex outer_, IMultiPackIndex.IMidxIterator val_it) {
 				this.outer_ = outer_;
 				this.val_it = val_it;
 			}
 
-			internal readonly PackIndex.MutableEntry me = new PackIndex.MutableEntry();
+			internal readonly IPackIndex.MutableEntry me = new IPackIndex.MutableEntry();
 
 			public bool HasNext() {
 				return val_it.HasNext();
 			}
 
-			public PackIndex.MutableEntry Next() {
-				MultiPackIndex.MutableEntry entry = val_it.Next();
+			public IPackIndex.MutableEntry Next() {
+				IMultiPackIndex.MutableEntry entry = val_it.Next();
 				me.idBuffer.FromObjectId(entry.ObjectId);
 				me.offset = outer_.offsetCalculator.Encode(entry.PackId, entry.Offset);
 				return me;
 			}
 
-			internal readonly MultiPackIndex.MidxIterator val_it;
+			internal readonly IMultiPackIndex.IMidxIterator val_it;
 
 			internal readonly PackMidx.MidxPackIndex outer_;
 		}
 
-		public virtual global::Sharpen.Iterator<PackIndex.MutableEntry> Iterator() {
-			MultiPackIndex.MidxIterator it = midx.Iterator();
+		public virtual global::Sharpen.Iterator<IPackIndex.MutableEntry> Iterator() {
+			IMultiPackIndex.IMidxIterator it = midx.Iterator();
 			return new Iterator_1(this, it);
 		}
 
@@ -411,12 +412,12 @@ public class PackMidx : Pack {
 		public virtual byte[] Checksum => midx.Checksum;
 	}
 
-	internal sealed class MidxPackReverseIndex : PackReverseIndex {
-		internal readonly MultiPackIndex midx;
+	internal sealed class MidxPackReverseIndex : IPackReverseIndex {
+		internal readonly IMultiPackIndex midx;
 
 		internal readonly PackMidx.OffsetCalculator offsetCalculator;
 
-		internal MidxPackReverseIndex(MultiPackIndex midx, PackMidx.OffsetCalculator offsetCalculator) {
+		internal MidxPackReverseIndex(IMultiPackIndex midx, PackMidx.OffsetCalculator offsetCalculator) {
 			this.midx = midx;
 			this.offsetCalculator = offsetCalculator;
 		}
@@ -425,7 +426,7 @@ public class PackMidx : Pack {
 		}
 
 		public ObjectId FindObject(long offset) {
-			MultiPackIndex.PackOffset po = offsetCalculator.Decode(offset);
+			IMultiPackIndex.PackOffset po = offsetCalculator.Decode(offset);
 			int revPos = midx.FindBitmapPosition(po);
 			return midx.GetObjectAtBitmapPosition(revPos);
 		}
@@ -435,7 +436,7 @@ public class PackMidx : Pack {
 		}
 
 		public int FindPosition(long offset) {
-			MultiPackIndex.PackOffset po = offsetCalculator.Decode(offset);
+			IMultiPackIndex.PackOffset po = offsetCalculator.Decode(offset);
 			return midx.FindBitmapPosition(po);
 		}
 

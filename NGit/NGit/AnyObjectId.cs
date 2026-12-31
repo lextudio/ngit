@@ -10,8 +10,8 @@
 namespace NGit;
 
 using Sharpen;
+using IReferences = NGit.Util.IReferences;
 using NB = NGit.Util.NB;
-using References = NGit.Util.References;
 
 /// <summary>A (possibly mutable) SHA-1 abstraction.</summary>
 /// <remarks>
@@ -25,7 +25,7 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 	/// <param name="secondObjectId">the second identifier to compare. Must not be null.</param>
 	/// <returns>true if the two identifiers are the same.</returns>
 	public static bool IsEqual(AnyObjectId firstObjectId, AnyObjectId secondObjectId) {
-		if (References.IsSameObject<AnyObjectId>(firstObjectId, secondObjectId)) {
+		if (IReferences.IsSameObject<AnyObjectId>(firstObjectId, secondObjectId)) {
 			return true;
 		}
 		// We test word 3 first since the git file-based ODB

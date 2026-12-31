@@ -12,10 +12,10 @@ namespace NGit.Api;
 using Sharpen;
 using Constants = NGit.Constants;
 using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
+using IProgressMonitor = NGit.IProgressMonitor;
 using IndexDiff = NGit.IndexDiff;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
-using ProgressMonitor = NGit.ProgressMonitor;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
@@ -31,7 +31,7 @@ public class StatusCommand : GitCommand<Status> {
 
 	private List<string> paths = null;
 
-	private ProgressMonitor progressMonitor = null;
+	private IProgressMonitor progressMonitor = null;
 
 	private SubmoduleWalk.IgnoreSubmoduleMode ignoreSubmoduleMode = null;
 
@@ -102,7 +102,7 @@ public class StatusCommand : GitCommand<Status> {
 				diff.Diff();
 			}
 			else {
-				diff.Diff(progressMonitor, ProgressMonitor.Unknown, ProgressMonitor.Unknown, "");
+				diff.Diff(progressMonitor, IProgressMonitor.Unknown, IProgressMonitor.Unknown, "");
 			}
 			//$NON-NLS-1$
 			return new Status(diff);
@@ -125,12 +125,12 @@ public class StatusCommand : GitCommand<Status> {
 	}
 
 	/// <summary>
-	/// To set the <see cref="ProgressMonitor"/> which contains
+	/// To set the <see cref="IProgressMonitor"/> which contains
 	/// callback methods to inform you about the progress of this command.
 	/// </summary>
-	/// <param name="progressMonitor">a <see cref="ProgressMonitor"/> object.</param>
+	/// <param name="progressMonitor">a <see cref="IProgressMonitor"/> object.</param>
 	/// <returns><c>this</c></returns>
-	public virtual StatusCommand SetProgressMonitor(ProgressMonitor progressMonitor) {
+	public virtual StatusCommand SetProgressMonitor(IProgressMonitor progressMonitor) {
 		this.progressMonitor = progressMonitor;
 		return this;
 	}

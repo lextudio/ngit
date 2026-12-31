@@ -16,7 +16,8 @@ using Sharpen;
 /// is that subset of the interface exposed by <c>java.net.HttpURLConnection</c>
 /// which is used by JGit
 /// </summary>
-public interface HttpConnection {
+[Sharpen.JavaName("HttpConnection")]
+public interface IHttpConnection {
 	/// <summary>HttpURLConnection#HTTP_OK</summary>
 	[Sharpen.JavaName("HTTP_OK")] public const int HttpOk = HttpURLConnection.HTTP_OK;
 
@@ -36,12 +37,12 @@ public interface HttpConnection {
 	[Sharpen.JavaName("HTTP_SEE_OTHER")] public const int HttpSeeOther = HttpURLConnection.HTTP_SEE_OTHER;
 
 	/// <summary>HTTP 1.1 additional "temporary redirect" status code; value = 307.</summary>
-	/// <seealso cref="HttpConnection.HttpMovedTemp"/>
+	/// <seealso cref="IHttpConnection.HttpMovedTemp"/>
 	/// <seealso href="https://tools.ietf.org/html/rfc7231#section-6.4.7"/>
 	[Sharpen.JavaName("HTTP_11_MOVED_TEMP")] public const int Http11MovedTemp = 307;
 
 	/// <summary>HTTP 1.1 additional "permanent redirect" status code; value = 308.</summary>
-	/// <seealso cref="HttpConnection.HttpMovedTemp"/>
+	/// <seealso cref="IHttpConnection.HttpMovedTemp"/>
 	/// <seealso href="https://tools.ietf.org/html/rfc7538#section-3"/>
 	[Sharpen.JavaName("HTTP_11_MOVED_PERM")] public const int Http11MovedPerm = 308;
 
@@ -125,7 +126,7 @@ public interface HttpConnection {
 	/// as a comma separated list can have multiple header fields with the same
 	/// field name. This method only returns one of these header fields. If you
 	/// want the union of all values of all multiple header fields with the same
-	/// field name then use <see cref="HttpConnection.GetHeaderFields"/>
+	/// field name then use <see cref="IHttpConnection.GetHeaderFields"/>
 	/// </summary>
 	/// <param name="name">the name of a header field.</param>
 	/// <returns>

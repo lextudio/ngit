@@ -1,10 +1,10 @@
 namespace NGit.Internal.Storage.File;
 
 using Sharpen;
+using IProgressMonitor = NGit.IProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
-using ProgressMonitor = NGit.ProgressMonitor;
 
 /// <summary>A wrapper to write the object size index for existing packs (on disk)</summary>
 public class PackObjectSizeIndexHelper {
@@ -23,7 +23,7 @@ public class PackObjectSizeIndexHelper {
 	/// an error reading the packs or writing the object size index
 	///             file
 	/// </exception>
-	public static void ForAllPacks(ObjectDirectory db, ProgressMonitor pm) {
+	public static void ForAllPacks(ObjectDirectory db, IProgressMonitor pm) {
 		WindowCursor wc = (WindowCursor)db.NewReader();
 		foreach (Pack pack in db.Packs) {
 			Log.Info("Checking " + pack.PackName);
@@ -51,9 +51,9 @@ public class PackObjectSizeIndexHelper {
 		}
 	}
 
-	private static List<PackedObjectInfo> GetObjectsInPack(WindowCursor wc, Pack pack, ProgressMonitor pm) {
-		PackIndex idx = pack.Index;
-		PackReverseIndex ridx = new PackReverseIndexComputed(idx);
+	private static List<PackedObjectInfo> GetObjectsInPack(WindowCursor wc, Pack pack, IProgressMonitor pm) {
+		IPackIndex idx = pack.Index;
+		IPackReverseIndex ridx = new PackReverseIndexComputed(idx);
 		pm.BeginTask("Adding size to objects in index", (int)idx.GetObjectCount());
 		// This is much faster in offset order
 		List<PackedObjectInfo> objs = new ArrayList<PackedObjectInfo>((int)idx.GetObjectCount());

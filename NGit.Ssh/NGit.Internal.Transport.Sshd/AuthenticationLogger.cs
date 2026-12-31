@@ -10,25 +10,25 @@
 namespace NGit.Internal.Transport.Sshd;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IPasswordAuthenticationReporter = SshdSharp.Client.Auth.Password.IPasswordAuthenticationReporter;
+using IPublicKeyAuthenticationReporter = SshdSharp.Client.Auth.Pubkey.IPublicKeyAuthenticationReporter;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using PasswordAuthenticationReporter = SshdSharp.Client.Auth.Password.PasswordAuthenticationReporter;
-using PublicKeyAuthenticationReporter = SshdSharp.Client.Auth.Pubkey.PublicKeyAuthenticationReporter;
 using UserAuthPassword = SshdSharp.Client.Auth.Password.UserAuthPassword;
 using UserAuthPublicKey = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKey;
 
-/// <summary>Provides a log of authentication attempts for a <see cref="ClientSession"/>.</summary>
+/// <summary>Provides a log of authentication attempts for a <see cref="IClientSession"/>.</summary>
 public class AuthenticationLogger {
 	private readonly List<string> messages = new ArrayList<string>();
 
-	internal sealed class PublicKeyAuthenticationReporter_1 : PublicKeyAuthenticationReporter {
+	internal sealed class PublicKeyAuthenticationReporter_1 : IPublicKeyAuthenticationReporter {
 		internal PublicKeyAuthenticationReporter_1(AuthenticationLogger outer_) {
 			this.outer_ = outer_;
 		}
 
 		internal bool hasAttempts;
 
-		public void SignalAuthenticationAttempt(ClientSession session, string service, KeyPair identity, string signature) {
+		public void SignalAuthenticationAttempt(IClientSession session, string service, KeyPair identity, string signature) {
 			hasAttempts = true;
 			string message;
 			if (identity.GetPrivate() == null) {
@@ -41,7 +41,7 @@ public class AuthenticationLogger {
 			outer_.messages.Add(message);
 		}
 
-		public void SignalAuthenticationExhausted(ClientSession session, string service) {
+		public void SignalAuthenticationExhausted(IClientSession session, string service) {
 			string message;
 			if (hasAttempts) {
 				message = MessageFormat.Format(SshdText.Get().authPubkeyExhausted, UserAuthPublicKey.NAME);
@@ -53,7 +53,7 @@ public class AuthenticationLogger {
 			hasAttempts = false;
 		}
 
-		public void SignalAuthenticationFailure(ClientSession session, string service, KeyPair identity, bool partial, List<string> serverMethods) {
+		public void SignalAuthenticationFailure(IClientSession session, string service, KeyPair identity, bool partial, List<string> serverMethods) {
 			string message;
 			if (partial) {
 				message = MessageFormat.Format(SshdText.Get().authPubkeyPartialSuccess, UserAuthPublicKey.NAME, KeyUtils.GetKeyType(identity), CachingKeyPairProvider.GetKeyId(session, identity), serverMethods);
@@ -69,16 +69,16 @@ public class AuthenticationLogger {
 
 	// We're interested in this log only in the failure case, so we don't need
 	// to log authentication success.
-	private PublicKeyAuthenticationReporter pubkeyLogger;
+	private IPublicKeyAuthenticationReporter pubkeyLogger;
 
-	internal sealed class PasswordAuthenticationReporter_2 : PasswordAuthenticationReporter {
+	internal sealed class PasswordAuthenticationReporter_2 : IPasswordAuthenticationReporter {
 		internal PasswordAuthenticationReporter_2(AuthenticationLogger outer_) {
 			this.outer_ = outer_;
 		}
 
 		internal int attempts;
 
-		public void SignalAuthenticationAttempt(ClientSession session, string service, string oldPassword, bool modified, string newPassword) {
+		public void SignalAuthenticationAttempt(IClientSession session, string service, string oldPassword, bool modified, string newPassword) {
 			attempts++;
 			string message;
 			if (modified) {
@@ -90,7 +90,7 @@ public class AuthenticationLogger {
 			outer_.messages.Add(message);
 		}
 
-		public void SignalAuthenticationExhausted(ClientSession session, string service) {
+		public void SignalAuthenticationExhausted(IClientSession session, string service) {
 			string message;
 			if (attempts > 0) {
 				message = MessageFormat.Format(SshdText.Get().authPasswordExhausted, UserAuthPassword.NAME);
@@ -102,7 +102,7 @@ public class AuthenticationLogger {
 			attempts = 0;
 		}
 
-		public void SignalAuthenticationFailure(ClientSession session, string service, string password, bool partial, List<string> serverMethods) {
+		public void SignalAuthenticationFailure(IClientSession session, string service, string password, bool partial, List<string> serverMethods) {
 			string message;
 			if (partial) {
 				message = MessageFormat.Format(SshdText.Get().authPasswordPartialSuccess, UserAuthPassword.NAME, serverMethods);
@@ -116,15 +116,15 @@ public class AuthenticationLogger {
 		internal readonly AuthenticationLogger outer_;
 	}
 
-	private PasswordAuthenticationReporter passwordLogger;
+	private IPasswordAuthenticationReporter passwordLogger;
 
 	/// <summary>
 	/// Creates a new <see cref="AuthenticationLogger"/> and configures the
-	/// <see cref="ClientSession"/> to report authentication attempts through this
+	/// <see cref="IClientSession"/> to report authentication attempts through this
 	/// instance.
 	/// </summary>
 	/// <param name="session">to configure</param>
-	public AuthenticationLogger(ClientSession session) {
+	public AuthenticationLogger(IClientSession session) {
 		Init_();
 		session.PublicKeyAuthenticationReporter = pubkeyLogger;
 		session.PasswordAuthenticationReporter = passwordLogger;

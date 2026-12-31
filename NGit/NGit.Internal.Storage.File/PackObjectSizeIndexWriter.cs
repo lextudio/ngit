@@ -257,17 +257,18 @@ public abstract class PackObjectSizeIndexWriter {
 			internal int sizeOver2GB;
 		}
 
-		internal interface IntEncoder {
+		[Sharpen.JavaName("IntEncoder")]
+		internal interface IIntEncoder {
 			void Encode(int i);
 		}
 
-		internal sealed class IntEncoderLambda(System.Action<int> body) : IntEncoder {
+		internal sealed class IntEncoderLambda(System.Action<int> body) : IIntEncoder {
 			public void Encode(int a0) {
 				body(a0);
 			}
 		}
 
-		internal static void ApplyToRange(int[] allPositions, int start, int end, PackObjectSizeIndexWriter.PackObjectSizeWriterV1.IntEncoder encoder) {
+		internal static void ApplyToRange(int[] allPositions, int start, int end, PackObjectSizeIndexWriter.PackObjectSizeWriterV1.IIntEncoder encoder) {
 			for (int i = start; i < end; i++) {
 				encoder.Encode(allPositions[i]);
 			}

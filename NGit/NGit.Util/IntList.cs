@@ -113,7 +113,7 @@ public class IntList {
 
 	/// <summary>Sort the entries of the list in-place, according to the comparator.</summary>
 	/// <param name="comparator">provides the comparison values for sorting the entries</param>
-	public virtual void Sort(IntList.IntComparator comparator) {
+	public virtual void Sort(IntList.IIntComparator comparator) {
 		QuickSort(0, count - 1, comparator);
 	}
 
@@ -125,7 +125,7 @@ public class IntList {
 	/// <param name="end">the index to end partitioning at, inclusive</param>
 	/// <param name="comparator">provides the comparison values for sorting the entries</param>
 	/// <remarks>Implementation based on https://www.baeldung.com/java-quicksort.</remarks>
-	private void QuickSort(int begin, int end, IntList.IntComparator comparator) {
+	private void QuickSort(int begin, int end, IntList.IIntComparator comparator) {
 		if (begin < end) {
 			int partitionIndex = Partition(begin, end, comparator);
 			QuickSort(begin, partitionIndex - 1, comparator);
@@ -133,7 +133,7 @@ public class IntList {
 		}
 	}
 
-	private int Partition(int begin, int end, IntList.IntComparator comparator) {
+	private int Partition(int begin, int end, IntList.IIntComparator comparator) {
 		int pivot = entries[end];
 		int writeSmallerIdx = (begin - 1);
 		for (int findSmallerIdx = begin; findSmallerIdx < end; findSmallerIdx++) {
@@ -171,7 +171,8 @@ public class IntList {
 	}
 
 	/// <summary>A comparator of primitive ints.</summary>
-	public interface IntComparator {
+	[Sharpen.JavaName("IntComparator")]
+	public interface IIntComparator {
 		/// <summary>Compares the two int arguments for order.</summary>
 		/// <param name="first">the first int to compare</param>
 		/// <param name="second">the second int to compare</param>
@@ -182,7 +183,7 @@ public class IntList {
 		int Compare(int first, int second);
 	}
 
-	public sealed class IntComparatorLambda(System.Func<int, int, int> body) : IntComparator {
+	public sealed class IntComparatorLambda(System.Func<int, int, int> body) : IIntComparator {
 		public int Compare(int a0, int a1) {
 			return body(a0, a1);
 		}

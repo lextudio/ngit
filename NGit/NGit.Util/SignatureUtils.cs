@@ -10,9 +10,9 @@
 namespace NGit.Util;
 
 using Sharpen;
+using ISignatureVerifier = NGit.ISignatureVerifier;
 using JGitText = NGit.Internal.JGitText;
 using PersonIdent = NGit.PersonIdent;
-using SignatureVerifier = NGit.SignatureVerifier;
 
 /// <summary>Utilities for signature verification.</summary>
 public sealed class SignatureUtils {
@@ -25,10 +25,10 @@ public sealed class SignatureUtils {
 	/// <param name="creator">of the object verified; used for time zone information</param>
 	/// <param name="formatter">to use for dates</param>
 	/// <returns>
-	/// a textual representation of the <see cref="SignatureVerifier.SignatureVerification"/>,
+	/// a textual representation of the <see cref="ISignatureVerifier.SignatureVerification"/>,
 	///         using LF as line separator
 	/// </returns>
-	public static string ToString(SignatureVerifier.SignatureVerification verification, PersonIdent creator, GitDateFormatter formatter) {
+	public static string ToString(ISignatureVerifier.SignatureVerification verification, PersonIdent creator, GitDateFormatter formatter) {
 		StringBuilder result = new StringBuilder();
 		if (verification.CreationDate() != null) {
 			// Use the creator's timezone for the signature date
@@ -55,7 +55,7 @@ public sealed class SignatureUtils {
 			msg = JGitText.Get().verifySignatureBad;
 		}
 		result.Append(MessageFormat.Format(msg, verification.KeyUser()));
-		if (!SignatureVerifier.TrustLevel.Unknown.Equals(verification.TrustLevel())) {
+		if (!ISignatureVerifier.TrustLevel.Unknown.Equals(verification.TrustLevel())) {
 			result.Append(' ' + MessageFormat.Format(JGitText.Get().verifySignatureTrust, verification.TrustLevel().Name().ToLowerCase(Locale.ROOT)));
 		}
 		result.Append('\n');

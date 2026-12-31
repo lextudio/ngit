@@ -31,8 +31,9 @@ using ObjectId = NGit.ObjectId;
 /// commits and then use the integer positions for fast lookups during the walk.
 /// </para>
 /// </remarks>
-public interface CommitGraph {
-	internal sealed class CommitGraph_1 : CommitGraph {
+[Sharpen.JavaName("CommitGraph")]
+public interface ICommitGraph {
+	internal sealed class CommitGraph_1 : ICommitGraph {
 		internal CommitGraph_1() {
 		}
 
@@ -40,7 +41,7 @@ public interface CommitGraph {
 			return -1;
 		}
 
-		public CommitGraph.CommitData GetCommitData(int graphPos) {
+		public ICommitGraph.ICommitData GetCommitData(int graphPos) {
 			return null;
 		}
 
@@ -55,8 +56,8 @@ public interface CommitGraph {
 		public long CommitCnt => 0;
 	}
 
-	/// <summary>Empty <see cref="CommitGraph"/> with no results.</summary>
-	[Sharpen.JavaName("EMPTY")] public static readonly CommitGraph Empty = new CommitGraph_1();
+	/// <summary>Empty <see cref="ICommitGraph"/> with no results.</summary>
+	[Sharpen.JavaName("EMPTY")] public static readonly ICommitGraph Empty = new CommitGraph_1();
 
 	/// <summary>Find the position in the commit-graph of the commit.</summary>
 	/// <param name="commit">the commit for which the commit-graph position will be found.</param>
@@ -77,11 +78,11 @@ public interface CommitGraph {
 	/// This function runs in time O(1).
 	/// </para><para>
 	/// In the process of commit history traversal,
-	/// <see cref="CommitGraph.CommitData.Parents"/> makes us get the graphPos of the commit's
+	/// <see cref="ICommitGraph.ICommitData.Parents"/> makes us get the graphPos of the commit's
 	/// parents in advance, so that we can avoid O(logN) lookup and use O(1)
 	/// lookup instead.</para>
 	/// </remarks>
-	CommitGraph.CommitData GetCommitData(int graphPos);
+	ICommitGraph.ICommitData GetCommitData(int graphPos);
 
 	/// <summary>Get the object at the commit-graph position.</summary>
 	/// <param name="graphPos">the position in the commit-graph of the object.</param>
@@ -98,7 +99,8 @@ public interface CommitGraph {
 	long CommitCnt { get; }
 
 	/// <summary>Metadata of a commit in commit data chunk.</summary>
-	public interface CommitData {
+	[Sharpen.JavaName("CommitData")]
+	public interface ICommitData {
 		/// <summary>Get a reference to this commit's tree.</summary>
 		/// <value>tree of this commit.</value>
 		ObjectId Tree { get; }
@@ -107,7 +109,7 @@ public interface CommitGraph {
 		/// <value>the array of parents.</value>
 		/// <remarks>
 		/// The method only provides the graph positions of parents in
-		/// commit-graph, call <see cref="CommitGraph.GetObjectId"/> to get the
+		/// commit-graph, call <see cref="ICommitGraph.GetObjectId"/> to get the
 		/// real objectId.
 		/// </remarks>
 		int[] Parents { get; }

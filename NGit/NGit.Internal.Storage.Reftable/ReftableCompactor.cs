@@ -10,8 +10,8 @@
 namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
+using IReflogEntry = NGit.IReflogEntry;
 using PersonIdent = NGit.PersonIdent;
-using ReflogEntry = NGit.ReflogEntry;
 
 /// <summary>Merges reftables and compacts them into a single output.</summary>
 /// <remarks>
@@ -183,7 +183,7 @@ public class ReftableCompactor {
 					continue;
 				}
 				string refName = lc.RefName;
-				ReflogEntry log = lc.ReflogEntry;
+				IReflogEntry log = lc.ReflogEntry;
 				if (log == null) {
 					if (includeDeletes) {
 						writer.DeleteLog(refName, updateIndex);

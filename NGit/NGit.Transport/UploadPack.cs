@@ -10,12 +10,16 @@
 namespace NGit.Transport;
 
 using Sharpen;
-using AsyncRevObjectQueue = NGit.Revwalk.AsyncRevObjectQueue;
-using CachedPackUriProvider = NGit.Internal.Storage.Pack.CachedPackUriProvider;
 using CommitTimeRevFilter = NGit.Revwalk.Filter.CommitTimeRevFilter;
 using Constants = NGit.Constants;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
-using DepthWalk = NGit.Revwalk.DepthWalk;
+using IAsyncRevObjectQueue = NGit.Revwalk.IAsyncRevObjectQueue;
+using ICachedPackUriProvider = NGit.Internal.Storage.Pack.ICachedPackUriProvider;
+using IDepthWalk = NGit.Revwalk.IDepthWalk;
+using IObjectReachabilityChecker = NGit.Revwalk.IObjectReachabilityChecker;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IReachabilityChecker = NGit.Revwalk.IReachabilityChecker;
+using IRef = NGit.IRef;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using InterruptTimer = NGit.Util.Io.InterruptTimer;
 using JGitText = NGit.Internal.JGitText;
@@ -23,16 +27,12 @@ using MissingObjectException = NGit.Errors.MissingObjectException;
 using NullOutputStream = NGit.Util.Io.NullOutputStream;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
-using ObjectReachabilityChecker = NGit.Revwalk.ObjectReachabilityChecker;
 using ObjectReader = NGit.ObjectReader;
 using ObjectWalk = NGit.Revwalk.ObjectWalk;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using PackProtocolException = NGit.Errors.PackProtocolException;
 using PackStatistics = NGit.Storage.Pack.PackStatistics;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
-using ProgressMonitor = NGit.ProgressMonitor;
-using ReachabilityChecker = NGit.Revwalk.ReachabilityChecker;
-using Ref = NGit.Ref;
 using RefDatabase = NGit.RefDatabase;
 using RefMap = NGit.Util.RefMap;
 using RevCommit = NGit.Revwalk.RevCommit;
@@ -60,9 +60,7 @@ public class UploadPack : Closeable {
 		/// Client may ask for objects that are the tip of any reference, even if not
 		/// advertised.
 		/// </summary>
-		/// <remarks>
-		/// This may happen, for example, when a custom <see cref="global::NGit.Transport.RefFilter"/> is set.
-		/// </remarks>
+		/// <remarks>This may happen, for example, when a custom <see cref="IRefFilter"/> is set.</remarks>
 		[Sharpen.JavaName("TIP")] public static readonly RequestPolicy Tip = (RequestPolicy)new RequestPolicy(0x01).Init("TIP", 2);
 
 		/// <summary>
@@ -99,7 +97,8 @@ public class UploadPack : Closeable {
 	}
 
 	/// <summary>Validator for client requests.</summary>
-	public interface RequestValidator {
+	[Sharpen.JavaName("RequestValidator")]
+	public interface IRequestValidator {
 		/// <summary>Check a list of client wants against the request policy.</summary>
 		/// <param name="up"><see cref="UploadPack"/> instance.</param>
 		/// <param name="wants">objects the client requested that were not advertised.</param>
@@ -132,7 +131,7 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	public sealed class RequestValidatorLambda(System.Action<UploadPack, List<ObjectId>> body) : RequestValidator {
+	public sealed class RequestValidatorLambda(System.Action<UploadPack, List<ObjectId>> body) : IRequestValidator {
 		public void CheckWants(UploadPack a0, List<ObjectId> a1) {
 			body(a0, a1);
 		}
@@ -143,11 +142,12 @@ public class UploadPack : Closeable {
 	/// exceptions. Define our own to propagate IOExceptions.
 	/// </summary>
 	/// <typeparam name="R">input argument</typeparam>
-	internal interface IOConsumer<R> {
+	[Sharpen.JavaName("IOConsumer")]
+	internal interface IIOConsumer<R> {
 		void Accept(R t);
 	}
 
-	internal sealed class IOConsumerLambda<R>(System.Action<R> body) : IOConsumer<R> {
+	internal sealed class IOConsumerLambda<R>(System.Action<R> body) : IIOConsumer<R> {
 		public void Accept(R a0) {
 			body(a0);
 		}
@@ -198,31 +198,31 @@ public class UploadPack : Closeable {
 
 	private OutputStream msgOut = NullOutputStream.Instance;
 
-	private UploadPack.ErrorWriter errOut;
+	private UploadPack.IErrorWriter errOut;
 
 	/// <summary>
 	/// Refs eligible for advertising to the client, set using
 	/// <see cref="UploadPack.SetAdvertisedRefs"/>.
 	/// </summary>
-	private Map<string, Ref> refs;
+	private Map<string, IRef> refs;
 
 	/// <summary>Hook used while processing Git protocol v2 requests.</summary>
-	private global::NGit.Transport.ProtocolV2Hook protocolV2Hook = global::NGit.Transport.ProtocolV2Hook.Default;
+	private IProtocolV2Hook protocolV2Hook = IProtocolV2Hook.Default;
 
 	/// <summary>Hook used while advertising the refs to the client.</summary>
-	private global::NGit.Transport.AdvertiseRefsHook advertiseRefsHook = global::NGit.Transport.AdvertiseRefsHook.Default;
+	private IAdvertiseRefsHook advertiseRefsHook = IAdvertiseRefsHook.Default;
 
 	/// <summary>Whether the <c>advertiseRefsHook</c> has been invoked.</summary>
 	private bool advertiseRefsHookCalled;
 
 	/// <summary>Filter used while advertising the refs to the client.</summary>
-	private global::NGit.Transport.RefFilter refFilter = global::NGit.Transport.RefFilter.Default;
+	private IRefFilter refFilter = IRefFilter.Default;
 
 	/// <summary>Hook handling the various upload phases.</summary>
-	private global::NGit.Transport.PreUploadHook preUploadHook = global::NGit.Transport.PreUploadHook.Null;
+	private IPreUploadHook preUploadHook = IPreUploadHook.Null;
 
 	/// <summary>Hook for taking post upload actions.</summary>
-	private global::NGit.Transport.PostUploadHook postUploadHook = global::NGit.Transport.PostUploadHook.Null;
+	private IPostUploadHook postUploadHook = IPostUploadHook.Null;
 
 	/// <summary>Caller user agent</summary>
 	internal string userAgent;
@@ -261,7 +261,7 @@ public class UploadPack : Closeable {
 
 	private readonly RevFlagSet SAVE;
 
-	private UploadPack.RequestValidator requestValidator = new UploadPack.AdvertisedRequestValidator();
+	private UploadPack.IRequestValidator requestValidator = new UploadPack.AdvertisedRequestValidator();
 
 	private GitProtocolConstants.MultiAck multiAck = GitProtocolConstants.MultiAck.Off;
 
@@ -272,12 +272,12 @@ public class UploadPack : Closeable {
 	/// <summary>
 	/// Request this instance is handling.
 	///
-	/// We need to keep a reference to it for <see cref="global::NGit.Transport.PreUploadHook">pre upload hooks</see>. They receive a reference this instance and invoke methods like
+	/// We need to keep a reference to it for <see cref="IPreUploadHook">pre upload hooks</see>. They receive a reference this instance and invoke methods like
 	/// getDepth() to get information about the request.
 	/// </summary>
 	private FetchRequest currentRequest;
 
-	private CachedPackUriProvider cachedPackUriProvider;
+	private ICachedPackUriProvider cachedPackUriProvider;
 
 	/// <summary>Create a new pack upload for an open repository.</summary>
 	/// <param name="copyFrom">the source repository.</param>
@@ -318,7 +318,7 @@ public class UploadPack : Closeable {
 	///         <see cref="UploadPack.SetAdvertisedRefs"/> has not been called yet or if
 	///         <c>#sendPack()</c> has been called.
 	/// </value>
-	public Map<string, Ref> AdvertisedRefs => refs;
+	public Map<string, IRef> AdvertisedRefs => refs;
 
 	/// <summary>Set the refs advertised by this UploadPack.</summary>
 	/// <param name="allRefs">
@@ -330,16 +330,16 @@ public class UploadPack : Closeable {
 	/// </param>
 	/// <remarks>
 	/// Intended to be called from a
-	/// <see cref="global::NGit.Transport.PreUploadHook"/>.
+	/// <see cref="IPreUploadHook"/>.
 	/// </remarks>
-	public virtual void SetAdvertisedRefs(Map<string, Ref> allRefs) {
+	public virtual void SetAdvertisedRefs(Map<string, IRef> allRefs) {
 		if (allRefs != null) {
 			refs = allRefs;
 		}
 		else {
 			refs = AllRefs;
 		}
-		if (refFilter == global::NGit.Transport.RefFilter.Default) {
+		if (refFilter == IRefFilter.Default) {
 			refs = transferConfig.RefFilter.Filter(refs);
 		}
 		else {
@@ -437,62 +437,62 @@ public class UploadPack : Closeable {
 
 	/// <summary>Set custom validator for client want list.</summary>
 	/// <param name="validator">custom validator for client want list.</param>
-	public virtual void SetRequestValidator(UploadPack.RequestValidator validator) {
+	public virtual void SetRequestValidator(UploadPack.IRequestValidator validator) {
 		requestValidator = validator != null ? validator : new UploadPack.AdvertisedRequestValidator();
 	}
 
 	/// <summary>Get the hook used while advertising the refs to the client.</summary>
 	/// <value>the hook used while advertising the refs to the client.</value>
-	public virtual global::NGit.Transport.AdvertiseRefsHook AdvertiseRefsHook {
+	public virtual IAdvertiseRefsHook AdvertiseRefsHook {
 		get {
 			return advertiseRefsHook;
 		}
 		set {
-			this.advertiseRefsHook = value != null ? value : global::NGit.Transport.AdvertiseRefsHook.Default;
+			this.advertiseRefsHook = value != null ? value : IAdvertiseRefsHook.Default;
 		}
 	}
 
 	/// <summary>Get the filter used while advertising the refs to the client.</summary>
 	/// <value>the filter used while advertising the refs to the client.</value>
-	public virtual global::NGit.Transport.RefFilter RefFilter {
+	public virtual IRefFilter RefFilter {
 		get {
 			return refFilter;
 		}
 		set {
-			this.refFilter = value != null ? value : global::NGit.Transport.RefFilter.Default;
+			this.refFilter = value != null ? value : IRefFilter.Default;
 		}
 	}
 
 	/// <summary>Get the currently installed protocol v2 hook.</summary>
 	/// <value>the hook or a default implementation if none installed.</value>
-	public virtual global::NGit.Transport.ProtocolV2Hook ProtocolV2Hook {
+	public virtual IProtocolV2Hook ProtocolV2Hook {
 		get {
-			return this.protocolV2Hook != null ? this.protocolV2Hook : global::NGit.Transport.ProtocolV2Hook.Default;
+			return this.protocolV2Hook != null ? this.protocolV2Hook : IProtocolV2Hook.Default;
 		}
 		set {
-			this.protocolV2Hook = value != null ? value : global::NGit.Transport.ProtocolV2Hook.Default;
+			this.protocolV2Hook = value != null ? value : IProtocolV2Hook.Default;
 		}
 	}
 
 	/// <summary>Get the configured pre upload hook.</summary>
 	/// <value>the configured pre upload hook.</value>
-	public virtual global::NGit.Transport.PreUploadHook PreUploadHook {
+	public virtual IPreUploadHook PreUploadHook {
 		get {
 			return preUploadHook;
 		}
 		set {
-			preUploadHook = value != null ? value : global::NGit.Transport.PreUploadHook.Null;
+			preUploadHook = value != null ? value : IPreUploadHook.Null;
 		}
 	}
 
 	/// <summary>Get the configured post upload hook.</summary>
 	/// <value>the configured post upload hook.</value>
-	public virtual global::NGit.Transport.PostUploadHook PostUploadHook {
+	public virtual IPostUploadHook PostUploadHook {
 		get {
 			return postUploadHook;
 		}
 		set {
-			postUploadHook = value != null ? value : global::NGit.Transport.PostUploadHook.Null;
+			postUploadHook = value != null ? value : IPostUploadHook.Null;
 		}
 	}
 
@@ -565,7 +565,7 @@ public class UploadPack : Closeable {
 	/// provider of URIs corresponding to cached packs (to support the
 	///            packfile URIs feature)
 	/// </param>
-	public virtual void SetCachedPackUriProvider(CachedPackUriProvider p) {
+	public virtual void SetCachedPackUriProvider(ICachedPackUriProvider p) {
 		cachedPackUriProvider = p;
 	}
 
@@ -739,10 +739,10 @@ public class UploadPack : Closeable {
 
 	/// <summary>Extract the full list of refs from the ref-db.</summary>
 	/// <value>Map of all refname/ref</value>
-	private Map<string, Ref> AllRefs {
+	private Map<string, IRef> AllRefs {
 		get {
 			try {
-				return db.RefDatabase.GetRefs().Stream().Collect<Map<string, Ref>, object>(Collectors.ToMap<Ref, string, Ref>(new FunctionLambda<Ref, string>((a0_) => a0_.Name), Function.Identity<Ref>()));
+				return db.RefDatabase.GetRefs().Stream().Collect<Map<string, IRef>, object>(Collectors.ToMap<IRef, string, IRef>(new FunctionLambda<IRef, string>((a0_) => a0_.Name), Function.Identity<IRef>()));
 			}
 			catch (System.IO.IOException e) {
 				throw new UncheckedIOException(e);
@@ -750,7 +750,7 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	private Map<string, Ref> AdvertisedOrDefaultRefs {
+	private Map<string, IRef> AdvertisedOrDefaultRefs {
 		get {
 			if (refs != null) {
 				return refs;
@@ -761,13 +761,13 @@ public class UploadPack : Closeable {
 			}
 			if (refs == null) {
 				// Fall back to all refs.
-				SetAdvertisedRefs(db.RefDatabase.GetRefs().Stream().Collect<RefMap, object>(RefMap.ToRefMap(new BinaryOperatorLambda<Ref>((a, b) => b))));
+				SetAdvertisedRefs(db.RefDatabase.GetRefs().Stream().Collect<RefMap, object>(RefMap.ToRefMap(new BinaryOperatorLambda<IRef>((a, b) => b))));
 			}
 			return refs;
 		}
 	}
 
-	private Map<string, Ref> GetFilteredRefs(Collection<string> refPrefixes) {
+	private Map<string, IRef> GetFilteredRefs(Collection<string> refPrefixes) {
 		if (refPrefixes.IsEmpty()) {
 			return AdvertisedOrDefaultRefs;
 		}
@@ -778,15 +778,15 @@ public class UploadPack : Closeable {
 		if (refs == null) {
 			// Fast path: the advertised refs hook did not set advertised refs.
 			string[] prefixes = refPrefixes.ToArray<string>(new string[0]);
-			Map<string, Ref> rs = db.RefDatabase.GetRefsByPrefix(prefixes).Stream().Collect<RefMap, object>(RefMap.ToRefMap(new BinaryOperatorLambda<Ref>((a, b) => b)));
-			if (refFilter != global::NGit.Transport.RefFilter.Default) {
+			Map<string, IRef> rs = db.RefDatabase.GetRefsByPrefix(prefixes).Stream().Collect<RefMap, object>(RefMap.ToRefMap(new BinaryOperatorLambda<IRef>((a, b) => b)));
+			if (refFilter != IRefFilter.Default) {
 				return refFilter.Filter(rs);
 			}
 			return transferConfig.RefFilter.Filter(rs);
 		}
 		// Slow path: filter the refs provided by the advertised refs hook.
 		// refFilter has already been applied to refs.
-		return refs.Values().Stream().Filter(new PredicateLambda<Ref>((@ref) => refPrefixes.Stream().AnyMatch(new PredicateLambda<string>((arg0) => @ref.Name.StartsWithOrdinal(arg0))))).Collect<RefMap, object>(RefMap.ToRefMap(new BinaryOperatorLambda<Ref>((a, b) => b)));
+		return refs.Values().Stream().Filter(new PredicateLambda<IRef>((@ref) => refPrefixes.Stream().AnyMatch(new PredicateLambda<string>((arg0) => @ref.Name.StartsWithOrdinal(arg0))))).Collect<RefMap, object>(RefMap.ToRefMap(new BinaryOperatorLambda<IRef>((a, b) => b)));
 	}
 
 	/// <summary>Returns the specified references.</summary>
@@ -798,8 +798,8 @@ public class UploadPack : Closeable {
 	/// refs named by the caller are present in the supplied <c>refs</c>
 	/// map.
 	/// </remarks>
-	private static Map<string, Ref> MapRefs(Map<string, Ref> refs, List<string> names) {
-		return Collections.UnmodifiableMap<string, Ref>(names.Stream().Map<Ref>(new FunctionLambda<string, Ref>((arg0) => refs.Get(arg0))).Filter(new PredicateLambda<Ref>((a0_) => Objects.NonNull(a0_))).Collect<RefMap, object>(RefMap.ToRefMap(new BinaryOperatorLambda<Ref>((a, b) => b))));
+	private static Map<string, IRef> MapRefs(Map<string, IRef> refs, List<string> names) {
+		return Collections.UnmodifiableMap<string, IRef>(names.Stream().Map<IRef>(new FunctionLambda<string, IRef>((arg0) => refs.Get(arg0))).Filter(new PredicateLambda<IRef>((a0_) => Objects.NonNull(a0_))).Collect<RefMap, object>(RefMap.ToRefMap(new BinaryOperatorLambda<IRef>((a, b) => b))));
 	}
 
 	/// <summary>Read refs on behalf of the client.</summary>
@@ -814,7 +814,7 @@ public class UploadPack : Closeable {
 	/// since otherwise the client might not be supposed to be able to
 	/// read them.
 	/// </remarks>
-	private Map<string, Ref> ExactRefs(List<string> names) {
+	private Map<string, IRef> ExactRefs(List<string> names) {
 		if (refs != null) {
 			return MapRefs(refs, names);
 		}
@@ -822,10 +822,10 @@ public class UploadPack : Closeable {
 			advertiseRefsHook.AdvertiseRefs(this);
 			advertiseRefsHookCalled = true;
 		}
-		if (refs == null && refFilter == global::NGit.Transport.RefFilter.Default && transferConfig.HasDefaultRefFilter()) {
+		if (refs == null && refFilter == IRefFilter.Default && transferConfig.HasDefaultRefFilter()) {
 			// Fast path: no ref filtering is needed.
 			string[] ns = names.ToArray<string>(new string[0]);
-			return Collections.UnmodifiableMap<string, Ref>(db.RefDatabase.ExactRef(ns));
+			return Collections.UnmodifiableMap<string, IRef>(db.RefDatabase.ExactRef(ns));
 		}
 		return MapRefs(AdvertisedOrDefaultRefs, names);
 	}
@@ -844,7 +844,7 @@ public class UploadPack : Closeable {
 	/// This checks that the ref is present in the ref advertisement since
 	/// otherwise the client might not be supposed to be able to read it.
 	/// </remarks>
-	private Ref FindRef(string name) {
+	private IRef FindRef(string name) {
 		if (refs != null) {
 			return RefDatabase.FindRef(refs, name);
 		}
@@ -852,7 +852,7 @@ public class UploadPack : Closeable {
 			advertiseRefsHook.AdvertiseRefs(this);
 			advertiseRefsHookCalled = true;
 		}
-		if (refs == null && refFilter == global::NGit.Transport.RefFilter.Default && transferConfig.HasDefaultRefFilter()) {
+		if (refs == null && refFilter == IRefFilter.Default && transferConfig.HasDefaultRefFilter()) {
 			// Fast path: no ref filtering is needed.
 			return db.RefDatabase.FindRef(name);
 		}
@@ -952,7 +952,7 @@ public class UploadPack : Closeable {
 		if (req.Peel) {
 			adv.SetDerefTags(true);
 		}
-		Map<string, Ref> refsToSend = GetFilteredRefs(req.RefPrefixes);
+		Map<string, IRef> refsToSend = GetFilteredRefs(req.RefPrefixes);
 		if (req.Symrefs) {
 			FindSymrefs(adv, refsToSend);
 		}
@@ -965,9 +965,9 @@ public class UploadPack : Closeable {
 	private Map<string, ObjectId> WantedRefs(FetchV2Request req) {
 		Map<string, ObjectId> result = new TreeMap<string, ObjectId>();
 		List<string> wanted = req.WantedRefs;
-		Map<string, Ref> resolved = ExactRefs(wanted);
+		Map<string, IRef> resolved = ExactRefs(wanted);
 		foreach (string refName in wanted) {
-			Ref @ref = resolved.Get(refName);
+			IRef @ref = resolved.Get(refName);
 			if (@ref == null) {
 				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().invalidRefName, refName));
 			}
@@ -1203,9 +1203,9 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	private static Set<ObjectId> RefIdSet(Collection<Ref> refs) {
+	private static Set<ObjectId> RefIdSet(Collection<IRef> refs) {
 		Set<ObjectId> ids = new HashSet<ObjectId>(refs.Size());
-		foreach (Ref @ref in refs) {
+		foreach (IRef @ref in refs) {
 			ObjectId id = @ref.ObjectId;
 			if (id != null) {
 				ids.Add(id);
@@ -1222,13 +1222,13 @@ public class UploadPack : Closeable {
 	 * Determines what object ids must be marked as shallow or unshallow for the
 	 * client.
 	 */
-	private void ComputeShallowsAndUnshallows(FetchRequest req, UploadPack.IOConsumer<ObjectId> shallowFunc, UploadPack.IOConsumer<ObjectId> unshallowFunc, List<ObjectId> deepenNots) {
+	private void ComputeShallowsAndUnshallows(FetchRequest req, UploadPack.IIOConsumer<ObjectId> shallowFunc, UploadPack.IIOConsumer<ObjectId> unshallowFunc, List<ObjectId> deepenNots) {
 		if (req.ClientCapabilities.Contains(GitProtocolConstants.OptionDeepenRelative)) {
 			// TODO(jonathantanmy): Implement deepen-relative
 			throw new System.NotSupportedException();
 		}
 		int walkDepth = req.Depth == 0 ? Integer.MAX_VALUE : req.Depth - 1;
-		using (DepthWalk.RevWalk depthWalk = new DepthWalk.RevWalk(walk.ObjectReader, walkDepth))
+		using (IDepthWalk.RevWalk depthWalk = new IDepthWalk.RevWalk(walk.ObjectReader, walkDepth))
 		{
 			depthWalk.SetDeepenSince(req.DeepenSince);
 			// Find all the commits which will be shallow
@@ -1244,7 +1244,7 @@ public class UploadPack : Closeable {
 			RevCommit o_1;
 			bool atLeastOne = false;
 			while ((o_1 = depthWalk.Next()) != null) {
-				DepthWalk.Commit c = (DepthWalk.Commit)o_1;
+				IDepthWalk.Commit c = (IDepthWalk.Commit)o_1;
 				atLeastOne = true;
 				bool isBoundary = (c.Depth == walkDepth) || c.IsBoundary;
 				// Commits at the boundary which aren't already shallow in
@@ -1270,7 +1270,7 @@ public class UploadPack : Closeable {
 	 * It can mutate the input set (removing missing object ids from it)
 	 */
 	private void VerifyClientShallow(Set<ObjectId> shallowCommits) {
-		AsyncRevObjectQueue q = walk.ParseAny<ObjectId>(shallowCommits, true);
+		IAsyncRevObjectQueue q = walk.ParseAny<ObjectId>(shallowCommits, true);
 		try {
 			for (; ; ) {
 				try {
@@ -1325,7 +1325,7 @@ public class UploadPack : Closeable {
 			adv.End();
 			return;
 		}
-		Map<string, Ref> advertisedOrDefaultRefs = AdvertisedOrDefaultRefs;
+		Map<string, IRef> advertisedOrDefaultRefs = AdvertisedOrDefaultRefs;
 		if (serviceName != null) {
 			adv.WriteOne(Strings.Chars("# service=" + serviceName + '\n'));
 			//$NON-NLS-1$
@@ -1534,7 +1534,7 @@ public class UploadPack : Closeable {
 		sentReady = false;
 		int haveCnt = 0;
 		walk.ObjectReader.SetAvoidUnreachableObjects(true);
-		AsyncRevObjectQueue q = walk.ParseAny<ObjectId>(peerHas, false);
+		IAsyncRevObjectQueue q = walk.ParseAny<ObjectId>(peerHas, false);
 		try {
 			for (; ; ) {
 				RevObject obj;
@@ -1651,7 +1651,7 @@ public class UploadPack : Closeable {
 			requestValidator.CheckWants(this, notAdvertisedWants);
 			accumulator.reachabilityCheckDuration = Duration.Between(startReachabilityChecking, Instant.Now()).ToMillis();
 		}
-		AsyncRevObjectQueue q = walk.ParseAny<ObjectId>(wantIds, true);
+		IAsyncRevObjectQueue q = walk.ParseAny<ObjectId>(wantIds, true);
 		try {
 			RevObject obj;
 			while ((obj = q.Next()) != null) {
@@ -1684,7 +1684,7 @@ public class UploadPack : Closeable {
 	}
 
 	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.Advertised"/>.</summary>
-	public sealed class AdvertisedRequestValidator : UploadPack.RequestValidator {
+	public sealed class AdvertisedRequestValidator : UploadPack.IRequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			if (!up.IsBiDirectionalPipe || !wants.IsEmpty()) {
 				(new UploadPack.ReachableCommitRequestValidator()).CheckWants(up, wants);
@@ -1693,14 +1693,14 @@ public class UploadPack : Closeable {
 	}
 
 	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.ReachableCommit"/>.</summary>
-	public sealed class ReachableCommitRequestValidator : UploadPack.RequestValidator {
+	public sealed class ReachableCommitRequestValidator : UploadPack.IRequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			UploadPack.CheckNotAdvertisedWants(up, wants, up.AdvertisedRefs.Values());
 		}
 	}
 
 	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.Tip"/>.</summary>
-	public sealed class TipRequestValidator : UploadPack.RequestValidator {
+	public sealed class TipRequestValidator : UploadPack.IRequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			if (!up.IsBiDirectionalPipe) {
 				(new UploadPack.ReachableCommitTipRequestValidator()).CheckWants(up, wants);
@@ -1721,7 +1721,7 @@ public class UploadPack : Closeable {
 	}
 
 	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.ReachableCommitTip"/>.</summary>
-	public sealed class ReachableCommitTipRequestValidator : UploadPack.RequestValidator {
+	public sealed class ReachableCommitTipRequestValidator : UploadPack.IRequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			UploadPack.CheckNotAdvertisedWants(up, wants, up.Repository.RefDatabase.GetRefs());
 		}
@@ -1732,7 +1732,7 @@ public class UploadPack : Closeable {
 	}
 
 	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.Any"/>.</summary>
-	public sealed class AnyRequestValidator : UploadPack.RequestValidator {
+	public sealed class AnyRequestValidator : UploadPack.IRequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			// All requests are valid.
 		}
@@ -1742,7 +1742,7 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	private static void CheckNotAdvertisedWants(UploadPack up, List<ObjectId> notAdvertisedWants, Collection<Ref> visibleRefs) {
+	private static void CheckNotAdvertisedWants(UploadPack up, List<ObjectId> notAdvertisedWants, Collection<IRef> visibleRefs) {
 		ObjectReader reader = up.RevWalk.ObjectReader;
 		Set<ObjectId> directlyVisibleObjects = RefIdSet(visibleRefs);
 		List<ObjectId> nonTipWants = notAdvertisedWants.Stream().Filter(Not<ObjectId>(new PredicateLambda<ObjectId>((arg0) => directlyVisibleObjects.Contains(arg0)))).Collect<List<ObjectId>, object>(Collectors.ToList<ObjectId>());
@@ -1767,9 +1767,9 @@ public class UploadPack : Closeable {
 					}
 					using (ObjectWalk objWalk = walk.ToObjectWalkWithSameObjects())
 					{
-						Stream<RevObject> startersAsObjs = ImportantRefsFirst(visibleRefs).Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => RefToObjectId(a0_))).Map<RevObject>(new FunctionLambda<ObjectId, RevObject>((objId) => ObjectIdToRevObject(objWalk, objId))).Filter(new PredicateLambda<RevObject>((a0_) => Objects.NonNull(a0_)));
+						Stream<RevObject> startersAsObjs = ImportantRefsFirst(visibleRefs).Map<ObjectId>(new FunctionLambda<IRef, ObjectId>((a0_) => RefToObjectId(a0_))).Map<RevObject>(new FunctionLambda<ObjectId, RevObject>((objId) => ObjectIdToRevObject(objWalk, objId))).Filter(new PredicateLambda<RevObject>((a0_) => Objects.NonNull(a0_)));
 						// Ignore missing tips
-						ObjectReachabilityChecker reachabilityChecker = reader.CreateObjectReachabilityChecker(objWalk);
+						IObjectReachabilityChecker reachabilityChecker = reader.CreateObjectReachabilityChecker(objWalk);
 						Optional<RevObject> unreachable = reachabilityChecker.AreAllReachable(wantsAsObjs, startersAsObjs);
 						if (unreachable.IsPresent()) {
 							if (!repoHasBitmaps) {
@@ -1782,8 +1782,8 @@ public class UploadPack : Closeable {
 					return;
 				}
 				// All wants are commits, we can use ReachabilityChecker
-				ReachabilityChecker reachabilityChecker_1 = reader.CreateReachabilityChecker(walk);
-				Stream<RevCommit> reachableCommits = ImportantRefsFirst(visibleRefs).Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => RefToObjectId(a0_))).Map<RevCommit>(new FunctionLambda<ObjectId, RevCommit>((objId) => ObjectIdToRevCommit(walk, objId))).Filter(new PredicateLambda<RevCommit>((a0_) => Objects.NonNull(a0_)));
+				IReachabilityChecker reachabilityChecker_1 = reader.CreateReachabilityChecker(walk);
+				Stream<RevCommit> reachableCommits = ImportantRefsFirst(visibleRefs).Map<ObjectId>(new FunctionLambda<IRef, ObjectId>((a0_) => RefToObjectId(a0_))).Map<RevCommit>(new FunctionLambda<ObjectId, RevCommit>((objId) => ObjectIdToRevCommit(walk, objId))).Filter(new PredicateLambda<RevCommit>((a0_) => Objects.NonNull(a0_)));
 				// Ignore missing tips
 				Optional<RevCommit> unreachable_1 = reachabilityChecker_1.AreAllReachable(wantsAsCommits, reachableCommits);
 				if (unreachable_1.IsPresent()) {
@@ -1800,14 +1800,14 @@ public class UploadPack : Closeable {
 		return t.Negate();
 	}
 
-	internal static Stream<Ref> ImportantRefsFirst(Collection<Ref> visibleRefs) {
-		Predicate<Ref> startsWithRefsHeads = new PredicateLambda<Ref>((@ref) => @ref.Name.StartsWithOrdinal(Constants.RHeads));
-		Predicate<Ref> startsWithRefsTags = new PredicateLambda<Ref>((@ref) => @ref.Name.StartsWithOrdinal(Constants.RTags));
-		Predicate<Ref> allOther = new PredicateLambda<Ref>((@ref) => !startsWithRefsHeads.Test(@ref) && !startsWithRefsTags.Test(@ref));
-		return Stream.Concat<Ref>(visibleRefs.Stream().Filter(startsWithRefsHeads), Stream.Concat<Ref>(visibleRefs.Stream().Filter(startsWithRefsTags), visibleRefs.Stream().Filter(allOther)));
+	internal static Stream<IRef> ImportantRefsFirst(Collection<IRef> visibleRefs) {
+		Predicate<IRef> startsWithRefsHeads = new PredicateLambda<IRef>((@ref) => @ref.Name.StartsWithOrdinal(Constants.RHeads));
+		Predicate<IRef> startsWithRefsTags = new PredicateLambda<IRef>((@ref) => @ref.Name.StartsWithOrdinal(Constants.RTags));
+		Predicate<IRef> allOther = new PredicateLambda<IRef>((@ref) => !startsWithRefsHeads.Test(@ref) && !startsWithRefsTags.Test(@ref));
+		return Stream.Concat<IRef>(visibleRefs.Stream().Filter(startsWithRefsHeads), Stream.Concat<IRef>(visibleRefs.Stream().Filter(startsWithRefsTags), visibleRefs.Stream().Filter(allOther)));
 	}
 
-	private static ObjectId RefToObjectId(Ref @ref) {
+	private static ObjectId RefToObjectId(IRef @ref) {
 		return @ref.ObjectId != null ? @ref.ObjectId : @ref.PeeledObjectId;
 	}
 
@@ -1924,7 +1924,7 @@ public class UploadPack : Closeable {
 	/// <param name="deepenNots">objects that the client specified using --shallow-exclude</param>
 	/// <param name="pckOut">output writer</param>
 	/// <exception cref="System.IO.IOException">if an error occurred while generating or writing the pack.</exception>
-	private void SendPack(PackStatistics.Accumulator accumulator, FetchRequest req, Collection<Ref> allTags, List<ObjectId> unshallowCommits, List<ObjectId> deepenNots, PacketLineOut pckOut) {
+	private void SendPack(PackStatistics.Accumulator accumulator, FetchRequest req, Collection<IRef> allTags, List<ObjectId> unshallowCommits, List<ObjectId> deepenNots, PacketLineOut pckOut) {
 		Set<string> caps = req.ClientCapabilities;
 		bool sideband = caps.Contains(GitProtocolConstants.OptionSideBand) || caps.Contains(GitProtocolConstants.OptionSideBand64k);
 		if (sideband) {
@@ -1934,7 +1934,7 @@ public class UploadPack : Closeable {
 				bufsz = SideBandOutputStream.MaxBuf;
 			}
 			OutputStream packOut = new SideBandOutputStream(SideBandOutputStream.ChData, bufsz, rawOut);
-			ProgressMonitor pm = NullProgressMonitor.Instance;
+			IProgressMonitor pm = NullProgressMonitor.Instance;
 			if (!req.ClientCapabilities.Contains(GitProtocolConstants.OptionNoProgress)) {
 				msgOut = new SideBandOutputStream(SideBandOutputStream.ChProgress, bufsz, rawOut);
 				pm = new SideBandProgressMonitor(msgOut);
@@ -1961,7 +1961,7 @@ public class UploadPack : Closeable {
 	/// <param name="unshallowCommits">shallow commits on the client that are now becoming unshallow</param>
 	/// <param name="deepenNots">objects that the client specified using --shallow-exclude</param>
 	/// <exception cref="System.IO.IOException">if an error occurred while generating or writing the pack.</exception>
-	private void SendPack(ProgressMonitor pm, PacketLineOut pckOut, OutputStream packOut, FetchRequest req, PackStatistics.Accumulator accumulator, Collection<Ref> allTags, List<ObjectId> unshallowCommits, List<ObjectId> deepenNots) {
+	private void SendPack(IProgressMonitor pm, PacketLineOut pckOut, OutputStream packOut, FetchRequest req, PackStatistics.Accumulator accumulator, Collection<IRef> allTags, List<ObjectId> unshallowCommits, List<ObjectId> deepenNots) {
 		if (wantAll.IsEmpty()) {
 			preUploadHook.OnSendPack(this, wantIds, commonBase);
 		}
@@ -1993,7 +1993,7 @@ public class UploadPack : Closeable {
 			// of the pack.
 			if (commonBase.IsEmpty() && refs != null) {
 				Set<ObjectId> tagTargets = new HashSet<ObjectId>();
-				foreach (Ref @ref in refs.Values()) {
+				foreach (IRef @ref in refs.Values()) {
 					if (@ref.PeeledObjectId != null) {
 						tagTargets.Add(@ref.PeeledObjectId);
 					}
@@ -2015,7 +2015,7 @@ public class UploadPack : Closeable {
 				int walkDepth = req.Depth == 0 ? Integer.MAX_VALUE : req.Depth - 1;
 				pw.SetShallowPack(req.Depth, unshallowCommits);
 				// dw borrows the reader from walk which is closed by #close
-				DepthWalk.RevWalk dw = new DepthWalk.RevWalk(walk.ObjectReader, walkDepth);
+				IDepthWalk.RevWalk dw = new IDepthWalk.RevWalk(walk.ObjectReader, walkDepth);
 				dw.SetDeepenSince(req.DeepenSince);
 				dw.SetDeepenNots(deepenNots);
 				dw.AssumeShallow(req.ClientShallowCommits);
@@ -2031,8 +2031,8 @@ public class UploadPack : Closeable {
 				rw = ow;
 			}
 			if (req.ClientCapabilities.Contains(GitProtocolConstants.OptionIncludeTag) && allTags != null) {
-				foreach (Ref @ref_each in allTags) {
-					Ref @ref = @ref_each;
+				foreach (IRef @ref_each in allTags) {
+					IRef @ref = @ref_each;
 					ObjectId objectId = @ref.ObjectId;
 					if (objectId == null) {
 						// skip unborn branch
@@ -2096,8 +2096,8 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	private static void FindSymrefs(RefAdvertiser adv, Map<string, Ref> refs) {
-		Ref head = refs.Get(Constants.Head);
+	private static void FindSymrefs(RefAdvertiser adv, Map<string, IRef> refs) {
+		IRef head = refs.Get(Constants.Head);
 		if (head != null && head.IsSymbolic) {
 			adv.AddSymref(Constants.Head, head.Leaf.Name);
 		}
@@ -2122,7 +2122,7 @@ public class UploadPack : Closeable {
 				result.Add(ObjectId.FromString(s));
 			}
 			else {
-				Ref @ref = FindRef(s);
+				IRef @ref = FindRef(s);
 				if (@ref == null) {
 					throw new PackProtocolException(MessageFormat.Format(JGitText.Get().invalidRefName, s));
 				}
@@ -2170,17 +2170,18 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	internal interface ErrorWriter {
+	[Sharpen.JavaName("ErrorWriter")]
+	internal interface IErrorWriter {
 		void WriteError(string message);
 	}
 
-	internal sealed class ErrorWriterLambda(System.Action<string> body) : ErrorWriter {
+	internal sealed class ErrorWriterLambda(System.Action<string> body) : IErrorWriter {
 		public void WriteError(string a0) {
 			body(a0);
 		}
 	}
 
-	internal class SideBandErrorWriter : UploadPack.ErrorWriter {
+	internal class SideBandErrorWriter : UploadPack.IErrorWriter {
 		public virtual void WriteError(string message) {
 			SideBandOutputStream err = new SideBandOutputStream(SideBandOutputStream.ChError, SideBandOutputStream.SmallBuf, Objects.RequireNonNull<UploadPack.ResponseBufferedOutputStream>(outer_.rawOut));
 			err.Write(Constants.Encode(message));
@@ -2194,7 +2195,7 @@ public class UploadPack : Closeable {
 		internal readonly UploadPack outer_;
 	}
 
-	internal class PackProtocolErrorWriter : UploadPack.ErrorWriter {
+	internal class PackProtocolErrorWriter : UploadPack.IErrorWriter {
 		public virtual void WriteError(string message) {
 			(new PacketLineOut(Objects.RequireNonNull<UploadPack.ResponseBufferedOutputStream>(outer_.rawOut))).WriteString(GitProtocolConstants.PacketErr + message + '\n');
 		}

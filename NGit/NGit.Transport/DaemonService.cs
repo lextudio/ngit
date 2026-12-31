@@ -21,7 +21,7 @@ using Repository = NGit.Repository;
 public abstract class DaemonService {
 	private readonly string command;
 
-	private readonly Config.SectionParser<DaemonService.ServiceConfig> configKey;
+	private readonly Config.ISectionParser<DaemonService.ServiceConfig> configKey;
 
 	private bool enabled;
 

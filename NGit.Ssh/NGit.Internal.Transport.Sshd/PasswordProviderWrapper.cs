@@ -10,39 +10,39 @@
 namespace NGit.Internal.Transport.Sshd;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
-using KeyPasswordProvider = NGit.Transport.Sshd.KeyPasswordProvider;
-using NamedResource = SshdSharp.Common.NamedResource;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using IKeyPasswordProvider = NGit.Transport.Sshd.IKeyPasswordProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using URIish = NGit.Transport.URIish;
 
 /// <summary>
-/// A bridge from sshd's <see cref="FilePasswordProvider"/> to our per-session
-/// <see cref="KeyPasswordProvider"/> API.
+/// A bridge from sshd's <see cref="IFilePasswordProvider"/> to our per-session
+/// <see cref="IKeyPasswordProvider"/> API.
 /// </summary>
-public class PasswordProviderWrapper : FilePasswordProvider {
-	[Sharpen.JavaName("STATE")] private static readonly AttributeRepository.AttributeKey<PasswordProviderWrapper.PerSessionState> State = new AttributeRepository.AttributeKey<PasswordProviderWrapper.PerSessionState>();
+public class PasswordProviderWrapper : IFilePasswordProvider {
+	[Sharpen.JavaName("STATE")] private static readonly IAttributeRepository.AttributeKey<PasswordProviderWrapper.PerSessionState> State = new IAttributeRepository.AttributeKey<PasswordProviderWrapper.PerSessionState>();
 
 	internal class PerSessionState {
 		internal Map<string, AtomicInteger> counts = new ConcurrentHashMap<string, AtomicInteger>();
 
-		internal KeyPasswordProvider @delegate;
+		internal IKeyPasswordProvider @delegate;
 	}
 
-	private readonly Supplier<KeyPasswordProvider> factory;
+	private readonly Supplier<IKeyPasswordProvider> factory;
 
 	private PasswordProviderWrapper.PerSessionState noSessionState;
 
 	/// <summary>Creates a new <see cref="PasswordProviderWrapper"/>.</summary>
-	/// <param name="factory">to use to create per-session <see cref="KeyPasswordProvider"/>s</param>
-	public PasswordProviderWrapper(Supplier<KeyPasswordProvider> factory) {
+	/// <param name="factory">to use to create per-session <see cref="IKeyPasswordProvider"/>s</param>
+	public PasswordProviderWrapper(Supplier<IKeyPasswordProvider> factory) {
 		this.factory = factory;
 	}
 
-	private PasswordProviderWrapper.PerSessionState GetState(SessionContext context) {
+	private PasswordProviderWrapper.PerSessionState GetState(ISessionContext context) {
 		PasswordProviderWrapper.PerSessionState state = context != null ? context.GetAttribute<PasswordProviderWrapper.PerSessionState>(State) : noSessionState;
 		if (state == null) {
 			state = new PasswordProviderWrapper.PerSessionState();
@@ -58,7 +58,7 @@ public class PasswordProviderWrapper : FilePasswordProvider {
 		return state;
 	}
 
-	public virtual string GetPassword(SessionContext session, NamedResource resource, int attemptIndex) {
+	public virtual string GetPassword(ISessionContext session, INamedResource resource, int attemptIndex) {
 		string key = resource.Name;
 		PasswordProviderWrapper.PerSessionState state = GetState(session);
 		int attempt = state.counts.ComputeIfAbsent(key, new FunctionLambda<string, AtomicInteger>((_) => new AtomicInteger())).Get();
@@ -74,22 +74,22 @@ public class PasswordProviderWrapper : FilePasswordProvider {
 		}
 	}
 
-	public virtual FilePasswordProvider.ResourceDecodeResult HandleDecodeAttemptResult(SessionContext session, NamedResource resource, int retryIndex, string password, System.Exception err) {
+	public virtual IFilePasswordProvider.ResourceDecodeResult HandleDecodeAttemptResult(ISessionContext session, INamedResource resource, int retryIndex, string password, System.Exception err) {
 		string key = resource.Name;
 		PasswordProviderWrapper.PerSessionState state = GetState(session);
 		AtomicInteger count = state.counts.Get(key);
 		int numberOfAttempts = count == null ? 0 : count.IncrementAndGet();
-		FilePasswordProvider.ResourceDecodeResult result = null;
+		IFilePasswordProvider.ResourceDecodeResult result = null;
 		try {
 			if (state.@delegate.KeyLoaded(ToUri(key), numberOfAttempts, err)) {
-				result = FilePasswordProvider.ResourceDecodeResult.Retry;
+				result = IFilePasswordProvider.ResourceDecodeResult.Retry;
 			}
 			else {
-				result = FilePasswordProvider.ResourceDecodeResult.Terminate;
+				result = IFilePasswordProvider.ResourceDecodeResult.Terminate;
 			}
 		}
 		finally {
-			if (result != FilePasswordProvider.ResourceDecodeResult.Retry) {
+			if (result != IFilePasswordProvider.ResourceDecodeResult.Retry) {
 				state.counts.Remove(key);
 			}
 		}

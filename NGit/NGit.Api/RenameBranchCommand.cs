@@ -14,12 +14,12 @@ using Sharpen;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
 using DetachedHeadException = NGit.Api.Errors.DetachedHeadException;
+using IRef = NGit.IRef;
 using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NoHeadException = NGit.Api.Errors.NoHeadException;
 using ObjectId = NGit.ObjectId;
-using Ref = NGit.Ref;
 using RefAlreadyExistsException = NGit.Api.Errors.RefAlreadyExistsException;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using RefRename = NGit.RefRename;
@@ -28,7 +28,7 @@ using StoredConfig = NGit.StoredConfig;
 
 /// <summary>Used to rename branches.</summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"/>
-public class RenameBranchCommand : GitCommand<Ref> {
+public class RenameBranchCommand : GitCommand<IRef> {
 	private string oldName;
 
 	private string newName;
@@ -38,7 +38,7 @@ public class RenameBranchCommand : GitCommand<Ref> {
 	protected internal RenameBranchCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	public override Ref Call() {
+	public override IRef Call() {
 		CheckCallable();
 		if (newName == null) {
 			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().branchNameInvalid, "<null>"));
@@ -55,10 +55,10 @@ public class RenameBranchCommand : GitCommand<Ref> {
 				// if a unique branch for the name exists!
 				//
 				// OldName may be a either a short or a full name.
-				Ref @ref = repo.ExactRef(oldName);
+				IRef @ref = repo.ExactRef(oldName);
 				if (@ref == null) {
 					@ref = repo.ExactRef(Constants.RHeads + oldName);
-					Ref ref2 = repo.ExactRef(Constants.RRemotes + oldName);
+					IRef ref2 = repo.ExactRef(Constants.RRemotes + oldName);
 					if (@ref != null && ref2 != null) {
 						throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().renameBranchFailedAmbiguous, oldName, @ref.Name, ref2.Name));
 					}
@@ -126,7 +126,7 @@ public class RenameBranchCommand : GitCommand<Ref> {
 				repoConfig.UnsetSection(ConfigConstants.ConfigBranchSection, shortOldName);
 				repoConfig.Save();
 			}
-			Ref resultRef = repo.ExactRef(fullNewName);
+			IRef resultRef = repo.ExactRef(fullNewName);
 			if (resultRef == null) {
 				throw new JGitInternalException(JGitText.Get().renameBranchFailedUnknownReason);
 			}

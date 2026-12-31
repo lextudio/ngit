@@ -10,10 +10,10 @@
 namespace NGit.Internal.Storage.Pack;
 
 using Sharpen;
+using IProgressMonitor = NGit.IProgressMonitor;
 using LargeObjectException = NGit.Errors.LargeObjectException;
 using ObjectReader = NGit.ObjectReader;
 using PackConfig = NGit.Storage.Pack.PackConfig;
-using ProgressMonitor = NGit.ProgressMonitor;
 using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 
 internal sealed class DeltaWindow {
@@ -27,7 +27,7 @@ internal sealed class DeltaWindow {
 
 	private readonly ObjectReader reader;
 
-	private readonly ProgressMonitor monitor;
+	private readonly IProgressMonitor monitor;
 
 	private readonly long bytesPerUnit;
 
@@ -62,7 +62,7 @@ internal sealed class DeltaWindow {
 	/// <summary>Used to compress cached deltas.</summary>
 	private global::Sharpen.Deflater deflater;
 
-	internal DeltaWindow(PackConfig pc, DeltaCache dc, ObjectReader or, ProgressMonitor pm, long bpu, ObjectToPack[] @in, int beginIndex, int endIndex) {
+	internal DeltaWindow(PackConfig pc, DeltaCache dc, ObjectReader or, IProgressMonitor pm, long bpu, ObjectToPack[] @in, int beginIndex, int endIndex) {
 		config = pc;
 		deltaCache = dc;
 		reader = or;

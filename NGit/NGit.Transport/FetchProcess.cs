@@ -14,6 +14,8 @@ using Sharpen;
 using BatchRefUpdate = NGit.BatchRefUpdate;
 using BatchingProgressMonitor = NGit.BatchingProgressMonitor;
 using Constants = NGit.Constants;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using LockFile = NGit.Internal.Storage.File.LockFile;
 using MissingObjectException = NGit.Errors.MissingObjectException;
@@ -21,8 +23,6 @@ using NotSupportedException = NGit.Errors.NotSupportedException;
 using ObjectId = NGit.ObjectId;
 using ObjectIdRef = NGit.ObjectIdRef;
 using ObjectWalk = NGit.Revwalk.ObjectWalk;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RefDatabase = NGit.RefDatabase;
 using Repository = NGit.Repository;
 using RevObject = NGit.Revwalk.RevObject;
@@ -46,7 +46,7 @@ internal class FetchProcess {
 	private readonly Collection<RefSpec> negativeRefSpecs;
 
 	/// <summary>Set of refs we will actually wind up asking to obtain.</summary>
-	private readonly HashMap<ObjectId, Ref> askFor = new HashMap<ObjectId, Ref>();
+	private readonly HashMap<ObjectId, IRef> askFor = new HashMap<ObjectId, IRef>();
 
 	/// <summary>Objects we know we have locally.</summary>
 	private readonly HashSet<ObjectId> have = new HashSet<ObjectId>();
@@ -57,11 +57,11 @@ internal class FetchProcess {
 	/// <summary>Records to be recorded into FETCH_HEAD.</summary>
 	private readonly ArrayList<FetchHeadRecord> fetchHeadUpdates = new ArrayList<FetchHeadRecord>();
 
-	private readonly ArrayList<PackLock> packLocks = new ArrayList<PackLock>();
+	private readonly ArrayList<IPackLock> packLocks = new ArrayList<IPackLock>();
 
-	private FetchConnection conn;
+	private IFetchConnection conn;
 
-	private Map<string, Ref> localRefs;
+	private Map<string, IRef> localRefs;
 
 	internal FetchProcess(Transport t, Collection<RefSpec> refSpecs) {
 		transport = t;
@@ -69,7 +69,7 @@ internal class FetchProcess {
 		negativeRefSpecs = refSpecs.Stream().Filter(new PredicateLambda<RefSpec>((a0_) => a0_.IsNegative)).Collect<List<RefSpec>, object>(Collectors.ToList<RefSpec>());
 	}
 
-	internal virtual void Execute(ProgressMonitor monitor, FetchResult result, string initialBranch) {
+	internal virtual void Execute(IProgressMonitor monitor, FetchResult result, string initialBranch) {
 		askFor.Clear();
 		localUpdates.Clear();
 		fetchHeadUpdates.Clear();
@@ -89,7 +89,7 @@ internal class FetchProcess {
 		}
 		finally {
 			try {
-				foreach (PackLock @lock in packLocks) {
+				foreach (IPackLock @lock in packLocks) {
 					@lock.Unlock();
 				}
 			}
@@ -102,7 +102,7 @@ internal class FetchProcess {
 		}
 	}
 
-	private bool IsInitialBranchMissing(Map<string, Ref> refsMap, string initialBranch) {
+	private bool IsInitialBranchMissing(Map<string, IRef> refsMap, string initialBranch) {
 		if (StringUtils.IsEmptyOrNull(initialBranch) || refsMap.IsEmpty()) {
 			return false;
 		}
@@ -112,7 +112,7 @@ internal class FetchProcess {
 		return true;
 	}
 
-	private void ExecuteImp(ProgressMonitor monitor, FetchResult result, string initialBranch) {
+	private void ExecuteImp(IProgressMonitor monitor, FetchResult result, string initialBranch) {
 		TagOpt tagopt = transport.TagOpt;
 		string getTags = (tagopt == TagOpt.NoTags) ? null : Constants.RTags;
 		string getHead = null;
@@ -130,7 +130,7 @@ internal class FetchProcess {
 		try {
 			// If we don't have a HEAD yet, we're cloning and need to get the
 			// upstream HEAD, too.
-			Ref head = transport.local.ExactRef(Constants.Head);
+			IRef head = transport.local.ExactRef(Constants.Head);
 			ObjectId id = head != null ? head.ObjectId : null;
 			if (id == null || id.Equals(ObjectId.ZeroId())) {
 				getHead = Constants.Head;
@@ -141,13 +141,13 @@ internal class FetchProcess {
 		}
 		conn = transport.OpenFetch(toFetch, getTags, getHead);
 		try {
-			Map<string, Ref> refsMap = conn.RefsMap;
+			Map<string, IRef> refsMap = conn.RefsMap;
 			if (IsInitialBranchMissing(refsMap, initialBranch)) {
 				throw new TransportException(MessageFormat.Format(JGitText.Get().remoteBranchNotFound, initialBranch));
 			}
 			result.SetAdvertisedRefs(transport.URI, refsMap);
 			result.peerUserAgent = conn.PeerUserAgent;
-			Set<Ref> matched = new HashSet<Ref>();
+			Set<IRef> matched = new HashSet<IRef>();
 			foreach (RefSpec spec in toFetch) {
 				if (spec.Source == null) {
 					throw new TransportException(MessageFormat.Format(JGitText.Get().sourceRefNotSpecifiedForRefspec, spec));
@@ -159,7 +159,7 @@ internal class FetchProcess {
 					ExpandSingle(spec, matched);
 				}
 			}
-			Collection<Ref> additionalTags = Collections.EmptyList<Ref>();
+			Collection<IRef> additionalTags = Collections.EmptyList<IRef>();
 			if (tagopt == TagOpt.AutoFollow) {
 				additionalTags = ExpandAutoFollowTags();
 			}
@@ -184,7 +184,7 @@ internal class FetchProcess {
 				//
 				have.AddAll(askFor.KeySet());
 				askFor.Clear();
-				foreach (Ref r in additionalTags) {
+				foreach (IRef r in additionalTags) {
 					ObjectId id = r.PeeledObjectId;
 					if (id == null) {
 						id = r.ObjectId;
@@ -282,7 +282,7 @@ internal class FetchProcess {
 		}
 	}
 
-	private void FetchObjects(ProgressMonitor monitor) {
+	private void FetchObjects(IProgressMonitor monitor) {
 		try {
 			conn.SetPackLockMessage("jgit fetch " + transport.uri);
 			//$NON-NLS-1$
@@ -310,7 +310,7 @@ internal class FetchProcess {
 		}
 		// Build prefixes
 		Set<string> prefixes = new HashSet<string>();
-		foreach (Ref toGet in askFor.Values()) {
+		foreach (IRef toGet in askFor.Values()) {
 			string src = toGet.Name;
 			prefixes.Add(src);
 			prefixes.Add(Constants.RRefs + src);
@@ -326,14 +326,14 @@ internal class FetchProcess {
 		// We rebuild our askFor list using only the refs that the
 		// new connection has offered to us.
 		//
-		HashMap<ObjectId, Ref> avail = new HashMap<ObjectId, Ref>();
-		foreach (Ref r in conn.Refs) {
+		HashMap<ObjectId, IRef> avail = new HashMap<ObjectId, IRef>();
+		foreach (IRef r in conn.Refs) {
 			avail.Put(r.ObjectId, r);
 		}
-		Collection<Ref> wants = new ArrayList<Ref>(askFor.Values());
+		Collection<IRef> wants = new ArrayList<IRef>(askFor.Values());
 		askFor.Clear();
-		foreach (Ref want in wants) {
-			Ref newRef = avail.Get(want.ObjectId);
+		foreach (IRef want in wants) {
+			IRef newRef = avail.Get(want.ObjectId);
 			if (newRef != null) {
 				askFor.Put(newRef.ObjectId, newRef);
 			}
@@ -422,7 +422,7 @@ internal class FetchProcess {
 				}
 				// Checking connectivity makes sense on commits only
 				if (hasCommitObject) {
-					foreach (Ref @ref in LocalRefs().Values()) {
+					foreach (IRef @ref in LocalRefs().Values()) {
 						ow.MarkUninteresting(ow.ParseAny(@ref.ObjectId));
 					}
 					ow.CheckConnectivity();
@@ -439,8 +439,8 @@ internal class FetchProcess {
 		}
 	}
 
-	private void ExpandWildcard(RefSpec spec, Set<Ref> matched) {
-		foreach (Ref src in conn.Refs) {
+	private void ExpandWildcard(RefSpec spec, Set<IRef> matched) {
+		foreach (IRef src in conn.Refs) {
 			if (spec.MatchSource(src)) {
 				RefSpec expandedRefSpec = spec.ExpandFromSource(src);
 				string dst = expandedRefSpec.Destination;
@@ -458,13 +458,13 @@ internal class FetchProcess {
 		}
 	}
 
-	private void ExpandSingle(RefSpec spec, Set<Ref> matched) {
+	private void ExpandSingle(RefSpec spec, Set<IRef> matched) {
 		string want = spec.Source;
 		if (ObjectId.IsId(want)) {
 			Want(ObjectId.FromString(want));
 			return;
 		}
-		Ref src = conn.GetRef(want);
+		IRef src = conn.GetRef(want);
 		if (src == null) {
 			throw new TransportException(MessageFormat.Format(JGitText.Get().remoteDoesNotHaveSpec, want));
 		}
@@ -494,14 +494,14 @@ internal class FetchProcess {
 		}
 	}
 
-	private Collection<Ref> ExpandAutoFollowTags() {
-		Collection<Ref> additionalTags = new ArrayList<Ref>();
-		Map<string, Ref> haveRefs = LocalRefs();
-		foreach (Ref r in conn.Refs) {
+	private Collection<IRef> ExpandAutoFollowTags() {
+		Collection<IRef> additionalTags = new ArrayList<IRef>();
+		Map<string, IRef> haveRefs = LocalRefs();
+		foreach (IRef r in conn.Refs) {
 			if (!IsTag(r)) {
 				continue;
 			}
-			Ref local = haveRefs.Get(r.Name);
+			IRef local = haveRefs.Get(r.Name);
 			if (local != null) {
 				continue;
 			}
@@ -520,8 +520,8 @@ internal class FetchProcess {
 	}
 
 	private void ExpandFetchTags() {
-		Map<string, Ref> haveRefs = LocalRefs();
-		foreach (Ref r in conn.Refs) {
+		Map<string, IRef> haveRefs = LocalRefs();
+		foreach (IRef r in conn.Refs) {
 			if (!IsTag(r)) {
 				continue;
 			}
@@ -529,14 +529,14 @@ internal class FetchProcess {
 			if (id == null) {
 				continue;
 			}
-			Ref local = haveRefs.Get(r.Name);
+			IRef local = haveRefs.Get(r.Name);
 			if (local == null || !id.Equals(local.ObjectId)) {
 				WantTag(r);
 			}
 		}
 	}
 
-	private void WantTag(Ref r) {
+	private void WantTag(IRef r) {
 		string name = r.Name;
 		if (!IsValidFetchDestination(name)) {
 			// A --tags or auto-followed destination is the advertised tag
@@ -548,7 +548,7 @@ internal class FetchProcess {
 		Want(r, (new RefSpec()).SetSource(name).SetDestination(name).SetForceUpdate(true));
 	}
 
-	private void Want(Ref src, RefSpec spec) {
+	private void Want(IRef src, RefSpec spec) {
 		ObjectId newId = src.ObjectId;
 		if (newId == null) {
 			throw new System.NullReferenceException(MessageFormat.Format(JGitText.Get().transportProvidedRefWithNoObjectId, src.Name));
@@ -571,7 +571,7 @@ internal class FetchProcess {
 	}
 
 	private void Want(ObjectId id) {
-		askFor.Put(id, new ObjectIdRef.Unpeeled(Ref.Storage.Network, id.Name(), id));
+		askFor.Put(id, new ObjectIdRef.Unpeeled(IRef.Storage.Network, id.Name(), id));
 	}
 
 	/// <summary>
@@ -588,12 +588,12 @@ internal class FetchProcess {
 	}
 
 	private TrackingRefUpdate CreateUpdate(RefSpec spec, ObjectId newId) {
-		Ref @ref = LocalRefs().Get(spec.Destination);
+		IRef @ref = LocalRefs().Get(spec.Destination);
 		ObjectId oldId = @ref != null && @ref.ObjectId != null ? @ref.ObjectId : ObjectId.ZeroId();
 		return new TrackingRefUpdate(spec.IsForceUpdate, spec.Source, spec.Destination, oldId, newId);
 	}
 
-	private Map<string, Ref> LocalRefs() {
+	private Map<string, IRef> LocalRefs() {
 		if (localRefs == null) {
 			try {
 				localRefs = transport.local.RefDatabase.GetRefs(RefDatabase.All);
@@ -606,7 +606,7 @@ internal class FetchProcess {
 	}
 
 	private ObjectId CurrentObjectId(string refName) {
-		Ref current = transport.local.ExactRef(refName);
+		IRef current = transport.local.ExactRef(refName);
 		if (current == null) {
 			return ObjectId.ZeroId();
 		}
@@ -614,8 +614,8 @@ internal class FetchProcess {
 	}
 
 	private void DeleteStaleTrackingRefs(FetchResult result, BatchRefUpdate batch) {
-		Set<Ref> processed = new HashSet<Ref>();
-		foreach (Ref @ref in LocalRefs().Values()) {
+		Set<IRef> processed = new HashSet<IRef>();
+		foreach (IRef @ref in LocalRefs().Values()) {
 			if (@ref.IsSymbolic) {
 				continue;
 			}
@@ -631,7 +631,7 @@ internal class FetchProcess {
 		}
 	}
 
-	private void DeleteTrackingRef(FetchResult result, BatchRefUpdate batch, RefSpec spec, Ref localRef) {
+	private void DeleteTrackingRef(FetchResult result, BatchRefUpdate batch, RefSpec spec, IRef localRef) {
 		if (localRef.ObjectId == null) {
 			return;
 		}
@@ -640,7 +640,7 @@ internal class FetchProcess {
 		batch.AddCommand(update.AsReceiveCommand());
 	}
 
-	private static bool IsTag(Ref r) {
+	private static bool IsTag(IRef r) {
 		return IsTag(r.Name);
 	}
 

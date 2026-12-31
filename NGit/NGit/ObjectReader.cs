@@ -12,21 +12,22 @@ namespace NGit;
 using Sharpen;
 using BitmappedObjectReachabilityChecker = NGit.Internal.Revwalk.BitmappedObjectReachabilityChecker;
 using BitmappedReachabilityChecker = NGit.Internal.Revwalk.BitmappedReachabilityChecker;
+using ICommitGraph = NGit.Internal.Storage.Commitgraph.ICommitGraph;
+using IObjectReachabilityChecker = NGit.Revwalk.IObjectReachabilityChecker;
+using IObjectReuseAsIs = NGit.Internal.Storage.Pack.IObjectReuseAsIs;
+using IReachabilityChecker = NGit.Revwalk.IReachabilityChecker;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using MissingObjectException = NGit.Errors.MissingObjectException;
-using ObjectReachabilityChecker = NGit.Revwalk.ObjectReachabilityChecker;
-using ObjectReuseAsIs = NGit.Internal.Storage.Pack.ObjectReuseAsIs;
 using ObjectWalk = NGit.Revwalk.ObjectWalk;
 using PedestrianObjectReachabilityChecker = NGit.Internal.Revwalk.PedestrianObjectReachabilityChecker;
 using PedestrianReachabilityChecker = NGit.Internal.Revwalk.PedestrianReachabilityChecker;
-using ReachabilityChecker = NGit.Revwalk.ReachabilityChecker;
 using RevWalk = NGit.Revwalk.RevWalk;
 
 /// <summary>Reads an <see cref="ObjectDatabase"/> for a single thread.</summary>
 /// <remarks>
 /// Readers that can support efficient reuse of pack encoded objects should also
 /// implement the companion interface
-/// <see cref="ObjectReuseAsIs"/>.
+/// <see cref="IObjectReuseAsIs"/>.
 /// </remarks>
 public abstract class ObjectReader : AutoCloseable {
 	/// <summary>Type hint indicating the caller doesn't know the type.</summary>
@@ -209,7 +210,7 @@ public abstract class ObjectReader : AutoCloseable {
 	/// <exception cref="System.IO.IOException">if an error occurred</exception>
 	public abstract Set<ObjectId> ShallowCommits { get; }
 
-	internal sealed class AsyncObjectLoaderQueue_1<T> : AsyncObjectLoaderQueue<T> where T : global::NGit.ObjectId {
+	internal sealed class AsyncObjectLoaderQueue_1<T> : IAsyncObjectLoaderQueue<T> where T : global::NGit.ObjectId {
 		internal AsyncObjectLoaderQueue_1(ObjectReader outer_, Iterator<T> val_idItr) {
 			this.outer_ = outer_;
 			this.val_idItr = val_idItr;
@@ -261,7 +262,7 @@ public abstract class ObjectReader : AutoCloseable {
 	///            the object with no warning.
 	/// </param>
 	/// <returns>queue to read the objects from.</returns>
-	public virtual AsyncObjectLoaderQueue<T> Open<T>(Iterable<T> objectIds, bool reportMissing) where T : ObjectId {
+	public virtual IAsyncObjectLoaderQueue<T> Open<T>(Iterable<T> objectIds, bool reportMissing) where T : ObjectId {
 		Iterator<T> idItr = objectIds.Iterator();
 		return new AsyncObjectLoaderQueue_1<T>(this, idItr);
 	}
@@ -318,7 +319,7 @@ public abstract class ObjectReader : AutoCloseable {
 		return Open(objectId, typeHint).Size <= size;
 	}
 
-	internal sealed class AsyncObjectSizeQueue_2<T> : AsyncObjectSizeQueue<T> where T : global::NGit.ObjectId {
+	internal sealed class AsyncObjectSizeQueue_2<T> : IAsyncObjectSizeQueue<T> where T : global::NGit.ObjectId {
 		internal AsyncObjectSizeQueue_2(ObjectReader outer_, Iterator<T> val_idItr) {
 			this.outer_ = outer_;
 			this.val_idItr = val_idItr;
@@ -371,7 +372,7 @@ public abstract class ObjectReader : AutoCloseable {
 	///            the object with no warning.
 	/// </param>
 	/// <returns>queue to read object sizes from.</returns>
-	public virtual AsyncObjectSizeQueue<T> GetObjectSize<T>(Iterable<T> objectIds, bool reportMissing) where T : ObjectId {
+	public virtual IAsyncObjectSizeQueue<T> GetObjectSize<T>(Iterable<T> objectIds, bool reportMissing) where T : ObjectId {
 		Iterator<T> idItr = objectIds.Iterator();
 		return new AsyncObjectSizeQueue_2<T>(this, idItr);
 	}
@@ -389,13 +390,13 @@ public abstract class ObjectReader : AutoCloseable {
 	/// <summary>An index that can be used to speed up ObjectWalks.</summary>
 	/// <value>the index or null if one does not exist.</value>
 	/// <exception cref="System.IO.IOException">when the index fails to load</exception>
-	public virtual global::NGit.BitmapIndex BitmapIndex => null;
+	public virtual IBitmapIndex BitmapIndex => null;
 
 	/// <summary>Create a reachability checker that will use bitmaps if possible.</summary>
 	/// <param name="rw">revwalk for use by the reachability checker</param>
 	/// <returns>the most efficient reachability checker for this repository.</returns>
 	/// <exception cref="System.IO.IOException">if it cannot open any of the underlying indices.</exception>
-	public virtual ReachabilityChecker CreateReachabilityChecker(RevWalk rw) {
+	public virtual IReachabilityChecker CreateReachabilityChecker(RevWalk rw) {
 		if (BitmapIndex != null) {
 			return new BitmappedReachabilityChecker(rw);
 		}
@@ -415,7 +416,7 @@ public abstract class ObjectReader : AutoCloseable {
 	///         repository.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">if it cannot open any of the underlying indices.</exception>
-	public virtual ObjectReachabilityChecker CreateObjectReachabilityChecker(ObjectWalk ow) {
+	public virtual IObjectReachabilityChecker CreateObjectReachabilityChecker(ObjectWalk ow) {
 		if (BitmapIndex != null) {
 			return new BitmappedObjectReachabilityChecker(ow);
 		}
@@ -434,7 +435,7 @@ public abstract class ObjectReader : AutoCloseable {
 	/// The commit graph can be created/modified/deleted while the repository is
 	/// open and specific implementations decide when to refresh it.
 	/// </remarks>
-	public virtual Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph => Optional.Empty<global::NGit.Internal.Storage.Commitgraph.CommitGraph>();
+	public virtual Optional<ICommitGraph> CommitGraph => Optional.Empty<ICommitGraph>();
 
 	/// <summary>
 	/// Get the <see cref="ObjectInserter"/> from which this
@@ -508,7 +509,7 @@ public abstract class ObjectReader : AutoCloseable {
 
 		public override Set<ObjectId> ShallowCommits => Delegate().ShallowCommits;
 
-		public override AsyncObjectLoaderQueue<T> Open<T>(Iterable<T> objectIds, bool reportMissing) {
+		public override IAsyncObjectLoaderQueue<T> Open<T>(Iterable<T> objectIds, bool reportMissing) {
 			return Delegate().Open<T>(objectIds, reportMissing);
 		}
 
@@ -516,7 +517,7 @@ public abstract class ObjectReader : AutoCloseable {
 			return Delegate().GetObjectSize(objectId, typeHint);
 		}
 
-		public override AsyncObjectSizeQueue<T> GetObjectSize<T>(Iterable<T> objectIds, bool reportMissing) {
+		public override IAsyncObjectSizeQueue<T> GetObjectSize<T>(Iterable<T> objectIds, bool reportMissing) {
 			return Delegate().GetObjectSize<T>(objectIds, reportMissing);
 		}
 
@@ -524,9 +525,9 @@ public abstract class ObjectReader : AutoCloseable {
 			Delegate().SetAvoidUnreachableObjects(avoid);
 		}
 
-		public override global::NGit.BitmapIndex BitmapIndex => Delegate().BitmapIndex;
+		public override IBitmapIndex BitmapIndex => Delegate().BitmapIndex;
 
-		public override Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph => Delegate().CommitGraph;
+		public override Optional<ICommitGraph> CommitGraph => Delegate().CommitGraph;
 
 		public override ObjectInserter CreatedFromInserter => Delegate().CreatedFromInserter;
 

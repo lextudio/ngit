@@ -11,12 +11,12 @@ namespace NGit.Internal.Storage.Dfs;
 
 using Sharpen;
 using AttributesNode = NGit.Attributes.AttributesNode;
-using AttributesNodeProvider = NGit.Attributes.AttributesNodeProvider;
 using AttributesRule = NGit.Attributes.AttributesRule;
 using Constants = NGit.Constants;
+using IAttributesNodeProvider = NGit.Attributes.IAttributesNodeProvider;
+using IReflogReader = NGit.IReflogReader;
 using JGitText = NGit.Internal.JGitText;
 using RefUpdate = NGit.RefUpdate;
-using ReflogReader = NGit.ReflogReader;
 using Repository = NGit.Repository;
 using StoredConfig = NGit.StoredConfig;
 
@@ -77,17 +77,17 @@ public abstract class DfsRepository : Repository {
 		// There is no index, as there is no working tree.
 	}
 
-	public override ReflogReader GetReflogReader(string refName) {
+	public override IReflogReader GetReflogReader(string refName) {
 		throw new System.NotSupportedException();
 	}
 
-	public override AttributesNodeProvider CreateAttributesNodeProvider() {
+	public override IAttributesNodeProvider CreateAttributesNodeProvider() {
 		// TODO Check if the implementation used in FileRepository can be used
 		// for this kind of repository
 		return new DfsRepository.EmptyAttributesNodeProvider();
 	}
 
-	internal class EmptyAttributesNodeProvider : AttributesNodeProvider {
+	internal class EmptyAttributesNodeProvider : IAttributesNodeProvider {
 		internal DfsRepository.EmptyAttributesNodeProvider.EmptyAttributesNode emptyAttributesNode = new DfsRepository.EmptyAttributesNodeProvider.EmptyAttributesNode();
 
 		public virtual AttributesNode InfoAttributesNode => emptyAttributesNode;

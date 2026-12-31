@@ -26,7 +26,7 @@ public class FastIgnoreRule {
 	/// <summary>Character used as default path separator for ignore entries</summary>
 	[Sharpen.JavaName("PATH_SEPARATOR")] public const char PathSeparator = '/';
 
-	private IMatcher matcher;
+	private IIMatcher matcher;
 
 	private bool inverse;
 
@@ -47,7 +47,7 @@ public class FastIgnoreRule {
 	}
 
 	internal FastIgnoreRule() {
-		matcher = IMatcher.NoMatch;
+		matcher = IIMatcher.NoMatch;
 	}
 
 	internal virtual void Parse(string pattern) {
@@ -58,7 +58,7 @@ public class FastIgnoreRule {
 		if (pattern.IsEmpty() || pattern[0] == '#') {
 			dirOnly = false;
 			inverse = false;
-			this.matcher = IMatcher.NoMatch;
+			this.matcher = IIMatcher.NoMatch;
 			return;
 		}
 		inverse = pattern[0] == '!';
@@ -66,7 +66,7 @@ public class FastIgnoreRule {
 			pattern = pattern.Substring(1);
 			if (pattern.IsEmpty() || (pattern.Length == 1 && pattern[0] == '\\')) {
 				dirOnly = false;
-				this.matcher = IMatcher.NoMatch;
+				this.matcher = IIMatcher.NoMatch;
 				return;
 			}
 		}
@@ -75,7 +75,7 @@ public class FastIgnoreRule {
 			pattern = pattern.StripTrailing();
 			pattern = Strings.StripTrailing(pattern, PathSeparator);
 			if (pattern.IsEmpty() || (pattern.Length == 1 && pattern[0] == '\\')) {
-				this.matcher = IMatcher.NoMatch;
+				this.matcher = IIMatcher.NoMatch;
 				return;
 			}
 		}
@@ -117,7 +117,7 @@ public class FastIgnoreRule {
 	/// <param name="directory">Whether the target file is a directory or not</param>
 	/// <param name="pathMatch">
 	/// <c>true</c> if the match is for the full path: see
-	///            <see cref="IMatcher.Matches"/>
+	///            <see cref="IIMatcher.Matches"/>
 	/// </param>
 	/// <returns>
 	/// True if a match was made. This does not necessarily mean that the
@@ -158,7 +158,7 @@ public class FastIgnoreRule {
 	/// <c>true</c> if the rule never matches (comment line or broken
 	///         pattern)
 	/// </value>
-	public virtual bool IsEmpty => matcher == IMatcher.NoMatch;
+	public virtual bool IsEmpty => matcher == IIMatcher.NoMatch;
 
 	public override string ToString() {
 		StringBuilder sb = new StringBuilder();

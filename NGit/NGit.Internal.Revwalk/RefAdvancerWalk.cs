@@ -22,10 +22,11 @@ using RevWalk = NGit.Revwalk.RevWalk;
 public class RefAdvancerWalk {
 	private readonly Repository db;
 
-	private readonly RefAdvancerWalk.InPackPredicate includeP;
+	private readonly RefAdvancerWalk.IInPackPredicate includeP;
 
 	/// <summary>True when the commit is in the target set</summary>
-	public interface InPackPredicate {
+	[Sharpen.JavaName("InPackPredicate")]
+	public interface IInPackPredicate {
 		/// <summary>Check if the commit belongs to the "pack" (target set of objects)</summary>
 		/// <param name="c">a commit</param>
 		/// <returns>true if the commit is in the set</returns>
@@ -33,7 +34,7 @@ public class RefAdvancerWalk {
 		bool Test(RevCommit c);
 	}
 
-	public sealed class InPackPredicateLambda(System.Func<RevCommit, bool> body) : InPackPredicate {
+	public sealed class InPackPredicateLambda(System.Func<RevCommit, bool> body) : IInPackPredicate {
 		public bool Test(RevCommit a0) {
 			return body(a0);
 		}
@@ -42,7 +43,7 @@ public class RefAdvancerWalk {
 	/// <summary>Constructor</summary>
 	/// <param name="db">a repository</param>
 	/// <param name="include">predicate telling if a commit in the target set</param>
-	public RefAdvancerWalk(Repository db, RefAdvancerWalk.InPackPredicate include) {
+	public RefAdvancerWalk(Repository db, RefAdvancerWalk.IInPackPredicate include) {
 		this.db = db;
 		this.includeP = include;
 	}
@@ -84,9 +85,9 @@ public class RefAdvancerWalk {
 	}
 
 	internal class FirstInPack : RevFilter {
-		internal readonly RefAdvancerWalk.InPackPredicate isInPack;
+		internal readonly RefAdvancerWalk.IInPackPredicate isInPack;
 
-		internal FirstInPack(RefAdvancerWalk.InPackPredicate isInPack) {
+		internal FirstInPack(RefAdvancerWalk.IInPackPredicate isInPack) {
 			this.isInPack = isInPack;
 		}
 

@@ -11,6 +11,8 @@ namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
+using IRef = NGit.IRef;
+using IReflogEntry = NGit.IReflogEntry;
 
 /// <summary>Merges multiple reference tables together.</summary>
 /// <remarks>
@@ -139,7 +141,7 @@ public class MergedReftable : Reftable {
 
 		internal MergedReftable.RefQueueEntry head;
 
-		internal global::NGit.Ref @ref;
+		internal IRef @ref;
 
 		internal MergedRefCursor(MergedReftable outer_) {
 			this.outer_ = outer_;
@@ -224,7 +226,7 @@ public class MergedReftable : Reftable {
 			}
 		}
 
-		public override global::NGit.Ref Ref => @ref;
+		public override IRef Ref => @ref;
 
 		public override void Close() {
 			if (head != null) {
@@ -242,7 +244,7 @@ public class MergedReftable : Reftable {
 	internal class FilteringMergedRefCursor : MergedReftable.MergedRefCursor {
 		internal readonly AnyObjectId filterId;
 
-		internal global::NGit.Ref filteredRef;
+		internal IRef filteredRef;
 
 		internal FilteringMergedRefCursor(MergedReftable outer_, AnyObjectId id) : base(outer_) {
 			this.outer_ = outer_;
@@ -250,7 +252,7 @@ public class MergedReftable : Reftable {
 			filteredRef = null;
 		}
 
-		public override global::NGit.Ref Ref => filteredRef;
+		public override IRef Ref => filteredRef;
 
 		public override bool Next() {
 			for (; ; ) {
@@ -313,7 +315,7 @@ public class MergedReftable : Reftable {
 
 		internal long updateIndex;
 
-		internal global::NGit.ReflogEntry entry;
+		internal IReflogEntry entry;
 
 		internal MergedLogCursor(MergedReftable outer_) {
 			this.outer_ = outer_;
@@ -363,7 +365,7 @@ public class MergedReftable : Reftable {
 
 		public override long UpdateIndex => updateIndex;
 
-		public override global::NGit.ReflogEntry ReflogEntry => entry;
+		public override IReflogEntry ReflogEntry => entry;
 
 		public override void Close() {
 			while (!queue.IsEmpty()) {

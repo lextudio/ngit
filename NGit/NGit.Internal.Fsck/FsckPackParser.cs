@@ -13,20 +13,20 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using CorruptPackIndexException = NGit.Errors.CorruptPackIndexException;
+using IPackIndex = NGit.Internal.Storage.File.IPackIndex;
+using IReadableChannel = NGit.Internal.Storage.Dfs.IReadableChannel;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectChecker = NGit.ObjectChecker;
 using ObjectDatabase = NGit.ObjectDatabase;
-using PackIndex = NGit.Internal.Storage.File.PackIndex;
 using PackParser = NGit.Transport.PackParser;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
-using ReadableChannel = NGit.Internal.Storage.Dfs.ReadableChannel;
 
 /// <summary>A read-only pack parser for object validity checking.</summary>
 public class FsckPackParser : PackParser {
 	private readonly CRC32 crc;
 
-	private readonly ReadableChannel channel;
+	private readonly IReadableChannel channel;
 
 	private readonly Set<FsckError.CorruptObject> corruptObjects = new HashSet<FsckError.CorruptObject>();
 
@@ -39,7 +39,7 @@ public class FsckPackParser : PackParser {
 	/// <summary>Constructor for FsckPackParser</summary>
 	/// <param name="db">the object database which stores repository's data.</param>
 	/// <param name="channel">readable channel of the pack file.</param>
-	public FsckPackParser(ObjectDatabase db, ReadableChannel channel) : base(db, Channels.NewInputStream(channel)) {
+	public FsckPackParser(ObjectDatabase db, IReadableChannel channel) : base(db, Channels.NewInputStream(channel)) {
 		this.channel = channel;
 		CheckObjectCollisions = false;
 		this.crc = new CRC32();
@@ -186,7 +186,7 @@ public class FsckPackParser : PackParser {
 	/// <summary>Verify the existing index file with all objects from the pack.</summary>
 	/// <param name="idx">index file associate with the pack</param>
 	/// <exception cref="CorruptPackIndexException">when the index file is corrupt.</exception>
-	public virtual void VerifyIndex(PackIndex idx) {
+	public virtual void VerifyIndex(IPackIndex idx) {
 		global::NGit.ObjectIdOwnerMap<FsckPackParser.ObjFromPack> inPack = new global::NGit.ObjectIdOwnerMap<FsckPackParser.ObjFromPack>();
 		for (int i = 0; i < ObjectCount; i++) {
 			PackedObjectInfo entry = GetObject(i);
@@ -209,7 +209,7 @@ public class FsckPackParser : PackParser {
 				throw cpe;
 			}
 		}
-		foreach (PackIndex.MutableEntry entry in idx) {
+		foreach (IPackIndex.MutableEntry entry in idx) {
 			if (!inPack.Contains(entry.ToObjectId())) {
 				throw new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().unknownObjectInIndex, entry.Name()), CorruptPackIndexException.ErrorType.UnknownObj);
 			}

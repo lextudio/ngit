@@ -38,6 +38,7 @@
 namespace NGit.Api.Errors;
 
 using Sharpen;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using RefUpdate = NGit.RefUpdate;
 
@@ -49,14 +50,14 @@ using RefUpdate = NGit.RefUpdate;
 public class ConcurrentRefUpdateException : GitAPIException {
 	private RefUpdate.Result rc;
 
-	private global::NGit.Ref @ref;
+	private IRef @ref;
 
 	/// <summary>Constructor for ConcurrentRefUpdateException.</summary>
 	/// <param name="message">error message</param>
-	/// <param name="ref">a <see cref="global::NGit.Ref"/></param>
+	/// <param name="ref">a <see cref="IRef"/></param>
 	/// <param name="rc">a <see cref="RefUpdate.Result"/></param>
 	/// <param name="cause">a <c>java.lang.Throwable</c></param>
-	public ConcurrentRefUpdateException(string message, global::NGit.Ref @ref, RefUpdate.Result rc, System.Exception cause) : base((rc == null) ? message : message + ". " + MessageFormat.Format(JGitText.Get().refUpdateReturnCodeWas, rc), cause) {
+	public ConcurrentRefUpdateException(string message, IRef @ref, RefUpdate.Result rc, System.Exception cause) : base((rc == null) ? message : message + ". " + MessageFormat.Format(JGitText.Get().refUpdateReturnCodeWas, rc), cause) {
 		//$NON-NLS-1$
 		this.rc = rc;
 		this.@ref = @ref;
@@ -64,9 +65,9 @@ public class ConcurrentRefUpdateException : GitAPIException {
 
 	/// <summary>Constructor for ConcurrentRefUpdateException.</summary>
 	/// <param name="message">error message</param>
-	/// <param name="ref">a <see cref="global::NGit.Ref"/></param>
+	/// <param name="ref">a <see cref="IRef"/></param>
 	/// <param name="rc">a <see cref="RefUpdate.Result"/></param>
-	public ConcurrentRefUpdateException(string message, global::NGit.Ref @ref, RefUpdate.Result rc) : base((rc == null) ? message : message + ". " + MessageFormat.Format(JGitText.Get().refUpdateReturnCodeWas, rc)) {
+	public ConcurrentRefUpdateException(string message, IRef @ref, RefUpdate.Result rc) : base((rc == null) ? message : message + ". " + MessageFormat.Format(JGitText.Get().refUpdateReturnCodeWas, rc)) {
 		//$NON-NLS-1$
 		this.rc = rc;
 		this.@ref = @ref;
@@ -74,10 +75,10 @@ public class ConcurrentRefUpdateException : GitAPIException {
 
 	/// <summary>Get <c>Ref</c></summary>
 	/// <value>
-	/// the <see cref="global::NGit.Ref"/> which was tried to by
+	/// the <see cref="IRef"/> which was tried to by
 	///         updated
 	/// </value>
-	public virtual global::NGit.Ref Ref => @ref;
+	public virtual IRef Ref => @ref;
 
 	/// <summary>Get result</summary>
 	/// <value>

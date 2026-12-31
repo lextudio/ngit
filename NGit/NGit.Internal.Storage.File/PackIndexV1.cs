@@ -21,7 +21,7 @@ using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
-internal class PackIndexV1 : PackIndex {
+internal class PackIndexV1 : IPackIndex {
 	[Sharpen.JavaName("IDX_HDR_LEN")] private const int IdxHdrLen = 256 * 4;
 
 	[Sharpen.JavaName("RECORD_SIZE")] private const int RecordSize = 4 + Constants.ObjectIdLength;
@@ -74,7 +74,7 @@ internal class PackIndexV1 : PackIndex {
 	public virtual long Offset64Count {
 		get {
 			long n64 = 0;
-			foreach (PackIndex.MutableEntry e in this) {
+			foreach (IPackIndex.MutableEntry e in this) {
 				if (e.Offset >= Integer.MAX_VALUE) {
 					n64++;
 				}
@@ -192,7 +192,7 @@ internal class PackIndexV1 : PackIndex {
 		return false;
 	}
 
-	public virtual global::Sharpen.Iterator<PackIndex.MutableEntry> Iterator() {
+	public virtual global::Sharpen.Iterator<IPackIndex.MutableEntry> Iterator() {
 		return new PackIndexV1.EntriesIteratorV1(this);
 	}
 
@@ -241,7 +241,7 @@ internal class PackIndexV1 : PackIndex {
 		return RecordSize * objectCnt;
 	}
 
-	internal class EntriesIteratorV1 : PackIndex.EntriesIterator {
+	internal class EntriesIteratorV1 : IPackIndex.EntriesIterator {
 		internal int levelOne;
 
 		internal int levelTwo;

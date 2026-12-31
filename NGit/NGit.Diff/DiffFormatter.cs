@@ -31,6 +31,7 @@ using FileHeader = NGit.Patch.FileHeader;
 using FileMode = NGit.FileMode;
 using FollowFilter = NGit.Revwalk.FollowFilter;
 using HunkHeader = NGit.Patch.HunkHeader;
+using IProgressMonitor = NGit.IProgressMonitor;
 using IndexDiffFilter = NGit.Treewalk.Filter.IndexDiffFilter;
 using JGitText = NGit.Internal.JGitText;
 using LfsFactory = NGit.Util.LfsFactory;
@@ -40,7 +41,6 @@ using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
 using PackConfig = NGit.Storage.Pack.PackConfig;
-using ProgressMonitor = NGit.ProgressMonitor;
 using QuotedString = NGit.Util.QuotedString;
 using Repository = NGit.Repository;
 using RevTree = NGit.Revwalk.RevTree;
@@ -87,7 +87,7 @@ public class DiffFormatter : AutoCloseable {
 
 	private global::NGit.Diff.RenameDetector renameDetector;
 
-	private ProgressMonitor progressMonitor;
+	private IProgressMonitor progressMonitor;
 
 	private ContentSource.Pair source;
 
@@ -254,7 +254,7 @@ public class DiffFormatter : AutoCloseable {
 
 	/// <summary>Set the progress monitor for long running rename detection.</summary>
 	/// <param name="pm">progress monitor to receive rename detection status through.</param>
-	public virtual void SetProgressMonitor(ProgressMonitor pm) {
+	public virtual void SetProgressMonitor(IProgressMonitor pm) {
 		progressMonitor = pm;
 	}
 

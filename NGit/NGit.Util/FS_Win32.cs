@@ -51,7 +51,7 @@ public class FS_Win32 : FS {
 	}
 
 	internal sealed class SimpleFileVisitor_1 : SimpleFileVisitor<Path> {
-		internal SimpleFileVisitor_1(FS_Win32 outer_, FS val_fs, bool val_checkExecutable, global::Sharpen.List<WorkingTreeIterator.Entry> val_result, FileTreeIterator.FileModeStrategy val_fileModeStrategy) {
+		internal SimpleFileVisitor_1(FS_Win32 outer_, FS val_fs, bool val_checkExecutable, global::Sharpen.List<WorkingTreeIterator.Entry> val_result, FileTreeIterator.IFileModeStrategy val_fileModeStrategy) {
 			this.outer_ = outer_;
 			this.val_fs = val_fs;
 			this.val_checkExecutable = val_checkExecutable;
@@ -77,12 +77,12 @@ public class FS_Win32 : FS {
 
 		internal readonly global::Sharpen.List<WorkingTreeIterator.Entry> val_result;
 
-		internal readonly FileTreeIterator.FileModeStrategy val_fileModeStrategy;
+		internal readonly FileTreeIterator.IFileModeStrategy val_fileModeStrategy;
 
 		internal readonly FS_Win32 outer_;
 	}
 
-	public override WorkingTreeIterator.Entry[] List(File directory, FileTreeIterator.FileModeStrategy fileModeStrategy) {
+	public override WorkingTreeIterator.Entry[] List(File directory, FileTreeIterator.IFileModeStrategy fileModeStrategy) {
 		if (!Files.IsDirectory(directory.ToPath(), LinkOption.NOFOLLOW_LINKS)) {
 			return FS.NoEntries;
 		}

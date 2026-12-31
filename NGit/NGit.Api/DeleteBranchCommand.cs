@@ -15,11 +15,12 @@ using CannotDeleteCurrentBranchException = NGit.Api.Errors.CannotDeleteCurrentBr
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
 using GitAPIException = NGit.Api.Errors.GitAPIException;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NotMergedException = NGit.Api.Errors.NotMergedException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -38,7 +39,7 @@ using StoredConfig = NGit.StoredConfig;
 public class DeleteBranchCommand : GitCommand<List<string>> {
 	private readonly Set<string> branchNames = new HashSet<string>();
 
-	private global::NGit.ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	private bool force;
 
@@ -85,7 +86,7 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 						if (branchName == null) {
 							continue;
 						}
-						Ref currentRef = repo.FindRef(branchName);
+						IRef currentRef = repo.FindRef(branchName);
 						if (currentRef == null) {
 							continue;
 						}
@@ -105,7 +106,7 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 						monitor.Update(1);
 						continue;
 					}
-					Ref currentRef = repo.FindRef(branchName);
+					IRef currentRef = repo.FindRef(branchName);
 					if (currentRef == null) {
 						monitor.Update(1);
 						continue;
@@ -232,17 +233,17 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 	}
 
 	/// <summary>Retrieves the progress monitor.</summary>
-	/// <value>the <see cref="global::NGit.ProgressMonitor"/> for the delete operation</value>
-	public virtual global::NGit.ProgressMonitor ProgressMonitor => monitor;
+	/// <value>the <see cref="IProgressMonitor"/> for the delete operation</value>
+	public virtual IProgressMonitor ProgressMonitor => monitor;
 
 	/// <summary>
 	/// Sets the progress monitor associated with the delete operation. By
 	/// default, this is set to <c>NullProgressMonitor</c>
 	/// </summary>
 	/// <seealso cref="NullProgressMonitor"/>
-	/// <param name="monitor">a <see cref="global::NGit.ProgressMonitor"/></param>
+	/// <param name="monitor">a <see cref="IProgressMonitor"/></param>
 	/// <returns><c>this</c></returns>
-	public virtual DeleteBranchCommand SetProgressMonitor(global::NGit.ProgressMonitor monitor) {
+	public virtual DeleteBranchCommand SetProgressMonitor(IProgressMonitor monitor) {
 		CheckCallable();
 		if (monitor == null) {
 			monitor = NullProgressMonitor.Instance;

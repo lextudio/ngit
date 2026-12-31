@@ -18,13 +18,14 @@ internal class SerialRangeSet {
 	/// A range of certificate serial numbers [from..to], i.e., with both range
 	/// limits included.
 	/// </summary>
-	internal interface SerialRange {
+	[Sharpen.JavaName("SerialRange")]
+	internal interface ISerialRange {
 		long From();
 
 		long To();
 	}
 
-	internal sealed class Singleton : SerialRangeSet.SerialRange {
+	internal sealed class Singleton : SerialRangeSet.ISerialRange {
 		internal readonly long from;
 
 		internal Singleton(long from) {
@@ -57,7 +58,7 @@ internal class SerialRangeSet {
 		}
 	}
 
-	internal sealed class Range : SerialRangeSet.SerialRange {
+	internal sealed class Range : SerialRangeSet.ISerialRange {
 		internal readonly long from;
 
 		internal readonly long to;
@@ -106,9 +107,9 @@ internal class SerialRangeSet {
 	//
 	// containsKey(x) will return true if there is any (partially) overlapping
 	// range in the TreeMap.
-	private readonly TreeMap<SerialRangeSet.SerialRange, SerialRangeSet.SerialRange> ranges = new TreeMap<SerialRangeSet.SerialRange, SerialRangeSet.SerialRange>(new ComparatorLambda<SerialRangeSet.SerialRange>((a0_, a1_) => Compare(a0_, a1_)));
+	private readonly TreeMap<SerialRangeSet.ISerialRange, SerialRangeSet.ISerialRange> ranges = new TreeMap<SerialRangeSet.ISerialRange, SerialRangeSet.ISerialRange>(new ComparatorLambda<SerialRangeSet.ISerialRange>((a0_, a1_) => Compare(a0_, a1_)));
 
-	private static int Compare(SerialRangeSet.SerialRange a, SerialRangeSet.SerialRange b) {
+	private static int Compare(SerialRangeSet.ISerialRange a, SerialRangeSet.ISerialRange b) {
 		// Return == if they overlap
 		if (Long.CompareUnsigned(a.To(), b.From()) >= 0 && Long.CompareUnsigned(a.From(), b.To()) <= 0) {
 			return 0;
@@ -136,9 +137,9 @@ internal class SerialRangeSet {
 		return ranges.IsEmpty();
 	}
 
-	private static void Add(TreeMap<SerialRangeSet.SerialRange, SerialRangeSet.SerialRange> ranges, SerialRangeSet.SerialRange newRange) {
+	private static void Add(TreeMap<SerialRangeSet.ISerialRange, SerialRangeSet.ISerialRange> ranges, SerialRangeSet.ISerialRange newRange) {
 		for (; ; ) {
-			SerialRangeSet.SerialRange existing = ranges.Get(newRange);
+			SerialRangeSet.ISerialRange existing = ranges.Get(newRange);
 			if (existing == null) {
 				break;
 			}
@@ -159,12 +160,12 @@ internal class SerialRangeSet {
 		}
 		// No overlapping range exists: check for coalescing with the
 		// previous/next range
-		SerialRangeSet.SerialRange prev = ranges.FloorKey(newRange);
+		SerialRangeSet.ISerialRange prev = ranges.FloorKey(newRange);
 		if (prev != null && newRange.From() - prev.To() == 1) {
 			ranges.Remove(prev);
 			newRange = new SerialRangeSet.Range(prev.From(), newRange.To());
 		}
-		SerialRangeSet.SerialRange next = ranges.CeilingKey(newRange);
+		SerialRangeSet.ISerialRange next = ranges.CeilingKey(newRange);
 		if (next != null && next.From() - newRange.To() == 1) {
 			ranges.Remove(next);
 			newRange = new SerialRangeSet.Range(newRange.From(), next.To());

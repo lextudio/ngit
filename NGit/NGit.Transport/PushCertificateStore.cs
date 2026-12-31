@@ -18,6 +18,7 @@ using DirCache = NGit.Dircache.DirCache;
 using DirCacheEditor = NGit.Dircache.DirCacheEditor;
 using DirCacheEntry = NGit.Dircache.DirCacheEntry;
 using FileMode = NGit.FileMode;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
@@ -26,7 +27,6 @@ using ObjectReader = NGit.ObjectReader;
 using PathFilter = NGit.Treewalk.Filter.PathFilter;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
 using PersonIdent = NGit.PersonIdent;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
@@ -221,7 +221,7 @@ public class PushCertificateStore : AutoCloseable {
 	internal virtual void Load() {
 		Close();
 		reader = db.NewObjectReader();
-		Ref @ref = db.RefDatabase.ExactRef(RefName);
+		IRef @ref = db.RefDatabase.ExactRef(RefName);
 		if (@ref == null) {
 			// No ref, same as empty.
 			return;

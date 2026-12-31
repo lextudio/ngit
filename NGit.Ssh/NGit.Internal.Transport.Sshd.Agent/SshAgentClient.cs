@@ -14,12 +14,12 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferException = SshdSharp.Common.Util.Buffer.BufferException;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using Connector = NGit.Transport.Sshd.Agent.Connector;
 using DERParser = SshdSharp.Common.Util.Io.Der.DERParser;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IConnector = NGit.Transport.Sshd.Agent.IConnector;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
-using SshAgent = SshdSharp.Agent.SshAgent;
 using SshAgentConstants = SshdSharp.Agent.SshAgentConstants;
 using SshAgentKeyConstraint = SshdSharp.Agent.SshAgentKeyConstraint;
 using SshException = SshdSharp.Common.SshException;
@@ -32,7 +32,7 @@ using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 /// not supported.
 /// </summary>
 /// <seealso href="https://tools.ietf.org/html/draft-miller-ssh-agent-04"/>
-public class SshAgentClient : SshAgent {
+public class SshAgentClient : ISshAgent {
 	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(SshAgentClient));
 
 	// OpenSSH limit
@@ -40,15 +40,15 @@ public class SshAgentClient : SshAgent {
 
 	private readonly AtomicBoolean closed = new AtomicBoolean();
 
-	private readonly Connector connector;
+	private readonly IConnector connector;
 
 	/// <summary>
 	/// Creates a new <see cref="SshAgentClient"/> implementing the SSH2 ssh agent
-	/// protocol, using the given <see cref="Connector"/> to connect to the SSH agent
+	/// protocol, using the given <see cref="IConnector"/> to connect to the SSH agent
 	/// and to exchange messages.
 	/// </summary>
-	/// <param name="connector"><see cref="Connector"/> to use</param>
-	public SshAgentClient(Connector connector) {
+	/// <param name="connector"><see cref="IConnector"/> to use</param>
+	public SshAgentClient(IConnector connector) {
 		this.connector = connector;
 	}
 
@@ -133,7 +133,7 @@ public class SshAgentClient : SshAgent {
 		}
 	}
 
-	public virtual Map.Entry<string, byte[]> Sign(SessionContext session, PublicKey key, string algorithm, byte[] data) {
+	public virtual Map.Entry<string, byte[]> Sign(ISessionContext session, PublicKey key, string algorithm, byte[] data) {
 		bool debugging = Log.IsDebugEnabled();
 		string keyType = KeyUtils.GetKeyType(key);
 		string signatureAlgorithm;
@@ -211,7 +211,7 @@ public class SshAgentClient : SshAgent {
 			msg.PutInt(0);
 			msg.PutByte(cmd);
 			string keyType = KeyUtils.GetKeyType(key);
-			if (KeyPairProvider.SshEd25519.Equals(keyType)) {
+			if (IKeyPairProvider.SshEd25519.Equals(keyType)) {
 				// Apache MINA sshd 2.8.0 lacks support for writing ed25519
 				// private keys to a buffer.
 				PutEd25519Key(msg, key);
@@ -265,7 +265,7 @@ public class SshAgentClient : SshAgent {
 		Buffer tmp = new ByteArrayBuffer(36);
 		tmp.PutRawPublicKeyBytes(key.GetPublic());
 		byte[] publicBytes = tmp.GetBytes();
-		msg.PutString(KeyPairProvider.SshEd25519);
+		msg.PutString(IKeyPairProvider.SshEd25519);
 		msg.PutBytes(publicBytes);
 		// Next is the concatenation of the 32 byte private key value with the
 		// 32 bytes of the public key.
@@ -378,7 +378,7 @@ public class SshAgentClient : SshAgent {
 		// Limit subsequent reads to the public key blob
 		buffer.Wpos(afterKey);
 		try {
-			return buffer.GetRawPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.Default);
+			return buffer.GetRawPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser.Default);
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
 			Log.Warn(SshdText.Get().sshAgentUnknownKey, e);

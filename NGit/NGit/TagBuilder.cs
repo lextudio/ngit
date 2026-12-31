@@ -12,9 +12,9 @@
 namespace NGit;
 
 using Sharpen;
+using IReferences = NGit.Util.IReferences;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
-using References = NGit.Util.References;
 using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -179,7 +179,7 @@ public class TagBuilder : ObjectBuilder {
 			r.Append("\n");
 		}
 		Charset encoding = Encoding;
-		if (!References.IsSameObject<Charset>(encoding, StandardCharsets.UTF_8)) {
+		if (!IReferences.IsSameObject<Charset>(encoding, StandardCharsets.UTF_8)) {
 			r.Append("encoding ");
 			r.Append(encoding.Name());
 			r.Append("\n");

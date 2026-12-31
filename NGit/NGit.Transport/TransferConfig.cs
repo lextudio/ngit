@@ -12,10 +12,10 @@ namespace NGit.Transport;
 using Sharpen;
 using Config = NGit.Config;
 using ConfigConstants = NGit.ConfigConstants;
+using IObjectIdSet = NGit.IObjectIdSet;
+using IRef = NGit.IRef;
 using LazyObjectIdSetFile = NGit.Internal.Storage.File.LazyObjectIdSetFile;
 using ObjectChecker = NGit.ObjectChecker;
-using ObjectIdSet = NGit.ObjectIdSet;
-using Ref = NGit.Ref;
 using Repository = NGit.Repository;
 using StringUtils = NGit.Util.StringUtils;
 using SystemReader = NGit.Util.SystemReader;
@@ -29,7 +29,7 @@ public class TransferConfig {
 
 	//$NON-NLS-1$
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<TransferConfig> Key = new Config.SectionParserLambda<TransferConfig>((a0_) => new TransferConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.ISectionParser<TransferConfig> Key = new Config.SectionParserLambda<TransferConfig>((a0_) => new TransferConfig(a0_));
 
 	/// <summary>
 	/// A git configuration value for how to handle a fsck failure of a particular kind.
@@ -234,7 +234,7 @@ public class TransferConfig {
 		return (new ObjectChecker()).SetIgnore(ignore).SetAllowInvalidPersonIdent(allowInvalidPersonIdent).SetSafeForWindows(safeForWindows).SetSafeForMacOS(safeForMacOS).SetSkipList(SkipList());
 	}
 
-	private ObjectIdSet SkipList() {
+	private IObjectIdSet SkipList() {
 		if (fsckSkipList != null && !fsckSkipList.IsEmpty()) {
 			return new LazyObjectIdSetFile(new File(fsckSkipList));
 		}
@@ -285,14 +285,14 @@ public class TransferConfig {
 	/// <value>true to advertise and receive session-id capability</value>
 	public virtual bool IsAllowReceiveClientSID => allowReceiveClientSID;
 
-	internal sealed class RefFilter_1 : global::NGit.Transport.RefFilter {
+	internal sealed class RefFilter_1 : IRefFilter {
 		internal RefFilter_1(TransferConfig outer_) {
 			this.outer_ = outer_;
 		}
 
-		public Map<string, Ref> Filter(Map<string, Ref> refs) {
-			Map<string, Ref> result = new HashMap<string, Ref>();
-			foreach (Map.Entry<string, Ref> e in refs.EntrySet()) {
+		public Map<string, IRef> Filter(Map<string, IRef> refs) {
+			Map<string, IRef> result = new HashMap<string, IRef>();
+			foreach (Map.Entry<string, IRef> e in refs.EntrySet()) {
 				bool add = true;
 				foreach (string hide in outer_.hideRefs) {
 					if (e.GetKey().Equals(hide) || PrefixMatch(hide, e.GetKey())) {
@@ -315,17 +315,17 @@ public class TransferConfig {
 	}
 
 	/// <summary>
-	/// Get <see cref="global::NGit.Transport.RefFilter"/> respecting configured
+	/// Get <see cref="IRefFilter"/> respecting configured
 	/// hidden refs.
 	/// </summary>
 	/// <value>
-	/// <see cref="global::NGit.Transport.RefFilter"/> respecting
+	/// <see cref="IRefFilter"/> respecting
 	///         configured hidden refs.
 	/// </value>
-	public virtual global::NGit.Transport.RefFilter RefFilter {
+	public virtual IRefFilter RefFilter {
 		get {
 			if (hideRefs.Length == 0) {
-				return global::NGit.Transport.RefFilter.Default;
+				return IRefFilter.Default;
 			}
 			return new RefFilter_1(this);
 		}

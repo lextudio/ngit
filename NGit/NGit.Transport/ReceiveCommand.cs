@@ -12,6 +12,7 @@ namespace NGit.Transport;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using BatchRefUpdate = NGit.BatchRefUpdate;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using RefUpdate = NGit.RefUpdate;
@@ -208,7 +209,7 @@ public class ReceiveCommand {
 
 	private bool typeIsCorrect;
 
-	private global::NGit.Ref @ref;
+	private IRef @ref;
 
 	private ReceiveCommand.Result status = ReceiveCommand.Result.NotAttempted;
 
@@ -448,7 +449,7 @@ public class ReceiveCommand {
 
 	/// <summary>Get the ref, if this was advertised by the connection.</summary>
 	/// <value>the ref, if this was advertised by the connection.</value>
-	public virtual global::NGit.Ref Ref => @ref;
+	public virtual IRef Ref => @ref;
 
 	/// <summary>Get the current status code of this command.</summary>
 	/// <returns>the current status code of this command.</returns>
@@ -637,7 +638,7 @@ public class ReceiveCommand {
 		}
 	}
 
-	internal virtual void SetRef(global::NGit.Ref r) {
+	internal virtual void SetRef(IRef r) {
 		@ref = r;
 	}
 

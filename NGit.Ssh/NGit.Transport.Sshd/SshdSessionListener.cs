@@ -19,10 +19,11 @@ using Sharpen;
 /// Implementations should be quick and non-blocking because callbacks are
 /// invoked synchronously on SSH I/O or connection threads.
 /// </summary>
-public interface SshdSessionListener {
+[Sharpen.JavaName("SshdSessionListener")]
+public interface ISshdSessionListener {
 	/// <summary>
 	/// SSH session milestone events reported via
-	/// <see cref="SshdSessionListener.SessionEvent"/>.
+	/// <see cref="ISshdSessionListener.SessionEvent"/>.
 	/// </summary>
 	public class Event : Sharpen.Enum {
 		/// <summary>
@@ -113,16 +114,16 @@ public interface SshdSessionListener {
 		// Default no-op
 	}
 
-	/// <summary>An SSH session milestone <see cref="SshdSessionListener.Event"/> has been triggered.</summary>
+	/// <summary>An SSH session milestone <see cref="ISshdSessionListener.Event"/> has been triggered.</summary>
 	/// <param name="context">read-only snapshot of the SSH session</param>
-	/// <param name="event">generated <see cref="SshdSessionListener.Event"/></param>
-	void SessionEvent(SshdSessionContext context, SshdSessionListener.Event @event) {
+	/// <param name="event">generated <see cref="ISshdSessionListener.Event"/></param>
+	void SessionEvent(SshdSessionContext context, ISshdSessionListener.Event @event) {
 		// Default no-op
 	}
 
 	/// <summary>
 	/// An exception was caught and the session will be closed (if not already
-	/// so). There is no guarantee whether <see cref="SshdSessionListener.SessionClosed"/> has already
+	/// so). There is no guarantee whether <see cref="ISshdSessionListener.SessionClosed"/> has already
 	/// been called or will be called subsequently.
 	/// </summary>
 	/// <param name="context">read-only snapshot of the SSH session</param>
@@ -149,4 +150,28 @@ public interface SshdSessionListener {
 	void SessionClosed(SshdSessionContext context) {
 		// Default no-op
 	}
+
+/// <summary>A listener that calls what it is given.</summary>
+public sealed class Handlers : ISshdSessionListener {
+	public System.Action<SshdSessionContext> WhenSessionClosed { get; set; }
+	public void SessionClosed(SshdSessionContext a0) => WhenSessionClosed?.Invoke(a0);
+	public System.Action<SshdSessionContext> WhenSessionCreated { get; set; }
+	public void SessionCreated(SshdSessionContext a0) => WhenSessionCreated?.Invoke(a0);
+	public System.Action<SshdSessionContext, int, string, string, bool> WhenSessionDisconnect { get; set; }
+	public void SessionDisconnect(SshdSessionContext a0, int a1, string a2, string a3, bool a4) => WhenSessionDisconnect?.Invoke(a0, a1, a2, a3, a4);
+	public System.Action<SshdSessionContext, ISshdSessionListener.Event> WhenSessionEvent { get; set; }
+	public void SessionEvent(SshdSessionContext a0, ISshdSessionListener.Event a1) => WhenSessionEvent?.Invoke(a0, a1);
+	public System.Action<SshdSessionContext, System.Exception> WhenSessionException { get; set; }
+	public void SessionException(SshdSessionContext a0, System.Exception a1) => WhenSessionException?.Invoke(a0, a1);
+	public System.Action<SshdSessionContext, Map<KexProposalOption, string>, Map<KexProposalOption, string>, Map<KexProposalOption, string>, System.Exception> WhenSessionNegotiationEnd { get; set; }
+	public void SessionNegotiationEnd(SshdSessionContext a0, Map<KexProposalOption, string> a1, Map<KexProposalOption, string> a2, Map<KexProposalOption, string> a3, System.Exception a4) => WhenSessionNegotiationEnd?.Invoke(a0, a1, a2, a3, a4);
+	public System.Action<SshdSessionContext, Map<KexProposalOption, string>> WhenSessionNegotiationOptionsCreated { get; set; }
+	public void SessionNegotiationOptionsCreated(SshdSessionContext a0, Map<KexProposalOption, string> a1) => WhenSessionNegotiationOptionsCreated?.Invoke(a0, a1);
+	public System.Action<SshdSessionContext, Map<KexProposalOption, string>, Map<KexProposalOption, string>> WhenSessionNegotiationStart { get; set; }
+	public void SessionNegotiationStart(SshdSessionContext a0, Map<KexProposalOption, string> a1, Map<KexProposalOption, string> a2) => WhenSessionNegotiationStart?.Invoke(a0, a1, a2);
+	public System.Action<SshdSessionContext, string, List<string>> WhenSessionPeerIdentificationLine { get; set; }
+	public void SessionPeerIdentificationLine(SshdSessionContext a0, string a1, List<string> a2) => WhenSessionPeerIdentificationLine?.Invoke(a0, a1, a2);
+	public System.Action<SshdSessionContext, string, List<string>> WhenSessionPeerIdentificationReceived { get; set; }
+	public void SessionPeerIdentificationReceived(SshdSessionContext a0, string a1, List<string> a2) => WhenSessionPeerIdentificationReceived?.Invoke(a0, a1, a2);
+}
 }

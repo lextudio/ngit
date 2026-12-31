@@ -17,13 +17,13 @@ using Constants = NGit.Constants;
 using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
 using FetchResult = NGit.Transport.FetchResult;
 using FileUtils = NGit.Util.FileUtils;
+using IProgressMonitor = NGit.IProgressMonitor;
 using InvalidConfigurationException = NGit.Api.Errors.InvalidConfigurationException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using LockFile = NGit.Internal.Storage.File.LockFile;
 using MergeStrategy = NGit.Merge.MergeStrategy;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
-using ProgressMonitor = NGit.ProgressMonitor;
 using RefUpdate = NGit.RefUpdate;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -33,15 +33,15 @@ using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 /// <summary>A class used to execute a submodule update command.</summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"/>
 public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, Collection<string>> {
-	private ProgressMonitor monitor;
+	private IProgressMonitor monitor;
 
 	private readonly Collection<string> paths;
 
 	private MergeStrategy strategy = MergeStrategy.Recursive;
 
-	private CloneCommand.Callback callback;
+	private CloneCommand.ICallback callback;
 
-	private FetchCommand.Callback fetchCallback;
+	private FetchCommand.ICallback fetchCallback;
 
 	private bool fetch = false;
 
@@ -58,9 +58,9 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 	/// this is set to <c>NullProgressMonitor</c>
 	/// </summary>
 	/// <seealso cref="NullProgressMonitor"/>
-	/// <param name="monitor">a <see cref="ProgressMonitor"/> object.</param>
+	/// <param name="monitor">a <see cref="IProgressMonitor"/> object.</param>
 	/// <returns>this command</returns>
-	public virtual SubmoduleUpdateCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual SubmoduleUpdateCommand SetProgressMonitor(IProgressMonitor monitor) {
 		this.monitor = monitor;
 		return this;
 	}
@@ -248,7 +248,7 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 	/// <summary>Set status callback for submodule clone operation.</summary>
 	/// <param name="callback">the callback</param>
 	/// <returns><c>this</c></returns>
-	public virtual SubmoduleUpdateCommand SetCallback(CloneCommand.Callback callback) {
+	public virtual SubmoduleUpdateCommand SetCallback(CloneCommand.ICallback callback) {
 		this.callback = callback;
 		return this;
 	}
@@ -256,7 +256,7 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 	/// <summary>Set status callback for submodule fetch operation.</summary>
 	/// <param name="callback">the callback</param>
 	/// <returns><c>this</c></returns>
-	public virtual SubmoduleUpdateCommand SetFetchCallback(FetchCommand.Callback callback) {
+	public virtual SubmoduleUpdateCommand SetFetchCallback(FetchCommand.ICallback callback) {
 		this.fetchCallback = callback;
 		return this;
 	}

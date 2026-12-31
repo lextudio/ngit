@@ -11,7 +11,7 @@ namespace NGit.Revplot;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
-using Ref = NGit.Ref;
+using IRef = NGit.IRef;
 using RevCommit = NGit.Revwalk.RevCommit;
 
 /// <summary>A commit reference to a commit in the DAG.</summary>
@@ -21,7 +21,7 @@ public class PlotCommit : RevCommit {
 
 	[Sharpen.JavaName("NO_LANES")] internal static readonly PlotLane[] NoLanes = new PlotLane[] {  };
 
-	[Sharpen.JavaName("NO_REFS")] internal static readonly Ref[] NoRefs = new Ref[] {  };
+	[Sharpen.JavaName("NO_REFS")] internal static readonly IRef[] NoRefs = new IRef[] {  };
 
 	internal PlotLane[] forkingOffLanes;
 
@@ -33,7 +33,7 @@ public class PlotCommit : RevCommit {
 
 	internal PlotCommit[] children;
 
-	internal Ref[] refs;
+	internal IRef[] refs;
 
 	/// <summary>Create a new commit.</summary>
 	/// <param name="id">the identity of this commit.</param>
@@ -145,7 +145,7 @@ public class PlotCommit : RevCommit {
 	/// </param>
 	/// <returns>the specified ref.</returns>
 	/// <remarks>Throws <c>java.lang.ArrayIndexOutOfBoundsException</c> an invalid ref index was specified.</remarks>
-	public Ref GetRef(int nth) {
+	public IRef GetRef(int nth) {
 		return refs[nth];
 	}
 

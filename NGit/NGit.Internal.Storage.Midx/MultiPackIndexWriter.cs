@@ -13,9 +13,9 @@ using Sharpen;
 using Base64 = NGit.Util.Base64;
 using CancellableDigestOutputStream = NGit.Internal.Storage.Io.CancellableDigestOutputStream;
 using Constants = NGit.Constants;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
-using ProgressMonitor = NGit.ProgressMonitor;
 
 /// <summary>Writes a collection of indexes as a multipack index.</summary>
 /// <remarks>
@@ -90,7 +90,7 @@ public class MultiPackIndexWriter {
 	/// </param>
 	/// <returns>data about the write (e.g. bytes written)</returns>
 	/// <exception cref="System.IO.IOException">Error writing to the stream</exception>
-	public virtual MultiPackIndexWriter.Result Write(ProgressMonitor monitor, OutputStream outputStream, PackIndexMerger data) {
+	public virtual MultiPackIndexWriter.Result Write(IProgressMonitor monitor, OutputStream outputStream, PackIndexMerger data) {
 		// List of chunks in the order they need to be written
 		List<MultiPackIndexWriter.ChunkHeader> chunkHeaders = CreateChunkHeaders(data);
 		long expectedSize = CalculateExpectedSize(chunkHeaders);
@@ -193,9 +193,9 @@ public class MultiPackIndexWriter {
 	private void WriteFanoutTable(MultiPackIndexWriter.WriteContext ctx) {
 		byte[] tmp = new byte[4];
 		int[] fanout = new int[256];
-		Iterator<MultiPackIndex.MutableEntry> iterator = ctx.data.BySha1Iterator();
+		Iterator<IMultiPackIndex.MutableEntry> iterator = ctx.data.BySha1Iterator();
 		while (iterator.HasNext()) {
-			MultiPackIndex.MutableEntry e = iterator.Next();
+			IMultiPackIndex.MutableEntry e = iterator.Next();
 			fanout[e.ObjectId.FirstByte & 0xff]++;
 		}
 		for (int i = 1; i < fanout.Length; i++) {
@@ -213,9 +213,9 @@ public class MultiPackIndexWriter {
 	/// <remarks>A list of OIDs in sha1 order.</remarks>
 	private void WriteOidLookUp(MultiPackIndexWriter.WriteContext ctx) {
 		byte[] tmp = new byte[Constants.ObjectIdLength];
-		Iterator<MultiPackIndex.MutableEntry> iterator = ctx.data.BySha1Iterator();
+		Iterator<IMultiPackIndex.MutableEntry> iterator = ctx.data.BySha1Iterator();
 		while (iterator.HasNext()) {
-			MultiPackIndex.MutableEntry e = iterator.Next();
+			IMultiPackIndex.MutableEntry e = iterator.Next();
 			e.ObjectId.CopyRawTo(tmp, 0);
 			ctx.@out.Write(tmp, 0, Constants.ObjectIdLength);
 		}
@@ -231,9 +231,9 @@ public class MultiPackIndexWriter {
 	/// </remarks>
 	private void WriteObjectOffsets(MultiPackIndexWriter.WriteContext ctx) {
 		byte[] entry = new byte[8];
-		Iterator<MultiPackIndex.MutableEntry> iterator = ctx.data.BySha1Iterator();
+		Iterator<IMultiPackIndex.MutableEntry> iterator = ctx.data.BySha1Iterator();
 		while (iterator.HasNext()) {
-			MultiPackIndex.MutableEntry e = iterator.Next();
+			IMultiPackIndex.MutableEntry e = iterator.Next();
 			NB.EncodeInt32(entry, 0, e.PackId);
 			if (!ctx.data.NeedsLargeOffsetsChunk() || FitsIn31bits(e.Offset)) {
 				NB.EncodeInt32(entry, 4, (int)e.Offset);
@@ -265,10 +265,10 @@ public class MultiPackIndexWriter {
 				packPositions[i] = new int[objsPerPack[i]];
 			}
 		}
-		Iterator<MultiPackIndex.MutableEntry> iterator = ctx.data.BySha1Iterator();
+		Iterator<IMultiPackIndex.MutableEntry> iterator = ctx.data.BySha1Iterator();
 		int midxPosition = 0;
 		while (iterator.HasNext()) {
-			MultiPackIndex.MutableEntry e = iterator.Next();
+			IMultiPackIndex.MutableEntry e = iterator.Next();
 			int packId = e.PackId;
 			int idx = cursors[packId]++;
 			packOffsets[packId][idx] = e.Offset;
@@ -428,9 +428,9 @@ public class MultiPackIndexWriter {
 
 		internal readonly long size;
 
-		internal readonly MultiPackIndexWriter.ChunkWriter writerFn;
+		internal readonly MultiPackIndexWriter.IChunkWriter writerFn;
 
-		internal ChunkHeader(int chunkId, long size, MultiPackIndexWriter.ChunkWriter writerFn) {
+		internal ChunkHeader(int chunkId, long size, MultiPackIndexWriter.IChunkWriter writerFn) {
 			this.chunkId = chunkId;
 			this.size = size;
 			this.writerFn = writerFn;
@@ -447,7 +447,7 @@ public class MultiPackIndexWriter {
 		}
 
 		/// <returns>writerFn</returns>
-		public MultiPackIndexWriter.ChunkWriter WriterFn() {
+		public MultiPackIndexWriter.IChunkWriter WriterFn() {
 			return writerFn;
 		}
 
@@ -468,11 +468,12 @@ public class MultiPackIndexWriter {
 		}
 	}
 
-	internal interface ChunkWriter {
+	[Sharpen.JavaName("ChunkWriter")]
+	internal interface IChunkWriter {
 		void Write(MultiPackIndexWriter.WriteContext ctx);
 	}
 
-	internal sealed class ChunkWriterLambda(System.Action<MultiPackIndexWriter.WriteContext> body) : ChunkWriter {
+	internal sealed class ChunkWriterLambda(System.Action<MultiPackIndexWriter.WriteContext> body) : IChunkWriter {
 		public void Write(MultiPackIndexWriter.WriteContext a0) {
 			body(a0);
 		}

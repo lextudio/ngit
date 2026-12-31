@@ -18,8 +18,8 @@ using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
 using Constants = NGit.Constants;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using FileBasedConfig = NGit.Storage.File.FileBasedConfig;
+using IMonotonicClock = NGit.Util.Time.IMonotonicClock;
 using JGitText = NGit.Internal.JGitText;
-using MonotonicClock = NGit.Util.Time.MonotonicClock;
 using MonotonicSystemClock = NGit.Util.Time.MonotonicSystemClock;
 using ObjectChecker = NGit.ObjectChecker;
 using StoredConfig = NGit.StoredConfig;
@@ -481,7 +481,7 @@ public abstract class SystemReader {
 
 	/// <summary>Get clock instance preferred by this system.</summary>
 	/// <value>clock instance preferred by this system.</value>
-	public virtual MonotonicClock Clock => new MonotonicSystemClock();
+	public virtual IMonotonicClock Clock => new MonotonicSystemClock();
 
 	/// <summary>Get the local time zone</summary>
 	/// <param name="when">a system timestamp</param>

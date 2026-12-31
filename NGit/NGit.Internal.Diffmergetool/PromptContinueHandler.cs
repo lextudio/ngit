@@ -15,7 +15,8 @@ using Sharpen;
 /// A handler for when the diff/merge tool manager wants to prompt the user
 /// whether to continue
 /// </summary>
-public interface PromptContinueHandler {
+[Sharpen.JavaName("PromptContinueHandler")]
+public interface IPromptContinueHandler {
 	/// <summary>
 	/// Prompt the user whether to continue with the next file by opening a given
 	/// tool.
@@ -25,7 +26,7 @@ public interface PromptContinueHandler {
 	bool Prompt(string toolName);
 }
 
-public sealed class PromptContinueHandlerLambda(System.Func<string, bool> body) : PromptContinueHandler {
+public sealed class PromptContinueHandlerLambda(System.Func<string, bool> body) : IPromptContinueHandler {
 	public bool Prompt(string a0) {
 		return body(a0);
 	}

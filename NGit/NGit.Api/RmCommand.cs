@@ -15,13 +15,13 @@ using DirCache = NGit.Dircache.DirCache;
 using DirCacheBuildIterator = NGit.Dircache.DirCacheBuildIterator;
 using DirCacheBuilder = NGit.Dircache.DirCacheBuilder;
 using FileMode = NGit.FileMode;
+using IWorkingTreeModifiedListener = NGit.Events.IWorkingTreeModifiedListener;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NoFilepatternException = NGit.Api.Errors.NoFilepatternException;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
-using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
 /// <summary>
 /// Remove files from the index and working directory (or optionally only from
@@ -137,7 +137,7 @@ public class RmCommand : GitCommand<DirCache> {
 			}
 			finally {
 				if (!actuallyDeletedFiles.IsEmpty()) {
-					repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(null, actuallyDeletedFiles));
+					repo.FireEvent<IWorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(null, actuallyDeletedFiles));
 				}
 			}
 		}

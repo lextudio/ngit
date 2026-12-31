@@ -18,7 +18,7 @@ using StringUtils = NGit.Util.StringUtils;
 /// <summary>Keeps track of diff related configuration options.</summary>
 public class DiffConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<DiffConfig> Key = new Config.SectionParserLambda<DiffConfig>((a0_) => new DiffConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.ISectionParser<DiffConfig> Key = new Config.SectionParserLambda<DiffConfig>((a0_) => new DiffConfig(a0_));
 
 	/// <summary>Permissible values for <c>diff.renames</c>.</summary>
 	public class RenameDetectionType : Sharpen.Enum {

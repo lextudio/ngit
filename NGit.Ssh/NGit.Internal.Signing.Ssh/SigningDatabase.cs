@@ -10,37 +10,37 @@
 namespace NGit.Internal.Signing.Ssh;
 
 using Sharpen;
-using CachingSigningKeyDatabase = NGit.Signing.Ssh.CachingSigningKeyDatabase;
-using SigningKeyDatabase = NGit.Signing.Ssh.SigningKeyDatabase;
+using ICachingSigningKeyDatabase = NGit.Signing.Ssh.ICachingSigningKeyDatabase;
+using ISigningKeyDatabase = NGit.Signing.Ssh.ISigningKeyDatabase;
 
-/// <summary>A global <see cref="SigningKeyDatabase"/> instance.</summary>
+/// <summary>A global <see cref="ISigningKeyDatabase"/> instance.</summary>
 public sealed class SigningDatabase {
-	private static SigningKeyDatabase INSTANCE = new OpenSshSigningKeyDatabase();
+	private static ISigningKeyDatabase INSTANCE = new OpenSshSigningKeyDatabase();
 
 	private SigningDatabase() {
 		// No instantiation
 	}
 
 	/// <summary>Obtains the current instance.</summary>
-	/// <returns>the global <see cref="SigningKeyDatabase"/></returns>
-	public static SigningKeyDatabase GetInstance() {
+	/// <returns>the global <see cref="ISigningKeyDatabase"/></returns>
+	public static ISigningKeyDatabase GetInstance() {
 		lock (typeof(SigningDatabase)) {
 			return INSTANCE;
 		}
 	}
 
-	/// <summary>Sets the global <see cref="SigningKeyDatabase"/>.</summary>
+	/// <summary>Sets the global <see cref="ISigningKeyDatabase"/>.</summary>
 	/// <param name="database">
 	/// to set; if <c>null</c> a default database using the OpenSSH
 	///            allowed signers file and the OpenSSH revocation list mechanism
 	///            is used.
 	/// </param>
-	/// <returns>the previously set <see cref="SigningKeyDatabase"/></returns>
-	public static SigningKeyDatabase SetInstance(SigningKeyDatabase database) {
+	/// <returns>the previously set <see cref="ISigningKeyDatabase"/></returns>
+	public static ISigningKeyDatabase SetInstance(ISigningKeyDatabase database) {
 		lock (typeof(SigningDatabase)) {
-			SigningKeyDatabase previous = INSTANCE;
+			ISigningKeyDatabase previous = INSTANCE;
 			if (database != INSTANCE) {
-				if (INSTANCE is CachingSigningKeyDatabase caching) {
+				if (INSTANCE is ICachingSigningKeyDatabase caching) {
 					caching.ClearCache();
 				}
 				if (database == null) {

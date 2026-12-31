@@ -16,7 +16,8 @@ using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 /// Represents a function that accepts a collection of objects to write into a
 /// primary pack index storage format.
 /// </summary>
-public interface PackIndexWriter {
+[Sharpen.JavaName("PackIndexWriter")]
+public interface IPackIndexWriter {
 	/// <summary>Write all object entries to the index stream.</summary>
 	/// <param name="toStore">
 	/// sorted list of objects to store in the index. The caller must
@@ -35,7 +36,7 @@ public interface PackIndexWriter {
 	void Write<T0_>(List<T0_> toStore, byte[] packDataChecksum) where T0_ : PackedObjectInfo;
 }
 
-public sealed class PackIndexWriterLambda(System.Action<List<PackedObjectInfo>, byte[]> body) : PackIndexWriter {
+public sealed class PackIndexWriterLambda(System.Action<List<PackedObjectInfo>, byte[]> body) : IPackIndexWriter {
 	public void Write<T0_>(List<T0_> a0, byte[] a1) where T0_ : PackedObjectInfo {
 		body(Collections.ListOf<PackedObjectInfo>(a0), a1);
 	}

@@ -13,20 +13,20 @@ using Sharpen;
 using AbbrevConfig = NGit.AbbrevConfig;
 using Constants = NGit.Constants;
 using FileNameMatcher = NGit.Fnmatch.FileNameMatcher;
+using IRef = NGit.IRef;
+using ITypedConfigGetter = NGit.ITypedConfigGetter;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using InvalidPatternException = NGit.Errors.InvalidPatternException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
-using Ref = NGit.Ref;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFlag = NGit.Revwalk.RevFlag;
 using RevFlagSet = NGit.Revwalk.RevFlagSet;
 using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
-using TypedConfigGetter = NGit.TypedConfigGetter;
 
 /// <summary>Given a commit, show the most recent tag that is reachable from a commit.</summary>
 public class DescribeCommand : GitCommand<string> {
@@ -61,7 +61,7 @@ public class DescribeCommand : GitCommand<string> {
 	private bool always;
 
 	/// <summary>The prefix length to use when abbreviating a commit hash.</summary>
-	private int abbrev = TypedConfigGetter.UnsetInt;
+	private int abbrev = ITypedConfigGetter.UnsetInt;
 
 	/// <summary>Constructor for DescribeCommand.</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
@@ -173,7 +173,7 @@ public class DescribeCommand : GitCommand<string> {
 		return this;
 	}
 
-	private string LongDescription(Ref tag, int depth, ObjectId tip) {
+	private string LongDescription(IRef tag, int depth, ObjectId tip) {
 		if (abbrev == 0) {
 			return FormatRefName(tag.Name);
 		}
@@ -211,12 +211,12 @@ public class DescribeCommand : GitCommand<string> {
 		return this;
 	}
 
-	internal sealed class Comparator_1 : Comparator<Ref> {
+	internal sealed class Comparator_1 : Comparator<IRef> {
 		internal Comparator_1(DescribeCommand outer_) {
 			this.outer_ = outer_;
 		}
 
-		public int Compare(Ref o1, Ref o2) {
+		public int Compare(IRef o1, IRef o2) {
 			try {
 				return TagDate(o2).CompareTo(TagDate(o1));
 			}
@@ -225,7 +225,7 @@ public class DescribeCommand : GitCommand<string> {
 			}
 		}
 
-		internal Instant TagDate(Ref tag) {
+		internal Instant TagDate(IRef tag) {
 			RevTag t = outer_.w.ParseTag(tag.ObjectId);
 			outer_.w.ParseBody(t);
 			return t.TaggerIdent.WhenAsInstant;
@@ -234,29 +234,29 @@ public class DescribeCommand : GitCommand<string> {
 		internal readonly DescribeCommand outer_;
 	}
 
-	private Comparator<Ref> TAG_TIE_BREAKER;
+	private Comparator<IRef> TAG_TIE_BREAKER;
 
-	private Optional<Ref> GetBestMatch(List<Ref> tags) {
+	private Optional<IRef> GetBestMatch(List<IRef> tags) {
 		if (tags == null || tags.IsEmpty()) {
-			return Optional.Empty<Ref>();
+			return Optional.Empty<IRef>();
 		}
 		else if (matchers.IsEmpty() && excludeMatchers.IsEmpty()) {
-			Collections.Sort<Ref>(tags, TAG_TIE_BREAKER);
-			return Optional.Of<Ref>(tags.Get(0));
+			Collections.Sort<IRef>(tags, TAG_TIE_BREAKER);
+			return Optional.Of<IRef>(tags.Get(0));
 		}
-		Stream<Ref> matchingTags;
+		Stream<IRef> matchingTags;
 		if (!matchers.IsEmpty()) {
 			// Find the first tag that matches in the stream of all tags
 			// filtered by matchers ordered by tie break order
-			matchingTags = Stream.Empty<Ref>();
+			matchingTags = Stream.Empty<IRef>();
 			foreach (FileNameMatcher matcher in matchers) {
-				Stream<Ref> m = tags.Stream().Filter(new PredicateLambda<Ref>((tag) => {
+				Stream<IRef> m = tags.Stream().Filter(new PredicateLambda<IRef>((tag) => {
 					matcher.Append(FormatRefName(tag.Name));
 					bool result = matcher.IsMatch();
 					matcher.Reset();
 					return result;
 				}));
-				matchingTags = Stream.Of<Stream<Ref>>(matchingTags, m).FlatMap<Ref>(new FunctionLambda<Stream<Ref>, Stream<Ref>>((i) => i));
+				matchingTags = Stream.Of<Stream<IRef>>(matchingTags, m).FlatMap<IRef>(new FunctionLambda<Stream<IRef>, Stream<IRef>>((i) => i));
 			}
 		}
 		else {
@@ -265,7 +265,7 @@ public class DescribeCommand : GitCommand<string> {
 			matchingTags = tags.Stream();
 		}
 		foreach (FileNameMatcher matcher in excludeMatchers) {
-			matchingTags = matchingTags.Filter(new PredicateLambda<Ref>((tag) => {
+			matchingTags = matchingTags.Filter(new PredicateLambda<IRef>((tag) => {
 				matcher.Append(FormatRefName(tag.Name));
 				bool result = matcher.IsMatch();
 				matcher.Reset();
@@ -275,7 +275,7 @@ public class DescribeCommand : GitCommand<string> {
 		return matchingTags.Sorted(TAG_TIE_BREAKER).FindFirst();
 	}
 
-	private ObjectId GetObjectIdFromRef(Ref r) {
+	private ObjectId GetObjectIdFromRef(IRef r) {
 		try {
 			ObjectId key = repo.RefDatabase.Peel(r).PeeledObjectId;
 			if (key == null) {
@@ -289,7 +289,7 @@ public class DescribeCommand : GitCommand<string> {
 	}
 
 	internal class Candidate_2 {
-		internal readonly Ref tag;
+		internal readonly IRef tag;
 
 		internal readonly RevFlag flag;
 
@@ -299,7 +299,7 @@ public class DescribeCommand : GitCommand<string> {
 		/// </summary>
 		internal int depth;
 
-		internal Candidate_2(DescribeCommand outer_, RevFlagSet val_allFlags, RevCommit commit, Ref tag) {
+		internal Candidate_2(DescribeCommand outer_, RevFlagSet val_allFlags, RevCommit commit, IRef tag) {
 			this.outer_ = outer_;
 			this.val_allFlags = val_allFlags;
 			this.tag = tag;
@@ -339,17 +339,17 @@ public class DescribeCommand : GitCommand<string> {
 			if (target == null) {
 				SetTarget(Constants.Head);
 			}
-			if (abbrev == TypedConfigGetter.UnsetInt) {
+			if (abbrev == ITypedConfigGetter.UnsetInt) {
 				abbrev = AbbrevConfig.ParseFromConfig(repo).Get();
 			}
-			Collection<Ref> tagList = repo.RefDatabase.GetRefsByPrefix(useAll ? Constants.RRefs : Constants.RTags);
-			Map<ObjectId, List<Ref>> tags = tagList.Stream().Filter(new PredicateLambda<Ref>((a0_) => this.FilterLightweightTags(a0_))).Collect<Map<ObjectId, List<Ref>>, object>(Collectors.GroupingBy<Ref, ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => this.GetObjectIdFromRef(a0_))));
+			Collection<IRef> tagList = repo.RefDatabase.GetRefsByPrefix(useAll ? Constants.RRefs : Constants.RTags);
+			Map<ObjectId, List<IRef>> tags = tagList.Stream().Filter(new PredicateLambda<IRef>((a0_) => this.FilterLightweightTags(a0_))).Collect<Map<ObjectId, List<IRef>>, object>(Collectors.GroupingBy<IRef, ObjectId>(new FunctionLambda<IRef, ObjectId>((a0_) => this.GetObjectIdFromRef(a0_))));
 			// combined flags of all the candidate instances
 			RevFlagSet allFlags = new RevFlagSet();
 			List<Candidate_2> candidates = new ArrayList<Candidate_2>();
 			// all the candidates we find
 			// is the target already pointing to a suitable tag? if so, we are done!
-			Optional<Ref> bestMatch = GetBestMatch(tags.Get(target));
+			Optional<IRef> bestMatch = GetBestMatch(tags.Get(target));
 			if (bestMatch.IsPresent()) {
 				return longDesc ? LongDescription(bestMatch.Get(), 0, target) : FormatRefName(bestMatch.Get().Name);
 			}
@@ -433,7 +433,7 @@ public class DescribeCommand : GitCommand<string> {
 	/// true if it should be used for describe or not regarding
 	///         <c>org.eclipse.jgit.api.DescribeCommand.useTags</c>
 	/// </returns>
-	private bool FilterLightweightTags(Ref @ref) {
+	private bool FilterLightweightTags(IRef @ref) {
 		ObjectId id = @ref.ObjectId;
 		try {
 			return this.useAll || this.useTags || (id != null && (w.ParseTag(id) != null));

@@ -18,7 +18,8 @@ using UploadPack = NGit.Transport.UploadPack;
 /// instance.
 /// </summary>
 /// <typeparam name="C">the connection type</typeparam>
-public interface UploadPackFactory<C> {
+[Sharpen.JavaName("UploadPackFactory")]
+public interface IUploadPackFactory<C> {
 	/// <summary>Create and configure a new UploadPack instance for a repository.</summary>
 	/// <param name="req">
 	/// current request, in case information from the request may help
@@ -37,14 +38,14 @@ public interface UploadPackFactory<C> {
 	UploadPack Create(C req, Repository db);
 }
 
-public static class UploadPackFactory {
+public static class IUploadPackFactory {
 	/// <summary>A factory disabling the UploadPack service for all repositories.</summary>
-	[Sharpen.JavaName("DISABLED")] public static readonly UploadPackFactory<object> Disabled = new UploadPackFactoryLambda<object>((req, db) => {
+	[Sharpen.JavaName("DISABLED")] public static readonly IUploadPackFactory<object> Disabled = new UploadPackFactoryLambda<object>((req, db) => {
 		throw new ServiceNotEnabledException();
 	});
 }
 
-public sealed class UploadPackFactoryLambda<C>(System.Func<C, Repository, UploadPack> body) : UploadPackFactory<C> {
+public sealed class UploadPackFactoryLambda<C>(System.Func<C, Repository, UploadPack> body) : IUploadPackFactory<C> {
 	public UploadPack Create(C a0, Repository a1) {
 		return body(a0, a1);
 	}

@@ -14,7 +14,7 @@ using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
-/// <summary>Represent the collection of <see cref="CommitGraph.CommitData"/>.</summary>
+/// <summary>Represent the collection of <see cref="ICommitGraph.ICommitData"/>.</summary>
 internal class GraphCommitData {
 	[Sharpen.JavaName("NO_PARENTS")] private static readonly int[] NoParents = new int[] {  };
 
@@ -40,7 +40,7 @@ internal class GraphCommitData {
 	/// <summary>Get the metadata of a commit。</summary>
 	/// <param name="graphPos">the position in the commit-graph of the object.</param>
 	/// <returns>the metadata of a commit or null if not found.</returns>
-	internal virtual CommitGraph.CommitData GetCommitData(int graphPos) {
+	internal virtual ICommitGraph.ICommitData GetCommitData(int graphPos) {
 		int dataIdx = commitDataLength * graphPos;
 		// parse tree
 		ObjectId tree = ObjectId.FromRaw(data, dataIdx);
@@ -92,7 +92,7 @@ internal class GraphCommitData {
 		return Arrays.CopyOf(pList, count);
 	}
 
-	internal class CommitDataImpl : CommitGraph.CommitData {
+	internal class CommitDataImpl : ICommitGraph.ICommitData {
 		internal readonly ObjectId tree;
 
 		internal readonly int[] parents;

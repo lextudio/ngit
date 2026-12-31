@@ -22,7 +22,7 @@ using TransportException = NGit.Errors.TransportException;
 /// the IANA registered port 9418. It is a popular means for distributing open
 /// source projects, as there are no authentication or authorization overheads.
 /// </remarks>
-internal class TransportGitAnon : TcpTransport, PackTransport {
+internal class TransportGitAnon : TcpTransport, IPackTransport {
 	[Sharpen.JavaName("GIT_PORT")] internal const int GitPort = Daemon.DefaultPort;
 
 	internal sealed class TransportProtocol_1 : TransportProtocol {
@@ -61,15 +61,15 @@ internal class TransportGitAnon : TcpTransport, PackTransport {
 	internal TransportGitAnon(URIish uri) : base(uri) {
 	}
 
-	public override FetchConnection OpenFetch() {
+	public override IFetchConnection OpenFetch() {
 		return new TransportGitAnon.TcpFetchConnection(this);
 	}
 
-	public override FetchConnection OpenFetch(Collection<RefSpec> refSpecs, params string[] additionalPatterns) {
+	public override IFetchConnection OpenFetch(Collection<RefSpec> refSpecs, params string[] additionalPatterns) {
 		return new TransportGitAnon.TcpFetchConnection(this, refSpecs, additionalPatterns);
 	}
 
-	public override PushConnection OpenPush() {
+	public override IPushConnection OpenPush() {
 		return new TransportGitAnon.TcpPushConnection(this);
 	}
 

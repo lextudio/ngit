@@ -10,24 +10,26 @@
 namespace NGit;
 
 using Sharpen;
-using PackBitmapIndex = NGit.Internal.Storage.File.PackBitmapIndex;
+using IPackBitmapIndex = NGit.Internal.Storage.File.IPackBitmapIndex;
 
 /// <summary>A compressed bitmap representation of the entire object graph.</summary>
-public interface BitmapIndex {
+[Sharpen.JavaName("BitmapIndex")]
+public interface IBitmapIndex {
 	/// <summary>
 	/// Get the bitmap for the id. The returned bitmap is immutable and the
 	/// bitwise operations return the result of the operation in a new Bitmap.
 	/// </summary>
 	/// <param name="objectId">the object ID</param>
 	/// <returns>the Bitmap for the objectId or null, if one does not exist.</returns>
-	BitmapIndex.Bitmap GetBitmap(AnyObjectId objectId);
+	IBitmapIndex.IBitmap GetBitmap(AnyObjectId objectId);
 
 	/// <summary>Create a new <c>BitmapBuilder</c> based on the values in the index.</summary>
 	/// <returns>a new <c>BitmapBuilder</c> based on the values in the index.</returns>
-	BitmapIndex.BitmapBuilder NewBitmapBuilder();
+	IBitmapIndex.IBitmapBuilder NewBitmapBuilder();
 
-	/// <summary>Report the results of <see cref="BitmapIndex.GetBitmap"/></summary>
-	public interface BitmapLookupListener {
+	/// <summary>Report the results of <see cref="IBitmapIndex.GetBitmap"/></summary>
+	[Sharpen.JavaName("BitmapLookupListener")]
+	public interface IBitmapLookupListener {
 		/// <summary>This object has a bitmap in the index</summary>
 		/// <param name="oid">object id</param>
 		void OnBitmapFound(AnyObjectId oid);
@@ -36,7 +38,7 @@ public interface BitmapIndex {
 		/// <param name="oid">object id</param>
 		void OnBitmapNotFound(AnyObjectId oid);
 
-		internal sealed class BitmapLookupListener_1 : BitmapIndex.BitmapLookupListener {
+		internal sealed class BitmapLookupListener_1 : IBitmapIndex.IBitmapLookupListener {
 			internal BitmapLookupListener_1() {
 			}
 
@@ -50,18 +52,26 @@ public interface BitmapIndex {
 		}
 
 		/// <summary>No-op instance</summary>
-		[Sharpen.JavaName("NOOP")] public static readonly BitmapIndex.BitmapLookupListener Noop = new BitmapLookupListener_1();
+		[Sharpen.JavaName("NOOP")] public static readonly IBitmapIndex.IBitmapLookupListener Noop = new BitmapLookupListener_1();
+
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : IBitmapIndex.IBitmapLookupListener {
+		public System.Action<AnyObjectId> WhenBitmapFound { get; set; }
+		public void OnBitmapFound(AnyObjectId a0) => WhenBitmapFound?.Invoke(a0);
+		public System.Action<AnyObjectId> WhenBitmapNotFound { get; set; }
+		public void OnBitmapNotFound(AnyObjectId a0) => WhenBitmapNotFound?.Invoke(a0);
+	}
 	}
 
 	/// <summary>
-	/// Report to this listener whether <see cref="BitmapIndex.GetBitmap"/> finds a
+	/// Report to this listener whether <see cref="IBitmapIndex.GetBitmap"/> finds a
 	/// commit.
 	/// </summary>
 	/// <param name="listener">
 	/// instance listening to lookup events in the index. Never null.
-	///            Set to <see cref="BitmapIndex.BitmapLookupListener.Noop"/> to disable.
+	///            Set to <see cref="IBitmapIndex.IBitmapLookupListener.Noop"/> to disable.
 	/// </param>
-	void AddBitmapLookupListener(BitmapIndex.BitmapLookupListener listener) {
+	void AddBitmapLookupListener(IBitmapIndex.IBitmapLookupListener listener) {
 		// Empty implementation for API compatibility
 	}
 
@@ -69,14 +79,15 @@ public interface BitmapIndex {
 	/// A bitmap representation of ObjectIds that can be iterated to return the
 	/// underlying <c>ObjectId</c>s or operated on with other <c>Bitmap</c>s.
 	/// </summary>
-	public interface Bitmap : Iterable<BitmapObject> {
+	[Sharpen.JavaName("Bitmap")]
+	public interface IBitmap : Iterable<BitmapObject> {
 		/// <summary>
 		/// Bitwise-OR the current bitmap with the value from the other
 		/// bitmap.
 		/// </summary>
 		/// <param name="other">the other bitmap</param>
 		/// <returns>a bitmap that is the bitwise-OR.</returns>
-		BitmapIndex.Bitmap Or(BitmapIndex.Bitmap other);
+		IBitmapIndex.IBitmap Or(IBitmapIndex.IBitmap other);
 
 		/// <summary>
 		/// Bitwise-AND-NOT the current bitmap with the value from the other
@@ -84,7 +95,7 @@ public interface BitmapIndex {
 		/// </summary>
 		/// <param name="other">the other bitmap</param>
 		/// <returns>a bitmap that is the bitwise-AND-NOT.</returns>
-		BitmapIndex.Bitmap AndNot(BitmapIndex.Bitmap other);
+		IBitmapIndex.IBitmap AndNot(IBitmapIndex.IBitmap other);
 
 		/// <summary>
 		/// Bitwise-XOR the current bitmap with the value from the other
@@ -92,7 +103,7 @@ public interface BitmapIndex {
 		/// </summary>
 		/// <param name="other">the other bitmap</param>
 		/// <returns>a bitmap that is the bitwise-XOR.</returns>
-		BitmapIndex.Bitmap Xor(BitmapIndex.Bitmap other);
+		IBitmapIndex.IBitmap Xor(IBitmapIndex.IBitmap other);
 
 		/// <summary>Returns the corresponding raw compressed EWAH bitmap of the bitmap.</summary>
 		/// <returns>the corresponding <c>EWAHCompressedBitmap</c></returns>
@@ -103,7 +114,8 @@ public interface BitmapIndex {
 	/// A builder for a bitmap. The bitwise operations update the builder and
 	/// return a reference to the current builder.
 	/// </summary>
-	public interface BitmapBuilder : global::NGit.BitmapIndex.Bitmap {
+	[Sharpen.JavaName("BitmapBuilder")]
+	public interface IBitmapBuilder : IBitmapIndex.IBitmap {
 		/// <summary>Whether the bitmap has the id set.</summary>
 		/// <param name="objectId">the object ID</param>
 		/// <returns>whether the bitmap currently contains the object ID</returns>
@@ -113,7 +125,7 @@ public interface BitmapIndex {
 		/// <param name="objectId">the object ID</param>
 		/// <param name="type">the Git object type. See <see cref="Constants"/>.</param>
 		/// <returns>the current builder.</returns>
-		global::NGit.BitmapIndex.BitmapBuilder AddObject(AnyObjectId objectId, int type);
+		IBitmapIndex.IBitmapBuilder AddObject(AnyObjectId objectId, int type);
 
 		/// <summary>Remove the id from the bitmap.</summary>
 		/// <param name="objectId">the object ID</param>
@@ -122,7 +134,7 @@ public interface BitmapIndex {
 		/// <summary>Bitwise-OR the current bitmap with the value from the other bitmap.</summary>
 		/// <param name="other">the other bitmap</param>
 		/// <returns>the current builder.</returns>
-		global::NGit.BitmapIndex.BitmapBuilder Or(global::NGit.BitmapIndex.Bitmap other);
+		IBitmapIndex.IBitmapBuilder Or(IBitmapIndex.IBitmap other);
 
 		/// <summary>
 		/// Bitwise-AND-NOT the current bitmap with the value from the other
@@ -130,16 +142,16 @@ public interface BitmapIndex {
 		/// </summary>
 		/// <param name="other">the other bitmap</param>
 		/// <returns>the current builder.</returns>
-		global::NGit.BitmapIndex.BitmapBuilder AndNot(global::NGit.BitmapIndex.Bitmap other);
+		IBitmapIndex.IBitmapBuilder AndNot(IBitmapIndex.IBitmap other);
 
 		/// <summary>Bitwise-XOR the current bitmap with the value from the other bitmap.</summary>
 		/// <param name="other">the other bitmap</param>
 		/// <returns>the current builder.</returns>
-		global::NGit.BitmapIndex.BitmapBuilder Xor(global::NGit.BitmapIndex.Bitmap other);
+		IBitmapIndex.IBitmapBuilder Xor(IBitmapIndex.IBitmap other);
 
 		/// <summary>Build the bitmap</summary>
 		/// <returns>the fully built immutable bitmap</returns>
-		global::NGit.BitmapIndex.Bitmap Build();
+		IBitmapIndex.IBitmap Build();
 
 		/// <summary>
 		/// Determines if the entire bitmap index is contained in the bitmap. If
@@ -151,7 +163,7 @@ public interface BitmapIndex {
 		///            inside of the current bitmap.
 		/// </param>
 		/// <returns><c>true</c> if the bitmap index was a complete match.</returns>
-		bool RemoveAllOrNone(PackBitmapIndex bitmapIndex);
+		bool RemoveAllOrNone(IPackBitmapIndex bitmapIndex);
 
 		/// <summary>Get number of elements in the bitmap</summary>
 		/// <returns>the number of elements in the bitmap.</returns>
@@ -159,17 +171,17 @@ public interface BitmapIndex {
 
 		/// <summary>Get the BitmapIndex for this BitmapBuilder.</summary>
 		/// <value>the BitmapIndex for this BitmapBuilder</value>
-		global::NGit.BitmapIndex BitmapIndex { get; }
+		IBitmapIndex BitmapIndex { get; }
 
-		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.Bitmap.AndNot(global::NGit.BitmapIndex.Bitmap a0) {
+		IBitmapIndex.IBitmap IBitmapIndex.IBitmap.AndNot(IBitmapIndex.IBitmap a0) {
 			return AndNot(a0);
 		}
 
-		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.Bitmap.Or(global::NGit.BitmapIndex.Bitmap a0) {
+		IBitmapIndex.IBitmap IBitmapIndex.IBitmap.Or(IBitmapIndex.IBitmap a0) {
 			return Or(a0);
 		}
 
-		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.Bitmap.Xor(global::NGit.BitmapIndex.Bitmap a0) {
+		IBitmapIndex.IBitmap IBitmapIndex.IBitmap.Xor(IBitmapIndex.IBitmap a0) {
 			return Xor(a0);
 		}
 	}

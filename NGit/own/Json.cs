@@ -1,6 +1,6 @@
 using System.Linq;
 using System.Text.Json;
-using Protocol = NGit.Lfs.Protocol;
+using Protocol = NGit.Lfs.IProtocol;
 
 namespace Sharpen;
 

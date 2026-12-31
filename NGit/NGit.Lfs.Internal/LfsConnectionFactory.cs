@@ -14,12 +14,12 @@ using CommandFailedException = NGit.Errors.CommandFailedException;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
 using HttpConfig = NGit.Transport.HttpConfig;
-using HttpConnection = NGit.Transport.Http.HttpConnection;
 using HttpSupport = NGit.Util.HttpSupport;
 using HttpTransport = NGit.Transport.HttpTransport;
+using IHttpConnection = NGit.Transport.Http.IHttpConnection;
+using IProtocol = NGit.Lfs.IProtocol;
 using LfsConfigInvalidException = NGit.Lfs.Errors.LfsConfigInvalidException;
 using LfsPointer = NGit.Lfs.LfsPointer;
-using Protocol = NGit.Lfs.Protocol;
 using Repository = NGit.Repository;
 using SshSupport = NGit.Util.SshSupport;
 using StoredConfig = NGit.StoredConfig;
@@ -56,19 +56,19 @@ public class LfsConnectionFactory {
 	///         "https://github.com/github/git-lfs.git/info/lfs"
 	/// </returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	public static HttpConnection GetLfsConnection(Repository db, string method, string purpose) {
+	public static IHttpConnection GetLfsConnection(Repository db, string method, string purpose) {
 		StoredConfig config = db.GetConfig();
 		Map<string, string> additionalHeaders = new TreeMap<string, string>();
 		string lfsUrl = GetLfsUrl(db, purpose, additionalHeaders);
-		URL url = new URL(lfsUrl + Protocol.ObjectsLfsEndpoint);
-		HttpConnection connection = HttpTransport.GetConnectionFactory().Create(url, HttpSupport.ProxyFor(ProxySelector.GetDefault(), url));
+		URL url = new URL(lfsUrl + IProtocol.ObjectsLfsEndpoint);
+		IHttpConnection connection = HttpTransport.GetConnectionFactory().Create(url, HttpSupport.ProxyFor(ProxySelector.GetDefault(), url));
 		connection.SetDoOutput(true);
 		if (url.GetProtocol().Equals(SchemeHttps) && !config.GetBoolean(HttpConfig.Http, HttpConfig.SslVerifyKey, true)) {
 			HttpSupport.DisableSslVerify(connection);
 		}
 		connection.RequestMethod = method;
-		connection.SetRequestProperty(HttpSupport.HdrAccept, Protocol.ContenttypeVndGitLfsJson);
-		connection.SetRequestProperty(HttpSupport.HdrContentType, Protocol.ContenttypeVndGitLfsJson);
+		connection.SetRequestProperty(HttpSupport.HdrAccept, IProtocol.ContenttypeVndGitLfsJson);
+		connection.SetRequestProperty(HttpSupport.HdrContentType, IProtocol.ContenttypeVndGitLfsJson);
 		additionalHeaders.ForEach(new BiConsumerLambda<string, string>((k, v) => connection.SetRequestProperty(k, v)));
 		return connection;
 	}
@@ -126,16 +126,16 @@ public class LfsConnectionFactory {
 	private static string DiscoverLfsUrl(Repository db, string purpose, Map<string, string> additionalHeaders, string remoteUrl) {
 		URIish u = new URIish(remoteUrl);
 		if (u.Scheme == null || SchemeSsh.Equals(u.Scheme)) {
-			Protocol.ExpiringAction action = GetSshAuthentication(db, purpose, remoteUrl, u);
+			IProtocol.ExpiringAction action = GetSshAuthentication(db, purpose, remoteUrl, u);
 			additionalHeaders.PutAll(action.header);
 			return action.href;
 		}
-		return StringUtils.NameWithDotGit(remoteUrl) + Protocol.InfoLfsEndpoint;
+		return StringUtils.NameWithDotGit(remoteUrl) + IProtocol.InfoLfsEndpoint;
 	}
 
-	private static Protocol.ExpiringAction GetSshAuthentication(Repository db, string purpose, string remoteUrl, URIish u) {
+	private static IProtocol.ExpiringAction GetSshAuthentication(Repository db, string purpose, string remoteUrl, URIish u) {
 		LfsConnectionFactory.AuthCache cached = sshAuthCache.Get(remoteUrl);
-		Protocol.ExpiringAction action = null;
+		IProtocol.ExpiringAction action = null;
 		if (cached != null && cached.validUntil > JavaSystem.CurrentTimeMillis()) {
 			action = cached.cachedAction;
 		}
@@ -144,7 +144,7 @@ public class LfsConnectionFactory {
 			// -p <port> -- <host> git-lfs-authenticate
 			// <project> <upload/download>"
 			string json = SshSupport.RunSshCommand(u.SetPath(""), null, db.FS, "git-lfs-authenticate " + ExtractProjectName(u) + " " + purpose, SshAuthTimeoutSeconds);
-			action = Protocol.Gson().FromJson<Protocol.ExpiringAction>(json, typeof(Protocol.ExpiringAction));
+			action = IProtocol.Gson().FromJson<IProtocol.ExpiringAction>(json, typeof(IProtocol.ExpiringAction));
 			// cache the result as long as possible.
 			LfsConnectionFactory.AuthCache c = new LfsConnectionFactory.AuthCache(action);
 			sshAuthCache.Put(remoteUrl, c);
@@ -154,16 +154,16 @@ public class LfsConnectionFactory {
 
 	/// <summary>
 	/// Create a connection for the specified
-	/// <see cref="Protocol.Action"/>.
+	/// <see cref="IProtocol.Action"/>.
 	/// </summary>
 	/// <param name="repo">the repo to fetch required configuration from</param>
 	/// <param name="action">the action for which to create a connection</param>
 	/// <param name="method">the target method (GET or PUT)</param>
 	/// <returns>a connection. output mode is not set.</returns>
 	/// <exception cref="System.IO.IOException">in case of any error.</exception>
-	public static HttpConnection GetLfsContentConnection(Repository repo, Protocol.Action action, string method) {
+	public static IHttpConnection GetLfsContentConnection(Repository repo, IProtocol.Action action, string method) {
 		URL contentUrl = new URL(action.href);
-		HttpConnection contentServerConn = HttpTransport.GetConnectionFactory().Create(contentUrl, HttpSupport.ProxyFor(ProxySelector.GetDefault(), contentUrl));
+		IHttpConnection contentServerConn = HttpTransport.GetConnectionFactory().Create(contentUrl, HttpSupport.ProxyFor(ProxySelector.GetDefault(), contentUrl));
 		contentServerConn.RequestMethod = method;
 		if (action.header != null) {
 			action.header.ForEach(new BiConsumerLambda<string, string>((k, v) => contentServerConn.SetRequestProperty(k, v)));
@@ -192,13 +192,13 @@ public class LfsConnectionFactory {
 	/// <param name="operation">the operation to perform, e.g. Protocol.OPERATION_DOWNLOAD</param>
 	/// <param name="resources">the LFS resources affected</param>
 	/// <returns>a request that can be serialized to JSON</returns>
-	public static Protocol.Request ToRequest(string operation, params LfsPointer[] resources) {
-		Protocol.Request req = new Protocol.Request();
+	public static IProtocol.Request ToRequest(string operation, params LfsPointer[] resources) {
+		IProtocol.Request req = new IProtocol.Request();
 		req.operation = operation;
 		if (resources != null) {
-			req.objects = new ArrayList<Protocol.ObjectSpec>();
+			req.objects = new ArrayList<IProtocol.ObjectSpec>();
 			foreach (LfsPointer res in resources) {
-				Protocol.ObjectSpec o = new Protocol.ObjectSpec();
+				IProtocol.ObjectSpec o = new IProtocol.ObjectSpec();
 				o.oid = res.Oid.GetName();
 				o.size = res.Size;
 				req.objects.Add(o);
@@ -219,7 +219,7 @@ public class LfsConnectionFactory {
 		/// The timeout of the cache token is extracted from the given action. If
 		/// no timeout can be determined, the token will be used only once.
 		/// </remarks>
-		public AuthCache(Protocol.ExpiringAction action) {
+		public AuthCache(IProtocol.ExpiringAction action) {
 			this.cachedAction = action;
 			try {
 				if (action.expiresIn != null && !action.expiresIn.IsEmpty()) {
@@ -239,6 +239,6 @@ public class LfsConnectionFactory {
 
 		internal long validUntil;
 
-		internal Protocol.ExpiringAction cachedAction;
+		internal IProtocol.ExpiringAction cachedAction;
 	}
 }

@@ -96,8 +96,8 @@ internal class StartGenerator : Generator {
 		if (walker.HasRevSort(RevSort.Topo) && walker.HasRevSort(RevSort.TopoKeepBranchTogether)) {
 			throw new System.InvalidOperationException(JGitText.Get().cannotCombineTopoSortWithTopoKeepBranchTogetherSort);
 		}
-		if (walker is DepthWalk) {
-			DepthWalk dw = (DepthWalk)walker;
+		if (walker is IDepthWalk) {
+			IDepthWalk dw = (IDepthWalk)walker;
 			g = new DepthGenerator(dw, pending);
 		}
 		else {

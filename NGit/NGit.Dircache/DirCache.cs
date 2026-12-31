@@ -20,9 +20,9 @@ using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using FS = NGit.Util.FS;
 using FileSnapshot = NGit.Internal.Storage.File.FileSnapshot;
 using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
+using IIndexChangedListener = NGit.Events.IIndexChangedListener;
 using IO = NGit.Util.IO;
 using IndexChangedEvent = NGit.Events.IndexChangedEvent;
-using IndexChangedListener = NGit.Events.IndexChangedListener;
 using IndexReadException = NGit.Errors.IndexReadException;
 using JGitText = NGit.Internal.JGitText;
 using LockFailedException = NGit.Errors.LockFailedException;
@@ -230,7 +230,7 @@ public class DirCache {
 	/// the method from returning a partially populated index. On read failure,
 	/// the lock is released.
 	/// </remarks>
-	public static DirCache Lock(Repository repository, IndexChangedListener indexChangedListener) {
+	public static DirCache Lock(Repository repository, IIndexChangedListener indexChangedListener) {
 		DirCache c = Lock(repository.IndexFile, repository.FS, indexChangedListener);
 		c.repository = repository;
 		return c;
@@ -261,7 +261,7 @@ public class DirCache {
 	/// the method from returning a partially populated index. On read failure,
 	/// the lock is released.
 	/// </remarks>
-	public static DirCache Lock(File indexLocation, FS fs, IndexChangedListener indexChangedListener) {
+	public static DirCache Lock(File indexLocation, FS fs, IIndexChangedListener indexChangedListener) {
 		DirCache c = Lock(indexLocation, fs);
 		c.RegisterIndexChangedListener(indexChangedListener);
 		return c;
@@ -292,7 +292,7 @@ public class DirCache {
 	private byte[] writeIndexChecksum;
 
 	/// <summary>listener to be informed on commit</summary>
-	private IndexChangedListener indexChangedListener;
+	private IIndexChangedListener indexChangedListener;
 
 	/// <summary>Repository containing this index</summary>
 	private Repository repository;
@@ -926,7 +926,7 @@ public class DirCache {
 		return false;
 	}
 
-	private void RegisterIndexChangedListener(IndexChangedListener listener) {
+	private void RegisterIndexChangedListener(IIndexChangedListener listener) {
 		this.indexChangedListener = listener;
 	}
 
@@ -971,7 +971,7 @@ public class DirCache {
 	}
 
 	/// <summary>DirCache versions</summary>
-	public class DirCacheVersion : Sharpen.Enum, Config.ConfigEnum {
+	public class DirCacheVersion : Sharpen.Enum, Config.IConfigEnum {
 		/// <summary>Minimum index version on-disk format that we support.</summary>
 		[Sharpen.JavaName("DIRC_VERSION_MINIMUM")] public static readonly DirCacheVersion DircVersionMinimum = (DirCacheVersion)new DirCacheVersion(2).Init("DIRC_VERSION_MINIMUM", 0);
 

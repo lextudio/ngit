@@ -16,6 +16,8 @@ using CorruptPackIndexException = NGit.Errors.CorruptPackIndexException;
 using FsckError = NGit.Internal.Fsck.FsckError;
 using FsckPackParser = NGit.Internal.Fsck.FsckPackParser;
 using GitmoduleEntry = NGit.GitmoduleEntry;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
@@ -24,8 +26,6 @@ using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectWalk = NGit.Revwalk.ObjectWalk;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RevObject = NGit.Revwalk.RevObject;
 using SubmoduleValidator = NGit.Internal.Submodule.SubmoduleValidator;
 
@@ -53,7 +53,7 @@ public class DfsFsck {
 	/// <param name="pm">callback to provide progress feedback during the check.</param>
 	/// <returns>all errors about the repository.</returns>
 	/// <exception cref="System.IO.IOException">if encounters IO errors during the process.</exception>
-	public virtual FsckError Check(ProgressMonitor pm) {
+	public virtual FsckError Check(IProgressMonitor pm) {
 		if (pm == null) {
 			pm = NullProgressMonitor.Instance;
 		}
@@ -66,7 +66,7 @@ public class DfsFsck {
 		return errors;
 	}
 
-	private void CheckPacks(ProgressMonitor pm, FsckError errors) {
+	private void CheckPacks(IProgressMonitor pm, FsckError errors) {
 		using (DfsReader ctx = objdb.NewReader())
 		{
 			foreach (DfsPackFile pack in objdb.Packs) {
@@ -75,7 +75,7 @@ public class DfsFsck {
 					continue;
 				}
 				try {
-					using (ReadableChannel rc = objdb.OpenFile(packDesc, PackExt.Pack))
+					using (IReadableChannel rc = objdb.OpenFile(packDesc, PackExt.Pack))
 					{
 						VerifyPack(pm, errors, ctx, pack, rc);
 					}
@@ -91,7 +91,7 @@ public class DfsFsck {
 		CheckGitModules(pm, errors);
 	}
 
-	private void VerifyPack(ProgressMonitor pm, FsckError errors, DfsReader ctx, DfsPackFile pack, ReadableChannel ch) {
+	private void VerifyPack(IProgressMonitor pm, FsckError errors, DfsReader ctx, DfsPackFile pack, IReadableChannel ch) {
 		FsckPackParser fpp = new FsckPackParser(objdb, ch);
 		fpp.SetObjectChecker(objChecker);
 		fpp.OverwriteObjectCount(pack.PackDescription.ObjectCount);
@@ -100,7 +100,7 @@ public class DfsFsck {
 		fpp.VerifyIndex(pack.GetPackIndex(ctx));
 	}
 
-	private void CheckGitModules(ProgressMonitor pm, FsckError errors) {
+	private void CheckGitModules(IProgressMonitor pm, FsckError errors) {
 		pm.BeginTask(JGitText.Get().validatingGitModules, objChecker.Gitsubmodules.Size());
 		foreach (GitmoduleEntry entry in objChecker.Gitsubmodules) {
 			AnyObjectId blobId = entry.BlobId;
@@ -117,11 +117,11 @@ public class DfsFsck {
 		pm.EndTask();
 	}
 
-	private void CheckConnectivity(ProgressMonitor pm, FsckError errors) {
-		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.Unknown);
+	private void CheckConnectivity(IProgressMonitor pm, FsckError errors) {
+		pm.BeginTask(JGitText.Get().countingObjects, IProgressMonitor.Unknown);
 		using (ObjectWalk ow = new ObjectWalk(repo))
 		{
-			foreach (Ref r in repo.RefDatabase.GetRefs()) {
+			foreach (IRef r in repo.RefDatabase.GetRefs()) {
 				ObjectId objectId = r.ObjectId;
 				if (objectId == null) {
 					// skip unborn branch

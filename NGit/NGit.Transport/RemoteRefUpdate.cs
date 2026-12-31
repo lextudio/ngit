@@ -10,9 +10,9 @@
 namespace NGit.Transport;
 
 using Sharpen;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 using Repository = NGit.Repository;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -26,7 +26,7 @@ using RevWalk = NGit.Revwalk.RevWalk;
 /// <remarks>
 /// Client can create instances of this class directly, basing on user
 /// specification and advertised refs
-/// (<see cref="Connection"/> or through
+/// (<see cref="IConnection"/> or through
 /// <see cref="Transport"/> helper methods. Apply this
 /// specification on remote repository using
 /// <see cref="Transport.Push"/>
@@ -208,7 +208,7 @@ public class RemoteRefUpdate {
 	///             object.
 	/// </exception>
 	/// <exception cref="System.ArgumentException">if some required parameter was null</exception>
-	public RemoteRefUpdate(Repository localDb, Ref srcRef, string remoteName, bool forceUpdate, string localName, ObjectId expectedOldObjectId) : this(localDb, srcRef != null ? srcRef.Name : null, srcRef != null ? srcRef.ObjectId : null, remoteName, forceUpdate, localName, expectedOldObjectId) {
+	public RemoteRefUpdate(Repository localDb, IRef srcRef, string remoteName, bool forceUpdate, string localName, ObjectId expectedOldObjectId) : this(localDb, srcRef != null ? srcRef.Name : null, srcRef != null ? srcRef.ObjectId : null, remoteName, forceUpdate, localName, expectedOldObjectId) {
 	}
 
 	/// <summary>

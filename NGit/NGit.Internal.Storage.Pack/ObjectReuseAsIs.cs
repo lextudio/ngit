@@ -11,10 +11,10 @@ namespace NGit.Internal.Storage.Pack;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
-using BitmapIndex = NGit.BitmapIndex;
+using IBitmapIndex = NGit.IBitmapIndex;
+using IProgressMonitor = NGit.IProgressMonitor;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectReader = NGit.ObjectReader;
-using ProgressMonitor = NGit.ProgressMonitor;
 using StoredObjectRepresentationNotAvailableException = NGit.Errors.StoredObjectRepresentationNotAvailableException;
 
 /// <summary>
@@ -28,7 +28,8 @@ using StoredObjectRepresentationNotAvailableException = NGit.Errors.StoredObject
 /// copying an object that is already in pack encoding format directly into the
 /// output stream, without incurring decompression and recompression overheads.
 /// </remarks>
-public interface ObjectReuseAsIs {
+[Sharpen.JavaName("ObjectReuseAsIs")]
+public interface IObjectReuseAsIs {
 	/// <summary>Allocate a new <c>PackWriter</c> state structure for an object.</summary>
 	/// <param name="objectId">the id of the object that will be packed.</param>
 	/// <param name="type">the Git type of the object that will be packed.</param>
@@ -63,7 +64,7 @@ public interface ObjectReuseAsIs {
 	/// the output stream.
 	/// </para><para>
 	/// If the implementation returns CachedPack from
-	/// <see cref="ObjectReuseAsIs.GetCachedPacksAndUpdate"/> it must consider the
+	/// <see cref="IObjectReuseAsIs.GetCachedPacksAndUpdate"/> it must consider the
 	/// representation of any object that is stored in any of the offered
 	/// CachedPacks. PackWriter relies on this behavior to prune duplicate
 	/// objects out of the pack stream when it selects a CachedPack and the
@@ -73,7 +74,7 @@ public interface ObjectReuseAsIs {
 	/// concurrent threads, but must evaluate all representations of an object
 	/// within the same thread.</para>
 	/// </remarks>
-	void SelectObjectRepresentation(PackWriter packer, ProgressMonitor monitor, Iterable<ObjectToPack> objects);
+	void SelectObjectRepresentation(PackWriter packer, IProgressMonitor monitor, Iterable<ObjectToPack> objects);
 
 	/// <summary>
 	/// Write objects to the pack stream in roughly the order given.
@@ -109,7 +110,7 @@ public interface ObjectReuseAsIs {
 	/// Invoking
 	/// <see cref="PackOutputStream.WriteObject"/>
 	/// will cause
-	/// <see cref="ObjectReuseAsIs.CopyObjectAsIs"/> to be
+	/// <see cref="IObjectReuseAsIs.CopyObjectAsIs"/> to be
 	/// invoked recursively on <c>this</c> if the current object is scheduled
 	/// for reuse.
 	/// </remarks>
@@ -181,5 +182,5 @@ public interface ObjectReuseAsIs {
 	/// A cached pack has known starting points and may be sent entirely as-is,
 	/// with almost no effort on the sender's part.
 	/// </remarks>
-	Collection<CachedPack> GetCachedPacksAndUpdate(BitmapIndex.BitmapBuilder needBitmap);
+	Collection<CachedPack> GetCachedPacksAndUpdate(IBitmapIndex.IBitmapBuilder needBitmap);
 }

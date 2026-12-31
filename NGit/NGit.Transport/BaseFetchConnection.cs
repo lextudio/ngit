@@ -12,9 +12,9 @@
 namespace NGit.Transport;
 
 using Sharpen;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using ObjectId = NGit.ObjectId;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using TransportException = NGit.Errors.TransportException;
 
 /// <summary>
@@ -25,18 +25,18 @@ using TransportException = NGit.Errors.TransportException;
 /// Implementors of fetch over pack-based protocols should consider using
 /// <see cref="BasePackFetchConnection"/> instead.
 /// </remarks>
-internal abstract class BaseFetchConnection : BaseConnection, FetchConnection {
-	public void Fetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have) {
+internal abstract class BaseFetchConnection : BaseConnection, IFetchConnection {
+	public void Fetch(IProgressMonitor monitor, Collection<IRef> want, Set<ObjectId> have) {
 		Fetch(monitor, want, have, null);
 	}
 
-	public void Fetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have, OutputStream @out) {
+	public void Fetch(IProgressMonitor monitor, Collection<IRef> want, Set<ObjectId> have, OutputStream @out) {
 		MarkStartedOperation();
 		DoFetch(monitor, want, have);
 	}
 
 	/// <summary>
-	/// Default implementation of <see cref="FetchConnection.DidFetchIncludeTags"/> -
+	/// Default implementation of <see cref="IFetchConnection.DidFetchIncludeTags"/> -
 	/// returning false.
 	/// </summary>
 	public virtual bool DidFetchIncludeTags() {
@@ -56,11 +56,11 @@ internal abstract class BaseFetchConnection : BaseConnection, FetchConnection {
 	///             <see cref="BaseFetchConnection.Fetch"/> calls, as it
 	///             is checked in this class.
 	/// </exception>
-	protected internal abstract void DoFetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have);
+	protected internal abstract void DoFetch(IProgressMonitor monitor, Collection<IRef> want, Set<ObjectId> have);
 
 	public abstract bool DidFetchTestConnectivity();
 
-	public abstract Collection<PackLock> PackLocks { get; }
+	public abstract Collection<IPackLock> PackLocks { get; }
 
 	public abstract void SetPackLockMessage(string a0);
 }

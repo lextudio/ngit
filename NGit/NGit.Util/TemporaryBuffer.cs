@@ -11,9 +11,9 @@
 namespace NGit.Util;
 
 using Sharpen;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitText = NGit.Internal.JGitText;
 using NullProgressMonitor = NGit.NullProgressMonitor;
-using ProgressMonitor = NGit.ProgressMonitor;
 
 /// <summary>A fully buffered output stream.</summary>
 /// <remarks>
@@ -249,7 +249,7 @@ public abstract class TemporaryBuffer : OutputStream {
 	/// This method may only be invoked after <c>close()</c> has completed
 	/// normally, to ensure all data is completely transferred.
 	/// </remarks>
-	public virtual void WriteTo(OutputStream os, ProgressMonitor pm) {
+	public virtual void WriteTo(OutputStream os, IProgressMonitor pm) {
 		CheckDestroyed();
 		if (pm == null) {
 			pm = NullProgressMonitor.Instance;
@@ -488,7 +488,7 @@ public abstract class TemporaryBuffer : OutputStream {
 			return @out;
 		}
 
-		public override void WriteTo(OutputStream os, ProgressMonitor pm) {
+		public override void WriteTo(OutputStream os, IProgressMonitor pm) {
 			if (onDiskFile == null) {
 				base.WriteTo(os, pm);
 				return;

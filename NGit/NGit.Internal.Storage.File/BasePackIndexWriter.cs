@@ -13,9 +13,9 @@ namespace NGit.Internal.Storage.File;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
+using IPackIndexWriter = NGit.Internal.Storage.Pack.IPackIndexWriter;
 using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
-using PackIndexWriter = NGit.Internal.Storage.Pack.PackIndexWriter;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 
 /// <summary>
@@ -27,7 +27,7 @@ using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 /// random access to any object in the pack by associating an ObjectId to the
 /// byte offset within the pack where the object's data can be read.
 /// </remarks>
-public abstract class BasePackIndexWriter : PackIndexWriter {
+public abstract class BasePackIndexWriter : IPackIndexWriter {
 	/// <summary>Magic constant indicating post-version 1 format.</summary>
 	[Sharpen.JavaName("TOC")] protected internal static readonly byte[] Toc = new byte[] { unchecked((byte)(-1)), unchecked((byte)('t')), unchecked((byte)('O')), unchecked((byte)('c')) };
 
@@ -62,7 +62,7 @@ public abstract class BasePackIndexWriter : PackIndexWriter {
 	/// the resulting pack file is under 4 gigabytes in size; packs larger than
 	/// that limit must use index version 2.</para>
 	/// </remarks>
-	public static PackIndexWriter CreateOldestPossible<T0_>(OutputStream dst, List<T0_> objs) where T0_ : PackedObjectInfo {
+	public static IPackIndexWriter CreateOldestPossible<T0_>(OutputStream dst, List<T0_> objs) where T0_ : PackedObjectInfo {
 		return CreateVersion(dst, OldestPossibleFormat(objs));
 	}
 
@@ -115,7 +115,7 @@ public abstract class BasePackIndexWriter : PackIndexWriter {
 	/// the version requested is not supported by this
 	///             implementation.
 	/// </exception>
-	public static PackIndexWriter CreateVersion(OutputStream dst, int version) {
+	public static IPackIndexWriter CreateVersion(OutputStream dst, int version) {
 		switch (version) {
 		case 1:
 			return new PackIndexWriterV1(dst);

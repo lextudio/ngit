@@ -12,7 +12,7 @@ namespace NGit;
 using Sharpen;
 
 /// <summary>Ref storage format of a repository, using git's native names.</summary>
-public class RefStorageFormat : Sharpen.Enum, Config.ConfigEnum {
+public class RefStorageFormat : Sharpen.Enum, Config.IConfigEnum {
 	/// <summary>Files format (<c>files</c>).</summary>
 	[Sharpen.JavaName("FILES")] public static readonly RefStorageFormat Files = (RefStorageFormat)new RefStorageFormat(ConfigConstants.ConfigRefStorageFiles).Init("FILES", 0);
 

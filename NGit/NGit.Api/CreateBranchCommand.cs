@@ -13,11 +13,11 @@ namespace NGit.Api;
 using Sharpen;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
-using Ref = NGit.Ref;
 using RefAlreadyExistsException = NGit.Api.Errors.RefAlreadyExistsException;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using RefUpdate = NGit.RefUpdate;
@@ -27,7 +27,7 @@ using StoredConfig = NGit.StoredConfig;
 
 /// <summary>Used to create a local branch.</summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-branch.html"/>
-public class CreateBranchCommand : GitCommand<Ref> {
+public class CreateBranchCommand : GitCommand<IRef> {
 	private string name;
 
 	private bool force = false;
@@ -68,7 +68,7 @@ public class CreateBranchCommand : GitCommand<Ref> {
 	protected internal CreateBranchCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	public override Ref Call() {
+	public override IRef Call() {
 		CheckCallable();
 		ProcessOptions();
 		try {
@@ -81,7 +81,7 @@ public class CreateBranchCommand : GitCommand<Ref> {
 				ObjectId startAt = GetStartPointObjectId();
 				string startPointFullName = null;
 				if (startPoint != null) {
-					Ref baseRef = repo.FindRef(startPoint);
+					IRef baseRef = repo.FindRef(startPoint);
 					if (baseRef != null) {
 						startPointFullName = baseRef.Name;
 					}
@@ -154,7 +154,7 @@ public class CreateBranchCommand : GitCommand<Ref> {
 				if (!ok) {
 					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().createBranchUnexpectedResult, updateResult.Name()));
 				}
-				Ref result = repo.FindRef(name);
+				IRef result = repo.FindRef(name);
 				if (result == null) {
 					throw new JGitInternalException(JGitText.Get().createBranchFailedUnknownReason);
 				}

@@ -12,13 +12,20 @@ namespace NGit.Events;
 using Sharpen;
 
 /// <summary>Receives <see cref="IndexChangedEvent"/>s.</summary>
-public interface IndexChangedListener : RepositoryListener {
+[Sharpen.JavaName("IndexChangedListener")]
+public interface IIndexChangedListener : IRepositoryListener {
 	/// <summary>Invoked when any change is made to the index.</summary>
 	/// <param name="event">information about the changes.</param>
 	void OnIndexChanged(IndexChangedEvent @event);
+
+/// <summary>A listener that calls what it is given.</summary>
+public sealed class Handlers : IIndexChangedListener {
+	public System.Action<IndexChangedEvent> WhenIndexChanged { get; set; }
+	public void OnIndexChanged(IndexChangedEvent a0) => WhenIndexChanged?.Invoke(a0);
+}
 }
 
-public sealed class IndexChangedListenerLambda(System.Action<IndexChangedEvent> body) : IndexChangedListener {
+public sealed class IndexChangedListenerLambda(System.Action<IndexChangedEvent> body) : IIndexChangedListener {
 	public void OnIndexChanged(IndexChangedEvent a0) {
 		body(a0);
 	}

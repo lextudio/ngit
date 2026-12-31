@@ -14,34 +14,34 @@ using AddToBitmapFilter = NGit.Internal.Revwalk.AddToBitmapFilter;
 using AddToBitmapWithCacheFilter = NGit.Internal.Revwalk.AddToBitmapWithCacheFilter;
 using AddUnseenToBitmapFilter = NGit.Internal.Revwalk.AddUnseenToBitmapFilter;
 using AnyObjectId = NGit.AnyObjectId;
-using BitmapIndex = NGit.BitmapIndex;
+using IBitmapIndex = NGit.IBitmapIndex;
+using IProgressMonitor = NGit.IProgressMonitor;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectFilter = NGit.Revwalk.Filter.ObjectFilter;
 using ObjectId = NGit.ObjectId;
-using ProgressMonitor = NGit.ProgressMonitor;
 
 /// <summary>Helper class to do ObjectWalks with pack index bitmaps.</summary>
 public sealed class BitmapWalker {
 	private readonly ObjectWalk walker;
 
-	private readonly BitmapIndex bitmapIndex;
+	private readonly IBitmapIndex bitmapIndex;
 
-	private readonly ProgressMonitor pm;
+	private readonly IProgressMonitor pm;
 
 	private long countOfBitmapIndexMisses;
 
 	// Cached bitmap and commit to save walk time.
 	private AnyObjectId prevCommit;
 
-	private BitmapIndex.Bitmap prevBitmap;
+	private IBitmapIndex.IBitmap prevBitmap;
 
 	/// <summary>Create a BitmapWalker.</summary>
 	/// <param name="walker">walker to use when traversing the object graph.</param>
 	/// <param name="bitmapIndex">index to obtain bitmaps from.</param>
 	/// <param name="pm">progress monitor to report progress on.</param>
-	public BitmapWalker(ObjectWalk walker, BitmapIndex bitmapIndex, ProgressMonitor pm) {
+	public BitmapWalker(ObjectWalk walker, IBitmapIndex bitmapIndex, IProgressMonitor pm) {
 		this.walker = walker;
 		this.bitmapIndex = bitmapIndex;
 		this.pm = (pm == null) ? NullProgressMonitor.Instance : pm;
@@ -55,7 +55,7 @@ public sealed class BitmapWalker {
 
 	/// <summary>Set the bitmap associated with the cached commit for the walker.</summary>
 	/// <param name="prevBitmap">the bitmap associated with the cached commit.</param>
-	public void SetPrevBitmap(BitmapIndex.Bitmap prevBitmap) {
+	public void SetPrevBitmap(IBitmapIndex.IBitmap prevBitmap) {
 		this.prevBitmap = prevBitmap;
 	}
 
@@ -90,7 +90,7 @@ public sealed class BitmapWalker {
 	///             call.
 	/// </exception>
 	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
-	public BitmapIndex.BitmapBuilder FindObjects(Iterable<ObjectId> start, BitmapIndex.BitmapBuilder seen, bool ignoreMissing) {
+	public IBitmapIndex.IBitmapBuilder FindObjects(Iterable<ObjectId> start, IBitmapIndex.IBitmapBuilder seen, bool ignoreMissing) {
 		if (!ignoreMissing) {
 			return FindObjectsWalk(start, seen, false);
 		}
@@ -101,9 +101,9 @@ public sealed class BitmapWalker {
 			// An object reachable from one of the "start"s is missing.
 			// Walk from the "start"s one at a time so it can be excluded.
 		}
-		BitmapIndex.BitmapBuilder result = bitmapIndex.NewBitmapBuilder();
+		IBitmapIndex.IBitmapBuilder result = bitmapIndex.NewBitmapBuilder();
 		foreach (ObjectId obj in start) {
-			BitmapIndex.Bitmap bitmap = bitmapIndex.GetBitmap(obj);
+			IBitmapIndex.IBitmap bitmap = bitmapIndex.GetBitmap(obj);
 			if (bitmap != null) {
 				result.Or(bitmap);
 			}
@@ -135,11 +135,11 @@ public sealed class BitmapWalker {
 		return result;
 	}
 
-	private BitmapIndex.BitmapBuilder FindObjectsWalk(Iterable<ObjectId> start, BitmapIndex.BitmapBuilder seen, bool ignoreMissingStart) {
+	private IBitmapIndex.IBitmapBuilder FindObjectsWalk(Iterable<ObjectId> start, IBitmapIndex.IBitmapBuilder seen, bool ignoreMissingStart) {
 		walker.Reset();
-		BitmapIndex.BitmapBuilder bitmapResult = bitmapIndex.NewBitmapBuilder();
+		IBitmapIndex.IBitmapBuilder bitmapResult = bitmapIndex.NewBitmapBuilder();
 		foreach (ObjectId obj in start) {
-			BitmapIndex.Bitmap bitmap = bitmapIndex.GetBitmap(obj);
+			IBitmapIndex.IBitmap bitmap = bitmapIndex.GetBitmap(obj);
 			if (bitmap != null) {
 				bitmapResult.Or(bitmap);
 			}
@@ -194,9 +194,9 @@ public sealed class BitmapWalker {
 
 	/// <summary>Filter that excludes objects already in the given bitmap.</summary>
 	internal class BitmapObjectFilter : ObjectFilter {
-		internal readonly BitmapIndex.BitmapBuilder bitmap;
+		internal readonly IBitmapIndex.IBitmapBuilder bitmap;
 
-		internal BitmapObjectFilter(BitmapIndex.BitmapBuilder bitmap) {
+		internal BitmapObjectFilter(IBitmapIndex.IBitmapBuilder bitmap) {
 			this.bitmap = bitmap;
 		}
 

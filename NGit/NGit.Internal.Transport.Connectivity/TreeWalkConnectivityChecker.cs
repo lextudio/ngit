@@ -10,20 +10,20 @@
 namespace NGit.Internal.Transport.Connectivity;
 
 using Sharpen;
-using ConnectivityChecker = NGit.Transport.ConnectivityChecker;
 using Constants = NGit.Constants;
 using FileMode = NGit.FileMode;
+using IConnectivityChecker = NGit.Transport.IConnectivityChecker;
+using IObjectReachabilityChecker = NGit.Revwalk.IObjectReachabilityChecker;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IReachabilityChecker = NGit.Revwalk.IReachabilityChecker;
+using IRef = NGit.IRef;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
-using ObjectReachabilityChecker = NGit.Revwalk.ObjectReachabilityChecker;
 using ObjectReader = NGit.ObjectReader;
 using ObjectWalk = NGit.Revwalk.ObjectWalk;
-using ProgressMonitor = NGit.ProgressMonitor;
-using ReachabilityChecker = NGit.Revwalk.ReachabilityChecker;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
-using Ref = NGit.Ref;
 using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
@@ -84,17 +84,17 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 /// connectivity fails</description></item>
 /// </list>
 /// </remarks>
-public class TreeWalkConnectivityChecker : ConnectivityChecker {
+public class TreeWalkConnectivityChecker : IConnectivityChecker {
 	private global::NGit.ObjectIdSubclassMap<ObjectId> objectsInPack;
 
 	private Set<ObjectId> advertisedHaves;
 
-	public virtual void CheckConnectivity(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, ProgressMonitor pm) {
+	public virtual void CheckConnectivity(IConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, IProgressMonitor pm) {
 		if (!connectivityCheckInfo.Parser.NeedNewObjectIds()) {
 			throw new System.InvalidOperationException("PackParser.setNeedNewObjectIds(true) must be set");
 			//$NON-NLS-1$
 		}
-		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.Unknown);
+		pm.BeginTask(JGitText.Get().countingObjects, IProgressMonitor.Unknown);
 		try {
 			Check(connectivityCheckInfo, haves, pm);
 		}
@@ -103,7 +103,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 		}
 	}
 
-	private void Check(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, ProgressMonitor pm) {
+	private void Check(IConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, IProgressMonitor pm) {
 		Repository repo = connectivityCheckInfo.Repository;
 		RevWalk rw = connectivityCheckInfo.Walk;
 		this.objectsInPack = connectivityCheckInfo.Parser.NewObjectIds;
@@ -141,7 +141,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 	/// <param name="pm">progress monitor</param>
 	/// <returns>list of new commits in the pack that require verification</returns>
 	/// <exception cref="System.IO.IOException">if an I/O error occurs</exception>
-	private List<RevCommit> ExtractCommitsToVerify(RevWalk rw, List<ReceiveCommand> commands, Set<RevCommit> nonAdvertisedParentCommitsOutsidePack, ProgressMonitor pm) {
+	private List<RevCommit> ExtractCommitsToVerify(RevWalk rw, List<ReceiveCommand> commands, Set<RevCommit> nonAdvertisedParentCommitsOutsidePack, IProgressMonitor pm) {
 		List<RevCommit> newCommitsToVerify = new ArrayList<RevCommit>();
 		// Gather new commits from the receive commands
 		foreach (ReceiveCommand cmd in commands) {
@@ -180,12 +180,12 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 	private void CheckReachability(RevWalk rw, Repository repo, Set<RevCommit> nonAdvertisedParentCommitsOutsidePack) {
 		try {
 			// First try with the smaller set of advertised haves
-			ReachabilityChecker checker = rw.ObjectReader.CreateReachabilityChecker(rw);
+			IReachabilityChecker checker = rw.ObjectReader.CreateReachabilityChecker(rw);
 			Stream<RevCommit> starterCommits = advertisedHaves.Stream().Map<RevCommit>(new FunctionLambda<ObjectId, RevCommit>((id) => ParseCommitOrNull(rw, id))).Filter(new PredicateLambda<RevCommit>((a0_) => Objects.NonNull(a0_)));
 			Optional<RevCommit> unreachable = checker.AreAllReachable(nonAdvertisedParentCommitsOutsidePack, starterCommits);
 			if (unreachable.IsPresent()) {
 				// Fallback to check against full ref database
-				Stream<RevCommit> allRefCommits = repo.RefDatabase.GetRefs().Stream().Map<RevCommit>(new FunctionLambda<Ref, RevCommit>((@ref) => ParseCommitOrNull(rw, @ref.ObjectId))).Filter(new PredicateLambda<RevCommit>((a0_) => Objects.NonNull(a0_)));
+				Stream<RevCommit> allRefCommits = repo.RefDatabase.GetRefs().Stream().Map<RevCommit>(new FunctionLambda<IRef, RevCommit>((@ref) => ParseCommitOrNull(rw, @ref.ObjectId))).Filter(new PredicateLambda<RevCommit>((a0_) => Objects.NonNull(a0_)));
 				unreachable = checker.AreAllReachable(nonAdvertisedParentCommitsOutsidePack, allRefCommits);
 				if (unreachable.IsPresent()) {
 					throw new MissingObjectException(unreachable.Get().Id, Constants.TypeCommit);
@@ -201,7 +201,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 	/// <param name="rw">the RevWalk to use</param>
 	/// <param name="connectivityCheckInfo">the connectivity check info</param>
 	/// <exception cref="System.IO.IOException">if an I/O error occurs</exception>
-	private void CheckThinPackBases(RevWalk rw, ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo) {
+	private void CheckThinPackBases(RevWalk rw, IConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo) {
 		if (!connectivityCheckInfo.CheckObjects) {
 			return;
 		}
@@ -209,14 +209,14 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 		try {
 			using (ObjectWalk ow = new ObjectWalk(rw.ObjectReader))
 			{
-				ObjectReachabilityChecker checker = rw.ObjectReader.CreateObjectReachabilityChecker(ow);
+				IObjectReachabilityChecker checker = rw.ObjectReader.CreateObjectReachabilityChecker(ow);
 				List<RevObject> targetObjs = StreamSupport.Stream<ObjectId>(((Iterable<ObjectId>)baseObjectIds).Spliterator(), false).Map<RevObject>(new FunctionLambda<ObjectId, RevObject>((id) => ParseAnyUnchecked(ow, id))).Collect<List<RevObject>, object>(Collectors.ToList<RevObject>());
 				// First try with the smaller set of advertised haves
 				Stream<RevObject> starterObjs = advertisedHaves.Stream().Map<RevObject>(new FunctionLambda<ObjectId, RevObject>((id) => ParseAnyUnchecked(ow, id))).Filter(new PredicateLambda<RevObject>((a0_) => Objects.NonNull(a0_)));
 				Optional<RevObject> unreachable = checker.AreAllReachable(targetObjs, starterObjs);
 				if (unreachable.IsPresent()) {
 					// Fallback to check against full ref database
-					Stream<RevObject> allRefCommits = connectivityCheckInfo.Repository.RefDatabase.GetRefs().Stream().Map<RevObject>(new FunctionLambda<Ref, RevObject>((@ref) => ParseAnyUnchecked(ow, @ref.ObjectId))).Filter(new PredicateLambda<RevObject>((a0_) => Objects.NonNull(a0_)));
+					Stream<RevObject> allRefCommits = connectivityCheckInfo.Repository.RefDatabase.GetRefs().Stream().Map<RevObject>(new FunctionLambda<IRef, RevObject>((@ref) => ParseAnyUnchecked(ow, @ref.ObjectId))).Filter(new PredicateLambda<RevObject>((a0_) => Objects.NonNull(a0_)));
 					unreachable = checker.AreAllReachable(targetObjs, allRefCommits);
 					if (unreachable.IsPresent()) {
 						throw new MissingObjectException(unreachable.Get().Id, unreachable.Get().Type);
@@ -235,7 +235,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 	/// <param name="checkObjects">whether to check objects</param>
 	/// <param name="pm">progress monitor</param>
 	/// <exception cref="System.IO.IOException">if an I/O error occurs</exception>
-	private void VerifyTreeConnectivity(RevWalk rw, List<RevCommit> newCommitsToVerify, bool checkObjects, ProgressMonitor pm) {
+	private void VerifyTreeConnectivity(RevWalk rw, List<RevCommit> newCommitsToVerify, bool checkObjects, IProgressMonitor pm) {
 		foreach (RevCommit c in newCommitsToVerify) {
 			VerifyTreeConnectivityForCommit(c, rw, checkObjects, pm);
 		}
@@ -247,7 +247,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 	/// <param name="checkObjects">whether to check objects</param>
 	/// <param name="pm">progress monitor</param>
 	/// <exception cref="System.IO.IOException">if an I/O error occurs</exception>
-	private void VerifyTreeConnectivityForCommit(RevCommit c, RevWalk rw, bool checkObjects, ProgressMonitor pm) {
+	private void VerifyTreeConnectivityForCommit(RevCommit c, RevWalk rw, bool checkObjects, IProgressMonitor pm) {
 		foreach (RevCommit p in c.Parents) {
 			if (c.Tree.Equals(p.Tree)) {
 				return;

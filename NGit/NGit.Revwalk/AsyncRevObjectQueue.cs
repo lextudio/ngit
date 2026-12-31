@@ -10,7 +10,7 @@
 namespace NGit.Revwalk;
 
 using Sharpen;
-using AsyncOperation = NGit.AsyncOperation;
+using IAsyncOperation = NGit.IAsyncOperation;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 
 /// <summary>
@@ -19,13 +19,14 @@ using MissingObjectException = NGit.Errors.MissingObjectException;
 /// A queue may perform background lookup of objects and supply them (possibly
 /// out-of-order) to the application.
 /// </summary>
-public interface AsyncRevObjectQueue : AsyncOperation {
+[Sharpen.JavaName("AsyncRevObjectQueue")]
+public interface IAsyncRevObjectQueue : IAsyncOperation {
 	/// <summary>Obtain the next object.</summary>
 	/// <returns>the object; null if there are no more objects remaining.</returns>
 	/// <exception cref="MissingObjectException">
 	/// the object does not exist. There may be more objects
 	///             remaining in the iteration, the application should call
-	///             <see cref="AsyncRevObjectQueue.Next"/> again.
+	///             <see cref="IAsyncRevObjectQueue.Next"/> again.
 	/// </exception>
 	/// <exception cref="System.IO.IOException">the object store cannot be accessed.</exception>
 	RevObject Next();

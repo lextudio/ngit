@@ -15,17 +15,17 @@ using CommitGraphWriter = NGit.Internal.Storage.Commitgraph.CommitGraphWriter;
 using Constants = NGit.Constants;
 using CountingOutputStream = NGit.Util.Io.CountingOutputStream;
 using GraphCommits = NGit.Internal.Storage.Commitgraph.GraphCommits;
+using IObjectIdSet = NGit.IObjectIdSet;
+using IPackIndex = NGit.Internal.Storage.File.IPackIndex;
+using IPackReverseIndex = NGit.Internal.Storage.File.IPackReverseIndex;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
-using ObjectIdSet = NGit.ObjectIdSet;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
-using PackIndex = NGit.Internal.Storage.File.PackIndex;
-using PackReverseIndex = NGit.Internal.Storage.File.PackReverseIndex;
 using PackStatistics = NGit.Storage.Pack.PackStatistics;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RefDatabase = NGit.RefDatabase;
 using ReftableCompactor = NGit.Internal.Storage.Reftable.ReftableCompactor;
 using ReftableConfig = NGit.Internal.Storage.Reftable.ReftableConfig;
@@ -46,7 +46,7 @@ public class DfsGarbageCollector {
 
 	private readonly List<PackStatistics> newPackStats;
 
-	private readonly List<ObjectIdSet> newPackObj;
+	private readonly List<IObjectIdSet> newPackObj;
 
 	private DfsReader ctx;
 
@@ -80,7 +80,7 @@ public class DfsGarbageCollector {
 
 	private List<DfsPackFile> expiredGarbagePacks;
 
-	private Collection<Ref> refsBefore;
+	private Collection<IRef> refsBefore;
 
 	private Set<ObjectId> allHeadsAndTags;
 
@@ -100,7 +100,7 @@ public class DfsGarbageCollector {
 		objdb = repo.ObjectDatabase;
 		newPackDesc = new ArrayList<DfsPackDescription>(4);
 		newPackStats = new ArrayList<PackStatistics>(4);
-		newPackObj = new ArrayList<ObjectIdSet>(4);
+		newPackObj = new ArrayList<IObjectIdSet>(4);
 		packConfig = new global::NGit.Storage.Pack.PackConfig(repo);
 		packConfig.IndexVersion = 2;
 	}
@@ -289,7 +289,7 @@ public class DfsGarbageCollector {
 	/// is created by validating the references have not been modified in an
 	/// incompatible way.
 	/// </remarks>
-	public virtual bool Pack(ProgressMonitor pm) {
+	public virtual bool Pack(IProgressMonitor pm) {
 		if (pm == null) {
 			pm = NullProgressMonitor.Instance;
 		}
@@ -309,7 +309,7 @@ public class DfsGarbageCollector {
 			allTags = new HashSet<ObjectId>();
 			nonHeads = new HashSet<ObjectId>();
 			tagTargets = new HashSet<ObjectId>();
-			foreach (Ref @ref in refsBefore) {
+			foreach (IRef @ref in refsBefore) {
 				if (@ref.IsSymbolic || @ref.ObjectId == null) {
 					continue;
 				}
@@ -357,14 +357,14 @@ public class DfsGarbageCollector {
 		}
 	}
 
-	private Collection<Ref> GetAllRefs() {
-		Collection<Ref> refs = refdb.GetRefs();
-		List<Ref> addl = refdb.GetAdditionalRefs();
+	private Collection<IRef> GetAllRefs() {
+		Collection<IRef> refs = refdb.GetRefs();
+		List<IRef> addl = refdb.GetAdditionalRefs();
 		if (!addl.IsEmpty()) {
-			List<Ref> all = new ArrayList<Ref>(refs.Size() + addl.Size());
+			List<IRef> all = new ArrayList<IRef>(refs.Size() + addl.Size());
 			all.AddAll(refs);
 			// add additional refs which start with refs/
-			foreach (Ref r in addl) {
+			foreach (IRef r in addl) {
 				if (r.Name.StartsWithOrdinal(Constants.RRefs)) {
 					all.Add(r);
 				}
@@ -511,7 +511,7 @@ public class DfsGarbageCollector {
 		return toPrune;
 	}
 
-	private void PackHeads(ProgressMonitor pm) {
+	private void PackHeads(IProgressMonitor pm) {
 		if (allHeadsAndTags.IsEmpty()) {
 			WriteReftable();
 			return;
@@ -530,13 +530,13 @@ public class DfsGarbageCollector {
 		}
 	}
 
-	private void PackRest(ProgressMonitor pm) {
+	private void PackRest(IProgressMonitor pm) {
 		if (nonHeads.IsEmpty()) {
 			return;
 		}
 		using (PackWriter pw = NewPackWriter())
 		{
-			foreach (ObjectIdSet packedObjs in newPackObj) {
+			foreach (IObjectIdSet packedObjs in newPackObj) {
 				pw.ExcludeObjects(packedObjs);
 			}
 			pw.PreparePack(pm, nonHeads, allHeadsAndTags);
@@ -546,7 +546,7 @@ public class DfsGarbageCollector {
 		}
 	}
 
-	private void PackGarbage(ProgressMonitor pm) {
+	private void PackGarbage(IProgressMonitor pm) {
 		global::NGit.Storage.Pack.PackConfig cfg = new global::NGit.Storage.Pack.PackConfig(packConfig);
 		cfg.IsReuseDeltas = true;
 		cfg.IsReuseObjects = true;
@@ -562,11 +562,11 @@ public class DfsGarbageCollector {
 			long estimatedPackSize = 12 + 20;
 			// header and trailer sizes.
 			foreach (DfsPackFile oldPack in packsBefore) {
-				PackIndex oldIdx = oldPack.GetPackIndex(ctx);
-				PackReverseIndex oldRevIdx = oldPack.GetReverseIdx(ctx);
+				IPackIndex oldIdx = oldPack.GetPackIndex(ctx);
+				IPackReverseIndex oldRevIdx = oldPack.GetReverseIdx(ctx);
 				long maxOffset = oldPack.PackDescription.GetFileSize(PackExt.Pack) - 20;
 				// pack size - trailer size.
-				foreach (PackIndex.MutableEntry ent in oldIdx) {
+				foreach (IPackIndex.MutableEntry ent in oldIdx) {
 					pm.Update(1);
 					ObjectId id = ent.ToObjectId();
 					if (pool.LookupOrNull(id) != null || AnyPackHas(id)) {
@@ -587,7 +587,7 @@ public class DfsGarbageCollector {
 	}
 
 	private bool AnyPackHas(AnyObjectId id) {
-		foreach (ObjectIdSet packedObjs in newPackObj) {
+		foreach (IObjectIdSet packedObjs in newPackObj) {
 			if (packedObjs.Contains(id)) {
 				return true;
 			}
@@ -595,11 +595,11 @@ public class DfsGarbageCollector {
 		return false;
 	}
 
-	private static bool IsHead(Ref @ref) {
+	private static bool IsHead(IRef @ref) {
 		return @ref.Name.StartsWithOrdinal(Constants.RHeads);
 	}
 
-	private static bool IsTag(Ref @ref) {
+	private static bool IsTag(IRef @ref) {
 		return @ref.Name.StartsWithOrdinal(Constants.RTags);
 	}
 
@@ -632,7 +632,7 @@ public class DfsGarbageCollector {
 		return size;
 	}
 
-	private DfsPackDescription WritePack(DfsObjDatabase.PackSource source, PackWriter pw, ProgressMonitor pm, long estimatedPackSize) {
+	private DfsPackDescription WritePack(DfsObjDatabase.PackSource source, PackWriter pw, IProgressMonitor pm, long estimatedPackSize) {
 		DfsPackDescription pack = repo.ObjectDatabase.NewPack(source, estimatedPackSize);
 		if (source == DfsObjDatabase.PackSource.Gc && reftableConfig != null) {
 			WriteReftable(pack);
@@ -708,7 +708,7 @@ public class DfsGarbageCollector {
 		return false;
 	}
 
-	private void WriteReftable(DfsPackDescription pack, Collection<Ref> refs) {
+	private void WriteReftable(DfsPackDescription pack, Collection<IRef> refs) {
 		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.Reftable))
 		{
 			ReftableConfig cfg = DfsPackCompactor.ConfigureReftable(reftableConfig, @out);
@@ -718,7 +718,7 @@ public class DfsGarbageCollector {
 		}
 	}
 
-	private void WriteCommitGraph(DfsPackDescription pack, ProgressMonitor pm) {
+	private void WriteCommitGraph(DfsPackDescription pack, IProgressMonitor pm) {
 		if (!writeCommitGraph || !objdb.ShallowCommits.IsEmpty()) {
 			return;
 		}

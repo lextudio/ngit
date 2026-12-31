@@ -25,13 +25,13 @@ using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using FS = NGit.Util.FS;
 using FileBasedConfig = NGit.Storage.File.FileBasedConfig;
 using FileMode = NGit.FileMode;
+using IRef = NGit.IRef;
+using IRepositoryBuilderFactory = NGit.IRepositoryBuilderFactory;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using PathFilter = NGit.Treewalk.Filter.PathFilter;
-using Ref = NGit.Ref;
 using RepositoryBuilder = NGit.RepositoryBuilder;
-using RepositoryBuilderFactory = NGit.RepositoryBuilderFactory;
 using RepositoryNotFoundException = NGit.Errors.RepositoryNotFoundException;
 using StoredConfig = NGit.StoredConfig;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
@@ -249,7 +249,7 @@ public class SubmoduleWalk : AutoCloseable {
 		}
 		string remoteName = null;
 		// Look up remote URL associated wit HEAD ref
-		Ref @ref = parent.ExactRef(Constants.Head);
+		IRef @ref = parent.ExactRef(Constants.Head);
 		if (@ref != null) {
 			if (@ref.IsSymbolic) {
 				@ref = @ref.Leaf;
@@ -313,7 +313,7 @@ public class SubmoduleWalk : AutoCloseable {
 
 	private Map<string, string> pathToName;
 
-	private RepositoryBuilderFactory factory;
+	private IRepositoryBuilderFactory factory;
 
 	/// <summary>Create submodule generator</summary>
 	/// <param name="repository">the <see cref="global::NGit.Repository"/>.</param>
@@ -543,11 +543,11 @@ public class SubmoduleWalk : AutoCloseable {
 	public virtual string Path => path;
 
 	/// <summary>
-	/// Sets the <see cref="RepositoryBuilderFactory"/> to use for creating submodule
+	/// Sets the <see cref="IRepositoryBuilderFactory"/> to use for creating submodule
 	/// repositories. If none is set, a plain <see cref="RepositoryBuilder"/> is used.
 	/// </summary>
 	/// <param name="factory">to set</param>
-	public virtual void SetBuilderFactory(RepositoryBuilderFactory factory) {
+	public virtual void SetBuilderFactory(IRepositoryBuilderFactory factory) {
 		this.factory = factory;
 	}
 
@@ -673,7 +673,7 @@ public class SubmoduleWalk : AutoCloseable {
 				if (subRepo == null) {
 					return null;
 				}
-				Ref head = subRepo.ExactRef(Constants.Head);
+				IRef head = subRepo.ExactRef(Constants.Head);
 				return head != null ? head.Leaf.Name : null;
 			}
 		}

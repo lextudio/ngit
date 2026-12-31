@@ -12,11 +12,12 @@ namespace NGit.Transport;
 using Sharpen;
 
 /// <summary>
-/// An interface providing FTP operations over a <see cref="RemoteSession"/>. All
-/// operations are supposed to throw <see cref="FtpChannel.FtpException"/> for remote file system
+/// An interface providing FTP operations over a <see cref="IRemoteSession"/>. All
+/// operations are supposed to throw <see cref="IFtpChannel.FtpException"/> for remote file system
 /// errors and other IOExceptions on connection errors.
 /// </summary>
-public interface FtpChannel {
+[Sharpen.JavaName("FtpChannel")]
+public interface IFtpChannel {
 	/// <summary>An <see cref="System.Exception"/> for reporting SFTP errors.</summary>
 	public class FtpException : System.IO.IOException {
 		[Sharpen.JavaName("OK")] public const int Ok = 0;
@@ -46,17 +47,17 @@ public interface FtpChannel {
 		public virtual int Status => status;
 	}
 
-	/// <summary>Connects the <see cref="FtpChannel"/> to the remote end.</summary>
+	/// <summary>Connects the <see cref="IFtpChannel"/> to the remote end.</summary>
 	/// <param name="timeout">for establishing the FTP connection</param>
 	/// <param name="unit">of the <c>timeout</c></param>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	void Connect(int timeout, TimeUnit unit);
 
-	/// <summary>Disconnects and <see cref="FtpChannel"/>.</summary>
+	/// <summary>Disconnects and <see cref="IFtpChannel"/>.</summary>
 	void Disconnect();
 
 	/// <summary>Whether the FtpChannel is connected</summary>
-	/// <value>whether the <see cref="FtpChannel"/> is connected</value>
+	/// <value>whether the <see cref="IFtpChannel"/> is connected</value>
 	bool IsConnected { get; }
 
 	/// <summary>Changes the current remote directory.</summary>
@@ -70,7 +71,8 @@ public interface FtpChannel {
 	string Pwd();
 
 	/// <summary>Simplified remote directory entry.</summary>
-	public interface DirEntry {
+	[Sharpen.JavaName("DirEntry")]
+	public interface IDirEntry {
 		string Filename { get; }
 
 		long ModifiedTime { get; }
@@ -82,7 +84,7 @@ public interface FtpChannel {
 	/// <param name="path">of the directory to list</param>
 	/// <returns>the directory entries</returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	Collection<FtpChannel.DirEntry> Ls(string path);
+	Collection<IFtpChannel.IDirEntry> Ls(string path);
 
 	/// <summary>
 	/// Deletes a directory on the remote file system. The directory must be
@@ -130,8 +132,8 @@ public interface FtpChannel {
 		catch (System.IO.FileNotFoundException e) {
 			// Ignore; it's OK if the file doesn't exist
 		}
-		catch (FtpChannel.FtpException f) {
-			if (f.Status == FtpChannel.FtpException.NoSuchFile) {
+		catch (IFtpChannel.FtpException f) {
+			if (f.Status == IFtpChannel.FtpException.NoSuchFile) {
 				return;
 			}
 			throw f;

@@ -12,5 +12,6 @@ namespace NGit.Events;
 using Sharpen;
 
 /// <summary>A listener can register for event delivery.</summary>
-public interface RepositoryListener {
+[Sharpen.JavaName("RepositoryListener")]
+public interface IRepositoryListener {
 }

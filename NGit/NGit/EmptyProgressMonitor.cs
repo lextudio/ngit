@@ -19,7 +19,7 @@ using Sharpen;
 /// Could be used in scenarios when only some of the progress notifications are
 /// important and others can be ignored.
 /// </remarks>
-public abstract class EmptyProgressMonitor : ProgressMonitor {
+public abstract class EmptyProgressMonitor : IProgressMonitor {
 	public virtual void Start(int totalTasks) {
 		// empty
 	}

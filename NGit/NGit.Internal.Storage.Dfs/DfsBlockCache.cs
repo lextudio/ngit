@@ -57,7 +57,7 @@ public sealed class DfsBlockCache {
 		return cache;
 	}
 
-	private readonly DfsBlockCacheTable dfsBlockCacheTable;
+	private readonly IDfsBlockCacheTable dfsBlockCacheTable;
 
 	/// <summary>Maximum number of bytes the cache should hold.</summary>
 	private readonly long maxBytes;
@@ -149,10 +149,12 @@ public sealed class DfsBlockCache {
 	/// </value>
 	public long[] Evictions => AggregatedBlockCacheStats.Evictions;
 
-	/// <summary>Get the list of <see cref="DfsBlockCacheTable.BlockCacheStats"/> for all underlying caches.</summary>
-	/// <value>the list of <see cref="DfsBlockCacheTable.BlockCacheStats"/> for all underlying caches.</value>
+	/// <summary>
+	/// Get the list of <see cref="IDfsBlockCacheTable.IBlockCacheStats"/> for all underlying caches.
+	/// </summary>
+	/// <value>the list of <see cref="IDfsBlockCacheTable.IBlockCacheStats"/> for all underlying caches.</value>
 	/// <remarks>Useful in monitoring caches with breakdown.</remarks>
-	public List<DfsBlockCacheTable.BlockCacheStats> AllBlockCacheStats => dfsBlockCacheTable.GetBlockCacheStats();
+	public List<IDfsBlockCacheTable.IBlockCacheStats> AllBlockCacheStats => dfsBlockCacheTable.GetBlockCacheStats();
 
 	/// <summary>Quickly check if the cache contains block 0 of the given stream.</summary>
 	/// <param name="key">the file to check.</param>
@@ -175,7 +177,7 @@ public sealed class DfsBlockCache {
 	/// <param name="fileChannel">supplier for channel to read <c>pack</c>.</param>
 	/// <returns>the object reference.</returns>
 	/// <exception cref="System.IO.IOException">the reference was not in the cache and could not be loaded.</exception>
-	internal DfsBlock GetOrLoad(BlockBasedFile file, long position, DfsReader ctx, DfsBlockCache.ReadableChannelSupplier fileChannel) {
+	internal DfsBlock GetOrLoad(BlockBasedFile file, long position, DfsReader ctx, DfsBlockCache.IReadableChannelSupplier fileChannel) {
 		return dfsBlockCacheTable.GetOrLoad(file, position, ctx, fileChannel);
 	}
 
@@ -189,7 +191,7 @@ public sealed class DfsBlockCache {
 	/// <param name="loader">the function to load the reference.</param>
 	/// <returns>the object reference.</returns>
 	/// <exception cref="System.IO.IOException">the reference was not in the cache and could not be loaded.</exception>
-	internal DfsBlockCache.Ref<T> GetOrLoadRef<T>(DfsStreamKey key, long position, DfsBlockCache.RefLoader<T> loader) {
+	internal DfsBlockCache.Ref<T> GetOrLoadRef<T>(DfsStreamKey key, long position, DfsBlockCache.IRefLoader<T> loader) {
 		return dfsBlockCacheTable.GetOrLoadRef<T>(key, position, loader);
 	}
 
@@ -209,7 +211,7 @@ public sealed class DfsBlockCache {
 		return dfsBlockCacheTable.Get<T>(key, position);
 	}
 
-	private DfsBlockCacheTable.BlockCacheStats AggregatedBlockCacheStats => global::NGit.Internal.Storage.Dfs.AggregatedBlockCacheStats.FromStatsList(dfsBlockCacheTable.GetBlockCacheStats());
+	private IDfsBlockCacheTable.IBlockCacheStats AggregatedBlockCacheStats => global::NGit.Internal.Storage.Dfs.AggregatedBlockCacheStats.FromStatsList(dfsBlockCacheTable.GetBlockCacheStats());
 
 	public class AnyRef {
 		internal readonly DfsStreamKey key;
@@ -269,26 +271,28 @@ public sealed class DfsBlockCache {
 		}
 	}
 
-	public interface RefLoader<T> {
+	[Sharpen.JavaName("RefLoader")]
+	public interface IRefLoader<T> {
 		DfsBlockCache.Ref<T> Load();
 	}
 
-	public sealed class RefLoaderLambda<T>(System.Func<DfsBlockCache.Ref<T>> body) : RefLoader<T> {
+	public sealed class RefLoaderLambda<T>(System.Func<DfsBlockCache.Ref<T>> body) : IRefLoader<T> {
 		public DfsBlockCache.Ref<T> Load() {
 			return body();
 		}
 	}
 
 	/// <summary>Supplier for readable channel</summary>
-	public interface ReadableChannelSupplier {
+	[Sharpen.JavaName("ReadableChannelSupplier")]
+	public interface IReadableChannelSupplier {
 		/// <summary>Get ReadableChannel</summary>
 		/// <returns>ReadableChannel</returns>
 		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-		ReadableChannel Get();
+		IReadableChannel Get();
 	}
 
-	public sealed class ReadableChannelSupplierLambda(System.Func<ReadableChannel> body) : ReadableChannelSupplier {
-		public ReadableChannel Get() {
+	public sealed class ReadableChannelSupplierLambda(System.Func<IReadableChannel> body) : IReadableChannelSupplier {
+		public IReadableChannel Get() {
 			return body();
 		}
 	}

@@ -10,10 +10,10 @@
 namespace NGit.Internal.Storage.File;
 
 using Sharpen;
-using CommitGraph = NGit.Internal.Storage.Commitgraph.CommitGraph;
 using CommitGraphFormatException = NGit.Internal.Storage.Commitgraph.CommitGraphFormatException;
 using CommitGraphLoader = NGit.Internal.Storage.Commitgraph.CommitGraphLoader;
 using Constants = NGit.Constants;
+using ICommitGraph = NGit.Internal.Storage.Commitgraph.ICommitGraph;
 using JGitText = NGit.Internal.JGitText;
 
 /// <summary>Traditional file system for commit-graph.</summary>
@@ -41,7 +41,7 @@ public class FileCommitGraph {
 	/// commit-graph or null if commit-graph file does not exist or
 	///         corrupt.
 	/// </returns>
-	internal virtual CommitGraph Get() {
+	internal virtual ICommitGraph Get() {
 		FileCommitGraph.GraphSnapshot original = baseGraph.Get();
 		lock (baseGraph) {
 			FileCommitGraph.GraphSnapshot o;
@@ -68,18 +68,18 @@ public class FileCommitGraph {
 
 		internal readonly FileSnapshot snapshot;
 
-		internal readonly global::NGit.Internal.Storage.Commitgraph.CommitGraph graph;
+		internal readonly ICommitGraph graph;
 
 		internal GraphSnapshot(File file) : this(file, null, null) {
 		}
 
-		internal GraphSnapshot(File file, FileSnapshot snapshot, global::NGit.Internal.Storage.Commitgraph.CommitGraph graph) {
+		internal GraphSnapshot(File file, FileSnapshot snapshot, ICommitGraph graph) {
 			this.file = file;
 			this.snapshot = snapshot;
 			this.graph = graph;
 		}
 
-		internal global::NGit.Internal.Storage.Commitgraph.CommitGraph CommitGraph => graph;
+		internal ICommitGraph CommitGraph => graph;
 
 		internal FileCommitGraph.GraphSnapshot Refresh() {
 			if (graph == null && !file.Exists()) {
@@ -93,7 +93,7 @@ public class FileCommitGraph {
 			return new FileCommitGraph.GraphSnapshot(file, FileSnapshot.Save(file), Open(file));
 		}
 
-		internal static global::NGit.Internal.Storage.Commitgraph.CommitGraph Open(File file) {
+		internal static ICommitGraph Open(File file) {
 			try {
 				return CommitGraphLoader.Open(file);
 			}

@@ -12,7 +12,7 @@ namespace NGit.Internal.Diffmergetool;
 using Sharpen;
 
 /// <summary>The user-defined diff tool.</summary>
-public class UserDefinedDiffTool : ExternalDiffTool {
+public class UserDefinedDiffTool : IExternalDiffTool {
 	private bool available;
 
 	/// <summary>the diff tool name</summary>

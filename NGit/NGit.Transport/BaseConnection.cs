@@ -13,15 +13,15 @@
 namespace NGit.Transport;
 
 using Sharpen;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
-using Ref = NGit.Ref;
 using TransportException = NGit.Errors.TransportException;
 
 /// <summary>Base helper class for implementing operations connections.</summary>
 /// <seealso cref="BasePackConnection"/>
 /// <seealso cref="BaseFetchConnection"/>
-public abstract class BaseConnection : Connection {
-	private Map<string, Ref> advertisedRefs = Collections.EmptyMap<string, Ref>();
+public abstract class BaseConnection : IConnection {
+	private Map<string, IRef> advertisedRefs = Collections.EmptyMap<string, IRef>();
 
 	private string peerUserAgent;
 
@@ -29,11 +29,11 @@ public abstract class BaseConnection : Connection {
 
 	private Writer messageWriter;
 
-	public virtual Map<string, Ref> RefsMap => advertisedRefs;
+	public virtual Map<string, IRef> RefsMap => advertisedRefs;
 
-	public Collection<Ref> Refs => advertisedRefs.Values();
+	public Collection<IRef> Refs => advertisedRefs.Values();
 
-	public Ref GetRef(string name) {
+	public IRef GetRef(string name) {
 		return advertisedRefs.Get(name);
 	}
 
@@ -63,8 +63,8 @@ public abstract class BaseConnection : Connection {
 	/// Implementors should invoke this method once they have obtained the refs
 	/// that are available from the remote repository.
 	/// </remarks>
-	protected internal virtual void Available(Map<string, Ref> all) {
-		advertisedRefs = Collections.UnmodifiableMap<string, Ref>(all);
+	protected internal virtual void Available(Map<string, IRef> all) {
+		advertisedRefs = Collections.UnmodifiableMap<string, IRef>(all);
 	}
 
 	/// <summary>

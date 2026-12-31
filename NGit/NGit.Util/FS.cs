@@ -1549,7 +1549,7 @@ public abstract class FS {
 	/// <param name="directory">to get the children of</param>
 	/// <param name="fileModeStrategy">to use to calculate the git mode of a child</param>
 	/// <returns>an array of entries for the children</returns>
-	public virtual WorkingTreeIterator.Entry[] List(File directory, FileTreeIterator.FileModeStrategy fileModeStrategy) {
+	public virtual WorkingTreeIterator.Entry[] List(File directory, FileTreeIterator.IFileModeStrategy fileModeStrategy) {
 		File[] all = directory.ListFiles();
 		if (all == null) {
 			return NoEntries;

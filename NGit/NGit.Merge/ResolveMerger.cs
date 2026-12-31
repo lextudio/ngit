@@ -18,7 +18,6 @@ using Sharpen;
 using AbstractTreeIterator = NGit.Treewalk.AbstractTreeIterator;
 using Attribute = NGit.Attributes.Attribute;
 using Attributes = NGit.Attributes.Attributes;
-using AttributesNodeProvider = NGit.Attributes.AttributesNodeProvider;
 using BinaryBlobException = NGit.Errors.BinaryBlobException;
 using CanonicalTreeParser = NGit.Treewalk.CanonicalTreeParser;
 using CheckoutLimiter = NGit.Internal.Util.CheckoutLimiter;
@@ -35,6 +34,7 @@ using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
 using DirCacheEntry = NGit.Dircache.DirCacheEntry;
 using EolStreamTypeUtil = NGit.Util.Io.EolStreamTypeUtil;
 using FileMode = NGit.FileMode;
+using IAttributesNodeProvider = NGit.Attributes.IAttributesNodeProvider;
 using IndexWriteException = NGit.Errors.IndexWriteException;
 using JGitText = NGit.Internal.JGitText;
 using LfsFactory = NGit.Util.LfsFactory;
@@ -437,7 +437,7 @@ public class ResolveMerger : ThreeWayMerger {
 		/// <param name="smudgeCommand">for formatting the content</param>
 		/// <param name="path">of the file to be updated, relative to the working tree</param>
 		/// <exception cref="System.IO.IOException">if the file cannot be updated</exception>
-		public virtual void UpdateFileWithContent(DirCacheCheckout.StreamSupplier inputStream, CoreConfig.EolStreamType streamType, string smudgeCommand, string path) {
+		public virtual void UpdateFileWithContent(DirCacheCheckout.IStreamSupplier inputStream, CoreConfig.EolStreamType streamType, string smudgeCommand, string path) {
 			if (inCore) {
 				return;
 			}
@@ -459,7 +459,7 @@ public class ResolveMerger : ThreeWayMerger {
 		///             <see cref="ResolveMerger.WorkTreeUpdater.UpdateFileWithContent"/>
 		///             instead
 		/// </remarks>
-		public virtual void UpdateFileWithContent(DirCacheCheckout.StreamSupplier inputStream, CoreConfig.EolStreamType streamType, string smudgeCommand, string path, File file) {
+		public virtual void UpdateFileWithContent(DirCacheCheckout.IStreamSupplier inputStream, CoreConfig.EolStreamType streamType, string smudgeCommand, string path, File file) {
 			UpdateFileWithContent(inputStream, streamType, smudgeCommand, path);
 		}
 
@@ -627,8 +627,8 @@ public class ResolveMerger : ThreeWayMerger {
 	/// </summary>
 	private global::NGit.Merge.ContentMergeStrategy contentStrategy = global::NGit.Merge.ContentMergeStrategy.Conflict;
 
-	/// <summary>The <see cref="AttributesNodeProvider"/> to use while merging trees.</summary>
-	protected internal AttributesNodeProvider attributesNodeProvider;
+	/// <summary>The <see cref="IAttributesNodeProvider"/> to use while merging trees.</summary>
+	protected internal IAttributesNodeProvider attributesNodeProvider;
 
 	private static MergeAlgorithm GetMergeAlgorithm(Config config) {
 		DiffAlgorithm.SupportedAlgorithm diffAlg = config.GetEnum<DiffAlgorithm.SupportedAlgorithm>(ConfigConstants.ConfigDiffSection, null, ConfigConstants.ConfigKeyAlgorithm, DiffAlgorithm.SupportedAlgorithm.Histogram);
@@ -742,7 +742,7 @@ public class ResolveMerger : ThreeWayMerger {
 	///            outside of the scope of the method invocation
 	/// </param>
 	/// <exception cref="System.IO.IOException">if the <see cref="DirCacheCheckout.CheckoutMetadata"/> cannot be determined</exception>
-	protected internal virtual void AddToCheckout(string path, DirCacheEntry entry, MergeAttributes attributes) {
+	protected internal virtual void AddToCheckout(string path, DirCacheEntry entry, IMergeAttributes attributes) {
 		CoreConfig.EolStreamType cleanupStreamType = workTreeUpdater.DetectCheckoutStreamType(attributes.Ours());
 		string cleanupSmudgeCommand = tw.GetSmudgeCommand(attributes.Ours());
 		CoreConfig.EolStreamType checkoutStreamType = workTreeUpdater.DetectCheckoutStreamType(attributes.Theirs());
@@ -814,7 +814,7 @@ public class ResolveMerger : ThreeWayMerger {
 	/// override unsaved data.</description></item>
 	/// </list>
 	/// </remarks>
-	protected internal virtual bool ProcessEntry(CanonicalTreeParser @base, CanonicalTreeParser ours, CanonicalTreeParser theirs, DirCacheBuildIterator index, WorkingTreeIterator work, bool ignoreConflicts, MergeAttributes attributes) {
+	protected internal virtual bool ProcessEntry(CanonicalTreeParser @base, CanonicalTreeParser ours, CanonicalTreeParser theirs, DirCacheBuildIterator index, WorkingTreeIterator work, bool ignoreConflicts, IMergeAttributes attributes) {
 		enterSubtree = true;
 		int modeO = tw.GetRawMode(TOurs);
 		int modeT = tw.GetRawMode(TTheirs);
@@ -1191,7 +1191,7 @@ public class ResolveMerger : ThreeWayMerger {
 	/// <returns>the result of the content merge</returns>
 	/// <exception cref="BinaryBlobException">if any of the blobs looks like a binary blob</exception>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	private MergeResult ContentMerge(CanonicalTreeParser @base, CanonicalTreeParser ours, CanonicalTreeParser theirs, MergeAttributes attributes, global::NGit.Merge.ContentMergeStrategy strategy) {
+	private MergeResult ContentMerge(CanonicalTreeParser @base, CanonicalTreeParser ours, CanonicalTreeParser theirs, IMergeAttributes attributes, global::NGit.Merge.ContentMergeStrategy strategy) {
 		// TW: The attributes here are used to determine the LFS smudge filter.
 		// Is doing a content merge on LFS items really a good idea??
 		RawText baseText = @base == null ? RawText.EmptyText : GetRawText(@base.GetEntryObjectId(), attributes.Base());
@@ -1486,9 +1486,9 @@ public class ResolveMerger : ThreeWayMerger {
 		this.workingTreeIterator = workingTreeIterator;
 	}
 
-	/// <summary>Sets the <see cref="AttributesNodeProvider"/> to be used by this merger.</summary>
+	/// <summary>Sets the <see cref="IAttributesNodeProvider"/> to be used by this merger.</summary>
 	/// <param name="attributesNodeProvider">the attributeNodeProvider to set</param>
-	public virtual void SetAttributesNodeProvider(AttributesNodeProvider attributesNodeProvider) {
+	public virtual void SetAttributesNodeProvider(IAttributesNodeProvider attributesNodeProvider) {
 		this.attributesNodeProvider = attributesNodeProvider;
 	}
 
@@ -1588,7 +1588,7 @@ public class ResolveMerger : ThreeWayMerger {
 	protected internal virtual bool MergeTreeWalk(TreeWalk treeWalk, bool ignoreConflicts) {
 		bool hasWorkingTreeIterator = tw.TreeCount > TFile;
 		bool hasAttributeNodeProvider = treeWalk.AttributesNodeProvider != null;
-		MergeAttributes attributes = hasAttributeNodeProvider ? new ResolveMerger.CurrentTreeWalkEntryMergeAttributes(treeWalk) : MergeAttributes.NoAttributes;
+		IMergeAttributes attributes = hasAttributeNodeProvider ? new ResolveMerger.CurrentTreeWalkEntryMergeAttributes(treeWalk) : IMergeAttributes.NoAttributes;
 		while (treeWalk.Next()) {
 			if (!ProcessEntry(treeWalk.GetTree<CanonicalTreeParser>(TBase, typeof(CanonicalTreeParser)), treeWalk.GetTree<CanonicalTreeParser>(TOurs, typeof(CanonicalTreeParser)), treeWalk.GetTree<CanonicalTreeParser>(TTheirs, typeof(CanonicalTreeParser)), treeWalk.GetTree<DirCacheBuildIterator>(TIndex, typeof(DirCacheBuildIterator)), hasWorkingTreeIterator ? treeWalk.GetTree<WorkingTreeIterator>(TFile, typeof(WorkingTreeIterator)) : null, ignoreConflicts, attributes)) {
 				workTreeUpdater.RevertModifiedFiles();
@@ -1605,7 +1605,7 @@ public class ResolveMerger : ThreeWayMerger {
 	// Attributes of the current path only when requested. When the TreeWalk
 	// advances to the next entry, the mapping of tree index -> cached
 	// attributes is also cleared
-	internal sealed class CurrentTreeWalkEntryMergeAttributes : MergeAttributes {
+	internal sealed class CurrentTreeWalkEntryMergeAttributes : IMergeAttributes {
 		internal readonly TreeWalk walk;
 
 		public CurrentTreeWalkEntryMergeAttributes(TreeWalk treeWalk) {

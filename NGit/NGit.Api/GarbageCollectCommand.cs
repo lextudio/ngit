@@ -19,10 +19,10 @@ using GcConfig = NGit.GcConfig;
 using GitAPIException = NGit.Api.Errors.GitAPIException;
 using GitDateParser = NGit.Util.GitDateParser;
 using GitTimeParser = NGit.Util.GitTimeParser;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using PackConfig = NGit.Storage.Pack.PackConfig;
-using ProgressMonitor = NGit.ProgressMonitor;
 using StoredConfig = NGit.StoredConfig;
 
 /// <summary>
@@ -45,7 +45,7 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 	/// </summary>
 	[Sharpen.JavaName("DEFAULT_GC_AGGRESSIVE_WINDOW")] public const int DefaultGcAggressiveWindow = 250;
 
-	private ProgressMonitor monitor;
+	private IProgressMonitor monitor;
 
 	private Instant expire;
 
@@ -65,7 +65,7 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 	/// <summary>Set progress monitor</summary>
 	/// <param name="monitor">a progress monitor</param>
 	/// <returns>this instance</returns>
-	public virtual GarbageCollectCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual GarbageCollectCommand SetProgressMonitor(IProgressMonitor monitor) {
 		this.monitor = monitor;
 		return this;
 	}

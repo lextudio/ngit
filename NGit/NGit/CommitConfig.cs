@@ -20,7 +20,7 @@ using StringUtils = NGit.Util.StringUtils;
 /// <summary>The standard "commit" configuration parameters.</summary>
 public class CommitConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<CommitConfig> Key = new Config.SectionParserLambda<CommitConfig>((a0_) => new CommitConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.ISectionParser<CommitConfig> Key = new Config.SectionParserLambda<CommitConfig>((a0_) => new CommitConfig(a0_));
 
 	[Sharpen.JavaName("CUT")] private const string Cut = " ------------------------ >8 ------------------------\n";
 
@@ -28,7 +28,7 @@ public class CommitConfig {
 	[Sharpen.JavaName("COMMENT_CHARS")] private static readonly char[] CommentChars = new char[] { '#', ';', '@', '!', '$', '%', '^', '&', '|', ':' };
 
 	/// <summary>How to clean up commit messages when committing.</summary>
-	public class CleanupMode : Sharpen.Enum, Config.ConfigEnum {
+	public class CleanupMode : Sharpen.Enum, Config.IConfigEnum {
 		/// <summary><see cref="CommitConfig.CleanupMode.Whitespace"/>, additionally remove comment lines.</summary>
 		[Sharpen.JavaName("STRIP")] public static readonly CleanupMode Strip = (CleanupMode)new CleanupMode().Init("STRIP", 0);
 

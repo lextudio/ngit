@@ -13,10 +13,10 @@ using Sharpen;
 using Base64 = NGit.Util.Base64;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using Readable = SshdSharp.Common.Util.Readable;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IReadable = SshdSharp.Common.Util.IReadable;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
 /// <summary>Simple HTTP proxy connector using Basic Authentication.</summary>
@@ -33,13 +33,13 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 	/// </summary>
 	[Sharpen.JavaName("MAX_REPLY_LENGTH")] private const int MaxReplyLength = 32 * 1024;
 
-	private HttpClientConnector.HttpAuthenticationHandler basic;
+	private HttpClientConnector.IHttpAuthenticationHandler basic;
 
-	private List<HttpClientConnector.HttpAuthenticationHandler> availableAuthentications;
+	private List<HttpClientConnector.IHttpAuthenticationHandler> availableAuthentications;
 
-	private Iterator<HttpClientConnector.HttpAuthenticationHandler> clientAuthentications;
+	private Iterator<HttpClientConnector.IHttpAuthenticationHandler> clientAuthentications;
 
-	private HttpClientConnector.HttpAuthenticationHandler authenticator;
+	private HttpClientConnector.IHttpAuthenticationHandler authenticator;
 
 	private bool ongoing;
 
@@ -65,24 +65,24 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 	/// <param name="proxyPassword">to authenticate at the proxy with</param>
 	public HttpClientConnector(InetSocketAddress proxyAddress, InetSocketAddress remoteAddress, string proxyUser, char[] proxyPassword) : base(proxyAddress, remoteAddress, proxyUser, proxyPassword) {
 		basic = new HttpClientConnector.HttpBasicAuthentication(this);
-		availableAuthentications = new ArrayList<HttpClientConnector.HttpAuthenticationHandler>(2);
+		availableAuthentications = new ArrayList<HttpClientConnector.IHttpAuthenticationHandler>(2);
 		availableAuthentications.Add(basic);
 		clientAuthentications = availableAuthentications.Iterator();
 		data = new Accumulator(MaxReplyLength, new byte[] { unchecked((byte)('\r')), unchecked((byte)('\n')), unchecked((byte)('\r')), unchecked((byte)('\n')) }, SshdText.Get().proxyHttpHeadersTooLong);
 	}
 
 	private void Close() {
-		HttpClientConnector.HttpAuthenticationHandler current = authenticator;
+		HttpClientConnector.IHttpAuthenticationHandler current = authenticator;
 		authenticator = null;
 		if (current != null) {
 			current.Close();
 		}
 	}
 
-	public override void SendClientProxyMetadata(ClientSession sshSession) {
+	public override void SendClientProxyMetadata(IClientSession sshSession) {
 		Init(sshSession);
-		IoSession session = sshSession.IoSession;
-		session.AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((_) => Close()));
+		IIoSession session = sshSession.IoSession;
+		session.AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((_) => Close()));
 		StringBuilder msg = Connect();
 		if ((proxyUser != null && !proxyUser.IsEmpty()) || (proxyPassword != null && proxyPassword.Length > 0)) {
 			authenticator = basic;
@@ -102,7 +102,7 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 		}
 	}
 
-	private void Send(StringBuilder msg, IoSession session) {
+	private void Send(StringBuilder msg, IIoSession session) {
 		byte[] toSend = Eol(msg).ToString().GetBytes(StandardCharsets.US_ASCII);
 		Buffer buffer = new ByteArrayBuffer(toSend.Length, false);
 		buffer.PutRawBytes(toSend);
@@ -125,7 +125,7 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 		return msg.Append('\r').Append('\n');
 	}
 
-	public override void MessageReceived(IoSession session, Readable buffer) {
+	public override void MessageReceived(IIoSession session, IReadable buffer) {
 		try {
 			if (!data.Accumulate(buffer)) {
 				// Need more input
@@ -161,7 +161,7 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 		}
 	}
 
-	private bool HandleMessage(IoSession session, List<string> reply) {
+	private bool HandleMessage(IIoSession session, List<string> reply) {
 		if (reply.IsEmpty() || reply.Get(0).IsEmpty()) {
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxyHttpUnexpectedReply, proxyAddress, "<empty>"));
 			//$NON-NLS-1$
@@ -200,7 +200,7 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 		}
 	}
 
-	private HttpClientConnector.HttpAuthenticationHandler SelectProtocol(List<AuthenticationChallenge> challenges, HttpClientConnector.HttpAuthenticationHandler current) {
+	private HttpClientConnector.IHttpAuthenticationHandler SelectProtocol(List<AuthenticationChallenge> challenges, HttpClientConnector.IHttpAuthenticationHandler current) {
 		if (current != null && !current.IsDone) {
 			AuthenticationChallenge challenge = GetByName(challenges, current.Name);
 			if (challenge != null) {
@@ -213,7 +213,7 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 			current.Close();
 		}
 		while (clientAuthentications.HasNext()) {
-			HttpClientConnector.HttpAuthenticationHandler next = clientAuthentications.Next();
+			HttpClientConnector.IHttpAuthenticationHandler next = clientAuthentications.Next();
 			if (!next.IsDone) {
 				AuthenticationChallenge challenge = GetByName(challenges, next.Name);
 				if (challenge != null) {
@@ -230,12 +230,13 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 		return challenges.Stream().Filter(new PredicateLambda<AuthenticationChallenge>((c) => c.Mechanism.EqualsIgnoreCase(name))).FindFirst().OrElse(null);
 	}
 
-	internal interface HttpAuthenticationHandler : global::NGit.Internal.Transport.Sshd.Auth.AuthenticationHandler<AuthenticationChallenge, string> {
+	[Sharpen.JavaName("HttpAuthenticationHandler")]
+	internal interface IHttpAuthenticationHandler : global::NGit.Internal.Transport.Sshd.Auth.IAuthenticationHandler<AuthenticationChallenge, string> {
 		string Name { get; }
 	}
 
 	/// <seealso href="https://tools.ietf.org/html/rfc7617"/>
-	internal class HttpBasicAuthentication : global::NGit.Internal.Transport.Sshd.Auth.BasicAuthentication<AuthenticationChallenge, string>, HttpClientConnector.HttpAuthenticationHandler {
+	internal class HttpBasicAuthentication : global::NGit.Internal.Transport.Sshd.Auth.BasicAuthentication<AuthenticationChallenge, string>, HttpClientConnector.IHttpAuthenticationHandler {
 		internal bool asked;
 
 		public HttpBasicAuthentication(HttpClientConnector outer_) : base(outer_.proxyAddress, outer_.proxyUser, outer_.proxyPassword) {

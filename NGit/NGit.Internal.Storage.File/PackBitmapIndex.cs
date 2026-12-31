@@ -19,15 +19,16 @@ using SilentFileInputStream = NGit.Util.Io.SilentFileInputStream;
 /// <summary>
 /// Logical representation of the bitmap data stored in the pack index.
 /// <see cref="ObjectId"/>s are encoded as a single integer in the
-/// range [0, <see cref="PackBitmapIndex.GetObjectCount"/>). Compressed bitmaps are available at
+/// range [0, <see cref="IPackBitmapIndex.GetObjectCount"/>). Compressed bitmaps are available at
 /// certain <c>ObjectId</c>s, which represent all of the objects reachable from
 /// that <c>ObjectId</c> (include the <c>ObjectId</c> itself). The meaning of
-/// the positions in the bitmaps can be decoded using <see cref="PackBitmapIndex.GetObject"/> and
-/// <see cref="PackBitmapIndex.OfObjectType"/>. Furthermore,
-/// <see cref="PackBitmapIndex.FindPosition"/> can be used to build other bitmaps that a
+/// the positions in the bitmaps can be decoded using <see cref="IPackBitmapIndex.GetObject"/> and
+/// <see cref="IPackBitmapIndex.OfObjectType"/>. Furthermore,
+/// <see cref="IPackBitmapIndex.FindPosition"/> can be used to build other bitmaps that a
 /// compatible with the encoded bitmaps available from the index.
 /// </summary>
-public interface PackBitmapIndex {
+[Sharpen.JavaName("PackBitmapIndex")]
+public interface IPackBitmapIndex {
 	/// <summary>Flag bit denoting the bitmap should be reused during index creation.</summary>
 	[Sharpen.JavaName("FLAG_REUSE")] public const int FlagReuse = 1;
 
@@ -43,11 +44,11 @@ public interface PackBitmapIndex {
 	/// implementation for that format will be constructed and returned to the
 	/// caller. The file may or may not be held open by the returned instance.
 	/// </remarks>
-	public static PackBitmapIndex Open(File idxFile, PackIndex packIndex, PackReverseIndex reverseIndex) {
+	public static IPackBitmapIndex Open(File idxFile, IPackIndex packIndex, IPackReverseIndex reverseIndex) {
 		using (SilentFileInputStream fd = new SilentFileInputStream(idxFile))
 		{
 			try {
-				return PackBitmapIndex.Read(fd, packIndex, reverseIndex);
+				return IPackBitmapIndex.Read(fd, packIndex, reverseIndex);
 			}
 			catch (System.IO.IOException ioe) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unreadablePackIndex, idxFile.GetAbsolutePath()), ioe);
@@ -71,7 +72,7 @@ public interface PackBitmapIndex {
 	/// implementation for that format will be constructed and returned to the
 	/// caller. The file may or may not be held open by the returned instance.
 	/// </remarks>
-	public static PackBitmapIndex Read(InputStream fd, PackIndex packIndex, PackReverseIndex reverseIndex) {
+	public static IPackBitmapIndex Read(InputStream fd, IPackIndex packIndex, IPackReverseIndex reverseIndex) {
 		return new PackBitmapIndexV1(fd, packIndex, reverseIndex);
 	}
 
@@ -95,7 +96,7 @@ public interface PackBitmapIndex {
 	/// implementation for that format will be constructed and returned to the
 	/// caller. The file may or may not be held open by the returned instance.
 	/// </remarks>
-	public static PackBitmapIndex Read(InputStream fd, PackBitmapIndex.SupplierWithIOException<PackIndex> packIndexSupplier, PackBitmapIndex.SupplierWithIOException<PackReverseIndex> reverseIndexSupplier, bool loadParallelRevIndex) {
+	public static IPackBitmapIndex Read(InputStream fd, IPackBitmapIndex.ISupplierWithIOException<IPackIndex> packIndexSupplier, IPackBitmapIndex.ISupplierWithIOException<IPackReverseIndex> reverseIndexSupplier, bool loadParallelRevIndex) {
 		return new PackBitmapIndexV1(fd, packIndexSupplier, reverseIndexSupplier, loadParallelRevIndex);
 	}
 
@@ -182,16 +183,17 @@ public interface PackBitmapIndex {
 
 	/// <summary>Supplier that propagates IOException.</summary>
 	/// <typeparam name="T">
-	/// the return type which is expected from <see cref="PackBitmapIndex.SupplierWithIOException{T}.Get"/>
+	/// the return type which is expected from <see cref="IPackBitmapIndex.ISupplierWithIOException{T}.Get"/>
 	/// </typeparam>
-	public interface SupplierWithIOException<out T> {
+	[Sharpen.JavaName("SupplierWithIOException")]
+	public interface ISupplierWithIOException<out T> {
 		/// <summary>Get result.</summary>
 		/// <returns>result</returns>
 		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 		T Get();
 	}
 
-	public sealed class SupplierWithIOExceptionLambda<T>(System.Func<T> body) : SupplierWithIOException<T> {
+	public sealed class SupplierWithIOExceptionLambda<T>(System.Func<T> body) : ISupplierWithIOException<T> {
 		public T Get() {
 			return body();
 		}

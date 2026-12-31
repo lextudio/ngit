@@ -15,6 +15,8 @@ namespace NGit.Transport;
 
 using Sharpen;
 using IO = NGit.Util.IO;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using MissingBundlePrerequisiteException = NGit.Errors.MissingBundlePrerequisiteException;
 using MissingObjectException = NGit.Errors.MissingObjectException;
@@ -23,9 +25,7 @@ using ObjectId = NGit.ObjectId;
 using ObjectIdRef = NGit.ObjectIdRef;
 using ObjectInserter = NGit.ObjectInserter;
 using PackProtocolException = NGit.Errors.PackProtocolException;
-using ProgressMonitor = NGit.ProgressMonitor;
 using RawParseUtils = NGit.Util.RawParseUtils;
-using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFlag = NGit.Revwalk.RevFlag;
 using RevObject = NGit.Revwalk.RevObject;
@@ -34,7 +34,7 @@ using TransportException = NGit.Errors.TransportException;
 
 /// <summary>
 /// Fetch connection for bundle based classes. It used by
-/// instances of <see cref="TransportBundle"/>
+/// instances of <see cref="ITransportBundle"/>
 /// </summary>
 internal class BundleFetchConnection : BaseFetchConnection {
 	private readonly Transport transport;
@@ -45,7 +45,7 @@ internal class BundleFetchConnection : BaseFetchConnection {
 
 	private string lockMessage;
 
-	private PackLock packLock;
+	private IPackLock packLock;
 
 	internal BundleFetchConnection(Transport transportBundle, InputStream src) {
 		transport = transportBundle;
@@ -75,7 +75,7 @@ internal class BundleFetchConnection : BaseFetchConnection {
 
 	private int ReadSignature() {
 		string rev = ReadLine(new byte[1024]);
-		if (TransportBundle.V2BundleSignature.Equals(rev)) {
+		if (ITransportBundle.V2BundleSignature.Equals(rev)) {
 			return 2;
 		}
 		throw new TransportException(transport.uri, JGitText.Get().notABundle);
@@ -83,7 +83,7 @@ internal class BundleFetchConnection : BaseFetchConnection {
 
 	private void ReadBundleV2() {
 		byte[] hdrbuf = new byte[1024];
-		LinkedHashMap<string, Ref> avail = new LinkedHashMap<string, Ref>();
+		LinkedHashMap<string, IRef> avail = new LinkedHashMap<string, IRef>();
 		for (; ; ) {
 			string line = ReadLine(hdrbuf);
 			if (line.Length == 0) {
@@ -100,7 +100,7 @@ internal class BundleFetchConnection : BaseFetchConnection {
 			}
 			string name = line.SubstringTo(41, line.Length);
 			ObjectId id_1 = ObjectId.FromString(line.SubstringTo(0, 40));
-			Ref prior = avail.Put(name, new ObjectIdRef.Unpeeled(Ref.Storage.Network, name, id_1));
+			IRef prior = avail.Put(name, new ObjectIdRef.Unpeeled(IRef.Storage.Network, name, id_1));
 			if (prior != null) {
 				throw DuplicateAdvertisement(name);
 			}
@@ -140,7 +140,7 @@ internal class BundleFetchConnection : BaseFetchConnection {
 		return false;
 	}
 
-	protected internal override void DoFetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have) {
+	protected internal override void DoFetch(IProgressMonitor monitor, Collection<IRef> want, Set<ObjectId> have) {
 		VerifyPrerequisites();
 		try {
 			using (ObjectInserter ins = transport.local.NewObjectInserter())
@@ -167,12 +167,12 @@ internal class BundleFetchConnection : BaseFetchConnection {
 		lockMessage = message;
 	}
 
-	public override Collection<PackLock> PackLocks {
+	public override Collection<IPackLock> PackLocks {
 		get {
 			if (packLock != null) {
-				return Collections.Singleton<PackLock>(packLock);
+				return Collections.Singleton<IPackLock>(packLock);
 			}
-			return Collections.EmptyList<PackLock>();
+			return Collections.EmptyList<IPackLock>();
 		}
 	}
 
@@ -207,14 +207,14 @@ internal class BundleFetchConnection : BaseFetchConnection {
 			if (!missing.IsEmpty()) {
 				throw new MissingBundlePrerequisiteException(transport.uri, missing);
 			}
-			List<Ref> localRefs;
+			List<IRef> localRefs;
 			try {
 				localRefs = transport.local.RefDatabase.GetRefs();
 			}
 			catch (System.IO.IOException e) {
 				throw new TransportException(transport.uri, e.Message, e);
 			}
-			foreach (Ref r in localRefs) {
+			foreach (IRef r in localRefs) {
 				try {
 					rw.MarkStart(rw.ParseCommit(r.ObjectId));
 				}

@@ -10,7 +10,7 @@
 namespace NGit.Util;
 
 using Sharpen;
-using Ref = NGit.Ref;
+using IRef = NGit.IRef;
 using RefComparator = NGit.RefComparator;
 
 /// <summary>Specialized variant of an ArrayList to support a <c>RefDatabase</c>.</summary>
@@ -26,12 +26,12 @@ using RefComparator = NGit.RefComparator;
 /// list, leaving <c>this</c> unmodified. As a result we cannot easily implement
 /// the <c>java.util.List</c> interface contract.</para>
 /// </remarks>
-public class RefList<T> : Iterable<Ref> where T : Ref {
-	internal readonly Ref[] list;
+public class RefList<T> : Iterable<IRef> where T : IRef {
+	internal readonly IRef[] list;
 
 	internal readonly int cnt;
 
-	internal RefList(Ref[] list, int cnt) {
+	internal RefList(IRef[] list, int cnt) {
 		this.list = list;
 		this.cnt = cnt;
 	}
@@ -43,7 +43,7 @@ public class RefList<T> : Iterable<Ref> where T : Ref {
 		this.cnt = src.cnt;
 	}
 
-	internal sealed class Iterator_1 : global::Sharpen.Iterator<Ref> {
+	internal sealed class Iterator_1 : global::Sharpen.Iterator<IRef> {
 		internal Iterator_1(RefList<T> outer_) {
 			this.outer_ = outer_;
 		}
@@ -54,7 +54,7 @@ public class RefList<T> : Iterable<Ref> where T : Ref {
 			return idx < outer_.cnt;
 		}
 
-		public Ref Next() {
+		public IRef Next() {
 			if (idx < outer_.cnt) {
 				return outer_.list[idx++];
 			}
@@ -68,15 +68,15 @@ public class RefList<T> : Iterable<Ref> where T : Ref {
 		internal readonly RefList<T> outer_;
 	}
 
-	public virtual global::Sharpen.Iterator<Ref> Iterator() {
+	public virtual global::Sharpen.Iterator<IRef> Iterator() {
 		return new Iterator_1(this);
 	}
 
 	/// <summary>Cast <c>this</c> as an immutable, standard <c>java.util.List</c>.</summary>
 	/// <returns><c>this</c> as an immutable, standard <c>java.util.List</c>.</returns>
-	public List<Ref> AsList() {
-		List<Ref> r = Arrays.AsList<Ref>(list).SubList(0, cnt);
-		return Collections.UnmodifiableList<Ref>(r);
+	public List<IRef> AsList() {
+		List<IRef> r = Arrays.AsList<IRef>(list).SubList(0, cnt);
+		return Collections.UnmodifiableList<IRef>(r);
 	}
 
 	/// <summary>Get number of items in this list.</summary>
@@ -162,7 +162,7 @@ public class RefList<T> : Iterable<Ref> where T : Ref {
 	/// method copies the entire list, it runs in O(N) time.
 	/// </remarks>
 	public RefList<T> Set(int idx, T @ref) {
-		Ref[] newList = new Ref[cnt];
+		IRef[] newList = new IRef[cnt];
 		JavaSystem.Arraycopy(list, 0, newList, 0, cnt);
 		newList[idx] = @ref;
 		return new RefList<T>(newList, cnt);
@@ -184,7 +184,7 @@ public class RefList<T> : Iterable<Ref> where T : Ref {
 		if (idx < 0) {
 			idx = -(idx + 1);
 		}
-		Ref[] newList = new Ref[cnt + 1];
+		IRef[] newList = new IRef[cnt + 1];
 		if (0 < idx) {
 			JavaSystem.Arraycopy(list, 0, newList, 0, idx);
 		}
@@ -206,7 +206,7 @@ public class RefList<T> : Iterable<Ref> where T : Ref {
 		if (cnt == 1) {
 			return RefList.EmptyList<T>();
 		}
-		Ref[] newList = new Ref[cnt - 1];
+		IRef[] newList = new IRef[cnt - 1];
 		if (0 < idx) {
 			JavaSystem.Arraycopy(list, 0, newList, 0, idx);
 		}
@@ -252,22 +252,22 @@ public static class RefList {
 	/// <summary>Create an empty unmodifiable reference list.</summary>
 	/// <typeparam name="T">type of reference being stored.</typeparam>
 	/// <returns>an empty unmodifiable reference list.</returns>
-	public static RefList<T> EmptyList<T>() where T : Ref {
-		return new RefList<T>(new Ref[0], 0);
+	public static RefList<T> EmptyList<T>() where T : IRef {
+		return new RefList<T>(new IRef[0], 0);
 	}
 
 	/// <summary>The same references as another list.</summary>
 	/// <param name="other">the list</param>
 	/// <returns>a list of the type</returns>
-	public static RefList<Ref> Of<T0_>(RefList<T0_> other) where T0_ : class, Ref {
-		return new RefList<Ref>(other.list, other.cnt);
+	public static RefList<IRef> Of<T0_>(RefList<T0_> other) where T0_ : class, IRef {
+		return new RefList<IRef>(other.list, other.cnt);
 	}
 
-	/// <summary>Create a <c>Collector</c> for <see cref="Ref"/>.</summary>
+	/// <summary>Create a <c>Collector</c> for <see cref="IRef"/>.</summary>
 	/// <typeparam name="T">type of reference being stored.</typeparam>
 	/// <param name="mergeFunction">if specified the result will be sorted and deduped.</param>
-	/// <returns><c>Collector</c> for <see cref="Ref"/></returns>
-	public static Collector<T, object, RefList<T>> ToRefList<T>(BinaryOperator<T> mergeFunction) where T : Ref {
+	/// <returns><c>Collector</c> for <see cref="IRef"/></returns>
+	public static Collector<T, object, RefList<T>> ToRefList<T>(BinaryOperator<T> mergeFunction) where T : IRef {
 		return Collector.Of<T, RefList.Builder<T>, RefList<T>>(new SupplierLambda<RefList.Builder<T>>(() => new RefList.Builder<T>()), new BiConsumerLambda<RefList.Builder<T>, T>((arg0, arg1) => arg0.Add(arg1)), new BinaryOperatorLambda<RefList.Builder<T>>((b1, b2) => {
 			RefList.Builder<T> b = new RefList.Builder<T>();
 			b.AddAll(b1);
@@ -284,8 +284,8 @@ public static class RefList {
 
 	/// <summary>Builder to facilitate fast construction of an immutable RefList.</summary>
 	/// <typeparam name="T">type of reference being stored.</typeparam>
-	public class Builder<T> where T : Ref {
-		internal Ref[] list;
+	public class Builder<T> where T : IRef {
+		internal IRef[] list;
 
 		internal int size;
 
@@ -299,7 +299,7 @@ public static class RefList {
 		///            <see cref="RefList.Builder{T}"/>.
 		/// </param>
 		public Builder(int capacity) {
-			list = new Ref[JavaMath.Max(capacity, 16)];
+			list = new IRef[JavaMath.Max(capacity, 16)];
 		}
 
 		/// <summary>Get size</summary>
@@ -330,7 +330,7 @@ public static class RefList {
 		/// </remarks>
 		public virtual void Add(T @ref) {
 			if (list.Length == size) {
-				Ref[] n = new Ref[size * 2];
+				IRef[] n = new IRef[size * 2];
 				JavaSystem.Arraycopy(list, 0, n, 0, size);
 				list = n;
 			}
@@ -351,9 +351,9 @@ public static class RefList {
 		/// References must be added in sort order, or the array must be sorted
 		/// after additions are complete using <see cref="RefList.Builder{T}.Sort"/>.
 		/// </remarks>
-		public virtual void AddAll(Ref[] src, int off, int cnt) {
+		public virtual void AddAll(IRef[] src, int off, int cnt) {
 			if (list.Length < size + cnt) {
-				Ref[] n = new Ref[JavaMath.Max(size * 2, size + cnt)];
+				IRef[] n = new IRef[JavaMath.Max(size * 2, size + cnt)];
 				JavaSystem.Arraycopy(list, 0, n, 0, size);
 				list = n;
 			}
@@ -370,7 +370,7 @@ public static class RefList {
 
 		/// <summary>Sort the list's backing array in-place.</summary>
 		public virtual void Sort() {
-			Arrays.Sort<Ref>(list, 0, size, RefComparator.Instance);
+			Arrays.Sort<IRef>(list, 0, size, RefComparator.Instance);
 		}
 
 		/// <summary>Dedupe the refs in place. Must be called after <see cref="RefList.Builder{T}.Sort"/>.</summary>

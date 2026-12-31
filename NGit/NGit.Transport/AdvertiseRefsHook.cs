@@ -44,8 +44,9 @@ namespace NGit.Transport;
 using Sharpen;
 
 /// <summary>Hook to allow callers to take over advertising refs to the client.</summary>
-public interface AdvertiseRefsHook {
-	internal sealed class AdvertiseRefsHook_1 : AdvertiseRefsHook {
+[Sharpen.JavaName("AdvertiseRefsHook")]
+public interface IAdvertiseRefsHook {
+	internal sealed class AdvertiseRefsHook_1 : IAdvertiseRefsHook {
 		internal AdvertiseRefsHook_1() {
 		}
 
@@ -64,7 +65,7 @@ public interface AdvertiseRefsHook {
 	/// see <see cref="UploadPack.SetAdvertisedRefs"/> and
 	/// <see cref="ReceivePack.SetAdvertisedRefs"/>.
 	/// </remarks>
-	[Sharpen.JavaName("DEFAULT")] public static readonly AdvertiseRefsHook Default = new AdvertiseRefsHook_1();
+	[Sharpen.JavaName("DEFAULT")] public static readonly IAdvertiseRefsHook Default = new AdvertiseRefsHook_1();
 
 	/// <summary>Advertise refs for upload-pack.</summary>
 	/// <param name="uploadPack">

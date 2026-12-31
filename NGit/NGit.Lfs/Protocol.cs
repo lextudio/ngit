@@ -16,19 +16,20 @@ using Sharpen;
 /// This interface describes the network protocol used between lfs client and lfs
 /// server
 /// </summary>
-public interface Protocol {
+[Sharpen.JavaName("Protocol")]
+public interface IProtocol {
 	/// <summary>A request sent to an LFS server</summary>
 	public class Request {
 		/// <summary>The operation of this request</summary>
 		public string operation;
 
 		/// <summary>The objects of this request</summary>
-		public List<Protocol.ObjectSpec> objects;
+		public List<IProtocol.ObjectSpec> objects;
 	}
 
 	/// <summary>A response received from an LFS server</summary>
 	public class Response {
-		public List<Protocol.ObjectInfo> objects;
+		public List<IProtocol.ObjectInfo> objects;
 	}
 
 	/// <summary>
@@ -46,11 +47,11 @@ public interface Protocol {
 	/// Describes in a response all actions the LFS server offers for a single
 	/// object
 	/// </summary>
-	public class ObjectInfo : Protocol.ObjectSpec {
-		public Map<string, Protocol.Action> actions;
+	public class ObjectInfo : IProtocol.ObjectSpec {
+		public Map<string, IProtocol.Action> actions;
 
 		// Maps operation to action
-		public Protocol.Error error;
+		public IProtocol.Error error;
 	}
 
 	/// <summary>
@@ -64,7 +65,7 @@ public interface Protocol {
 	}
 
 	/// <summary>An action with an additional expiration timestamp</summary>
-	public class ExpiringAction : Protocol.Action {
+	public class ExpiringAction : IProtocol.Action {
 		/// <summary>Absolute date/time in format "yyyy-MM-dd'T'HH:mm:ss.SSSX"</summary>
 		public string expiresAt;
 
@@ -114,7 +115,7 @@ public interface Protocol {
 	/// <summary>Gson instance for handling this protocol</summary>
 	/// <returns>
 	/// a <c>Gson</c> instance suitable for handling this
-	///         <see cref="Protocol"/>
+	///         <see cref="IProtocol"/>
 	/// </returns>
 	public static global::Sharpen.Gson Gson() {
 		return (new GsonBuilder()).SetFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES).DisableHtmlEscaping().Create();

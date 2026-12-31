@@ -12,16 +12,16 @@ namespace NGit.Api;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using MissingObjectException = NGit.Errors.MissingObjectException;
-using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
 /// <summary>Used to obtain a list of tags.</summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-tag.html"/>
-public class ListTagCommand : GitCommand<List<Ref>> {
+public class ListTagCommand : GitCommand<List<IRef>> {
 	private readonly RevWalk rw;
 
 	private RevCommit commit;
@@ -44,11 +44,11 @@ public class ListTagCommand : GitCommand<List<Ref>> {
 		return this;
 	}
 
-	public override List<Ref> Call() {
+	public override List<IRef> Call() {
 		CheckCallable();
-		List<Ref> tags;
+		List<IRef> tags;
 		try {
-			List<Ref> refList = repo.RefDatabase.GetRefsByPrefix(Constants.RTags);
+			List<IRef> refList = repo.RefDatabase.GetRefsByPrefix(Constants.RTags);
 			if (commit != null) {
 				// if body is retained #getMergedInto needs to access data not
 				// available in commit graph which is slower
@@ -56,7 +56,7 @@ public class ListTagCommand : GitCommand<List<Ref>> {
 				tags = rw.GetMergedInto(commit, refList);
 			}
 			else {
-				tags = new ArrayList<Ref>(refList);
+				tags = new ArrayList<IRef>(refList);
 			}
 		}
 		catch (System.IO.IOException e) {
@@ -65,7 +65,7 @@ public class ListTagCommand : GitCommand<List<Ref>> {
 		finally {
 			rw.Close();
 		}
-		Collections.Sort<Ref>(tags, new ComparatorLambda<Ref>((o1, o2) => o1.Name.CompareToOrdinal(o2.Name)));
+		Collections.Sort<IRef>(tags, new ComparatorLambda<IRef>((o1, o2) => o1.Name.CompareToOrdinal(o2.Name)));
 		SetCallable(false);
 		return tags;
 	}

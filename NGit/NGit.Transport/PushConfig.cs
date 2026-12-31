@@ -17,7 +17,7 @@ using StringUtils = NGit.Util.StringUtils;
 /// <summary>Push section of a Git configuration file.</summary>
 public class PushConfig {
 	/// <summary>Git config values for <c>push.recurseSubmodules</c>.</summary>
-	public class PushRecurseSubmodulesMode : Sharpen.Enum, Config.ConfigEnum {
+	public class PushRecurseSubmodulesMode : Sharpen.Enum, Config.IConfigEnum {
 		/// <summary>
 		/// Verify that all submodule commits that changed in the revisions to be
 		/// pushed are available on at least one remote of the submodule.
@@ -66,7 +66,7 @@ public class PushConfig {
 	}
 
 	/// <summary>Git config values for <c>push.default</c>.</summary>
-	public class PushDefault : Sharpen.Enum, Config.ConfigEnum {
+	public class PushDefault : Sharpen.Enum, Config.IConfigEnum {
 		/// <summary>Do not push if there are no explicit refspecs.</summary>
 		[Sharpen.JavaName("NOTHING")] public static readonly PushDefault Nothing = (PushDefault)new PushDefault().Init("NOTHING", 0);
 

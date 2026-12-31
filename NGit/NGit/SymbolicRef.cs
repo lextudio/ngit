@@ -13,33 +13,33 @@ using Sharpen;
 
 /// <summary>
 /// A reference that indirectly points at another
-/// <see cref="Ref"/>.
+/// <see cref="IRef"/>.
 /// </summary>
 /// <remarks>
 /// A symbolic reference always derives its current value from the target
 /// reference.
 /// </remarks>
-public class SymbolicRef : Ref {
+public class SymbolicRef : IRef {
 	private readonly string name;
 
-	private readonly Ref target;
+	private readonly IRef target;
 
 	private readonly long updateIndex;
 
 	/// <summary>Create a new ref pairing.</summary>
 	/// <param name="refName">name of this ref.</param>
 	/// <param name="target">the ref we reference and derive our value from.</param>
-	public SymbolicRef(string refName, Ref target) {
+	public SymbolicRef(string refName, IRef target) {
 		this.name = refName;
 		this.target = target;
-		this.updateIndex = Ref.UndefinedUpdateIndex;
+		this.updateIndex = IRef.UndefinedUpdateIndex;
 	}
 
 	/// <summary>Create a new ref pairing.</summary>
 	/// <param name="refName">name of this ref.</param>
 	/// <param name="target">the ref we reference and derive our value from.</param>
 	/// <param name="updateIndex">index that increases with each update of the reference</param>
-	public SymbolicRef(string refName, Ref target, long updateIndex) {
+	public SymbolicRef(string refName, IRef target, long updateIndex) {
 		this.name = refName;
 		this.target = target;
 		this.updateIndex = updateIndex;
@@ -49,9 +49,9 @@ public class SymbolicRef : Ref {
 
 	public virtual bool IsSymbolic => true;
 
-	public virtual Ref Leaf {
+	public virtual IRef Leaf {
 		get {
-			Ref dst = Target;
+			IRef dst = Target;
 			while (dst.IsSymbolic) {
 				dst = dst.Target;
 			}
@@ -59,12 +59,12 @@ public class SymbolicRef : Ref {
 		}
 	}
 
-	public virtual Ref Target => target;
+	public virtual IRef Target => target;
 
 	public virtual global::NGit.ObjectId ObjectId => Leaf.ObjectId;
 
-	public virtual Ref.Storage GetStorage() {
-		return Ref.Storage.Loose;
+	public virtual IRef.Storage GetStorage() {
+		return IRef.Storage.Loose;
 	}
 
 	public virtual global::NGit.ObjectId PeeledObjectId => Leaf.PeeledObjectId;
@@ -73,7 +73,7 @@ public class SymbolicRef : Ref {
 
 	public virtual long UpdateIndex {
 		get {
-			if (updateIndex == Ref.UndefinedUpdateIndex) {
+			if (updateIndex == IRef.UndefinedUpdateIndex) {
 				throw new System.NotSupportedException();
 			}
 			return updateIndex;
@@ -83,7 +83,7 @@ public class SymbolicRef : Ref {
 	public override string ToString() {
 		StringBuilder r = new StringBuilder();
 		r.Append("SymbolicRef[");
-		Ref cur = this;
+		IRef cur = this;
 		while (cur.IsSymbolic) {
 			r.Append(cur.Name);
 			r.Append(" -> ");

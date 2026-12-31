@@ -10,14 +10,14 @@
 namespace NGit.Internal.Transport.Connectivity;
 
 using Sharpen;
-using AsyncRevObjectQueue = NGit.Revwalk.AsyncRevObjectQueue;
-using ConnectivityChecker = NGit.Transport.ConnectivityChecker;
 using Constants = NGit.Constants;
+using IAsyncRevObjectQueue = NGit.Revwalk.IAsyncRevObjectQueue;
+using IConnectivityChecker = NGit.Transport.IConnectivityChecker;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 using ObjectWalk = NGit.Revwalk.ObjectWalk;
-using ProgressMonitor = NGit.ProgressMonitor;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
 using RevBlob = NGit.Revwalk.RevBlob;
 using RevCommit = NGit.Revwalk.RevCommit;
@@ -32,9 +32,9 @@ using RevTree = NGit.Revwalk.RevTree;
 /// info.isCheckObjects() is set it will also check that objects referenced by
 /// deltas are either provided or reachable as well.
 /// </summary>
-public sealed class FullConnectivityChecker : ConnectivityChecker {
-	public void CheckConnectivity(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, ProgressMonitor pm) {
-		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.Unknown);
+public sealed class FullConnectivityChecker : IConnectivityChecker {
+	public void CheckConnectivity(IConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, IProgressMonitor pm) {
+		pm.BeginTask(JGitText.Get().countingObjects, IProgressMonitor.Unknown);
 		try {
 			using (ObjectWalk ow = new ObjectWalk(connectivityCheckInfo.Repository))
 			{
@@ -56,7 +56,7 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 	/// <param name="pm">Monitor to publish progress to.</param>
 	/// <returns>true if at least one new node was marked.</returns>
 	/// <exception cref="System.IO.IOException">an error occurred during connectivity checking.</exception>
-	private bool MarkStartAndKnownNodes(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, ObjectWalk ow, Set<ObjectId> haves, ProgressMonitor pm) {
+	private bool MarkStartAndKnownNodes(IConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, ObjectWalk ow, Set<ObjectId> haves, IProgressMonitor pm) {
 		bool markTrees = connectivityCheckInfo.CheckObjects && !connectivityCheckInfo.Parser.BaseObjectIds.IsEmpty;
 		if (connectivityCheckInfo.CheckObjects) {
 			ow.Sort(RevSort.Topo);
@@ -82,7 +82,7 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 		if (!hasInteresting) {
 			return false;
 		}
-		AsyncRevObjectQueue q = ow.ParseAny<ObjectId>(haves, true);
+		IAsyncRevObjectQueue q = ow.ParseAny<ObjectId>(haves, true);
 		try {
 			RevObject o;
 			while ((o = q.Next()) != null) {
@@ -109,7 +109,7 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 	/// <param name="ow">Walk which can also check blobs.</param>
 	/// <param name="pm">Monitor to publish progress to.</param>
 	/// <exception cref="System.IO.IOException">an error occurred during connectivity checking.</exception>
-	private void CheckCommitTree(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, ObjectWalk ow, ProgressMonitor pm) {
+	private void CheckCommitTree(IConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, ObjectWalk ow, IProgressMonitor pm) {
 		RevCommit c;
 		global::NGit.ObjectIdSubclassMap<ObjectId> newObjectIds = connectivityCheckInfo.Parser.NewObjectIds;
 		while ((c = ow.Next()) != null) {
@@ -124,7 +124,7 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 	/// <param name="ow">Walk which can also check blobs.</param>
 	/// <param name="pm">Monitor to publish progress to.</param>
 	/// <exception cref="System.IO.IOException">an error occurred during connectivity checking.</exception>
-	private void CheckObjects(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, ObjectWalk ow, ProgressMonitor pm) {
+	private void CheckObjects(IConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, ObjectWalk ow, IProgressMonitor pm) {
 		RevObject o;
 		global::NGit.ObjectIdSubclassMap<ObjectId> newObjectIds = connectivityCheckInfo.Parser.NewObjectIds;
 		while ((o = ow.NextObject()) != null) {

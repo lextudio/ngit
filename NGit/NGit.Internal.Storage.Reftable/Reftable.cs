@@ -12,7 +12,7 @@ namespace NGit.Internal.Storage.Reftable;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using BlockSource = NGit.Internal.Storage.Io.BlockSource;
-using Ref = NGit.Ref;
+using IRef = NGit.IRef;
 using RefDatabase = NGit.RefDatabase;
 using SymbolicRef = NGit.SymbolicRef;
 
@@ -21,7 +21,7 @@ public abstract class Reftable {
 	/// <summary>References to convert into a reftable</summary>
 	/// <param name="refs">references to convert into a reftable; may be empty.</param>
 	/// <returns>a reader for the supplied references.</returns>
-	public static Reftable From(Collection<Ref> refs) {
+	public static Reftable From(Collection<IRef> refs) {
 		try {
 			ReftableConfig cfg = new ReftableConfig();
 			cfg.IsIndexObjects = false;
@@ -135,7 +135,7 @@ public abstract class Reftable {
 	/// <param name="refName">reference name to find.</param>
 	/// <returns>the reference, or <c>null</c> if not found.</returns>
 	/// <exception cref="System.IO.IOException">if references cannot be read.</exception>
-	public virtual Ref ExactRef(string refName) {
+	public virtual IRef ExactRef(string refName) {
 		using (RefCursor rc = SeekRef(refName))
 		{
 			return rc.Next() ? rc.Ref : null;
@@ -182,15 +182,15 @@ public abstract class Reftable {
 	/// <param name="symref">reference to resolve.</param>
 	/// <returns>resolved <c>symref</c>, or <c>null</c>.</returns>
 	/// <exception cref="System.IO.IOException">if references cannot be read.</exception>
-	public virtual Ref Resolve(Ref symref) {
+	public virtual IRef Resolve(IRef symref) {
 		return Resolve(symref, 0);
 	}
 
-	private Ref Resolve(Ref @ref, int depth) {
+	private IRef Resolve(IRef @ref, int depth) {
 		if (!@ref.IsSymbolic) {
 			return @ref;
 		}
-		Ref dst = @ref.Target;
+		IRef dst = @ref.Target;
 		if (RefDatabase.MaxSymbolicRefDepth <= depth) {
 			return null;
 			// claim it doesn't exist

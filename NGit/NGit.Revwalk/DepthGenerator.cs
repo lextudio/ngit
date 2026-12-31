@@ -16,7 +16,7 @@ using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 
 /// <summary>Only produce commits which are below a specified depth.</summary>
-/// <seealso cref="DepthWalk"/>
+/// <seealso cref="IDepthWalk"/>
 internal class DepthGenerator : Generator {
 	private readonly FIFORevQueue pending;
 
@@ -43,7 +43,7 @@ internal class DepthGenerator : Generator {
 	/// <exception cref="MissingObjectException">if an object is missing</exception>
 	/// <exception cref="IncorrectObjectTypeException">if an object has an unexpected type</exception>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	internal DepthGenerator(DepthWalk w, Generator s) : base(s.firstParent) {
+	internal DepthGenerator(IDepthWalk w, Generator s) : base(s.firstParent) {
 		pending = new FIFORevQueue(firstParent);
 		walk = (RevWalk)w;
 		this.depth = w.Depth;
@@ -62,7 +62,7 @@ internal class DepthGenerator : Generator {
 			if (c.Has(RevFlag.Unshallow)) {
 				unshallowCommits.Add(c);
 			}
-			else if (((DepthWalk.Commit)c).Depth == 0) {
+			else if (((IDepthWalk.Commit)c).Depth == 0) {
 				pending.Add(c);
 			}
 		}
@@ -120,7 +120,7 @@ internal class DepthGenerator : Generator {
 		// reachable by more than one route, we are guaranteed to
 		// arrive by the shortest route first.
 		for (; ; ) {
-			DepthWalk.Commit c = (DepthWalk.Commit)pending.Next();
+			IDepthWalk.Commit c = (IDepthWalk.Commit)pending.Next();
 			if (c == null) {
 				return null;
 			}
@@ -140,7 +140,7 @@ internal class DepthGenerator : Generator {
 					break;
 				}
 				RevCommit p = c.GetParent(i);
-				DepthWalk.Commit dp = (DepthWalk.Commit)p;
+				IDepthWalk.Commit dp = (IDepthWalk.Commit)p;
 				// If no depth has been assigned to this commit, assign
 				// it now.  Since we arrive by the shortest route first,
 				// this depth is guaranteed to be the smallest value that

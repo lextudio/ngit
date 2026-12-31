@@ -15,7 +15,7 @@ using IO = NGit.Util.IO;
 using JGitText = NGit.Internal.JGitText;
 using SilentFileInputStream = NGit.Util.Io.SilentFileInputStream;
 
-/// <summary>Factory for creating instances of <see cref="PackReverseIndex"/>.</summary>
+/// <summary>Factory for creating instances of <see cref="IPackReverseIndex"/>.</summary>
 public sealed class PackReverseIndexFactory {
 	/// <summary>
 	/// Create an in-memory pack reverse index by reading it from the given file
@@ -27,7 +27,7 @@ public sealed class PackReverseIndexFactory {
 	/// <param name="packIndexSupplier">a function to lazily get the corresponding forward index</param>
 	/// <returns>the reverse index instance</returns>
 	/// <exception cref="System.IO.IOException">if reading from the file fails</exception>
-	internal static PackReverseIndex OpenOrCompute(File idxFile, long objectCount, PackBitmapIndex.SupplierWithIOException<PackIndex> packIndexSupplier) {
+	internal static IPackReverseIndex OpenOrCompute(File idxFile, long objectCount, IPackBitmapIndex.ISupplierWithIOException<IPackIndex> packIndexSupplier) {
 		try {
 			using (SilentFileInputStream fd = new SilentFileInputStream(idxFile))
 			{
@@ -49,7 +49,7 @@ public sealed class PackReverseIndexFactory {
 	/// </summary>
 	/// <param name="packIndex">the forward index to compute from</param>
 	/// <returns>the reverse index instance</returns>
-	public static PackReverseIndex ComputeFromIndex(PackIndex packIndex) {
+	public static IPackReverseIndex ComputeFromIndex(IPackIndex packIndex) {
 		return new PackReverseIndexComputed(packIndex);
 	}
 
@@ -62,17 +62,17 @@ public sealed class PackReverseIndexFactory {
 	/// <param name="packIndexSupplier">a function to lazily get the corresponding forward index</param>
 	/// <returns>the reverse index instance</returns>
 	/// <exception cref="System.IO.IOException">if reading from the input stream fails</exception>
-	internal static PackReverseIndex ReadFromFile(InputStream src, long objectCount, PackBitmapIndex.SupplierWithIOException<PackIndex> packIndexSupplier) {
+	internal static IPackReverseIndex ReadFromFile(InputStream src, long objectCount, IPackBitmapIndex.ISupplierWithIOException<IPackIndex> packIndexSupplier) {
 		DigestInputStream digestIn = new DigestInputStream(src, Constants.NewMessageDigest());
-		byte[] magic = new byte[PackReverseIndex.Magic.Length];
+		byte[] magic = new byte[IPackReverseIndex.Magic.Length];
 		IO.ReadFully(digestIn, magic);
-		if (!Arrays.Equals(magic, PackReverseIndex.Magic)) {
-			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().expectedGot, Arrays.ToString(PackReverseIndex.Magic), Arrays.ToString(magic)));
+		if (!Arrays.Equals(magic, IPackReverseIndex.Magic)) {
+			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().expectedGot, Arrays.ToString(IPackReverseIndex.Magic), Arrays.ToString(magic)));
 		}
 		DataInput dataIn = new SimpleDataInput(digestIn);
 		int version = dataIn.ReadInt();
 		switch (version) {
-		case PackReverseIndex.Version1:
+		case IPackReverseIndex.Version1:
 			return new PackReverseIndexV1(digestIn, objectCount, packIndexSupplier);
 		default:
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unsupportedPackReverseIndexVersion, Strings.ValueOf(version)));

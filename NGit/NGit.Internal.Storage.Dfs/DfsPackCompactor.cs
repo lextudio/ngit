@@ -12,17 +12,17 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using CountingOutputStream = NGit.Util.Io.CountingOutputStream;
+using IObjectIdSet = NGit.IObjectIdSet;
+using IPackIndex = NGit.Internal.Storage.File.IPackIndex;
+using IPackReverseIndex = NGit.Internal.Storage.File.IPackReverseIndex;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitText = NGit.Internal.JGitText;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
-using ObjectIdSet = NGit.ObjectIdSet;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
-using PackIndex = NGit.Internal.Storage.File.PackIndex;
-using PackReverseIndex = NGit.Internal.Storage.File.PackReverseIndex;
 using PackStatistics = NGit.Storage.Pack.PackStatistics;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
-using ProgressMonitor = NGit.ProgressMonitor;
 using ReftableCompactor = NGit.Internal.Storage.Reftable.ReftableCompactor;
 using ReftableConfig = NGit.Internal.Storage.Reftable.ReftableConfig;
 using ReftableReader = NGit.Internal.Storage.Reftable.ReftableReader;
@@ -53,7 +53,7 @@ public class DfsPackCompactor {
 
 	private readonly List<DfsReftable> srcReftables;
 
-	private readonly List<ObjectIdSet> exclude;
+	private readonly List<IObjectIdSet> exclude;
 
 	private readonly List<DfsPackDescription> prune;
 
@@ -76,10 +76,11 @@ public class DfsPackCompactor {
 	/// <remarks>
 	/// The hook implementations must not modify the incoming collections.
 	/// Instead, they should return any extra packs to commit or remove in a
-	/// <see cref="DfsPackCompactor.PreCommitHook.Packs"/> record, which the caller will combine with the calculated
+	/// <see cref="DfsPackCompactor.IPreCommitHook.Packs"/> record, which the caller will combine with the calculated
 	/// results.
 	/// </remarks>
-	public interface PreCommitHook {
+	[Sharpen.JavaName("PreCommitHook")]
+	public interface IPreCommitHook {
 		/// <summary>Extra packs to commit and remove as result of the hook execution.</summary>
 		public sealed class Packs {
 			internal readonly List<DfsPackDescription> toCommit;
@@ -102,10 +103,10 @@ public class DfsPackCompactor {
 			}
 
 			public override bool Equals(object o) {
-				if (!(o is DfsPackCompactor.PreCommitHook.Packs)) {
+				if (!(o is DfsPackCompactor.IPreCommitHook.Packs)) {
 					return false;
 				}
-				DfsPackCompactor.PreCommitHook.Packs other = (DfsPackCompactor.PreCommitHook.Packs)o;
+				DfsPackCompactor.IPreCommitHook.Packs other = (DfsPackCompactor.IPreCommitHook.Packs)o;
 				return true && Objects.Equals(toCommit, other.toCommit) && Objects.Equals(toRemove, other.toRemove);
 			}
 
@@ -129,21 +130,21 @@ public class DfsPackCompactor {
 		///         none.
 		/// </returns>
 		/// <exception cref="System.IO.IOException">an error occurred in the hook.</exception>
-		DfsPackCompactor.PreCommitHook.Packs Apply(List<DfsPackDescription> newPacks, Set<DfsPackDescription> removedPacks);
+		DfsPackCompactor.IPreCommitHook.Packs Apply(List<DfsPackDescription> newPacks, Set<DfsPackDescription> removedPacks);
 	}
 
-	public sealed class PreCommitHookLambda(System.Func<List<DfsPackDescription>, Set<DfsPackDescription>, DfsPackCompactor.PreCommitHook.Packs> body) : PreCommitHook {
-		public DfsPackCompactor.PreCommitHook.Packs Apply(List<DfsPackDescription> a0, Set<DfsPackDescription> a1) {
+	public sealed class PreCommitHookLambda(System.Func<List<DfsPackDescription>, Set<DfsPackDescription>, DfsPackCompactor.IPreCommitHook.Packs> body) : IPreCommitHook {
+		public DfsPackCompactor.IPreCommitHook.Packs Apply(List<DfsPackDescription> a0, Set<DfsPackDescription> a1) {
 			return body(a0, a1);
 		}
 	}
 
-	private DfsPackCompactor.PreCommitHook preCommitHook;
+	private DfsPackCompactor.IPreCommitHook preCommitHook;
 
 	/// <summary>Set the pre-commit hook.</summary>
 	/// <param name="hook">pre-commit hook.</param>
 	/// <returns><c>this</c></returns>
-	public virtual DfsPackCompactor SetPreCommitHook(DfsPackCompactor.PreCommitHook hook) {
+	public virtual DfsPackCompactor SetPreCommitHook(DfsPackCompactor.IPreCommitHook hook) {
 		this.preCommitHook = hook;
 		return this;
 	}
@@ -154,7 +155,7 @@ public class DfsPackCompactor {
 		repo = repository;
 		srcPacks = new ArrayList<DfsPackFile>();
 		srcReftables = new ArrayList<DfsReftable>();
-		exclude = new ArrayList<ObjectIdSet>(4);
+		exclude = new ArrayList<IObjectIdSet>(4);
 		prune = new ArrayList<DfsPackDescription>();
 	}
 
@@ -194,7 +195,7 @@ public class DfsPackCompactor {
 	/// <summary>Exclude objects from the compacted pack.</summary>
 	/// <param name="set">objects to not include.</param>
 	/// <returns><c>this</c>.</returns>
-	public virtual DfsPackCompactor Exclude(ObjectIdSet set) {
+	public virtual DfsPackCompactor Exclude(IObjectIdSet set) {
 		exclude.Add(set);
 		return this;
 	}
@@ -204,7 +205,7 @@ public class DfsPackCompactor {
 	/// <returns><c>this</c>.</returns>
 	/// <exception cref="System.IO.IOException">pack index cannot be loaded.</exception>
 	public virtual DfsPackCompactor Exclude(DfsPackFile pack) {
-		ObjectIdSet objectIdSet;
+		IObjectIdSet objectIdSet;
 		using (DfsReader ctx = (DfsReader)repo.NewObjectReader())
 		{
 			objectIdSet = pack.AsObjectIdSet(ctx);
@@ -226,7 +227,7 @@ public class DfsPackCompactor {
 	///            while, depending on the size of the repository.
 	/// </param>
 	/// <exception cref="System.IO.IOException">the packs cannot be compacted.</exception>
-	public virtual void Compact(ProgressMonitor pm) {
+	public virtual void Compact(IProgressMonitor pm) {
 		if (pm == null) {
 			pm = NullProgressMonitor.Instance;
 		}
@@ -241,7 +242,7 @@ public class DfsPackCompactor {
 				List<DfsPackDescription> commit = new ArrayList<DfsPackDescription>(NewPacks);
 				Set<DfsPackDescription> remove = ToPrune();
 				if (preCommitHook != null) {
-					DfsPackCompactor.PreCommitHook.Packs extra = preCommitHook.Apply(commit, remove);
+					DfsPackCompactor.IPreCommitHook.Packs extra = preCommitHook.Apply(commit, remove);
 					if (extra != null) {
 						commit.AddAll(extra.ToCommit());
 						remove.AddAll(extra.ToRemove());
@@ -257,7 +258,7 @@ public class DfsPackCompactor {
 		}
 	}
 
-	private void CompactPacks(DfsReader ctx, ProgressMonitor pm) {
+	private void CompactPacks(DfsReader ctx, IProgressMonitor pm) {
 		DfsObjDatabase objdb = repo.ObjectDatabase;
 		PackConfig pc = new PackConfig(repo);
 		pc.IndexVersion = 2;
@@ -379,7 +380,7 @@ public class DfsPackCompactor {
 		return toPrune;
 	}
 
-	private void AddObjectsToPack(PackWriter pw, DfsReader ctx, ProgressMonitor pm) {
+	private void AddObjectsToPack(PackWriter pw, DfsReader ctx, IProgressMonitor pm) {
 		// Sort packs by description ordering, this places newer packs before
 		// older packs, allowing the PackWriter to be handed newer objects
 		// first and older objects last.
@@ -390,13 +391,13 @@ public class DfsPackCompactor {
 		isBase = rw.NewFlag("IS_BASE");
 		//$NON-NLS-1$
 		List<RevObject> baseObjects = new global::NGit.Util.BlockList<RevObject>();
-		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.Unknown);
+		pm.BeginTask(JGitText.Get().countingObjects, IProgressMonitor.Unknown);
 		foreach (DfsPackFile src in srcPacks) {
 			List<DfsPackCompactor.ObjectIdWithOffset> want = ToInclude(src, ctx);
 			if (want.IsEmpty()) {
 				continue;
 			}
-			PackReverseIndex rev = src.GetReverseIdx(ctx);
+			IPackReverseIndex rev = src.GetReverseIdx(ctx);
 			DfsObjectRepresentation rep = new DfsObjectRepresentation(src);
 			foreach (DfsPackCompactor.ObjectIdWithOffset id in want) {
 				int type = src.GetObjectType(ctx, id.offset);
@@ -429,15 +430,15 @@ public class DfsPackCompactor {
 	}
 
 	private List<DfsPackCompactor.ObjectIdWithOffset> ToInclude(DfsPackFile src, DfsReader ctx) {
-		PackIndex srcIdx = src.GetPackIndex(ctx);
+		IPackIndex srcIdx = src.GetPackIndex(ctx);
 		List<DfsPackCompactor.ObjectIdWithOffset> want = new global::NGit.Util.BlockList<DfsPackCompactor.ObjectIdWithOffset>((int)srcIdx.GetObjectCount());
-		foreach (PackIndex.MutableEntry ent in srcIdx) {
+		foreach (IPackIndex.MutableEntry ent in srcIdx) {
 			ObjectId id = ent.ToObjectId();
 			RevObject obj = rw.LookupOrNull(id);
 			if (obj != null && (obj.Has(added) || obj.Has(isBase))) {
 				continue;
 			}
-			foreach (ObjectIdSet e in exclude) {
+			foreach (IObjectIdSet e in exclude) {
 				if (e.Contains(id)) {
 					goto SCAN_continue;
 				}
@@ -449,7 +450,7 @@ public class DfsPackCompactor {
 		return want;
 	}
 
-	private static void WritePack(DfsObjDatabase objdb, DfsPackDescription pack, PackWriter pw, ProgressMonitor pm) {
+	private static void WritePack(DfsObjDatabase objdb, DfsPackDescription pack, PackWriter pw, IProgressMonitor pm) {
 		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.Pack))
 		{
 			pw.WritePack(pm, pm, @out);

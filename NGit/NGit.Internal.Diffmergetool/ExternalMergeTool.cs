@@ -13,7 +13,8 @@ using Sharpen;
 using BooleanTriState = NGit.Internal.BooleanTriState;
 
 /// <summary>The merge tool interface.</summary>
-public interface ExternalMergeTool : ExternalDiffTool {
+[Sharpen.JavaName("ExternalMergeTool")]
+public interface IExternalMergeTool : IExternalDiffTool {
 	/// <summary>Get the tool "trust exit code" option</summary>
 	/// <value>the tool "trust exit code" option</value>
 	BooleanTriState TrustExitCode { get; }

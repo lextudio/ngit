@@ -16,6 +16,9 @@ using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
 using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
 using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
+using IWorkingTreeModifiedListener = NGit.Events.IWorkingTreeModifiedListener;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using MergeMessageFormatter = NGit.Merge.MergeMessageFormatter;
@@ -25,13 +28,10 @@ using NoHeadException = NGit.Api.Errors.NoHeadException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using ObjectIdRef = NGit.ObjectIdRef;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using ResolveMerger = NGit.Merge.ResolveMerger;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
-using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
 /// <summary>
 /// A class used to execute a <c>revert</c> command. It has setters for all
@@ -41,13 +41,13 @@ using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 /// </summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-revert.html"/>
 public class RevertCommand : GitCommand<RevCommit> {
-	private List<Ref> commits = new ArrayList<Ref>();
+	private List<IRef> commits = new ArrayList<IRef>();
 
 	private string ourCommitName = null;
 
 	private bool insertChangeId;
 
-	private List<Ref> revertedRefs = new ArrayList<Ref>();
+	private List<IRef> revertedRefs = new ArrayList<IRef>();
 
 	private MergeResult failingResult;
 
@@ -55,7 +55,7 @@ public class RevertCommand : GitCommand<RevCommit> {
 
 	private MergeStrategy strategy = MergeStrategy.Recursive;
 
-	private ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	private MergeCommand.ConflictStyle conflictStyle;
 
@@ -77,14 +77,14 @@ public class RevertCommand : GitCommand<RevCommit> {
 			using (RevWalk revWalk = new RevWalk(repo))
 			{
 				// get the head commit
-				Ref headRef = repo.ExactRef(Constants.Head);
+				IRef headRef = repo.ExactRef(Constants.Head);
 				if (headRef == null) {
 					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}
 				RevCommit headCommit = revWalk.ParseCommit(headRef.ObjectId);
 				newHead = headCommit;
 				// loop through all refs to be reverted
-				foreach (Ref src in commits) {
+				foreach (IRef src in commits) {
 					// get the commit to be reverted
 					// handle annotated tags
 					ObjectId srcObjectId = src.PeeledObjectId;
@@ -111,7 +111,7 @@ public class RevertCommand : GitCommand<RevCommit> {
 					//$NON-NLS-1$
 					if (merger.Merge(headCommit, srcParent)) {
 						if (!merger.ModifiedFiles.IsEmpty()) {
-							repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(merger.ModifiedFiles, null));
+							repo.FireEvent<IWorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(merger.ModifiedFiles, null));
 						}
 						if (AnyObjectId.IsEqual(headCommit.Tree.Id, merger.ResultTreeId)) {
 							continue;
@@ -157,7 +157,7 @@ public class RevertCommand : GitCommand<RevCommit> {
 	/// <summary>Include a <c>Ref</c> to a commit to be reverted</summary>
 	/// <param name="commit">a reference to a commit to be reverted into the current head</param>
 	/// <returns><c>this</c></returns>
-	public virtual RevertCommand Include(Ref commit) {
+	public virtual RevertCommand Include(IRef commit) {
 		CheckCallable();
 		commits.Add(commit);
 		return this;
@@ -175,7 +175,7 @@ public class RevertCommand : GitCommand<RevCommit> {
 	/// <param name="commit">the Id of a commit which is reverted into the current head</param>
 	/// <returns><c>this</c></returns>
 	public virtual RevertCommand Include(string name, AnyObjectId commit) {
-		return Include(new ObjectIdRef.Unpeeled(Ref.Storage.Loose, name, commit.Copy()));
+		return Include(new ObjectIdRef.Unpeeled(IRef.Storage.Loose, name, commit.Copy()));
 	}
 
 	/// <summary>Set the name to be used in the "OURS" place for conflict markers</summary>
@@ -189,7 +189,7 @@ public class RevertCommand : GitCommand<RevCommit> {
 		return this;
 	}
 
-	private string CalculateOurName(Ref headRef) {
+	private string CalculateOurName(IRef headRef) {
 		if (ourCommitName != null) {
 			return ourCommitName;
 		}
@@ -198,13 +198,13 @@ public class RevertCommand : GitCommand<RevCommit> {
 		return headName;
 	}
 
-	/// <summary>Get the list of successfully reverted <see cref="Ref"/>'s.</summary>
+	/// <summary>Get the list of successfully reverted <see cref="IRef"/>'s.</summary>
 	/// <value>
 	/// the list of successfully reverted
-	///         <see cref="Ref"/>'s. Never <c>null</c> but
+	///         <see cref="IRef"/>'s. Never <c>null</c> but
 	///         maybe an empty list if no commit was successfully cherry-picked
 	/// </value>
-	public virtual List<Ref> RevertedRefs => revertedRefs;
+	public virtual List<IRef> RevertedRefs => revertedRefs;
 
 	/// <summary>Get the result of a merge failure</summary>
 	/// <value>
@@ -230,9 +230,9 @@ public class RevertCommand : GitCommand<RevCommit> {
 	/// this is set to <c>NullProgressMonitor</c>
 	/// </summary>
 	/// <seealso cref="NullProgressMonitor"/>
-	/// <param name="monitor">a <see cref="ProgressMonitor"/></param>
+	/// <param name="monitor">a <see cref="IProgressMonitor"/></param>
 	/// <returns><c>this</c></returns>
-	public virtual RevertCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual RevertCommand SetProgressMonitor(IProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.Instance;
 		}

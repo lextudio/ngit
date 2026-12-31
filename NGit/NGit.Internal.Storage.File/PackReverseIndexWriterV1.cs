@@ -25,8 +25,8 @@ internal sealed class PackReverseIndexWriterV1 : PackReverseIndexWriter {
 	}
 
 	protected internal override void WriteHeader() {
-		@out.Write(PackReverseIndex.Magic);
-		dataOutput.WriteInt(PackReverseIndex.Version1);
+		@out.Write(IPackReverseIndex.Magic);
+		dataOutput.WriteInt(IPackReverseIndex.Version1);
 		dataOutput.WriteInt(DefaultOidVersion);
 	}
 
@@ -39,7 +39,7 @@ internal sealed class PackReverseIndexWriterV1 : PackReverseIndexWriter {
 		}
 	}
 
-	internal class IndexPositionsByOffsetComparator : IntList.IntComparator {
+	internal class IndexPositionsByOffsetComparator : IntList.IIntComparator {
 		internal List<PackedObjectInfo> objectsByIndexPos;
 
 		internal IndexPositionsByOffsetComparator(List<PackedObjectInfo> objectsByIndexPos) {

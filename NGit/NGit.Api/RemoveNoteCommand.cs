@@ -11,11 +11,11 @@ namespace NGit.Api;
 
 using Sharpen;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using Note = NGit.Notes.Note;
 using NoteMap = NGit.Notes.NoteMap;
 using ObjectInserter = NGit.ObjectInserter;
-using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -40,7 +40,7 @@ public class RemoveNoteCommand : GitCommand<Note> {
 			{
 				NoteMap map = NoteMap.NewEmptyMap();
 				RevCommit notesCommit = null;
-				Ref @ref = repo.ExactRef(notesRef);
+				IRef @ref = repo.ExactRef(notesRef);
 				// if we have a notes ref, use it
 				if (@ref != null) {
 					notesCommit = walk.ParseCommit(@ref.ObjectId);

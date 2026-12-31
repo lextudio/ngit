@@ -12,22 +12,22 @@ namespace NGit.Internal.Transport.Sshd;
 using Sharpen;
 using AuthorizedKeyEntry = SshdSharp.Common.Config.Keys.AuthorizedKeyEntry;
 using BuiltinDigests = SshdSharp.Common.Digest.BuiltinDigests;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using CredentialItem = NGit.Transport.CredentialItem;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using HostPatternsHolder = SshdSharp.Client.Config.Hosts.HostPatternsHolder;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IMac = SshdSharp.Common.Mac.IMac;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
+using IPublicKeyEntryResolver = SshdSharp.Common.Config.Keys.IPublicKeyEntryResolver;
+using IServerKeyDatabase = NGit.Transport.Sshd.IServerKeyDatabase;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using KnownHostDigest = SshdSharp.Client.Config.Hosts.KnownHostDigest;
 using KnownHostEntry = SshdSharp.Client.Config.Hosts.KnownHostEntry;
 using KnownHostHashValue = SshdSharp.Client.Config.Hosts.KnownHostHashValue;
 using KnownHostsServerKeyVerifier = SshdSharp.Client.Keyverifier.KnownHostsServerKeyVerifier;
 using LockFile = NGit.Internal.Storage.File.LockFile;
-using Mac = SshdSharp.Common.Mac.Mac;
 using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
-using PublicKeyEntryResolver = SshdSharp.Common.Config.Keys.PublicKeyEntryResolver;
-using ServerKeyDatabase = NGit.Transport.Sshd.ServerKeyDatabase;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using URIish = NGit.Transport.URIish;
@@ -64,7 +64,7 @@ using UnsupportedSshPublicKey = SshdSharp.Common.Config.Keys.UnsupportedSshPubli
 /// If <c>StrictHostKeyChecking</c> is not set, or set to any other value, the
 /// default value ask is active.
 /// </para><para>
-/// This implementation relies on the <see cref="ClientSession"/> being a
+/// This implementation relies on the <see cref="IClientSession"/> being a
 /// <see cref="JGitClientSession"/>. By default Apache MINA sshd does not forward the
 /// config file host entry to the session, so it would be unknown here which
 /// entry it was and what setting of <c>StrictHostKeyChecking</c> should be
@@ -85,7 +85,7 @@ using UnsupportedSshPublicKey = SshdSharp.Common.Config.Keys.UnsupportedSshPubli
 /// first file (even if it doesn't exist yet; see the note about file creation
 /// above).</para>
 /// </remarks>
-public class OpenSshServerKeyDatabase : ServerKeyDatabase {
+public class OpenSshServerKeyDatabase : IServerKeyDatabase {
 	// TODO: GlobalKnownHostsFile? May need some kind of LRU caching; these
 	// files may be large!
 	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(OpenSshServerKeyDatabase));
@@ -127,7 +127,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		this.askAboutNewFile = askAboutNewFile;
 	}
 
-	private List<OpenSshServerKeyDatabase.HostKeyFile> GetFilesToUse(ServerKeyDatabase.Configuration config) {
+	private List<OpenSshServerKeyDatabase.HostKeyFile> GetFilesToUse(IServerKeyDatabase.IConfiguration config) {
 		List<OpenSshServerKeyDatabase.HostKeyFile> filesToUse = defaultFiles;
 		List<OpenSshServerKeyDatabase.HostKeyFile> userFiles = AddUserHostKeyFiles(config.UserKnownHostsFiles);
 		if (!userFiles.IsEmpty()) {
@@ -136,7 +136,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		return filesToUse;
 	}
 
-	public virtual List<PublicKey> Lookup(string connectAddress, InetSocketAddress remoteAddress, ServerKeyDatabase.Configuration config) {
+	public virtual List<PublicKey> Lookup(string connectAddress, InetSocketAddress remoteAddress, IServerKeyDatabase.IConfiguration config) {
 		List<OpenSshServerKeyDatabase.HostKeyFile> filesToUse = GetFilesToUse(config);
 		List<PublicKey> result = new ArrayList<PublicKey>();
 		Collection<SshdSocketAddress> candidates = GetCandidates(connectAddress, remoteAddress);
@@ -159,12 +159,12 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		return result;
 	}
 
-	public virtual bool Accept(string connectAddress, InetSocketAddress remoteAddress, PublicKey serverKey, ServerKeyDatabase.Configuration config, CredentialsProvider provider) {
+	public virtual bool Accept(string connectAddress, InetSocketAddress remoteAddress, PublicKey serverKey, IServerKeyDatabase.IConfiguration config, CredentialsProvider provider) {
 		List<OpenSshServerKeyDatabase.HostKeyFile> filesToUse = GetFilesToUse(config);
 		OpenSshServerKeyDatabase.AskUser ask = new OpenSshServerKeyDatabase.AskUser(config, provider);
 		Collection<SshdSocketAddress> candidates = GetCandidates(connectAddress, remoteAddress);
 		if (AcceptKey(remoteAddress, candidates, serverKey, filesToUse, config, ask)) {
-			if (serverKey is OpenSshCertificate certificate) {
+			if (serverKey is IOpenSshCertificate certificate) {
 				if (IsRevoked(remoteAddress, candidates, filesToUse, certificate.CertPubKey, ask)) {
 					return false;
 				}
@@ -174,7 +174,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		return false;
 	}
 
-	private bool AcceptKey(InetSocketAddress remoteAddress, Collection<SshdSocketAddress> candidates, PublicKey serverKey, List<OpenSshServerKeyDatabase.HostKeyFile> filesToUse, ServerKeyDatabase.Configuration config, OpenSshServerKeyDatabase.AskUser ask) {
+	private bool AcceptKey(InetSocketAddress remoteAddress, Collection<SshdSocketAddress> candidates, PublicKey serverKey, List<OpenSshServerKeyDatabase.HostKeyFile> filesToUse, IServerKeyDatabase.IConfiguration config, OpenSshServerKeyDatabase.AskUser ask) {
 		KnownHostsServerKeyVerifier.HostEntryPair[] modified = new KnownHostsServerKeyVerifier.HostEntryPair[] { null };
 		Path path = null;
 		foreach (OpenSshServerKeyDatabase.HostKeyFile file in filesToUse) {
@@ -194,7 +194,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 				path = file.Path;
 			}
 		}
-		if (serverKey is OpenSshCertificate) {
+		if (serverKey is IOpenSshCertificate) {
 			return false;
 		}
 		if (modified[0] != null) {
@@ -271,8 +271,8 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		if (modified[0] != null) {
 			modifiedKeyType = modified[0].HostEntry.KeyEntry.KeyType;
 		}
-		if (serverKey is OpenSshCertificate) {
-			keyToCheck = ((OpenSshCertificate)serverKey).CaPubKey;
+		if (serverKey is IOpenSshCertificate) {
+			keyToCheck = ((IOpenSshCertificate)serverKey).CaPubKey;
 			isCert = true;
 		}
 		foreach (KnownHostsServerKeyVerifier.HostEntryPair current in entries) {
@@ -354,7 +354,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		return userFiles;
 	}
 
-	private void AddKeyToFile(OpenSshServerKeyDatabase.HostKeyFile file, Collection<SshdSocketAddress> candidates, PublicKey serverKey, OpenSshServerKeyDatabase.AskUser ask, ServerKeyDatabase.Configuration config) {
+	private void AddKeyToFile(OpenSshServerKeyDatabase.HostKeyFile file, Collection<SshdSocketAddress> candidates, PublicKey serverKey, OpenSshServerKeyDatabase.AskUser ask, IServerKeyDatabase.IConfiguration config) {
 		Path path = file.Path;
 		try {
 			if (Files.Exists(path) || !askAboutNewFile || ask.CreateNewFile(path)) {
@@ -367,7 +367,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		}
 	}
 
-	private void UpdateKnownHostsFile(Collection<SshdSocketAddress> candidates, PublicKey serverKey, Path path, ServerKeyDatabase.Configuration config) {
+	private void UpdateKnownHostsFile(Collection<SshdSocketAddress> candidates, PublicKey serverKey, Path path, IServerKeyDatabase.IConfiguration config) {
 		string newEntry = CreateHostKeyLine(candidates, serverKey, config);
 		if (newEntry == null) {
 			return;
@@ -478,11 +478,11 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			}
 		}
 
-		internal readonly ServerKeyDatabase.Configuration config;
+		internal readonly IServerKeyDatabase.IConfiguration config;
 
 		internal readonly CredentialsProvider provider;
 
-		public AskUser(ServerKeyDatabase.Configuration config, CredentialsProvider provider) {
+		public AskUser(IServerKeyDatabase.IConfiguration config, CredentialsProvider provider) {
 			this.config = config;
 			this.provider = provider;
 		}
@@ -521,8 +521,8 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 				return;
 			}
 			InetSocketAddress remote = (InetSocketAddress)remoteAddress;
-			bool isCert = serverKey is OpenSshCertificate;
-			PublicKey keyToReport = isCert ? ((OpenSshCertificate)serverKey).CaPubKey : serverKey;
+			bool isCert = serverKey is IOpenSshCertificate;
+			PublicKey keyToReport = isCert ? ((IOpenSshCertificate)serverKey).CaPubKey : serverKey;
 			URIish uri = JGitUserInteraction.ToURI(config.Username, remote);
 			string sha256 = KeyUtils.GetFingerPrint(BuiltinDigests.sha256, keyToReport);
 			string md5 = KeyUtils.GetFingerPrint(BuiltinDigests.md5, keyToReport);
@@ -627,7 +627,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 						continue;
 					}
 					try {
-						PublicKey serverKey = keyPart.ResolvePublicKey(null, PublicKeyEntryResolver.Unsupported);
+						PublicKey serverKey = keyPart.ResolvePublicKey(null, IPublicKeyEntryResolver.Unsupported);
 						if (serverKey == null) {
 							Log.Warn(MessageFormat.Format(SshdText.Get().knownHostsUnknownKeyType, path, entry.ConfigLine));
 						}
@@ -709,14 +709,14 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		return result;
 	}
 
-	private string CreateHostKeyLine(Collection<SshdSocketAddress> patterns, PublicKey key, ServerKeyDatabase.Configuration config) {
+	private string CreateHostKeyLine(Collection<SshdSocketAddress> patterns, PublicKey key, IServerKeyDatabase.IConfiguration config) {
 		StringBuilder result = new StringBuilder();
 		Set<string> knownNames = new HashSet<string>();
 		if (config.HashKnownHosts) {
 			// SHA1 is the only algorithm for host name hashing known to OpenSSH
 			// or to Apache MINA sshd.
-			global::SshdSharp.Common.NamedFactory<Mac> digester = KnownHostDigest.Sha1;
-			Mac mac = digester.Create();
+			global::SshdSharp.Common.INamedFactory<IMac> digester = KnownHostDigest.Sha1;
+			IMac mac = digester.Create();
 			if (prng == null) {
 				prng = new SecureRandom();
 			}

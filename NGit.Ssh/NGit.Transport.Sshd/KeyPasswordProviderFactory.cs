@@ -14,39 +14,40 @@ using CredentialsProvider = NGit.Transport.CredentialsProvider;
 
 /// <summary>
 /// Maintains a static singleton instance of a factory to create a
-/// <see cref="KeyPasswordProvider"/> from a <see cref="CredentialsProvider"/>.
+/// <see cref="IKeyPasswordProvider"/> from a <see cref="CredentialsProvider"/>.
 /// </summary>
 public sealed class KeyPasswordProviderFactory {
-	/// <summary>Creates a <see cref="KeyPasswordProvider"/> from a <see cref="CredentialsProvider"/>.</summary>
-	public interface KeyPasswordProviderCreator : Function<CredentialsProvider, KeyPasswordProvider> {
+	/// <summary>Creates a <see cref="IKeyPasswordProvider"/> from a <see cref="CredentialsProvider"/>.</summary>
+	[Sharpen.JavaName("KeyPasswordProviderCreator")]
+	public interface IKeyPasswordProviderCreator : Function<CredentialsProvider, IKeyPasswordProvider> {
 	}
 
-	public sealed class KeyPasswordProviderCreatorLambda(System.Func<CredentialsProvider, KeyPasswordProvider> body) : KeyPasswordProviderCreator {
-		public KeyPasswordProvider Apply(CredentialsProvider a0) {
+	public sealed class KeyPasswordProviderCreatorLambda(System.Func<CredentialsProvider, IKeyPasswordProvider> body) : IKeyPasswordProviderCreator {
+		public IKeyPasswordProvider Apply(CredentialsProvider a0) {
 			return body(a0);
 		}
 	}
 
-	[Sharpen.JavaName("DEFAULT")] private static readonly KeyPasswordProviderFactory.KeyPasswordProviderCreator Default = new KeyPasswordProviderFactory.KeyPasswordProviderCreatorLambda((a0_) => new IdentityPasswordProvider(a0_));
+	[Sharpen.JavaName("DEFAULT")] private static readonly KeyPasswordProviderFactory.IKeyPasswordProviderCreator Default = new KeyPasswordProviderFactory.KeyPasswordProviderCreatorLambda((a0_) => new IdentityPasswordProvider(a0_));
 
-	private static AtomicReference<KeyPasswordProviderFactory.KeyPasswordProviderCreator> INSTANCE = new AtomicReference<KeyPasswordProviderFactory.KeyPasswordProviderCreator>(Default);
+	private static AtomicReference<KeyPasswordProviderFactory.IKeyPasswordProviderCreator> INSTANCE = new AtomicReference<KeyPasswordProviderFactory.IKeyPasswordProviderCreator>(Default);
 
 	private KeyPasswordProviderFactory() {
 		// No instantiation
 	}
 
 	/// <summary>
-	/// Retrieves the currently set <see cref="KeyPasswordProviderFactory.KeyPasswordProviderCreator"/>.
+	/// Retrieves the currently set <see cref="KeyPasswordProviderFactory.IKeyPasswordProviderCreator"/>.
 	/// </summary>
-	/// <returns>the <see cref="KeyPasswordProviderFactory.KeyPasswordProviderCreator"/></returns>
-	public static KeyPasswordProviderFactory.KeyPasswordProviderCreator GetInstance() {
+	/// <returns>the <see cref="KeyPasswordProviderFactory.IKeyPasswordProviderCreator"/></returns>
+	public static KeyPasswordProviderFactory.IKeyPasswordProviderCreator GetInstance() {
 		return INSTANCE.Get();
 	}
 
-	/// <summary>Sets a new <see cref="KeyPasswordProviderFactory.KeyPasswordProviderCreator"/>.</summary>
+	/// <summary>Sets a new <see cref="KeyPasswordProviderFactory.IKeyPasswordProviderCreator"/>.</summary>
 	/// <param name="provider">to set; if <c>null</c>, sets a default provider.</param>
-	/// <returns>the previously set <see cref="KeyPasswordProviderFactory.KeyPasswordProviderCreator"/></returns>
-	public static KeyPasswordProviderFactory.KeyPasswordProviderCreator SetInstance(KeyPasswordProviderFactory.KeyPasswordProviderCreator provider) {
+	/// <returns>the previously set <see cref="KeyPasswordProviderFactory.IKeyPasswordProviderCreator"/></returns>
+	public static KeyPasswordProviderFactory.IKeyPasswordProviderCreator SetInstance(KeyPasswordProviderFactory.IKeyPasswordProviderCreator provider) {
 		if (provider == null) {
 			return INSTANCE.GetAndSet(Default);
 		}

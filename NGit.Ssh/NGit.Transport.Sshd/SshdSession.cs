@@ -10,23 +10,25 @@
 namespace NGit.Transport.Sshd;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using AuthenticationCanceledException = NGit.Internal.Transport.Sshd.AuthenticationCanceledException;
 using AuthenticationLogger = NGit.Internal.Transport.Sshd.AuthenticationLogger;
 using ChannelExec = SshdSharp.Client.Channel.ChannelExec;
 using ClientChannelEvent = SshdSharp.Client.Channel.ClientChannelEvent;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using ConnectFuture = SshdSharp.Client.Future.ConnectFuture;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IConnectFuture = SshdSharp.Client.Future.IConnectFuture;
+using IFtpChannel = NGit.Transport.IFtpChannel;
+using IRemoteSession = NGit.Transport.IRemoteSession;
+using IRemoteSession2 = NGit.Transport.IRemoteSession2;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
+using ISftpClientFactory = SshdSharp.Sftp.Client.ISftpClientFactory;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using JGitSshClient = NGit.Internal.Transport.Sshd.JGitSshClient;
 using OpenSshConfigFile = NGit.Internal.Transport.Ssh.OpenSshConfigFile;
 using PortForwardingTracker = SshdSharp.Client.Session.Forward.PortForwardingTracker;
-using RemoteSession = NGit.Transport.RemoteSession;
-using RemoteSession2 = NGit.Transport.RemoteSession2;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
-using SftpClientFactory = SshdSharp.Sftp.Client.SftpClientFactory;
 using SftpException = SshdSharp.Sftp.Common.SftpException;
 using SftpModuleProperties = SshdSharp.Sftp.SftpModuleProperties;
 using SshClient = SshdSharp.Client.SshClient;
@@ -39,9 +41,9 @@ using TransportException = NGit.Errors.TransportException;
 using URIish = NGit.Transport.URIish;
 
 /// <summary>
-/// An implementation of <see cref="RemoteSession">RemoteSession</see> based on Apache MINA sshd.
+/// An implementation of <see cref="IRemoteSession">RemoteSession</see> based on Apache MINA sshd.
 /// </summary>
-public class SshdSession : RemoteSession2 {
+public class SshdSession : IRemoteSession2 {
 	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(SshdSession));
 
 	[Sharpen.JavaName("SHORT_SSH_FORMAT")] private static readonly Pattern ShortSshFormat = Pattern.Compile("[-\\w.]+(?:@[-\\w.]+)?(?::\\d+)?");
@@ -49,13 +51,13 @@ public class SshdSession : RemoteSession2 {
 	//$NON-NLS-1$
 	[Sharpen.JavaName("MAX_DEPTH")] private const int MaxDepth = 10;
 
-	private readonly CopyOnWriteArrayList<SessionCloseListener> listeners = new CopyOnWriteArrayList<SessionCloseListener>();
+	private readonly CopyOnWriteArrayList<ISessionCloseListener> listeners = new CopyOnWriteArrayList<ISessionCloseListener>();
 
 	private readonly URIish uri;
 
 	private SshClient client;
 
-	private ClientSession session;
+	private IClientSession session;
 
 	internal SshdSession(URIish uri, Supplier<SshClient> clientFactory) {
 		this.uri = uri;
@@ -67,7 +69,7 @@ public class SshdSession : RemoteSession2 {
 			client.Start();
 		}
 		try {
-			session = Connect(uri, Collections.EmptyList<URIish>(), new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((_) => NotifyCloseListeners()), timeout, MaxDepth);
+			session = Connect(uri, Collections.EmptyList<URIish>(), new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((_) => NotifyCloseListeners()), timeout, MaxDepth);
 		}
 		catch (System.IO.IOException e) {
 			Disconnect(e);
@@ -75,7 +77,7 @@ public class SshdSession : RemoteSession2 {
 		}
 	}
 
-	private ClientSession Connect(URIish target, List<URIish> jumps, global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener, Duration timeout, int depth) {
+	private IClientSession Connect(URIish target, List<URIish> jumps, global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener, Duration timeout, int depth) {
 		if (--depth < 0) {
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxyJumpAbort, target));
 		}
@@ -83,8 +85,8 @@ public class SshdSession : RemoteSession2 {
 		string host = hostConfig.HostName;
 		int port = hostConfig.Port;
 		List<URIish> hops = DetermineHops(jumps, hostConfig, target.Host);
-		ClientSession resultSession = null;
-		ClientSession proxySession = null;
+		IClientSession resultSession = null;
+		IClientSession proxySession = null;
 		PortForwardingTracker portForward = null;
 		AuthenticationLogger authLog = null;
 		try {
@@ -96,20 +98,20 @@ public class SshdSession : RemoteSession2 {
 				}
 				proxySession = Connect(hop, hops, null, timeout, depth);
 			}
-			AttributeRepository context = null;
+			IAttributeRepository context = null;
 			if (proxySession != null) {
 				SshdSocketAddress remoteAddress = new SshdSocketAddress(host, port);
 				portForward = proxySession.CreateLocalPortForwardingTracker(SshdSocketAddress.LocalhostAddress, remoteAddress);
 				// We must connect to the locally bound address, not the one
 				// from the host config.
-				context = AttributeRepository.OfKeyValuePair<SshdSocketAddress>(JGitSshClient.LocalForwardAddress, portForward.BoundAddress);
+				context = IAttributeRepository.OfKeyValuePair<SshdSocketAddress>(JGitSshClient.LocalForwardAddress, portForward.BoundAddress);
 			}
 			int timeoutInSec = OpenSshConfigFile.TimeSpec(hostConfig.GetProperty(SshConstants.ConnectTimeout));
 			resultSession = Connect(hostConfig, context, timeoutInSec > 0 ? Duration.OfSeconds(timeoutInSec) : timeout);
 			if (proxySession != null) {
 				PortForwardingTracker tracker = portForward;
-				ClientSession pSession = proxySession;
-				resultSession.AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((_) => {
+				IClientSession pSession = proxySession;
+				resultSession.AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((_) => {
 					IoUtils.CloseQuietly(tracker);
 					string sessionName = pSession.ToString();
 					try {
@@ -161,8 +163,8 @@ public class SshdSession : RemoteSession2 {
 		return message;
 	}
 
-	private ClientSession Connect(HostConfigEntry config, AttributeRepository context, Duration timeout) {
-		ConnectFuture connected = client.Connect(config, context, null);
+	private IClientSession Connect(HostConfigEntry config, IAttributeRepository context, Duration timeout) {
+		IConnectFuture connected = client.Connect(config, context, null);
 		long timeoutMillis = timeout.ToMillis();
 		if (timeoutMillis <= 0) {
 			connected = connected.Verify();
@@ -238,11 +240,11 @@ public class SshdSession : RemoteSession2 {
 	}
 
 	/// <summary>
-	/// Adds a <see cref="SessionCloseListener"/> to this session. Has no effect if the
+	/// Adds a <see cref="ISessionCloseListener"/> to this session. Has no effect if the
 	/// given <c>listener</c> is already registered with this session.
 	/// </summary>
 	/// <param name="listener">to add</param>
-	public virtual void AddCloseListener(SessionCloseListener listener) {
+	public virtual void AddCloseListener(ISessionCloseListener listener) {
 		listeners.AddIfAbsent(listener);
 	}
 
@@ -251,12 +253,12 @@ public class SshdSession : RemoteSession2 {
 	/// currently registered with this session.
 	/// </summary>
 	/// <param name="listener">to remove</param>
-	public virtual void RemoveCloseListener(SessionCloseListener listener) {
+	public virtual void RemoveCloseListener(ISessionCloseListener listener) {
 		listeners.Remove(listener);
 	}
 
 	private void NotifyCloseListeners() {
-		foreach (SessionCloseListener l in listeners) {
+		foreach (ISessionCloseListener l in listeners) {
 			try {
 				l.SessionClosed(this);
 			}
@@ -306,10 +308,10 @@ public class SshdSession : RemoteSession2 {
 	}
 
 	/// <summary>
-	/// Obtain an <see cref="global::NGit.Transport.FtpChannel"/> to perform SFTP operations in this
+	/// Obtain an <see cref="IFtpChannel"/> to perform SFTP operations in this
 	/// <see cref="SshdSession"/>.
 	/// </summary>
-	public virtual global::NGit.Transport.FtpChannel FtpChannel => new SshdSession.SshdFtpChannel(this);
+	public virtual IFtpChannel FtpChannel => new SshdSession.SshdFtpChannel(this);
 
 	public virtual void Disconnect() {
 		Disconnect(null);
@@ -379,14 +381,14 @@ public class SshdSession : RemoteSession2 {
 		}
 
 		public override void Destroy() {
-			if (((global::SshdSharp.Common.Closeable)channel).IsOpen()) {
+			if (((ICloseable)channel).IsOpen()) {
 				channel.Close(false);
 			}
 		}
 	}
 
-	internal class SshdFtpChannel : global::NGit.Transport.FtpChannel {
-		internal SftpClient ftp;
+	internal class SshdFtpChannel : IFtpChannel {
+		internal ISftpClient ftp;
 
 		/// <summary>Current working directory.</summary>
 		internal string cwd = "";
@@ -397,7 +399,7 @@ public class SshdSession : RemoteSession2 {
 				// If timeout <= 0 rely on the session's default setting (15s)
 				SftpModuleProperties.SftpChannelOpenTimeout.Set(outer_.session, Duration.OfMillis(unit.ToMillis(timeout)));
 			}
-			ftp = SftpClientFactory.Instance().CreateSftpClient(outer_.session);
+			ftp = ISftpClientFactory.Instance().CreateSftpClient(outer_.session);
 			try {
 				Cd(cwd);
 			}
@@ -433,13 +435,13 @@ public class SshdSession : RemoteSession2 {
 			return path;
 		}
 
-		internal T Map<T>(global::SshdSharp.Common.Util.Io.Functors.IOFunction<object, T> op) {
+		internal T Map<T>(global::SshdSharp.Common.Util.Io.Functors.IIOFunction<object, T> op) {
 			try {
 				return op.Apply(null);
 			}
 			catch (System.IO.IOException e) {
 				if (e is SftpException) {
-					throw new global::NGit.Transport.FtpChannel.FtpException(e.Message, ((SftpException)e).Status, e);
+					throw new IFtpChannel.FtpException(e.Message, ((SftpException)e).Status, e);
 				}
 				throw e;
 			}
@@ -456,8 +458,8 @@ public class SshdSession : RemoteSession2 {
 			return cwd;
 		}
 
-		internal sealed class DirEntry_1 : global::NGit.Transport.FtpChannel.DirEntry {
-			internal DirEntry_1(SshdSession.SshdFtpChannel outer_, SftpClient.DirEntry val_remote) {
+		internal sealed class DirEntry_1 : IFtpChannel.IDirEntry {
+			internal DirEntry_1(SshdSession.SshdFtpChannel outer_, ISftpClient.DirEntry val_remote) {
 				this.outer_ = outer_;
 				this.val_remote = val_remote;
 			}
@@ -468,15 +470,15 @@ public class SshdSession : RemoteSession2 {
 
 			public bool IsDirectory => val_remote.Attributes.IsDirectory;
 
-			internal readonly SftpClient.DirEntry val_remote;
+			internal readonly ISftpClient.DirEntry val_remote;
 
 			internal readonly SshdSession.SshdFtpChannel outer_;
 		}
 
-		public virtual Collection<global::NGit.Transport.FtpChannel.DirEntry> Ls(string path) {
-			return Map<List<global::NGit.Transport.FtpChannel.DirEntry>>(new global::SshdSharp.Common.Util.Io.Functors.IOFunctionLambda<object, List<global::NGit.Transport.FtpChannel.DirEntry>>((_) => {
-				List<global::NGit.Transport.FtpChannel.DirEntry> result = new ArrayList<global::NGit.Transport.FtpChannel.DirEntry>();
-				foreach (SftpClient.DirEntry remote in ftp.ReadDir(Absolute(path))) {
+		public virtual Collection<IFtpChannel.IDirEntry> Ls(string path) {
+			return Map<List<IFtpChannel.IDirEntry>>(new global::SshdSharp.Common.Util.Io.Functors.IOFunctionLambda<object, List<IFtpChannel.IDirEntry>>((_) => {
+				List<IFtpChannel.IDirEntry> result = new ArrayList<IFtpChannel.IDirEntry>();
+				foreach (ISftpClient.DirEntry remote in ftp.ReadDir(Absolute(path))) {
 					result.Add(new DirEntry_1(this, remote));
 				}
 				return result;
@@ -517,12 +519,12 @@ public class SshdSession : RemoteSession2 {
 				string src = Absolute(from);
 				string dest = Absolute(to);
 				try {
-					ftp.Rename(src, dest, SftpClient.CopyMode.Atomic, SftpClient.CopyMode.Overwrite);
+					ftp.Rename(src, dest, ISftpClient.CopyMode.Atomic, ISftpClient.CopyMode.Overwrite);
 				}
 				catch (System.NotSupportedException e) {
 					// Older server cannot do POSIX rename...
 					if (!src.Equals(dest)) {
-						((global::NGit.Transport.FtpChannel)this).Delete(dest);
+						((IFtpChannel)this).Delete(dest);
 						ftp.Rename(src, dest);
 					}
 				}
@@ -536,4 +538,14 @@ public class SshdSession : RemoteSession2 {
 
 		internal readonly SshdSession outer_;
 	}
+
+/// <summary>Raised where <see cref="AddCloseListener"/> would tell a listener.</summary>
+public event System.Action<SshdSession> SessionClosed {
+	add => Sharpen.Events.Add(this, "SessionClosed", value, () => {
+		var listener = new ISessionCloseListener.Handlers { WhenSessionClosed = value };
+		AddCloseListener(listener);
+		return () => RemoveCloseListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "SessionClosed", value);
+}
 }

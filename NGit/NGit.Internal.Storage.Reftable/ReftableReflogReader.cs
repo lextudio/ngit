@@ -10,11 +10,11 @@
 namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
-using ReflogEntry = NGit.ReflogEntry;
-using ReflogReader = NGit.ReflogReader;
+using IReflogEntry = NGit.IReflogEntry;
+using IReflogReader = NGit.IReflogReader;
 
 /// <summary>Implement the ReflogReader interface for a reflog stored in reftable.</summary>
-public class ReftableReflogReader : ReflogReader {
+public class ReftableReflogReader : IReflogReader {
 	private readonly Lock @lock;
 
 	private readonly Reftable reftable;
@@ -27,7 +27,7 @@ public class ReftableReflogReader : ReflogReader {
 		this.refname = refname;
 	}
 
-	public virtual ReflogEntry GetLastEntry() {
+	public virtual IReflogEntry GetLastEntry() {
 		@lock.Lock();
 		try {
 			LogCursor cursor = reftable.SeekLog(refname);
@@ -38,11 +38,11 @@ public class ReftableReflogReader : ReflogReader {
 		}
 	}
 
-	public virtual List<ReflogEntry> GetReverseEntries() {
+	public virtual List<IReflogEntry> GetReverseEntries() {
 		return GetReverseEntries(Integer.MAX_VALUE);
 	}
 
-	public virtual ReflogEntry GetReverseEntry(int number) {
+	public virtual IReflogEntry GetReverseEntry(int number) {
 		@lock.Lock();
 		try {
 			LogCursor cursor = reftable.SeekLog(refname);
@@ -61,11 +61,11 @@ public class ReftableReflogReader : ReflogReader {
 		}
 	}
 
-	public virtual List<ReflogEntry> GetReverseEntries(int max) {
+	public virtual List<IReflogEntry> GetReverseEntries(int max) {
 		@lock.Lock();
 		try {
 			LogCursor cursor = reftable.SeekLog(refname);
-			List<ReflogEntry> result = new ArrayList<ReflogEntry>();
+			List<IReflogEntry> result = new ArrayList<IReflogEntry>();
 			while (cursor.Next() && result.Size() < max) {
 				result.Add(cursor.ReflogEntry);
 			}

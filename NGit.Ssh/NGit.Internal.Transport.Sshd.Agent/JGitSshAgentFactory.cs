@@ -10,38 +10,38 @@
 namespace NGit.Internal.Transport.Sshd.Agent;
 
 using Sharpen;
-using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
-using ConnectorFactory = NGit.Transport.Sshd.Agent.ConnectorFactory;
-using FactoryManager = SshdSharp.Common.FactoryManager;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
+using IChannelFactory = SshdSharp.Common.Channel.IChannelFactory;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IConnectorFactory = NGit.Transport.Sshd.Agent.IConnectorFactory;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
+using ISshAgentFactory = SshdSharp.Agent.ISshAgentFactory;
+using ISshAgentServer = SshdSharp.Agent.ISshAgentServer;
 using JGitClientSession = NGit.Internal.Transport.Sshd.JGitClientSession;
-using Session = SshdSharp.Common.Session.Session;
-using SshAgent = SshdSharp.Agent.SshAgent;
-using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
-using SshAgentServer = SshdSharp.Agent.SshAgentServer;
 using SshConstants = NGit.Transport.SshConstants;
 
 /// <summary>A factory for creating <see cref="SshAgentClient"/>s.</summary>
-public class JGitSshAgentFactory : SshAgentFactory {
-	private readonly ConnectorFactory factory;
+public class JGitSshAgentFactory : ISshAgentFactory {
+	private readonly IConnectorFactory factory;
 
 	private readonly File homeDir;
 
 	/// <summary>Creates a new <see cref="JGitSshAgentFactory"/>.</summary>
 	/// <param name="factory"><see cref="JGitSshAgentFactory"/> to wrap</param>
 	/// <param name="homeDir">for obtaining the current local user's home directory</param>
-	public JGitSshAgentFactory(ConnectorFactory factory, File homeDir) {
+	public JGitSshAgentFactory(IConnectorFactory factory, File homeDir) {
 		this.factory = factory;
 		this.homeDir = homeDir;
 	}
 
-	public virtual List<ChannelFactory> GetChannelForwardingFactories(FactoryManager manager) {
+	public virtual List<IChannelFactory> GetChannelForwardingFactories(IFactoryManager manager) {
 		// No agent forwarding supported.
-		return Collections.EmptyList<ChannelFactory>();
+		return Collections.EmptyList<IChannelFactory>();
 	}
 
-	public virtual SshAgent CreateClient(Session session, FactoryManager manager) {
+	public virtual ISshAgent CreateClient(ISession session, IFactoryManager manager) {
 		string identityAgent = null;
 		if (session is JGitClientSession) {
 			HostConfigEntry hostConfig = ((JGitClientSession)session).HostConfigEntry;
@@ -53,7 +53,7 @@ public class JGitSshAgentFactory : SshAgentFactory {
 		return new SshAgentClient(factory.Create(identityAgent, homeDir));
 	}
 
-	public virtual SshAgentServer CreateServer(ConnectionService service) {
+	public virtual ISshAgentServer CreateServer(IConnectionService service) {
 		// This should be called in a server only.
 		return null;
 	}

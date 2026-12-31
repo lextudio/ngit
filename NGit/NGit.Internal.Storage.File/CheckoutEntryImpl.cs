@@ -10,11 +10,11 @@
 namespace NGit.Internal.Storage.File;
 
 using Sharpen;
-using CheckoutEntry = NGit.CheckoutEntry;
-using ReflogEntry = NGit.ReflogEntry;
+using ICheckoutEntry = NGit.ICheckoutEntry;
+using IReflogEntry = NGit.IReflogEntry;
 
 /// <summary>Parsed information about a checkout.</summary>
-public class CheckoutEntryImpl : CheckoutEntry {
+public class CheckoutEntryImpl : ICheckoutEntry {
 	[Sharpen.JavaName("CHECKOUT_MOVING_FROM")] internal const string CheckoutMovingFrom = "checkout: moving from ";
 
 	//$NON-NLS-1$
@@ -22,7 +22,7 @@ public class CheckoutEntryImpl : CheckoutEntry {
 
 	private string to;
 
-	internal CheckoutEntryImpl(ReflogEntry reflogEntry) {
+	internal CheckoutEntryImpl(IReflogEntry reflogEntry) {
 		string comment = reflogEntry.Comment;
 		int p1 = CheckoutMovingFrom.Length;
 		int p2 = comment.IndexOfOrdinal(" to ", p1);

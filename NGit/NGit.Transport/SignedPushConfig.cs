@@ -15,13 +15,13 @@ using Config = NGit.Config;
 /// <summary>Configuration for server-side signed push verification.</summary>
 public class SignedPushConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<SignedPushConfig> Key = new Config.SectionParserLambda<SignedPushConfig>((a0_) => new SignedPushConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.ISectionParser<SignedPushConfig> Key = new Config.SectionParserLambda<SignedPushConfig>((a0_) => new SignedPushConfig(a0_));
 
 	private string certNonceSeed;
 
 	private int certNonceSlopLimit;
 
-	private global::NGit.Transport.NonceGenerator nonceGenerator;
+	private INonceGenerator nonceGenerator;
 
 	/// <summary>Create a new config with default values disabling push verification.</summary>
 	public SignedPushConfig() {
@@ -57,7 +57,7 @@ public class SignedPushConfig {
 	}
 
 	/// <summary>
-	/// Get the <see cref="global::NGit.Transport.NonceGenerator"/> used for signed
+	/// Get the <see cref="INonceGenerator"/> used for signed
 	/// pushes.
 	/// </summary>
 	/// <value>the configured nonce generator.</value>
@@ -67,7 +67,7 @@ public class SignedPushConfig {
 	/// set but <see cref="SignedPushConfig.CertNonceSeed"/> was called, returns a
 	/// newly-created <see cref="HMACSHA1NonceGenerator"/>.
 	/// </remarks>
-	public virtual global::NGit.Transport.NonceGenerator NonceGenerator {
+	public virtual INonceGenerator NonceGenerator {
 		get {
 			if (nonceGenerator != null) {
 				return nonceGenerator;

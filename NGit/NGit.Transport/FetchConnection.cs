@@ -13,9 +13,9 @@
 namespace NGit.Transport;
 
 using Sharpen;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using ObjectId = NGit.ObjectId;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using TransportException = NGit.Errors.TransportException;
 
 /// <summary>Lists known refs from the remote and copies objects of selected refs.</summary>
@@ -34,7 +34,8 @@ using TransportException = NGit.Errors.TransportException;
 /// FetchConnection instances are not thread safe and may be accessed by only one
 /// thread at a time.</para>
 /// </remarks>
-public interface FetchConnection : Connection {
+[Sharpen.JavaName("FetchConnection")]
+public interface IFetchConnection : IConnection {
 	/// <summary>Fetch objects we don't have but that are reachable from advertised refs.</summary>
 	/// <param name="monitor">
 	/// progress monitor to inform the end-user about the amount of
@@ -73,7 +74,7 @@ public interface FetchConnection : Connection {
 	/// honored if applicable.
 	/// </para>
 	/// </remarks>
-	void Fetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have);
+	void Fetch(IProgressMonitor monitor, Collection<IRef> want, Set<ObjectId> have);
 
 	/// <summary>Fetch objects we don't have but that are reachable from advertised refs.</summary>
 	/// <param name="monitor">
@@ -114,9 +115,9 @@ public interface FetchConnection : Connection {
 	/// honored if applicable.
 	/// </para>
 	/// </remarks>
-	void Fetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have, OutputStream @out);
+	void Fetch(IProgressMonitor monitor, Collection<IRef> want, Set<ObjectId> have, OutputStream @out);
 
-	/// <summary>Did the last <see cref="FetchConnection.Fetch"/> get tags?</summary>
+	/// <summary>Did the last <see cref="IFetchConnection.Fetch"/> get tags?</summary>
 	/// <returns>
 	/// true if the last fetch call implicitly included tag objects;
 	///         false if tags were not implicitly obtained.
@@ -127,7 +128,7 @@ public interface FetchConnection : Connection {
 	/// <see cref="TagOpt.AutoFollow"/> or
 	/// <see cref="TagOpt.FetchTags"/> was selected and the
 	/// object the tag peels to (references) was transferred as part of the last
-	/// <see cref="FetchConnection.Fetch"/> call. If it is possible
+	/// <see cref="IFetchConnection.Fetch"/> call. If it is possible
 	/// for such tags to have been included in the transfer this method returns
 	/// true, allowing the caller to attempt tag discovery.
 	/// </para><para>
@@ -138,7 +139,7 @@ public interface FetchConnection : Connection {
 	bool DidFetchIncludeTags();
 
 	/// <summary>
-	/// Did the last <see cref="FetchConnection.Fetch"/> validate
+	/// Did the last <see cref="IFetchConnection.Fetch"/> validate
 	/// graph?
 	/// </summary>
 	/// <returns>
@@ -167,20 +168,20 @@ public interface FetchConnection : Connection {
 	/// <param name="message">message to use when holding a pack in place.</param>
 	/// <remarks>
 	/// Callers that set a lock message must ensure they call
-	/// <see cref="FetchConnection.PackLocks"/> after
-	/// <see cref="FetchConnection.Fetch"/>, even if an exception
+	/// <see cref="IFetchConnection.PackLocks"/> after
+	/// <see cref="IFetchConnection.Fetch"/>, even if an exception
 	/// was thrown, and release the locks that are held.
 	/// </remarks>
 	void SetPackLockMessage(string message);
 
 	/// <summary>
 	/// All locks created by the last
-	/// <see cref="FetchConnection.Fetch"/> call.
+	/// <see cref="IFetchConnection.Fetch"/> call.
 	/// </summary>
 	/// <value>
 	/// collection (possibly empty) of locks created by the last call to
 	///         fetch. The caller must release these after refs are updated in
 	///         order to safely permit garbage collection.
 	/// </value>
-	Collection<PackLock> PackLocks { get; }
+	Collection<IPackLock> PackLocks { get; }
 }

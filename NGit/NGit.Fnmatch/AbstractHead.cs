@@ -12,8 +12,8 @@ namespace NGit.Fnmatch;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 
-internal abstract class AbstractHead : Head {
-	private List<Head> newHeads = null;
+internal abstract class AbstractHead : IHead {
+	private List<IHead> newHeads = null;
 
 	private readonly bool star;
 
@@ -26,19 +26,19 @@ internal abstract class AbstractHead : Head {
 		this.star = star;
 	}
 
-	/// <summary>Set <see cref="Head"/>s which will not be modified.</summary>
+	/// <summary>Set <see cref="IHead"/>s which will not be modified.</summary>
 	/// <param name="newHeads">
-	/// a list of <see cref="Head"/>s which will
+	/// a list of <see cref="IHead"/>s which will
 	///            not be modified.
 	/// </param>
-	public void SetNewHeads(List<Head> newHeads) {
+	public void SetNewHeads(List<IHead> newHeads) {
 		if (this.newHeads != null) {
 			throw new System.InvalidOperationException(JGitText.Get().propertyIsAlreadyNonNull);
 		}
 		this.newHeads = newHeads;
 	}
 
-	public virtual List<Head> GetNextHeads(char c) {
+	public virtual List<IHead> GetNextHeads(char c) {
 		if (Matches(c)) {
 			return newHeads;
 		}

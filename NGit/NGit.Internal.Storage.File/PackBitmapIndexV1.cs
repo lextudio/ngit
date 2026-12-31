@@ -18,8 +18,8 @@ using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
 /// <summary>Support for the pack bitmap index v1 format.</summary>
-/// <seealso cref="PackBitmapIndex"/>
-internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
+/// <seealso cref="IPackBitmapIndex"/>
+internal class PackBitmapIndexV1 : BasePackBitmapIndex, IPackBitmapIndex {
 	[Sharpen.JavaName("MAGIC")] internal static readonly byte[] Magic = new byte[] { unchecked((byte)('B')), unchecked((byte)('I')), unchecked((byte)('T')), unchecked((byte)('M')) };
 
 	[Sharpen.JavaName("OPT_FULL")] internal const int OptFull = 1;
@@ -46,9 +46,9 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 
 	private static readonly ExecutorService executor = Executors.NewCachedThreadPool(new ThreadFactory_1());
 
-	private readonly global::NGit.Internal.Storage.File.PackIndex packIndex;
+	private readonly IPackIndex packIndex;
 
-	private readonly PackReverseIndex reverseIndex;
+	private readonly IPackReverseIndex reverseIndex;
 
 	private readonly EWAHCompressedBitmap commits;
 
@@ -60,18 +60,18 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 
 	private readonly global::NGit.ObjectIdOwnerMap<BasePackBitmapIndex.StoredBitmap> bitmaps;
 
-	internal PackBitmapIndexV1(InputStream fd, global::NGit.Internal.Storage.File.PackIndex packIndex, PackReverseIndex reverseIndex) : this(fd, new PackBitmapIndex.SupplierWithIOExceptionLambda<global::NGit.Internal.Storage.File.PackIndex>(() => packIndex), new PackBitmapIndex.SupplierWithIOExceptionLambda<PackReverseIndex>(() => reverseIndex), false) {
+	internal PackBitmapIndexV1(InputStream fd, IPackIndex packIndex, IPackReverseIndex reverseIndex) : this(fd, new IPackBitmapIndex.SupplierWithIOExceptionLambda<IPackIndex>(() => packIndex), new IPackBitmapIndex.SupplierWithIOExceptionLambda<IPackReverseIndex>(() => reverseIndex), false) {
 	}
 
-	internal PackBitmapIndexV1(InputStream fd, PackBitmapIndex.SupplierWithIOException<global::NGit.Internal.Storage.File.PackIndex> packIndexSupplier, PackBitmapIndex.SupplierWithIOException<PackReverseIndex> reverseIndexSupplier, bool loadParallelRevIndex) : base(new global::NGit.ObjectIdOwnerMap<BasePackBitmapIndex.StoredBitmap>()) {
+	internal PackBitmapIndexV1(InputStream fd, IPackBitmapIndex.ISupplierWithIOException<IPackIndex> packIndexSupplier, IPackBitmapIndex.ISupplierWithIOException<IPackReverseIndex> reverseIndexSupplier, bool loadParallelRevIndex) : base(new global::NGit.ObjectIdOwnerMap<BasePackBitmapIndex.StoredBitmap>()) {
 		// An entry is object id, xor offset, flag byte, and a length encoded
 		// bitmap. The object id is an int32 of the nth position sorted by name.
 		this.bitmaps = Bitmaps;
 		// Optionally start loading reverse index in parallel to loading bitmap
 		// from storage.
-		Future<PackReverseIndex> reverseIndexFuture = null;
+		Future<IPackReverseIndex> reverseIndexFuture = null;
 		if (loadParallelRevIndex) {
-			reverseIndexFuture = executor.Submit<PackReverseIndex>(new CallableLambda<PackReverseIndex>(() => reverseIndexSupplier.Get()));
+			reverseIndexFuture = executor.Submit<IPackReverseIndex>(new CallableLambda<IPackReverseIndex>(() => reverseIndexSupplier.Get()));
 		}
 		byte[] scratch = new byte[32];
 		IO.ReadFully(fd, scratch, 0, scratch.Length);
@@ -151,7 +151,7 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 			idxPositionBitmap.sb = sb;
 			bitmaps.Add<BasePackBitmapIndex.StoredBitmap>(sb);
 		}
-		PackReverseIndex computedReverseIndex;
+		IPackReverseIndex computedReverseIndex;
 		if (loadParallelRevIndex && reverseIndexFuture != null) {
 			try {
 				computedReverseIndex = reverseIndexFuture.Get();
@@ -224,7 +224,7 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 
 	public virtual byte[] PackChecksum => this.packChecksum;
 
-	internal virtual global::NGit.Internal.Storage.File.PackIndex PackIndex => packIndex;
+	internal virtual IPackIndex PackIndex => packIndex;
 
 	private static EWAHCompressedBitmap ReadBitmap(DataInput dataInput) {
 		EWAHCompressedBitmap bitmap = new EWAHCompressedBitmap();

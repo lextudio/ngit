@@ -14,7 +14,7 @@ using AnyObjectId = NGit.AnyObjectId;
 using ObjectId = NGit.ObjectId;
 
 /// <summary>Base implementation of the PackBitmapIndex.</summary>
-public abstract class BasePackBitmapIndex : PackBitmapIndex {
+public abstract class BasePackBitmapIndex : IPackBitmapIndex {
 	private readonly global::NGit.ObjectIdOwnerMap<BasePackBitmapIndex.StoredBitmap> bitmaps;
 
 	internal BasePackBitmapIndex(global::NGit.ObjectIdOwnerMap<BasePackBitmapIndex.StoredBitmap> bitmaps) {

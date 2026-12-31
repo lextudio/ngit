@@ -336,7 +336,7 @@ public class BatchRefUpdate {
 	/// database as described in <see cref="BatchRefUpdate.SetAtomic"/> and
 	/// <see cref="global::NGit.RefDatabase.PerformsAtomicTransactions"/>.</para>
 	/// </remarks>
-	public virtual void Execute(RevWalk walk, ProgressMonitor monitor, List<string> options) {
+	public virtual void Execute(RevWalk walk, IProgressMonitor monitor, List<string> options) {
 		if (atomic && !refdb.PerformsAtomicTransactions()) {
 			foreach (ReceiveCommand c in commands) {
 				if (c.GetResult() == ReceiveCommand.Result.NotAttempted) {
@@ -476,7 +476,7 @@ public class BatchRefUpdate {
 	///             command status must be tested to determine if there is a
 	///             partial failure, or a total failure.
 	/// </exception>
-	public virtual void Execute(RevWalk walk, ProgressMonitor monitor) {
+	public virtual void Execute(RevWalk walk, IProgressMonitor monitor) {
 		Execute(walk, monitor, null);
 	}
 

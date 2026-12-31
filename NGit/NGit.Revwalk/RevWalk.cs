@@ -16,6 +16,10 @@ using AndRevFilter = NGit.Revwalk.Filter.AndRevFilter;
 using AnyObjectId = NGit.AnyObjectId;
 using CancelledException = NGit.Errors.CancelledException;
 using Constants = NGit.Constants;
+using ICommitGraph = NGit.Internal.Storage.Commitgraph.ICommitGraph;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
+using IReferences = NGit.Util.IReferences;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
 using LargeObjectException = NGit.Errors.LargeObjectException;
@@ -26,9 +30,6 @@ using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
 using OrRevFilter = NGit.Revwalk.Filter.OrRevFilter;
 using PathFilter = NGit.Treewalk.Filter.PathFilter;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
-using References = NGit.Util.References;
 using Repository = NGit.Repository;
 using RevWalkException = NGit.Errors.RevWalkException;
 using SystemReader = NGit.Util.SystemReader;
@@ -177,7 +178,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 
 	private global::NGit.Treewalk.Filter.TreeFilter treeFilter;
 
-	private global::NGit.Internal.Storage.Commitgraph.CommitGraph commitGraph;
+	private ICommitGraph commitGraph;
 
 	private bool retainBody = true;
 
@@ -189,7 +190,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 
 	internal bool shallowCommitsInitialized;
 
-	private ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	internal class GetMergedIntoStrategy : Sharpen.Enum {
 		[Sharpen.JavaName("RETURN_ON_FIRST_FOUND")] public static readonly GetMergedIntoStrategy ReturnOnFirstFound = (GetMergedIntoStrategy)new GetMergedIntoStrategy().Init("RETURN_ON_FIRST_FOUND", 0);
@@ -426,7 +427,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 			MarkStart(@base);
 			RevCommit mergeBase;
 			while ((mergeBase = Next()) != null) {
-				if (References.IsSameObject<RevCommit>(mergeBase, @base)) {
+				if (IReferences.IsSameObject<RevCommit>(mergeBase, @base)) {
 					return true;
 				}
 			}
@@ -450,7 +451,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// A commit is merged into a ref if we can find a path of commits that leads
 	/// from that specific ref and ends at <c>commit</c>.
 	/// </remarks>
-	public virtual List<Ref> GetMergedInto(RevCommit commit, Collection<Ref> refs) {
+	public virtual List<IRef> GetMergedInto(RevCommit commit, Collection<IRef> refs) {
 		return GetMergedInto(commit, refs, NullProgressMonitor.Instance);
 	}
 
@@ -467,7 +468,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// A commit is merged into a ref if we can find a path of commits that leads
 	/// from that specific ref and ends at <c>commit</c>.
 	/// </remarks>
-	public virtual List<Ref> GetMergedInto(RevCommit commit, Collection<Ref> refs, ProgressMonitor monitor) {
+	public virtual List<IRef> GetMergedInto(RevCommit commit, Collection<IRef> refs, IProgressMonitor monitor) {
 		return GetMergedInto(commit, refs, RevWalk.GetMergedIntoStrategy.EvaluateAll, monitor);
 	}
 
@@ -482,7 +483,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// </param>
 	/// <returns>true if commit is merged into any of the refs; false otherwise.</returns>
 	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
-	public virtual bool IsMergedIntoAny(RevCommit commit, Collection<Ref> refs) {
+	public virtual bool IsMergedIntoAny(RevCommit commit, Collection<IRef> refs) {
 		return GetMergedInto(commit, refs, RevWalk.GetMergedIntoStrategy.ReturnOnFirstFound, NullProgressMonitor.Instance).Size() > 0;
 	}
 
@@ -512,28 +513,28 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// </param>
 	/// <returns>true if commit is merged into all of the refs; false otherwise.</returns>
 	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
-	public virtual bool IsMergedIntoAll(RevCommit commit, Collection<Ref> refs) {
+	public virtual bool IsMergedIntoAll(RevCommit commit, Collection<IRef> refs) {
 		return GetMergedInto(commit, refs, RevWalk.GetMergedIntoStrategy.ReturnOnFirstNotFound, NullProgressMonitor.Instance).Size() == refs.Size();
 	}
 
-	private List<Ref> GetMergedInto(RevCommit needle, Collection<Ref> haystacks, Sharpen.Enum returnStrategy, ProgressMonitor monitor) {
-		Map<RevCommit, List<Ref>> refsByCommit = new HashMap<RevCommit, List<Ref>>();
-		foreach (Ref r in haystacks) {
+	private List<IRef> GetMergedInto(RevCommit needle, Collection<IRef> haystacks, Sharpen.Enum returnStrategy, IProgressMonitor monitor) {
+		Map<RevCommit, List<IRef>> refsByCommit = new HashMap<RevCommit, List<IRef>>();
+		foreach (IRef r in haystacks) {
 			RevObject o = Peel(ParseAny(r.ObjectId));
 			if (!(o is RevCommit)) {
 				continue;
 			}
-			refsByCommit.ComputeIfAbsent((RevCommit)o, new FunctionLambda<RevCommit, List<Ref>>((c) => new ArrayList<Ref>())).Add(r);
+			refsByCommit.ComputeIfAbsent((RevCommit)o, new FunctionLambda<RevCommit, List<IRef>>((c) => new ArrayList<IRef>())).Add(r);
 		}
 		monitor.Update(1);
-		List<Ref> result = new ArrayList<Ref>();
+		List<IRef> result = new ArrayList<IRef>();
 		foreach (RevCommit c in GetCommitsMergedInto(needle, refsByCommit.KeySet(), returnStrategy, monitor)) {
 			result.AddAll(refsByCommit.Get(c));
 		}
 		return result;
 	}
 
-	private Set<RevCommit> GetCommitsMergedInto(RevCommit needle, Collection<RevCommit> haystacks, Sharpen.Enum returnStrategy, ProgressMonitor monitor) {
+	private Set<RevCommit> GetCommitsMergedInto(RevCommit needle, Collection<RevCommit> haystacks, Sharpen.Enum returnStrategy, IProgressMonitor monitor) {
 		Set<RevCommit> result = new HashSet<RevCommit>();
 		List<RevCommit> uninteresting = new ArrayList<RevCommit>();
 		List<RevCommit> marked = new ArrayList<RevCommit>();
@@ -563,7 +564,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 						MarkUninteresting(next);
 						uninteresting.Add(next);
 					}
-					if (References.IsSameObject<RevCommit>(next, needle) || (next.flags & TempMark) != 0) {
+					if (IReferences.IsSameObject<RevCommit>(next, needle) || (next.flags & TempMark) != 0) {
 						result.Add(c);
 						if ((object)returnStrategy == (object)RevWalk.GetMergedIntoStrategy.ReturnOnFirstFound) {
 							return result;
@@ -617,18 +618,18 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	///            checking for cancellation.
 	/// </param>
 	/// <remarks>
-	/// The walk periodically checks <see cref="ProgressMonitor.IsCancelled"/>
+	/// The walk periodically checks <see cref="IProgressMonitor.IsCancelled"/>
 	/// during traversal and aborts with a
 	/// <see cref="CancelledException"/> once the monitor
 	/// reports cancellation.
 	/// </remarks>
-	public virtual void SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual void SetProgressMonitor(IProgressMonitor monitor) {
 		this.monitor = monitor == null ? NullProgressMonitor.Instance : monitor;
 	}
 
 	/// <summary>Check whether this walk has been cooperatively cancelled.</summary>
 	/// <exception cref="CancelledException">
-	/// if the configured <see cref="ProgressMonitor"/> reports
+	/// if the configured <see cref="IProgressMonitor"/> reports
 	///             cancellation, or if the current thread was interrupted.
 	/// </exception>
 	internal virtual void CheckCancelled() {
@@ -1060,19 +1061,19 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 
 	/// <summary>Get the commit-graph.</summary>
 	/// <returns>the commit-graph. Never null.</returns>
-	internal virtual global::NGit.Internal.Storage.Commitgraph.CommitGraph CommitGraph() {
+	internal virtual ICommitGraph CommitGraph() {
 		if (commitGraph == null) {
 			try {
-				commitGraph = reader != null ? reader.CommitGraph.OrElse(global::NGit.Internal.Storage.Commitgraph.CommitGraph.Empty) : global::NGit.Internal.Storage.Commitgraph.CommitGraph.Empty;
+				commitGraph = reader != null ? reader.CommitGraph.OrElse(ICommitGraph.Empty) : ICommitGraph.Empty;
 			}
 			catch (System.IO.IOException e) {
-				commitGraph = global::NGit.Internal.Storage.Commitgraph.CommitGraph.Empty;
+				commitGraph = ICommitGraph.Empty;
 			}
 		}
 		return commitGraph;
 	}
 
-	internal sealed class AsyncRevObjectQueue_1<T> : AsyncRevObjectQueue where T : ObjectId {
+	internal sealed class AsyncRevObjectQueue_1<T> : IAsyncRevObjectQueue where T : ObjectId {
 		internal AsyncRevObjectQueue_1(RevWalk outer_, global::Sharpen.Iterator<T> val_haveItr) {
 			this.outer_ = outer_;
 			this.val_haveItr = val_haveItr;
@@ -1095,8 +1096,8 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		internal readonly RevWalk outer_;
 	}
 
-	internal sealed class AsyncRevObjectQueue_2<T> : AsyncRevObjectQueue where T : ObjectId {
-		internal AsyncRevObjectQueue_2(RevWalk outer_, global::Sharpen.Iterator<T> val_haveItr, global::NGit.AsyncObjectLoaderQueue<T> val_lItr) {
+	internal sealed class AsyncRevObjectQueue_2<T> : IAsyncRevObjectQueue where T : ObjectId {
+		internal AsyncRevObjectQueue_2(RevWalk outer_, global::Sharpen.Iterator<T> val_haveItr, global::NGit.IAsyncObjectLoaderQueue<T> val_lItr) {
 			this.outer_ = outer_;
 			this.val_haveItr = val_haveItr;
 			this.val_lItr = val_lItr;
@@ -1139,7 +1140,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 
 		internal readonly global::Sharpen.Iterator<T> val_haveItr;
 
-		internal readonly global::NGit.AsyncObjectLoaderQueue<T> val_lItr;
+		internal readonly global::NGit.IAsyncObjectLoaderQueue<T> val_lItr;
 
 		internal readonly RevWalk outer_;
 	}
@@ -1158,7 +1159,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	///            the object with no warning.
 	/// </param>
 	/// <returns>queue to read the objects from.</returns>
-	public virtual AsyncRevObjectQueue ParseAny<T>(Iterable<T> objectIds, bool reportMissing) where T : ObjectId {
+	public virtual IAsyncRevObjectQueue ParseAny<T>(Iterable<T> objectIds, bool reportMissing) where T : ObjectId {
 		List<T> need = new ArrayList<T>();
 		List<T> have = new ArrayList<T>();
 		foreach (T id in objectIds) {
@@ -1174,7 +1175,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		if (need.IsEmpty()) {
 			return new AsyncRevObjectQueue_1<T>(this, haveItr);
 		}
-		global::NGit.AsyncObjectLoaderQueue<T> lItr = reader.Open<T>(need, reportMissing);
+		global::NGit.IAsyncObjectLoaderQueue<T> lItr = reader.Open<T>(need, reportMissing);
 		return new AsyncRevObjectQueue_2<T>(this, haveItr, lItr);
 	}
 

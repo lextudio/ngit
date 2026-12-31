@@ -13,10 +13,10 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using Readable = SshdSharp.Common.Util.Readable;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IReadable = SshdSharp.Common.Util.IReadable;
 using SshConstants = NGit.Transport.SshConstants;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
@@ -98,7 +98,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			internal ProtocolState_1() {
 			}
 
-			public override void HandleMessage(Socks5ClientConnector connector, IoSession session, Buffer data) {
+			public override void HandleMessage(Socks5ClientConnector connector, IIoSession session, Buffer data) {
 				connector.VersionCheck(data.GetByte());
 				Socks5ClientConnector.SocksAuthenticationMethod authMethod = connector.GetAuthMethod(data.GetByte());
 				switch (authMethod.Ordinal()) {
@@ -120,7 +120,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			internal ProtocolState_2() {
 			}
 
-			public override void HandleMessage(Socks5ClientConnector connector, IoSession session, Buffer data) {
+			public override void HandleMessage(Socks5ClientConnector connector, IIoSession session, Buffer data) {
 				connector.AuthStep(session, data);
 			}
 		}
@@ -131,7 +131,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			internal ProtocolState_3() {
 			}
 
-			public override void HandleMessage(Socks5ClientConnector connector, IoSession session, Buffer data) {
+			public override void HandleMessage(Socks5ClientConnector connector, IIoSession session, Buffer data) {
 				connector.ReceiveConnectReply(data);
 			}
 		}
@@ -152,14 +152,14 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			return (ProtocolState)Sharpen.Enum.ValueOf(typeof(ProtocolState), name);
 		}
 
-		public virtual void HandleMessage(Socks5ClientConnector connector, IoSession session, Buffer data) {
+		public virtual void HandleMessage(Socks5ClientConnector connector, IIoSession session, Buffer data) {
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksUnexpectedMessage, connector.proxyAddress, this, BufferUtils.ToHex(data.Array())));
 		}
 	}
 
 	private Socks5ClientConnector.ProtocolState state;
 
-	private global::NGit.Internal.Transport.Sshd.Auth.AuthenticationHandler<Buffer, Buffer> authenticator;
+	private global::NGit.Internal.Transport.Sshd.Auth.IAuthenticationHandler<Buffer, Buffer> authenticator;
 
 	private byte[] authenticationProposals;
 
@@ -187,9 +187,9 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		this.state = Socks5ClientConnector.ProtocolState.None;
 	}
 
-	public override void SendClientProxyMetadata(ClientSession sshSession) {
+	public override void SendClientProxyMetadata(IClientSession sshSession) {
 		Init(sshSession);
-		IoSession session = sshSession.IoSession;
+		IIoSession session = sshSession.IoSession;
 		// Send the initial request
 		Buffer buffer = new ByteArrayBuffer(5, false);
 		buffer.PutByte(SocksVersion5);
@@ -215,7 +215,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		}
 	}
 
-	private void SendConnectInfo(IoSession session) {
+	private void SendConnectInfo(IIoSession session) {
 		byte[] rawAddress = GetRawAddress(remoteAddress);
 		byte[] remoteName = null;
 		byte type;
@@ -260,21 +260,21 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		session.WriteBuffer(buffer).Verify(Timeout);
 	}
 
-	private void DoPasswordAuth(IoSession session) {
+	private void DoPasswordAuth(IIoSession session) {
 		authenticator = new Socks5ClientConnector.SocksBasicAuthentication(this);
-		session.AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((_) => Close()));
+		session.AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((_) => Close()));
 		StartAuth(session);
 	}
 
 	private void Close() {
-		global::NGit.Internal.Transport.Sshd.Auth.AuthenticationHandler<Buffer, Buffer> handler = authenticator;
+		global::NGit.Internal.Transport.Sshd.Auth.IAuthenticationHandler<Buffer, Buffer> handler = authenticator;
 		authenticator = null;
 		if (handler != null) {
 			handler.Close();
 		}
 	}
 
-	private void StartAuth(IoSession session) {
+	private void StartAuth(IIoSession session) {
 		Buffer buffer = null;
 		try {
 			authenticator.SetParams(null);
@@ -294,7 +294,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		}
 	}
 
-	private void AuthStep(IoSession session, Buffer input) {
+	private void AuthStep(IIoSession session, Buffer input) {
 		Buffer buffer = null;
 		try {
 			authenticator.SetParams(input);
@@ -425,7 +425,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		}
 	}
 
-	public override void MessageReceived(IoSession session, Readable buffer) {
+	public override void MessageReceived(IIoSession session, IReadable buffer) {
 		try {
 			// Dispatch according to protocol state
 			ByteArrayBuffer data = new ByteArrayBuffer(buffer.Available(), false);

@@ -14,11 +14,11 @@ using AnyObjectId = NGit.AnyObjectId;
 using CanonicalTreeParser = NGit.Treewalk.CanonicalTreeParser;
 using Constants = NGit.Constants;
 using FileMode = NGit.FileMode;
+using IProgressMonitor = NGit.IProgressMonitor;
 using MutableObjectId = NGit.MutableObjectId;
 using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
-using ProgressMonitor = NGit.ProgressMonitor;
 using RevTree = NGit.Revwalk.RevTree;
 
 internal class BaseSearch {
@@ -26,7 +26,7 @@ internal class BaseSearch {
 
 	[Sharpen.JavaName("M_TREE")] private static readonly int MTree = FileMode.Tree.Bits;
 
-	private readonly ProgressMonitor progress;
+	private readonly IProgressMonitor progress;
 
 	private readonly ObjectReader reader;
 
@@ -44,7 +44,7 @@ internal class BaseSearch {
 
 	private readonly MutableObjectId idBuf;
 
-	internal BaseSearch(ProgressMonitor countingMonitor, Set<RevTree> bases, global::NGit.ObjectIdOwnerMap<ObjectToPack> objects, List<ObjectToPack> edges, ObjectReader or) {
+	internal BaseSearch(IProgressMonitor countingMonitor, Set<RevTree> bases, global::NGit.ObjectIdOwnerMap<ObjectToPack> objects, List<ObjectToPack> edges, ObjectReader or) {
 		progress = countingMonitor;
 		reader = or;
 		baseTrees = bases.ToArray<ObjectId>(new ObjectId[0]);

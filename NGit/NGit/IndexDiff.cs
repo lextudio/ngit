@@ -144,7 +144,7 @@ public class IndexDiff {
 	}
 
 	internal sealed class ProgressReportingFilter : TreeFilter {
-		internal readonly ProgressMonitor monitor;
+		internal readonly IProgressMonitor monitor;
 
 		internal int count = 0;
 
@@ -152,7 +152,7 @@ public class IndexDiff {
 
 		internal readonly int total;
 
-		internal ProgressReportingFilter(ProgressMonitor monitor, int total) {
+		internal ProgressReportingFilter(IProgressMonitor monitor, int total) {
 			this.monitor = monitor;
 			this.total = total;
 			stepSize = total / 100;
@@ -264,24 +264,25 @@ public class IndexDiff {
 	}
 
 	/// <summary>A factory to producing WorkingTreeIterators</summary>
-	public interface WorkingTreeIteratorFactory {
+	[Sharpen.JavaName("WorkingTreeIteratorFactory")]
+	public interface IWorkingTreeIteratorFactory {
 		/// <summary>Get working tree iterator</summary>
 		/// <param name="repo">the repository</param>
 		/// <returns>working tree iterator</returns>
 		WorkingTreeIterator GetWorkingTreeIterator(Repository repo);
 	}
 
-	public sealed class WorkingTreeIteratorFactoryLambda(System.Func<Repository, WorkingTreeIterator> body) : WorkingTreeIteratorFactory {
+	public sealed class WorkingTreeIteratorFactoryLambda(System.Func<Repository, WorkingTreeIterator> body) : IWorkingTreeIteratorFactory {
 		public WorkingTreeIterator GetWorkingTreeIterator(Repository a0) {
 			return body(a0);
 		}
 	}
 
-	private IndexDiff.WorkingTreeIteratorFactory wTreeIt = new IndexDiff.WorkingTreeIteratorFactoryLambda((a0_) => new FileTreeIterator(a0_));
+	private IndexDiff.IWorkingTreeIteratorFactory wTreeIt = new IndexDiff.WorkingTreeIteratorFactoryLambda((a0_) => new FileTreeIterator(a0_));
 
 	/// <summary>Allows higher layers to set the factory for WorkingTreeIterators.</summary>
 	/// <param name="wTreeIt">working tree iterator factory</param>
-	public virtual void SetWorkingTreeItFactory(IndexDiff.WorkingTreeIteratorFactory wTreeIt) {
+	public virtual void SetWorkingTreeItFactory(IndexDiff.IWorkingTreeIteratorFactory wTreeIt) {
 		this.wTreeIt = wTreeIt;
 	}
 
@@ -312,7 +313,7 @@ public class IndexDiff {
 	/// if a progress monitor is required.
 	/// </summary>
 	/// <param name="factory">
-	/// the <see cref="RepositoryBuilderFactory"/> to use to create builders
+	/// the <see cref="IRepositoryBuilderFactory"/> to use to create builders
 	///            to create submodule repositories, if needed; if <c>null</c>,
 	///            submodule repositories will be built using a plain
 	///            <see cref="RepositoryBuilder"/>.
@@ -324,7 +325,7 @@ public class IndexDiff {
 	/// provided by the given <c>factory</c>, if any, and will also close these
 	/// submodule repositories again.
 	/// </remarks>
-	public virtual bool Diff(RepositoryBuilderFactory factory) {
+	public virtual bool Diff(IRepositoryBuilderFactory factory) {
 		return Diff(null, 0, 0, "", factory);
 		//$NON-NLS-1$
 	}
@@ -344,7 +345,7 @@ public class IndexDiff {
 	/// instead. Progress reporting is crude and approximate and only intended
 	/// for informing the user.
 	/// </remarks>
-	public virtual bool Diff(ProgressMonitor monitor, int estWorkTreeSize, int estIndexSize, string title) {
+	public virtual bool Diff(IProgressMonitor monitor, int estWorkTreeSize, int estIndexSize, string title) {
 		return Diff(monitor, estWorkTreeSize, estIndexSize, title, null);
 	}
 
@@ -354,7 +355,7 @@ public class IndexDiff {
 	/// <param name="estIndexSize">number of estimated entries in the cache</param>
 	/// <param name="title">a <c>java.lang.String</c> object.</param>
 	/// <param name="factory">
-	/// the <see cref="RepositoryBuilderFactory"/> to use to create builders
+	/// the <see cref="IRepositoryBuilderFactory"/> to use to create builders
 	///            to create submodule repositories, if needed; if <c>null</c>,
 	///            submodule repositories will be built using a plain
 	///            <see cref="RepositoryBuilder"/>.
@@ -376,7 +377,7 @@ public class IndexDiff {
 	/// submodule repositories again.
 	/// </para>
 	/// </remarks>
-	public virtual bool Diff(ProgressMonitor monitor, int estWorkTreeSize, int estIndexSize, string title, RepositoryBuilderFactory factory) {
+	public virtual bool Diff(IProgressMonitor monitor, int estWorkTreeSize, int estIndexSize, string title, IRepositoryBuilderFactory factory) {
 		dirCache = repository.ReadDirCache();
 		using (TreeWalk treeWalk = new TreeWalk(repository))
 		{

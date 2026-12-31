@@ -28,6 +28,8 @@ using FileMode = NGit.FileMode;
 using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
 using GpgConfig = NGit.GpgConfig;
 using Hooks = NGit.Hooks.Hooks;
+using IRef = NGit.IRef;
+using ISigner = NGit.ISigner;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NoFilepatternException = NGit.Api.Errors.NoFilepatternException;
@@ -39,7 +41,6 @@ using PersonIdent = NGit.PersonIdent;
 using PostCommitHook = NGit.Hooks.PostCommitHook;
 using PreCommitHook = NGit.Hooks.PreCommitHook;
 using PrepareCommitMsgHook = NGit.Hooks.PrepareCommitMsgHook;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 using RepositoryState = NGit.RepositoryState;
 using RevCommit = NGit.Revwalk.RevCommit;
@@ -47,7 +48,6 @@ using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
 using ServiceUnavailableException = NGit.Api.Errors.ServiceUnavailableException;
-using Signer = NGit.Signer;
 using Signers = NGit.Signers;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using UnmergedPathException = NGit.Errors.UnmergedPathException;
@@ -110,7 +110,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 
 	private string signingKey;
 
-	private Signer signer;
+	private ISigner signer;
 
 	private GpgConfig gpgConfig;
 
@@ -164,7 +164,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 						throw new JGitInternalException(e.Message, e);
 					}
 				}
-				Ref head = repo.ExactRef(Constants.Head);
+				IRef head = repo.ExactRef(Constants.Head);
 				if (head == null) {
 					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}
@@ -964,10 +964,10 @@ public class CommitCommand : GitCommand<RevCommit> {
 		return this;
 	}
 
-	/// <summary>Sets the <see cref="Signer"/> to use if the commit is to be signed.</summary>
+	/// <summary>Sets the <see cref="ISigner"/> to use if the commit is to be signed.</summary>
 	/// <param name="signer">to use; if <c>null</c>, the default signer will be used</param>
 	/// <returns><c>this</c></returns>
-	public virtual CommitCommand SetSigner(Signer signer) {
+	public virtual CommitCommand SetSigner(ISigner signer) {
 		CheckCallable();
 		this.signer = signer;
 		return this;

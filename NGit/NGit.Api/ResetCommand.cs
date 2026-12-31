@@ -21,13 +21,13 @@ using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
 using DirCacheEntry = NGit.Dircache.DirCacheEntry;
 using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using EmptyTreeIterator = NGit.Treewalk.EmptyTreeIterator;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 using RepositoryState = NGit.RepositoryState;
 using RevCommit = NGit.Revwalk.RevCommit;
@@ -41,7 +41,7 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 /// used for one invocation of the command (means: one call to <c>call()</c>)
 /// </summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-reset.html"/>
-public class ResetCommand : GitCommand<Ref> {
+public class ResetCommand : GitCommand<IRef> {
 	/// <summary>Kind of reset</summary>
 	public class ResetType : Sharpen.Enum {
 		/// <summary>Just change the ref, the index and workdir are not changed.</summary>
@@ -88,7 +88,7 @@ public class ResetCommand : GitCommand<Ref> {
 
 	private bool isReflogDisabled;
 
-	private ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Constructor for ResetCommand.</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
@@ -100,7 +100,7 @@ public class ResetCommand : GitCommand<Ref> {
 	/// only be used for one invocation of the command. Don't call this method
 	/// twice on an instance.
 	/// </summary>
-	public override Ref Call() {
+	public override IRef Call() {
 		CheckCallable();
 		try {
 			RepositoryState state = repo.RepositoryState;
@@ -127,7 +127,7 @@ public class ResetCommand : GitCommand<Ref> {
 				SetCallable(false);
 				return repo.ExactRef(Constants.Head);
 			}
-			Ref result;
+			IRef result;
 			if (commitId != null) {
 				// write the ref
 				RefUpdate ru = repo.UpdateRef(Constants.Head);
@@ -277,9 +277,9 @@ public class ResetCommand : GitCommand<Ref> {
 	/// this is set to <c>NullProgressMonitor</c>
 	/// </summary>
 	/// <seealso cref="NullProgressMonitor"/>
-	/// <param name="monitor">a <see cref="ProgressMonitor"/></param>
+	/// <param name="monitor">a <see cref="IProgressMonitor"/></param>
 	/// <returns><c>this</c></returns>
-	public virtual ResetCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual ResetCommand SetProgressMonitor(IProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.Instance;
 		}

@@ -11,9 +11,9 @@
 namespace NGit.Internal.Storage.File;
 
 using Sharpen;
+using IWindowCacheStats = NGit.Storage.File.IWindowCacheStats;
 using JGitText = NGit.Internal.JGitText;
 using WindowCacheConfig = NGit.Storage.File.WindowCacheConfig;
-using WindowCacheStats = NGit.Storage.File.WindowCacheStats;
 
 /// <summary>
 /// Caches slices of a <see cref="Pack"/> in
@@ -93,7 +93,8 @@ using WindowCacheStats = NGit.Storage.File.WindowCacheStats;
 /// </remarks>
 public class WindowCache {
 	/// <summary>Record statistics for a cache</summary>
-	internal interface StatsRecorder {
+	[Sharpen.JavaName("StatsRecorder")]
+	internal interface IStatsRecorder {
 		/// <summary>Record cache hits. Called when cache returns a cached entry.</summary>
 		/// <param name="count">number of cache hits to record</param>
 		void RecordHits(int count);
@@ -131,10 +132,10 @@ public class WindowCache {
 		/// inconsistent view, as it may be interleaved with update operations.
 		/// </summary>
 		/// <value>a snapshot of this recorder's stats</value>
-		WindowCacheStats Stats { get; }
+		IWindowCacheStats Stats { get; }
 	}
 
-	internal class StatsRecorderImpl : WindowCache.StatsRecorder, WindowCacheStats {
+	internal class StatsRecorderImpl : WindowCache.IStatsRecorder, IWindowCacheStats {
 		internal readonly LongAdder hitCount;
 
 		internal readonly LongAdder missCount;
@@ -207,7 +208,7 @@ public class WindowCache {
 			return pack.PackFile.GetParentFile().GetParentFile().GetParent();
 		}
 
-		public virtual WindowCacheStats Stats => this;
+		public virtual IWindowCacheStats Stats => this;
 
 		public virtual long HitCount => hitCount.Sum();
 
@@ -311,7 +312,7 @@ public class WindowCache {
 	}
 
 	/// <summary>cleanup released and/or garbage collected windows.</summary>
-	private readonly WindowCache.CleanupQueue queue;
+	private readonly WindowCache.ICleanupQueue queue;
 
 	/// <summary>Number of entries in <c>table</c>.</summary>
 	private readonly int tableSize;
@@ -341,7 +342,7 @@ public class WindowCache {
 
 	private readonly int windowSize;
 
-	private readonly WindowCache.StatsRecorder statsRecorder;
+	private readonly WindowCache.IStatsRecorder statsRecorder;
 
 	private readonly WindowCache.StatsRecorderImpl mbean;
 
@@ -442,7 +443,7 @@ public class WindowCache {
 
 	/// <summary>Get cache statistics</summary>
 	/// <value>cache statistics for the WindowCache</value>
-	public virtual WindowCacheStats Stats => statsRecorder.Stats;
+	public virtual IWindowCacheStats Stats => statsRecorder.Stats;
 
 	/// <summary>Reset stats. Does not reset open bytes and open files stats.</summary>
 	public virtual void ResetStats() {
@@ -486,13 +487,13 @@ public class WindowCache {
 		}
 	}
 
-	private WindowCache.PageRef<ByteWindow> CreateRef(Pack p, long o, ByteWindow v) {
-		WindowCache.PageRef<ByteWindow> @ref = useStrongRefs ? new WindowCache.StrongRef(p, o, v, queue) : new WindowCache.SoftRef(p, o, v, (WindowCache.SoftCleanupQueue)queue);
+	private WindowCache.IPageRef<ByteWindow> CreateRef(Pack p, long o, ByteWindow v) {
+		WindowCache.IPageRef<ByteWindow> @ref = useStrongRefs ? new WindowCache.StrongRef(p, o, v, queue) : new WindowCache.SoftRef(p, o, v, (WindowCache.SoftCleanupQueue)queue);
 		statsRecorder.RecordOpenBytes(@ref.Pack, @ref.Size);
 		return @ref;
 	}
 
-	private void Clear(WindowCache.PageRef<ByteWindow> @ref) {
+	private void Clear(WindowCache.IPageRef<ByteWindow> @ref) {
 		statsRecorder.RecordOpenBytes(@ref.Pack, -@ref.Size);
 		statsRecorder.RecordEvictions(1);
 		Close(@ref.Pack);
@@ -552,7 +553,7 @@ public class WindowCache {
 				}
 			}
 			v = Load(pack, position);
-			WindowCache.PageRef<ByteWindow> @ref = CreateRef(pack, position, v);
+			WindowCache.IPageRef<ByteWindow> @ref = CreateRef(pack, position, v);
 			Hit<ByteWindow>(@ref);
 			for (; ; ) {
 				WindowCache.Entry n = new WindowCache.Entry(Clean(e2), @ref);
@@ -576,7 +577,7 @@ public class WindowCache {
 
 	private ByteWindow Scan(WindowCache.Entry n, Pack pack, long position) {
 		for (; n != null; n = n.next) {
-			WindowCache.PageRef<ByteWindow> r = n.@ref;
+			WindowCache.IPageRef<ByteWindow> r = n.@ref;
 			if (r.Pack == pack && r.Position == position) {
 				ByteWindow v = r.Get();
 				if (v != null) {
@@ -590,7 +591,7 @@ public class WindowCache {
 		return null;
 	}
 
-	private void Hit<V>(WindowCache.PageRef<V> r) {
+	private void Hit<V>(WindowCache.IPageRef<V> r) {
 		// We don't need to be 100% accurate here. Its sufficient that at least
 		// one thread performs the increment. Any other concurrent access at
 		// exactly the same time can simply use the same clock value.
@@ -787,7 +788,7 @@ public class WindowCache {
 		internal readonly WindowCache.Entry next;
 
 		/// <summary>The referenced object.</summary>
-		internal readonly WindowCache.PageRef<ByteWindow> @ref;
+		internal readonly WindowCache.IPageRef<ByteWindow> @ref;
 
 		/// <summary>Marked true when ref.get() returns null and the ref is dead.</summary>
 		/// <remarks>
@@ -797,7 +798,7 @@ public class WindowCache {
 		/// </remarks>
 		internal volatile bool dead;
 
-		internal Entry(WindowCache.Entry n, WindowCache.PageRef<ByteWindow> r) {
+		internal Entry(WindowCache.Entry n, WindowCache.IPageRef<ByteWindow> r) {
 			next = n;
 			@ref = r;
 		}
@@ -808,7 +809,8 @@ public class WindowCache {
 		}
 	}
 
-	internal interface PageRef<out T> {
+	[Sharpen.JavaName("PageRef")]
+	internal interface IPageRef<out T> {
 		/// <summary>
 		/// Returns this reference object's referent. If this reference object
 		/// has been cleared, either by the program or by the garbage collector,
@@ -861,7 +863,7 @@ public class WindowCache {
 	}
 
 	/// <summary>A soft reference wrapped around a cached object.</summary>
-	internal class SoftRef : SoftReference<ByteWindow>, WindowCache.PageRef<ByteWindow> {
+	internal class SoftRef : SoftReference<ByteWindow>, WindowCache.IPageRef<ByteWindow> {
 		internal readonly global::NGit.Internal.Storage.File.Pack pack;
 
 		internal readonly long position;
@@ -899,7 +901,7 @@ public class WindowCache {
 	}
 
 	/// <summary>A strong reference wrapped around a cached object.</summary>
-	internal class StrongRef : WindowCache.PageRef<ByteWindow> {
+	internal class StrongRef : WindowCache.IPageRef<ByteWindow> {
 		internal ByteWindow referent;
 
 		internal readonly global::NGit.Internal.Storage.File.Pack pack;
@@ -910,9 +912,9 @@ public class WindowCache {
 
 		internal long lastAccess;
 
-		internal WindowCache.CleanupQueue queue;
+		internal WindowCache.ICleanupQueue queue;
 
-		protected internal StrongRef(global::NGit.Internal.Storage.File.Pack pack, long position, ByteWindow v, WindowCache.CleanupQueue queue) {
+		protected internal StrongRef(global::NGit.Internal.Storage.File.Pack pack, long position, ByteWindow v, WindowCache.ICleanupQueue queue) {
 			this.pack = pack;
 			this.position = position;
 			this.referent = v;
@@ -950,20 +952,21 @@ public class WindowCache {
 		public virtual bool IsStrongRef => true;
 	}
 
-	internal interface CleanupQueue {
-		bool Enqueue(WindowCache.PageRef<ByteWindow> r);
+	[Sharpen.JavaName("CleanupQueue")]
+	internal interface ICleanupQueue {
+		bool Enqueue(WindowCache.IPageRef<ByteWindow> r);
 
 		void Gc();
 	}
 
-	internal class SoftCleanupQueue : ReferenceQueue<ByteWindow>, WindowCache.CleanupQueue {
+	internal class SoftCleanupQueue : ReferenceQueue<ByteWindow>, WindowCache.ICleanupQueue {
 		internal readonly WindowCache wc;
 
 		internal SoftCleanupQueue(WindowCache cache) {
 			this.wc = cache;
 		}
 
-		public virtual bool Enqueue(WindowCache.PageRef<ByteWindow> r) {
+		public virtual bool Enqueue(WindowCache.IPageRef<ByteWindow> r) {
 			// no need to explicitly add soft references which are enqueued by
 			// the JVM
 			return false;
@@ -986,16 +989,16 @@ public class WindowCache {
 		}
 	}
 
-	internal class StrongCleanupQueue : WindowCache.CleanupQueue {
+	internal class StrongCleanupQueue : WindowCache.ICleanupQueue {
 		internal readonly WindowCache wc;
 
-		internal readonly ConcurrentLinkedQueue<WindowCache.PageRef<ByteWindow>> queue = new ConcurrentLinkedQueue<WindowCache.PageRef<ByteWindow>>();
+		internal readonly ConcurrentLinkedQueue<WindowCache.IPageRef<ByteWindow>> queue = new ConcurrentLinkedQueue<WindowCache.IPageRef<ByteWindow>>();
 
 		internal StrongCleanupQueue(WindowCache wc) {
 			this.wc = wc;
 		}
 
-		public virtual bool Enqueue(WindowCache.PageRef<ByteWindow> r) {
+		public virtual bool Enqueue(WindowCache.IPageRef<ByteWindow> r) {
 			if (queue.Contains(r)) {
 				return false;
 			}
@@ -1003,7 +1006,7 @@ public class WindowCache {
 		}
 
 		public virtual void Gc() {
-			WindowCache.PageRef<ByteWindow> r;
+			WindowCache.IPageRef<ByteWindow> r;
 			while ((r = queue.Poll()) != null) {
 				wc.Clear(r);
 				int s = wc.Slot(r.Pack, r.Position);

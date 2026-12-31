@@ -57,8 +57,8 @@ public sealed class AbbrevConfig {
 			return No;
 		}
 		try {
-			int len = config.GetIntInRange(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyAbbrev, MinAbbrev, Constants.ObjectIdStringLength, TypedConfigGetter.UnsetInt);
-			if (len == TypedConfigGetter.UnsetInt) {
+			int len = config.GetIntInRange(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyAbbrev, MinAbbrev, Constants.ObjectIdStringLength, ITypedConfigGetter.UnsetInt);
+			if (len == ITypedConfigGetter.UnsetInt) {
 				// Unset was checked above. If we get UNSET_INT here, then
 				// either the value was UNSET_INT, or it was an invalid value
 				// (not an integer, or out of range), and EGit's

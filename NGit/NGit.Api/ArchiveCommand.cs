@@ -73,7 +73,8 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 	/// 		out.close();
 	/// 	}
 	/// </summary>
-	public interface Format {
+	[Sharpen.JavaName("Format")]
+	public interface IFormat {
 		/// <summary>
 		/// Start a new archive. Entries can be included in the archive using the
 		/// putEntry method, and then the archive should be closed using its
@@ -147,12 +148,12 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 	}
 
 	internal class FormatEntry {
-		internal readonly ArchiveCommand.Format format;
+		internal readonly ArchiveCommand.IFormat format;
 
 		/// <summary>Number of times this format has been registered.</summary>
 		internal readonly int refcnt;
 
-		public FormatEntry(ArchiveCommand.Format format, int refcnt) {
+		public FormatEntry(ArchiveCommand.IFormat format, int refcnt) {
 			if (format == null) {
 				throw new System.NullReferenceException();
 			}
@@ -215,7 +216,7 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 	/// same or overlapping suffixes results in undefined behavior.
 	/// TODO: check that suffixes don't overlap.</para>
 	/// </remarks>
-	public static void RegisterFormat(string name, ArchiveCommand.Format fmt) {
+	public static void RegisterFormat(string name, ArchiveCommand.IFormat fmt) {
 		if (fmt == null) {
 			throw new System.NullReferenceException();
 		}
@@ -261,10 +262,10 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 		} while (!Replace<string, ArchiveCommand.FormatEntry>(formats, name, old, entry));
 	}
 
-	private static ArchiveCommand.Format FormatBySuffix(string filenameSuffix) {
+	private static ArchiveCommand.IFormat FormatBySuffix(string filenameSuffix) {
 		if (filenameSuffix != null) {
 			foreach (ArchiveCommand.FormatEntry entry in formats.Values()) {
-				ArchiveCommand.Format fmt = entry.format;
+				ArchiveCommand.IFormat fmt = entry.format;
 				foreach (string sfx in fmt.Suffixes()) {
 					if (filenameSuffix.EndsWithOrdinal(sfx)) {
 						return fmt;
@@ -276,7 +277,7 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 		//$NON-NLS-1$
 	}
 
-	private static ArchiveCommand.Format LookupFormat(string formatName) {
+	private static ArchiveCommand.IFormat LookupFormat(string formatName) {
 		ArchiveCommand.FormatEntry entry = formats.Get(formatName);
 		if (entry == null) {
 			throw new ArchiveCommand.UnsupportedFormatException(formatName);
@@ -305,7 +306,7 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 		SetCallable(false);
 	}
 
-	private OutputStream WriteArchive(ArchiveCommand.Format fmt) {
+	private OutputStream WriteArchive(ArchiveCommand.IFormat fmt) {
 		try {
 			try {
 				using (TreeWalk walk = new TreeWalk(repo))
@@ -360,7 +361,7 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 
 	public override OutputStream Call() {
 		CheckCallable();
-		ArchiveCommand.Format fmt;
+		ArchiveCommand.IFormat fmt;
 		if (format == null) {
 			fmt = FormatBySuffix(suffix);
 		}

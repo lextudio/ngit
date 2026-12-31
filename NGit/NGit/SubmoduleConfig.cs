@@ -15,7 +15,7 @@ using StringUtils = NGit.Util.StringUtils;
 /// <summary>Submodule section of a Git configuration file.</summary>
 public class SubmoduleConfig {
 	/// <summary>Config values for submodule.[name].fetchRecurseSubmodules.</summary>
-	public class FetchRecurseSubmodulesMode : Sharpen.Enum, Config.ConfigEnum {
+	public class FetchRecurseSubmodulesMode : Sharpen.Enum, Config.IConfigEnum {
 		/// <summary>Unconditionally recurse into all populated submodules.</summary>
 		[Sharpen.JavaName("YES")] public static readonly FetchRecurseSubmodulesMode Yes = (FetchRecurseSubmodulesMode)new FetchRecurseSubmodulesMode("true").Init("YES", 0);
 

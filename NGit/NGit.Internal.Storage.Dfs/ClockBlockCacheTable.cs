@@ -13,7 +13,7 @@ using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
-/// <summary>Default implementation of the <see cref="DfsBlockCacheTable"/>.</summary>
+/// <summary>Default implementation of the <see cref="IDfsBlockCacheTable"/>.</summary>
 /// <remarks>
 /// <para>
 /// This cache implements a clock replacement algorithm, giving each block at
@@ -34,7 +34,7 @@ using PackExt = NGit.Internal.Storage.Pack.PackExt;
 /// size at cache creation time. The internal lock table used to gate load
 /// invocations is also fixed in size.</para>
 /// </remarks>
-internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
+internal sealed class ClockBlockCacheTable : IDfsBlockCacheTable {
 	/// <summary>Table name.</summary>
 	private readonly string name;
 
@@ -81,7 +81,7 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 	private readonly Consumer<long?> refLockWaitTime;
 
 	/// <summary>Consumer of loading and eviction events of indexes.</summary>
-	private readonly DfsBlockCacheConfig.IndexEventConsumer indexEventConsumer;
+	private readonly DfsBlockCacheConfig.IIndexEventConsumer indexEventConsumer;
 
 	/// <summary>Stores timestamps of the last eviction of indexes.</summary>
 	private readonly Map<ClockBlockCacheTable.EvictKey, long?> indexEvictionMap = new ConcurrentHashMap<ClockBlockCacheTable.EvictKey, long?>();
@@ -118,8 +118,8 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 		this.indexEventConsumer = cfg.GetIndexEventConsumer();
 	}
 
-	public List<DfsBlockCacheTable.BlockCacheStats> GetBlockCacheStats() {
-		return List.Of<DfsBlockCacheTable.BlockCacheStats>(dfsBlockCacheStats);
+	public List<IDfsBlockCacheTable.IBlockCacheStats> GetBlockCacheStats() {
+		return List.Of<IDfsBlockCacheTable.IBlockCacheStats>(dfsBlockCacheStats);
 	}
 
 	public string Name => name;
@@ -130,7 +130,7 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 		return v != null && v.Contains(key, 0);
 	}
 
-	public DfsBlock GetOrLoad(BlockBasedFile file, long position, DfsReader ctx, DfsBlockCache.ReadableChannelSupplier fileChannel) {
+	public DfsBlock GetOrLoad(BlockBasedFile file, long position, DfsReader ctx, DfsBlockCache.IReadableChannelSupplier fileChannel) {
 		long requestedPosition = position;
 		position = file.AlignToBlock(position);
 		DfsStreamKey key = file.key;
@@ -196,7 +196,7 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 		return GetOrLoad(file, requestedPosition, ctx, fileChannel);
 	}
 
-	public DfsBlockCache.Ref<T> GetOrLoadRef<T>(DfsStreamKey key, long position, DfsBlockCache.RefLoader<T> loader) {
+	public DfsBlockCache.Ref<T> GetOrLoadRef<T>(DfsStreamKey key, long position, DfsBlockCache.IRefLoader<T> loader) {
 		long start = JavaSystem.NanoTime();
 		int slot = Slot(key, position);
 		ClockBlockCacheTable.HashEntry e1 = table.Get(slot);

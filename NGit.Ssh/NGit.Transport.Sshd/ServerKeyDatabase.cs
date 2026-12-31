@@ -21,7 +21,8 @@ using CredentialsProvider = NGit.Transport.CredentialsProvider;
 /// <c>[hostName]:port</c> if using a non-standard port (i.e., not port 22),
 /// otherwise just <c>hostname</c>.
 /// </remarks>
-public interface ServerKeyDatabase {
+[Sharpen.JavaName("ServerKeyDatabase")]
+public interface IServerKeyDatabase {
 	/// <summary>Retrieves all known and not revoked host keys for the given addresses.</summary>
 	/// <param name="connectAddress">IP address the session tried to connect to</param>
 	/// <param name="remoteAddress">IP address as reported for the remote end point</param>
@@ -30,7 +31,7 @@ public interface ServerKeyDatabase {
 	///            settings
 	/// </param>
 	/// <returns>the list of known and not revoked keys for the given addresses</returns>
-	List<PublicKey> Lookup(string connectAddress, InetSocketAddress remoteAddress, ServerKeyDatabase.Configuration config);
+	List<PublicKey> Lookup(string connectAddress, InetSocketAddress remoteAddress, IServerKeyDatabase.IConfiguration config);
 
 	/// <summary>Determines whether to accept a received server host key.</summary>
 	/// <param name="connectAddress">IP address the session tried to connect to</param>
@@ -48,16 +49,17 @@ public interface ServerKeyDatabase {
 	/// <c>true</c> if the serverKey is accepted, <c>false</c>
 	///         otherwise
 	/// </returns>
-	bool Accept(string connectAddress, InetSocketAddress remoteAddress, PublicKey serverKey, ServerKeyDatabase.Configuration config, CredentialsProvider provider);
+	bool Accept(string connectAddress, InetSocketAddress remoteAddress, PublicKey serverKey, IServerKeyDatabase.IConfiguration config, CredentialsProvider provider);
 
 	/// <summary>
 	/// A simple provider for ssh config settings related to host key checking.
 	/// An instance is created by the JGit sshd framework and passed into
-	/// <see cref="ServerKeyDatabase.Lookup"/>
+	/// <see cref="IServerKeyDatabase.Lookup"/>
 	/// and
-	/// <see cref="ServerKeyDatabase.Accept"/>.
+	/// <see cref="IServerKeyDatabase.Accept"/>.
 	/// </summary>
-	public interface Configuration {
+	[Sharpen.JavaName("Configuration")]
+	public interface IConfiguration {
 		/// <summary>
 		/// Retrieves the list of file names from the "UserKnownHostsFile" ssh
 		/// config.
@@ -101,8 +103,8 @@ public interface ServerKeyDatabase {
 		}
 
 		/// <summary>Obtains the value of the "StrictHostKeyChecking" ssh config.</summary>
-		/// <returns>the <see cref="ServerKeyDatabase.Configuration.StrictHostKeyChecking"/></returns>
-		ServerKeyDatabase.Configuration.StrictHostKeyChecking GetStrictHostKeyChecking();
+		/// <returns>the <see cref="IServerKeyDatabase.IConfiguration.StrictHostKeyChecking"/></returns>
+		IServerKeyDatabase.IConfiguration.StrictHostKeyChecking GetStrictHostKeyChecking();
 
 		/// <summary>Obtains the value of the "HashKnownHosts" ssh config.</summary>
 		/// <value>

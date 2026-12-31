@@ -510,13 +510,14 @@ public static class TernarySearchTree {
 
 	/// <summary>Loader to load key-value pairs to be cached in the tree</summary>
 	/// <typeparam name="Value">type of values</typeparam>
-	public interface Loader<Value> {
+	[Sharpen.JavaName("Loader")]
+	public interface ILoader<Value> {
 		/// <summary>Load map of all key value pairs</summary>
 		/// <returns>map of all key value pairs to cache in the tree</returns>
 		Map<string, Value> LoadAll();
 	}
 
-	public sealed class LoaderLambda<Value>(System.Func<Map<string, Value>> body) : Loader<Value> {
+	public sealed class LoaderLambda<Value>(System.Func<Map<string, Value>> body) : ILoader<Value> {
 		public Map<string, Value> LoadAll() {
 			return body();
 		}

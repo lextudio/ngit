@@ -15,8 +15,8 @@ using SshAgentConstants = SshdSharp.Agent.SshAgentConstants;
 using SshException = SshdSharp.Common.SshException;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
-/// <summary>Provides some utility methods for implementing <see cref="Connector"/>s.</summary>
-public abstract class AbstractConnector : Connector {
+/// <summary>Provides some utility methods for implementing <see cref="IConnector"/>s.</summary>
+public abstract class AbstractConnector : IConnector {
 	// A somewhat sane lower bound for the maximum reply length
 	[Sharpen.JavaName("MIN_REPLY_LENGTH")] private const int MinReplyLength = 8 * 1024;
 

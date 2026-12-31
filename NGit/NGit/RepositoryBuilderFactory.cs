@@ -17,10 +17,11 @@ using Sharpen;
 /// repository. Otherwise subsequently built repositories may be built using
 /// settings made for earlier built repositories.
 /// </remarks>
-public interface RepositoryBuilderFactory : Supplier<BaseRepositoryBuilder> {
+[Sharpen.JavaName("RepositoryBuilderFactory")]
+public interface IRepositoryBuilderFactory : Supplier<BaseRepositoryBuilder> {
 }
 
-public sealed class RepositoryBuilderFactoryLambda(System.Func<BaseRepositoryBuilder> body) : RepositoryBuilderFactory {
+public sealed class RepositoryBuilderFactoryLambda(System.Func<BaseRepositoryBuilder> body) : IRepositoryBuilderFactory {
 	public BaseRepositoryBuilder Get() {
 		return body();
 	}

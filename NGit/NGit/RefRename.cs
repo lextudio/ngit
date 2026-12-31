@@ -112,7 +112,7 @@ public abstract class RefRename {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">the current value of <c>HEAD</c> cannot be read.</exception>
 	protected internal virtual bool NeedToUpdateHEAD() {
-		Ref head = source.RefDatabase.ExactRef(Constants.Head);
+		IRef head = source.RefDatabase.ExactRef(Constants.Head);
 		if (head != null && head.IsSymbolic) {
 			head = head.Target;
 			return head.Name.Equals(source.Name);

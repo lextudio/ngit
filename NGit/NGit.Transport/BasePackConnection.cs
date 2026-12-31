@@ -14,6 +14,7 @@ namespace NGit.Transport;
 
 using Sharpen;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using InterruptTimer = NGit.Util.Io.InterruptTimer;
 using InvalidObjectIdException = NGit.Errors.InvalidObjectIdException;
 using JGitText = NGit.Internal.JGitText;
@@ -21,7 +22,6 @@ using NoRemoteRepositoryException = NGit.Errors.NoRemoteRepositoryException;
 using ObjectId = NGit.ObjectId;
 using ObjectIdRef = NGit.ObjectIdRef;
 using PackProtocolException = NGit.Errors.PackProtocolException;
-using Ref = NGit.Ref;
 using RemoteRepositoryException = NGit.Errors.RemoteRepositoryException;
 using Repository = NGit.Repository;
 using StringUtils = NGit.Util.StringUtils;
@@ -92,7 +92,7 @@ public abstract class BasePackConnection : BaseConnection {
 
 	private TransferConfig.ProtocolVersion protocol = TransferConfig.ProtocolVersion.V0;
 
-	internal BasePackConnection(PackTransport packTransport) {
+	internal BasePackConnection(IPackTransport packTransport) {
 		transport = (Transport)packTransport;
 		local = transport.local;
 		uri = transport.uri;
@@ -187,7 +187,7 @@ public abstract class BasePackConnection : BaseConnection {
 	}
 
 	private bool ReadAdvertisedRefsImpl() {
-		Map<string, Ref> avail = new LinkedHashMap<string, Ref>();
+		Map<string, IRef> avail = new LinkedHashMap<string, IRef>();
 		Map<string, string> symRefs = new LinkedHashMap<string, string>();
 		for (bool first = true; ; first = false) {
 			string line;
@@ -317,7 +317,7 @@ public abstract class BasePackConnection : BaseConnection {
 		}
 		pckOut.End();
 		outNeedsEnd = false;
-		Map<string, Ref> avail = new LinkedHashMap<string, Ref>();
+		Map<string, IRef> avail = new LinkedHashMap<string, IRef>();
 		Map<string, string> symRefs = new LinkedHashMap<string, string>();
 		for (; ; ) {
 			string line = ReadLine();
@@ -405,11 +405,11 @@ public abstract class BasePackConnection : BaseConnection {
 		}
 	}
 
-	private void ProcessLineV1(string name, ObjectId id, Map<string, Ref> avail) {
+	private void ProcessLineV1(string name, ObjectId id, Map<string, IRef> avail) {
 		if (name.EndsWithOrdinal("^{}")) {
 			//$NON-NLS-1$
 			name = name.SubstringTo(0, name.Length - 3);
-			Ref prior = avail.Get(name);
+			IRef prior = avail.Get(name);
 			if (prior == null) {
 				throw new PackProtocolException(uri, MessageFormat.Format(JGitText.Get().advertisementCameBefore, name, name));
 			}
@@ -417,17 +417,17 @@ public abstract class BasePackConnection : BaseConnection {
 				throw DuplicateAdvertisement(name + "^{}");
 				//$NON-NLS-1$
 			}
-			avail.Put(name, new ObjectIdRef.PeeledTag(Ref.Storage.Network, name, prior.ObjectId, id));
+			avail.Put(name, new ObjectIdRef.PeeledTag(IRef.Storage.Network, name, prior.ObjectId, id));
 		}
 		else {
-			Ref prior = avail.Put(name, new ObjectIdRef.PeeledNonTag(Ref.Storage.Network, name, id));
+			IRef prior = avail.Put(name, new ObjectIdRef.PeeledNonTag(IRef.Storage.Network, name, id));
 			if (prior != null) {
 				throw DuplicateAdvertisement(name);
 			}
 		}
 	}
 
-	private void ProcessLineV2(string line, ObjectId id, string rest, Map<string, Ref> avail, Map<string, string> symRefs) {
+	private void ProcessLineV2(string line, ObjectId id, string rest, Map<string, IRef> avail, Map<string, string> symRefs) {
 		string[] parts = rest.SplitRegex(" ");
 		//$NON-NLS-1$
 		string name = parts[0];
@@ -451,14 +451,14 @@ public abstract class BasePackConnection : BaseConnection {
 				break;
 			}
 		}
-		Ref idRef;
+		IRef idRef;
 		if (peeled != null) {
-			idRef = new ObjectIdRef.PeeledTag(Ref.Storage.Network, name, id, ToId(line, peeled));
+			idRef = new ObjectIdRef.PeeledTag(IRef.Storage.Network, name, id, ToId(line, peeled));
 		}
 		else {
-			idRef = new ObjectIdRef.PeeledNonTag(Ref.Storage.Network, name, id);
+			idRef = new ObjectIdRef.PeeledNonTag(IRef.Storage.Network, name, id);
 		}
-		Ref prior = avail.Put(name, idRef);
+		IRef prior = avail.Put(name, idRef);
 		if (prior != null) {
 			throw DuplicateAdvertisement(name);
 		}
@@ -515,7 +515,7 @@ public abstract class BasePackConnection : BaseConnection {
 	/// Upon completion, symRefs will contain only any unresolvable entries.
 	/// </para>
 	/// </remarks>
-	internal static void UpdateWithSymRefs(Map<string, Ref> refMap, Map<string, string> symRefs) {
+	internal static void UpdateWithSymRefs(Map<string, IRef> refMap, Map<string, string> symRefs) {
 		bool haveNewRefMapEntries = !refMap.IsEmpty();
 		while (!symRefs.IsEmpty() && haveNewRefMapEntries) {
 			haveNewRefMapEntries = false;
@@ -524,7 +524,7 @@ public abstract class BasePackConnection : BaseConnection {
 				Map.Entry<string, string> symRef = iterator.Next();
 				if (!symRefs.ContainsKey(symRef.GetValue())) {
 					// defer forward reference
-					Ref r = refMap.Get(symRef.GetValue());
+					IRef r = refMap.Get(symRef.GetValue());
 					if (r != null) {
 						refMap.Put(symRef.GetKey(), new SymbolicRef(symRef.GetKey(), r));
 						haveNewRefMapEntries = true;
@@ -538,10 +538,10 @@ public abstract class BasePackConnection : BaseConnection {
 		// So fill it in in the refMap.
 		string headRefName = symRefs.Get(Constants.Head);
 		if (headRefName != null && !refMap.ContainsKey(headRefName)) {
-			Ref headRef = refMap.Get(Constants.Head);
+			IRef headRef = refMap.Get(Constants.Head);
 			if (headRef != null) {
 				ObjectId headObj = headRef.ObjectId;
-				headRef = new ObjectIdRef.PeeledNonTag(Ref.Storage.Network, headRefName, headObj);
+				headRef = new ObjectIdRef.PeeledNonTag(IRef.Storage.Network, headRefName, headObj);
 				refMap.Put(headRefName, headRef);
 				headRef = new SymbolicRef(Constants.Head, headRef);
 				refMap.Put(Constants.Head, headRef);

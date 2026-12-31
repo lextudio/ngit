@@ -76,7 +76,7 @@ public class AttributesHandler {
 	public AttributesHandler(TreeWalk treeWalk, Supplier<CanonicalTreeParser> attributesTree) {
 		this.treeWalk = treeWalk;
 		this.attributesTree = attributesTree;
-		AttributesNodeProvider attributesNodeProvider = treeWalk.AttributesNodeProvider;
+		IAttributesNodeProvider attributesNodeProvider = treeWalk.AttributesNodeProvider;
 		this.globalNode = attributesNodeProvider != null ? attributesNodeProvider.GlobalAttributesNode : null;
 		this.infoNode = attributesNodeProvider != null ? attributesNodeProvider.InfoAttributesNode : null;
 		global::NGit.Attributes.AttributesNode rootNode = AttributesNode(treeWalk, RootOf<WorkingTreeIterator>(treeWalk.GetTree<WorkingTreeIterator>(typeof(WorkingTreeIterator))), RootOf<DirCacheIterator>(treeWalk.GetTree<DirCacheIterator>(typeof(DirCacheIterator))), RootOf<CanonicalTreeParser>(attributesTree.Get()));

@@ -20,7 +20,7 @@ using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
 /// <summary>Support for the pack index v2 format.</summary>
-internal class PackIndexV2 : PackIndex {
+internal class PackIndexV2 : IPackIndex {
 	[Sharpen.JavaName("IS_O64")] private const long IsO64 = 1L << 31;
 
 	[Sharpen.JavaName("FANOUT")] private const int Fanout = 256;
@@ -210,7 +210,7 @@ internal class PackIndexV2 : PackIndex {
 		return true;
 	}
 
-	public virtual global::Sharpen.Iterator<PackIndex.MutableEntry> Iterator() {
+	public virtual global::Sharpen.Iterator<IPackIndex.MutableEntry> Iterator() {
 		return new PackIndexV2.EntriesIteratorV2(this);
 	}
 
@@ -286,7 +286,7 @@ internal class PackIndexV2 : PackIndex {
 		return (Constants.ObjectIdLength + 8L) * objectCnt + offset64.Length;
 	}
 
-	internal class EntriesIteratorV2 : PackIndex.EntriesIterator {
+	internal class EntriesIteratorV2 : IPackIndex.EntriesIterator {
 		internal int levelOne = 0;
 
 		internal int levelTwo = 0;

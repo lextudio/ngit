@@ -13,7 +13,7 @@ using Sharpen;
 
 /// <summary>
 /// An exception giving details about a failed
-/// <see cref="SigningKeyDatabase.IsAllowed"/>
+/// <see cref="ISigningKeyDatabase.IsAllowed"/>
 /// validation.
 /// </summary>
 public class VerificationException : System.Exception {

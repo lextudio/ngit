@@ -11,16 +11,16 @@
 namespace NGit.Internal.Storage.File;
 
 using Sharpen;
-using CheckoutEntry = NGit.CheckoutEntry;
 using Constants = NGit.Constants;
+using ICheckoutEntry = NGit.ICheckoutEntry;
+using IReflogEntry = NGit.IReflogEntry;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using PersonIdent = NGit.PersonIdent;
 using RawParseUtils = NGit.Util.RawParseUtils;
-using ReflogEntry = NGit.ReflogEntry;
 
 /// <summary>Parsed reflog entry</summary>
-public class ReflogEntryImpl : ReflogEntry {
+public class ReflogEntryImpl : IReflogEntry {
 	private ObjectId oldId;
 
 	private ObjectId newId;
@@ -64,7 +64,7 @@ public class ReflogEntryImpl : ReflogEntry {
 		return "Entry[" + oldId.Name() + ", " + newId.Name() + ", " + Who + ", " + Comment + "]";
 	}
 
-	public virtual CheckoutEntry ParseCheckout() {
+	public virtual ICheckoutEntry ParseCheckout() {
 		if (Comment.StartsWithOrdinal(CheckoutEntryImpl.CheckoutMovingFrom)) {
 			return new CheckoutEntryImpl(this);
 		}

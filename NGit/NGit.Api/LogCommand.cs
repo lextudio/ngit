@@ -14,6 +14,7 @@ using AndRevFilter = NGit.Revwalk.Filter.AndRevFilter;
 using AndTreeFilter = NGit.Treewalk.Filter.AndTreeFilter;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
@@ -23,7 +24,6 @@ using NoHeadException = NGit.Api.Errors.NoHeadException;
 using ObjectId = NGit.ObjectId;
 using PathFilter = NGit.Treewalk.Filter.PathFilter;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
-using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -227,8 +227,8 @@ public class LogCommand : GitCommand<Iterable<RevCommit>> {
 	/// <returns><c>this</c></returns>
 	/// <exception cref="System.IO.IOException">the references could not be accessed</exception>
 	public virtual LogCommand All() {
-		foreach (Ref @ref_each in Repository.RefDatabase.GetRefs()) {
-			Ref @ref = @ref_each;
+		foreach (IRef @ref_each in Repository.RefDatabase.GetRefs()) {
+			IRef @ref = @ref_each;
 			if (!@ref.IsPeeled) {
 				@ref = Repository.RefDatabase.Peel(@ref);
 			}

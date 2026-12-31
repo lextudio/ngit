@@ -25,7 +25,7 @@ public class CoreConfig {
 	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(CoreConfig));
 
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<CoreConfig> Key = new Config.SectionParserLambda<CoreConfig>((a0_) => new CoreConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.ISectionParser<CoreConfig> Key = new Config.SectionParserLambda<CoreConfig>((a0_) => new CoreConfig(a0_));
 
 	/// <summary>Permissible values for <c>core.autocrlf</c>.</summary>
 	public class AutoCRLF : Sharpen.Enum {
@@ -407,7 +407,7 @@ public class CoreConfig {
 
 	/// <summary>
 	/// Get how far we can trust file attributes of packed-refs file which is
-	/// used to store <see cref="Ref"/>s in
+	/// used to store <see cref="IRef"/>s in
 	/// <see cref="RefDirectory"/>.
 	/// </summary>
 	/// <returns>how far we can trust file attributes of packed-refs file.</returns>
@@ -417,7 +417,7 @@ public class CoreConfig {
 
 	/// <summary>
 	/// Get how far we can trust file attributes of loose ref files which are
-	/// used to store <see cref="Ref"/>s in
+	/// used to store <see cref="IRef"/>s in
 	/// <see cref="RefDirectory"/>.
 	/// </summary>
 	/// <returns>how far we can trust file attributes of loose ref files.</returns>
@@ -427,7 +427,7 @@ public class CoreConfig {
 
 	/// <summary>
 	/// Get how far we can trust file attributes of packed-refs file which is
-	/// used to store <see cref="Ref"/>s in
+	/// used to store <see cref="IRef"/>s in
 	/// <see cref="RefDirectory"/>.
 	/// </summary>
 	/// <value>how far we can trust file attributes of packed-refs file.</value>
@@ -435,7 +435,7 @@ public class CoreConfig {
 
 	/// <summary>
 	/// Get how far we can trust file attributes of loose ref files which are
-	/// used to store <see cref="Ref"/>s in
+	/// used to store <see cref="IRef"/>s in
 	/// <see cref="RefDirectory"/>.
 	/// </summary>
 	/// <value>how far we can trust file attributes of loose ref files.</value>

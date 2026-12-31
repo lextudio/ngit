@@ -17,7 +17,8 @@ using Repository = NGit.Repository;
 /// will sign the nonce to prove it is not a replay attack on the push
 /// certificate.
 /// </summary>
-public interface NonceGenerator {
+[Sharpen.JavaName("NonceGenerator")]
+public interface INonceGenerator {
 	/// <summary>Create nonce to be signed by the pusher</summary>
 	/// <param name="db">
 	/// The repository which should be used to obtain a unique String

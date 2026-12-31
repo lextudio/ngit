@@ -23,6 +23,7 @@ using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
 using DirCacheEntry = NGit.Dircache.DirCacheEntry;
 using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
+using IWorkingTreeModifiedListener = NGit.Events.IWorkingTreeModifiedListener;
 using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
@@ -39,7 +40,6 @@ using RevWalk = NGit.Revwalk.RevWalk;
 using StashApplyFailureException = NGit.Api.Errors.StashApplyFailureException;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
-using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 using WrongRepositoryStateException = NGit.Api.Errors.WrongRepositoryStateException;
 
 /// <summary>
@@ -149,7 +149,7 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 					mergeSucceeded = resolveMerger.Merge(headCommit, stashCommit);
 					List<string> modifiedByMerge = resolveMerger.ModifiedFiles;
 					if (!modifiedByMerge.IsEmpty()) {
-						repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(modifiedByMerge, null));
+						repo.FireEvent<IWorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(modifiedByMerge, null));
 					}
 				}
 				else {
@@ -343,7 +343,7 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 		}
 		finally {
 			if (!actuallyModifiedPaths.IsEmpty()) {
-				repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(actuallyModifiedPaths, null));
+				repo.FireEvent<IWorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(actuallyModifiedPaths, null));
 			}
 		}
 	}

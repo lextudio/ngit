@@ -10,7 +10,7 @@
 namespace NGit.Internal.Revwalk;
 
 using Sharpen;
-using ReachabilityChecker = NGit.Revwalk.ReachabilityChecker;
+using IReachabilityChecker = NGit.Revwalk.IReachabilityChecker;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevSort = NGit.Revwalk.RevSort;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -19,7 +19,7 @@ using RevWalk = NGit.Revwalk.RevWalk;
 /// Checks the reachability walking the graph from the starters towards the
 /// target.
 /// </summary>
-public class PedestrianReachabilityChecker : ReachabilityChecker {
+public class PedestrianReachabilityChecker : IReachabilityChecker {
 	private readonly bool topoSort;
 
 	private readonly RevWalk walk;

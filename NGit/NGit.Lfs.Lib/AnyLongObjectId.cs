@@ -11,9 +11,9 @@ namespace NGit.Lfs.Lib;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
+using IReferences = NGit.Util.IReferences;
 using NB = NGit.Util.NB;
 using ObjectReader = NGit.ObjectReader;
-using References = NGit.Util.References;
 
 /// <summary>A (possibly mutable) SHA-256 abstraction.</summary>
 /// <remarks>
@@ -30,7 +30,7 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 	/// <param name="secondObjectId">the second identifier to compare. Must not be null.</param>
 	/// <returns>true if the two identifiers are the same.</returns>
 	public static bool IsEqual(AnyLongObjectId firstObjectId, AnyLongObjectId secondObjectId) {
-		if (References.IsSameObject<AnyLongObjectId>(firstObjectId, secondObjectId)) {
+		if (IReferences.IsSameObject<AnyLongObjectId>(firstObjectId, secondObjectId)) {
 			return true;
 		}
 		// We test word 2 first as odds are someone already used our

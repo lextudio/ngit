@@ -18,7 +18,7 @@ using Repository = NGit.Repository;
 /// event on <see cref="Repository.GetGlobalListenerList"/>. Which
 /// means the call to <see cref="global::NGit.Events.RepositoryEvent{T}.Repository"/> will always return null.
 /// </summary>
-public class BeforeDfsPackIndexLoadedEvent : global::NGit.Events.RepositoryEvent<BeforeDfsPackIndexLoadedListener> {
+public class BeforeDfsPackIndexLoadedEvent : global::NGit.Events.RepositoryEvent<IBeforeDfsPackIndexLoadedListener> {
 	private readonly DfsPackFile pack;
 
 	/// <summary>A new event triggered before a PackFile index is loaded.</summary>
@@ -31,9 +31,9 @@ public class BeforeDfsPackIndexLoadedEvent : global::NGit.Events.RepositoryEvent
 	/// <value>the PackFile containing the index that will be loaded.</value>
 	public virtual DfsPackFile PackFile => pack;
 
-	public override System.Type ListenerType => typeof(BeforeDfsPackIndexLoadedListener);
+	public override System.Type ListenerType => typeof(IBeforeDfsPackIndexLoadedListener);
 
-	public override void Dispatch(BeforeDfsPackIndexLoadedListener listener) {
+	public override void Dispatch(IBeforeDfsPackIndexLoadedListener listener) {
 		listener.OnBeforeDfsPackIndexLoaded(this);
 	}
 }

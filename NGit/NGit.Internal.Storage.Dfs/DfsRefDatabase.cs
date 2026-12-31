@@ -10,8 +10,8 @@
 namespace NGit.Internal.Storage.Dfs;
 
 using Sharpen;
+using IRef = NGit.IRef;
 using ObjectIdRef = NGit.ObjectIdRef;
-using Ref = NGit.Ref;
 using RefDatabase = NGit.RefDatabase;
 using RefMap = NGit.Util.RefMap;
 using RefRename = NGit.RefRename;
@@ -42,23 +42,23 @@ public abstract class DfsRefDatabase : RefDatabase {
 		return 0 < Read().Size();
 	}
 
-	public override Ref ExactRef(string name) {
+	public override IRef ExactRef(string name) {
 		DfsRefDatabase.RefCache curr = Read();
-		Ref @ref = curr.ids.Get(name);
+		IRef @ref = curr.ids.Get(name);
 		return @ref != null ? Resolve(@ref, 0, curr.ids) : null;
 	}
 
-	public override List<Ref> GetAdditionalRefs() {
-		return Collections.EmptyList<Ref>();
+	public override List<IRef> GetAdditionalRefs() {
+		return Collections.EmptyList<IRef>();
 	}
 
-	public override Map<string, Ref> GetRefs(string prefix) {
+	public override Map<string, IRef> GetRefs(string prefix) {
 		DfsRefDatabase.RefCache curr = Read();
-		global::NGit.Util.RefList<Ref> packed = global::NGit.Util.RefList.EmptyList<Ref>();
-		global::NGit.Util.RefList<Ref> loose = curr.ids;
-		global::NGit.Util.RefList.Builder<Ref> sym = new global::NGit.Util.RefList.Builder<Ref>(curr.sym.Size());
+		global::NGit.Util.RefList<IRef> packed = global::NGit.Util.RefList.EmptyList<IRef>();
+		global::NGit.Util.RefList<IRef> loose = curr.ids;
+		global::NGit.Util.RefList.Builder<IRef> sym = new global::NGit.Util.RefList.Builder<IRef>(curr.sym.Size());
 		for (int idx = 0; idx < curr.sym.Size(); idx++) {
-			Ref @ref = curr.sym.Get(idx);
+			IRef @ref = curr.sym.Get(idx);
 			string name = @ref.Name;
 			@ref = Resolve(@ref, 0, loose);
 			if (@ref != null && @ref.ObjectId != null) {
@@ -77,11 +77,11 @@ public abstract class DfsRefDatabase : RefDatabase {
 		return new RefMap(prefix, packed, loose, sym.ToRefList());
 	}
 
-	private Ref Resolve(Ref @ref, int depth, global::NGit.Util.RefList<Ref> loose) {
+	private IRef Resolve(IRef @ref, int depth, global::NGit.Util.RefList<IRef> loose) {
 		if (!@ref.IsSymbolic) {
 			return @ref;
 		}
-		Ref dst = @ref.Target;
+		IRef dst = @ref.Target;
 		if (RefDatabase.MaxSymbolicRefDepth <= depth) {
 			return null;
 		}
@@ -97,46 +97,46 @@ public abstract class DfsRefDatabase : RefDatabase {
 		return new SymbolicRef(@ref.Name, dst);
 	}
 
-	public override Ref Peel(Ref @ref) {
-		Ref oldLeaf = @ref.Leaf;
+	public override IRef Peel(IRef @ref) {
+		IRef oldLeaf = @ref.Leaf;
 		if (oldLeaf.IsPeeled || oldLeaf.ObjectId == null) {
 			return @ref;
 		}
-		Ref newLeaf = DoPeel(oldLeaf);
+		IRef newLeaf = DoPeel(oldLeaf);
 		DfsRefDatabase.RefCache cur = Read();
 		int idx = cur.ids.Find(oldLeaf.Name);
 		if (0 <= idx && cur.ids.Get(idx) == oldLeaf) {
-			global::NGit.Util.RefList<Ref> newList = cur.ids.Set(idx, newLeaf);
+			global::NGit.Util.RefList<IRef> newList = cur.ids.Set(idx, newLeaf);
 			cache.CompareAndSet(cur, new DfsRefDatabase.RefCache(newList, cur));
 			CachePeeledState(oldLeaf, newLeaf);
 		}
 		return Recreate(@ref, newLeaf, HasVersioning());
 	}
 
-	internal virtual Ref DoPeel(Ref leaf) {
+	internal virtual IRef DoPeel(IRef leaf) {
 		using (RevWalk rw = new RevWalk(repository))
 		{
 			RevObject obj = rw.ParseAny(leaf.ObjectId);
 			if (obj is RevTag) {
-				return new ObjectIdRef.PeeledTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, rw.Peel(obj).Copy(), HasVersioning() ? leaf.UpdateIndex : Ref.UndefinedUpdateIndex);
+				return new ObjectIdRef.PeeledTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, rw.Peel(obj).Copy(), HasVersioning() ? leaf.UpdateIndex : IRef.UndefinedUpdateIndex);
 			}
-			return new ObjectIdRef.PeeledNonTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, HasVersioning() ? leaf.UpdateIndex : Ref.UndefinedUpdateIndex);
+			return new ObjectIdRef.PeeledNonTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, HasVersioning() ? leaf.UpdateIndex : IRef.UndefinedUpdateIndex);
 		}
 	}
 
-	internal static Ref Recreate(Ref old, Ref leaf, bool hasVersioning) {
+	internal static IRef Recreate(IRef old, IRef leaf, bool hasVersioning) {
 		if (old.IsSymbolic) {
-			Ref dst = Recreate(old.Target, leaf, hasVersioning);
-			return new SymbolicRef(old.Name, dst, hasVersioning ? old.UpdateIndex : Ref.UndefinedUpdateIndex);
+			IRef dst = Recreate(old.Target, leaf, hasVersioning);
+			return new SymbolicRef(old.Name, dst, hasVersioning ? old.UpdateIndex : IRef.UndefinedUpdateIndex);
 		}
 		return leaf;
 	}
 
 	public override RefUpdate NewUpdate(string refName, bool detach) {
 		bool detachingSymbolicRef = false;
-		Ref @ref = ExactRef(refName);
+		IRef @ref = ExactRef(refName);
 		if (@ref == null) {
-			@ref = new ObjectIdRef.Unpeeled(Ref.Storage.New, refName, null);
+			@ref = new ObjectIdRef.Unpeeled(IRef.Storage.New, refName, null);
 		}
 		else {
 			detachingSymbolicRef = detach && @ref.IsSymbolic;
@@ -155,7 +155,7 @@ public abstract class DfsRefDatabase : RefDatabase {
 	}
 
 	public override bool IsNameConflicting(string refName) {
-		global::NGit.Util.RefList<Ref> all = Read().ids;
+		global::NGit.Util.RefList<IRef> all = Read().ids;
 		// Cannot be nested within an existing reference.
 		int lastSlash = refName.LastIndexOfOrdinal('/');
 		while (0 < lastSlash) {
@@ -190,7 +190,7 @@ public abstract class DfsRefDatabase : RefDatabase {
 		cache.Set(null);
 	}
 
-	internal virtual void Stored(Ref @ref) {
+	internal virtual void Stored(IRef @ref) {
 		DfsRefDatabase.RefCache oldCache;
 		DfsRefDatabase.RefCache newCache;
 		do {
@@ -232,7 +232,7 @@ public abstract class DfsRefDatabase : RefDatabase {
 	/// <param name="oldRef">
 	/// old value to compare to. If the reference is expected to not
 	///            exist the old value has a storage of
-	///            <see cref="Ref.Storage.New"/> and an ObjectId
+	///            <see cref="IRef.Storage.New"/> and an ObjectId
 	///            value of <c>null</c>.
 	/// </param>
 	/// <param name="newRef">new reference to store.</param>
@@ -249,13 +249,13 @@ public abstract class DfsRefDatabase : RefDatabase {
 	/// </description></item><item><description>If both are object ID refs, the object IDs should be same.
 	/// </description></item></list>
 	/// </remarks>
-	protected internal abstract bool CompareAndPut(Ref oldRef, Ref newRef);
+	protected internal abstract bool CompareAndPut(IRef oldRef, IRef newRef);
 
 	/// <summary>Compare a reference, and delete if it matches.</summary>
 	/// <param name="oldRef">the old reference information that was previously read.</param>
 	/// <returns>true if the remove was successful; false otherwise.</returns>
 	/// <exception cref="System.IO.IOException">the reference could not be removed due to a system error.</exception>
-	protected internal abstract bool CompareAndRemove(Ref oldRef);
+	protected internal abstract bool CompareAndRemove(IRef oldRef);
 
 	/// <summary>Update the cached peeled state of a reference</summary>
 	/// <param name="oldLeaf">the old reference.</param>
@@ -267,7 +267,7 @@ public abstract class DfsRefDatabase : RefDatabase {
 	/// peels to, so that on-the-fly peeling doesn't have to happen on the next
 	/// reference read.
 	/// </remarks>
-	protected internal virtual void CachePeeledState(Ref oldLeaf, Ref newLeaf) {
+	protected internal virtual void CachePeeledState(IRef oldLeaf, IRef newLeaf) {
 		try {
 			CompareAndPut(oldLeaf, newLeaf);
 		}
@@ -278,9 +278,9 @@ public abstract class DfsRefDatabase : RefDatabase {
 
 	/// <summary>Collection of references managed by this database.</summary>
 	public class RefCache {
-		internal readonly global::NGit.Util.RefList<Ref> ids;
+		internal readonly global::NGit.Util.RefList<IRef> ids;
 
-		internal readonly global::NGit.Util.RefList<Ref> sym;
+		internal readonly global::NGit.Util.RefList<IRef> sym;
 
 		/// <summary>Initialize a new reference cache.</summary>
 		/// <param name="ids">references that carry an ObjectId, and all of <c>sym</c>.</param>
@@ -289,12 +289,12 @@ public abstract class DfsRefDatabase : RefDatabase {
 		/// The two reference lists supplied must be sorted in correct order
 		/// (string compare order) by name.
 		/// </remarks>
-		public RefCache(global::NGit.Util.RefList<Ref> ids, global::NGit.Util.RefList<Ref> sym) {
+		public RefCache(global::NGit.Util.RefList<IRef> ids, global::NGit.Util.RefList<IRef> sym) {
 			this.ids = ids;
 			this.sym = sym;
 		}
 
-		internal RefCache(global::NGit.Util.RefList<Ref> ids, DfsRefDatabase.RefCache old) : this(ids, old.sym) {
+		internal RefCache(global::NGit.Util.RefList<IRef> ids, DfsRefDatabase.RefCache old) : this(ids, old.sym) {
 		}
 
 		/// <summary>Get number of references</summary>
@@ -306,7 +306,7 @@ public abstract class DfsRefDatabase : RefDatabase {
 		/// <summary>Find a reference by name.</summary>
 		/// <param name="name">full name of the reference.</param>
 		/// <returns>the reference, if it exists, otherwise null.</returns>
-		public virtual Ref Get(string name) {
+		public virtual IRef Get(string name) {
 			return ids.Get(name);
 		}
 
@@ -314,9 +314,9 @@ public abstract class DfsRefDatabase : RefDatabase {
 		/// <param name="ref">reference to add or replace.</param>
 		/// <returns>a copy of this cache, with the reference added or replaced.</returns>
 		/// <remarks>This cache instance is not modified by this method.</remarks>
-		public virtual DfsRefDatabase.RefCache Put(Ref @ref) {
-			global::NGit.Util.RefList<Ref> newIds = this.ids.Put(@ref);
-			global::NGit.Util.RefList<Ref> newSym = this.sym;
+		public virtual DfsRefDatabase.RefCache Put(IRef @ref) {
+			global::NGit.Util.RefList<IRef> newIds = this.ids.Put(@ref);
+			global::NGit.Util.RefList<IRef> newSym = this.sym;
 			if (@ref.IsSymbolic) {
 				newSym = newSym.Put(@ref);
 			}
@@ -334,12 +334,12 @@ public abstract class DfsRefDatabase : RefDatabase {
 		/// <returns>a copy of this cache, with the reference removed.</returns>
 		/// <remarks>This cache instance is not modified by this method.</remarks>
 		public virtual DfsRefDatabase.RefCache Remove(string refName) {
-			global::NGit.Util.RefList<Ref> newIds = this.ids;
+			global::NGit.Util.RefList<IRef> newIds = this.ids;
 			int p = newIds.Find(refName);
 			if (0 <= p) {
 				newIds = newIds.Remove(p);
 			}
-			global::NGit.Util.RefList<Ref> newSym = this.sym;
+			global::NGit.Util.RefList<IRef> newSym = this.sym;
 			p = newSym.Find(refName);
 			if (0 <= p) {
 				newSym = newSym.Remove(p);

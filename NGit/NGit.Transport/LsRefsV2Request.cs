@@ -12,7 +12,7 @@ namespace NGit.Transport;
 using Sharpen;
 
 /// <summary>ls-refs protocol v2 request.</summary>
-/// <remarks>This is used as an input to <see cref="ProtocolV2Hook"/>.</remarks>
+/// <remarks>This is used as an input to <see cref="IProtocolV2Hook"/>.</remarks>
 public sealed class LsRefsV2Request {
 	private readonly List<string> refPrefixes;
 

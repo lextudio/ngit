@@ -13,14 +13,14 @@
 namespace NGit.Transport;
 
 using Sharpen;
-using Ref = NGit.Ref;
+using IRef = NGit.IRef;
 
 /// <summary>
 /// Class holding result of operation on remote repository. This includes refs
 /// advertised by remote repo and local tracking refs updates.
 /// </summary>
 public abstract class OperationResult {
-	internal Map<string, Ref> advertisedRefs = Collections.EmptyMap<string, Ref>();
+	internal Map<string, IRef> advertisedRefs = Collections.EmptyMap<string, IRef>();
 
 	internal URIish uri;
 
@@ -46,7 +46,7 @@ public abstract class OperationResult {
 	/// be sorted, they should be copied into a new array or List and then sorted
 	/// by the caller as necessary.
 	/// </remarks>
-	public virtual Collection<Ref> AdvertisedRefs => Collections.UnmodifiableCollection<Ref>(advertisedRefs.Values());
+	public virtual Collection<IRef> AdvertisedRefs => Collections.UnmodifiableCollection<IRef>(advertisedRefs.Values());
 
 	/// <summary>Get a single advertised ref by name.</summary>
 	/// <param name="name">name of the ref to obtain.</param>
@@ -56,7 +56,7 @@ public abstract class OperationResult {
 	/// ref (aka <c>refs/tags/v1.0^{}</c>) use the base name (without
 	/// the <c>^{}</c> suffix) and look at the peeled object id.
 	/// </remarks>
-	public Ref GetAdvertisedRef(string name) {
+	public IRef GetAdvertisedRef(string name) {
 		return advertisedRefs.Get(name);
 	}
 
@@ -77,7 +77,7 @@ public abstract class OperationResult {
 		return updates.Get(localName);
 	}
 
-	internal virtual void SetAdvertisedRefs(URIish u, Map<string, Ref> ar) {
+	internal virtual void SetAdvertisedRefs(URIish u, Map<string, IRef> ar) {
 		uri = u;
 		advertisedRefs = ar;
 	}

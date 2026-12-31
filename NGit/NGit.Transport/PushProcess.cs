@@ -12,13 +12,13 @@ namespace NGit.Transport;
 using Sharpen;
 using AbortedByHookException = NGit.Api.Errors.AbortedByHookException;
 using Constants = NGit.Constants;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using NotSupportedException = NGit.Errors.NotSupportedException;
 using ObjectId = NGit.ObjectId;
 using PrePushHook = NGit.Hooks.PrePushHook;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -27,14 +27,14 @@ using TransportException = NGit.Errors.TransportException;
 /// <summary>Class performing push operation on remote repository.</summary>
 /// <seealso cref="Transport.Push"/>
 internal class PushProcess {
-	/// <summary>Task name for <see cref="ProgressMonitor"/> used during opening connection.</summary>
+	/// <summary>Task name for <see cref="IProgressMonitor"/> used during opening connection.</summary>
 	[Sharpen.JavaName("PROGRESS_OPENING_CONNECTION")] internal static readonly string ProgressOpeningConnection = JGitText.Get().openingConnection;
 
 	/// <summary>Transport used to perform this operation.</summary>
 	private readonly Transport transport;
 
 	/// <summary>Push operation connection created to perform this operation</summary>
-	private PushConnection connection;
+	private IPushConnection connection;
 
 	/// <summary>Refs to update on remote side.</summary>
 	private readonly Map<string, RemoteRefUpdate> toPush;
@@ -105,9 +105,9 @@ internal class PushProcess {
 	/// When <see cref="Transport.IsDryRun"/> is true, result of this operation is
 	/// just estimation of real operation result, no real action is performed.
 	/// </remarks>
-	internal virtual PushResult Execute(ProgressMonitor monitor) {
+	internal virtual PushResult Execute(IProgressMonitor monitor) {
 		try {
-			monitor.BeginTask(ProgressOpeningConnection, ProgressMonitor.Unknown);
+			monitor.BeginTask(ProgressOpeningConnection, IProgressMonitor.Unknown);
 			PushResult res = new PushResult();
 			connection = transport.OpenPush();
 			try {
@@ -178,7 +178,7 @@ internal class PushProcess {
 		bool atomic = transport.IsPushAtomic;
 		Map<string, RemoteRefUpdate> result = new LinkedHashMap<string, RemoteRefUpdate>();
 		foreach (RemoteRefUpdate rru in toPush.Values()) {
-			Ref advertisedRef = connection.GetRef(rru.RemoteName);
+			IRef advertisedRef = connection.GetRef(rru.RemoteName);
 			ObjectId advertisedOld = null;
 			if (advertisedRef != null) {
 				advertisedOld = advertisedRef.ObjectId;
@@ -303,15 +303,15 @@ internal class PushProcess {
 	/// </exception>
 	private void ExpandMatching(Map<string, RemoteRefUpdate> updates, RemoteRefUpdate match) {
 		try {
-			Map<string, Ref> advertisement = connection.RefsMap;
+			Map<string, IRef> advertisement = connection.RefsMap;
 			Collection<RefSpec> fetchSpecs = match.FetchSpecs;
 			bool forceUpdate = match.IsForceUpdate;
-			foreach (Ref local in transport.local.RefDatabase.GetRefsByPrefix(Constants.RHeads)) {
+			foreach (IRef local in transport.local.RefDatabase.GetRefsByPrefix(Constants.RHeads)) {
 				if (local.IsSymbolic) {
 					continue;
 				}
 				string name = local.Name;
-				Ref advertised = advertisement.Get(name);
+				IRef advertised = advertisement.Get(name);
 				if (advertised == null || advertised.IsSymbolic) {
 					continue;
 				}

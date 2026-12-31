@@ -12,7 +12,8 @@ namespace NGit.Util;
 using Sharpen;
 
 /// <summary>Utility methods for object references</summary>
-public interface References {
+[Sharpen.JavaName("References")]
+public interface IReferences {
 	/// <summary>Compare two references</summary>
 	/// <typeparam name="T">type of the references</typeparam>
 	/// <param name="ref1">first reference</param>

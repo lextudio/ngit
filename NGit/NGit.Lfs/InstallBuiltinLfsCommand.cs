@@ -23,7 +23,7 @@ using SystemReader = NGit.Util.SystemReader;
 /// Installs all required LFS properties for the current user, analogous to 'git
 /// lfs install', but defaulting to using JGit builtin hooks.
 /// </summary>
-public class InstallBuiltinLfsCommand : LfsFactory.LfsInstallCommand {
+public class InstallBuiltinLfsCommand : LfsFactory.ILfsInstallCommand {
 	[Sharpen.JavaName("ARGS_USER")] private static readonly string[] ArgsUser = new string[] { "lfs", "install" };
 
 	//$NON-NLS-1$//$NON-NLS-2$
@@ -73,7 +73,7 @@ public class InstallBuiltinLfsCommand : LfsFactory.LfsInstallCommand {
 	///            configuration
 	/// </param>
 	/// <returns>this command</returns>
-	public virtual LfsFactory.LfsInstallCommand SetRepository(Repository repo) {
+	public virtual LfsFactory.ILfsInstallCommand SetRepository(Repository repo) {
 		this.repository = repo;
 		return this;
 	}

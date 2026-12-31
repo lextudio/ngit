@@ -81,5 +81,5 @@ public class BuiltinLFS : LfsFactory {
 		return IsEnabled(db) && ConfigConstants.ConfigSectionLfs.Equals(attribute.Value);
 	}
 
-	public override LfsFactory.LfsInstallCommand InstallCommand => new InstallBuiltinLfsCommand();
+	public override LfsFactory.ILfsInstallCommand InstallCommand => new InstallBuiltinLfsCommand();
 }

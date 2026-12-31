@@ -13,17 +13,18 @@ using Sharpen;
 
 /// <summary>
 /// The interface of a factory returning
-/// <see cref="HttpConnection"/>
+/// <see cref="IHttpConnection"/>
 /// </summary>
-public interface HttpConnectionFactory {
+[Sharpen.JavaName("HttpConnectionFactory")]
+public interface IHttpConnectionFactory {
 	/// <summary>
 	/// Creates a new connection to a destination defined by a
 	/// <c>java.net.URL</c>
 	/// </summary>
 	/// <param name="url">a <c>java.net.URL</c> object.</param>
-	/// <returns>a <see cref="HttpConnection"/></returns>
+	/// <returns>a <see cref="IHttpConnection"/></returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	HttpConnection Create(URL url);
+	IHttpConnection Create(URL url);
 
 	/// <summary>
 	/// Creates a new connection to a destination defined by a
@@ -31,7 +32,7 @@ public interface HttpConnectionFactory {
 	/// </summary>
 	/// <param name="url">a <c>java.net.URL</c> object.</param>
 	/// <param name="proxy">the proxy to be used</param>
-	/// <returns>a <see cref="HttpConnection"/></returns>
+	/// <returns>a <see cref="IHttpConnection"/></returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	HttpConnection Create(URL url, Proxy proxy);
+	IHttpConnection Create(URL url, Proxy proxy);
 }

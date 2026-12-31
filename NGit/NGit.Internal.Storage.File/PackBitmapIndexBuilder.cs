@@ -12,15 +12,15 @@ namespace NGit.Internal.Storage.File;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using BitmapCommit = NGit.Internal.Storage.Pack.BitmapCommit;
-using BitmapIndex = NGit.BitmapIndex;
 using Constants = NGit.Constants;
+using IBitmapIndex = NGit.IBitmapIndex;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
 
 /// <summary>
 /// Helper for constructing
-/// <see cref="PackBitmapIndex"/>es.
+/// <see cref="IPackBitmapIndex"/>es.
 /// </summary>
 public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 	[Sharpen.JavaName("MAX_XOR_OFFSET_SEARCH")] private const int MaxXorOffsetSearch = 10;
@@ -121,7 +121,7 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 	/// <param name="objectId">the object id key for the bitmap.</param>
 	/// <param name="bitmap">the bitmap</param>
 	/// <param name="flags">the flags to be stored with the bitmap</param>
-	public virtual void AddBitmap(AnyObjectId objectId, BitmapIndex.Bitmap bitmap, int flags) {
+	public virtual void AddBitmap(AnyObjectId objectId, IBitmapIndex.IBitmap bitmap, int flags) {
 		AddBitmap(objectId, bitmap.RetrieveCompressed(), flags);
 	}
 
@@ -132,7 +132,7 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 	/// <param name="c">the commit corresponds to the bitmap.</param>
 	/// <param name="bitmap">the bitmap to be written.</param>
 	/// <param name="flags">the flags of the commit.</param>
-	public virtual void ProcessBitmapForWrite(BitmapCommit c, BitmapIndex.Bitmap bitmap, int flags) {
+	public virtual void ProcessBitmapForWrite(BitmapCommit c, IBitmapIndex.IBitmap bitmap, int flags) {
 		EWAHCompressedBitmap compressed = bitmap.RetrieveCompressed();
 		compressed.Trim();
 		BasePackBitmapIndex.StoredBitmap newest = new BasePackBitmapIndex.StoredBitmap(c, compressed, null, flags);

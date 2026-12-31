@@ -13,7 +13,7 @@ using Sharpen;
 
 /// <summary>
 /// Describes a pack file
-/// <see cref="ObjectReuseAsIs"/> can append
+/// <see cref="IObjectReuseAsIs"/> can append
 /// onto a stream.
 /// </summary>
 public abstract class CachedPack {
@@ -45,7 +45,7 @@ public abstract class CachedPack {
 	/// <param name="obj">the object being packed. Can be used as an ObjectId.</param>
 	/// <param name="rep">
 	/// representation from the
-	///            <see cref="ObjectReuseAsIs"/>
+	///            <see cref="IObjectReuseAsIs"/>
 	///            instance that originally supplied this CachedPack.
 	/// </param>
 	/// <returns>true if this pack contains this object.</returns>
@@ -59,7 +59,7 @@ public abstract class CachedPack {
 	/// only and using its internal state to decide if this object is within this
 	/// pack. Implementors should ensure a representation from this cached pack
 	/// is tested as part of
-	/// <see cref="ObjectReuseAsIs.SelectObjectRepresentation"/>
+	/// <see cref="IObjectReuseAsIs.SelectObjectRepresentation"/>
 	/// , ensuring this method would eventually return true if the object would
 	/// be included by this cached pack.</para>
 	/// </remarks>

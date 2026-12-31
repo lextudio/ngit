@@ -11,16 +11,17 @@ namespace NGit;
 
 using Sharpen;
 
-/// <summary>A factory for <see cref="SignatureVerifier"/>s.</summary>
-public interface SignatureVerifierFactory {
-	/// <summary>Tells what kind of <see cref="SignatureVerifier"/> this factory creates.</summary>
+/// <summary>A factory for <see cref="ISignatureVerifier"/>s.</summary>
+[Sharpen.JavaName("SignatureVerifierFactory")]
+public interface ISignatureVerifierFactory {
+	/// <summary>Tells what kind of <see cref="ISignatureVerifier"/> this factory creates.</summary>
 	/// <value>the <see cref="GpgConfig.GpgFormat"/> of the signer</value>
 	GpgConfig.GpgFormat Type { get; }
 
 	/// <summary>
-	/// Creates a new instance of a <see cref="SignatureVerifier"/> that can produce
-	/// signatures of type <see cref="SignatureVerifierFactory.Type"/>.
+	/// Creates a new instance of a <see cref="ISignatureVerifier"/> that can produce
+	/// signatures of type <see cref="ISignatureVerifierFactory.Type"/>.
 	/// </summary>
-	/// <returns>a new <see cref="SignatureVerifier"/></returns>
-	SignatureVerifier Create();
+	/// <returns>a new <see cref="ISignatureVerifier"/></returns>
+	ISignatureVerifier Create();
 }

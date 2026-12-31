@@ -12,7 +12,7 @@ namespace NGit.Events;
 using Sharpen;
 
 /// <summary>Describes a change to one or more paths in the index file.</summary>
-public class IndexChangedEvent : RepositoryEvent<IndexChangedListener> {
+public class IndexChangedEvent : RepositoryEvent<IIndexChangedListener> {
 	private bool @internal;
 
 	/// <summary>Notify that the index changed</summary>
@@ -28,9 +28,9 @@ public class IndexChangedEvent : RepositoryEvent<IndexChangedListener> {
 	/// <value><c>true</c> if the index was changed by the same JGit process</value>
 	public virtual bool IsInternal => @internal;
 
-	public override System.Type ListenerType => typeof(IndexChangedListener);
+	public override System.Type ListenerType => typeof(IIndexChangedListener);
 
-	public override void Dispatch(IndexChangedListener listener) {
+	public override void Dispatch(IIndexChangedListener listener) {
 		listener.OnIndexChanged(this);
 	}
 }

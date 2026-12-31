@@ -11,15 +11,16 @@ namespace NGit.Merge;
 
 using Sharpen;
 using Attributes = NGit.Attributes.Attributes;
-using AttributesNodeProvider = NGit.Attributes.AttributesNodeProvider;
+using IAttributesNodeProvider = NGit.Attributes.IAttributesNodeProvider;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
 /// <summary>
 /// Provides <see cref="Attributes"/> for the trees during content-merge of a three way
 /// merge
 /// </summary>
-public interface MergeAttributes {
-	internal sealed class MergeAttributes_1 : MergeAttributes {
+[Sharpen.JavaName("MergeAttributes")]
+public interface IMergeAttributes {
+	internal sealed class MergeAttributes_1 : IMergeAttributes {
 		internal MergeAttributes_1() {
 		}
 
@@ -40,9 +41,9 @@ public interface MergeAttributes {
 
 	/// <summary>
 	/// Attributes used when the <see cref="TreeWalk"/> has no
-	/// <see cref="AttributesNodeProvider"/>
+	/// <see cref="IAttributesNodeProvider"/>
 	/// </summary>
-	[Sharpen.JavaName("NO_ATTRIBUTES")] public static readonly MergeAttributes NoAttributes = new MergeAttributes_1();
+	[Sharpen.JavaName("NO_ATTRIBUTES")] public static readonly IMergeAttributes NoAttributes = new MergeAttributes_1();
 
 	/// <summary>
 	/// Retrieve the <see cref="Attributes"/> for the common base between ours and

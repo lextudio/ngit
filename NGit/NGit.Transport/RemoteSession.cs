@@ -17,7 +17,8 @@ namespace NGit.Transport;
 using Sharpen;
 
 /// <summary>An abstraction of a remote "session" for executing remote commands.</summary>
-public interface RemoteSession {
+[Sharpen.JavaName("RemoteSession")]
+public interface IRemoteSession {
 	/// <summary>
 	/// Creates a new remote <c>Process</c> to execute the given command. The
 	/// returned process's streams exist and are connected, and execution of the
@@ -36,11 +37,11 @@ public interface RemoteSession {
 	Process Exec(string commandName, int timeout);
 
 	/// <summary>
-	/// Obtains an <see cref="global::NGit.Transport.FtpChannel"/> for performing FTP operations over this
-	/// <see cref="RemoteSession"/>. The default implementation returns <c>null</c>.
+	/// Obtains an <see cref="IFtpChannel"/> for performing FTP operations over this
+	/// <see cref="IRemoteSession"/>. The default implementation returns <c>null</c>.
 	/// </summary>
-	/// <value>the <see cref="global::NGit.Transport.FtpChannel"/></value>
-	global::NGit.Transport.FtpChannel FtpChannel => null;
+	/// <value>the <see cref="IFtpChannel"/></value>
+	IFtpChannel FtpChannel => null;
 
 	/// <summary>Disconnects the remote session.</summary>
 	void Disconnect();

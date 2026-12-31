@@ -10,12 +10,12 @@
 namespace NGit.Revwalk;
 
 using Sharpen;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 
 /// <summary>Utility methods for <see cref="RevWalk"/>.</summary>
 public sealed class RevWalkUtils {
@@ -103,7 +103,7 @@ public sealed class RevWalkUtils {
 	/// In order to improve performance this method assumes clock skew among
 	/// committers is never larger than 24 hours.</para>
 	/// </remarks>
-	public static List<Ref> FindBranchesReachableFrom(RevCommit commit, RevWalk revWalk, Collection<Ref> refs) {
+	public static List<IRef> FindBranchesReachableFrom(RevCommit commit, RevWalk revWalk, Collection<IRef> refs) {
 		return FindBranchesReachableFrom(commit, revWalk, refs, NullProgressMonitor.Instance);
 	}
 
@@ -127,15 +127,15 @@ public sealed class RevWalkUtils {
 	/// In order to improve performance this method assumes clock skew among
 	/// committers is never larger than 24 hours.</para>
 	/// </remarks>
-	public static List<Ref> FindBranchesReachableFrom(RevCommit commit, RevWalk revWalk, Collection<Ref> refs, ProgressMonitor monitor) {
+	public static List<IRef> FindBranchesReachableFrom(RevCommit commit, RevWalk revWalk, Collection<IRef> refs, IProgressMonitor monitor) {
 		// Make sure commit is from the same RevWalk
 		commit = revWalk.ParseCommit(commit.Id);
 		revWalk.Reset();
-		List<Ref> filteredRefs = new ArrayList<Ref>();
+		List<IRef> filteredRefs = new ArrayList<IRef>();
 		monitor.BeginTask(JGitText.Get().searchForReachableBranches, refs.Size());
 		int SKEW = 24 * 3600;
 		// one day clock skew
-		foreach (Ref @ref in refs) {
+		foreach (IRef @ref in refs) {
 			RevObject maybehead = revWalk.ParseAny(@ref.ObjectId);
 			if (!(maybehead is RevCommit)) {
 				continue;
@@ -149,7 +149,7 @@ public sealed class RevWalkUtils {
 			}
 			filteredRefs.Add(@ref);
 		}
-		List<Ref> result = revWalk.GetMergedInto(commit, filteredRefs, monitor);
+		List<IRef> result = revWalk.GetMergedInto(commit, filteredRefs, monitor);
 		monitor.EndTask();
 		return result;
 	}

@@ -14,7 +14,7 @@ using JGitText = NGit.Internal.JGitText;
 
 /// <summary>
 /// This exception will be thrown from the
-/// <see cref="NoteMerger"/> when a conflict on Notes content is
+/// <see cref="INoteMerger"/> when a conflict on Notes content is
 /// found during merge.
 /// </summary>
 public class NotesMergeConflictException : System.IO.IOException {

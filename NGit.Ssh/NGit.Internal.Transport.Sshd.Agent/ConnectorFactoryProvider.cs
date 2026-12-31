@@ -10,28 +10,28 @@
 namespace NGit.Internal.Transport.Sshd.Agent;
 
 using Sharpen;
-using ConnectorFactory = NGit.Transport.Sshd.Agent.ConnectorFactory;
+using IConnectorFactory = NGit.Transport.Sshd.Agent.IConnectorFactory;
 
-/// <summary>Provides a <see cref="ConnectorFactory"/> for the agents of the system.</summary>
+/// <summary>Provides a <see cref="IConnectorFactory"/> for the agents of the system.</summary>
 public sealed class ConnectorFactoryProvider {
-	private static volatile ConnectorFactory INSTANCE = LoadDefaultFactory();
+	private static volatile IConnectorFactory INSTANCE = LoadDefaultFactory();
 
-	private static ConnectorFactory LoadDefaultFactory() {
+	private static IConnectorFactory LoadDefaultFactory() {
 		return new SystemConnectorFactory();
 	}
 
-	/// <summary>Retrieves the currently set default <see cref="ConnectorFactory"/>.</summary>
-	/// <returns>the <see cref="ConnectorFactory"/>, or <c>null</c> if none.</returns>
-	public static ConnectorFactory GetDefaultFactory() {
+	/// <summary>Retrieves the currently set default <see cref="IConnectorFactory"/>.</summary>
+	/// <returns>the <see cref="IConnectorFactory"/>, or <c>null</c> if none.</returns>
+	public static IConnectorFactory GetDefaultFactory() {
 		return INSTANCE;
 	}
 
-	/// <summary>Sets the default <see cref="ConnectorFactory"/>.</summary>
+	/// <summary>Sets the default <see cref="IConnectorFactory"/>.</summary>
 	/// <param name="factory">
-	/// <see cref="ConnectorFactory"/> to use, or <c>null</c> to use the
+	/// <see cref="IConnectorFactory"/> to use, or <c>null</c> to use the
 	///            factory for the agents of the system.
 	/// </param>
-	public static void SetDefaultFactory(ConnectorFactory factory) {
+	public static void SetDefaultFactory(IConnectorFactory factory) {
 		INSTANCE = factory == null ? LoadDefaultFactory() : factory;
 	}
 

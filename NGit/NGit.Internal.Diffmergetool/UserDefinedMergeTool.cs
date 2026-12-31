@@ -13,7 +13,7 @@ using Sharpen;
 using BooleanTriState = NGit.Internal.BooleanTriState;
 
 /// <summary>The user-defined merge tool.</summary>
-public class UserDefinedMergeTool : UserDefinedDiffTool, ExternalMergeTool {
+public class UserDefinedMergeTool : UserDefinedDiffTool, IExternalMergeTool {
 	/// <summary>the merge tool "trust exit code" option</summary>
 	private BooleanTriState trustExitCode;
 

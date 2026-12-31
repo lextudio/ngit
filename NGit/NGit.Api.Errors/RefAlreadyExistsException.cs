@@ -10,11 +10,11 @@
 namespace NGit.Api.Errors;
 
 using Sharpen;
-using Ref = NGit.Ref;
+using IRef = NGit.IRef;
 using RefUpdate = NGit.RefUpdate;
 
 /// <summary>
-/// Thrown when trying to create a <see cref="Ref"/> with the same
+/// Thrown when trying to create a <see cref="IRef"/> with the same
 /// name as an existing one
 /// </summary>
 public class RefAlreadyExistsException : GitAPIException {

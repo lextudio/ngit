@@ -12,18 +12,18 @@ namespace NGit.Api;
 using Sharpen;
 using Constants = NGit.Constants;
 using GpgConfig = NGit.GpgConfig;
+using ISignatureVerifier = NGit.ISignatureVerifier;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
-using SignatureVerifier = NGit.SignatureVerifier;
 using SignatureVerifiers = NGit.SignatureVerifiers;
 using WrongObjectTypeException = NGit.Api.Errors.WrongObjectTypeException;
 
 /// <summary>A command to verify GPG signatures on tags or commits.</summary>
-public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>> {
+public class VerifySignatureCommand : GitCommand<Map<string, IVerificationResult>> {
 	/// <summary>
 	/// Describes what kind of objects shall be handled by a
 	/// <see cref="VerifySignatureCommand"/>.
@@ -135,7 +135,7 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 	/// </summary>
 	/// <returns>
 	/// a map of the given names to the corresponding
-	///         <see cref="VerificationResult"/>, excluding ignored or skipped objects.
+	///         <see cref="IVerificationResult"/>, excluding ignored or skipped objects.
 	/// </returns>
 	/// <exception cref="WrongObjectTypeException">
 	/// if a name resolves to an object of a type not allowed by the
@@ -150,10 +150,10 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 	/// Unsigned objects are silently skipped.
 	/// </para>
 	/// </remarks>
-	public override Map<string, VerificationResult> Call() {
+	public override Map<string, IVerificationResult> Call() {
 		CheckCallable();
 		SetCallable(false);
-		Map<string, VerificationResult> result = new HashMap<string, VerificationResult>();
+		Map<string, IVerificationResult> result = new HashMap<string, IVerificationResult>();
 		if (config == null) {
 			config = new GpgConfig(repo.GetConfig());
 		}
@@ -170,7 +170,7 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 						catch (MissingObjectException e) {
 							continue;
 						}
-						VerificationResult verification = VerifyOne(@object);
+						IVerificationResult verification = VerifyOne(@object);
 						if (verification != null) {
 							result.Put(toCheck, verification);
 						}
@@ -184,7 +184,7 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 		return result;
 	}
 
-	private VerificationResult VerifyOne(RevObject @object) {
+	private IVerificationResult VerifyOne(RevObject @object) {
 		int type = @object.Type;
 		if (VerifySignatureCommand.VerifyMode.Tags.Equals(mode) && type != Constants.ObjTag) {
 			throw new WrongObjectTypeException(@object, Constants.ObjTag);
@@ -194,7 +194,7 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 		}
 		if (type == Constants.ObjCommit || type == Constants.ObjTag) {
 			try {
-				SignatureVerifier.SignatureVerification verification = SignatureVerifiers.Verify(repo, config, @object);
+				ISignatureVerifier.SignatureVerification verification = SignatureVerifiers.Verify(repo, config, @object);
 				if (verification == null) {
 					// Not signed
 					return null;
@@ -209,14 +209,14 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 		return null;
 	}
 
-	internal class Result : VerificationResult {
+	internal class Result : IVerificationResult {
 		internal readonly System.Exception throwable;
 
-		internal readonly SignatureVerifier.SignatureVerification verification;
+		internal readonly ISignatureVerifier.SignatureVerification verification;
 
 		internal readonly RevObject @object;
 
-		public Result(RevObject @object, SignatureVerifier.SignatureVerification verification, System.Exception throwable) {
+		public Result(RevObject @object, ISignatureVerifier.SignatureVerification verification, System.Exception throwable) {
 			this.@object = @object;
 			this.verification = verification;
 			this.throwable = throwable;
@@ -224,7 +224,7 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 
 		public virtual System.Exception Exception => throwable;
 
-		public virtual SignatureVerifier.SignatureVerification Verification => verification;
+		public virtual ISignatureVerifier.SignatureVerification Verification => verification;
 
 		public virtual RevObject Object => @object;
 	}

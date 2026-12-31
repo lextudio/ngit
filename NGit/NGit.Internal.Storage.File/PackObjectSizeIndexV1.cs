@@ -21,7 +21,7 @@ using NB = NGit.Util.NB;
 ///
 /// Most of the positions fit in unsigned 3 bytes (up to 16 million)
 /// </summary>
-internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
+internal class PackObjectSizeIndexV1 : IPackObjectSizeIndex {
 	[Sharpen.JavaName("BITS_24")] private const byte Bits24 = 0x18;
 
 	[Sharpen.JavaName("BITS_32")] private const byte Bits32 = 0x20;
@@ -44,7 +44,7 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 
 	private readonly PackObjectSizeIndexV1.LongArray sizes64;
 
-	internal static PackObjectSizeIndex Parse(InputStream @in) {
+	internal static IPackObjectSizeIndex Parse(InputStream @in) {
 		/* Header and version already out of the input */
 		byte[] buffer = new byte[8];
 		@in.ReadNBytes(buffer, 0, 8);
@@ -235,7 +235,7 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 		}
 	}
 
-	internal class EmptyPackObjectSizeIndex : PackObjectSizeIndex {
+	internal class EmptyPackObjectSizeIndex : IPackObjectSizeIndex {
 		internal readonly int threshold;
 
 		internal EmptyPackObjectSizeIndex(int threshold) {

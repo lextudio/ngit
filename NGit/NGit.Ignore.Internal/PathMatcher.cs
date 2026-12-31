@@ -10,7 +10,7 @@
 namespace NGit.Ignore.Internal;
 
 using Sharpen;
-using IMatcher = NGit.Ignore.IMatcher;
+using IIMatcher = NGit.Ignore.IIMatcher;
 using InvalidPatternException = NGit.Errors.InvalidPatternException;
 
 /// <summary>Matcher built by patterns consists of multiple path segments.</summary>
@@ -20,7 +20,7 @@ public class PathMatcher : AbstractMatcher {
 
 	[Sharpen.JavaName("WILD_ONLY_DIRECTORY")] private static readonly WildMatcher WildOnlyDirectory = new WildMatcher(true);
 
-	private readonly List<IMatcher> matchers;
+	private readonly List<IIMatcher> matchers;
 
 	private readonly char slash;
 
@@ -41,13 +41,13 @@ public class PathMatcher : AbstractMatcher {
 		return !Strings.IsWildCard(path) && path.IndexOfOrdinal('\\') < 0 && Strings.Count(path, slash, true) > 0;
 	}
 
-	private static List<IMatcher> CreateMatchers(List<string> segments, char? pathSeparator, bool dirOnly) {
-		List<IMatcher> matchers = new ArrayList<IMatcher>(segments.Size());
+	private static List<IIMatcher> CreateMatchers(List<string> segments, char? pathSeparator, bool dirOnly) {
+		List<IIMatcher> matchers = new ArrayList<IIMatcher>(segments.Size());
 		for (int i = 0; i < segments.Size(); i++) {
 			string segment = segments.Get(i);
-			IMatcher matcher = CreateNameMatcher0(segment, pathSeparator, dirOnly, i == segments.Size() - 1);
+			IIMatcher matcher = CreateNameMatcher0(segment, pathSeparator, dirOnly, i == segments.Size() - 1);
 			if (i > 0) {
-				IMatcher last = matchers.Get(matchers.Size() - 1);
+				IIMatcher last = matchers.Get(matchers.Size() - 1);
 				if (IsWild(matcher) && IsWild(last)) {
 					matchers.Remove(matchers.Size() - 1);
 				}
@@ -66,12 +66,12 @@ public class PathMatcher : AbstractMatcher {
 	/// <param name="dirOnly">a boolean.</param>
 	/// <returns>never null</returns>
 	/// <exception cref="InvalidPatternException">if pattern is invalid</exception>
-	public static IMatcher CreatePathMatcher(string pattern, char? pathSeparator, bool dirOnly) {
+	public static IIMatcher CreatePathMatcher(string pattern, char? pathSeparator, bool dirOnly) {
 		pattern = Trim(pattern);
 		if (IsEscape(pattern, pattern.Length - 1) && !dirOnly) {
 			// Last character is a backslash that is an escape: never matches or
 			// produces an error.
-			return IMatcher.NoMatch;
+			return IIMatcher.NoMatch;
 			// Or throw an exception?
 		}
 		char slash = Strings.GetPathSeparator(pathSeparator);
@@ -120,7 +120,7 @@ public class PathMatcher : AbstractMatcher {
 		return ((from - i) & 1) != 0;
 	}
 
-	private static IMatcher CreateNameMatcher0(string segment, char? pathSeparator, bool dirOnly, bool lastSegment) {
+	private static IIMatcher CreateNameMatcher0(string segment, char? pathSeparator, bool dirOnly, bool lastSegment) {
 		// check if we see /** or ** segments => double star pattern
 		if (WildMatcher.Wildmatch.Equals(segment) || WildMatcher.Wildmatch2.Equals(segment)) {
 			return dirOnly && lastSegment ? WildOnlyDirectory : WildNoDirectory;
@@ -276,7 +276,7 @@ public class PathMatcher : AbstractMatcher {
 	}
 
 	private bool Matches(int matcherIdx, string path, int startIncl, int endExcl, bool assumeDirectory, bool pathMatch) {
-		IMatcher matcher = matchers.Get(matcherIdx);
+		IIMatcher matcher = matchers.Get(matcherIdx);
 		bool matches = matcher.Matches(path, startIncl, endExcl);
 		if (!matches || !pathMatch || matcherIdx < matchers.Size() - 1 || !(matcher is AbstractMatcher)) {
 			return matches;
@@ -284,7 +284,7 @@ public class PathMatcher : AbstractMatcher {
 		return assumeDirectory || !((AbstractMatcher)matcher).dirOnly;
 	}
 
-	private static bool IsWild(IMatcher matcher) {
+	private static bool IsWild(IIMatcher matcher) {
 		return (object)matcher == (object)WildNoDirectory || (object)matcher == (object)WildOnlyDirectory;
 	}
 }

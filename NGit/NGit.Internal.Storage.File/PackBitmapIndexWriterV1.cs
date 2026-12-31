@@ -11,12 +11,12 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 using Constants = NGit.Constants;
+using IPackBitmapIndexWriter = NGit.Internal.Storage.Pack.IPackBitmapIndexWriter;
 using JGitText = NGit.Internal.JGitText;
-using PackBitmapIndexWriter = NGit.Internal.Storage.Pack.PackBitmapIndexWriter;
 
 /// <summary>Creates the version 1 pack bitmap index files.</summary>
 /// <seealso cref="PackBitmapIndexV1"/>
-public class PackBitmapIndexWriterV1 : PackBitmapIndexWriter {
+public class PackBitmapIndexWriterV1 : IPackBitmapIndexWriter {
 	private readonly DigestOutputStream @out;
 
 	private readonly DataOutput dataOutput;

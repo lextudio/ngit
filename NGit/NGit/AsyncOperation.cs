@@ -18,7 +18,8 @@ using Sharpen;
 /// may be used to attempt cancellation of the operation if the caller does not
 /// wish to continue.
 /// </summary>
-public interface AsyncOperation {
+[Sharpen.JavaName("AsyncOperation")]
+public interface IAsyncOperation {
 	/// <summary>
 	/// Cancels the running task.
 	///

@@ -12,10 +12,10 @@ namespace NGit.Gitrepo;
 using Sharpen;
 using Constants = NGit.Constants;
 using Git = NGit.Api.Git;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RepoText = NGit.Gitrepo.Internal.RepoText;
 using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
@@ -31,9 +31,9 @@ using SubmoduleValidator = NGit.Internal.Submodule.SubmoduleValidator;
 internal class RegularSuperprojectWriter {
 	private Repository repo;
 
-	private ProgressMonitor monitor;
+	private IProgressMonitor monitor;
 
-	internal RegularSuperprojectWriter(Repository repo, ProgressMonitor monitor) {
+	internal RegularSuperprojectWriter(Repository repo, IProgressMonitor monitor) {
 		this.repo = repo;
 		this.monitor = monitor;
 	}
@@ -113,7 +113,7 @@ internal class RegularSuperprojectWriter {
 
 	private static string FindRef(string @ref, Repository repo) {
 		if (!ObjectId.IsId(@ref)) {
-			Ref r = repo.ExactRef(Constants.RRemotes + Constants.DefaultRemoteName + "/" + @ref);
+			IRef r = repo.ExactRef(Constants.RRemotes + Constants.DefaultRemoteName + "/" + @ref);
 			//$NON-NLS-1$
 			if (r != null) {
 				return r.Name;

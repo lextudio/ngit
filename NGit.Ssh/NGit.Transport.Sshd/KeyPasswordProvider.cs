@@ -13,7 +13,8 @@ using Sharpen;
 using URIish = NGit.Transport.URIish;
 
 /// <summary>A <c>KeyPasswordProvider</c> provides passwords for encrypted private keys.</summary>
-public interface KeyPasswordProvider {
+[Sharpen.JavaName("KeyPasswordProvider")]
+public interface IKeyPasswordProvider {
 	/// <summary>
 	/// Obtains a passphrase to use to decrypt an ecrypted private key. Returning
 	/// <c>null</c> or an empty array will skip this key. To cancel completely,
@@ -56,7 +57,7 @@ public interface KeyPasswordProvider {
 	///            loaded from
 	/// </param>
 	/// <param name="attempt">
-	/// the number of times <see cref="KeyPasswordProvider.GetPassphrase"/> had
+	/// the number of times <see cref="IKeyPasswordProvider.GetPassphrase"/> had
 	///            been called; zero indicates that <c>uri</c> refers to a
 	///            non-encrypted key
 	/// </param>

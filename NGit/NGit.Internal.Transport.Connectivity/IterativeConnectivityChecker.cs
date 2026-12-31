@@ -10,10 +10,10 @@
 namespace NGit.Internal.Transport.Connectivity;
 
 using Sharpen;
-using ConnectivityChecker = NGit.Transport.ConnectivityChecker;
+using IConnectivityChecker = NGit.Transport.IConnectivityChecker;
+using IProgressMonitor = NGit.IProgressMonitor;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
-using ProgressMonitor = NGit.ProgressMonitor;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
@@ -26,19 +26,19 @@ using RevWalk = NGit.Revwalk.RevWalk;
 ///
 /// This is useful for big repos with enormous number of references.
 /// </summary>
-public class IterativeConnectivityChecker : ConnectivityChecker {
+public class IterativeConnectivityChecker : IConnectivityChecker {
 	[Sharpen.JavaName("MAXIMUM_PARENTS_TO_CHECK")] private const int MaximumParentsToCheck = 128;
 
-	private readonly ConnectivityChecker @delegate;
+	private readonly IConnectivityChecker @delegate;
 
 	private Set<ObjectId> forcedHaves = Collections.EmptySet<ObjectId>();
 
 	/// <param name="delegate">Delegate checker which will be called for actual checks.</param>
-	public IterativeConnectivityChecker(ConnectivityChecker @delegate) {
+	public IterativeConnectivityChecker(IConnectivityChecker @delegate) {
 		this.@delegate = @delegate;
 	}
 
-	public virtual void CheckConnectivity(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> advertisedHaves, ProgressMonitor pm) {
+	public virtual void CheckConnectivity(IConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> advertisedHaves, IProgressMonitor pm) {
 		try {
 			Set<ObjectId> newRefs = new HashSet<ObjectId>();
 			Set<ObjectId> expectedParents = new HashSet<ObjectId>();

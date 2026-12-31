@@ -14,7 +14,7 @@ using Sharpen;
 /// <summary>GC configuration settings.</summary>
 public class GcConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<GcConfig> Key = new Config.SectionParserLambda<GcConfig>((a0_) => new GcConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.ISectionParser<GcConfig> Key = new Config.SectionParserLambda<GcConfig>((a0_) => new GcConfig(a0_));
 
 	/// <summary>Whether to pack refs during gc.</summary>
 	public class PackRefsMode : Sharpen.Enum {

@@ -46,7 +46,7 @@ using TransportException = NGit.Errors.TransportException;
 /// implementation will fork and execute the external process, using an operating
 /// system pipe to transfer data.</para>
 /// </remarks>
-internal class TransportLocal : Transport, PackTransport {
+internal class TransportLocal : Transport, IPackTransport {
 	internal sealed class TransportProtocol_1 : TransportProtocol {
 		internal TransportProtocol_1() {
 		}
@@ -129,26 +129,26 @@ internal class TransportLocal : Transport, PackTransport {
 		}
 	}
 
-	public override FetchConnection OpenFetch() {
+	public override IFetchConnection OpenFetch() {
 		return OpenFetch(Collections.EmptyList<RefSpec>());
 	}
 
-	public override FetchConnection OpenFetch(Collection<RefSpec> refSpecs, params string[] additionalPatterns) {
+	public override IFetchConnection OpenFetch(Collection<RefSpec> refSpecs, params string[] additionalPatterns) {
 		string up = OptionUploadPack;
 		if (!"git-upload-pack".Equals(up) && !"git upload-pack".Equals(up)) {
 			//$NON-NLS-1$
 			return new TransportLocal.ForkLocalFetchConnection(this, refSpecs, additionalPatterns);
 		}
-		global::NGit.Transport.Resolver.UploadPackFactory<object> upf = new global::NGit.Transport.Resolver.UploadPackFactoryLambda<object>((req, db) => CreateUploadPack(db));
+		global::NGit.Transport.Resolver.IUploadPackFactory<object> upf = new global::NGit.Transport.Resolver.UploadPackFactoryLambda<object>((req, db) => CreateUploadPack(db));
 		return new InternalFetchConnection<object>(this, upf, null, OpenRepo());
 	}
 
-	public override PushConnection OpenPush() {
+	public override IPushConnection OpenPush() {
 		string rp = OptionReceivePack;
 		if (!"git-receive-pack".Equals(rp) && !"git receive-pack".Equals(rp)) {
 			return new TransportLocal.ForkLocalPushConnection(this);
 		}
-		global::NGit.Transport.Resolver.ReceivePackFactory<object> rpf = new global::NGit.Transport.Resolver.ReceivePackFactoryLambda<object>((req, db) => CreateReceivePack(db));
+		global::NGit.Transport.Resolver.IReceivePackFactory<object> rpf = new global::NGit.Transport.Resolver.ReceivePackFactoryLambda<object>((req, db) => CreateReceivePack(db));
 		return new InternalPushConnection<object>(this, rpf, null, OpenRepo());
 	}
 

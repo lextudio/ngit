@@ -15,6 +15,8 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using CommitTimeRevFilter = NGit.Revwalk.Filter.CommitTimeRevFilter;
 using Config = NGit.Config;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using MutableObjectId = NGit.MutableObjectId;
 using NullProgressMonitor = NGit.NullProgressMonitor;
@@ -22,8 +24,6 @@ using ObjectDatabase = NGit.ObjectDatabase;
 using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
 using PackProtocolException = NGit.Errors.PackProtocolException;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RemoteRepositoryException = NGit.Errors.RemoteRepositoryException;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
@@ -57,7 +57,7 @@ using TransportException = NGit.Errors.TransportException;
 /// <see cref="BasePackConnection.ReadAdvertisedRefs"/> methods in constructor or before any use. They
 /// should also handle resources releasing in <c>close()</c> method if needed.</para>
 /// </remarks>
-public abstract class BasePackFetchConnection : BasePackConnection, FetchConnection {
+public abstract class BasePackFetchConnection : BasePackConnection, IFetchConnection {
 	/// <summary>Maximum number of 'have' lines to send before giving up.</summary>
 	/// <remarks>
 	/// During <c>negotiate(ProgressMonitor, boolean, Set)</c> we send at most this many
@@ -155,7 +155,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 
 	private string lockMessage;
 
-	private PackLock packLock;
+	private IPackLock packLock;
 
 	private int maxHaves;
 
@@ -182,7 +182,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 
 	/// <summary>Create a new connection to fetch using the native git transport.</summary>
 	/// <param name="packTransport">the transport.</param>
-	public BasePackFetchConnection(PackTransport packTransport) : base(packTransport) {
+	public BasePackFetchConnection(IPackTransport packTransport) : base(packTransport) {
 		if (local != null) {
 			BasePackFetchConnection.FetchConfig cfg = GetFetchConfig();
 			allowOfsDelta = cfg.allowOfsDelta;
@@ -259,11 +259,11 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		}
 	}
 
-	public void Fetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have) {
+	public void Fetch(IProgressMonitor monitor, Collection<IRef> want, Set<ObjectId> have) {
 		Fetch(monitor, want, have, null);
 	}
 
-	public void Fetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have, OutputStream outputStream) {
+	public void Fetch(IProgressMonitor monitor, Collection<IRef> want, Set<ObjectId> have, OutputStream outputStream) {
 		MarkStartedOperation();
 		DoFetch(monitor, want, have, outputStream);
 	}
@@ -280,12 +280,12 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		lockMessage = message;
 	}
 
-	public virtual Collection<PackLock> PackLocks {
+	public virtual Collection<IPackLock> PackLocks {
 		get {
 			if (packLock != null) {
-				return Collections.Singleton<PackLock>(packLock);
+				return Collections.Singleton<IPackLock>(packLock);
 			}
-			return Collections.EmptyList<PackLock>();
+			return Collections.EmptyList<IPackLock>();
 		}
 	}
 
@@ -310,7 +310,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	/// </param>
 	/// <param name="outputStream">ouputStream to write sideband messages to</param>
 	/// <exception cref="TransportException">if any exception occurs.</exception>
-	protected internal virtual void DoFetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have, OutputStream outputStream) {
+	protected internal virtual void DoFetch(IProgressMonitor monitor, Collection<IRef> want, Set<ObjectId> have, OutputStream outputStream) {
 		bool hasObjects = !have.IsEmpty();
 		try {
 			noProgress = (object)monitor == (object)NullProgressMonitor.Instance;
@@ -376,7 +376,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		}
 	}
 
-	private void DoFetchV2(ProgressMonitor monitor, Collection<Ref> want, OutputStream outputStream, bool hasObjects) {
+	private void DoFetchV2(IProgressMonitor monitor, Collection<IRef> want, OutputStream outputStream, bool hasObjects) {
 		sideband = true;
 		NegotiateBegin();
 		pckState.WriteString("command=" + GitProtocolConstants.CommandFetch);
@@ -467,7 +467,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	/// </returns>
 	/// <exception cref="System.IO.IOException">on errors</exception>
 	/// <remarks>Throws <c>CancelledException</c> on cancellation</remarks>
-	private bool SendNextHaveBatch(BasePackFetchConnection.FetchStateV2 fetchState, PacketLineOut output, ProgressMonitor monitor) {
+	private bool SendNextHaveBatch(BasePackFetchConnection.FetchStateV2 fetchState, PacketLineOut output, IProgressMonitor monitor) {
 		long n = 0;
 		while (n < fetchState.havesToSend) {
 			RevCommit c = walk.Next();
@@ -508,7 +508,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	/// </returns>
 	/// <exception cref="System.IO.IOException">on errors</exception>
 	/// <remarks>Throws <c>CancelledException</c> on cancellation</remarks>
-	private bool ReadAcknowledgments(BasePackFetchConnection.FetchStateV2 fetchState, PacketLineIn input, ProgressMonitor monitor) {
+	private bool ReadAcknowledgments(BasePackFetchConnection.FetchStateV2 fetchState, PacketLineIn input, IProgressMonitor monitor) {
 		string line = input.ReadString();
 		if (!GitProtocolConstants.SectionAcknowledgments.Equals(line)) {
 			throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, GitProtocolConstants.SectionAcknowledgments, line));
@@ -561,13 +561,13 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		return local.GetConfig().Get<BasePackFetchConnection.FetchConfig>(new Config.SectionParserLambda<BasePackFetchConnection.FetchConfig>((a0_) => new BasePackFetchConnection.FetchConfig(a0_)));
 	}
 
-	private int MaxTimeWanted(Collection<Ref> wants, bool hasObjects) {
+	private int MaxTimeWanted(Collection<IRef> wants, bool hasObjects) {
 		int maxTime = 0;
 		if (!hasObjects) {
 			// we don't have any objects locally, we can immediately bail out
 			return maxTime;
 		}
-		foreach (Ref r in wants) {
+		foreach (IRef r in wants) {
 			try {
 				RevObject obj = walk.ParseAny(r.ObjectId);
 				if (obj is RevCommit) {
@@ -584,8 +584,8 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		return maxTime;
 	}
 
-	private void MarkReachable(Collection<Ref> want, Set<ObjectId> have, int maxTime) {
-		Collection<Ref> refsToMark;
+	private void MarkReachable(Collection<IRef> want, Set<ObjectId> have, int maxTime) {
+		Collection<IRef> refsToMark;
 		if (useNegotiationTip) {
 			refsToMark = TranslateToLocalTips(want);
 			if (refsToMark.Size() < want.Size()) {
@@ -628,19 +628,19 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		}
 	}
 
-	private Collection<Ref> TranslateToLocalTips(Collection<Ref> want) {
-		string[] refs = want.Stream().Map<string>(new FunctionLambda<Ref, string>((a0_) => a0_.Name)).Collect<Set<string>, object>(Collectors.ToSet<string>()).ToArray<string>(new IntFunctionLambda<string[]>((a0_) => new string[a0_]));
-		Map<string, Ref> wantRefMap = local.RefDatabase.ExactRef(refs);
-		return wantRefMap.Values().Stream().Filter(new PredicateLambda<Ref>((r) => GetRefObjectId(r) != null)).Collect<List<Ref>, object>(Collectors.ToList<Ref>());
+	private Collection<IRef> TranslateToLocalTips(Collection<IRef> want) {
+		string[] refs = want.Stream().Map<string>(new FunctionLambda<IRef, string>((a0_) => a0_.Name)).Collect<Set<string>, object>(Collectors.ToSet<string>()).ToArray<string>(new IntFunctionLambda<string[]>((a0_) => new string[a0_]));
+		Map<string, IRef> wantRefMap = local.RefDatabase.ExactRef(refs);
+		return wantRefMap.Values().Stream().Filter(new PredicateLambda<IRef>((r) => GetRefObjectId(r) != null)).Collect<List<IRef>, object>(Collectors.ToList<IRef>());
 	}
 
 	/// <summary>Marks commits reachable.</summary>
 	/// <param name="refsToMark">references that client is requesting to be marked.</param>
-	private void MarkReachableRefTips(Collection<Ref> refsToMark) {
-		refsToMark.Stream().Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => GetRefObjectId(a0_))).Filter(new PredicateLambda<ObjectId>((a0_) => Objects.NonNull(a0_))).ForEach(new ConsumerLambda<ObjectId>((oid) => MarkReachable(oid)));
+	private void MarkReachableRefTips(Collection<IRef> refsToMark) {
+		refsToMark.Stream().Map<ObjectId>(new FunctionLambda<IRef, ObjectId>((a0_) => GetRefObjectId(a0_))).Filter(new PredicateLambda<ObjectId>((a0_) => Objects.NonNull(a0_))).ForEach(new ConsumerLambda<ObjectId>((oid) => MarkReachable(oid)));
 	}
 
-	private static ObjectId GetRefObjectId(Ref @ref) {
+	private static ObjectId GetRefObjectId(IRef @ref) {
 		ObjectId id = @ref.PeeledObjectId;
 		if (id == null) {
 			id = @ref.ObjectId;
@@ -661,9 +661,9 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		}
 	}
 
-	private bool SendWants(Collection<Ref> want, PacketLineOut p, bool hasObjects) {
+	private bool SendWants(Collection<IRef> want, PacketLineOut p, bool hasObjects) {
 		bool first = true;
-		foreach (Ref r in want) {
+		foreach (IRef r in want) {
 			ObjectId objectId = r.ObjectId;
 			if (objectId == null) {
 				continue;
@@ -769,7 +769,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		return line.ToString();
 	}
 
-	private void Negotiate(ProgressMonitor monitor, bool mayHaveShallow, Set<ObjectId> shallowCommits) {
+	private void Negotiate(IProgressMonitor monitor, bool mayHaveShallow, Set<ObjectId> shallowCommits) {
 		MutableObjectId ackId = new MutableObjectId();
 		int resultsPending = 0;
 		int havesSent = 0;
@@ -963,7 +963,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	}
 
 	private void MarkRefsAdvertised() {
-		foreach (Ref r in Refs) {
+		foreach (IRef r in Refs) {
 			MarkAdvertised(r.ObjectId);
 			if (r.PeeledObjectId != null) {
 				MarkAdvertised(r.PeeledObjectId);
@@ -991,7 +991,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		}
 	}
 
-	private void ReceivePack(ProgressMonitor monitor, OutputStream outputStream) {
+	private void ReceivePack(IProgressMonitor monitor, OutputStream outputStream) {
 		OnReceivePack();
 		InputStream input = @in;
 		SideBandInputStream sidebandIn = null;

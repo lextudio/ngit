@@ -15,10 +15,11 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using BatchingProgressMonitor = NGit.BatchingProgressMonitor;
 using BinaryDelta = NGit.Internal.Storage.Pack.BinaryDelta;
-using BlobObjectChecker = NGit.BlobObjectChecker;
 using Constants = NGit.Constants;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
+using IBlobObjectChecker = NGit.IBlobObjectChecker;
 using IO = NGit.Util.IO;
+using IProgressMonitor = NGit.IProgressMonitor;
 using InflaterCache = NGit.InflaterCache;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
@@ -32,7 +33,6 @@ using ObjectInserter = NGit.ObjectInserter;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
 using ObjectStream = NGit.ObjectStream;
-using ProgressMonitor = NGit.ProgressMonitor;
 using SHA1 = NGit.Util.Sha1.SHA1;
 using TooLargeObjectInPackException = NGit.Errors.TooLargeObjectInPackException;
 
@@ -390,7 +390,7 @@ public abstract class PackParser {
 	///         <see cref="PackParser.LockMessage"/>.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">the stream is malformed, or contains corrupt objects.</exception>
-	public PackLock Parse(ProgressMonitor progress) {
+	public IPackLock Parse(IProgressMonitor progress) {
 		return Parse(progress, progress);
 	}
 
@@ -406,7 +406,7 @@ public abstract class PackParser {
 	///         <see cref="PackParser.LockMessage"/>.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">the stream is malformed, or contains corrupt objects.</exception>
-	public virtual PackLock Parse(ProgressMonitor receiving, ProgressMonitor resolving) {
+	public virtual IPackLock Parse(IProgressMonitor receiving, IProgressMonitor resolving) {
 		if (receiving == null) {
 			receiving = NullProgressMonitor.Instance;
 		}
@@ -467,7 +467,7 @@ public abstract class PackParser {
 		// By default there is no locking.
 	}
 
-	private void ProcessDeltas(ProgressMonitor resolving) {
+	private void ProcessDeltas(IProgressMonitor resolving) {
 		if (resolving is BatchingProgressMonitor) {
 			((BatchingProgressMonitor)resolving).SetDelayStart(1000, TimeUnit.MILLISECONDS);
 		}
@@ -485,7 +485,7 @@ public abstract class PackParser {
 		resolving.EndTask();
 	}
 
-	private void ResolveDeltas(ProgressMonitor progress) {
+	private void ResolveDeltas(IProgressMonitor progress) {
 		int last = entryCount;
 		for (int i = 0; i < last; i++) {
 			ResolveDeltas(entries[i], progress);
@@ -495,7 +495,7 @@ public abstract class PackParser {
 		}
 	}
 
-	private void ResolveDeltas(PackedObjectInfo oe, ProgressMonitor progress) {
+	private void ResolveDeltas(PackedObjectInfo oe, IProgressMonitor progress) {
 		PackParser.UnresolvedDelta children = FirstChildOf(oe);
 		if (children == null) {
 			return;
@@ -520,7 +520,7 @@ public abstract class PackParser {
 		ResolveDeltas(visit.Next(), info.type, info, progress);
 	}
 
-	private void ResolveDeltas(PackParser.DeltaVisit visit, int type, PackParser.ObjectTypeAndSize info, ProgressMonitor progress) {
+	private void ResolveDeltas(PackParser.DeltaVisit visit, int type, PackParser.ObjectTypeAndSize info, IProgressMonitor progress) {
 		stats.AddDeltaObject(type);
 		do {
 			progress.Update(1);
@@ -688,7 +688,7 @@ public abstract class PackParser {
 		return first;
 	}
 
-	private void ResolveDeltasWithExternalBases(ProgressMonitor progress) {
+	private void ResolveDeltasWithExternalBases(IProgressMonitor progress) {
 		GrowEntries(baseById.Size());
 		if (needBaseObjectIds) {
 			baseObjectIds = new global::NGit.ObjectIdSubclassMap<ObjectId>();
@@ -886,12 +886,12 @@ public abstract class PackParser {
 		byte[] data;
 		if (type == Constants.ObjBlob) {
 			byte[] readBuffer = Buffer();
-			BlobObjectChecker checker = null;
+			IBlobObjectChecker checker = null;
 			if (objCheck != null) {
 				checker = objCheck.NewBlobObjectChecker(sz);
 			}
 			if (checker == null) {
-				checker = BlobObjectChecker.NullChecker;
+				checker = IBlobObjectChecker.NullChecker;
 			}
 			long cnt = 0;
 			using (InputStream inf = Inflate(PackParser.Source.Input, sz))

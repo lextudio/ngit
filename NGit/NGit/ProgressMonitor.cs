@@ -13,7 +13,8 @@ namespace NGit;
 using Sharpen;
 
 /// <summary>A progress reporting interface.</summary>
-public interface ProgressMonitor {
+[Sharpen.JavaName("ProgressMonitor")]
+public interface IProgressMonitor {
 	/// <summary>Constant indicating the total work units cannot be predicted.</summary>
 	[Sharpen.JavaName("UNKNOWN")] public const int Unknown = 0;
 
@@ -33,7 +34,7 @@ public interface ProgressMonitor {
 	/// </param>
 	/// <param name="totalWork">
 	/// total number of work units the application will perform;
-	///            <see cref="ProgressMonitor.Unknown"/> if it cannot be predicted in advance.
+	///            <see cref="IProgressMonitor.Unknown"/> if it cannot be predicted in advance.
 	/// </param>
 	void BeginTask(string title, int totalWork);
 

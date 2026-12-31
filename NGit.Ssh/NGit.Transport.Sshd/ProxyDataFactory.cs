@@ -12,7 +12,8 @@ namespace NGit.Transport.Sshd;
 using Sharpen;
 
 /// <summary>Interface for obtaining <see cref="ProxyData"/> to connect through some proxy.</summary>
-public interface ProxyDataFactory {
+[Sharpen.JavaName("ProxyDataFactory")]
+public interface IProxyDataFactory {
 	/// <summary>
 	/// Get the <see cref="ProxyData"/> to connect to a proxy. It should return a
 	/// new <see cref="ProxyData"/> instance every time; if the returned
@@ -27,7 +28,7 @@ public interface ProxyDataFactory {
 	ProxyData Get(InetSocketAddress remoteAddress);
 }
 
-public sealed class ProxyDataFactoryLambda(System.Func<InetSocketAddress, ProxyData> body) : ProxyDataFactory {
+public sealed class ProxyDataFactoryLambda(System.Func<InetSocketAddress, ProxyData> body) : IProxyDataFactory {
 	public ProxyData Get(InetSocketAddress a0) {
 		return body(a0);
 	}

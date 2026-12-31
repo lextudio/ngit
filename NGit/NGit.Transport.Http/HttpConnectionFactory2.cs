@@ -13,16 +13,17 @@ using Sharpen;
 using TransportHttp = NGit.Transport.TransportHttp;
 
 /// <summary>
-/// A <see cref="HttpConnectionFactory"/> that supports client-side sessions that can
+/// A <see cref="IHttpConnectionFactory"/> that supports client-side sessions that can
 /// maintain state and configure connections.
 /// </summary>
-public interface HttpConnectionFactory2 : HttpConnectionFactory {
+[Sharpen.JavaName("HttpConnectionFactory2")]
+public interface IHttpConnectionFactory2 : IHttpConnectionFactory {
 	/// <summary>
-	/// Creates a new <see cref="HttpConnectionFactory2.GitSession"/> instance that can be used with
-	/// connections created by this <see cref="HttpConnectionFactory"/> instance.
+	/// Creates a new <see cref="IHttpConnectionFactory2.IGitSession"/> instance that can be used with
+	/// connections created by this <see cref="IHttpConnectionFactory"/> instance.
 	/// </summary>
-	/// <returns>a new <see cref="HttpConnectionFactory2.GitSession"/></returns>
-	HttpConnectionFactory2.GitSession NewSession();
+	/// <returns>a new <see cref="IHttpConnectionFactory2.IGitSession"/></returns>
+	IHttpConnectionFactory2.IGitSession NewSession();
 
 	/// <summary>
 	/// A <c>GitSession</c> groups the multiple HTTP connections
@@ -31,19 +32,20 @@ public interface HttpConnectionFactory2 : HttpConnectionFactory {
 	/// can maintain client-side HTTPS state and can configure individual
 	/// connections.
 	/// </summary>
-	public interface GitSession {
-		/// <summary>Configure a just created <see cref="HttpConnection"/>.</summary>
+	[Sharpen.JavaName("GitSession")]
+	public interface IGitSession {
+		/// <summary>Configure a just created <see cref="IHttpConnection"/>.</summary>
 		/// <param name="connection">
 		/// to configure; created by the same
-		///            <see cref="HttpConnectionFactory"/> instance
+		///            <see cref="IHttpConnectionFactory"/> instance
 		/// </param>
 		/// <param name="sslVerify">whether SSL is to be verified</param>
 		/// <returns>the configured <c>connection</c></returns>
 		/// <exception cref="System.IO.IOException">if the connection cannot be configured</exception>
 		/// <remarks>Throws <c>GeneralSecurityException</c> if the connection cannot be configured</remarks>
-		HttpConnection Configure(HttpConnection connection, bool sslVerify);
+		IHttpConnection Configure(IHttpConnection connection, bool sslVerify);
 
-		/// <summary>Closes the <see cref="HttpConnectionFactory2.GitSession"/>, releasing any internal state.</summary>
+		/// <summary>Closes the <see cref="IHttpConnectionFactory2.IGitSession"/>, releasing any internal state.</summary>
 		void Close();
 	}
 }

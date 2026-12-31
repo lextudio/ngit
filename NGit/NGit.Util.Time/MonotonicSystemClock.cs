@@ -12,10 +12,10 @@ namespace NGit.Util.Time;
 using Sharpen;
 
 /// <summary>
-/// A <see cref="MonotonicClock"/> based on
+/// A <see cref="IMonotonicClock"/> based on
 /// <c>System.currentTimeMillis</c>.
 /// </summary>
-public class MonotonicSystemClock : MonotonicClock {
+public class MonotonicSystemClock : IMonotonicClock {
 	private static readonly AtomicLong before = new AtomicLong();
 
 	private static long NowMicros() {

@@ -16,9 +16,9 @@ using Constants = NGit.Constants;
 using CorruptMediaFile = NGit.Lfs.Errors.CorruptMediaFile;
 using FileUtils = NGit.Util.FileUtils;
 using FilterCommand = NGit.Attributes.FilterCommand;
-using FilterCommandFactory = NGit.Attributes.FilterCommandFactory;
 using FilterCommandFactoryLambda = NGit.Attributes.FilterCommandFactoryLambda;
 using FilterCommandRegistry = NGit.Attributes.FilterCommandRegistry;
+using IFilterCommandFactory = NGit.Attributes.IFilterCommandFactory;
 using Repository = NGit.Repository;
 
 /// <summary>
@@ -37,7 +37,7 @@ public class CleanFilter : FilterCommand {
 	/// The factory is responsible for creating instances of
 	/// <see cref="CleanFilter"/>
 	/// </summary>
-	[Sharpen.JavaName("FACTORY")] public static readonly FilterCommandFactory Factory = new FilterCommandFactoryLambda((a0_, a1_, a2_) => new CleanFilter(a0_, a1_, a2_));
+	[Sharpen.JavaName("FACTORY")] public static readonly IFilterCommandFactory Factory = new FilterCommandFactoryLambda((a0_, a1_, a2_) => new CleanFilter(a0_, a1_, a2_));
 
 	/// <summary>
 	/// Registers this filter by calling

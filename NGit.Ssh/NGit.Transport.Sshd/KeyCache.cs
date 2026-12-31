@@ -12,7 +12,8 @@ namespace NGit.Transport.Sshd;
 using Sharpen;
 
 /// <summary>A cache for <c>KeyPair</c>s.</summary>
-public interface KeyCache {
+[Sharpen.JavaName("KeyCache")]
+public interface IKeyCache {
 	/// <summary>
 	/// Obtains a <c>KeyPair</c> from the cache. Implementations must be
 	/// thread-safe.

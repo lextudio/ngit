@@ -12,14 +12,14 @@ namespace NGit.Transport;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using ObjectIdRef = NGit.ObjectIdRef;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackFile = NGit.Internal.Storage.File.PackFile;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RefWriter = NGit.RefWriter;
 using Repository = NGit.Repository;
 using TransportException = NGit.Errors.TransportException;
@@ -47,7 +47,7 @@ using TransportException = NGit.Errors.TransportException;
 /// may receive transient failures due to short reads on certain files if the
 /// protocol does not support atomic file replacement.</para>
 /// </remarks>
-internal class WalkPushConnection : BaseConnection, PushConnection {
+internal class WalkPushConnection : BaseConnection, IPushConnection {
 	/// <summary>The repository this transport pushes out of.</summary>
 	private readonly Repository local;
 
@@ -65,28 +65,28 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 	private LinkedHashMap<string, string> packNames;
 
 	/// <summary>Complete listing of refs the remote will have after our push.</summary>
-	private Map<string, Ref> newRefs;
+	private Map<string, IRef> newRefs;
 
 	/// <summary>Updates which require altering the packed-refs file to complete.</summary>
 	/// <remarks>
 	/// If this collection is non-empty then any refs listed in <c>newRefs</c>
-	/// with a storage class of <see cref="Ref.Storage.Packed"/> will be written.
+	/// with a storage class of <see cref="IRef.Storage.Packed"/> will be written.
 	/// </remarks>
 	private Collection<RemoteRefUpdate> packedRefUpdates;
 
-	internal WalkPushConnection(WalkTransport walkTransport, WalkRemoteObjectDatabase w) {
+	internal WalkPushConnection(IWalkTransport walkTransport, WalkRemoteObjectDatabase w) {
 		transport = (Transport)walkTransport;
 		local = transport.local;
 		uri = transport.URI;
 		dest = w;
 	}
 
-	public virtual void Push(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates) {
+	public virtual void Push(IProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates) {
 		Push(monitor, refUpdates, null);
 	}
 
 	internal sealed class RefWriter_1 : RefWriter {
-		internal RefWriter_1(WalkPushConnection outer_, Collection<Ref> base0_) : base(base0_) {
+		internal RefWriter_1(WalkPushConnection outer_, Collection<IRef> base0_) : base(base0_) {
 			this.outer_ = outer_;
 		}
 
@@ -97,10 +97,10 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 		internal readonly WalkPushConnection outer_;
 	}
 
-	public virtual void Push(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates, OutputStream @out) {
+	public virtual void Push(IProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates, OutputStream @out) {
 		MarkStartedOperation();
 		packNames = null;
-		newRefs = new TreeMap<string, Ref>(RefsMap);
+		newRefs = new TreeMap<string, IRef>(RefsMap);
 		packedRefUpdates = new ArrayList<RemoteRefUpdate>(refUpdates.Size());
 		// Filter the commands and issue all deletes first. This way we
 		// can correctly handle a directory being cleared out and a new
@@ -166,7 +166,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 		dest.Close();
 	}
 
-	private void Sendpack(List<RemoteRefUpdate> updates, ProgressMonitor monitor) {
+	private void Sendpack(List<RemoteRefUpdate> updates, IProgressMonitor monitor) {
 		PackFile pack = null;
 		PackFile idx = null;
 		try {
@@ -177,7 +177,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 				foreach (RemoteRefUpdate r in updates) {
 					need.Add(r.NewObjectId);
 				}
-				foreach (Ref r in Refs) {
+				foreach (IRef r in Refs) {
 					have.Add(r.ObjectId);
 					if (r.PeeledObjectId != null) {
 						have.Add(r.PeeledObjectId);
@@ -253,7 +253,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 	}
 
 	private void DeleteCommand(RemoteRefUpdate u) {
-		Ref r = newRefs.Remove(u.RemoteName);
+		IRef r = newRefs.Remove(u.RemoteName);
 		if (r == null) {
 			// Already gone.
 			//
@@ -285,7 +285,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 	private void UpdateCommand(RemoteRefUpdate u) {
 		try {
 			dest.WriteRef(u.RemoteName, u.NewObjectId);
-			newRefs.Put(u.RemoteName, new ObjectIdRef.Unpeeled(Ref.Storage.Loose, u.RemoteName, u.NewObjectId));
+			newRefs.Put(u.RemoteName, new ObjectIdRef.Unpeeled(IRef.Storage.Loose, u.RemoteName, u.NewObjectId));
 			u.SetStatus(RemoteRefUpdate.Status.Ok);
 		}
 		catch (System.IO.IOException e) {

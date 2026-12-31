@@ -14,11 +14,11 @@ using DelegatingSSLSocketFactory = NGit.Internal.Transport.Http.DelegatingSSLSoc
 using HttpSupport = NGit.Util.HttpSupport;
 
 /// <summary>
-/// A <see cref="HttpConnection"/> which simply
+/// A <see cref="IHttpConnection"/> which simply
 /// delegates every call to a <c>java.net.HttpURLConnection</c>. This is the
 /// default implementation used by JGit
 /// </summary>
-public class JDKHttpConnection : HttpConnection {
+public class JDKHttpConnection : IHttpConnection {
 	internal HttpURLConnection wrappedUrlConnection;
 
 	// used for mock testing

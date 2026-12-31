@@ -107,11 +107,11 @@ public class LfsFactory {
 	}
 
 	/// <summary>
-	/// Retrieve an <see cref="LfsFactory.LfsInstallCommand"/> which can be used to enable LFS
+	/// Retrieve an <see cref="LfsFactory.ILfsInstallCommand"/> which can be used to enable LFS
 	/// support (if available) either per repository or for the user.
 	/// </summary>
 	/// <value>a command to install LFS support.</value>
-	public virtual LfsFactory.LfsInstallCommand InstallCommand => null;
+	public virtual LfsFactory.ILfsInstallCommand InstallCommand => null;
 
 	/// <summary>Whether LFS is enabled</summary>
 	/// <param name="db">the repository to check</param>
@@ -226,10 +226,11 @@ public class LfsFactory {
 	/// A command to enable LFS. Optionally set a <see cref="Repository"/> to enable
 	/// locally on the repository only.
 	/// </summary>
-	public interface LfsInstallCommand : Callable<object> {
+	[Sharpen.JavaName("LfsInstallCommand")]
+	public interface ILfsInstallCommand : Callable<object> {
 		/// <summary>Set the repository to enable LFS for</summary>
 		/// <param name="repo">the repository to enable support for.</param>
-		/// <returns>The <see cref="LfsFactory.LfsInstallCommand"/> for chaining.</returns>
-		LfsFactory.LfsInstallCommand SetRepository(Repository repo);
+		/// <returns>The <see cref="LfsFactory.ILfsInstallCommand"/> for chaining.</returns>
+		LfsFactory.ILfsInstallCommand SetRepository(Repository repo);
 	}
 }

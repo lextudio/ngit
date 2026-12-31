@@ -22,7 +22,7 @@ using RefDirectory = NGit.Internal.Storage.File.RefDirectory;
 /// </summary>
 public abstract class PackedRefsWriter {
 	/// <summary>Refs to be written.</summary>
-	protected internal Collection<Ref> refs;
+	protected internal Collection<IRef> refs;
 
 	/// <summary>Traits that are applicable to the refs.</summary>
 	protected internal readonly EnumSet<PackedRefsTrait> traits;
@@ -39,7 +39,7 @@ public abstract class PackedRefsWriter {
 	/// </param>
 	/// <param name="refDb">refDb where the packed-refs file should be written.</param>
 	/// <exception cref="System.IO.IOException">if it is not able to peel any of the tags.</exception>
-	public PackedRefsWriter(Collection<Ref> refs, EnumSet<PackedRefsTrait> traits, RefDatabase refDb) : this(refs, traits) {
+	public PackedRefsWriter(Collection<IRef> refs, EnumSet<PackedRefsTrait> traits, RefDatabase refDb) : this(refs, traits) {
 		ApplyMissingTraits(refDb);
 	}
 
@@ -53,7 +53,7 @@ public abstract class PackedRefsWriter {
 	/// Stores the provided refs and traits without applying any missing traits.
 	/// Intended for use by subclasses that manage trait application themselves.
 	/// </remarks>
-	protected internal PackedRefsWriter(Collection<Ref> refs, EnumSet<PackedRefsTrait> traits) {
+	protected internal PackedRefsWriter(Collection<IRef> refs, EnumSet<PackedRefsTrait> traits) {
 		this.refs = refs;
 		this.traits = traits;
 	}
@@ -71,7 +71,7 @@ public abstract class PackedRefsWriter {
 	public virtual void WriteInfoRefs() {
 		StringWriter w = new StringWriter();
 		char[] tmp = new char[Constants.ObjectIdStringLength];
-		foreach (Ref r in refs) {
+		foreach (IRef r in refs) {
 			if (Constants.Head.Equals(r.Name)) {
 				// Historically HEAD has never been published through
 				// the INFO_REFS file. This is a mistake, but its the
@@ -110,7 +110,7 @@ public abstract class PackedRefsWriter {
 	/// This method rebuilds the contents of the
 	/// <see cref="Constants.PackedRefs"/> file to match the
 	/// passed list of references, including only those refs that have a storage
-	/// type of <see cref="Ref.Storage.Packed"/>.
+	/// type of <see cref="IRef.Storage.Packed"/>.
 	/// </remarks>
 	public virtual void WritePackedRefs() {
 		StringWriter w = new StringWriter();
@@ -120,8 +120,8 @@ public abstract class PackedRefsWriter {
 		}
 		w.Write('\n');
 		char[] tmp = new char[Constants.ObjectIdStringLength];
-		foreach (Ref r in refs) {
-			if (r.GetStorage() != Ref.Storage.Packed) {
+		foreach (IRef r in refs) {
+			if (r.GetStorage() != IRef.Storage.Packed) {
 				continue;
 			}
 			ObjectId objectId = r.ObjectId;
@@ -146,9 +146,9 @@ public abstract class PackedRefsWriter {
 
 	/// <summary>Access the new refs after all the necessary traits were applied.</summary>
 	/// <returns>refs with all the traits applied</returns>
-	public virtual global::NGit.Util.RefList<Ref> AsRefList() {
-		global::NGit.Util.RefList.Builder<Ref> builder = new global::NGit.Util.RefList.Builder<Ref>(this.refs.Size());
-		foreach (Ref each in refs) {
+	public virtual global::NGit.Util.RefList<IRef> AsRefList() {
+		global::NGit.Util.RefList.Builder<IRef> builder = new global::NGit.Util.RefList.Builder<IRef>(this.refs.Size());
+		foreach (IRef each in refs) {
 			builder.Add(each);
 		}
 		return builder.ToRefList();
@@ -173,8 +173,8 @@ public abstract class PackedRefsWriter {
 			traits.Add(PackedRefsTrait.Peeled);
 			return;
 		}
-		Collection<Ref> peeledRefs = new ArrayList<Ref>();
-		foreach (Ref @ref in refs) {
+		Collection<IRef> peeledRefs = new ArrayList<IRef>();
+		foreach (IRef @ref in refs) {
 			if (@ref.IsPeeled || (traits.Contains(PackedRefsTrait.Peeled) && @ref.Name.StartsWithOrdinal(Constants.RTags))) {
 				// trust refs/tags/... when caller provides peeled trait.
 				peeledRefs.Add(@ref);

@@ -23,7 +23,8 @@ using Sharpen;
 /// communicate with to decide what the peer already knows. So push is not
 /// supported by the bundle transport.
 /// </remarks>
-public interface TransportBundle : PackTransport {
+[Sharpen.JavaName("TransportBundle")]
+public interface ITransportBundle : IPackTransport {
 	/// <summary>Bundle signature</summary>
 	[Sharpen.JavaName("V2_BUNDLE_SIGNATURE")] public const string V2BundleSignature = "# v2 git bundle";
 }

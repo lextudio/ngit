@@ -11,8 +11,8 @@ namespace NGit.Transport;
 
 using Sharpen;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
-using Ref = NGit.Ref;
 
 /// <summary>Describes how refs in one repository copy into another repository.</summary>
 /// <remarks>
@@ -384,7 +384,7 @@ public class RefSpec {
 	/// <summary>Does this specification's source description match the ref?</summary>
 	/// <param name="r">ref whose name should be tested.</param>
 	/// <returns>true if the names match; false otherwise.</returns>
-	public virtual bool MatchSource(Ref r) {
+	public virtual bool MatchSource(IRef r) {
 		return Match(r.Name, Source);
 	}
 
@@ -398,7 +398,7 @@ public class RefSpec {
 	/// <summary>Does this specification's destination description match the ref?</summary>
 	/// <param name="r">ref whose name should be tested.</param>
 	/// <returns>true if the names match; false otherwise.</returns>
-	public virtual bool MatchDestination(Ref r) {
+	public virtual bool MatchDestination(IRef r) {
 		return Match(r.Name, Destination);
 	}
 
@@ -458,7 +458,7 @@ public class RefSpec {
 	/// Callers must first verify the passed ref matches this specification,
 	/// otherwise expansion results may be unpredictable.
 	/// </remarks>
-	public virtual RefSpec ExpandFromSource(Ref r) {
+	public virtual RefSpec ExpandFromSource(IRef r) {
 		return ExpandFromSource(r.Name);
 	}
 
@@ -511,7 +511,7 @@ public class RefSpec {
 	/// Callers must first verify the passed ref matches this specification,
 	/// otherwise expansion results may be unpredictable.
 	/// </remarks>
-	public virtual RefSpec ExpandFromDestination(Ref r) {
+	public virtual RefSpec ExpandFromDestination(IRef r) {
 		return ExpandFromDestination(r.Name);
 	}
 

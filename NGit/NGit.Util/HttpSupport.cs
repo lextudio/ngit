@@ -11,7 +11,7 @@
 namespace NGit.Util;
 
 using Sharpen;
-using HttpConnection = NGit.Transport.Http.HttpConnection;
+using IHttpConnection = NGit.Transport.Http.IHttpConnection;
 using JGitText = NGit.Internal.JGitText;
 using NoCheckX509TrustManager = NGit.Transport.Http.NoCheckX509TrustManager;
 
@@ -187,7 +187,7 @@ public class HttpSupport {
 	/// <param name="c">connection the code should be obtained from.</param>
 	/// <returns>
 	/// r HTTP status code, usually 200 to indicate success. See
-	///         <see cref="HttpConnection"/> for other
+	///         <see cref="IHttpConnection"/> for other
 	///         defined constants.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">communications error prevented obtaining the response code.</exception>
@@ -195,7 +195,7 @@ public class HttpSupport {
 	/// Roughly the same as <c>c.getResponseCode()</c> but the
 	/// ConnectException is translated to be more understandable.
 	/// </remarks>
-	public static int Response(HttpConnection c) {
+	public static int Response(IHttpConnection c) {
 		try {
 			return c.ResponseCode;
 		}
@@ -217,7 +217,7 @@ public class HttpSupport {
 	/// <param name="c">connection the code should be obtained from.</param>
 	/// <returns>
 	/// r HTTP status code, usually 200 to indicate success. See
-	///         <see cref="HttpConnection"/> for other
+	///         <see cref="IHttpConnection"/> for other
 	///         defined constants.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">communications error prevented obtaining the response code.</exception>
@@ -248,7 +248,7 @@ public class HttpSupport {
 	/// <param name="headerName">the header name</param>
 	/// <returns>the header value</returns>
 	/// <exception cref="System.IO.IOException">communications error prevented obtaining the header.</exception>
-	public static string ResponseHeader(HttpConnection c, string headerName) {
+	public static string ResponseHeader(IHttpConnection c, string headerName) {
 		return c.GetHeaderField(headerName);
 	}
 
@@ -275,11 +275,11 @@ public class HttpSupport {
 
 	/// <summary>Disable SSL and hostname verification for given HTTP connection</summary>
 	/// <param name="conn">
-	/// a <see cref="HttpConnection"/>
+	/// a <see cref="IHttpConnection"/>
 	///            object.
 	/// </param>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	public static void DisableSslVerify(HttpConnection conn) {
+	public static void DisableSslVerify(IHttpConnection conn) {
 		TrustManager[] trustAllCerts = new TrustManager[] { new NoCheckX509TrustManager() };
 		try {
 			conn.Configure(null, trustAllCerts, null);

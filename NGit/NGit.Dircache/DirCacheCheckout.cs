@@ -32,6 +32,8 @@ using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
 using FilterCommand = NGit.Attributes.FilterCommand;
 using FilterCommandRegistry = NGit.Attributes.FilterCommandRegistry;
 using FilterFailedException = NGit.Api.Errors.FilterFailedException;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IWorkingTreeModifiedListener = NGit.Events.IWorkingTreeModifiedListener;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using IndexWriteException = NGit.Errors.IndexWriteException;
 using JGitText = NGit.Internal.JGitText;
@@ -43,13 +45,11 @@ using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
 using PathFilter = NGit.Treewalk.Filter.PathFilter;
-using ProgressMonitor = NGit.ProgressMonitor;
 using Repository = NGit.Repository;
 using SystemReader = NGit.Util.SystemReader;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
-using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 using WorkingTreeOptions = NGit.Treewalk.WorkingTreeOptions;
 
 /// <summary>This class handles checking out one or two trees merging with the index.</summary>
@@ -112,7 +112,7 @@ public class DirCacheCheckout {
 
 	private global::NGit.Dircache.Checkout checkout;
 
-	private ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Get list of updated paths and smudgeFilterCommands</summary>
 	/// <value>a list of updated paths and smudgeFilterCommands</value>
@@ -205,8 +205,8 @@ public class DirCacheCheckout {
 	/// Set a progress monitor which can be passed to built-in filter commands,
 	/// providing progress information for long running tasks.
 	/// </summary>
-	/// <param name="monitor">the <see cref="ProgressMonitor"/></param>
-	public virtual void SetProgressMonitor(ProgressMonitor monitor) {
+	/// <param name="monitor">the <see cref="IProgressMonitor"/></param>
+	public virtual void SetProgressMonitor(IProgressMonitor monitor) {
 		this.monitor = monitor != null ? monitor : NullProgressMonitor.Instance;
 	}
 
@@ -399,7 +399,7 @@ public class DirCacheCheckout {
 					touched.AddAll(kept);
 					WorkingTreeModifiedEvent @event = new WorkingTreeModifiedEvent(touched, Removed);
 					if (!@event.IsEmpty()) {
-						repo.FireEvent<WorkingTreeModifiedListener>(@event);
+						repo.FireEvent<IWorkingTreeModifiedListener>(@event);
 					}
 				}
 			}
@@ -1221,14 +1221,15 @@ public class DirCacheCheckout {
 	}
 
 	/// <summary>Something that can supply an <c>InputStream</c>.</summary>
-	public interface StreamSupplier {
+	[Sharpen.JavaName("StreamSupplier")]
+	public interface IStreamSupplier {
 		/// <summary>Loads the input stream.</summary>
 		/// <returns>the loaded stream</returns>
 		/// <exception cref="System.IO.IOException">if any reading error occurs</exception>
 		InputStream Load();
 	}
 
-	public sealed class StreamSupplierLambda(System.Func<InputStream> body) : StreamSupplier {
+	public sealed class StreamSupplierLambda(System.Func<InputStream> body) : IStreamSupplier {
 		public InputStream Load() {
 			return body();
 		}
@@ -1263,7 +1264,7 @@ public class DirCacheCheckout {
 	///            caller is responsible to close the stream.
 	/// </param>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	public static void GetContent(Repository repo, string path, DirCacheCheckout.CheckoutMetadata checkoutMetadata, DirCacheCheckout.StreamSupplier inputStream, WorkingTreeOptions opt, OutputStream os) {
+	public static void GetContent(Repository repo, string path, DirCacheCheckout.CheckoutMetadata checkoutMetadata, DirCacheCheckout.IStreamSupplier inputStream, WorkingTreeOptions opt, OutputStream os) {
 		CoreConfig.EolStreamType nonNullEolStreamType;
 		if (checkoutMetadata.eolStreamType != null) {
 			nonNullEolStreamType = checkoutMetadata.eolStreamType;
@@ -1294,7 +1295,7 @@ public class DirCacheCheckout {
 	}
 
 	// Run an external filter command
-	private static void RunExternalFilterCommand(Repository repo, string path, DirCacheCheckout.CheckoutMetadata checkoutMetadata, DirCacheCheckout.StreamSupplier inputStream, OutputStream channel) {
+	private static void RunExternalFilterCommand(Repository repo, string path, DirCacheCheckout.CheckoutMetadata checkoutMetadata, DirCacheCheckout.IStreamSupplier inputStream, OutputStream channel) {
 		FS fs = repo.FS;
 		ProcessBuilder filterProcessBuilder = fs.RunInShell(checkoutMetadata.smudgeFilterCommand, new string[0]);
 		filterProcessBuilder.Directory(repo.WorkTree);
@@ -1325,7 +1326,7 @@ public class DirCacheCheckout {
 	}
 
 	// Run a builtin filter command
-	private static void RunBuiltinFilterCommand(Repository repo, DirCacheCheckout.CheckoutMetadata checkoutMetadata, DirCacheCheckout.StreamSupplier inputStream, OutputStream channel) {
+	private static void RunBuiltinFilterCommand(Repository repo, DirCacheCheckout.CheckoutMetadata checkoutMetadata, DirCacheCheckout.IStreamSupplier inputStream, OutputStream channel) {
 		bool isMandatory = repo.GetConfig().GetBoolean(ConfigConstants.ConfigFilterSection, ConfigConstants.ConfigSectionLfs, ConfigConstants.ConfigKeyRequired, false);
 		FilterCommand command = null;
 		using (InputStream @in = inputStream.Load())

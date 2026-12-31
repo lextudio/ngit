@@ -16,7 +16,8 @@ using ServiceMayNotContinueException = NGit.Transport.ServiceMayNotContinueExcep
 
 /// <summary>Locate a Git <see cref="Repository"/> by name from the URL.</summary>
 /// <typeparam name="C">type of connection.</typeparam>
-public interface RepositoryResolver<C> {
+[Sharpen.JavaName("RepositoryResolver")]
+public interface IRepositoryResolver<C> {
 	/// <summary>Locate and open a reference to a <see cref="Repository"/>.</summary>
 	/// <param name="req">
 	/// the current request, may be used to inspect session state
@@ -46,14 +47,14 @@ public interface RepositoryResolver<C> {
 	Repository Open(C req, string name);
 }
 
-public static class RepositoryResolver {
+public static class IRepositoryResolver {
 	/// <summary>Resolver configured to open nothing.</summary>
-	[Sharpen.JavaName("NONE")] public static readonly RepositoryResolver<object> None = new RepositoryResolverLambda<object>((req, name) => {
+	[Sharpen.JavaName("NONE")] public static readonly IRepositoryResolver<object> None = new RepositoryResolverLambda<object>((req, name) => {
 		throw new RepositoryNotFoundException(name);
 	});
 }
 
-public sealed class RepositoryResolverLambda<C>(System.Func<C, string, Repository> body) : RepositoryResolver<C> {
+public sealed class RepositoryResolverLambda<C>(System.Func<C, string, Repository> body) : IRepositoryResolver<C> {
 	public Repository Open(C a0, string a1) {
 		return body(a0, a1);
 	}

@@ -12,13 +12,14 @@ namespace NGit.Transport;
 using Sharpen;
 
 /// <summary>An abstraction for a SSH config storage, like the OpenSSH ~/.ssh/config file.</summary>
-public interface SshConfigStore {
+[Sharpen.JavaName("SshConfigStore")]
+public interface ISshConfigStore {
 	/// <summary>Locate the configuration for a specific host request.</summary>
 	/// <param name="hostName">to look up</param>
 	/// <param name="port">the user supplied; &lt;= 0 if none</param>
 	/// <param name="userName">the user supplied, may be <c>null</c> or empty if none given</param>
 	/// <returns>the configuration for the requested name.</returns>
-	SshConfigStore.HostConfig Lookup(string hostName, int port, string userName);
+	ISshConfigStore.IHostConfig Lookup(string hostName, int port, string userName);
 
 	/// <summary>
 	/// Locate the configuration for a specific host request and if the
@@ -49,14 +50,15 @@ public interface SshConfigStore {
 	/// <c>ConnectionAttempts</c>
 	/// <c>1</c>
 	/// </remarks>
-	SshConfigStore.HostConfig LookupDefault(string hostName, int port, string userName);
+	ISshConfigStore.IHostConfig LookupDefault(string hostName, int port, string userName);
 
 	/// <summary>
 	/// A host entry from the ssh config. Any merging of global values and of
 	/// several matching host entries, %-substitutions, and ~ replacement have
 	/// all been done.
 	/// </summary>
-	public interface HostConfig {
+	[Sharpen.JavaName("HostConfig")]
+	public interface IHostConfig {
 		/// <summary>
 		/// Retrieves the value of a single-valued key, or the first if the key
 		/// has multiple values. Keys are case-insensitive, so
@@ -90,7 +92,7 @@ public interface SshConfigStore {
 		Map<string, List<string>> MultiValuedOptions { get; }
 	}
 
-	internal sealed class HostConfig_1 : SshConfigStore.HostConfig {
+	internal sealed class HostConfig_1 : ISshConfigStore.IHostConfig {
 		internal HostConfig_1() {
 		}
 
@@ -107,6 +109,6 @@ public interface SshConfigStore {
 		public Map<string, List<string>> MultiValuedOptions => Collections.EmptyMap<string, List<string>>();
 	}
 
-	/// <summary>An empty <see cref="SshConfigStore.HostConfig"/>.</summary>
-	[Sharpen.JavaName("EMPTY_CONFIG")] public static readonly SshConfigStore.HostConfig EmptyConfig = new HostConfig_1();
+	/// <summary>An empty <see cref="ISshConfigStore.IHostConfig"/>.</summary>
+	[Sharpen.JavaName("EMPTY_CONFIG")] public static readonly ISshConfigStore.IHostConfig EmptyConfig = new HostConfig_1();
 }

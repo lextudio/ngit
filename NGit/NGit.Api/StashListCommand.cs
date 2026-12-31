@@ -11,10 +11,10 @@ namespace NGit.Api;
 
 using Sharpen;
 using Constants = NGit.Constants;
+using IReflogEntry = NGit.IReflogEntry;
 using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
-using ReflogEntry = NGit.ReflogEntry;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
@@ -38,14 +38,14 @@ public class StashListCommand : GitCommand<Collection<RevCommit>> {
 		}
 		ReflogCommand refLog = new ReflogCommand(repo);
 		refLog.SetRef(Constants.RStash);
-		Collection<ReflogEntry> stashEntries = refLog.Call();
+		Collection<IReflogEntry> stashEntries = refLog.Call();
 		if (stashEntries.IsEmpty()) {
 			return Collections.EmptyList<RevCommit>();
 		}
 		List<RevCommit> stashCommits = new ArrayList<RevCommit>(stashEntries.Size());
 		using (RevWalk walk = new RevWalk(repo))
 		{
-			foreach (ReflogEntry entry in stashEntries) {
+			foreach (IReflogEntry entry in stashEntries) {
 				try {
 					stashCommits.Add(walk.ParseCommit(entry.NewId));
 				}

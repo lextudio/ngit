@@ -10,11 +10,11 @@
 namespace NGit.Ignore.Internal;
 
 using Sharpen;
-using IMatcher = NGit.Ignore.IMatcher;
+using IIMatcher = NGit.Ignore.IIMatcher;
 
 /// <summary>Base class for default methods as <c>toString()</c> and such.</summary>
 /// <remarks>This class is immutable and thread safe.</remarks>
-public abstract class AbstractMatcher : IMatcher {
+public abstract class AbstractMatcher : IIMatcher {
 	internal readonly bool dirOnly;
 
 	internal readonly string pattern;

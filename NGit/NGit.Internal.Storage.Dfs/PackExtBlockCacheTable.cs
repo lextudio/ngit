@@ -22,20 +22,20 @@ using PackExt = NGit.Internal.Storage.Pack.PackExt;
 /// Separating these tables enables the fine-tuning of cache tables per extension
 /// type.</para>
 /// </remarks>
-internal class PackExtBlockCacheTable : DfsBlockCacheTable {
+internal class PackExtBlockCacheTable : IDfsBlockCacheTable {
 	/// <summary>Table name.</summary>
 	private readonly string name;
 
-	private readonly DfsBlockCacheTable defaultBlockCacheTable;
+	private readonly IDfsBlockCacheTable defaultBlockCacheTable;
 
 	// Holds the unique tables backing the extBlockCacheTables values.
-	private readonly List<DfsBlockCacheTable> blockCacheTableList;
+	private readonly List<IDfsBlockCacheTable> blockCacheTableList;
 
 	// Holds the mapping of PackExt to DfsBlockCacheTables.
 	// The relation between the size of extBlockCacheTables entries and
 	// blockCacheTableList entries is:
 	// blockCacheTableList.size() <= extBlockCacheTables.size()
-	private readonly Map<PackExt, DfsBlockCacheTable> extBlockCacheTables;
+	private readonly Map<PackExt, IDfsBlockCacheTable> extBlockCacheTables;
 
 	/// <summary>
 	/// Builds the PackExtBlockCacheTable from a list of
@@ -53,14 +53,14 @@ internal class PackExtBlockCacheTable : DfsBlockCacheTable {
 	///             <see cref="DfsBlockCacheConfig"/>.
 	/// </exception>
 	internal static PackExtBlockCacheTable FromBlockCacheConfigs(DfsBlockCacheConfig cacheConfig) {
-		DfsBlockCacheTable defaultTable = new ClockBlockCacheTable(cacheConfig);
-		Map<PackExt, DfsBlockCacheTable> packExtBlockCacheTables = new HashMap<PackExt, DfsBlockCacheTable>();
+		IDfsBlockCacheTable defaultTable = new ClockBlockCacheTable(cacheConfig);
+		Map<PackExt, IDfsBlockCacheTable> packExtBlockCacheTables = new HashMap<PackExt, IDfsBlockCacheTable>();
 		List<DfsBlockCacheConfig.DfsBlockCachePackExtConfig> packExtConfigs = cacheConfig.PackExtCacheConfigurations;
 		if (packExtConfigs == null || packExtConfigs.Size() == 0) {
 			throw new System.ArgumentException(JGitText.Get().noPackExtConfigurationGiven);
 		}
 		foreach (DfsBlockCacheConfig.DfsBlockCachePackExtConfig packExtCacheConfig in packExtConfigs) {
-			DfsBlockCacheTable table = new ClockBlockCacheTable(packExtCacheConfig.PackExtCacheConfiguration);
+			IDfsBlockCacheTable table = new ClockBlockCacheTable(packExtCacheConfig.PackExtCacheConfiguration);
 			foreach (PackExt packExt in packExtCacheConfig.PackExts) {
 				if (packExtBlockCacheTables.ContainsKey(packExt)) {
 					throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().duplicatePackExtensionsForCacheTables, packExt));
@@ -73,18 +73,18 @@ internal class PackExtBlockCacheTable : DfsBlockCacheTable {
 
 	/// <summary>
 	/// Creates a new PackExtBlockCacheTable from the combination of a default
-	/// <see cref="DfsBlockCacheTable"/> and a map of <see cref="PackExt"/>s to
-	/// <see cref="DfsBlockCacheTable"/>s.
+	/// <see cref="IDfsBlockCacheTable"/> and a map of <see cref="PackExt"/>s to
+	/// <see cref="IDfsBlockCacheTable"/>s.
 	/// </summary>
 	/// <param name="defaultBlockCacheTable">
 	/// the default table used when a handling a <see cref="PackExt"/> type
-	///            that does not map to a <see cref="DfsBlockCacheTable"/> mapped by
+	///            that does not map to a <see cref="IDfsBlockCacheTable"/> mapped by
 	///            packExtsCacheTablePairs.
 	/// </param>
 	/// <param name="packExtBlockCacheTables">
 	/// the mapping of <see cref="PackExt"/>s to
-	///            <see cref="DfsBlockCacheTable"/>s. A single
-	///            <see cref="DfsBlockCacheTable"/> can be defined for multiple
+	///            <see cref="IDfsBlockCacheTable"/>s. A single
+	///            <see cref="IDfsBlockCacheTable"/> can be defined for multiple
 	///            <see cref="PackExt"/>s in a many-to-one relationship.
 	/// </param>
 	/// <returns>
@@ -93,27 +93,27 @@ internal class PackExtBlockCacheTable : DfsBlockCacheTable {
 	/// </returns>
 	/// <exception cref="System.ArgumentException">
 	/// when a <see cref="PackExt"/> is defined for multiple
-	///             <see cref="DfsBlockCacheTable"/>s.
+	///             <see cref="IDfsBlockCacheTable"/>s.
 	/// </exception>
 	/// <remarks>
 	/// <para>
 	/// This method allows for the PackExtBlockCacheTable to handle a mapping of
-	/// <see cref="PackExt"/>s to arbitrarily defined <see cref="DfsBlockCacheTable"/>
+	/// <see cref="PackExt"/>s to arbitrarily defined <see cref="IDfsBlockCacheTable"/>
 	/// implementations. This is especially useful for users wishing to implement
 	/// custom cache tables.
 	/// </para><para>
 	/// This is currently made visible for testing.</para>
 	/// </remarks>
-	internal static PackExtBlockCacheTable FromCacheTables(DfsBlockCacheTable defaultBlockCacheTable, Map<PackExt, DfsBlockCacheTable> packExtBlockCacheTables) {
-		Set<DfsBlockCacheTable> blockCacheTables = new HashSet<DfsBlockCacheTable>();
+	internal static PackExtBlockCacheTable FromCacheTables(IDfsBlockCacheTable defaultBlockCacheTable, Map<PackExt, IDfsBlockCacheTable> packExtBlockCacheTables) {
+		Set<IDfsBlockCacheTable> blockCacheTables = new HashSet<IDfsBlockCacheTable>();
 		blockCacheTables.Add(defaultBlockCacheTable);
 		blockCacheTables.AddAll(packExtBlockCacheTables.Values());
-		string name = defaultBlockCacheTable.Name + "," + packExtBlockCacheTables.Values().Stream().Map<string>(new FunctionLambda<DfsBlockCacheTable, string>((a0_) => a0_.Name)).Sorted().Collect<string, object>(Collectors.Joining(Strings.Chars(",")));
+		string name = defaultBlockCacheTable.Name + "," + packExtBlockCacheTables.Values().Stream().Map<string>(new FunctionLambda<IDfsBlockCacheTable, string>((a0_) => a0_.Name)).Sorted().Collect<string, object>(Collectors.Joining(Strings.Chars(",")));
 		//$NON-NLS-1$
-		return new PackExtBlockCacheTable(name, defaultBlockCacheTable, List.CopyOf<DfsBlockCacheTable>(blockCacheTables), packExtBlockCacheTables);
+		return new PackExtBlockCacheTable(name, defaultBlockCacheTable, List.CopyOf<IDfsBlockCacheTable>(blockCacheTables), packExtBlockCacheTables);
 	}
 
-	private PackExtBlockCacheTable(string name, DfsBlockCacheTable defaultBlockCacheTable, List<DfsBlockCacheTable> blockCacheTableList, Map<PackExt, DfsBlockCacheTable> extBlockCacheTables) {
+	private PackExtBlockCacheTable(string name, IDfsBlockCacheTable defaultBlockCacheTable, List<IDfsBlockCacheTable> blockCacheTableList, Map<PackExt, IDfsBlockCacheTable> extBlockCacheTables) {
 		this.name = name;
 		this.defaultBlockCacheTable = defaultBlockCacheTable;
 		this.blockCacheTableList = blockCacheTableList;
@@ -124,11 +124,11 @@ internal class PackExtBlockCacheTable : DfsBlockCacheTable {
 		return GetTable(key).HasBlock0(key);
 	}
 
-	public virtual DfsBlock GetOrLoad(BlockBasedFile file, long position, DfsReader dfsReader, DfsBlockCache.ReadableChannelSupplier fileChannel) {
+	public virtual DfsBlock GetOrLoad(BlockBasedFile file, long position, DfsReader dfsReader, DfsBlockCache.IReadableChannelSupplier fileChannel) {
 		return GetTable(file.ext).GetOrLoad(file, position, dfsReader, fileChannel);
 	}
 
-	public virtual DfsBlockCache.Ref<T> GetOrLoadRef<T>(DfsStreamKey key, long position, DfsBlockCache.RefLoader<T> loader) {
+	public virtual DfsBlockCache.Ref<T> GetOrLoadRef<T>(DfsStreamKey key, long position, DfsBlockCache.IRefLoader<T> loader) {
 		return GetTable(key).GetOrLoadRef<T>(key, position, loader);
 	}
 
@@ -152,17 +152,17 @@ internal class PackExtBlockCacheTable : DfsBlockCacheTable {
 		return GetTable(key).Get<T>(key, position);
 	}
 
-	public virtual List<DfsBlockCacheTable.BlockCacheStats> GetBlockCacheStats() {
-		return blockCacheTableList.Stream().FlatMap<DfsBlockCacheTable.BlockCacheStats>(new FunctionLambda<DfsBlockCacheTable, Stream<DfsBlockCacheTable.BlockCacheStats>>((cacheTable) => cacheTable.GetBlockCacheStats().Stream())).Collect<List<DfsBlockCacheTable.BlockCacheStats>, object>(Collectors.ToList<DfsBlockCacheTable.BlockCacheStats>());
+	public virtual List<IDfsBlockCacheTable.IBlockCacheStats> GetBlockCacheStats() {
+		return blockCacheTableList.Stream().FlatMap<IDfsBlockCacheTable.IBlockCacheStats>(new FunctionLambda<IDfsBlockCacheTable, Stream<IDfsBlockCacheTable.IBlockCacheStats>>((cacheTable) => cacheTable.GetBlockCacheStats().Stream())).Collect<List<IDfsBlockCacheTable.IBlockCacheStats>, object>(Collectors.ToList<IDfsBlockCacheTable.IBlockCacheStats>());
 	}
 
 	public virtual string Name => name;
 
-	private DfsBlockCacheTable GetTable(PackExt packExt) {
+	private IDfsBlockCacheTable GetTable(PackExt packExt) {
 		return extBlockCacheTables.GetOrDefault(packExt, defaultBlockCacheTable);
 	}
 
-	private DfsBlockCacheTable GetTable(DfsStreamKey key) {
+	private IDfsBlockCacheTable GetTable(DfsStreamKey key) {
 		return extBlockCacheTables.GetOrDefault(GetPackExt(key), defaultBlockCacheTable);
 	}
 

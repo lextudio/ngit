@@ -14,10 +14,8 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 using AttributesNode = NGit.Attributes.AttributesNode;
-using AttributesNodeProvider = NGit.Attributes.AttributesNodeProvider;
 using BaseRepositoryBuilder = NGit.BaseRepositoryBuilder;
 using BatchRefUpdate = NGit.BatchRefUpdate;
-using ConfigChangedListener = NGit.Events.ConfigChangedListener;
 using ConfigChangedListenerLambda = NGit.Events.ConfigChangedListenerLambda;
 using ConfigConstants = NGit.ConfigConstants;
 using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
@@ -27,21 +25,23 @@ using FileBasedConfig = NGit.Storage.File.FileBasedConfig;
 using FileRepositoryBuilder = NGit.Storage.File.FileRepositoryBuilder;
 using FileUtils = NGit.Util.FileUtils;
 using GitAPIException = NGit.Api.Errors.GitAPIException;
+using IAttributesNodeProvider = NGit.Attributes.IAttributesNodeProvider;
+using IConfigChangedListener = NGit.Events.IConfigChangedListener;
+using IIndexChangedListener = NGit.Events.IIndexChangedListener;
 using IO = NGit.Util.IO;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
+using IReflogEntry = NGit.IReflogEntry;
+using IReflogReader = NGit.IReflogReader;
 using IndexChangedEvent = NGit.Events.IndexChangedEvent;
-using IndexChangedListener = NGit.Events.IndexChangedListener;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
-using ProgressMonitor = NGit.ProgressMonitor;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
-using Ref = NGit.Ref;
 using RefStorageFormat = NGit.RefStorageFormat;
 using RefUpdate = NGit.RefUpdate;
-using ReflogEntry = NGit.ReflogEntry;
-using ReflogReader = NGit.ReflogReader;
 using Repository = NGit.Repository;
 using RevWalk = NGit.Revwalk.RevWalk;
 using StoredConfig = NGit.StoredConfig;
@@ -138,7 +138,7 @@ public class FileRepository : Repository {
 		}
 		repoConfig = new FileBasedConfig(userConfig, FS.Resolve(CommonDirectory, Constants.Config), FS);
 		LoadRepoConfig();
-		repoConfig.AddChangeListener(new ConfigChangedListenerLambda((a0_) => this.FireEvent<ConfigChangedListener>(a0_)));
+		repoConfig.AddChangeListener(new ConfigChangedListenerLambda((a0_) => this.FireEvent<IConfigChangedListener>(a0_)));
 		long repositoryFormatVersion = GetConfig().GetLong(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyRepoFormatVersion, 0);
 		string reftype = repoConfig.GetString(ConfigConstants.ConfigExtensionsSection, null, ConfigConstants.ConfigKeyRefStorage);
 		bool creating = !repoConfig.File.Exists();
@@ -471,7 +471,7 @@ public class FileRepository : Repository {
 			if (d is ObjectDirectory.AlternateRepository && !skips.Contains(d.GetId())) {
 				FileRepository repo;
 				repo = ((ObjectDirectory.AlternateRepository)d).repository;
-				foreach (Ref @ref in repo.RefDatabase.GetRefs()) {
+				foreach (IRef @ref in repo.RefDatabase.GetRefs()) {
 					if (@ref.ObjectId != null) {
 						r.Add(@ref.ObjectId);
 					}
@@ -523,18 +523,18 @@ public class FileRepository : Repository {
 		lock (snapshotLock) {
 			snapshot = FileSnapshot.Save(IndexFile);
 		}
-		FireEvent<IndexChangedListener>(new IndexChangedEvent(@internal));
+		FireEvent<IIndexChangedListener>(new IndexChangedEvent(@internal));
 	}
 
-	public override AttributesNodeProvider CreateAttributesNodeProvider() {
+	public override IAttributesNodeProvider CreateAttributesNodeProvider() {
 		return new FileRepository.AttributesNodeProviderImpl(this);
 	}
 
 	/// <summary>
-	/// Implementation a <see cref="AttributesNodeProvider"/> for a
+	/// Implementation a <see cref="IAttributesNodeProvider"/> for a
 	/// <see cref="FileRepository"/>.
 	/// </summary>
-	internal class AttributesNodeProviderImpl : AttributesNodeProvider {
+	internal class AttributesNodeProviderImpl : IAttributesNodeProvider {
 		internal AttributesNode infoAttributesNode;
 
 		internal AttributesNode globalAttributesNode;
@@ -578,7 +578,7 @@ public class FileRepository : Repository {
 		return GetConfig().GetBoolean(ConfigConstants.ConfigGcSection, ConfigConstants.ConfigKeyAutodetach, true);
 	}
 
-	public override void AutoGC(ProgressMonitor monitor) {
+	public override void AutoGC(IProgressMonitor monitor) {
 		GC gc = new GC(this);
 		gc.SetProgressMonitor(monitor);
 		gc.SetAuto(true);
@@ -612,7 +612,7 @@ public class FileRepository : Repository {
 	/// <exception cref="System.IO.IOException">on IO problem</exception>
 	internal virtual void ConvertToPackedRefs(bool writeLogs, bool backup) {
 		File commonDirectory = CommonDirectory;
-		List<Ref> all = FileReftableDatabase.GetRefsForConversion(refs);
+		List<IRef> all = FileReftableDatabase.GetRefsForConversion(refs);
 		File packedRefs = new File(commonDirectory, Constants.PackedRefs);
 		if (packedRefs.Exists()) {
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().fileAlreadyExists, packedRefs.GetName()));
@@ -637,9 +637,9 @@ public class FileRepository : Repository {
 		refs = refDir;
 		refs.Create();
 		ReflogWriter logWriter = refDir.NewLogWriter(true);
-		List<Ref> symrefs = new ArrayList<Ref>();
+		List<IRef> symrefs = new ArrayList<IRef>();
 		BatchRefUpdate bru = refs.NewBatchUpdate();
-		foreach (Ref r in all) {
+		foreach (IRef r in all) {
 			if (r.IsSymbolic) {
 				symrefs.Add(r);
 			}
@@ -647,10 +647,10 @@ public class FileRepository : Repository {
 				bru.AddCommand(new ReceiveCommand(ObjectId.ZeroId(), r.ObjectId, r.Name));
 			}
 			if (writeLogs) {
-				ReflogReader reflogReader = oldDb.GetReflogReader(r);
-				List<ReflogEntry> logs = reflogReader.GetReverseEntries();
+				IReflogReader reflogReader = oldDb.GetReflogReader(r);
+				List<IReflogEntry> logs = reflogReader.GetReverseEntries();
 				Collections.Reverse(logs);
-				foreach (ReflogEntry e in logs) {
+				foreach (IReflogEntry e in logs) {
 					logWriter.Log(r.Name, e);
 				}
 			}
@@ -671,7 +671,7 @@ public class FileRepository : Repository {
 			throw new System.IO.IOException(Strings.Format("%s: %s", JGitText.Get().failedToConvert, StringUtils.Join(failed, ", ")));
 			//$NON-NLS-1$
 		}
-		foreach (Ref s in symrefs) {
+		foreach (IRef s in symrefs) {
 			RefUpdate up = refs.NewUpdate(s.Name, false);
 			up.DisableRefLog();
 			up.IsForceUpdate = true;
@@ -719,7 +719,7 @@ public class FileRepository : Repository {
 		// non-atomic: remove old data.
 		File packedRefs = new File(commonDirectory, Constants.PackedRefs);
 		File logsDir = new File(commonDirectory, Constants.Logs);
-		List<string> additional = RefDatabase.GetAdditionalRefs().Stream().Map<string>(new FunctionLambda<Ref, string>((a0_) => a0_.Name)).Collect<List<string>, object>(Collectors.ToList<string>());
+		List<string> additional = RefDatabase.GetAdditionalRefs().Stream().Map<string>(new FunctionLambda<IRef, string>((a0_) => a0_.Name)).Collect<List<string>, object>(Collectors.ToList<string>());
 		additional.Add(Constants.Head);
 		if (backup) {
 			FileUtils.Rename(refsFile, new File(commonDirectory, "refs.old"));

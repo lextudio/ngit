@@ -13,10 +13,10 @@ namespace NGit;
 using Sharpen;
 
 /// <summary>
-/// A <see cref="Ref"/> that points directly at an
+/// A <see cref="IRef"/> that points directly at an
 /// <see cref="ObjectId"/>.
 /// </summary>
-public abstract class ObjectIdRef : Ref {
+public abstract class ObjectIdRef : IRef {
 	/// <summary>Any reference whose peeled value is not yet known.</summary>
 	public class Unpeeled : ObjectIdRef {
 		/// <summary>Create a new ref pairing.</summary>
@@ -26,7 +26,7 @@ public abstract class ObjectIdRef : Ref {
 		/// current value of the ref. May be <c>null</c> to indicate
 		///            a ref that does not exist yet.
 		/// </param>
-		public Unpeeled(Ref.Storage st, string name, global::NGit.ObjectId id) : base(st, name, id, Ref.UndefinedUpdateIndex) {
+		public Unpeeled(IRef.Storage st, string name, global::NGit.ObjectId id) : base(st, name, id, IRef.UndefinedUpdateIndex) {
 		}
 
 		/// <summary>Create a new ref pairing with update index.</summary>
@@ -37,7 +37,7 @@ public abstract class ObjectIdRef : Ref {
 		///            a ref that does not exist yet.
 		/// </param>
 		/// <param name="updateIndex">number increasing with each update to the reference.</param>
-		public Unpeeled(Ref.Storage st, string name, global::NGit.ObjectId id, long updateIndex) : base(st, name, id, updateIndex) {
+		public Unpeeled(IRef.Storage st, string name, global::NGit.ObjectId id, long updateIndex) : base(st, name, id, updateIndex) {
 		}
 
 		public override global::NGit.ObjectId PeeledObjectId => null;
@@ -54,7 +54,7 @@ public abstract class ObjectIdRef : Ref {
 		/// <param name="name">name of this ref.</param>
 		/// <param name="id">current value of the ref.</param>
 		/// <param name="p">the first non-tag object that tag <c>id</c> points to.</param>
-		public PeeledTag(Ref.Storage st, string name, global::NGit.ObjectId id, global::NGit.ObjectId p) : base(st, name, id, Ref.UndefinedUpdateIndex) {
+		public PeeledTag(IRef.Storage st, string name, global::NGit.ObjectId id, global::NGit.ObjectId p) : base(st, name, id, IRef.UndefinedUpdateIndex) {
 			peeledObjectId = p;
 		}
 
@@ -67,7 +67,7 @@ public abstract class ObjectIdRef : Ref {
 		/// </param>
 		/// <param name="p">the first non-tag object that tag <c>id</c> points to.</param>
 		/// <param name="updateIndex">number increasing with each update to the reference.</param>
-		public PeeledTag(Ref.Storage st, string name, global::NGit.ObjectId id, global::NGit.ObjectId p, long updateIndex) : base(st, name, id, updateIndex) {
+		public PeeledTag(IRef.Storage st, string name, global::NGit.ObjectId id, global::NGit.ObjectId p, long updateIndex) : base(st, name, id, updateIndex) {
 			peeledObjectId = p;
 		}
 
@@ -85,7 +85,7 @@ public abstract class ObjectIdRef : Ref {
 		/// current value of the ref. May be <c>null</c> to indicate
 		///            a ref that does not exist yet.
 		/// </param>
-		public PeeledNonTag(Ref.Storage st, string name, global::NGit.ObjectId id) : base(st, name, id, Ref.UndefinedUpdateIndex) {
+		public PeeledNonTag(IRef.Storage st, string name, global::NGit.ObjectId id) : base(st, name, id, IRef.UndefinedUpdateIndex) {
 		}
 
 		/// <summary>Create a new ref pairing with update index.</summary>
@@ -96,7 +96,7 @@ public abstract class ObjectIdRef : Ref {
 		///            a ref that does not exist yet.
 		/// </param>
 		/// <param name="updateIndex">number increasing with each update to the reference.</param>
-		public PeeledNonTag(Ref.Storage st, string name, global::NGit.ObjectId id, long updateIndex) : base(st, name, id, updateIndex) {
+		public PeeledNonTag(IRef.Storage st, string name, global::NGit.ObjectId id, long updateIndex) : base(st, name, id, updateIndex) {
 		}
 
 		public override global::NGit.ObjectId PeeledObjectId => null;
@@ -106,7 +106,7 @@ public abstract class ObjectIdRef : Ref {
 
 	private readonly string name;
 
-	private readonly Ref.Storage storage;
+	private readonly IRef.Storage storage;
 
 	private readonly global::NGit.ObjectId objectId;
 
@@ -123,7 +123,7 @@ public abstract class ObjectIdRef : Ref {
 	/// number that increases with each ref update. Set to -1 if the
 	///            storage doesn't support versioning.
 	/// </param>
-	protected internal ObjectIdRef(Ref.Storage st, string name, global::NGit.ObjectId id, long updateIndex) {
+	protected internal ObjectIdRef(IRef.Storage st, string name, global::NGit.ObjectId id, long updateIndex) {
 		this.name = name;
 		this.storage = st;
 		this.objectId = id;
@@ -134,19 +134,19 @@ public abstract class ObjectIdRef : Ref {
 
 	public virtual bool IsSymbolic => false;
 
-	public virtual Ref Leaf => this;
+	public virtual IRef Leaf => this;
 
-	public virtual Ref Target => this;
+	public virtual IRef Target => this;
 
 	public virtual global::NGit.ObjectId ObjectId => objectId;
 
-	public virtual Ref.Storage GetStorage() {
+	public virtual IRef.Storage GetStorage() {
 		return storage;
 	}
 
 	public virtual long UpdateIndex {
 		get {
-			if (updateIndex == Ref.UndefinedUpdateIndex) {
+			if (updateIndex == IRef.UndefinedUpdateIndex) {
 				throw new System.NotSupportedException();
 			}
 			return updateIndex;

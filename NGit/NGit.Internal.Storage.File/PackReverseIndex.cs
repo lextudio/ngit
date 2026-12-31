@@ -19,9 +19,10 @@ using PackMismatchException = NGit.Errors.PackMismatchException;
 /// instead of object id. Such offset-based reverse lookups are performed in
 /// O(log n) time.
 /// </summary>
-/// <seealso cref="PackIndex"/>
+/// <seealso cref="IPackIndex"/>
 /// <seealso cref="Pack"/>
-public interface PackReverseIndex {
+[Sharpen.JavaName("PackReverseIndex")]
+public interface IPackReverseIndex {
 	/// <summary>Magic bytes that uniquely identify git reverse index files.</summary>
 	[Sharpen.JavaName("MAGIC")] public static readonly byte[] Magic = new byte[] { unchecked((byte)('R')), unchecked((byte)('I')), unchecked((byte)('D')), unchecked((byte)('X')) };
 

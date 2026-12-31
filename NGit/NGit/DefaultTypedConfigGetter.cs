@@ -15,10 +15,10 @@ using RefSpec = NGit.Transport.RefSpec;
 using StringUtils = NGit.Util.StringUtils;
 
 /// <summary>
-/// An <see cref="TypedConfigGetter"/> that throws
+/// An <see cref="ITypedConfigGetter"/> that throws
 /// <see cref="System.ArgumentException"/> on invalid values.
 /// </summary>
-public class DefaultTypedConfigGetter : TypedConfigGetter {
+public class DefaultTypedConfigGetter : ITypedConfigGetter {
 	public virtual bool GetBoolean(Config config, string section, string subsection, string name, bool defaultValue) {
 		return NeverNull<bool?>(GetBoolean(config, section, subsection, name, Boolean.ValueOf(defaultValue))).Value;
 	}
@@ -44,9 +44,9 @@ public class DefaultTypedConfigGetter : TypedConfigGetter {
 		if (value == null) {
 			return defaultValue;
 		}
-		if (all[0] is Config.ConfigEnum) {
+		if (all[0] is Config.IConfigEnum) {
 			foreach (T t in all) {
-				if (((Config.ConfigEnum)(object)t).MatchConfigValue(value)) {
+				if (((Config.IConfigEnum)(object)t).MatchConfigValue(value)) {
 					return t;
 				}
 			}
@@ -117,7 +117,7 @@ public class DefaultTypedConfigGetter : TypedConfigGetter {
 		if (val == null) {
 			return null;
 		}
-		if ((val.Value >= minValue && val.Value <= maxValue) || val.Value == TypedConfigGetter.UnsetInt) {
+		if ((val.Value >= minValue && val.Value <= maxValue) || val.Value == ITypedConfigGetter.UnsetInt) {
 			return val;
 		}
 		if (subsection == null) {

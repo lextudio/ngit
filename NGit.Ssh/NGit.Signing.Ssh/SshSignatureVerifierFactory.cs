@@ -11,15 +11,15 @@ namespace NGit.Signing.Ssh;
 
 using Sharpen;
 using GpgConfig = NGit.GpgConfig;
-using SignatureVerifier = NGit.SignatureVerifier;
-using SignatureVerifierFactory = NGit.SignatureVerifierFactory;
+using ISignatureVerifier = NGit.ISignatureVerifier;
+using ISignatureVerifierFactory = NGit.ISignatureVerifierFactory;
 using SshSignatureVerifier = NGit.Internal.Signing.Ssh.SshSignatureVerifier;
 
 /// <summary>Factory creating <see cref="SshSignatureVerifier"/>s.</summary>
-public sealed class SshSignatureVerifierFactory : SignatureVerifierFactory {
+public sealed class SshSignatureVerifierFactory : ISignatureVerifierFactory {
 	public GpgConfig.GpgFormat Type => GpgConfig.GpgFormat.Ssh;
 
-	public SignatureVerifier Create() {
+	public ISignatureVerifier Create() {
 		return new SshSignatureVerifier();
 	}
 }

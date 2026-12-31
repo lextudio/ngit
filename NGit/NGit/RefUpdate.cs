@@ -11,9 +11,9 @@
 namespace NGit;
 
 using Sharpen;
+using IReferences = NGit.Util.IReferences;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
-using References = NGit.Util.References;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -155,7 +155,7 @@ public abstract class RefUpdate {
 	/// <summary>Push certificate associated with this update.</summary>
 	private global::NGit.Transport.PushCertificate pushCert;
 
-	private readonly global::NGit.Ref @ref;
+	private readonly IRef @ref;
 
 	/// <summary>
 	/// Is this RefUpdate detaching a symbolic ref?
@@ -176,7 +176,7 @@ public abstract class RefUpdate {
 	/// <c>ref.getObjectId()</c> will be used to seed <see cref="RefUpdate.OldObjectId"/>,
 	/// which callers can use as part of their own update logic.
 	/// </remarks>
-	protected internal RefUpdate(global::NGit.Ref @ref) {
+	protected internal RefUpdate(IRef @ref) {
 		this.@ref = @ref;
 		oldValue = @ref.ObjectId;
 		refLogMessage = "";
@@ -238,7 +238,7 @@ public abstract class RefUpdate {
 
 	/// <summary>Get the reference this update will create or modify.</summary>
 	/// <value>the reference this update will create or modify.</value>
-	public virtual global::NGit.Ref Ref => @ref;
+	public virtual IRef Ref => @ref;
 
 	/// <summary>Get the new value the ref will be (or was) updated to.</summary>
 	/// <value>new value. Null if the caller has not configured it.</value>
@@ -526,7 +526,7 @@ public abstract class RefUpdate {
 		string myName = detachingSymbolicRef ? Ref.Name : Ref.Leaf.Name;
 		if (myName.StartsWithOrdinal(Constants.RHeads) && !Repository.IsBare) {
 			// Don't allow the currently checked out branch to be deleted.
-			global::NGit.Ref head = RefDatabase.ExactRef(Constants.Head);
+			IRef head = RefDatabase.ExactRef(Constants.Head);
 			while (head != null && head.IsSymbolic) {
 				head = head.Target;
 				if (myName.Equals(head.Name)) {
@@ -571,9 +571,9 @@ public abstract class RefUpdate {
 			if (!TryLock(false)) {
 				return RefUpdate.Result.LockFailure;
 			}
-			global::NGit.Ref old = RefDatabase.ExactRef(Name);
+			IRef old = RefDatabase.ExactRef(Name);
 			if (old != null && old.IsSymbolic) {
-				global::NGit.Ref dst = old.Target;
+				IRef dst = old.Target;
 				if (target.Equals(dst.Name)) {
 					return result = RefUpdate.Result.NoChange;
 				}
@@ -581,7 +581,7 @@ public abstract class RefUpdate {
 			if (old != null && old.ObjectId != null) {
 				SetOldObjectId(old.ObjectId);
 			}
-			global::NGit.Ref dst_1 = RefDatabase.ExactRef(target);
+			IRef dst_1 = RefDatabase.ExactRef(target);
 			if (dst_1 != null && dst_1.ObjectId != null) {
 				SetNewObjectId(dst_1.ObjectId);
 			}
@@ -627,7 +627,7 @@ public abstract class RefUpdate {
 				return store.Execute(RefUpdate.Result.New);
 			}
 			oldObj = SafeParseOld(walk, oldValue);
-			if (References.IsSameObject<RevObject>(newObj, oldObj) && !detachingSymbolicRef) {
+			if (IReferences.IsSameObject<RevObject>(newObj, oldObj) && !detachingSymbolicRef) {
 				return store.Execute(RefUpdate.Result.NoChange);
 			}
 			if (IsForceUpdate) {

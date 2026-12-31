@@ -52,7 +52,7 @@ internal class BareSuperprojectWriter {
 
 	private readonly string targetBranch;
 
-	private readonly RepoCommand.RemoteReader callback;
+	private readonly RepoCommand.IRemoteReader callback;
 
 	private readonly BareSuperprojectWriter.BareWriterConfig config;
 
@@ -88,7 +88,7 @@ internal class BareSuperprojectWriter {
 		}
 	}
 
-	internal BareSuperprojectWriter(Repository repo, URI targetUri, string targetBranch, PersonIdent author, RepoCommand.RemoteReader callback, BareSuperprojectWriter.BareWriterConfig config, List<BareSuperprojectWriter.ExtraContent> extraContents) {
+	internal BareSuperprojectWriter(Repository repo, URI targetUri, string targetBranch, PersonIdent author, RepoCommand.IRemoteReader callback, BareSuperprojectWriter.BareWriterConfig config, List<BareSuperprojectWriter.ExtraContent> extraContents) {
 		System.Diagnostics.Debug.Assert(repo.IsBare);
 		this.repo = repo;
 		this.targetUri = targetUri;

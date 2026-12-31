@@ -13,7 +13,7 @@ using Sharpen;
 using ObjectId = NGit.ObjectId;
 
 /// <summary>Fetch request from git protocol v2.</summary>
-/// <remarks>This is used as an input to <see cref="ProtocolV2Hook"/>.</remarks>
+/// <remarks>This is used as an input to <see cref="IProtocolV2Hook"/>.</remarks>
 public sealed class FetchV2Request : FetchRequest {
 	private readonly List<ObjectId> peerHas;
 

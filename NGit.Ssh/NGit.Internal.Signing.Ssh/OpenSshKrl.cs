@@ -11,8 +11,8 @@ namespace NGit.Internal.Signing.Ssh;
 
 using Sharpen;
 using IO = NGit.Util.IO;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
 using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
 
 /// <summary>
@@ -69,7 +69,7 @@ internal class OpenSshKrl : ModifiableFileWatcher {
 	}
 
 	private bool IsRevoked(OpenSshKrl.State current, PublicKey key) {
-		if (key is OpenSshCertificate cert) {
+		if (key is IOpenSshCertificate cert) {
 			OpenSshBinaryKrl krl = current.Krl();
 			if (krl != null && krl.IsRevoked(cert)) {
 				return true;

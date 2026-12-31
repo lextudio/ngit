@@ -12,10 +12,10 @@ namespace NGit.Internal.Storage.Commitgraph;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
-using ProgressMonitor = NGit.ProgressMonitor;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevSort = NGit.Revwalk.RevSort;
@@ -45,7 +45,7 @@ public class GraphCommits : Iterable<RevCommit> {
 	///         writer. Never null.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">if an error occurred</exception>
-	public static GraphCommits FromWalk<T0_>(ProgressMonitor pm, Set<T0_> wants, RevWalk walk) where T0_ : ObjectId {
+	public static GraphCommits FromWalk<T0_>(IProgressMonitor pm, Set<T0_> wants, RevWalk walk) where T0_ : ObjectId {
 		walk.Reset();
 		walk.Sort(RevSort.None);
 		walk.RetainBody = false;
@@ -57,7 +57,7 @@ public class GraphCommits : Iterable<RevCommit> {
 		}
 		List<RevCommit> commits = new global::NGit.Util.BlockList<RevCommit>();
 		RevCommit c;
-		pm.BeginTask(JGitText.Get().findingCommitsForCommitGraph, ProgressMonitor.Unknown);
+		pm.BeginTask(JGitText.Get().findingCommitsForCommitGraph, IProgressMonitor.Unknown);
 		while ((c = walk.Next()) != null) {
 			pm.Update(1);
 			commits.Add(c);

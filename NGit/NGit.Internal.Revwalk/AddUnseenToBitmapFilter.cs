@@ -10,8 +10,8 @@
 namespace NGit.Internal.Revwalk;
 
 using Sharpen;
-using BitmapIndex = NGit.BitmapIndex;
 using Constants = NGit.Constants;
+using IBitmapIndex = NGit.IBitmapIndex;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using RevFlag = NGit.Revwalk.RevFlag;
@@ -34,9 +34,9 @@ using RevWalk = NGit.Revwalk.RevWalk;
 /// flag to prevent the walk from visiting its ancestors.</para>
 /// </remarks>
 public class AddUnseenToBitmapFilter : RevFilter {
-	private readonly BitmapIndex.BitmapBuilder seen;
+	private readonly IBitmapIndex.IBitmapBuilder seen;
 
-	private readonly BitmapIndex.BitmapBuilder bitmap;
+	private readonly IBitmapIndex.IBitmapBuilder bitmap;
 
 	/// <summary>
 	/// Create a filter that adds visited commits to the given bitmap, but does not walk
@@ -44,13 +44,13 @@ public class AddUnseenToBitmapFilter : RevFilter {
 	/// </summary>
 	/// <param name="seen">objects that are already seen</param>
 	/// <param name="bitmap">bitmap to write visited commits to</param>
-	public AddUnseenToBitmapFilter(BitmapIndex.BitmapBuilder seen, BitmapIndex.BitmapBuilder bitmap) {
+	public AddUnseenToBitmapFilter(IBitmapIndex.IBitmapBuilder seen, IBitmapIndex.IBitmapBuilder bitmap) {
 		this.seen = seen;
 		this.bitmap = bitmap;
 	}
 
 	public sealed override bool Include(RevWalk walker, RevCommit cmit) {
-		BitmapIndex.Bitmap visitedBitmap;
+		IBitmapIndex.IBitmap visitedBitmap;
 		if (seen.Contains(cmit) || bitmap.Contains(cmit)) {
 			// already seen or included
 		}

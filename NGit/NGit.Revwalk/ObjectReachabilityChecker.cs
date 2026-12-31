@@ -15,10 +15,11 @@ using Sharpen;
 /// Checks if all objects are reachable from certain starting points.
 ///
 /// This is an expensive check that browses commits, trees, blobs and tags. For
-/// reachability just between commits see <see cref="ReachabilityChecker"/>
+/// reachability just between commits see <see cref="IReachabilityChecker"/>
 /// implementations.
 /// </summary>
-public interface ObjectReachabilityChecker {
+[Sharpen.JavaName("ObjectReachabilityChecker")]
+public interface IObjectReachabilityChecker {
 	/// <summary>Checks that all targets are reachable from the starters.</summary>
 	/// <param name="targets">objects to check for reachability from the starters</param>
 	/// <param name="starters">objects known to be reachable to the caller</param>
@@ -30,7 +31,7 @@ public interface ObjectReachabilityChecker {
 	Optional<RevObject> AreAllReachable(Collection<RevObject> targets, Stream<RevObject> starters);
 }
 
-public sealed class ObjectReachabilityCheckerLambda(System.Func<Collection<RevObject>, Stream<RevObject>, Optional<RevObject>> body) : ObjectReachabilityChecker {
+public sealed class ObjectReachabilityCheckerLambda(System.Func<Collection<RevObject>, Stream<RevObject>, Optional<RevObject>> body) : IObjectReachabilityChecker {
 	public Optional<RevObject> AreAllReachable(Collection<RevObject> a0, Stream<RevObject> a1) {
 		return body(a0, a1);
 	}

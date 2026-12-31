@@ -11,7 +11,7 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
-using BitmapIndex = NGit.BitmapIndex;
+using IBitmapIndex = NGit.IBitmapIndex;
 using ObjectId = NGit.ObjectId;
 
 /// <summary>
@@ -20,10 +20,10 @@ using ObjectId = NGit.ObjectId;
 /// implementations this implementation is not thread safe, as it is intended to
 /// be used with a PackBitmapIndexBuilder, which is also not thread safe.
 /// </summary>
-public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndexRemapper.Entry> {
+public class PackBitmapIndexRemapper : IPackBitmapIndex, Iterable<PackBitmapIndexRemapper.Entry> {
 	private readonly BasePackBitmapIndex oldPackIndex;
 
-	internal readonly PackBitmapIndex newPackIndex;
+	internal readonly IPackBitmapIndex newPackIndex;
 
 	private readonly BitSet inflated;
 
@@ -38,18 +38,18 @@ public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndex
 	/// <param name="prevBitmapIndex">the bitmap index with the old mapping.</param>
 	/// <param name="newIndex">the bitmap index with the new mapping.</param>
 	/// <returns>a bitmap index that attempts to do the mapping between the two.</returns>
-	public static PackBitmapIndexRemapper NewPackBitmapIndex(BitmapIndex prevBitmapIndex, PackBitmapIndex newIndex) {
+	public static PackBitmapIndexRemapper NewPackBitmapIndex(IBitmapIndex prevBitmapIndex, IPackBitmapIndex newIndex) {
 		if (!(prevBitmapIndex is BitmapIndexImpl)) {
 			return new PackBitmapIndexRemapper(newIndex);
 		}
-		PackBitmapIndex prevIndex = ((BitmapIndexImpl)prevBitmapIndex).PackBitmapIndex;
+		IPackBitmapIndex prevIndex = ((BitmapIndexImpl)prevBitmapIndex).PackBitmapIndex;
 		if (!(prevIndex is BasePackBitmapIndex)) {
 			return new PackBitmapIndexRemapper(newIndex);
 		}
 		return new PackBitmapIndexRemapper((BasePackBitmapIndex)prevIndex, newIndex);
 	}
 
-	private PackBitmapIndexRemapper(PackBitmapIndex newPackIndex) {
+	private PackBitmapIndexRemapper(IPackBitmapIndex newPackIndex) {
 		this.oldPackIndex = null;
 		this.newPackIndex = newPackIndex;
 		this.inflated = null;
@@ -57,7 +57,7 @@ public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndex
 		this.reuseOldBitmapAsIs = false;
 	}
 
-	private PackBitmapIndexRemapper(BasePackBitmapIndex oldPackIndex, PackBitmapIndex newPackIndex) {
+	private PackBitmapIndexRemapper(BasePackBitmapIndex oldPackIndex, IPackBitmapIndex newPackIndex) {
 		this.oldPackIndex = oldPackIndex;
 		this.newPackIndex = newPackIndex;
 		inflated = new BitSet(newPackIndex.GetObjectCount());

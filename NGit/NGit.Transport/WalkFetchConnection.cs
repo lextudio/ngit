@@ -18,6 +18,9 @@ using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using DateRevQueue = NGit.Revwalk.DateRevQueue;
 using FileMode = NGit.FileMode;
 using FileUtils = NGit.Util.FileUtils;
+using IPackIndex = NGit.Internal.Storage.File.IPackIndex;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using MutableObjectId = NGit.MutableObjectId;
@@ -27,9 +30,6 @@ using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
-using PackIndex = NGit.Internal.Storage.File.PackIndex;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFlag = NGit.Revwalk.RevFlag;
@@ -127,7 +127,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 
 	internal string lockMessage;
 
-	internal readonly List<PackLock> packLocks;
+	internal readonly List<IPackLock> packLocks;
 
 	/// <summary>Inserter to write objects onto <c>local</c>.</summary>
 	internal readonly ObjectInserter inserter;
@@ -135,7 +135,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 	/// <summary>Inserter to read objects from <c>local</c>.</summary>
 	private readonly ObjectReader reader;
 
-	internal WalkFetchConnection(WalkTransport t, WalkRemoteObjectDatabase w) {
+	internal WalkFetchConnection(IWalkTransport t, WalkRemoteObjectDatabase w) {
 		Transport wt = (Transport)t;
 		local = wt.local;
 		objCheck = wt.ObjectChecker;
@@ -150,7 +150,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		noAlternatesYet = new ArrayDeque<WalkRemoteObjectDatabase>();
 		noAlternatesYet.Add(w);
 		fetchErrors = new HashMap<ObjectId, List<System.Exception>>();
-		packLocks = new ArrayList<PackLock>(4);
+		packLocks = new ArrayList<IPackLock>(4);
 		revWalk = new RevWalk(reader);
 		revWalk.RetainBody = false;
 		treeWalk = new TreeWalk(reader);
@@ -168,7 +168,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		return true;
 	}
 
-	protected internal override void DoFetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have) {
+	protected internal override void DoFetch(IProgressMonitor monitor, Collection<IRef> want, Set<ObjectId> have) {
 		MarkLocalRefsComplete(have);
 		QueueWants(want);
 		while (!monitor.IsCancelled && !workQueue.IsEmpty()) {
@@ -186,7 +186,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		}
 	}
 
-	public override Collection<PackLock> PackLocks => packLocks;
+	public override Collection<IPackLock> PackLocks => packLocks;
 
 	public override void SetPackLockMessage(string message) {
 		lockMessage = message;
@@ -205,9 +205,9 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		}
 	}
 
-	private void QueueWants(Collection<Ref> want) {
+	private void QueueWants(Collection<IRef> want) {
 		HashSet<ObjectId> inWorkQueue = new HashSet<ObjectId>();
-		foreach (Ref r in want) {
+		foreach (IRef r in want) {
 			ObjectId id = r.ObjectId;
 			if (id == null) {
 				throw new System.NullReferenceException(MessageFormat.Format(JGitText.Get().transportProvidedRefWithNoObjectId, r.Name));
@@ -342,7 +342,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		}
 	}
 
-	private void DownloadObject(ProgressMonitor pm, AnyObjectId id) {
+	private void DownloadObject(IProgressMonitor pm, AnyObjectId id) {
 		if (AlreadyHave(id)) {
 			return;
 		}
@@ -380,7 +380,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 				WalkRemoteObjectDatabase wrr = noPacksYet.RemoveFirst();
 				Collection<string> packNameList;
 				try {
-					pm.BeginTask(JGitText.Get().listingPacks, ProgressMonitor.Unknown);
+					pm.BeginTask(JGitText.Get().listingPacks, IProgressMonitor.Unknown);
 					packNameList = wrr.GetPackNames();
 				}
 				catch (System.IO.IOException e) {
@@ -441,7 +441,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		}
 	}
 
-	private bool DownloadPackedObject(ProgressMonitor monitor, AnyObjectId id) {
+	private bool DownloadPackedObject(IProgressMonitor monitor, AnyObjectId id) {
 		Set<string> brokenPacks = new HashSet<string>();
 		try {
 			return DownloadPackedObject(monitor, id, brokenPacks);
@@ -451,7 +451,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		}
 	}
 
-	private bool DownloadPackedObject(ProgressMonitor monitor, AnyObjectId id, Set<string> brokenPacks) {
+	private bool DownloadPackedObject(IProgressMonitor monitor, AnyObjectId id, Set<string> brokenPacks) {
 		// Search for the object in a remote pack whose index we have,
 		// but whose pack we do not yet have.
 		//
@@ -609,11 +609,11 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		}
 	}
 
-	private Collection<WalkRemoteObjectDatabase> ExpandOneAlternate(AnyObjectId id, ProgressMonitor pm) {
+	private Collection<WalkRemoteObjectDatabase> ExpandOneAlternate(AnyObjectId id, IProgressMonitor pm) {
 		while (!noAlternatesYet.IsEmpty()) {
 			WalkRemoteObjectDatabase wrr = noAlternatesYet.RemoveFirst();
 			try {
-				pm.BeginTask(JGitText.Get().listingAlternates, ProgressMonitor.Unknown);
+				pm.BeginTask(JGitText.Get().listingAlternates, IProgressMonitor.Unknown);
 				Collection<WalkRemoteObjectDatabase> altList = wrr.GetAlternates();
 				if (altList != null && !altList.IsEmpty()) {
 					return altList;
@@ -632,14 +632,14 @@ internal class WalkFetchConnection : BaseFetchConnection {
 	}
 
 	private void MarkLocalRefsComplete(Set<ObjectId> have) {
-		List<Ref> refs;
+		List<IRef> refs;
 		try {
 			refs = local.RefDatabase.GetRefs();
 		}
 		catch (System.IO.IOException e) {
 			throw new TransportException(e.Message, e);
 		}
-		foreach (Ref r in refs) {
+		foreach (IRef r in refs) {
 			try {
 				MarkLocalObjComplete(revWalk.ParseAny(r.ObjectId));
 			}
@@ -759,7 +759,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 
 		internal File tmpIdx;
 
-		internal PackIndex index;
+		internal IPackIndex index;
 
 		internal RemotePack(WalkFetchConnection outer_, WalkRemoteObjectDatabase c, string pn) {
 			this.outer_ = outer_;
@@ -780,7 +780,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 			}
 		}
 
-		internal virtual void OpenIndex(ProgressMonitor pm) {
+		internal virtual void OpenIndex(IProgressMonitor pm) {
 			if (index != null) {
 				return;
 			}
@@ -789,7 +789,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 			}
 			else if (tmpIdx.IsFile()) {
 				try {
-					index = PackIndex.Open(tmpIdx);
+					index = IPackIndex.Open(tmpIdx);
 					return;
 				}
 				catch (System.IO.FileNotFoundException err) {
@@ -799,7 +799,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 			WalkRemoteObjectDatabase.FileStream s;
 			s = connection.Open("pack/" + idxName);
 			//$NON-NLS-1$
-			pm.BeginTask("Get " + idxName.SubstringTo(0, 12) + "..idx", s.length < 0 ? ProgressMonitor.Unknown : (int)(s.length / 1024));
+			pm.BeginTask("Get " + idxName.SubstringTo(0, 12) + "..idx", s.length < 0 ? IProgressMonitor.Unknown : (int)(s.length / 1024));
 			try {
 				using (FileOutputStream fos = new FileOutputStream(tmpIdx))
 				{
@@ -824,7 +824,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 				return;
 			}
 			try {
-				index = PackIndex.Open(tmpIdx);
+				index = IPackIndex.Open(tmpIdx);
 			}
 			catch (System.IO.IOException e) {
 				FileUtils.Delete(tmpIdx);
@@ -832,7 +832,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 			}
 		}
 
-		internal virtual void DownloadPack(ProgressMonitor monitor) {
+		internal virtual void DownloadPack(IProgressMonitor monitor) {
 			string name = "pack/" + packName;
 			//$NON-NLS-1$
 			WalkRemoteObjectDatabase.FileStream s = connection.Open(name);
@@ -841,7 +841,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 				parser.AllowThin = false;
 				parser.SetObjectChecker(outer_.objCheck);
 				parser.LockMessage = outer_.lockMessage;
-				PackLock @lock = parser.Parse(monitor);
+				IPackLock @lock = parser.Parse(monitor);
 				if (@lock != null) {
 					outer_.packLocks.Add(@lock);
 				}

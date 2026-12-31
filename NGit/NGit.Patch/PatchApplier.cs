@@ -384,7 +384,7 @@ public class PatchApplier {
 		bool convertCrLf = InCore() || NeedsCrLfConversion(f, fh);
 		CoreConfig.EolStreamType streamType = convertCrLf ? CoreConfig.EolStreamType.TextCrlf : CoreConfig.EolStreamType.Direct;
 		string smudgeFilterCommand = null;
-		DirCacheCheckout.StreamSupplier fileStreamSupplier = null;
+		DirCacheCheckout.IStreamSupplier fileStreamSupplier = null;
 		ObjectId fileId = ObjectId.ZeroId();
 		if (walk == null) {
 			// For new files with inCore()==true, TreeWalk.forPath can be
@@ -489,7 +489,7 @@ public class PatchApplier {
 	/// <param name="convertCrLf">whether a CR-LF conversion is needed</param>
 	/// <returns>the result raw text</returns>
 	/// <exception cref="System.IO.IOException">in case of filtering issues</exception>
-	private RawText GetRawText(File file, DirCacheCheckout.StreamSupplier fileStreamSupplier, ObjectId fileId, string path, bool fromTreeWalk, string filterCommand, bool convertCrLf) {
+	private RawText GetRawText(File file, DirCacheCheckout.IStreamSupplier fileStreamSupplier, ObjectId fileId, string path, bool fromTreeWalk, string filterCommand, bool convertCrLf) {
 		if (fromTreeWalk) {
 			// Can't use file.openEntryStream() as we cannot control its CR-LF
 			// conversion.
@@ -636,11 +636,11 @@ public class PatchApplier {
 	/// read back the stream from disk. We don't because it is more complex.
 	/// </summary>
 	internal class ContentStreamLoader {
-		internal DirCacheCheckout.StreamSupplier supplier;
+		internal DirCacheCheckout.IStreamSupplier supplier;
 
 		internal long length;
 
-		internal ContentStreamLoader(DirCacheCheckout.StreamSupplier supplier, long length) {
+		internal ContentStreamLoader(DirCacheCheckout.IStreamSupplier supplier, long length) {
 			this.supplier = supplier;
 			this.length = length;
 		}
@@ -656,7 +656,7 @@ public class PatchApplier {
 	/// <returns>a loader for the new content, or null if invalid.</returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	/// <exception cref="System.NotSupportedException">if an operation isn't supported</exception>
-	private PatchApplier.ContentStreamLoader ApplyBinary(string path, File f, FileHeader fh, DirCacheCheckout.StreamSupplier inputSupplier, ObjectId id, PatchApplier.Result result) {
+	private PatchApplier.ContentStreamLoader ApplyBinary(string path, File f, FileHeader fh, DirCacheCheckout.IStreamSupplier inputSupplier, ObjectId id, PatchApplier.Result result) {
 		if (!fh.OldId.IsComplete || !fh.NewId.IsComplete) {
 			result.AddError(MessageFormat.Format(JGitText.Get().applyBinaryOidTooShort, path), path, null);
 			return null;
@@ -674,7 +674,7 @@ public class PatchApplier {
 				if (!CheckOid(fh.OldId.ToObjectId(), id, fh.GetChangeType(), f, path, result)) {
 					return null;
 				}
-				DirCacheCheckout.StreamSupplier supp = new DirCacheCheckout.StreamSupplierLambda(() => new InflaterInputStream(new BinaryHunkInputStream(new ByteArrayInputStream(hunk.Buffer, start, length))));
+				DirCacheCheckout.IStreamSupplier supp = new DirCacheCheckout.StreamSupplierLambda(() => new InflaterInputStream(new BinaryHunkInputStream(new ByteArrayInputStream(hunk.Buffer, start, length))));
 				return new PatchApplier.ContentStreamLoader(supp, hunk.Size);
 			}
 		case 1 /* DELTA_DEFLATED */:
@@ -688,7 +688,7 @@ public class PatchApplier {
 				}
 				// At least stream the result! We don't have to close these streams,
 				// as they don't hold resources.
-				DirCacheCheckout.StreamSupplier supp = new DirCacheCheckout.StreamSupplierLambda(() => new BinaryDeltaInputStream(@base, new InflaterInputStream(new BinaryHunkInputStream(new ByteArrayInputStream(hunk.Buffer, start, length)))));
+				DirCacheCheckout.IStreamSupplier supp = new DirCacheCheckout.StreamSupplierLambda(() => new BinaryDeltaInputStream(@base, new InflaterInputStream(new BinaryHunkInputStream(new ByteArrayInputStream(hunk.Buffer, start, length)))));
 				// This just reads the first bits of the stream.
 				long finalSize = ((BinaryDeltaInputStream)supp.Load()).ExpectedResultSize;
 				return new PatchApplier.ContentStreamLoader(supp, finalSize);

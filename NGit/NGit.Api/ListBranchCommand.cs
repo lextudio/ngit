@@ -13,10 +13,10 @@ namespace NGit.Api;
 
 using Sharpen;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
-using Ref = NGit.Ref;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -28,7 +28,7 @@ using RevWalkUtils = NGit.Revwalk.RevWalkUtils;
 /// In case HEAD is detached (it points directly to a commit), it is also
 /// returned in the results.
 /// </remarks>
-public class ListBranchCommand : GitCommand<List<Ref>> {
+public class ListBranchCommand : GitCommand<List<IRef>> {
 	private ListBranchCommand.ListMode listMode;
 
 	private string containsCommitish;
@@ -60,13 +60,13 @@ public class ListBranchCommand : GitCommand<List<Ref>> {
 	protected internal ListBranchCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	public override List<Ref> Call() {
+	public override List<IRef> Call() {
 		CheckCallable();
-		List<Ref> resultRefs;
+		List<IRef> resultRefs;
 		try {
-			Collection<Ref> refs = new ArrayList<Ref>();
+			Collection<IRef> refs = new ArrayList<IRef>();
 			// Also return HEAD if it's detached
-			Ref head = repo.ExactRef(Constants.Head);
+			IRef head = repo.ExactRef(Constants.Head);
 			if (head != null && head.Leaf.Name.Equals(Constants.Head)) {
 				refs.Add(head);
 			}
@@ -79,17 +79,17 @@ public class ListBranchCommand : GitCommand<List<Ref>> {
 			else {
 				refs.AddAll(repo.RefDatabase.GetRefsByPrefix(Constants.RHeads, Constants.RRemotes));
 			}
-			resultRefs = new ArrayList<Ref>(FilterRefs(refs));
+			resultRefs = new ArrayList<IRef>(FilterRefs(refs));
 		}
 		catch (System.IO.IOException e) {
 			throw new JGitInternalException(e.Message, e);
 		}
-		Collections.Sort<Ref>(resultRefs, new ComparatorLambda<Ref>((o1, o2) => o1.Name.CompareToOrdinal(o2.Name)));
+		Collections.Sort<IRef>(resultRefs, new ComparatorLambda<IRef>((o1, o2) => o1.Name.CompareToOrdinal(o2.Name)));
 		SetCallable(false);
 		return resultRefs;
 	}
 
-	private Collection<Ref> FilterRefs(Collection<Ref> refs) {
+	private Collection<IRef> FilterRefs(Collection<IRef> refs) {
 		if (containsCommitish == null) {
 			return refs;
 		}

@@ -12,13 +12,20 @@ namespace NGit.Events;
 using Sharpen;
 
 /// <summary>Receives <see cref="ConfigChangedEvent"/>s.</summary>
-public interface ConfigChangedListener : RepositoryListener {
+[Sharpen.JavaName("ConfigChangedListener")]
+public interface IConfigChangedListener : IRepositoryListener {
 	/// <summary>Invoked when any change is made to the configuration.</summary>
 	/// <param name="event">information about the changes.</param>
 	void OnConfigChanged(ConfigChangedEvent @event);
+
+/// <summary>A listener that calls what it is given.</summary>
+public sealed class Handlers : IConfigChangedListener {
+	public System.Action<ConfigChangedEvent> WhenConfigChanged { get; set; }
+	public void OnConfigChanged(ConfigChangedEvent a0) => WhenConfigChanged?.Invoke(a0);
+}
 }
 
-public sealed class ConfigChangedListenerLambda(System.Action<ConfigChangedEvent> body) : ConfigChangedListener {
+public sealed class ConfigChangedListenerLambda(System.Action<ConfigChangedEvent> body) : IConfigChangedListener {
 	public void OnConfigChanged(ConfigChangedEvent a0) {
 		body(a0);
 	}

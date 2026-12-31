@@ -10,11 +10,11 @@
 namespace NGit.Internal.Revwalk;
 
 using Sharpen;
-using BitmapIndex = NGit.BitmapIndex;
 using BitmapWalker = NGit.Revwalk.BitmapWalker;
+using IBitmapIndex = NGit.IBitmapIndex;
+using IObjectReachabilityChecker = NGit.Revwalk.IObjectReachabilityChecker;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using MissingObjectException = NGit.Errors.MissingObjectException;
-using ObjectReachabilityChecker = NGit.Revwalk.ObjectReachabilityChecker;
 using ObjectWalk = NGit.Revwalk.ObjectWalk;
 using RevObject = NGit.Revwalk.RevObject;
 
@@ -22,7 +22,7 @@ using RevObject = NGit.Revwalk.RevObject;
 /// Checks if all objects are reachable from certain starting points using
 /// bitmaps.
 /// </summary>
-public class BitmappedObjectReachabilityChecker : ObjectReachabilityChecker {
+public class BitmappedObjectReachabilityChecker : IObjectReachabilityChecker {
 	private readonly ObjectWalk walk;
 
 	/// <summary>New instance of the reachability checker using a existing walk.</summary>
@@ -41,10 +41,10 @@ public class BitmappedObjectReachabilityChecker : ObjectReachabilityChecker {
 			List<RevObject> remainingTargets = new ArrayList<RevObject>(targets);
 			BitmapWalker bitmapWalker = new BitmapWalker(walk, walk.ObjectReader.BitmapIndex, null);
 			Iterator<RevObject> starterIt = starters.Iterator();
-			BitmapIndex.BitmapBuilder seen = null;
+			IBitmapIndex.IBitmapBuilder seen = null;
 			while (starterIt.HasNext()) {
 				List<RevObject> asList = Arrays.AsList<RevObject>(starterIt.Next());
-				BitmapIndex.BitmapBuilder visited = bitmapWalker.FindObjects(asList, seen, true);
+				IBitmapIndex.IBitmapBuilder visited = bitmapWalker.FindObjects(asList, seen, true);
 				seen = seen == null ? visited : seen.Or(visited);
 				remainingTargets.RemoveIf(new PredicateLambda<RevObject>((arg0) => visited.Contains(arg0)));
 				if (remainingTargets.IsEmpty()) {

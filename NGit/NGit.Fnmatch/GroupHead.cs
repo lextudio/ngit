@@ -14,7 +14,7 @@ using InvalidPatternException = NGit.Errors.InvalidPatternException;
 using JGitText = NGit.Internal.JGitText;
 
 internal sealed class GroupHead : AbstractHead {
-	private readonly List<GroupHead.CharacterPattern> characterClasses;
+	private readonly List<GroupHead.ICharacterPattern> characterClasses;
 
 	[Sharpen.JavaName("REGEX_PATTERN")] private static readonly Pattern RegexPattern = Pattern.Compile("([^-][-][^-]|\\[[.:=].*?[.:=]\\])");
 
@@ -22,7 +22,7 @@ internal sealed class GroupHead : AbstractHead {
 	private readonly bool inverse;
 
 	internal GroupHead(string pattern, string wholePattern) : base(false) {
-		this.characterClasses = new ArrayList<GroupHead.CharacterPattern>();
+		this.characterClasses = new ArrayList<GroupHead.ICharacterPattern>();
 		this.inverse = pattern.StartsWithOrdinal("!");
 		//$NON-NLS-1$
 		if (inverse) {
@@ -115,7 +115,7 @@ internal sealed class GroupHead : AbstractHead {
 	}
 
 	protected internal sealed override bool Matches(char c) {
-		foreach (GroupHead.CharacterPattern pattern in characterClasses) {
+		foreach (GroupHead.ICharacterPattern pattern in characterClasses) {
 			if (pattern.Matches(c)) {
 				return !inverse;
 			}
@@ -123,19 +123,20 @@ internal sealed class GroupHead : AbstractHead {
 		return inverse;
 	}
 
-	internal interface CharacterPattern {
+	[Sharpen.JavaName("CharacterPattern")]
+	internal interface ICharacterPattern {
 		/// <param name="c">the character to test</param>
 		/// <returns>returns true if the character matches a pattern.</returns>
 		bool Matches(char c);
 	}
 
-	internal sealed class CharacterPatternLambda(System.Func<char, bool> body) : CharacterPattern {
+	internal sealed class CharacterPatternLambda(System.Func<char, bool> body) : ICharacterPattern {
 		public bool Matches(char a0) {
 			return body(a0);
 		}
 	}
 
-	internal sealed class CharacterRange : GroupHead.CharacterPattern {
+	internal sealed class CharacterRange : GroupHead.ICharacterPattern {
 		internal readonly char start;
 
 		internal readonly char end;
@@ -150,7 +151,7 @@ internal sealed class GroupHead : AbstractHead {
 		}
 	}
 
-	internal sealed class DigitPattern : GroupHead.CharacterPattern {
+	internal sealed class DigitPattern : GroupHead.ICharacterPattern {
 		[Sharpen.JavaName("INSTANCE")] internal static readonly GroupHead.DigitPattern Instance = new GroupHead.DigitPattern();
 
 		public bool Matches(char c) {
@@ -158,7 +159,7 @@ internal sealed class GroupHead : AbstractHead {
 		}
 	}
 
-	internal sealed class LetterPattern : GroupHead.CharacterPattern {
+	internal sealed class LetterPattern : GroupHead.ICharacterPattern {
 		[Sharpen.JavaName("INSTANCE")] internal static readonly GroupHead.LetterPattern Instance = new GroupHead.LetterPattern();
 
 		public bool Matches(char c) {
@@ -166,7 +167,7 @@ internal sealed class GroupHead : AbstractHead {
 		}
 	}
 
-	internal sealed class LowerPattern : GroupHead.CharacterPattern {
+	internal sealed class LowerPattern : GroupHead.ICharacterPattern {
 		[Sharpen.JavaName("INSTANCE")] internal static readonly GroupHead.LowerPattern Instance = new GroupHead.LowerPattern();
 
 		public bool Matches(char c) {
@@ -174,7 +175,7 @@ internal sealed class GroupHead : AbstractHead {
 		}
 	}
 
-	internal sealed class UpperPattern : GroupHead.CharacterPattern {
+	internal sealed class UpperPattern : GroupHead.ICharacterPattern {
 		[Sharpen.JavaName("INSTANCE")] internal static readonly GroupHead.UpperPattern Instance = new GroupHead.UpperPattern();
 
 		public bool Matches(char c) {
@@ -182,7 +183,7 @@ internal sealed class GroupHead : AbstractHead {
 		}
 	}
 
-	internal sealed class WhitespacePattern : GroupHead.CharacterPattern {
+	internal sealed class WhitespacePattern : GroupHead.ICharacterPattern {
 		[Sharpen.JavaName("INSTANCE")] internal static readonly GroupHead.WhitespacePattern Instance = new GroupHead.WhitespacePattern();
 
 		public bool Matches(char c) {
@@ -190,7 +191,7 @@ internal sealed class GroupHead : AbstractHead {
 		}
 	}
 
-	internal sealed class OneCharacterPattern : GroupHead.CharacterPattern {
+	internal sealed class OneCharacterPattern : GroupHead.ICharacterPattern {
 		internal char expectedCharacter;
 
 		internal OneCharacterPattern(char c) {
@@ -202,7 +203,7 @@ internal sealed class GroupHead : AbstractHead {
 		}
 	}
 
-	internal sealed class PunctPattern : GroupHead.CharacterPattern {
+	internal sealed class PunctPattern : GroupHead.ICharacterPattern {
 		[Sharpen.JavaName("INSTANCE")] internal static readonly GroupHead.PunctPattern Instance = new GroupHead.PunctPattern();
 
 		internal static string punctCharacters = "-!\"#$%&'()*+,./:;<=>?@[\\]_`{|}~";

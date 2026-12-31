@@ -36,7 +36,7 @@ public class ManifestParser : DefaultHandler {
 
 	private readonly List<RepoProject> filteredProjects;
 
-	private readonly ManifestParser.IncludedFileReader includedReader;
+	private readonly ManifestParser.IIncludedFileReader includedReader;
 
 	private string defaultRemote;
 
@@ -49,7 +49,8 @@ public class ManifestParser : DefaultHandler {
 	private RepoProject currentProject;
 
 	/// <summary>A callback to read included xml files.</summary>
-	public interface IncludedFileReader {
+	[Sharpen.JavaName("IncludedFileReader")]
+	public interface IIncludedFileReader {
 		/// <summary>Read a file from the same base dir of the manifest xml file.</summary>
 		/// <param name="path">The relative path to the file to read</param>
 		/// <returns>the <c>InputStream</c> of the file.</returns>
@@ -58,7 +59,7 @@ public class ManifestParser : DefaultHandler {
 		InputStream ReadIncludeFile(string path);
 	}
 
-	public sealed class IncludedFileReaderLambda(System.Func<string, InputStream> body) : IncludedFileReader {
+	public sealed class IncludedFileReaderLambda(System.Func<string, InputStream> body) : IIncludedFileReader {
 		public InputStream ReadIncludeFile(string a0) {
 			return body(a0);
 		}
@@ -67,7 +68,7 @@ public class ManifestParser : DefaultHandler {
 	/// <summary>Constructor for ManifestParser</summary>
 	/// <param name="includedReader">
 	/// a
-	///            <see cref="ManifestParser.IncludedFileReader"/>
+	///            <see cref="ManifestParser.IIncludedFileReader"/>
 	///            object.
 	/// </param>
 	/// <param name="filename">a <c>java.lang.String</c> object.</param>
@@ -75,7 +76,7 @@ public class ManifestParser : DefaultHandler {
 	/// <param name="baseUrl">a <c>java.lang.String</c> object.</param>
 	/// <param name="groups">a <c>java.lang.String</c> object.</param>
 	/// <param name="rootRepo">a <see cref="Repository"/> object.</param>
-	public ManifestParser(ManifestParser.IncludedFileReader includedReader, string filename, string defaultBranch, string baseUrl, string groups, Repository rootRepo) {
+	public ManifestParser(ManifestParser.IIncludedFileReader includedReader, string filename, string defaultBranch, string baseUrl, string groups, Repository rootRepo) {
 		this.includedReader = includedReader;
 		this.filename = filename;
 		this.defaultBranch = defaultBranch;

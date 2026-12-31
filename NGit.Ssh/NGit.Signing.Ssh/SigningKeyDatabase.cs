@@ -16,21 +16,22 @@ using Repository = NGit.Repository;
 using SigningDatabase = NGit.Internal.Signing.Ssh.SigningDatabase;
 
 /// <summary>A database storing meta-information about signing keys and certificates.</summary>
-public interface SigningKeyDatabase {
+[Sharpen.JavaName("SigningKeyDatabase")]
+public interface ISigningKeyDatabase {
 	/// <summary>Obtains the current global instance.</summary>
-	/// <returns>the global <see cref="SigningKeyDatabase"/></returns>
-	public static SigningKeyDatabase GetInstance() {
+	/// <returns>the global <see cref="ISigningKeyDatabase"/></returns>
+	public static ISigningKeyDatabase GetInstance() {
 		return SigningDatabase.GetInstance();
 	}
 
-	/// <summary>Sets the global <see cref="SigningKeyDatabase"/>.</summary>
+	/// <summary>Sets the global <see cref="ISigningKeyDatabase"/>.</summary>
 	/// <param name="database">
 	/// to set; if <c>null</c> a default database using the OpenSSH
 	///            allowed signers file and the OpenSSH revocation list mechanism
 	///            is used.
 	/// </param>
-	/// <returns>the previously set <see cref="SigningKeyDatabase"/></returns>
-	public static SigningKeyDatabase SetInstance(SigningKeyDatabase database) {
+	/// <returns>the previously set <see cref="ISigningKeyDatabase"/></returns>
+	public static ISigningKeyDatabase SetInstance(ISigningKeyDatabase database) {
 		return SigningDatabase.SetInstance(database);
 	}
 

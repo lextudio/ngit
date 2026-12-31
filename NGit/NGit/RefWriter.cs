@@ -35,7 +35,7 @@ public abstract class RefWriter : PackedRefsWriter {
 	/// the complete set of references. This should have been computed
 	///            by applying updates to the advertised refs already discovered.
 	/// </param>
-	public RefWriter(Collection<Ref> refs) : base(RefComparator.Sort(refs), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.Sorted)) {
+	public RefWriter(Collection<IRef> refs) : base(RefComparator.Sort(refs), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.Sorted)) {
 		if (ContainsAnyPeeledRef(this.refs)) {
 			this.traits.Add(PackedRefsTrait.Peeled);
 		}
@@ -46,7 +46,7 @@ public abstract class RefWriter : PackedRefsWriter {
 	/// the complete set of references. This should have been computed
 	///            by applying updates to the advertised refs already discovered.
 	/// </param>
-	public RefWriter(Map<string, Ref> refs) : base(refs is RefMap ? refs.Values() : RefComparator.Sort(refs.Values()), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.Sorted)) {
+	public RefWriter(Map<string, IRef> refs) : base(refs is RefMap ? refs.Values() : RefComparator.Sort(refs.Values()), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.Sorted)) {
 		if (ContainsAnyPeeledRef(this.refs)) {
 			this.traits.Add(PackedRefsTrait.Peeled);
 		}
@@ -57,14 +57,14 @@ public abstract class RefWriter : PackedRefsWriter {
 	/// the complete set of references. This should have been computed
 	///            by applying updates to the advertised refs already discovered.
 	/// </param>
-	public RefWriter(global::NGit.Util.RefList<Ref> refs) : base(refs.AsList(), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.Sorted)) {
+	public RefWriter(global::NGit.Util.RefList<IRef> refs) : base(refs.AsList(), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.Sorted)) {
 		if (ContainsAnyPeeledRef(this.refs)) {
 			this.traits.Add(PackedRefsTrait.Peeled);
 		}
 	}
 
-	private bool ContainsAnyPeeledRef(Collection<Ref> refs) {
-		foreach (Ref r in refs) {
+	private bool ContainsAnyPeeledRef(Collection<IRef> refs) {
+		foreach (IRef r in refs) {
 			if (r.GetStorage().IsPacked && r.IsPeeled) {
 				return true;
 			}

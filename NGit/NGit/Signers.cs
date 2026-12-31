@@ -16,16 +16,16 @@ using JGitText = NGit.Internal.JGitText;
 public sealed class Signers {
 	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(Signers));
 
-	[Sharpen.JavaName("SIGNER_FACTORIES")] private static readonly Map<GpgConfig.GpgFormat, SignerFactory> SignerFactories = LoadSigners();
+	[Sharpen.JavaName("SIGNER_FACTORIES")] private static readonly Map<GpgConfig.GpgFormat, ISignerFactory> SignerFactories = LoadSigners();
 
-	private static readonly Map<GpgConfig.GpgFormat, Signer> SIGNERS = new ConcurrentHashMap<GpgConfig.GpgFormat, Signer>();
+	private static readonly Map<GpgConfig.GpgFormat, ISigner> SIGNERS = new ConcurrentHashMap<GpgConfig.GpgFormat, ISigner>();
 
-	private static Map<GpgConfig.GpgFormat, SignerFactory> LoadSigners() {
-		Map<GpgConfig.GpgFormat, SignerFactory> result = new EnumMap<GpgConfig.GpgFormat, SignerFactory>(typeof(GpgConfig.GpgFormat));
+	private static Map<GpgConfig.GpgFormat, ISignerFactory> LoadSigners() {
+		Map<GpgConfig.GpgFormat, ISignerFactory> result = new EnumMap<GpgConfig.GpgFormat, ISignerFactory>(typeof(GpgConfig.GpgFormat));
 		try {
-			foreach (SignerFactory factory in ServiceLoader.Load<SignerFactory>(typeof(SignerFactory))) {
+			foreach (ISignerFactory factory in ServiceLoader.Load<ISignerFactory>(typeof(ISignerFactory))) {
 				GpgConfig.GpgFormat format = factory.Type;
-				SignerFactory existing = result.Get(format);
+				ISignerFactory existing = result.Get(format);
 				if (existing != null) {
 					Log.Warn("{}", MessageFormat.Format(JGitText.Get().signatureServiceConflict, "SignerFactory", format, ((object)existing).GetType().GetCanonicalName(), ((object)factory).GetType().GetCanonicalName()));
 				}
@@ -45,14 +45,14 @@ public sealed class Signers {
 	}
 
 	/// <summary>
-	/// Retrieves a <see cref="Signer"/> that can produce signatures of the given type
+	/// Retrieves a <see cref="ISigner"/> that can produce signatures of the given type
 	/// <c>format</c>.
 	/// </summary>
 	/// <param name="format"><see cref="GpgConfig.GpgFormat"/> the signer must support</param>
-	/// <returns>a <see cref="Signer"/>, or <c>null</c> if none is available</returns>
-	public static Signer Get(GpgConfig.GpgFormat format) {
-		return SIGNERS.ComputeIfAbsent(format, new FunctionLambda<GpgConfig.GpgFormat, Signer>((f) => {
-			SignerFactory factory = SignerFactories.Get(format);
+	/// <returns>a <see cref="ISigner"/>, or <c>null</c> if none is available</returns>
+	public static ISigner Get(GpgConfig.GpgFormat format) {
+		return SIGNERS.ComputeIfAbsent(format, new FunctionLambda<GpgConfig.GpgFormat, ISigner>((f) => {
+			ISignerFactory factory = SignerFactories.Get(format);
 			if (factory == null) {
 				return null;
 			}
@@ -63,11 +63,11 @@ public sealed class Signers {
 	/// <summary>Sets a specific signer to use for a specific signature type.</summary>
 	/// <param name="format">signature type to set the <c>signer</c> for</param>
 	/// <param name="signer">
-	/// the <see cref="Signer"/> to use for signatures of type
+	/// the <see cref="ISigner"/> to use for signatures of type
 	///            <c>format</c>; if <c>null</c>, a default implementation, if
 	///            available, may be used.
 	/// </param>
-	public static void Set(GpgConfig.GpgFormat format, Signer signer) {
+	public static void Set(GpgConfig.GpgFormat format, ISigner signer) {
 		if (signer == null) {
 			SIGNERS.Remove(format);
 		}

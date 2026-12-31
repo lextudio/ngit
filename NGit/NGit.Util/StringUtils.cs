@@ -93,7 +93,7 @@ public sealed class StringUtils {
 	/// though it is in the US-ASCII locale.
 	/// </remarks>
 	public static bool EqualsIgnoreCase(string a, string b) {
-		if (References.IsSameObject<string>(a, b)) {
+		if (IReferences.IsSameObject<string>(a, b)) {
 			return true;
 		}
 		if (a.Length != b.Length) {

@@ -45,9 +45,10 @@ using Sharpen;
 /// that not all network transports support this output, so some (or all)
 /// messages may simply be discarded. These messages should be advisory only.</para>
 /// </remarks>
-public interface PreReceiveHook {
+[Sharpen.JavaName("PreReceiveHook")]
+public interface IPreReceiveHook {
 	/// <summary>A simple no-op hook.</summary>
-	[Sharpen.JavaName("NULL")] public static readonly PreReceiveHook Null = new PreReceiveHookLambda((rp, commands) => {
+	[Sharpen.JavaName("NULL")] public static readonly IPreReceiveHook Null = new PreReceiveHookLambda((rp, commands) => {
 		// Do nothing.
 	});
 
@@ -64,7 +65,7 @@ public interface PreReceiveHook {
 	void OnPreReceive(ReceivePack rp, Collection<ReceiveCommand> commands);
 }
 
-public sealed class PreReceiveHookLambda(System.Action<ReceivePack, Collection<ReceiveCommand>> body) : PreReceiveHook {
+public sealed class PreReceiveHookLambda(System.Action<ReceivePack, Collection<ReceiveCommand>> body) : IPreReceiveHook {
 	public void OnPreReceive(ReceivePack a0, Collection<ReceiveCommand> a1) {
 		body(a0, a1);
 	}

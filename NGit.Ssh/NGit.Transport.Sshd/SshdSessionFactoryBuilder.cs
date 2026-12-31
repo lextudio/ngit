@@ -10,10 +10,10 @@
 namespace NGit.Transport.Sshd;
 
 using Sharpen;
-using ConnectorFactory = NGit.Transport.Sshd.Agent.ConnectorFactory;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using FS = NGit.Util.FS;
-using SshConfigStore = NGit.Transport.SshConfigStore;
+using IConnectorFactory = NGit.Transport.Sshd.Agent.IConnectorFactory;
+using ISshConfigStore = NGit.Transport.ISshConfigStore;
 using SshConstants = NGit.Transport.SshConstants;
 using StringUtils = NGit.Util.StringUtils;
 
@@ -22,11 +22,11 @@ public sealed class SshdSessionFactoryBuilder {
 	private readonly SshdSessionFactoryBuilder.State state = new SshdSessionFactoryBuilder.State();
 
 	/// <summary>
-	/// Sets the <see cref="ProxyDataFactory"/> to use for <see cref="SshdSessionFactory">SshdSessionFactories</see> created by <see cref="SshdSessionFactoryBuilder.Build"/>.
+	/// Sets the <see cref="IProxyDataFactory"/> to use for <see cref="SshdSessionFactory">SshdSessionFactories</see> created by <see cref="SshdSessionFactoryBuilder.Build"/>.
 	/// </summary>
 	/// <param name="proxyDataFactory">to use</param>
 	/// <returns>this <see cref="SshdSessionFactoryBuilder"/></returns>
-	public SshdSessionFactoryBuilder SetProxyDataFactory(ProxyDataFactory proxyDataFactory) {
+	public SshdSessionFactoryBuilder SetProxyDataFactory(IProxyDataFactory proxyDataFactory) {
 		this.state.proxyDataFactory = proxyDataFactory;
 		return this;
 	}
@@ -93,37 +93,38 @@ public sealed class SshdSessionFactoryBuilder {
 		return this;
 	}
 
-	/// <summary>A factory interface for creating a <see cref="SshConfigStore"/>.</summary>
-	public interface ConfigStoreFactory {
+	/// <summary>A factory interface for creating a <see cref="ISshConfigStore"/>.</summary>
+	[Sharpen.JavaName("ConfigStoreFactory")]
+	public interface IConfigStoreFactory {
 		/// <summary>
-		/// Creates a <see cref="SshConfigStore"/>. May return <c>null</c> if none is
+		/// Creates a <see cref="ISshConfigStore"/>. May return <c>null</c> if none is
 		/// to be used.
 		/// </summary>
 		/// <param name="homeDir">to use for ~-replacements</param>
 		/// <param name="configFile">to use, may be <c>null</c> if none</param>
 		/// <param name="localUserName">name of the current user in the local OS</param>
 		/// <returns>
-		/// the <see cref="SshConfigStore"/>, or <c>null</c> if none is to be
+		/// the <see cref="ISshConfigStore"/>, or <c>null</c> if none is to be
 		///         used
 		/// </returns>
-		SshConfigStore Create(File homeDir, File configFile, string localUserName);
+		ISshConfigStore Create(File homeDir, File configFile, string localUserName);
 	}
 
-	public sealed class ConfigStoreFactoryLambda(System.Func<File, File, string, SshConfigStore> body) : ConfigStoreFactory {
-		public SshConfigStore Create(File a0, File a1, string a2) {
+	public sealed class ConfigStoreFactoryLambda(System.Func<File, File, string, ISshConfigStore> body) : IConfigStoreFactory {
+		public ISshConfigStore Create(File a0, File a1, string a2) {
 			return body(a0, a1, a2);
 		}
 	}
 
 	/// <summary>
-	/// Sets a factory for the <see cref="SshConfigStore"/> to use. If not set or
+	/// Sets a factory for the <see cref="ISshConfigStore"/> to use. If not set or
 	/// explicitly set to <c>null</c>, the default as specified by
 	/// <see cref="SshdSessionFactory.CreateSshConfigStore"/> is
 	/// used.
 	/// </summary>
 	/// <param name="factory">to set</param>
 	/// <returns>this <see cref="SshdSessionFactoryBuilder"/></returns>
-	public SshdSessionFactoryBuilder SetConfigStoreFactory(SshdSessionFactoryBuilder.ConfigStoreFactory factory) {
+	public SshdSessionFactoryBuilder SetConfigStoreFactory(SshdSessionFactoryBuilder.IConfigStoreFactory factory) {
 		this.state.configFactory = factory;
 		return this;
 	}
@@ -167,52 +168,52 @@ public sealed class SshdSessionFactoryBuilder {
 	}
 
 	/// <summary>
-	/// Sets a factory function to create a <see cref="KeyPasswordProvider"/>. If not
+	/// Sets a factory function to create a <see cref="IKeyPasswordProvider"/>. If not
 	/// set or explicitly set to <c>null</c>, or if the factory returns
 	/// <c>null</c>, the default as specified by
 	/// <see cref="SshdSessionFactory.CreateKeyPasswordProvider"/>
 	/// is used.
 	/// </summary>
-	/// <param name="factory">to create a <see cref="KeyPasswordProvider"/></param>
+	/// <param name="factory">to create a <see cref="IKeyPasswordProvider"/></param>
 	/// <returns>this <see cref="SshdSessionFactoryBuilder"/></returns>
-	public SshdSessionFactoryBuilder SetKeyPasswordProvider(Function<CredentialsProvider, KeyPasswordProvider> factory) {
+	public SshdSessionFactoryBuilder SetKeyPasswordProvider(Function<CredentialsProvider, IKeyPasswordProvider> factory) {
 		this.state.passphraseProviderFactory = factory;
 		return this;
 	}
 
 	/// <summary>
-	/// Sets a function that creates a new <see cref="ServerKeyDatabase"/>, given the
+	/// Sets a function that creates a new <see cref="IServerKeyDatabase"/>, given the
 	/// SSH and home directory. If not set or explicitly set to <c>null</c>, or
 	/// if the <c>factory</c> returns <c>null</c>, the default as specified by
 	/// <see cref="SshdSessionFactory.CreateServerKeyDatabase"/> is used.
 	/// </summary>
-	/// <param name="factory">to create a <see cref="ServerKeyDatabase"/></param>
+	/// <param name="factory">to create a <see cref="IServerKeyDatabase"/></param>
 	/// <returns>this <see cref="SshdSessionFactoryBuilder"/></returns>
-	public SshdSessionFactoryBuilder SetServerKeyDatabase(BiFunction<File, File, ServerKeyDatabase> factory) {
+	public SshdSessionFactoryBuilder SetServerKeyDatabase(BiFunction<File, File, IServerKeyDatabase> factory) {
 		this.state.serverKeyDatabaseCreator = factory;
 		return this;
 	}
 
 	/// <summary>
-	/// Sets an explicit <see cref="ConnectorFactory"/>. If <c>null</c>, there will be
+	/// Sets an explicit <see cref="IConnectorFactory"/>. If <c>null</c>, there will be
 	/// no support for SSH agents.
 	/// </summary>
-	/// <param name="factory"><see cref="ConnectorFactory"/> to use</param>
+	/// <param name="factory"><see cref="IConnectorFactory"/> to use</param>
 	/// <returns>this <see cref="SshdSessionFactoryBuilder"/></returns>
 	/// <remarks>
 	/// If not set, the created <see cref="SshdSessionFactory"/> will use the
-	/// <c>java.util.ServiceLoader</c> to find an <see cref="ConnectorFactory"/>.
+	/// <c>java.util.ServiceLoader</c> to find an <see cref="IConnectorFactory"/>.
 	/// </remarks>
-	public SshdSessionFactoryBuilder SetConnectorFactory(ConnectorFactory factory) {
+	public SshdSessionFactoryBuilder SetConnectorFactory(IConnectorFactory factory) {
 		this.state.connectorFactory = factory;
 		this.state.connectorFactorySet = true;
 		return this;
 	}
 
 	/// <summary>
-	/// Removes a previously set <see cref="ConnectorFactory"/>. The created
+	/// Removes a previously set <see cref="IConnectorFactory"/>. The created
 	/// <see cref="SshdSessionFactory"/> will use the <c>java.util.ServiceLoader</c>
-	/// to find an <see cref="ConnectorFactory"/>. This is also the default if
+	/// to find an <see cref="IConnectorFactory"/>. This is also the default if
 	/// <see cref="SshdSessionFactoryBuilder.SetConnectorFactory"/> isn't called at all.
 	/// </summary>
 	/// <returns>this <see cref="SshdSessionFactoryBuilder"/></returns>
@@ -223,20 +224,20 @@ public sealed class SshdSessionFactoryBuilder {
 	}
 
 	/// <summary>
-	/// Adds a <see cref="SshdSessionListener"/> to receive lifecycle, negotiation,
+	/// Adds a <see cref="ISshdSessionListener"/> to receive lifecycle, negotiation,
 	/// disconnect, and failure events for SSH sessions created by built
 	/// factories.
 	/// </summary>
 	/// <param name="listener">listener to add</param>
 	/// <returns>this <see cref="SshdSessionFactoryBuilder"/></returns>
-	public SshdSessionFactoryBuilder AddSessionListener(SshdSessionListener listener) {
+	public SshdSessionFactoryBuilder AddSessionListener(ISshdSessionListener listener) {
 		this.state.sessionListeners.Add(listener);
 		return this;
 	}
 
 	/// <summary>
 	/// Builds a <see cref="SshdSessionFactory"/> as configured, using the given
-	/// <see cref="KeyCache"/> for caching keys.
+	/// <see cref="IKeyCache"/> for caching keys.
 	/// </summary>
 	/// <param name="cache">
 	/// to use for caching ssh keys; may be <c>null</c> if no caching
@@ -245,18 +246,18 @@ public sealed class SshdSessionFactoryBuilder {
 	/// <returns>the <see cref="SshdSessionFactory"/></returns>
 	/// <remarks>
 	/// Different <see cref="SshdSessionFactory">SshdSessionFactories</see> should
-	/// not share the same <see cref="KeyCache"/> since the cache is
+	/// not share the same <see cref="IKeyCache"/> since the cache is
 	/// invalidated when the factory itself or when the last <see cref="SshdSession"/>
 	/// created from the factory is closed.
 	/// </remarks>
-	public SshdSessionFactory Build(KeyCache cache) {
+	public SshdSessionFactory Build(IKeyCache cache) {
 		// Use a copy to avoid that subsequent calls to setters affect an
 		// already created SshdSessionFactory.
 		return state.Copy().Build(cache);
 	}
 
 	internal class State {
-		internal ProxyDataFactory proxyDataFactory;
+		internal IProxyDataFactory proxyDataFactory;
 
 		internal File homeDirectory;
 
@@ -266,9 +267,9 @@ public sealed class SshdSessionFactoryBuilder {
 
 		internal Function<File, File> configFileFinder;
 
-		internal SshdSessionFactoryBuilder.ConfigStoreFactory configFactory;
+		internal SshdSessionFactoryBuilder.IConfigStoreFactory configFactory;
 
-		internal Function<CredentialsProvider, KeyPasswordProvider> passphraseProviderFactory;
+		internal Function<CredentialsProvider, IKeyPasswordProvider> passphraseProviderFactory;
 
 		internal Function<File, List<Path>> knownHostsFileFinder;
 
@@ -276,13 +277,13 @@ public sealed class SshdSessionFactoryBuilder {
 
 		internal Function<File, Iterable<KeyPair>> defaultKeysProvider;
 
-		internal BiFunction<File, File, ServerKeyDatabase> serverKeyDatabaseCreator;
+		internal BiFunction<File, File, IServerKeyDatabase> serverKeyDatabaseCreator;
 
-		internal ConnectorFactory connectorFactory;
+		internal IConnectorFactory connectorFactory;
 
 		internal bool connectorFactorySet;
 
-		internal readonly List<SshdSessionListener> sessionListeners = new ArrayList<SshdSessionListener>();
+		internal readonly List<ISshdSessionListener> sessionListeners = new ArrayList<ISshdSessionListener>();
 
 		internal virtual SshdSessionFactoryBuilder.State Copy() {
 			SshdSessionFactoryBuilder.State c = new SshdSessionFactoryBuilder.State();
@@ -303,7 +304,7 @@ public sealed class SshdSessionFactoryBuilder {
 			return c;
 		}
 
-		internal virtual SshdSessionFactory Build(KeyCache cache) {
+		internal virtual SshdSessionFactory Build(IKeyCache cache) {
 			SshdSessionFactory factory = new SshdSessionFactoryBuilder.State.SessionFactory(this, cache, proxyDataFactory);
 			factory.HomeDirectory = homeDirectory;
 			factory.SshDirectory = sshDirectory;
@@ -311,7 +312,7 @@ public sealed class SshdSessionFactoryBuilder {
 		}
 
 		internal class SessionFactory : SshdSessionFactory {
-			public SessionFactory(SshdSessionFactoryBuilder.State outer_, global::NGit.Transport.Sshd.KeyCache cache, ProxyDataFactory proxyDataFactory) : base(cache, proxyDataFactory) {
+			public SessionFactory(SshdSessionFactoryBuilder.State outer_, IKeyCache cache, IProxyDataFactory proxyDataFactory) : base(cache, proxyDataFactory) {
 				this.outer_ = outer_;
 			}
 
@@ -355,9 +356,9 @@ public sealed class SshdSessionFactoryBuilder {
 				return base.GetDefaultKeys(sshDir);
 			}
 
-			protected internal override KeyPasswordProvider CreateKeyPasswordProvider(CredentialsProvider provider) {
+			protected internal override IKeyPasswordProvider CreateKeyPasswordProvider(CredentialsProvider provider) {
 				if (outer_.passphraseProviderFactory != null) {
-					KeyPasswordProvider result = outer_.passphraseProviderFactory.Apply(provider);
+					IKeyPasswordProvider result = outer_.passphraseProviderFactory.Apply(provider);
 					if (result != null) {
 						return result;
 					}
@@ -365,9 +366,9 @@ public sealed class SshdSessionFactoryBuilder {
 				return base.CreateKeyPasswordProvider(provider);
 			}
 
-			protected internal override ServerKeyDatabase CreateServerKeyDatabase(File homeDir, File sshDir) {
+			protected internal override IServerKeyDatabase CreateServerKeyDatabase(File homeDir, File sshDir) {
 				if (outer_.serverKeyDatabaseCreator != null) {
-					ServerKeyDatabase result = outer_.serverKeyDatabaseCreator.Apply(homeDir, sshDir);
+					IServerKeyDatabase result = outer_.serverKeyDatabaseCreator.Apply(homeDir, sshDir);
 					if (result != null) {
 						return result;
 					}
@@ -375,14 +376,14 @@ public sealed class SshdSessionFactoryBuilder {
 				return base.CreateServerKeyDatabase(homeDir, sshDir);
 			}
 
-			protected internal override SshConfigStore CreateSshConfigStore(File homeDir, File configFile, string localUserName) {
+			protected internal override ISshConfigStore CreateSshConfigStore(File homeDir, File configFile, string localUserName) {
 				if (outer_.configFactory != null) {
 					return outer_.configFactory.Create(homeDir, configFile, localUserName);
 				}
 				return base.CreateSshConfigStore(homeDir, configFile, localUserName);
 			}
 
-			protected internal override global::NGit.Transport.Sshd.Agent.ConnectorFactory ConnectorFactory {
+			protected internal override IConnectorFactory ConnectorFactory {
 				get {
 					if (outer_.connectorFactorySet) {
 						return outer_.connectorFactory;
@@ -392,7 +393,7 @@ public sealed class SshdSessionFactoryBuilder {
 				}
 			}
 
-			protected internal override List<SshdSessionListener> SessionListeners => Collections.UnmodifiableList<SshdSessionListener>(outer_.sessionListeners);
+			protected internal override List<ISshdSessionListener> SessionListeners => Collections.UnmodifiableList<ISshdSessionListener>(outer_.sessionListeners);
 
 			internal readonly SshdSessionFactoryBuilder.State outer_;
 		}

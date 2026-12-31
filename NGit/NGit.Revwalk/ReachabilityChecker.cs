@@ -18,7 +18,8 @@ using MissingObjectException = NGit.Errors.MissingObjectException;
 /// Note that this checks the reachability of commits (and tags). Trees, blobs or
 /// any other object will cause IncorrectObjectTypeException exceptions.
 /// </remarks>
-public interface ReachabilityChecker {
+[Sharpen.JavaName("ReachabilityChecker")]
+public interface IReachabilityChecker {
 	/// <summary>Check if all targets are reachable from the <c>starters</c> commits.</summary>
 	/// <param name="targets">commits to reach.</param>
 	/// <param name="starters">known starting points.</param>
@@ -44,7 +45,7 @@ public interface ReachabilityChecker {
 	Optional<RevCommit> AreAllReachable(Collection<RevCommit> targets, Stream<RevCommit> starters);
 }
 
-public sealed class ReachabilityCheckerLambda(System.Func<Collection<RevCommit>, Stream<RevCommit>, Optional<RevCommit>> body) : ReachabilityChecker {
+public sealed class ReachabilityCheckerLambda(System.Func<Collection<RevCommit>, Stream<RevCommit>, Optional<RevCommit>> body) : IReachabilityChecker {
 	public Optional<RevCommit> AreAllReachable(Collection<RevCommit> a0, Stream<RevCommit> a1) {
 		return body(a0, a1);
 	}

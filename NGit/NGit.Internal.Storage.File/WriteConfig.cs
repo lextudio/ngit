@@ -15,7 +15,7 @@ using CoreConfig = NGit.CoreConfig;
 
 internal class WriteConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	[Sharpen.JavaName("KEY")] internal static readonly Config.SectionParser<WriteConfig> Key = new Config.SectionParserLambda<WriteConfig>((a0_) => new WriteConfig(a0_));
+	[Sharpen.JavaName("KEY")] internal static readonly Config.ISectionParser<WriteConfig> Key = new Config.SectionParserLambda<WriteConfig>((a0_) => new WriteConfig(a0_));
 
 	private readonly int compression;
 

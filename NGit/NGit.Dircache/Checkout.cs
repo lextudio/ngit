@@ -216,8 +216,8 @@ public class Checkout {
 	/// if <c>gitPath</c> is invalid, the file cannot be written, or
 	///             checkout limits are exceeded
 	/// </exception>
-	public virtual void DoCheckout(DirCacheCheckout.StreamSupplier inputStream, DirCacheCheckout.CheckoutMetadata metadata, string gitPath) {
-		Objects.RequireNonNull<DirCacheCheckout.StreamSupplier>(inputStream);
+	public virtual void DoCheckout(DirCacheCheckout.IStreamSupplier inputStream, DirCacheCheckout.CheckoutMetadata metadata, string gitPath) {
+		Objects.RequireNonNull<DirCacheCheckout.IStreamSupplier>(inputStream);
 		Objects.RequireNonNull<string>(gitPath);
 		SystemReader.GetInstance().CheckPath(gitPath);
 		File f = new File(cache.Repository.WorkTree, gitPath);
@@ -236,7 +236,7 @@ public class Checkout {
 		MoveTempFile(tmpFile, f, cachedParent);
 	}
 
-	private File WriteTempFile(File f, File parentDir, string gitPath, DirCacheCheckout.CheckoutMetadata metadata, DirCacheCheckout.StreamSupplier inputStream) {
+	private File WriteTempFile(File f, File parentDir, string gitPath, DirCacheCheckout.CheckoutMetadata metadata, DirCacheCheckout.IStreamSupplier inputStream) {
 		File tmpFile = CreateTempFile(f, parentDir);
 		try {
 			using (OutputStream @out = limiter.WrapOutputStream(new FileOutputStream(tmpFile)))

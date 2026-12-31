@@ -14,8 +14,9 @@ using InvalidPatternException = NGit.Errors.InvalidPatternException;
 using PathMatcher = NGit.Ignore.Internal.PathMatcher;
 
 /// <summary>Generic path matcher.</summary>
-public interface IMatcher {
-	internal sealed class IMatcher_1 : IMatcher {
+[Sharpen.JavaName("IMatcher")]
+public interface IIMatcher {
+	internal sealed class IMatcher_1 : IIMatcher {
 		internal IMatcher_1() {
 		}
 
@@ -29,7 +30,7 @@ public interface IMatcher {
 	}
 
 	/// <summary>Matcher that does not match any pattern.</summary>
-	[Sharpen.JavaName("NO_MATCH")] public static readonly IMatcher NoMatch = new IMatcher_1();
+	[Sharpen.JavaName("NO_MATCH")] public static readonly IIMatcher NoMatch = new IMatcher_1();
 
 	/// <summary>
 	/// Creates a path matcher for the given pattern. A pattern may contain the
@@ -39,7 +40,7 @@ public interface IMatcher {
 	/// <param name="dirOnly">whether to match only directories</param>
 	/// <returns>a matcher for the given pattern</returns>
 	/// <exception cref="InvalidPatternException">if the pattern is invalid</exception>
-	public static IMatcher CreatePathMatcher(string pattern, bool dirOnly) {
+	public static IIMatcher CreatePathMatcher(string pattern, bool dirOnly) {
 		return PathMatcher.CreatePathMatcher(pattern, Character.ValueOf(FastIgnoreRule.PathSeparator), dirOnly);
 	}
 

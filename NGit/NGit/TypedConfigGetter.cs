@@ -17,7 +17,8 @@ using RefSpec = NGit.Transport.RefSpec;
 /// Something that knows how to convert plain strings from a git <see cref="Config"/>
 /// to typed values.
 /// </summary>
-public interface TypedConfigGetter {
+[Sharpen.JavaName("TypedConfigGetter")]
+public interface ITypedConfigGetter {
 	/// <summary>Use <c>Integer#MIN_VALUE</c> as unset int value</summary>
 	[Sharpen.JavaName("UNSET_INT")] public const int UnsetInt = Integer.MIN_VALUE;
 
@@ -33,7 +34,7 @@ public interface TypedConfigGetter {
 	/// </returns>
 	/// <remarks>
 	/// Deprecated. use
-	///             <see cref="TypedConfigGetter.GetBoolean"/>
+	///             <see cref="ITypedConfigGetter.GetBoolean"/>
 	///             instead
 	/// </remarks>
 	bool GetBoolean(Config config, string section, string subsection, string name, bool defaultValue);
@@ -72,7 +73,7 @@ public interface TypedConfigGetter {
 	/// <param name="defaultValue">default value to return if no value was present.</param>
 	/// <returns>an integer value from the configuration, or defaultValue.</returns>
 	/// <remarks>
-	/// Deprecated. use <see cref="TypedConfigGetter.GetInt"/>
+	/// Deprecated. use <see cref="ITypedConfigGetter.GetInt"/>
 	///             instead
 	/// </remarks>
 	int GetInt(Config config, string section, string subsection, string name, int defaultValue);
@@ -106,7 +107,7 @@ public interface TypedConfigGetter {
 	/// </returns>
 	/// <remarks>
 	/// Deprecated. use
-	///             <see cref="TypedConfigGetter.GetIntInRange"/>
+	///             <see cref="ITypedConfigGetter.GetIntInRange"/>
 	///             instead
 	/// </remarks>
 	int GetIntInRange(Config config, string section, string subsection, string name, int minValue, int maxValue, int defaultValue);
@@ -139,7 +140,7 @@ public interface TypedConfigGetter {
 	/// <param name="defaultValue">default value to return if no value was present.</param>
 	/// <returns>a long value from the configuration, or defaultValue.</returns>
 	/// <remarks>
-	/// Deprecated. use <see cref="TypedConfigGetter.GetLong"/>
+	/// Deprecated. use <see cref="ITypedConfigGetter.GetLong"/>
 	///             instead
 	/// </remarks>
 	long GetLong(Config config, string section, string subsection, string name, long defaultValue);
@@ -174,7 +175,7 @@ public interface TypedConfigGetter {
 	/// <exception cref="System.ArgumentException">if the value cannot be parsed.</exception>
 	/// <remarks>
 	/// Deprecated. use
-	///             <see cref="TypedConfigGetter.GetTimeUnit"/>
+	///             <see cref="ITypedConfigGetter.GetTimeUnit"/>
 	///             instead
 	/// </remarks>
 	long GetTimeUnit(Config config, string section, string subsection, string name, long defaultValue, TimeUnit wantUnit);

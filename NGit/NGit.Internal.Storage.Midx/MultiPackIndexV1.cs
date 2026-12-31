@@ -18,8 +18,8 @@ using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
 /// <summary>Support for the MultiPackIndex v1 format.</summary>
-/// <seealso cref="MultiPackIndex"/>
-internal class MultiPackIndexV1 : MultiPackIndex {
+/// <seealso cref="IMultiPackIndex"/>
+internal class MultiPackIndexV1 : IMultiPackIndex {
 	private readonly MultiPackIndexV1.OidLookup idx;
 
 	private readonly string[] packNames;
@@ -48,7 +48,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		return idx.FindMultiPackIndexPosition(oid);
 	}
 
-	public virtual int FindBitmapPosition(MultiPackIndex.PackOffset po) {
+	public virtual int FindBitmapPosition(IMultiPackIndex.PackOffset po) {
 		return ridx.FindBitmapPosition(po);
 	}
 
@@ -87,7 +87,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		return "MultiPackIndexV1 {idx=" + idx + ", packfileNames=" + Arrays.ToString(packNames) + ", ridx=" + ridx + ", objectOffsets=" + offsets + '}';
 	}
 
-	public virtual MultiPackIndex.MidxIterator Iterator() {
+	public virtual IMultiPackIndex.IMidxIterator Iterator() {
 		return new MultiPackIndexV1.LocalMidxIterator(this);
 	}
 
@@ -136,7 +136,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		/// <summary>Get the metadata of a commit。</summary>
 		/// <param name="position">the position in the multi-pack-index of the object.</param>
 		/// <param name="result">an instance of PackOffset to populate with the result.</param>
-		internal virtual void GetObjectOffset(int position, MultiPackIndex.PackOffset result) {
+		internal virtual void GetObjectOffset(int position, IMultiPackIndex.PackOffset result) {
 			result.SetValues(GetPackId(position), GetOffset(position));
 		}
 
@@ -310,31 +310,31 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 	}
 
 	/// <summary>Iterates over a single midx</summary>
-	internal class LocalMidxIterator : MultiPackIndex.MidxIterator {
+	internal class LocalMidxIterator : IMultiPackIndex.IMidxIterator {
 		internal readonly MultiPackIndexV1 midx;
 
 		internal int position;
 
-		internal readonly MultiPackIndex.MutableEntry entry;
+		internal readonly IMultiPackIndex.MutableEntry entry;
 
 		/// <summary>Iterator over a single idx (ignoring the bse)</summary>
 		/// <param name="midx">the midx to iterate</param>
 		internal LocalMidxIterator(MultiPackIndexV1 midx) {
 			this.midx = midx;
-			this.entry = new MultiPackIndex.MutableEntry();
+			this.entry = new IMultiPackIndex.MutableEntry();
 		}
 
 		public virtual bool HasNext() {
 			return position < midx.idx.ObjectCount;
 		}
 
-		public virtual MultiPackIndex.MutableEntry Next() {
-			MultiPackIndex.MutableEntry current = Peek();
+		public virtual IMultiPackIndex.MutableEntry Next() {
+			IMultiPackIndex.MutableEntry current = Peek();
 			position++;
 			return current;
 		}
 
-		public virtual MultiPackIndex.MutableEntry Peek() {
+		public virtual IMultiPackIndex.MutableEntry Peek() {
 			midx.idx.ReadOidAt(position, entry.oid);
 			midx.offsets.GetObjectOffset(position, entry.packOffset);
 			return entry;
@@ -363,7 +363,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 			this.offsets = offsets;
 		}
 
-		public virtual int FindBitmapPosition(MultiPackIndex.PackOffset po) {
+		public virtual int FindBitmapPosition(IMultiPackIndex.PackOffset po) {
 			if (bitmapPackOrder == null || bitmappedPackfiles == null) {
 				return -1;
 			}
@@ -381,8 +381,8 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 			return BinarySearch(packStartBit, packStartBit + packBitLength, po);
 		}
 
-		internal int BinarySearch(int start, int end, MultiPackIndex.PackOffset needle) {
-			MultiPackIndex.PackOffset result = new MultiPackIndex.PackOffset();
+		internal int BinarySearch(int start, int end, IMultiPackIndex.PackOffset needle) {
+			IMultiPackIndex.PackOffset result = new IMultiPackIndex.PackOffset();
 			int low = start;
 			int high = end;
 			while (low < high) {
@@ -414,7 +414,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		public virtual long MemorySize => (long)MultiPackIndexV1.ByteArrayLengh(bitmapPackOrder) + MultiPackIndexV1.ByteArrayLengh(bitmappedPackfiles);
 	}
 
-	global::Sharpen.Iterator<MultiPackIndex.MutableEntry> Iterable<MultiPackIndex.MutableEntry>.Iterator() {
+	global::Sharpen.Iterator<IMultiPackIndex.MutableEntry> Iterable<IMultiPackIndex.MutableEntry>.Iterator() {
 		return Iterator();
 	}
 }

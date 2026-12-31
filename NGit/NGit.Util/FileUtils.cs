@@ -559,7 +559,8 @@ public class FileUtils {
 	/// </summary>
 	/// <typeparam name="A">input type</typeparam>
 	/// <typeparam name="B">output type</typeparam>
-	public interface IOFunction<A, B> {
+	[Sharpen.JavaName("IOFunction")]
+	public interface IIOFunction<A, B> {
 		/// <summary>Performs the function.</summary>
 		/// <param name="t">input to operate on</param>
 		/// <returns>the output</returns>
@@ -567,7 +568,7 @@ public class FileUtils {
 		B Apply(A t);
 	}
 
-	public sealed class IOFunctionLambda<A, B>(System.Func<A, B> body) : IOFunction<A, B> {
+	public sealed class IOFunctionLambda<A, B>(System.Func<A, B> body) : IIOFunction<A, B> {
 		public B Apply(A a0) {
 			return body(a0);
 		}
@@ -588,7 +589,7 @@ public class FileUtils {
 	}
 
 	/// <summary>
-	/// Invokes the given <see cref="FileUtils.IOFunction{A,B}"/>, performing a limited number of
+	/// Invokes the given <see cref="FileUtils.IIOFunction{A,B}"/>, performing a limited number of
 	/// re-tries if exceptions occur that indicate either a stale NFS file handle
 	/// or that indicate that the file may be written concurrently.
 	/// </summary>
@@ -600,7 +601,7 @@ public class FileUtils {
 	///         does not exist
 	/// </returns>
 	/// <exception cref="System.Exception">if a problem occurs</exception>
-	public static T ReadWithRetries<T>(File file, FileUtils.IOFunction<File, T> reader) {
+	public static T ReadWithRetries<T>(File file, FileUtils.IIOFunction<File, T> reader) {
 		int maxStaleRetries = 5;
 		int retries = 0;
 		long backoff = 50;

@@ -20,15 +20,15 @@ internal class InternalFetchConnection<C> : BasePackFetchConnection {
 	internal Thread worker;
 
 	/// <summary>Constructor for InternalFetchConnection.</summary>
-	/// <param name="transport">a <see cref="PackTransport"/></param>
+	/// <param name="transport">a <see cref="IPackTransport"/></param>
 	/// <param name="uploadPackFactory">
 	/// a
-	///            <see cref="global::NGit.Transport.Resolver.UploadPackFactory{C}"/>
+	///            <see cref="global::NGit.Transport.Resolver.IUploadPackFactory{C}"/>
 	/// </param>
 	/// <param name="req">request</param>
 	/// <param name="remote">the remote <see cref="Repository"/></param>
 	/// <exception cref="TransportException">if any.</exception>
-	public InternalFetchConnection(PackTransport transport, global::NGit.Transport.Resolver.UploadPackFactory<C> uploadPackFactory, C req, Repository remote) : base(transport) {
+	public InternalFetchConnection(IPackTransport transport, global::NGit.Transport.Resolver.IUploadPackFactory<C> uploadPackFactory, C req, Repository remote) : base(transport) {
 		PipedInputStream in_r;
 		PipedOutputStream in_w;
 		PipedInputStream out_r;
@@ -80,7 +80,7 @@ internal class InternalFetchConnection<C> : BasePackFetchConnection {
 	}
 
 	internal sealed class Thread_2 : Thread {
-		internal Thread_2(InternalFetchConnection<C> outer_, global::NGit.Transport.Resolver.UploadPackFactory<C> val_uploadPackFactory, C val_req, Repository val_remote, PipedInputStream val_out_r, PipedOutputStream val_in_w, string base0_) : base(base0_) {
+		internal Thread_2(InternalFetchConnection<C> outer_, global::NGit.Transport.Resolver.IUploadPackFactory<C> val_uploadPackFactory, C val_req, Repository val_remote, PipedInputStream val_out_r, PipedOutputStream val_in_w, string base0_) : base(base0_) {
 			this.outer_ = outer_;
 			this.val_uploadPackFactory = val_uploadPackFactory;
 			this.val_req = val_req;
@@ -126,7 +126,7 @@ internal class InternalFetchConnection<C> : BasePackFetchConnection {
 			}
 		}
 
-		internal readonly global::NGit.Transport.Resolver.UploadPackFactory<C> val_uploadPackFactory;
+		internal readonly global::NGit.Transport.Resolver.IUploadPackFactory<C> val_uploadPackFactory;
 
 		internal readonly C val_req;
 

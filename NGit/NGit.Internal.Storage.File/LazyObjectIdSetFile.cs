@@ -11,11 +11,11 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
+using IObjectIdSet = NGit.IObjectIdSet;
 using MutableObjectId = NGit.MutableObjectId;
-using ObjectIdSet = NGit.ObjectIdSet;
 
 /// <summary>Lazily loads a set of ObjectIds, one per line.</summary>
-public class LazyObjectIdSetFile : ObjectIdSet {
+public class LazyObjectIdSetFile : IObjectIdSet {
 	private readonly File src;
 
 	private global::NGit.ObjectIdOwnerMap<LazyObjectIdSetFile.Entry> set;

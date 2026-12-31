@@ -34,7 +34,7 @@ using TransportException = NGit.Errors.TransportException;
 /// assumes there are Git specific smarts on the remote side to perform object
 /// enumeration, save file modification and hook execution.</para>
 /// </remarks>
-public class TransportGitSsh : SshTransport, PackTransport {
+public class TransportGitSsh : SshTransport, IPackTransport {
 	[Sharpen.JavaName("EXT")] private const string Ext = "ext";
 
 	internal sealed class TransportProtocol_1 : TransportProtocol {
@@ -94,7 +94,7 @@ public class TransportGitSsh : SshTransport, PackTransport {
 			this.outer_ = outer_;
 		}
 
-		public override RemoteSession GetSession(URIish uri2, global::NGit.Transport.CredentialsProvider credentialsProvider, FS fs, int tms) {
+		public override IRemoteSession GetSession(URIish uri2, global::NGit.Transport.CredentialsProvider credentialsProvider, FS fs, int tms) {
 			return new TransportGitSsh.ExtSession(this.outer_);
 		}
 
@@ -109,15 +109,15 @@ public class TransportGitSsh : SshTransport, PackTransport {
 		}
 	}
 
-	public override FetchConnection OpenFetch() {
+	public override IFetchConnection OpenFetch() {
 		return new TransportGitSsh.SshFetchConnection(this);
 	}
 
-	public override FetchConnection OpenFetch(Collection<RefSpec> refSpecs, params string[] additionalPatterns) {
+	public override IFetchConnection OpenFetch(Collection<RefSpec> refSpecs, params string[] additionalPatterns) {
 		return new TransportGitSsh.SshFetchConnection(this, refSpecs, additionalPatterns);
 	}
 
-	public override PushConnection OpenPush() {
+	public override IPushConnection OpenPush() {
 		return new TransportGitSsh.SshPushConnection(this);
 	}
 
@@ -168,7 +168,7 @@ public class TransportGitSsh : SshTransport, PackTransport {
 		//$NON-NLS-1$
 	}
 
-	internal class ExtSession : RemoteSession2 {
+	internal class ExtSession : IRemoteSession2 {
 		public virtual Process Exec(string command, int timeout) {
 			return Exec(command, null, timeout);
 		}
@@ -246,13 +246,13 @@ public class TransportGitSsh : SshTransport, PackTransport {
 		internal SshFetchConnection(TransportGitSsh outer_, Collection<RefSpec> refSpecs, params string[] additionalPatterns) : base(outer_) {
 			this.outer_ = outer_;
 			try {
-				RemoteSession session = outer_.Session;
+				IRemoteSession session = outer_.Session;
 				TransferConfig.ProtocolVersion gitProtocol = outer_.protocol;
 				if (gitProtocol == null) {
 					gitProtocol = TransferConfig.ProtocolVersion.V2;
 				}
-				if (session is RemoteSession2 && TransferConfig.ProtocolVersion.V2.Equals(gitProtocol)) {
-					process = ((RemoteSession2)session).Exec(outer_.CommandFor(outer_.OptionUploadPack), Collections.SingletonMap<string, string>(GitProtocolConstants.ProtocolEnvironmentVariable, GitProtocolConstants.Version2Request), outer_.Timeout);
+				if (session is IRemoteSession2 && TransferConfig.ProtocolVersion.V2.Equals(gitProtocol)) {
+					process = ((IRemoteSession2)session).Exec(outer_.CommandFor(outer_.OptionUploadPack), Collections.SingletonMap<string, string>(GitProtocolConstants.ProtocolEnvironmentVariable, GitProtocolConstants.Version2Request), outer_.Timeout);
 				}
 				else {
 					process = session.Exec(outer_.CommandFor(outer_.OptionUploadPack), outer_.Timeout);

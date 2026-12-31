@@ -36,11 +36,11 @@ public class Daemon {
 
 	private global::NGit.Storage.Pack.PackConfig packConfig;
 
-	private volatile global::NGit.Transport.Resolver.RepositoryResolver<DaemonClient> repositoryResolver;
+	private volatile global::NGit.Transport.Resolver.IRepositoryResolver<DaemonClient> repositoryResolver;
 
-	internal volatile global::NGit.Transport.Resolver.UploadPackFactory<DaemonClient> uploadPackFactory;
+	internal volatile global::NGit.Transport.Resolver.IUploadPackFactory<DaemonClient> uploadPackFactory;
 
-	internal volatile global::NGit.Transport.Resolver.ReceivePackFactory<DaemonClient> receivePackFactory;
+	internal volatile global::NGit.Transport.Resolver.IReceivePackFactory<DaemonClient> receivePackFactory;
 
 	/// <summary>Configure a daemon to listen on any available network port.</summary>
 	public Daemon() : this(null) {
@@ -140,13 +140,13 @@ public class Daemon {
 
 	/// <summary>Set the resolver used to locate a repository by name.</summary>
 	/// <param name="resolver">the resolver instance.</param>
-	public virtual void SetRepositoryResolver(global::NGit.Transport.Resolver.RepositoryResolver<DaemonClient> resolver) {
+	public virtual void SetRepositoryResolver(global::NGit.Transport.Resolver.IRepositoryResolver<DaemonClient> resolver) {
 		repositoryResolver = resolver;
 	}
 
 	/// <summary>Set the factory to construct and configure per-request UploadPack.</summary>
 	/// <param name="factory">the factory. If null upload-pack is disabled.</param>
-	public virtual void SetUploadPackFactory(global::NGit.Transport.Resolver.UploadPackFactory<DaemonClient> factory) {
+	public virtual void SetUploadPackFactory(global::NGit.Transport.Resolver.IUploadPackFactory<DaemonClient> factory) {
 		if (factory != null) {
 			uploadPackFactory = factory;
 		}
@@ -159,7 +159,7 @@ public class Daemon {
 
 	/// <summary>Get the factory used to construct per-request ReceivePack.</summary>
 	/// <value>the factory.</value>
-	public virtual global::NGit.Transport.Resolver.ReceivePackFactory<DaemonClient> ReceivePackFactory {
+	public virtual global::NGit.Transport.Resolver.IReceivePackFactory<DaemonClient> ReceivePackFactory {
 		get {
 			return receivePackFactory;
 		}

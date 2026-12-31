@@ -22,5 +22,6 @@ using Sharpen;
 /// forth by creating pack files on the source side and indexing them on the
 /// receiving side.
 /// </remarks>
-public interface PackTransport {
+[Sharpen.JavaName("PackTransport")]
+public interface IPackTransport {
 }

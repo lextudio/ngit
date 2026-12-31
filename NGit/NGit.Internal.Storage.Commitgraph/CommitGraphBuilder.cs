@@ -13,7 +13,7 @@ using Sharpen;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 
-/// <summary>Builder for <see cref="CommitGraph"/>.</summary>
+/// <summary>Builder for <see cref="ICommitGraph"/>.</summary>
 internal class CommitGraphBuilder {
 	private readonly int hashLength;
 
@@ -30,7 +30,7 @@ internal class CommitGraphBuilder {
 	private byte[] bloomFilterData;
 
 	/// <summary>Create builder</summary>
-	/// <returns>A builder of <see cref="CommitGraph"/>.</returns>
+	/// <returns>A builder of <see cref="ICommitGraph"/>.</returns>
 	internal static CommitGraphBuilder Builder() {
 		return new CommitGraphBuilder(Constants.ObjectIdLength);
 	}
@@ -75,7 +75,7 @@ internal class CommitGraphBuilder {
 		return this;
 	}
 
-	internal virtual CommitGraph Build() {
+	internal virtual ICommitGraph Build() {
 		AssertChunkNotNull(oidFanout, CommitGraphConstants.ChunkIdOidFanout);
 		AssertChunkNotNull(oidLookup, CommitGraphConstants.ChunkIdOidLookup);
 		AssertChunkNotNull(commitData, CommitGraphConstants.ChunkIdCommitData);

@@ -63,7 +63,8 @@ public class ObjectWalk : RevWalk {
 	/// by <see cref="ObjectWalk.NextObject"/>) again. However, this behavior can be
 	/// overridden by supplying a different implementation of this class.
 	/// </summary>
-	public interface VisitationPolicy {
+	[Sharpen.JavaName("VisitationPolicy")]
+	public interface IVisitationPolicy {
 		/// <summary>
 		/// Whenever the rev or object walk reaches a Git object, if that object
 		/// already exists as a RevObject, this method is called to determine if
@@ -78,7 +79,7 @@ public class ObjectWalk : RevWalk {
 		void Visited(RevObject o);
 	}
 
-	internal sealed class VisitationPolicy_1 : ObjectWalk.VisitationPolicy {
+	internal sealed class VisitationPolicy_1 : ObjectWalk.IVisitationPolicy {
 		internal VisitationPolicy_1() {
 		}
 
@@ -95,7 +96,7 @@ public class ObjectWalk : RevWalk {
 	/// The default visitation policy: causes all objects to be visited exactly
 	/// once.
 	/// </summary>
-	[Sharpen.JavaName("SIMPLE_VISITATION_POLICY")] public static readonly ObjectWalk.VisitationPolicy SimpleVisitationPolicy = new VisitationPolicy_1();
+	[Sharpen.JavaName("SIMPLE_VISITATION_POLICY")] public static readonly ObjectWalk.IVisitationPolicy SimpleVisitationPolicy = new VisitationPolicy_1();
 
 	private List<RevObject> rootObjects;
 
@@ -113,7 +114,7 @@ public class ObjectWalk : RevWalk {
 
 	private bool boundary;
 
-	private ObjectWalk.VisitationPolicy visitationPolicy = SimpleVisitationPolicy;
+	private ObjectWalk.IVisitationPolicy visitationPolicy = SimpleVisitationPolicy;
 
 	/// <summary>Create a new revision and object walker for a given repository.</summary>
 	/// <param name="repo">the repository the walker will obtain data from.</param>
@@ -277,9 +278,9 @@ public class ObjectWalk : RevWalk {
 
 	/// <summary>Sets the visitation policy to use during this walk.</summary>
 	/// <param name="policy">the <c>VisitationPolicy</c> to use</param>
-	public virtual void SetVisitationPolicy(ObjectWalk.VisitationPolicy policy) {
+	public virtual void SetVisitationPolicy(ObjectWalk.IVisitationPolicy policy) {
 		AssertNotStarted();
-		visitationPolicy = Objects.RequireNonNull<ObjectWalk.VisitationPolicy>(policy);
+		visitationPolicy = Objects.RequireNonNull<ObjectWalk.IVisitationPolicy>(policy);
 	}
 
 	public override RevCommit Next() {

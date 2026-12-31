@@ -17,13 +17,14 @@ using Sharpen;
 /// such a pack lock, it returns the lock so that it can be unlocked once the
 /// pack doesn't need a <c>.keep</c> file anymore.
 /// </summary>
-public interface PackLock {
+[Sharpen.JavaName("PackLock")]
+public interface IPackLock {
 	/// <summary>Remove the <c>.keep</c> file that holds a pack in place.</summary>
 	/// <exception cref="System.IO.IOException">if deletion of the <c>.keep</c> file failed</exception>
 	void Unlock();
 }
 
-public sealed class PackLockLambda(System.Action body) : PackLock {
+public sealed class PackLockLambda(System.Action body) : IPackLock {
 	public void Unlock() {
 		body();
 	}

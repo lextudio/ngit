@@ -19,11 +19,12 @@ using MissingObjectException = NGit.Errors.MissingObjectException;
 /// (possibly out-of-order) to the application.
 /// </summary>
 /// <typeparam name="T">type of identifier supplied to the call that made the queue.</typeparam>
-public interface AsyncObjectLoaderQueue<out T> : AsyncOperation where T : global::NGit.ObjectId {
+[Sharpen.JavaName("AsyncObjectLoaderQueue")]
+public interface IAsyncObjectLoaderQueue<out T> : IAsyncOperation where T : global::NGit.ObjectId {
 	/// <summary>
 	/// Position this queue onto the next available result.
 	///
-	/// Even if this method returns true, <see cref="AsyncObjectLoaderQueue{T}.Open"/> may still throw
+	/// Even if this method returns true, <see cref="IAsyncObjectLoaderQueue{T}.Open"/> may still throw
 	/// <see cref="MissingObjectException"/> if the underlying
 	/// object database was concurrently modified and the current object is no
 	/// longer available.
@@ -34,7 +35,7 @@ public interface AsyncObjectLoaderQueue<out T> : AsyncOperation where T : global
 	/// </returns>
 	/// <exception cref="MissingObjectException">
 	/// the object does not exist. If the implementation is retaining
-	///             the application's objects <see cref="AsyncObjectLoaderQueue{T}.Current"/> will be the
+	///             the application's objects <see cref="IAsyncObjectLoaderQueue{T}.Current"/> will be the
 	///             current object that is missing. There may be more results
 	///             still available, so the caller should continue invoking next
 	///             to examine another result.
@@ -46,7 +47,7 @@ public interface AsyncObjectLoaderQueue<out T> : AsyncOperation where T : global
 	/// <value>
 	/// the current object, null if the implementation lost track.
 	///         Implementations may for performance reasons discard the caller's
-	///         ObjectId and provider their own through <see cref="AsyncObjectLoaderQueue{T}.ObjectId"/>.
+	///         ObjectId and provider their own through <see cref="IAsyncObjectLoaderQueue{T}.ObjectId"/>.
 	/// </value>
 	T Current { get; }
 
@@ -66,7 +67,7 @@ public interface AsyncObjectLoaderQueue<out T> : AsyncOperation where T : global
 	/// <returns>the ObjectLoader to read this object. Never null.</returns>
 	/// <exception cref="MissingObjectException">
 	/// the object does not exist. If the implementation is retaining
-	///             the application's objects <see cref="AsyncObjectLoaderQueue{T}.Current"/> will be the
+	///             the application's objects <see cref="IAsyncObjectLoaderQueue{T}.Current"/> will be the
 	///             current object that is missing. There may be more results
 	///             still available, so the caller should continue invoking next
 	///             to examine another result.

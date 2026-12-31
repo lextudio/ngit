@@ -16,13 +16,13 @@ using Sharpen;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
 using Hooks = NGit.Hooks.Hooks;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using NotSupportedException = NGit.Errors.NotSupportedException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using PrePushHook = NGit.Hooks.PrePushHook;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using Repository = NGit.Repository;
 using TransportException = NGit.Errors.TransportException;
 
@@ -518,7 +518,7 @@ public abstract class Transport : AutoCloseable {
 				continue;
 			}
 			string srcSpec = spec.Source;
-			Ref srcRef = db.FindRef(srcSpec);
+			IRef srcRef = db.FindRef(srcSpec);
 			if (srcRef != null) {
 				srcSpec = srcRef.Name;
 			}
@@ -576,13 +576,13 @@ public abstract class Transport : AutoCloseable {
 
 	private static Collection<RefSpec> ExpandPushWildcardsFor(Repository db, Collection<RefSpec> specs) {
 		Collection<RefSpec> procRefs = new LinkedHashSet<RefSpec>();
-		List<Ref> localRefs = null;
+		List<IRef> localRefs = null;
 		foreach (RefSpec spec in specs) {
 			if (!spec.IsMatching && spec.IsWildcard()) {
 				if (localRefs == null) {
 					localRefs = db.RefDatabase.GetRefs();
 				}
-				foreach (Ref localRef in localRefs) {
+				foreach (IRef localRef in localRefs) {
 					if (spec.MatchSource(localRef)) {
 						procRefs.Add(spec.ExpandFromSource(localRef));
 					}
@@ -797,7 +797,7 @@ public abstract class Transport : AutoCloseable {
 	/// true if fetch should request thin-pack when possible; false
 	///         otherwise
 	/// </value>
-	/// <seealso cref="PackTransport"/>
+	/// <seealso cref="IPackTransport"/>
 	public virtual bool FetchThin {
 		get {
 			return fetchThin;
@@ -846,7 +846,7 @@ public abstract class Transport : AutoCloseable {
 	/// remote executable providing receive-pack service for pack
 	///         transports.
 	/// </value>
-	/// <seealso cref="PackTransport"/>
+	/// <seealso cref="IPackTransport"/>
 	public virtual string OptionReceivePack {
 		get {
 			return optionReceivePack;
@@ -863,7 +863,7 @@ public abstract class Transport : AutoCloseable {
 
 	/// <summary>Default setting is: <c>#DEFAULT_PUSH_THIN</c></summary>
 	/// <value>true if push should produce thin-pack in pack transports</value>
-	/// <seealso cref="PackTransport"/>
+	/// <seealso cref="IPackTransport"/>
 	public virtual bool IsPushThin {
 		get {
 			return pushThin;
@@ -1090,7 +1090,7 @@ public abstract class Transport : AutoCloseable {
 	/// <see cref="RemoteConfig"/> with fetch RefSpecs
 	/// defined.
 	/// </remarks>
-	public virtual FetchResult Fetch(ProgressMonitor monitor, Collection<RefSpec> toFetch) {
+	public virtual FetchResult Fetch(IProgressMonitor monitor, Collection<RefSpec> toFetch) {
 		return Fetch(monitor, toFetch, null);
 	}
 
@@ -1133,7 +1133,7 @@ public abstract class Transport : AutoCloseable {
 	/// <see cref="RemoteConfig"/> with fetch RefSpecs
 	/// defined.
 	/// </remarks>
-	public virtual FetchResult Fetch(ProgressMonitor monitor, Collection<RefSpec> toFetch, string branch) {
+	public virtual FetchResult Fetch(IProgressMonitor monitor, Collection<RefSpec> toFetch, string branch) {
 		if (toFetch == null || toFetch.IsEmpty()) {
 			// If the caller did not ask for anything use the defaults.
 			//
@@ -1216,7 +1216,7 @@ public abstract class Transport : AutoCloseable {
 	/// When <see cref="Transport.IsDryRun"/> is true, result of this operation is just
 	/// estimation of real operation result, no real action is performed.</para>
 	/// </remarks>
-	public virtual PushResult Push(ProgressMonitor monitor, Collection<RemoteRefUpdate> toPush, OutputStream @out) {
+	public virtual PushResult Push(IProgressMonitor monitor, Collection<RemoteRefUpdate> toPush, OutputStream @out) {
 		if (toPush == null || toPush.IsEmpty()) {
 			// If the caller did not ask for anything use the defaults.
 			try {
@@ -1286,7 +1286,7 @@ public abstract class Transport : AutoCloseable {
 	/// When <see cref="Transport.IsDryRun"/> is true, result of this operation is just
 	/// estimation of real operation result, no real action is performed.</para>
 	/// </remarks>
-	public virtual PushResult Push(ProgressMonitor monitor, Collection<RemoteRefUpdate> toPush) {
+	public virtual PushResult Push(IProgressMonitor monitor, Collection<RemoteRefUpdate> toPush) {
 		return Push(monitor, toPush, null);
 	}
 
@@ -1351,12 +1351,12 @@ public abstract class Transport : AutoCloseable {
 	/// If the transport has no local repository, the fetch connection can only
 	/// be used for reading remote refs.
 	/// </remarks>
-	public abstract FetchConnection OpenFetch();
+	public abstract IFetchConnection OpenFetch();
 
 	/// <summary>Begins a new connection for fetching from the remote repository.</summary>
 	/// <param name="refSpecs">
 	/// that will be fetched via
-	///            <see cref="FetchConnection.Fetch"/> later
+	///            <see cref="IFetchConnection.Fetch"/> later
 	/// </param>
 	/// <param name="additionalPatterns">
 	/// that will be set as ref prefixes if the server supports git
@@ -1381,7 +1381,7 @@ public abstract class Transport : AutoCloseable {
 	/// <see cref="Transport.OpenFetch"/>.
 	/// </para>
 	/// </remarks>
-	public virtual FetchConnection OpenFetch(Collection<RefSpec> refSpecs, params string[] additionalPatterns) {
+	public virtual IFetchConnection OpenFetch(Collection<RefSpec> refSpecs, params string[] additionalPatterns) {
 		return OpenFetch();
 	}
 
@@ -1389,7 +1389,7 @@ public abstract class Transport : AutoCloseable {
 	/// <returns>a fresh connection to push into the remote repository.</returns>
 	/// <exception cref="NotSupportedException">the implementation does not support pushing.</exception>
 	/// <exception cref="TransportException">the remote connection could not be established</exception>
-	public abstract PushConnection OpenPush();
+	public abstract IPushConnection OpenPush();
 
 	/// <summary>Close any resources used by this transport.</summary>
 	/// <remarks>

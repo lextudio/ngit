@@ -34,11 +34,11 @@ public class BranchTrackingStatus {
 		if (trackingBranch == null) {
 			return null;
 		}
-		Ref tracking = repository.ExactRef(trackingBranch);
+		IRef tracking = repository.ExactRef(trackingBranch);
 		if (tracking == null) {
 			return null;
 		}
-		Ref local = repository.ExactRef(fullBranchName);
+		IRef local = repository.ExactRef(fullBranchName);
 		if (local == null) {
 			return null;
 		}

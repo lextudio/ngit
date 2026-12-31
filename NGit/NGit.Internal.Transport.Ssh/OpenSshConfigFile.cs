@@ -13,8 +13,8 @@ namespace NGit.Internal.Transport.Ssh;
 using Sharpen;
 using FS = NGit.Util.FS;
 using FileNameMatcher = NGit.Fnmatch.FileNameMatcher;
+using ISshConfigStore = NGit.Transport.ISshConfigStore;
 using InvalidPatternException = NGit.Errors.InvalidPatternException;
-using SshConfigStore = NGit.Transport.SshConfigStore;
 using SshConstants = NGit.Transport.SshConstants;
 using StringUtils = NGit.Util.StringUtils;
 using SystemReader = NGit.Util.SystemReader;
@@ -59,7 +59,7 @@ using SystemReader = NGit.Util.SystemReader;
 /// by NONE.
 /// </para>
 /// </remarks>
-public class OpenSshConfigFile : SshConfigStore {
+public class OpenSshConfigFile : ISshConfigStore {
 	/// <summary>The user's home directory, as key files may be relative to here.</summary>
 	private readonly File home;
 
@@ -593,7 +593,7 @@ public class OpenSshConfigFile : SshConfigStore {
 	/// of several matching host entries, %-substitutions, and ~ replacement have
 	/// all been done.
 	/// </summary>
-	public class HostEntry : SshConfigStore.HostConfig {
+	public class HostEntry : ISshConfigStore.IHostConfig {
 		/// <summary>
 		/// Keys that can be specified multiple times, building up a list. (I.e.,
 		/// those are the keys that do not follow the general rule of "first
@@ -1093,11 +1093,11 @@ public class OpenSshConfigFile : SshConfigStore {
 		return "OpenSshConfig [home=" + home + ", configFile=" + configFile + ", lastModified=" + lastModified + ", state=" + state + "]";
 	}
 
-	SshConfigStore.HostConfig SshConfigStore.Lookup(string a0, int a1, string a2) {
+	ISshConfigStore.IHostConfig ISshConfigStore.Lookup(string a0, int a1, string a2) {
 		return Lookup(a0, a1, a2);
 	}
 
-	SshConfigStore.HostConfig SshConfigStore.LookupDefault(string a0, int a1, string a2) {
+	ISshConfigStore.IHostConfig ISshConfigStore.LookupDefault(string a0, int a1, string a2) {
 		return LookupDefault(a0, a1, a2);
 	}
 }

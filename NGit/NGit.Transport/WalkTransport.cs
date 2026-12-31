@@ -23,8 +23,9 @@ using Sharpen;
 /// have the object as a loose object.
 /// </para><para>
 /// WalkTransports are not as efficient as
-/// <see cref="PackTransport"/> instances, but can be useful
+/// <see cref="IPackTransport"/> instances, but can be useful
 /// in situations where a pack transport is not acceptable.</para>
 /// </remarks>
-public interface WalkTransport {
+[Sharpen.JavaName("WalkTransport")]
+public interface IWalkTransport {
 }

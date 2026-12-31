@@ -21,6 +21,8 @@ using DirCacheEntry = NGit.Dircache.DirCacheEntry;
 using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
 using FileUtils = NGit.Util.FileUtils;
+using IRef = NGit.IRef;
+using IWorkingTreeModifiedListener = NGit.Events.IWorkingTreeModifiedListener;
 using IndexDiffFilter = NGit.Treewalk.Filter.IndexDiffFilter;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
@@ -30,7 +32,6 @@ using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
 using ObjectReader = NGit.ObjectReader;
 using PersonIdent = NGit.PersonIdent;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -40,7 +41,6 @@ using UnmergedPathException = NGit.Errors.UnmergedPathException;
 using UnmergedPathsException = NGit.Api.Errors.UnmergedPathsException;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
-using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
 /// <summary>
 /// Command class to stash changes in the working directory and index in a
@@ -150,7 +150,7 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 		if (@ref == null) {
 			return;
 		}
-		Ref currentRef = repo.FindRef(@ref);
+		IRef currentRef = repo.FindRef(@ref);
 		RefUpdate refUpdate = repo.UpdateRef(@ref);
 		refUpdate.SetNewObjectId(commitId);
 		refUpdate.SetRefLogIdent(refLogIdent);
@@ -165,10 +165,10 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 		refUpdate.ForceUpdate();
 	}
 
-	private Ref Head {
+	private IRef Head {
 		get {
 			try {
-				Ref head = repo.ExactRef(Constants.Head);
+				IRef head = repo.ExactRef(Constants.Head);
 				if (head == null || head.ObjectId == null) {
 					throw new NoHeadException(JGitText.Get().headRequiredToStash);
 				}
@@ -202,7 +202,7 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 	public override RevCommit Call() {
 		CheckCallable();
 		List<string> deletedFiles = new ArrayList<string>();
-		Ref head = Head;
+		IRef head = Head;
 		try {
 			using (ObjectReader reader = repo.NewObjectReader())
 			{
@@ -338,7 +338,7 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 		}
 		finally {
 			if (!deletedFiles.IsEmpty()) {
-				repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(null, deletedFiles));
+				repo.FireEvent<IWorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(null, deletedFiles));
 			}
 		}
 	}

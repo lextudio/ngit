@@ -13,15 +13,16 @@ using Sharpen;
 
 /// <summary>Hook to allow callers to be notified on Git protocol v2 requests.</summary>
 /// <seealso cref="UploadPack.ProtocolV2Hook"/>
-public interface ProtocolV2Hook {
-	internal sealed class ProtocolV2Hook_1 : ProtocolV2Hook {
+[Sharpen.JavaName("ProtocolV2Hook")]
+public interface IProtocolV2Hook {
+	internal sealed class ProtocolV2Hook_1 : IProtocolV2Hook {
 		internal ProtocolV2Hook_1() {
 		}
 
 	}
 
 	/// <summary>The default hook implementation that does nothing.</summary>
-	[Sharpen.JavaName("DEFAULT")] public static readonly ProtocolV2Hook Default = new ProtocolV2Hook_1();
+	[Sharpen.JavaName("DEFAULT")] public static readonly IProtocolV2Hook Default = new ProtocolV2Hook_1();
 
 	/// <summary>Handle capabilities request</summary>
 	/// <param name="req">the capabilities request</param>

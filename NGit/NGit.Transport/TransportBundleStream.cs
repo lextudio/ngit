@@ -24,7 +24,7 @@ using TransportException = NGit.Errors.TransportException;
 /// transport to opening at most one FetchConnection before needing to recreate
 /// the transport instance.
 /// </remarks>
-public class TransportBundleStream : Transport, TransportBundle {
+public class TransportBundleStream : Transport, ITransportBundle {
 	private InputStream src;
 
 	/// <summary>Create a new transport to fetch objects from a streamed bundle.</summary>
@@ -49,7 +49,7 @@ public class TransportBundleStream : Transport, TransportBundle {
 		src = @in;
 	}
 
-	public override FetchConnection OpenFetch() {
+	public override IFetchConnection OpenFetch() {
 		if (src == null) {
 			throw new TransportException(uri, JGitText.Get().onlyOneFetchSupported);
 		}
@@ -61,7 +61,7 @@ public class TransportBundleStream : Transport, TransportBundle {
 		}
 	}
 
-	public override PushConnection OpenPush() {
+	public override IPushConnection OpenPush() {
 		throw new NotSupportedException(JGitText.Get().pushIsNotSupportedForBundleTransport);
 	}
 

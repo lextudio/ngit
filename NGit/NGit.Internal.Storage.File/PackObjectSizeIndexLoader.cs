@@ -24,7 +24,7 @@ public class PackObjectSizeIndexLoader {
 	/// error reading the stream, empty stream or content is not an
 	///             object size index
 	/// </exception>
-	public static PackObjectSizeIndex Load(InputStream @in) {
+	public static IPackObjectSizeIndex Load(InputStream @in) {
 		byte[] header = @in.ReadNBytes(4);
 		if (!Arrays.Equals(header, PackObjectSizeIndexWriter.Header)) {
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unreadableObjectSizeIndex, Integer.ValueOf(header.Length), Arrays.ToString(header)));

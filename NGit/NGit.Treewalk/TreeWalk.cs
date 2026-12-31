@@ -15,7 +15,6 @@ using AndTreeFilter = NGit.Treewalk.Filter.AndTreeFilter;
 using AnyObjectId = NGit.AnyObjectId;
 using Attribute = NGit.Attributes.Attribute;
 using AttributesHandler = NGit.Attributes.AttributesHandler;
-using AttributesProvider = NGit.Attributes.AttributesProvider;
 using Config = NGit.Config;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
@@ -25,6 +24,8 @@ using DirCacheBuildIterator = NGit.Dircache.DirCacheBuildIterator;
 using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using EolStreamTypeUtil = NGit.Util.Io.EolStreamTypeUtil;
 using FilterCommandRegistry = NGit.Attributes.FilterCommandRegistry;
+using IAttributesNodeProvider = NGit.Attributes.IAttributesNodeProvider;
+using IAttributesProvider = NGit.Attributes.IAttributesProvider;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using MissingObjectException = NGit.Errors.MissingObjectException;
@@ -63,7 +64,7 @@ using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 /// <see cref="Repository"/> are permitted, even from concurrent
 /// threads.</para>
 /// </remarks>
-public class TreeWalk : AutoCloseable, AttributesProvider {
+public class TreeWalk : AutoCloseable, IAttributesProvider {
 	[Sharpen.JavaName("NO_TREES")] private static readonly AbstractTreeIterator[] NoTrees = new AbstractTreeIterator[] {  };
 
 	/// <summary>Type of operation to retrieve git attributes for.</summary>
@@ -133,7 +134,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	/// <summary>Open a tree walk and filter to exactly one path.</summary>
 	/// <param name="repo">
 	/// repository to read config data and
-	///            <see cref="global::NGit.Attributes.AttributesNodeProvider"/>
+	///            <see cref="IAttributesNodeProvider"/>
 	///            from.
 	/// </param>
 	/// <param name="reader">the reader the walker will obtain tree data from.</param>
@@ -243,7 +244,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 
 	private bool postChildren;
 
-	private global::NGit.Attributes.AttributesNodeProvider attributesNodeProvider;
+	private IAttributesNodeProvider attributesNodeProvider;
 
 	internal AbstractTreeIterator currentHead;
 
@@ -384,10 +385,10 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 
 	/// <summary>Get the attributes node provider</summary>
 	/// <value>
-	/// the <see cref="global::NGit.Attributes.AttributesNodeProvider"/>
+	/// the <see cref="IAttributesNodeProvider"/>
 	///         for this <see cref="TreeWalk"/>.
 	/// </value>
-	public virtual global::NGit.Attributes.AttributesNodeProvider AttributesNodeProvider {
+	public virtual IAttributesNodeProvider AttributesNodeProvider {
 		get {
 			return attributesNodeProvider;
 		}
@@ -416,7 +417,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	///
 	/// <list type="bullet">
 	/// <item><description>Get the attributes matching the current path entry from the info file
-	/// (see <see cref="global::NGit.Attributes.AttributesNodeProvider.InfoAttributesNode"/>).</description></item>
+	/// (see <see cref="IAttributesNodeProvider.InfoAttributesNode"/>).</description></item>
 	/// <item><description>Completes the list of attributes using the .gitattributes files
 	/// located on the current path (the further the directory that contains
 	/// .gitattributes is from the path in question, the lower its precedence).
@@ -426,7 +427,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	/// on the working tree if none.</description></item>
 	/// <item><description>In the end, completes the list of matching attributes using the
 	/// global attribute file define in the configuration (see
-	/// <see cref="global::NGit.Attributes.AttributesNodeProvider.GlobalAttributesNode"/>)</description></item>
+	/// <see cref="IAttributesNodeProvider.GlobalAttributesNode"/>)</description></item>
 	/// </list>
 	///
 	/// Iterator constraints
@@ -434,8 +435,8 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	/// <para>
 	/// In order to have a correct list of attributes for the current entry, this
 	/// <see cref="TreeWalk"/> requires to have at least one
-	/// <see cref="global::NGit.Attributes.AttributesNodeProvider"/> and a <see cref="DirCacheIterator"/> set up. An
-	/// <see cref="global::NGit.Attributes.AttributesNodeProvider"/> is used to retrieve the attributes from
+	/// <see cref="IAttributesNodeProvider"/> and a <see cref="DirCacheIterator"/> set up. An
+	/// <see cref="IAttributesNodeProvider"/> is used to retrieve the attributes from
 	/// the info attributes file and the global attributes file. The
 	/// <see cref="DirCacheIterator"/> is used to retrieve the .gitattributes files
 	/// stored in the index. A <see cref="WorkingTreeIterator"/> can also be provided

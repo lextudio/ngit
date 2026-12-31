@@ -10,8 +10,8 @@
 namespace NGit;
 
 using Sharpen;
+using IReferences = NGit.Util.IReferences;
 using JGitText = NGit.Internal.JGitText;
-using References = NGit.Util.References;
 
 /// <summary>Common base class for <see cref="CommitBuilder"/> and <see cref="TagBuilder"/>.</summary>
 public abstract class ObjectBuilder {
@@ -142,7 +142,7 @@ public abstract class ObjectBuilder {
 	/// <param name="out">to write to</param>
 	/// <exception cref="System.IO.IOException">if writing fails</exception>
 	internal static void WriteEncoding(Charset encoding, OutputStream @out) {
-		if (!References.IsSameObject<Charset>(encoding, StandardCharsets.UTF_8)) {
+		if (!IReferences.IsSameObject<Charset>(encoding, StandardCharsets.UTF_8)) {
 			@out.Write(hencoding);
 			@out.Write(' ');
 			@out.Write(Constants.EncodeASCII(encoding.Name()));

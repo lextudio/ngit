@@ -11,7 +11,7 @@ namespace NGit.Internal.Storage.Io;
 
 using Sharpen;
 using Constants = NGit.Constants;
-using ProgressMonitor = NGit.ProgressMonitor;
+using IProgressMonitor = NGit.IProgressMonitor;
 
 /// <summary>
 /// An OutputStream that keeps a digest and checks every N bytes for
@@ -21,7 +21,7 @@ public class CancellableDigestOutputStream : FilterOutputStream {
 	/// <summary>The OutputStream checks every this value for cancellation *</summary>
 	[Sharpen.JavaName("BYTES_TO_WRITE_BEFORE_CANCEL_CHECK")] public const int BytesToWriteBeforeCancelCheck = 128 * 1024;
 
-	private readonly ProgressMonitor writeMonitor;
+	private readonly IProgressMonitor writeMonitor;
 
 	private readonly MessageDigest md = Constants.NewMessageDigest();
 
@@ -32,7 +32,7 @@ public class CancellableDigestOutputStream : FilterOutputStream {
 	/// <summary>Initialize a CancellableDigestOutputStream.</summary>
 	/// <param name="writeMonitor">monitor to update on output progress and check cancel.</param>
 	/// <param name="out">target stream to receive all contents.</param>
-	public CancellableDigestOutputStream(ProgressMonitor writeMonitor, OutputStream @out) : base(@out) {
+	public CancellableDigestOutputStream(IProgressMonitor writeMonitor, OutputStream @out) : base(@out) {
 		this.writeMonitor = writeMonitor;
 		this.checkCancelAt = BytesToWriteBeforeCancelCheck;
 	}
@@ -42,7 +42,7 @@ public class CancellableDigestOutputStream : FilterOutputStream {
 	/// cancel.
 	/// </summary>
 	/// <value>the monitor</value>
-	public ProgressMonitor WriteMonitor => writeMonitor;
+	public IProgressMonitor WriteMonitor => writeMonitor;
 
 	/// <summary>Obtain the current SHA-1 digest.</summary>
 	/// <value>SHA-1 digest</value>

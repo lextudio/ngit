@@ -14,18 +14,18 @@ using ConcurrentRefUpdateException = NGit.Api.Errors.ConcurrentRefUpdateExceptio
 using Constants = NGit.Constants;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using GpgConfig = NGit.GpgConfig;
+using IRef = NGit.IRef;
+using ISigner = NGit.ISigner;
 using InvalidTagNameException = NGit.Api.Errors.InvalidTagNameException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NoHeadException = NGit.Api.Errors.NoHeadException;
 using ObjectInserter = NGit.ObjectInserter;
 using PersonIdent = NGit.PersonIdent;
-using Ref = NGit.Ref;
 using RefAlreadyExistsException = NGit.Api.Errors.RefAlreadyExistsException;
 using RefUpdate = NGit.RefUpdate;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
-using Signer = NGit.Signer;
 using Signers = NGit.Signers;
 using TagBuilder = NGit.TagBuilder;
 using UnsupportedSigningFormatException = NGit.Api.Errors.UnsupportedSigningFormatException;
@@ -49,7 +49,7 @@ using UnsupportedSigningFormatException = NGit.Api.Errors.UnsupportedSigningForm
 /// git.tag().setName(&quot;v1.0&quot;).setAnnotated(false).call();
 /// </code></para>
 /// </remarks>
-public class TagCommand : GitCommand<Ref> {
+public class TagCommand : GitCommand<IRef> {
 	private RevObject id;
 
 	private string name;
@@ -68,7 +68,7 @@ public class TagCommand : GitCommand<Ref> {
 
 	private GpgConfig gpgConfig;
 
-	private Signer signer;
+	private ISigner signer;
 
 	private CredentialsProvider credentialsProvider;
 
@@ -84,7 +84,7 @@ public class TagCommand : GitCommand<Ref> {
 	/// class should only be used for one invocation of the command (means: one
 	/// call to <c>call()</c>)
 	/// </summary>
-	public override Ref Call() {
+	public override IRef Call() {
 		CheckCallable();
 		ProcessOptions();
 		try {
@@ -127,7 +127,7 @@ public class TagCommand : GitCommand<Ref> {
 		}
 	}
 
-	private Ref UpdateTagRef(global::NGit.ObjectId tagId, RevWalk revWalk, string tagName, string newTagToString) {
+	private IRef UpdateTagRef(global::NGit.ObjectId tagId, RevWalk revWalk, string tagName, string newTagToString) {
 		string refName = Constants.RTags + tagName;
 		RefUpdate tagRef = repo.UpdateRef(refName);
 		tagRef.SetNewObjectId(tagId);
@@ -251,10 +251,10 @@ public class TagCommand : GitCommand<Ref> {
 		return this;
 	}
 
-	/// <summary>Sets the <see cref="Signer"/> to use if the commit is to be signed.</summary>
+	/// <summary>Sets the <see cref="ISigner"/> to use if the commit is to be signed.</summary>
 	/// <param name="signer">to use; if <c>null</c>, the default signer will be used</param>
 	/// <returns><c>this</c></returns>
-	public virtual TagCommand SetSigner(Signer signer) {
+	public virtual TagCommand SetSigner(ISigner signer) {
 		CheckCallable();
 		this.signer = signer;
 		return this;

@@ -12,9 +12,9 @@ namespace NGit.Util;
 using Sharpen;
 using CommandFailedException = NGit.Errors.CommandFailedException;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
+using IRemoteSession = NGit.Transport.IRemoteSession;
 using JGitText = NGit.Internal.JGitText;
 using MessageWriter = NGit.Util.Io.MessageWriter;
-using RemoteSession = NGit.Transport.RemoteSession;
 using SshSessionFactory = NGit.Transport.SshSessionFactory;
 using StreamCopyThread = NGit.Util.Io.StreamCopyThread;
 using URIish = NGit.Transport.URIish;
@@ -43,7 +43,7 @@ public class SshSupport {
 	///             the content of stderr.
 	/// </exception>
 	public static string RunSshCommand(URIish sshUri, CredentialsProvider provider, FS fs, string command, int timeout) {
-		RemoteSession session = null;
+		IRemoteSession session = null;
 		Process process = null;
 		StreamCopyThread errorThread = null;
 		StreamCopyThread outThread = null;

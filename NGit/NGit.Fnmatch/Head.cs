@@ -11,15 +11,16 @@ namespace NGit.Fnmatch;
 
 using Sharpen;
 
-internal interface Head {
+[Sharpen.JavaName("Head")]
+internal interface IHead {
 	/// <summary>Get the character which decides which heads are returned</summary>
 	/// <param name="c">the character which decides which heads are returned.</param>
 	/// <returns>a list of heads based on the input.</returns>
-	List<Head> GetNextHeads(char c);
+	List<IHead> GetNextHeads(char c);
 }
 
-internal sealed class HeadLambda(System.Func<char, List<Head>> body) : Head {
-	public List<Head> GetNextHeads(char a0) {
+internal sealed class HeadLambda(System.Func<char, List<IHead>> body) : IHead {
+	public List<IHead> GetNextHeads(char a0) {
 		return body(a0);
 	}
 }

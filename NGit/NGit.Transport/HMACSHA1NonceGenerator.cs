@@ -13,7 +13,7 @@ using Sharpen;
 using Repository = NGit.Repository;
 
 /// <summary>The nonce generator which was first introduced to git-core.</summary>
-public class HMACSHA1NonceGenerator : NonceGenerator {
+public class HMACSHA1NonceGenerator : INonceGenerator {
 	private Mac mac;
 
 	/// <summary>Constructor for HMACSHA1NonceGenerator.</summary>

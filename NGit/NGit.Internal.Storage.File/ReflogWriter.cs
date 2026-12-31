@@ -17,12 +17,12 @@ using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
 using CoreConfig = NGit.CoreConfig;
 using FileUtils = NGit.Util.FileUtils;
+using IRef = NGit.IRef;
+using IReflogEntry = NGit.IReflogEntry;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using PersonIdent = NGit.PersonIdent;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
-using ReflogEntry = NGit.ReflogEntry;
 using Repository = NGit.Repository;
 
 /// <summary>
@@ -78,10 +78,10 @@ public class ReflogWriter {
 
 	/// <summary>Write the given entry to the ref's log.</summary>
 	/// <param name="refName">a <c>java.lang.String</c> object.</param>
-	/// <param name="entry">a <see cref="ReflogEntry"/> object.</param>
+	/// <param name="entry">a <see cref="IReflogEntry"/> object.</param>
 	/// <returns>this writer</returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	public virtual ReflogWriter Log(string refName, ReflogEntry entry) {
+	public virtual ReflogWriter Log(string refName, IReflogEntry entry) {
 		return Log(refName, entry.OldId, entry.NewId, entry.Who, entry.Comment);
 	}
 
@@ -107,7 +107,7 @@ public class ReflogWriter {
 	public virtual ReflogWriter Log(RefUpdate update, string msg, bool deref) {
 		ObjectId oldId = update.OldObjectId;
 		ObjectId newId = update.NewObjectId;
-		Ref @ref = update.Ref;
+		IRef @ref = update.Ref;
 		PersonIdent ident = update.RefLogIdent;
 		if (ident == null) {
 			ident = new PersonIdent(refdb.Repository);

@@ -19,7 +19,7 @@ using NotSupportedException = NGit.Errors.NotSupportedException;
 using Repository = NGit.Repository;
 using TransportException = NGit.Errors.TransportException;
 
-internal class TransportBundleFile : Transport, TransportBundle {
+internal class TransportBundleFile : Transport, ITransportBundle {
 	internal sealed class TransportProtocol_1 : TransportProtocol {
 		internal TransportProtocol_1() {
 			Init_();
@@ -86,7 +86,7 @@ internal class TransportBundleFile : Transport, TransportBundle {
 		bundle = bundlePath;
 	}
 
-	public override FetchConnection OpenFetch() {
+	public override IFetchConnection OpenFetch() {
 		InputStream src;
 		try {
 			src = new FileInputStream(bundle);
@@ -99,7 +99,7 @@ internal class TransportBundleFile : Transport, TransportBundle {
 		return new BundleFetchConnection(this, src);
 	}
 
-	public override PushConnection OpenPush() {
+	public override IPushConnection OpenPush() {
 		throw new NotSupportedException(JGitText.Get().pushIsNotSupportedForBundleTransport);
 	}
 

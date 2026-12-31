@@ -16,14 +16,15 @@ namespace NGit;
 
 using Sharpen;
 using AmbiguousObjectException = NGit.Errors.AmbiguousObjectException;
-using AttributesNodeProvider = NGit.Attributes.AttributesNodeProvider;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using DirCache = NGit.Dircache.DirCache;
 using FileUtils = NGit.Util.FileUtils;
 using GC = NGit.Internal.Storage.File.GC;
+using IAttributesNodeProvider = NGit.Attributes.IAttributesNodeProvider;
+using IIndexChangedListener = NGit.Events.IIndexChangedListener;
 using IO = NGit.Util.IO;
+using IRepositoryListener = NGit.Events.IRepositoryListener;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
-using IndexChangedListener = NGit.Events.IndexChangedListener;
 using IndexChangedListenerLambda = NGit.Events.IndexChangedListenerLambda;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
@@ -31,7 +32,6 @@ using NoWorkTreeException = NGit.Errors.NoWorkTreeException;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using RefSpec = NGit.Transport.RefSpec;
 using RemoteConfig = NGit.Transport.RemoteConfig;
-using RepositoryListener = NGit.Events.RepositoryListener;
 using RevBlob = NGit.Revwalk.RevBlob;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
@@ -120,7 +120,7 @@ public abstract class Repository : AutoCloseable {
 	/// The source repository of the event is automatically set to this
 	/// repository, before the event is delivered to any listeners.
 	/// </remarks>
-	public virtual void FireEvent<T>(global::NGit.Events.RepositoryEvent<T> @event) where T : RepositoryListener {
+	public virtual void FireEvent<T>(global::NGit.Events.RepositoryEvent<T> @event) where T : IRepositoryListener {
 		@event.Repository = this;
 		myListeners.Dispatch<T>(@event);
 		globalListeners.Dispatch<T>(@event);
@@ -194,14 +194,14 @@ public abstract class Repository : AutoCloseable {
 	/// <returns>the configuration of this repository.</returns>
 	public abstract StoredConfig GetConfig();
 
-	/// <summary>Create a new <see cref="AttributesNodeProvider"/>.</summary>
+	/// <summary>Create a new <see cref="IAttributesNodeProvider"/>.</summary>
 	/// <returns>
-	/// a new <see cref="AttributesNodeProvider"/>.
-	///         This <see cref="AttributesNodeProvider"/>
+	/// a new <see cref="IAttributesNodeProvider"/>.
+	///         This <see cref="IAttributesNodeProvider"/>
 	///         is lazy loaded only once. It means that it will not be updated
 	///         after loading. Prefer creating new instance for each use.
 	/// </returns>
-	public abstract AttributesNodeProvider CreateAttributesNodeProvider();
+	public abstract IAttributesNodeProvider CreateAttributesNodeProvider();
 
 	/// <summary>Get the used file system abstraction.</summary>
 	/// <value>
@@ -359,7 +359,7 @@ public abstract class Repository : AutoCloseable {
 			rw.RetainBody = false;
 			object resolved = Resolve(rw, revstr);
 			if (resolved is string) {
-				Ref @ref = FindRef((string)resolved);
+				IRef @ref = FindRef((string)resolved);
 				return @ref != null ? @ref.Leaf.ObjectId : null;
 			}
 			return (ObjectId)resolved;
@@ -617,7 +617,7 @@ public abstract class Repository : AutoCloseable {
 						if (!IsValidRefName("x/" + name)) {
 							throw new RevisionSyntaxException(MessageFormat.Format(JGitText.Get().invalidRefName, name), revstr);
 						}
-						Ref @ref = FindRef(name);
+						IRef @ref = FindRef(name);
 						name = null;
 						if (@ref == null) {
 							return null;
@@ -672,7 +672,7 @@ public abstract class Repository : AutoCloseable {
 						if (!IsValidRefName("x/" + name)) {
 							throw new RevisionSyntaxException(MessageFormat.Format(JGitText.Get().invalidRefName, name), revstr);
 						}
-						Ref @ref = FindRef(name);
+						IRef @ref = FindRef(name);
 						name = null;
 						if (@ref == null) {
 							return null;
@@ -763,7 +763,7 @@ public abstract class Repository : AutoCloseable {
 		}
 		if (IsValidRefName("x/" + revstr)) {
 			//$NON-NLS-1$
-			Ref r = RefDatabase.FindRef(revstr);
+			IRef r = RefDatabase.FindRef(revstr);
 			if (r != null) {
 				return r.ObjectId;
 			}
@@ -784,13 +784,13 @@ public abstract class Repository : AutoCloseable {
 	}
 
 	private string ResolveReflogCheckout(int checkoutNo) {
-		ReflogReader reader = GetReflogReader(Constants.Head);
+		IReflogReader reader = GetReflogReader(Constants.Head);
 		if (reader == null) {
 			return null;
 		}
-		List<ReflogEntry> reflogEntries = reader.GetReverseEntries();
-		foreach (ReflogEntry entry in reflogEntries) {
-			CheckoutEntry checkout = entry.ParseCheckout();
+		List<IReflogEntry> reflogEntries = reader.GetReverseEntries();
+		foreach (IReflogEntry entry in reflogEntries) {
+			ICheckoutEntry checkout = entry.ParseCheckout();
 			if (checkout != null) {
 				if (checkoutNo-- == 1) {
 					return checkout.FromBranch;
@@ -800,7 +800,7 @@ public abstract class Repository : AutoCloseable {
 		return null;
 	}
 
-	private RevCommit ResolveReflog(RevWalk rw, Ref @ref, string time) {
+	private RevCommit ResolveReflog(RevWalk rw, IRef @ref, string time) {
 		int number;
 		try {
 			number = Integer.ParseInt(time);
@@ -811,11 +811,11 @@ public abstract class Repository : AutoCloseable {
 			throw rse;
 		}
 		System.Diagnostics.Debug.Assert(number >= 0);
-		ReflogReader reader = GetReflogReader(@ref.Name);
+		IReflogReader reader = GetReflogReader(@ref.Name);
 		if (reader == null) {
 			throw new RevisionSyntaxException(MessageFormat.Format(JGitText.Get().reflogEntryNotFound, Integer.ValueOf(number), @ref.Name));
 		}
-		ReflogEntry entry = reader.GetReverseEntry(number);
+		IReflogEntry entry = reader.GetReverseEntry(number);
 		if (entry == null) {
 			throw new RevisionSyntaxException(MessageFormat.Format(JGitText.Get().reflogEntryNotFound, Integer.ValueOf(number), @ref.Name));
 		}
@@ -911,7 +911,7 @@ public abstract class Repository : AutoCloseable {
 	/// </remarks>
 	public virtual string FullBranch {
 		get {
-			Ref head = ExactRef(Constants.Head);
+			IRef head = ExactRef(Constants.Head);
 			if (head == null) {
 				return null;
 			}
@@ -973,7 +973,7 @@ public abstract class Repository : AutoCloseable {
 	/// </param>
 	/// <returns>the Ref with the given name, or <c>null</c> if it does not exist</returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	public Ref ExactRef(string name) {
+	public IRef ExactRef(string name) {
 		return RefDatabase.ExactRef(name);
 	}
 
@@ -985,7 +985,7 @@ public abstract class Repository : AutoCloseable {
 	/// </param>
 	/// <returns>the Ref with the given name, or <c>null</c> if it does not exist</returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	public Ref FindRef(string name) {
+	public IRef FindRef(string name) {
 		return RefDatabase.FindRef(name);
 	}
 
@@ -995,7 +995,7 @@ public abstract class Repository : AutoCloseable {
 	/// </summary>
 	/// <value>mutable map of all known refs (heads, tags, remotes).</value>
 	/// <remarks>Deprecated. use <c>getRefDatabase().getRefs()</c> instead.</remarks>
-	public virtual Map<string, Ref> AllRefs {
+	public virtual Map<string, IRef> AllRefs {
 		get {
 			try {
 				return RefDatabase.GetRefs(global::NGit.RefDatabase.All);
@@ -1013,7 +1013,7 @@ public abstract class Repository : AutoCloseable {
 	///         ("refs/tags/v1.0").
 	/// </value>
 	/// <remarks>Deprecated. use <c>getRefDatabase().getRefsByPrefix(R_TAGS)</c> instead</remarks>
-	public virtual Map<string, Ref> Tags {
+	public virtual Map<string, IRef> Tags {
 		get {
 			try {
 				return RefDatabase.GetRefs(Constants.RTags);
@@ -1034,10 +1034,10 @@ public abstract class Repository : AutoCloseable {
 	/// </returns>
 	/// <remarks>
 	/// If the ref cannot be peeled (as it does not refer to an annotated tag)
-	/// the peeled id stays null, but <see cref="Ref.IsPeeled"/>
+	/// the peeled id stays null, but <see cref="IRef.IsPeeled"/>
 	/// will be true.
 	/// </remarks>
-	private Ref Peel(Ref @ref) {
+	private IRef Peel(IRef @ref) {
 		try {
 			return RefDatabase.Peel(@ref);
 		}
@@ -1052,24 +1052,24 @@ public abstract class Repository : AutoCloseable {
 	/// <summary>Get a map with all objects referenced by a peeled ref.</summary>
 	/// <value>a map with all objects referenced by a peeled ref.</value>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	public virtual Map<AnyObjectId, Set<Ref>> AllRefsByPeeledObjectId {
+	public virtual Map<AnyObjectId, Set<IRef>> AllRefsByPeeledObjectId {
 		get {
-			List<Ref> allRefs = RefDatabase.GetRefs();
-			Map<AnyObjectId, Set<Ref>> ret = new HashMap<AnyObjectId, Set<Ref>>(allRefs.Size());
-			foreach (Ref @ref_each in allRefs) {
-				Ref @ref = @ref_each;
+			List<IRef> allRefs = RefDatabase.GetRefs();
+			Map<AnyObjectId, Set<IRef>> ret = new HashMap<AnyObjectId, Set<IRef>>(allRefs.Size());
+			foreach (IRef @ref_each in allRefs) {
+				IRef @ref = @ref_each;
 				@ref = Peel(@ref);
 				AnyObjectId target = @ref.PeeledObjectId;
 				if (target == null) {
 					target = @ref.ObjectId;
 				}
 				// We assume most Sets here are singletons
-				Set<Ref> oset = ret.Put(target, Collections.Singleton<Ref>(@ref));
+				Set<IRef> oset = ret.Put(target, Collections.Singleton<IRef>(@ref));
 				if (oset != null) {
 					// that was not the case (rare)
 					if (oset.Size() == 1) {
 						// Was a read-only singleton, we must copy to a new Set
-						oset = new HashSet<Ref>(oset);
+						oset = new HashSet<IRef>(oset);
 					}
 					ret.Put(target, oset);
 					oset.Add(@ref);
@@ -1165,7 +1165,7 @@ public abstract class Repository : AutoCloseable {
 	public virtual DirCache LockDirCache() {
 		// we want DirCache to inform us so that we can inform registered
 		// listeners about index changes
-		IndexChangedListener l = new IndexChangedListenerLambda((@event) => {
+		IIndexChangedListener l = new IndexChangedListenerLambda((@event) => {
 			NotifyIndexChanged(true);
 		});
 		return DirCache.Lock(this, l);
@@ -1584,12 +1584,12 @@ public abstract class Repository : AutoCloseable {
 	/// <summary>Get the reflog reader</summary>
 	/// <param name="refName">a <c>java.lang.String</c> object.</param>
 	/// <returns>
-	/// a <see cref="ReflogReader"/> for the supplied
+	/// a <see cref="IReflogReader"/> for the supplied
 	///         refname, or <c>null</c> if the named ref does not exist.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">the ref could not be accessed.</exception>
 	/// <remarks>Deprecated. use <c>#getRefDatabase().getReflogReader(String)</c> instead</remarks>
-	public virtual ReflogReader GetReflogReader(string refName) {
+	public virtual IReflogReader GetReflogReader(string refName) {
 		return RefDatabase.GetReflogReader(refName);
 	}
 
@@ -1598,10 +1598,10 @@ public abstract class Repository : AutoCloseable {
 	/// a more efficient implementation.
 	/// </summary>
 	/// <param name="ref">a Ref</param>
-	/// <returns>a <see cref="ReflogReader"/> for the supplied ref.</returns>
+	/// <returns>a <see cref="IReflogReader"/> for the supplied ref.</returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	/// <remarks>Deprecated. use <c>#getRefDatabase().getReflogReader(Ref)</c> instead</remarks>
-	public virtual ReflogReader GetReflogReader(Ref @ref) {
+	public virtual IReflogReader GetReflogReader(IRef @ref) {
 		return RefDatabase.GetReflogReader(@ref);
 	}
 
@@ -1975,7 +1975,7 @@ public abstract class Repository : AutoCloseable {
 	/// <see cref="GC.SetAuto"/> for
 	/// configuration details.
 	/// </remarks>
-	public virtual void AutoGC(ProgressMonitor monitor) {
+	public virtual void AutoGC(IProgressMonitor monitor) {
 		// default does nothing
 	}
 }

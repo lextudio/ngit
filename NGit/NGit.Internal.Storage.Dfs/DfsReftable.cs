@@ -53,7 +53,7 @@ public class DfsReftable : BlockBasedFile {
 
 		internal readonly DfsReader ctx;
 
-		internal ReadableChannel ch;
+		internal IReadableChannel ch;
 
 		internal int readAhead;
 
@@ -97,7 +97,7 @@ public class DfsReftable : BlockBasedFile {
 			}
 		}
 
-		internal ReadableChannel Open() {
+		internal IReadableChannel Open() {
 			if (ch == null) {
 				ch = ctx.db.OpenFile(file.desc, file.ext);
 			}

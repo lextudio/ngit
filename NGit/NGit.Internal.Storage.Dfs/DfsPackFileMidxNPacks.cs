@@ -12,19 +12,19 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
-using BitmapIndex = NGit.BitmapIndex;
-using CommitGraph = NGit.Internal.Storage.Commitgraph.CommitGraph;
-using MultiPackIndex = NGit.Internal.Storage.Midx.MultiPackIndex;
+using IBitmapIndex = NGit.IBitmapIndex;
+using ICommitGraph = NGit.Internal.Storage.Commitgraph.ICommitGraph;
+using IMultiPackIndex = NGit.Internal.Storage.Midx.IMultiPackIndex;
+using IObjectIdSet = NGit.IObjectIdSet;
+using IPackBitmapIndex = NGit.Internal.Storage.File.IPackBitmapIndex;
+using IPackReverseIndex = NGit.Internal.Storage.File.IPackReverseIndex;
 using MultiPackIndexLoader = NGit.Internal.Storage.Midx.MultiPackIndexLoader;
 using ObjectId = NGit.ObjectId;
-using ObjectIdSet = NGit.ObjectIdSet;
 using ObjectIdSetLambda = NGit.ObjectIdSetLambda;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
-using PackBitmapIndex = NGit.Internal.Storage.File.PackBitmapIndex;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
-using PackReverseIndex = NGit.Internal.Storage.File.PackReverseIndex;
 
 /// <summary>
 /// Implementation of a DfsPackfile that tries to solve the queries in a
@@ -38,7 +38,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 	// Initialized lazily, when the midx is loaded
 	private readonly DfsPackFile[] packsInIdOrder;
 
-	private MultiPackIndex midx;
+	private IMultiPackIndex midx;
 
 	private readonly DfsPackFileMidx @base;
 
@@ -61,7 +61,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 		this.length = offsetCalculator.MaxOffset;
 	}
 
-	private MultiPackIndex Midx(DfsReader ctx) {
+	private IMultiPackIndex Midx(DfsReader ctx) {
 		if (midx != null) {
 			return midx;
 		}
@@ -69,11 +69,11 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 		// Keep the value parsed in the loader, in case the Ref<> is
 		// nullified in ClockBlockCacheTable#reserveSpace
 		// before we read its value.
-		AtomicReference<MultiPackIndex> loadedRef = new AtomicReference<MultiPackIndex>(null);
-		DfsBlockCache.Ref<MultiPackIndex> cachedRef = cache.GetOrLoadRef<MultiPackIndex>(revKey, REF_POSITION, new DfsBlockCache.RefLoaderLambda<MultiPackIndex>(() => {
+		AtomicReference<IMultiPackIndex> loadedRef = new AtomicReference<IMultiPackIndex>(null);
+		DfsBlockCache.Ref<IMultiPackIndex> cachedRef = cache.GetOrLoadRef<IMultiPackIndex>(revKey, REF_POSITION, new DfsBlockCache.RefLoaderLambda<IMultiPackIndex>(() => {
 			DfsPackFileMidxNPacks.RefWithSize midx1 = LoadMultiPackIndex(ctx, desc);
 			loadedRef.Set(midx1.idx);
-			return new DfsBlockCache.Ref<MultiPackIndex>(revKey, REF_POSITION, midx1.size, midx1.idx);
+			return new DfsBlockCache.Ref<IMultiPackIndex>(revKey, REF_POSITION, midx1.size, midx1.idx);
 		}));
 		// if (loadedRef.get() == null) {
 		// ctx.stats.ridxCacheHit;
@@ -83,26 +83,26 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 	}
 
 	private static DfsPackFileMidxNPacks.RefWithSize LoadMultiPackIndex(DfsReader ctx, DfsPackDescription desc) {
-		using (ReadableChannel rc = ctx.db.OpenFile(desc, PackExt.MultiPackIndex))
+		using (IReadableChannel rc = ctx.db.OpenFile(desc, PackExt.MultiPackIndex))
 		{
-			MultiPackIndex midx = MultiPackIndexLoader.Read(DfsPackFile.AlignTo8kBlocks(rc));
+			IMultiPackIndex midx = MultiPackIndexLoader.Read(DfsPackFile.AlignTo8kBlocks(rc));
 			// ctx.stats.readIdxBytes += rc.position();
 			return new DfsPackFileMidxNPacks.RefWithSize(midx, midx.MemorySize);
 		}
 	}
 
 	internal sealed class RefWithSize {
-		internal readonly MultiPackIndex idx;
+		internal readonly IMultiPackIndex idx;
 
 		internal readonly long size;
 
-		internal RefWithSize(MultiPackIndex idx, long size) {
+		internal RefWithSize(IMultiPackIndex idx, long size) {
 			this.idx = idx;
 			this.size = size;
 		}
 
 		/// <returns>idx</returns>
-		public MultiPackIndex Idx() {
+		public IMultiPackIndex Idx() {
 			return idx;
 		}
 
@@ -147,12 +147,12 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 	// Visible for testing
 	protected internal override DfsPackFileMidxNPacks.VOffsetCalculatorNPacks OffsetCalculator => offsetCalculator;
 
-	public override ObjectIdSet AsObjectIdSet(DfsReader ctx) {
-		MultiPackIndex multiPackIndex = Midx(ctx);
+	public override IObjectIdSet AsObjectIdSet(DfsReader ctx) {
+		IMultiPackIndex multiPackIndex = Midx(ctx);
 		return new ObjectIdSetLambda((arg0) => multiPackIndex.HasObject(arg0));
 	}
 
-	public override PackBitmapIndex GetBitmapIndex(DfsReader ctx) {
+	public override IPackBitmapIndex GetBitmapIndex(DfsReader ctx) {
 		// We have bitmaps only at the bottom of the midx or pack stack
 		if (@base != null) {
 			return @base.GetBitmapIndex(ctx);
@@ -162,7 +162,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 			return base.GetBitmapIndex(ctx);
 		}
 		foreach (DfsPackFile pack in packsInIdOrder) {
-			PackBitmapIndex bitmapIndex = pack.GetBitmapIndex(ctx);
+			IPackBitmapIndex bitmapIndex = pack.GetBitmapIndex(ctx);
 			if (bitmapIndex != null) {
 				return bitmapIndex;
 			}
@@ -170,7 +170,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 		return null;
 	}
 
-	internal override List<DfsPackFile> FullyIncludedIn(DfsReader ctx, BitmapIndex.BitmapBuilder need) {
+	internal override List<DfsPackFile> FullyIncludedIn(DfsReader ctx, IBitmapIndex.IBitmapBuilder need) {
 		List<DfsPackFile> fullyIncluded = new ArrayList<DfsPackFile>();
 		foreach (DfsPackFile pack in packsInIdOrder) {
 			List<DfsPackFile> includedPacks = pack.FullyIncludedIn(ctx, need);
@@ -184,9 +184,9 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 		return fullyIncluded;
 	}
 
-	public override CommitGraph GetCommitGraph(DfsReader ctx) {
+	public override ICommitGraph GetCommitGraph(DfsReader ctx) {
 		foreach (DfsPackFile pack in packsInIdOrder) {
-			CommitGraph cg = pack.GetCommitGraph(ctx);
+			ICommitGraph cg = pack.GetCommitGraph(ctx);
 			if (cg != null) {
 				return cg;
 			}
@@ -195,7 +195,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 	}
 
 	public override List<ObjectToPack> GetLocalObjects(DfsReader ctx) {
-		MultiPackIndex midx = Midx(ctx);
+		IMultiPackIndex midx = Midx(ctx);
 		int localObjCount = Midx(ctx).ObjectCount;
 		List<ObjectToPack> otps = new ArrayList<ObjectToPack>(localObjCount);
 		for (int idxPosition = 0; idxPosition < localObjCount; idxPosition++) {
@@ -209,7 +209,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 		return otps;
 	}
 
-	public override PackReverseIndex GetReverseIdx(DfsReader ctx) {
+	public override IPackReverseIndex GetReverseIdx(DfsReader ctx) {
 		return new DfsPackFileMidxNPacks.MidxReverseIndex(ctx, this, @base == null ? 0 : @base.GetObjectCount(ctx), OffsetCalculator.baseMaxOffset, @base == null ? null : @base.GetReverseIdx(ctx));
 	}
 
@@ -229,7 +229,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 		return Midx(ctx).Checksum;
 	}
 
-	protected internal override MultiPackIndex.MidxIterator LocalIterator(DfsReader ctx) {
+	protected internal override IMultiPackIndex.IMidxIterator LocalIterator(DfsReader ctx) {
 		return Midx(ctx).Iterator();
 	}
 
@@ -362,18 +362,18 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 	}
 
 	// Visible for testing
-	protected internal class VOffsetCalculatorNPacks : DfsPackFileMidx.VOffsetCalculator {
+	protected internal class VOffsetCalculatorNPacks : DfsPackFileMidx.IVOffsetCalculator {
 		internal readonly DfsPackFile[] packs;
 
 		internal readonly long[] accSizes;
 
 		internal readonly long baseMaxOffset;
 
-		internal readonly DfsPackFileMidx.VOffsetCalculator baseOffsetCalculator;
+		internal readonly DfsPackFileMidx.IVOffsetCalculator baseOffsetCalculator;
 
 		internal readonly DfsPackFileMidx.DfsPackOffset poBuffer = new DfsPackFileMidx.DfsPackOffset();
 
-		internal static DfsPackFileMidxNPacks.VOffsetCalculatorNPacks FromPacks(DfsPackFile[] packsInIdOrder, DfsPackFileMidx.VOffsetCalculator baseOffsetCalculator) {
+		internal static DfsPackFileMidxNPacks.VOffsetCalculatorNPacks FromPacks(DfsPackFile[] packsInIdOrder, DfsPackFileMidx.IVOffsetCalculator baseOffsetCalculator) {
 			long[] accSizes = new long[packsInIdOrder.Length + 1];
 			accSizes[0] = 0;
 			for (int i = 0; i < packsInIdOrder.Length; i++) {
@@ -382,7 +382,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 			return new DfsPackFileMidxNPacks.VOffsetCalculatorNPacks(packsInIdOrder, accSizes, baseOffsetCalculator);
 		}
 
-		internal VOffsetCalculatorNPacks(DfsPackFile[] packs, long[] packSizes, DfsPackFileMidx.VOffsetCalculator baseOffsetCalculator) {
+		internal VOffsetCalculatorNPacks(DfsPackFile[] packs, long[] packSizes, DfsPackFileMidx.IVOffsetCalculator baseOffsetCalculator) {
 			this.packs = packs;
 			this.baseOffsetCalculator = baseOffsetCalculator;
 			this.baseMaxOffset = baseOffsetCalculator != null ? baseOffsetCalculator.MaxOffset : 0;
@@ -393,14 +393,14 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 			return offset + accSizes[packId] + baseMaxOffset;
 		}
 
-		internal virtual long Encode(MultiPackIndex.PackOffset location) {
+		internal virtual long Encode(IMultiPackIndex.PackOffset location) {
 			if (location == null) {
 				return -1;
 			}
 			return Encode(location.PackId, location.Offset);
 		}
 
-		internal virtual MultiPackIndex.PackOffset DecodeLocal(long voffset, MultiPackIndex.PackOffset @out) {
+		internal virtual IMultiPackIndex.PackOffset DecodeLocal(long voffset, IMultiPackIndex.PackOffset @out) {
 			if (voffset == -1 || voffset < baseMaxOffset || voffset > MaxOffset) {
 				return null;
 			}
@@ -433,8 +433,8 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 		public virtual long MaxOffset => accSizes[accSizes.Length - 1] + baseMaxOffset;
 	}
 
-	internal sealed class MidxReverseIndex : PackReverseIndex {
-		internal readonly PackReverseIndex parentRidx;
+	internal sealed class MidxReverseIndex : IPackReverseIndex {
+		internal readonly IPackReverseIndex parentRidx;
 
 		internal readonly DfsPackFileMidxNPacks localMidx;
 
@@ -444,9 +444,9 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 
 		internal readonly long baseMaxOffset;
 
-		internal readonly MultiPackIndex.PackOffset localPoBuffer = new MultiPackIndex.PackOffset();
+		internal readonly IMultiPackIndex.PackOffset localPoBuffer = new IMultiPackIndex.PackOffset();
 
-		internal MidxReverseIndex(DfsReader ctx, DfsPackFileMidxNPacks localMidx, long baseObjectCount, long baseMaxOffset, PackReverseIndex parentRidx) {
+		internal MidxReverseIndex(DfsReader ctx, DfsPackFileMidxNPacks localMidx, long baseObjectCount, long baseMaxOffset, IPackReverseIndex parentRidx) {
 			this.ctx = ctx;
 			this.parentRidx = parentRidx;
 			this.localMidx = localMidx;
@@ -457,7 +457,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 		public void VerifyPackChecksum(string packFilePath) {
 		}
 
-		internal MultiPackIndex LoadLocalMidx() {
+		internal IMultiPackIndex LoadLocalMidx() {
 			try {
 				return localMidx.Midx(ctx);
 			}
@@ -470,7 +470,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 			if (offset < baseMaxOffset) {
 				return parentRidx.FindObject(offset);
 			}
-			MultiPackIndex.PackOffset localPo = localMidx.OffsetCalculator.DecodeLocal(offset, localPoBuffer);
+			IMultiPackIndex.PackOffset localPo = localMidx.OffsetCalculator.DecodeLocal(offset, localPoBuffer);
 			if (localPo == null) {
 				return null;
 			}
@@ -492,7 +492,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 			if (offset < baseMaxOffset) {
 				return parentRidx.FindPosition(offset);
 			}
-			MultiPackIndex.PackOffset localPo = localMidx.OffsetCalculator.DecodeLocal(offset, localPoBuffer);
+			IMultiPackIndex.PackOffset localPo = localMidx.OffsetCalculator.DecodeLocal(offset, localPoBuffer);
 			if (localPo == null) {
 				return -1;
 			}

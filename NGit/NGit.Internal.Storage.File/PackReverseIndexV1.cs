@@ -24,7 +24,7 @@ using PackMismatchException = NGit.Errors.PackMismatchException;
 /// The file format is specified at
 /// https://git-scm.com/docs/pack-format#_pack_rev_files_have_the_format.
 /// </remarks>
-internal sealed class PackReverseIndexV1 : PackReverseIndex {
+internal sealed class PackReverseIndexV1 : IPackReverseIndex {
 	[Sharpen.JavaName("OID_VERSION_SHA1")] internal const int OidVersionSha1 = 1;
 
 	[Sharpen.JavaName("OID_VERSION_SHA256")] internal const int OidVersionSha256 = 2;
@@ -41,7 +41,7 @@ internal sealed class PackReverseIndexV1 : PackReverseIndex {
 	/// reverse index. Allow lazy loading so that the parsing of the forward and
 	/// reverse indices could happen in parallel.
 	/// </summary>
-	private readonly PackBitmapIndex.SupplierWithIOException<global::NGit.Internal.Storage.File.PackIndex> packIndexSupplier;
+	private readonly IPackBitmapIndex.ISupplierWithIOException<IPackIndex> packIndexSupplier;
 
 	private int objectCount;
 
@@ -49,9 +49,9 @@ internal sealed class PackReverseIndexV1 : PackReverseIndex {
 
 	private int[] indexPositionsSortedByOffset;
 
-	private global::NGit.Internal.Storage.File.PackIndex packIndex;
+	private IPackIndex packIndex;
 
-	internal PackReverseIndexV1(DigestInputStream inputStream, long objectCount, PackBitmapIndex.SupplierWithIOException<global::NGit.Internal.Storage.File.PackIndex> packIndexSupplier) {
+	internal PackReverseIndexV1(DigestInputStream inputStream, long objectCount, IPackBitmapIndex.ISupplierWithIOException<IPackIndex> packIndexSupplier) {
 		try {
 			this.objectCount = JavaMath.ToIntExact(objectCount);
 		}
@@ -158,7 +158,7 @@ internal sealed class PackReverseIndexV1 : PackReverseIndex {
 		return -1;
 	}
 
-	private global::NGit.Internal.Storage.File.PackIndex PackIndex {
+	private IPackIndex PackIndex {
 		get {
 			if (packIndex == null) {
 				try {

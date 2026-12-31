@@ -12,29 +12,29 @@ namespace NGit.Transport;
 using Sharpen;
 
 /// <summary>
-/// <see cref="PostReceiveHook"/> that delegates to a list
+/// <see cref="IPostReceiveHook"/> that delegates to a list
 /// of other hooks.
 /// </summary>
 /// <remarks>Hooks are run in the order passed to the constructor.</remarks>
-public class PostReceiveHookChain : PostReceiveHook {
-	private readonly PostReceiveHook[] hooks;
+public class PostReceiveHookChain : IPostReceiveHook {
+	private readonly IPostReceiveHook[] hooks;
 
 	private readonly int count;
 
 	/// <summary>Create a new hook chaining the given hooks together.</summary>
 	/// <param name="hooks">hooks to execute, in order.</param>
 	/// <returns>a new hook chain of the given hooks.</returns>
-	public static PostReceiveHook NewChain<T0_>(List<T0_> hooks) where T0_ : class, PostReceiveHook {
-		PostReceiveHook[] newHooks = new PostReceiveHook[hooks.Size()];
+	public static IPostReceiveHook NewChain<T0_>(List<T0_> hooks) where T0_ : class, IPostReceiveHook {
+		IPostReceiveHook[] newHooks = new IPostReceiveHook[hooks.Size()];
 		int i = 0;
-		foreach (PostReceiveHook hook in hooks) {
-			if (hook != PostReceiveHook.Null) {
+		foreach (IPostReceiveHook hook in hooks) {
+			if (hook != IPostReceiveHook.Null) {
 				newHooks[i++] = hook;
 			}
 		}
 		switch (i) {
 		case 0:
-			return PostReceiveHook.Null;
+			return IPostReceiveHook.Null;
 		case 1:
 			return newHooks[0];
 		default:
@@ -48,7 +48,7 @@ public class PostReceiveHookChain : PostReceiveHook {
 		}
 	}
 
-	private PostReceiveHookChain(PostReceiveHook[] hooks, int count) {
+	private PostReceiveHookChain(IPostReceiveHook[] hooks, int count) {
 		this.hooks = hooks;
 		this.count = count;
 	}

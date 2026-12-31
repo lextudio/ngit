@@ -10,33 +10,33 @@
 namespace NGit.Internal.Transport.Sshd;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
-using HostConfigEntryResolver = SshdSharp.Client.Config.Hosts.HostConfigEntryResolver;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IHostConfigEntryResolver = SshdSharp.Client.Config.Hosts.IHostConfigEntryResolver;
+using ISshConfigStore = NGit.Transport.ISshConfigStore;
 using OpenSshConfigFile = NGit.Internal.Transport.Ssh.OpenSshConfigFile;
-using SshConfigStore = NGit.Transport.SshConfigStore;
 using SshConstants = NGit.Transport.SshConstants;
 using SshSessionFactory = NGit.Transport.SshSessionFactory;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
 /// <summary>
-/// A bridge between a JGit <see cref="SshConfigStore"/> and the Apache MINA sshd
-/// <see cref="HostConfigEntryResolver"/>.
+/// A bridge between a JGit <see cref="ISshConfigStore"/> and the Apache MINA sshd
+/// <see cref="IHostConfigEntryResolver"/>.
 /// </summary>
-public class JGitSshConfig : HostConfigEntryResolver {
-	private readonly SshConfigStore configFile;
+public class JGitSshConfig : IHostConfigEntryResolver {
+	private readonly ISshConfigStore configFile;
 
 	/// <summary>
 	/// Creates a new <see cref="JGitSshConfig"/> that will read the config from the
-	/// given <see cref="SshConfigStore"/>.
+	/// given <see cref="ISshConfigStore"/>.
 	/// </summary>
 	/// <param name="store">to use</param>
-	public JGitSshConfig(SshConfigStore store) {
+	public JGitSshConfig(ISshConfigStore store) {
 		configFile = store;
 	}
 
-	public virtual HostConfigEntry ResolveEffectiveHost(string host, int port, SocketAddress localAddress, string username, string proxyJump, AttributeRepository attributes) {
-		SshConfigStore.HostConfig entry = configFile == null ? SshConfigStore.EmptyConfig : configFile.Lookup(host, port, username);
+	public virtual HostConfigEntry ResolveEffectiveHost(string host, int port, SocketAddress localAddress, string username, string proxyJump, IAttributeRepository attributes) {
+		ISshConfigStore.IHostConfig entry = configFile == null ? ISshConfigStore.EmptyConfig : configFile.Lookup(host, port, username);
 		JGitHostConfigEntry config = new JGitHostConfigEntry();
 		// Apache MINA conflates all keys, even multi-valued ones, in one map
 		// and puts multiple values separated by commas in one string. See

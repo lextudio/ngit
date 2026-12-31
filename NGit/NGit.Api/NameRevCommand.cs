@@ -13,10 +13,10 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
 using FIFORevQueue = NGit.Revwalk.FIFORevQueue;
+using IRef = NGit.IRef;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
-using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
@@ -68,7 +68,7 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 
 	private readonly List<ObjectId> revs;
 
-	private List<Ref> refs;
+	private List<IRef> refs;
 
 	private int mergeCost;
 
@@ -86,7 +86,7 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 			Map<ObjectId, string> nonCommits = new HashMap<ObjectId, string>();
 			FIFORevQueue pending = new FIFORevQueue();
 			if (refs != null) {
-				foreach (Ref @ref in refs) {
+				foreach (IRef @ref in refs) {
 					AddRef(@ref, nonCommits, pending);
 				}
 			}
@@ -221,10 +221,10 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 	public virtual NameRevCommand AddAnnotatedTags() {
 		CheckCallable();
 		if (refs == null) {
-			refs = new ArrayList<Ref>();
+			refs = new ArrayList<IRef>();
 		}
 		try {
-			foreach (Ref @ref in repo.RefDatabase.GetRefsByPrefix(Constants.RTags)) {
+			foreach (IRef @ref in repo.RefDatabase.GetRefsByPrefix(Constants.RTags)) {
 				ObjectId id = @ref.ObjectId;
 				if (id != null && (walk.ParseAny(id) is RevTag)) {
 					AddRef(@ref);
@@ -245,10 +245,10 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 	/// added with <see cref="NameRevCommand.AddRef"/> is preferred, or else the first matching
 	/// prefix added by <see cref="NameRevCommand.AddPrefix"/>.
 	/// </remarks>
-	public virtual NameRevCommand AddRef(Ref @ref) {
+	public virtual NameRevCommand AddRef(IRef @ref) {
 		CheckCallable();
 		if (refs == null) {
-			refs = new ArrayList<Ref>();
+			refs = new ArrayList<IRef>();
 		}
 		refs.Add(@ref);
 		return this;
@@ -271,12 +271,12 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 	}
 
 	private void AddPrefix(string prefix, Map<ObjectId, string> nonCommits, FIFORevQueue pending) {
-		foreach (Ref @ref in repo.RefDatabase.GetRefsByPrefix(prefix)) {
+		foreach (IRef @ref in repo.RefDatabase.GetRefsByPrefix(prefix)) {
 			AddRef(@ref, nonCommits, pending);
 		}
 	}
 
-	private void AddRef(Ref @ref, Map<ObjectId, string> nonCommits, FIFORevQueue pending) {
+	private void AddRef(IRef @ref, Map<ObjectId, string> nonCommits, FIFORevQueue pending) {
 		if (@ref.ObjectId == null) {
 			return;
 		}

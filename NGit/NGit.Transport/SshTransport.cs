@@ -27,7 +27,7 @@ public abstract class SshTransport : TcpTransport {
 	private global::NGit.Transport.SshSessionFactory sch;
 
 	/// <summary>The open SSH session</summary>
-	private RemoteSession sock;
+	private IRemoteSession sock;
 
 	/// <summary>Create a new transport instance.</summary>
 	/// <param name="local">
@@ -75,7 +75,7 @@ public abstract class SshTransport : TcpTransport {
 	/// <summary>Get the default SSH session</summary>
 	/// <value>a remote session</value>
 	/// <exception cref="TransportException">in case of error with opening SSH session</exception>
-	protected internal virtual RemoteSession Session {
+	protected internal virtual IRemoteSession Session {
 		get {
 			if (sock != null) {
 				return sock;

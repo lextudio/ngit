@@ -12,10 +12,10 @@ namespace NGit.Transport.Sshd;
 using Sharpen;
 
 /// <summary>
-/// A default implementation of a <see cref="ProxyDataFactory"/> based on the standard
+/// A default implementation of a <see cref="IProxyDataFactory"/> based on the standard
 /// <c>java.net.ProxySelector</c>.
 /// </summary>
-public class DefaultProxyDataFactory : ProxyDataFactory {
+public class DefaultProxyDataFactory : IProxyDataFactory {
 	public virtual ProxyData Get(InetSocketAddress remoteAddress) {
 		try {
 			List<Proxy> proxies = ProxySelector.GetDefault().Select(new URI("socket://" + remoteAddress.GetHostString()));

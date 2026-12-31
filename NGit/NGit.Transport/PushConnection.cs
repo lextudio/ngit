@@ -11,7 +11,7 @@
 namespace NGit.Transport;
 
 using Sharpen;
-using ProgressMonitor = NGit.ProgressMonitor;
+using IProgressMonitor = NGit.IProgressMonitor;
 using TransportException = NGit.Errors.TransportException;
 
 /// <summary>Lists known refs from the remote and sends objects to the remote.</summary>
@@ -31,7 +31,8 @@ using TransportException = NGit.Errors.TransportException;
 /// PushConnection instances are not thread safe and may be accessed by only one
 /// thread at a time.</para>
 /// </remarks>
-public interface PushConnection : Connection {
+[Sharpen.JavaName("PushConnection")]
+public interface IPushConnection : IConnection {
 	/// <summary>
 	/// Pushes to the remote repository basing on provided specification. This
 	/// possibly result in update/creation/deletion of refs on remote repository
@@ -76,7 +77,7 @@ public interface PushConnection : Connection {
 	/// honored if applicable. refUpdates should be filled with information about
 	/// status of each update.</para>
 	/// </remarks>
-	void Push(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates);
+	void Push(IProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates);
 
 	/// <summary>
 	/// Pushes to the remote repository basing on provided specification. This
@@ -123,5 +124,5 @@ public interface PushConnection : Connection {
 	/// honored if applicable. refUpdates should be filled with information about
 	/// status of each update.</para>
 	/// </remarks>
-	void Push(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates, OutputStream @out);
+	void Push(IProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates, OutputStream @out);
 }

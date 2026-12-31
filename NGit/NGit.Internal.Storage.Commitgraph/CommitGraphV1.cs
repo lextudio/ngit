@@ -14,8 +14,8 @@ using AnyObjectId = NGit.AnyObjectId;
 using ObjectId = NGit.ObjectId;
 
 /// <summary>Support for the commit-graph v1 format.</summary>
-/// <seealso cref="CommitGraph"/>
-internal class CommitGraphV1 : CommitGraph {
+/// <seealso cref="ICommitGraph"/>
+internal class CommitGraphV1 : ICommitGraph {
 	private readonly GraphObjectIndex idx;
 
 	private readonly GraphCommitData commitData;
@@ -32,7 +32,7 @@ internal class CommitGraphV1 : CommitGraph {
 		return idx.FindGraphPosition(commit);
 	}
 
-	public virtual CommitGraph.CommitData GetCommitData(int graphPos) {
+	public virtual ICommitGraph.ICommitData GetCommitData(int graphPos) {
 		if (graphPos < 0 || graphPos >= CommitCnt) {
 			return null;
 		}

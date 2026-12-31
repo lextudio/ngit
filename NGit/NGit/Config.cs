@@ -19,9 +19,9 @@ namespace NGit;
 
 using Sharpen;
 using ConfigChangedEvent = NGit.Events.ConfigChangedEvent;
-using ConfigChangedListener = NGit.Events.ConfigChangedListener;
 using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
 using FS = NGit.Util.FS;
+using IConfigChangedListener = NGit.Events.IConfigChangedListener;
 using JGitText = NGit.Internal.JGitText;
 using ListenerHandle = NGit.Events.ListenerHandle;
 using ListenerList = NGit.Events.ListenerList;
@@ -35,9 +35,9 @@ public class Config {
 
 	[Sharpen.JavaName("MAX_DEPTH")] private const int MaxDepth = 10;
 
-	[Sharpen.JavaName("DEFAULT_GETTER")] private static readonly TypedConfigGetter DefaultGetter = new DefaultTypedConfigGetter();
+	[Sharpen.JavaName("DEFAULT_GETTER")] private static readonly ITypedConfigGetter DefaultGetter = new DefaultTypedConfigGetter();
 
-	private static TypedConfigGetter typedGetter = DefaultGetter;
+	private static ITypedConfigGetter typedGetter = DefaultGetter;
 
 	/// <summary>the change listeners</summary>
 	private readonly ListenerList listeners = new ListenerList();
@@ -85,11 +85,11 @@ public class Config {
 	}
 
 	/// <summary>
-	/// Globally sets a <see cref="TypedConfigGetter"/> that is
+	/// Globally sets a <see cref="ITypedConfigGetter"/> that is
 	/// subsequently used to read typed values from all git configs.
 	/// </summary>
 	/// <param name="getter">to use; if <c>null</c> use the default getter.</param>
-	public static void SetTypedConfigGetter(TypedConfigGetter getter) {
+	public static void SetTypedConfigGetter(ITypedConfigGetter getter) {
 		typedGetter = getter == null ? DefaultGetter : getter;
 	}
 
@@ -617,7 +617,7 @@ public class Config {
 	///            contract in order to reuse a parsed model.
 	/// </param>
 	/// <returns>the parsed object instance, which is cached inside this config.</returns>
-	public virtual T Get<T>(Config.SectionParser<T> parser) {
+	public virtual T Get<T>(Config.ISectionParser<T> parser) {
 		ConfigSnapshot myState = State;
 		T obj = (T)(object)myState.cache.Get(parser);
 		if (obj == null) {
@@ -634,7 +634,7 @@ public class Config {
 	/// If the associated configuration object has not yet been cached, this
 	/// method has no effect.
 	/// </remarks>
-	public virtual void Uncache<T>(Config.SectionParser<T> parser) {
+	public virtual void Uncache<T>(Config.ISectionParser<T> parser) {
 		state.Get().cache.Remove(parser);
 	}
 
@@ -646,7 +646,7 @@ public class Config {
 	/// them using the <see cref="ListenerHandle.Remove"/>
 	/// method
 	/// </remarks>
-	public virtual ListenerHandle AddChangeListener(ConfigChangedListener listener) {
+	public virtual ListenerHandle AddChangeListener(IConfigChangedListener listener) {
 		return listeners.AddConfigChangedListener(listener);
 	}
 
@@ -667,7 +667,7 @@ public class Config {
 
 	/// <summary>Notifies the listeners</summary>
 	protected internal virtual void FireConfigChangedEvent() {
-		listeners.Dispatch<ConfigChangedListener>(new ConfigChangedEvent());
+		listeners.Dispatch<IConfigChangedListener>(new ConfigChangedEvent());
 	}
 
 	private string GetRawString(string section, string subsection, string name) {
@@ -777,8 +777,8 @@ public class Config {
 	/// </remarks>
 	public virtual void SetEnum<T>(string section, string subsection, string name, T value) where T : Sharpen.Enum {
 		string n;
-		if (value is Config.ConfigEnum) {
-			n = ((Config.ConfigEnum)(object)value).ToConfigValue();
+		if (value is Config.IConfigEnum) {
+			n = ((Config.IConfigEnum)(object)value).ToConfigValue();
 		}
 		else {
 			n = value.Name().ToLowerCase(Locale.ROOT).Replace('_', ' ');
@@ -1440,14 +1440,15 @@ public class Config {
 	/// does not retain unnecessary application state which may cause memory to
 	/// be held longer than expected.</para>
 	/// </remarks>
-	public interface SectionParser<out T> {
+	[Sharpen.JavaName("SectionParser")]
+	public interface ISectionParser<out T> {
 		/// <summary>Create a model object from a configuration.</summary>
 		/// <param name="cfg">the configuration to read values from.</param>
 		/// <returns>the application model instance.</returns>
 		T Parse(Config cfg);
 	}
 
-	public sealed class SectionParserLambda<T>(System.Func<Config, T> body) : SectionParser<T> {
+	public sealed class SectionParserLambda<T>(System.Func<Config, T> body) : ISectionParser<T> {
 		public T Parse(Config a0) {
 			return body(a0);
 		}
@@ -1478,7 +1479,8 @@ public class Config {
 	/// Converts enumeration values into configuration options and vice-versa,
 	/// allowing to match a config option with an enum value.
 	/// </summary>
-	public interface ConfigEnum {
+	[Sharpen.JavaName("ConfigEnum")]
+	public interface IConfigEnum {
 		/// <summary>Converts enumeration value into a string to be save in config.</summary>
 		/// <returns>the enum value as config string</returns>
 		string ToConfigValue();
@@ -1488,4 +1490,13 @@ public class Config {
 		/// <returns>true if the given string matches enum value, false otherwise</returns>
 		bool MatchConfigValue(string @in);
 	}
+
+/// <summary>Raised where <see cref="AddChangeListener"/> would tell a listener.</summary>
+public event System.Action<ConfigChangedEvent> ConfigChanged {
+	add => Sharpen.Events.Add(this, "ConfigChanged", value, () => {
+		var listener = new IConfigChangedListener.Handlers { WhenConfigChanged = value };
+		return AddChangeListener(listener).Remove;
+	});
+	remove => Sharpen.Events.Remove(this, "ConfigChanged", value);
+}
 }

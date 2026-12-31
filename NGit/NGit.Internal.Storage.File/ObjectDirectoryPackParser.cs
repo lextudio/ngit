@@ -16,6 +16,9 @@ using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
 using CoreConfig = NGit.CoreConfig;
 using FileUtils = NGit.Util.FileUtils;
+using IPackIndexWriter = NGit.Internal.Storage.Pack.IPackIndexWriter;
+using IPackLock = NGit.Transport.IPackLock;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitText = NGit.Internal.JGitText;
 using LockFailedException = NGit.Errors.LockFailedException;
 using NB = NGit.Util.NB;
@@ -23,11 +26,8 @@ using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
-using PackIndexWriter = NGit.Internal.Storage.Pack.PackIndexWriter;
-using PackLock = NGit.Transport.PackLock;
 using PackParser = NGit.Transport.PackParser;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
-using ProgressMonitor = NGit.ProgressMonitor;
 
 /// <summary>
 /// Consumes a pack stream and stores as a pack file in
@@ -145,7 +145,7 @@ public class ObjectDirectoryPackParser : PackParser {
 		}
 	}
 
-	public override PackLock Parse(ProgressMonitor receiving, ProgressMonitor resolving) {
+	public override IPackLock Parse(IProgressMonitor receiving, IProgressMonitor resolving) {
 		tmpPack = File.CreateTempFile("incoming_", ".pack", db.Directory);
 		//$NON-NLS-1$ //$NON-NLS-2$
 		tmpIdx = new File(db.Directory, BaseName(tmpPack) + ".idx");
@@ -349,7 +349,7 @@ public class ObjectDirectoryPackParser : PackParser {
 		List<PackedObjectInfo> list = GetSortedObjectList(null);
 		using (FileOutputStream os = new FileOutputStream(tmpIdx))
 		{
-			PackIndexWriter iw;
+			IPackIndexWriter iw;
 			if (indexVersion <= 0) {
 				iw = BasePackIndexWriter.CreateOldestPossible(os, list);
 			}
@@ -370,7 +370,7 @@ public class ObjectDirectoryPackParser : PackParser {
 		}
 	}
 
-	private PackLock RenameAndOpenPack(string lockMessage) {
+	private IPackLock RenameAndOpenPack(string lockMessage) {
 		if (!keepEmpty && ObjectCount == 0) {
 			CleanupTemporaryFiles();
 			return null;

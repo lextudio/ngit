@@ -11,15 +11,15 @@ namespace NGit.Events;
 
 using Sharpen;
 
-/// <summary>Tracks a previously registered <see cref="RepositoryListener"/>.</summary>
+/// <summary>Tracks a previously registered <see cref="IRepositoryListener"/>.</summary>
 public class ListenerHandle {
 	private readonly ListenerList parent;
 
 	internal readonly System.Type type;
 
-	internal readonly RepositoryListener listener;
+	internal readonly IRepositoryListener listener;
 
-	internal ListenerHandle(ListenerList parent, System.Type type, RepositoryListener listener) {
+	internal ListenerHandle(ListenerList parent, System.Type type, IRepositoryListener listener) {
 		this.parent = parent;
 		this.type = type;
 		this.listener = listener;

@@ -11,16 +11,16 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 using BatchRefUpdate = NGit.BatchRefUpdate;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
+using IReflogEntry = NGit.IReflogEntry;
 using JGitText = NGit.Internal.JGitText;
 using LockFailedException = NGit.Errors.LockFailedException;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 using ObjectIdRef = NGit.ObjectIdRef;
 using PersonIdent = NGit.PersonIdent;
-using ProgressMonitor = NGit.ProgressMonitor;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
-using Ref = NGit.Ref;
-using ReflogEntry = NGit.ReflogEntry;
 using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -82,7 +82,7 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 		this.shouldLockLooseRefs = shouldLockLooseRefs;
 	}
 
-	public override void Execute(RevWalk walk, ProgressMonitor monitor, List<string> options) {
+	public override void Execute(RevWalk walk, IProgressMonitor monitor, List<string> options) {
 		if (!IsAtomic) {
 			// Use default one-by-one implementation.
 			base.Execute(walk, monitor, options);
@@ -147,7 +147,7 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 				LockFile packedRefsLock = refdb.LockPackedRefsOrThrow();
 				try {
 					RefDirectory.PackedRefList oldPackedList = refdb.GetLockedPackedRefs(packedRefsLock);
-					global::NGit.Util.RefList<Ref> newRefs = ApplyUpdates(walk, oldPackedList, pending);
+					global::NGit.Util.RefList<IRef> newRefs = ApplyUpdates(walk, oldPackedList, pending);
 					if (newRefs == null) {
 						return;
 					}
@@ -307,7 +307,7 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 		return null;
 	}
 
-	private static global::NGit.Util.RefList<Ref> ApplyUpdates(RevWalk walk, global::NGit.Util.RefList<Ref> refs, List<ReceiveCommand> commands) {
+	private static global::NGit.Util.RefList<IRef> ApplyUpdates(RevWalk walk, global::NGit.Util.RefList<IRef> refs, List<ReceiveCommand> commands) {
 		// Construct a new RefList by merging the old list with the updates.
 		// This assumes that each ref occurs at most once as a ReceiveCommand.
 		Collections.Sort<ReceiveCommand>(commands, Comparator.Comparing<ReceiveCommand, string>(new FunctionLambda<ReceiveCommand, string>((a0_) => a0_.RefName)));
@@ -324,11 +324,11 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 				break;
 			}
 		}
-		global::NGit.Util.RefList.Builder<Ref> b = new global::NGit.Util.RefList.Builder<Ref>(refs.Size() + delta);
+		global::NGit.Util.RefList.Builder<IRef> b = new global::NGit.Util.RefList.Builder<IRef>(refs.Size() + delta);
 		int refIdx = 0;
 		int cmdIdx = 0;
 		while (refIdx < refs.Size() || cmdIdx < commands.Size()) {
-			Ref @ref = (refIdx < refs.Size()) ? refs.Get(refIdx) : null;
+			IRef @ref = (refIdx < refs.Size()) ? refs.Get(refIdx) : null;
 			ReceiveCommand cmd = (cmdIdx < commands.Size()) ? commands.Get(cmdIdx) : null;
 			int cmp = 0;
 			if (@ref != null && cmd != null) {
@@ -425,7 +425,7 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 	private string ToResultString(ReceiveCommand cmd) {
 		switch (cmd.GetType().Ordinal()) {
 		case 0 /* CREATE */:
-			return ReflogEntry.PrefixCreated;
+			return IReflogEntry.PrefixCreated;
 		case 1 /* UPDATE */:
 			// Match the behavior of a single RefUpdate. In that case, setting the
 			// force bit completely bypasses the potentially expensive isMergedInto
@@ -434,21 +434,21 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 			// Similarly, this class bypasses the isMergedInto checks when the force
 			// bit is set, meaning we can't actually distinguish between UPDATE and
 			// UPDATE_NONFASTFORWARD when isAllowNonFastForwards() returns true.
-			return IsAllowNonFastForwards ? ReflogEntry.PrefixForcedUpdate : ReflogEntry.PrefixFastForward;
+			return IsAllowNonFastForwards ? IReflogEntry.PrefixForcedUpdate : IReflogEntry.PrefixFastForward;
 		case 2 /* UPDATE_NONFASTFORWARD */:
-			return ReflogEntry.PrefixForcedUpdate;
+			return IReflogEntry.PrefixForcedUpdate;
 		default:
 			return null;
 		}
 	}
 
-	private static Ref PeeledRef(RevWalk walk, ReceiveCommand cmd) {
+	private static IRef PeeledRef(RevWalk walk, ReceiveCommand cmd) {
 		ObjectId newId = cmd.NewId.Copy();
 		RevObject obj = walk.ParseAny(newId);
 		if (obj is RevTag) {
-			return new ObjectIdRef.PeeledTag(Ref.Storage.Packed, cmd.RefName, newId, walk.Peel(obj).Copy());
+			return new ObjectIdRef.PeeledTag(IRef.Storage.Packed, cmd.RefName, newId, walk.Peel(obj).Copy());
 		}
-		return new ObjectIdRef.PeeledNonTag(Ref.Storage.Packed, cmd.RefName, newId);
+		return new ObjectIdRef.PeeledNonTag(IRef.Storage.Packed, cmd.RefName, newId);
 	}
 
 	private void UnlockAll(Map<string, LockFile> locks) {

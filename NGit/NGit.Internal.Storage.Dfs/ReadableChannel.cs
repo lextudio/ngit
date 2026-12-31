@@ -12,7 +12,8 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 
 /// <summary>Readable random access byte channel from a file.</summary>
-public interface ReadableChannel : ReadableByteChannel {
+[Sharpen.JavaName("ReadableChannel")]
+public interface IReadableChannel : ReadableByteChannel {
 	/// <summary>Get the current position of the channel.</summary>
 	/// <returns>r current offset.</returns>
 	/// <exception cref="System.IO.IOException">the channel's current position cannot be obtained.</exception>
@@ -21,7 +22,7 @@ public interface ReadableChannel : ReadableByteChannel {
 	/// <summary>Seek the current position of the channel to a new offset.</summary>
 	/// <param name="newPosition">
 	/// position to move the channel to. The next read will start from
-	///            here. This should be a multiple of the <see cref="ReadableChannel.BlockSize"/>.
+	///            here. This should be a multiple of the <see cref="IReadableChannel.BlockSize"/>.
 	/// </param>
 	/// <exception cref="System.IO.IOException">
 	/// the position cannot be updated. This may be because the

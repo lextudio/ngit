@@ -16,7 +16,8 @@ using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using UnsupportedSigningFormatException = NGit.Api.Errors.UnsupportedSigningFormatException;
 
 /// <summary>Creates signatures for Git objects.</summary>
-public interface Signer {
+[Sharpen.JavaName("Signer")]
+public interface ISigner {
 	/// <summary>Signs the specified object.</summary>
 	/// <param name="repository"><see cref="Repository"/> the object belongs to</param>
 	/// <param name="config">GPG settings from the git config</param>

@@ -16,6 +16,11 @@ using AnyObjectId = NGit.AnyObjectId;
 using BitmapIndexImpl = NGit.Internal.Storage.File.BitmapIndexImpl;
 using CachedPack = NGit.Internal.Storage.Pack.CachedPack;
 using Constants = NGit.Constants;
+using IBitmapIndex = NGit.IBitmapIndex;
+using ICommitGraph = NGit.Internal.Storage.Commitgraph.ICommitGraph;
+using IObjectReuseAsIs = NGit.Internal.Storage.Pack.IObjectReuseAsIs;
+using IPackBitmapIndex = NGit.Internal.Storage.File.IPackBitmapIndex;
+using IProgressMonitor = NGit.IProgressMonitor;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using InflaterCache = NGit.InflaterCache;
 using JGitText = NGit.Internal.JGitText;
@@ -23,20 +28,17 @@ using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
-using ObjectReuseAsIs = NGit.Internal.Storage.Pack.ObjectReuseAsIs;
 using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
-using PackBitmapIndex = NGit.Internal.Storage.File.PackBitmapIndex;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
-using ProgressMonitor = NGit.ProgressMonitor;
 
 /// <summary>Reader to access repository content through.</summary>
 /// <remarks>
 /// See the base <see cref="ObjectReader"/> documentation for
 /// details. Notably, a reader is not thread safe.
 /// </remarks>
-public class DfsReader : ObjectReader, ObjectReuseAsIs {
+public class DfsReader : ObjectReader, IObjectReuseAsIs {
 	[Sharpen.JavaName("MAX_RESOLVE_MATCHES")] private const int MaxResolveMatches = 256;
 
 	/// <summary>Temporary buffer large enough for at least one raw object id.</summary>
@@ -57,7 +59,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 
 	private bool avoidUnreachable;
 
-	private List<DfsReader.PackLoadListener> packLoadListeners = new ArrayList<DfsReader.PackLoadListener>();
+	private List<DfsReader.IPackLoadListener> packLoadListeners = new ArrayList<DfsReader.IPackLoadListener>();
 
 	/// <summary>Initialize a new DfsReader</summary>
 	/// <param name="db">parent DfsObjDatabase.</param>
@@ -85,10 +87,10 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		avoidUnreachable = avoid;
 	}
 
-	public override global::NGit.BitmapIndex BitmapIndex {
+	public override IBitmapIndex BitmapIndex {
 		get {
 			foreach (DfsPackFile pack in db.Packs) {
-				PackBitmapIndex bitmapIndex = pack.GetBitmapIndex(this);
+				IPackBitmapIndex bitmapIndex = pack.GetBitmapIndex(this);
 				if (bitmapIndex != null) {
 					return CreateBitmapIndex(bitmapIndex);
 				}
@@ -100,23 +102,23 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 	/// <summary>Give subclasses a chance to record pack index stats</summary>
 	/// <param name="packBitmapIndex">packBitmapIndex found in a pack (never null)</param>
 	/// <returns>an instance of BitmapIndex</returns>
-	protected internal virtual global::NGit.BitmapIndex CreateBitmapIndex(PackBitmapIndex packBitmapIndex) {
+	protected internal virtual IBitmapIndex CreateBitmapIndex(IPackBitmapIndex packBitmapIndex) {
 		return new BitmapIndexImpl(packBitmapIndex);
 	}
 
-	public override Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph {
+	public override Optional<ICommitGraph> CommitGraph {
 		get {
 			foreach (DfsPackFile pack in db.Packs) {
-				global::NGit.Internal.Storage.Commitgraph.CommitGraph cg = pack.GetCommitGraph(this);
+				ICommitGraph cg = pack.GetCommitGraph(this);
 				if (cg != null) {
-					return Optional.Of<global::NGit.Internal.Storage.Commitgraph.CommitGraph>(cg);
+					return Optional.Of<ICommitGraph>(cg);
 				}
 			}
-			return Optional.Empty<global::NGit.Internal.Storage.Commitgraph.CommitGraph>();
+			return Optional.Empty<ICommitGraph>();
 		}
 	}
 
-	public virtual Collection<CachedPack> GetCachedPacksAndUpdate(global::NGit.BitmapIndex.BitmapBuilder needBitmap) {
+	public virtual Collection<CachedPack> GetCachedPacksAndUpdate(IBitmapIndex.IBitmapBuilder needBitmap) {
 		foreach (DfsPackFile pack in db.Packs) {
 			// p != pack in the multipack index case
 			List<DfsPackFile> p = pack.FullyIncludedIn(this, needBitmap);
@@ -347,7 +349,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		return avoidUnreachable && pack.IsGarbage;
 	}
 
-	internal sealed class AsyncObjectLoaderQueue_1<T> : global::NGit.AsyncObjectLoaderQueue<T> where T : global::NGit.ObjectId {
+	internal sealed class AsyncObjectLoaderQueue_1<T> : global::NGit.IAsyncObjectLoaderQueue<T> where T : global::NGit.ObjectId {
 		internal AsyncObjectLoaderQueue_1(DfsReader outer_, Iterator<DfsReader.FoundObject<T>> val_idItr, System.IO.IOException val_findAllError) {
 			this.outer_ = outer_;
 			this.val_idItr = val_idItr;
@@ -395,7 +397,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		internal readonly DfsReader outer_;
 	}
 
-	public override global::NGit.AsyncObjectLoaderQueue<T> Open<T>(Iterable<T> objectIds, bool reportMissing) {
+	public override global::NGit.IAsyncObjectLoaderQueue<T> Open<T>(Iterable<T> objectIds, bool reportMissing) {
 		Iterable<DfsReader.FoundObject<T>> order;
 		System.IO.IOException error = null;
 		try {
@@ -410,7 +412,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		return new AsyncObjectLoaderQueue_1<T>(this, idItr, findAllError);
 	}
 
-	internal sealed class AsyncObjectSizeQueue_2<T> : global::NGit.AsyncObjectSizeQueue<T> where T : global::NGit.ObjectId {
+	internal sealed class AsyncObjectSizeQueue_2<T> : global::NGit.IAsyncObjectSizeQueue<T> where T : global::NGit.ObjectId {
 		internal AsyncObjectSizeQueue_2(DfsReader outer_, Iterator<DfsReader.FoundObject<T>> val_idItr, System.IO.IOException val_findAllError) {
 			this.outer_ = outer_;
 			this.val_idItr = val_idItr;
@@ -459,7 +461,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		internal readonly DfsReader outer_;
 	}
 
-	public override global::NGit.AsyncObjectSizeQueue<T> GetObjectSize<T>(Iterable<T> objectIds, bool reportMissing) {
+	public override global::NGit.IAsyncObjectSizeQueue<T> GetObjectSize<T>(Iterable<T> objectIds, bool reportMissing) {
 		Iterable<DfsReader.FoundObject<T>> order;
 		System.IO.IOException error = null;
 		try {
@@ -557,7 +559,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		return new DfsObjectToPack(objectId, type);
 	}
 
-	public virtual void SelectObjectRepresentation(PackWriter packer, ProgressMonitor monitor, Iterable<ObjectToPack> objects) {
+	public virtual void SelectObjectRepresentation(PackWriter packer, IProgressMonitor monitor, Iterable<ObjectToPack> objects) {
 		// Don't check dirty bit on PackList; assume ObjectToPacks all came
 		// from the current list.
 		List<DfsPackFile> packs = SortPacksForSelectRepresentation();
@@ -568,7 +570,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		}
 	}
 
-	private void TrySelectRepresentation(PackWriter packer, ProgressMonitor monitor, Iterable<ObjectToPack> objects, List<DfsPackFile> packs, bool skipFound) {
+	private void TrySelectRepresentation(PackWriter packer, IProgressMonitor monitor, Iterable<ObjectToPack> objects, List<DfsPackFile> packs, bool skipFound) {
 		foreach (DfsPackFile pack in packs) {
 			List<DfsObjectToPack> inPack = pack.FindAllFromPack(this, objects, skipFound);
 			if (inPack.IsEmpty()) {
@@ -762,15 +764,16 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 	public virtual DfsReaderIoStats IoStats => new DfsReaderIoStats(stats);
 
 	/// <summary>Announces when data is loaded by reader</summary>
-	protected internal interface PackLoadListener {
+	[Sharpen.JavaName("PackLoadListener")]
+	protected internal interface IPackLoadListener {
 		/// <summary>Immutable copy of a DFS block metadata</summary>
 		public class DfsBlockData {
 			internal readonly int identityHash;
 
 			internal readonly int size;
 
-			internal static DfsReader.PackLoadListener.DfsBlockData Of(DfsBlock src) {
-				return new DfsReader.PackLoadListener.DfsBlockData(src);
+			internal static DfsReader.IPackLoadListener.DfsBlockData Of(DfsBlock src) {
+				return new DfsReader.IPackLoadListener.DfsBlockData(src);
 			}
 
 			internal DfsBlockData(DfsBlock src) {
@@ -809,20 +812,20 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		/// <param name="ext">Extension in the pack (e.g. PACK or REFTABLE)</param>
 		/// <param name="position">Offset in the file requested by caller</param>
 		/// <param name="dfsBlockData">Metadata of the block</param>
-		void OnBlockLoad(string packName, DfsObjDatabase.PackSource src, PackExt ext, long position, DfsReader.PackLoadListener.DfsBlockData dfsBlockData);
+		void OnBlockLoad(string packName, DfsObjDatabase.PackSource src, PackExt ext, long position, DfsReader.IPackLoadListener.DfsBlockData dfsBlockData);
 	}
 
 	internal virtual void EmitIndexLoad(DfsPackDescription packDescription, PackExt ext, object loadedIdx) {
-		packLoadListeners.ForEach(new ConsumerLambda<DfsReader.PackLoadListener>((listener) => listener.OnIndexLoad(packDescription.GetFileName(ext), packDescription.PackSource, ext, packDescription.GetFileSize(ext), loadedIdx)));
+		packLoadListeners.ForEach(new ConsumerLambda<DfsReader.IPackLoadListener>((listener) => listener.OnIndexLoad(packDescription.GetFileName(ext), packDescription.PackSource, ext, packDescription.GetFileSize(ext), loadedIdx)));
 	}
 
 	internal virtual void EmitBlockLoad(BlockBasedFile file, long position, DfsBlock dfsBlock) {
-		packLoadListeners.ForEach(new ConsumerLambda<DfsReader.PackLoadListener>((listener) => listener.OnBlockLoad(file.FileName, file.desc.PackSource, file.ext, position, DfsReader.PackLoadListener.DfsBlockData.Of(dfsBlock))));
+		packLoadListeners.ForEach(new ConsumerLambda<DfsReader.IPackLoadListener>((listener) => listener.OnBlockLoad(file.FileName, file.desc.PackSource, file.ext, position, DfsReader.IPackLoadListener.DfsBlockData.Of(dfsBlock))));
 	}
 
 	/// <summary>Add listener to record loads by this reader</summary>
 	/// <param name="listener">a listener</param>
-	protected internal virtual void AddPackLoadListener(DfsReader.PackLoadListener listener) {
+	protected internal virtual void AddPackLoadListener(DfsReader.IPackLoadListener listener) {
 		packLoadListeners.Add(listener);
 	}
 
@@ -839,7 +842,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		}
 	}
 
-	ObjectToPack ObjectReuseAsIs.NewObjectToPack(AnyObjectId a0, int a1) {
+	ObjectToPack IObjectReuseAsIs.NewObjectToPack(AnyObjectId a0, int a1) {
 		return NewObjectToPack(a0, a1);
 	}
 }

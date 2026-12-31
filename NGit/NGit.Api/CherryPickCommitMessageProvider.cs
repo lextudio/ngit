@@ -17,11 +17,12 @@ using RevCommit = NGit.Revwalk.RevCommit;
 /// The interface is used to construct a cherry-picked commit message based on
 /// the original commit
 /// </summary>
-/// <seealso cref="CherryPickCommitMessageProvider.Original"/>
-/// <seealso cref="CherryPickCommitMessageProvider.OriginalWithReference"/>
-public interface CherryPickCommitMessageProvider {
+/// <seealso cref="ICherryPickCommitMessageProvider.Original"/>
+/// <seealso cref="ICherryPickCommitMessageProvider.OriginalWithReference"/>
+[Sharpen.JavaName("CherryPickCommitMessageProvider")]
+public interface ICherryPickCommitMessageProvider {
 	/// <summary>This provider returns the original commit message</summary>
-	[Sharpen.JavaName("ORIGINAL")] public static readonly CherryPickCommitMessageProvider Original = new CherryPickCommitMessageProviderLambda((a0_) => a0_.FullMessage);
+	[Sharpen.JavaName("ORIGINAL")] public static readonly ICherryPickCommitMessageProvider Original = new CherryPickCommitMessageProviderLambda((a0_) => a0_.FullMessage);
 
 	/// <summary>
 	/// This provider returns the original commit message with original commit
@@ -37,12 +38,12 @@ public interface CherryPickCommitMessageProvider {
 	///
 	/// This is similar to <c>-x</c> flag in git-scm (see <see href="https://git-scm.com/docs/git-cherry-pick#_options">https://git-scm.com/docs/git-cherry-pick#_options</see>)
 	/// </remarks>
-	[Sharpen.JavaName("ORIGINAL_WITH_REFERENCE")] public static readonly CherryPickCommitMessageProvider OriginalWithReference = new CherryPickCommitMessageProviderLambda((srcCommit) => {
+	[Sharpen.JavaName("ORIGINAL_WITH_REFERENCE")] public static readonly ICherryPickCommitMessageProvider OriginalWithReference = new CherryPickCommitMessageProviderLambda((srcCommit) => {
 		string fullMessage = srcCommit.FullMessage;
 		// Don't add extra new line after footer (aka trailer)
 		// https://stackoverflow.com/questions/70007405/git-log-exclude-cherry-pick-messages-for-trailers
 		// https://lore.kernel.org/git/7vmx136cdc.fsf@alter.siamese.dyndns.org
-		string separator = CherryPickCommitMessageProvider.MessageEndsWithFooter(srcCommit) ? "\n" : "\n\n";
+		string separator = ICherryPickCommitMessageProvider.MessageEndsWithFooter(srcCommit) ? "\n" : "\n\n";
 		//$NON-NLS-1$//$NON-NLS-2$
 		string revisionString = srcCommit.GetName();
 		return Strings.Format("%s%s(cherry picked from commit %s)", fullMessage, separator, revisionString);
@@ -60,7 +61,7 @@ public interface CherryPickCommitMessageProvider {
 	}
 }
 
-public sealed class CherryPickCommitMessageProviderLambda(System.Func<RevCommit, string> body) : CherryPickCommitMessageProvider {
+public sealed class CherryPickCommitMessageProviderLambda(System.Func<RevCommit, string> body) : ICherryPickCommitMessageProvider {
 	public string GetCherryPickedCommitMessage(RevCommit a0) {
 		return body(a0);
 	}

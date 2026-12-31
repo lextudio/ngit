@@ -11,8 +11,10 @@ namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
 using BlockSource = NGit.Internal.Storage.Io.BlockSource;
-using CheckoutEntry = NGit.CheckoutEntry;
 using Constants = NGit.Constants;
+using ICheckoutEntry = NGit.ICheckoutEntry;
+using IRef = NGit.IRef;
+using IReflogEntry = NGit.IReflogEntry;
 using InflaterCache = NGit.InflaterCache;
 using JGitText = NGit.Internal.JGitText;
 using LongList = NGit.Util.LongList;
@@ -21,8 +23,6 @@ using ObjectId = NGit.ObjectId;
 using ObjectIdRef = NGit.ObjectIdRef;
 using PersonIdent = NGit.PersonIdent;
 using RawParseUtils = NGit.Util.RawParseUtils;
-using Ref = NGit.Ref;
-using ReflogEntry = NGit.ReflogEntry;
 using SymbolicRef = NGit.SymbolicRef;
 
 /// <summary>
@@ -117,7 +117,7 @@ internal class BlockReader {
 		return ReadVarint64();
 	}
 
-	internal virtual Ref ReadRef(long minUpdateIndex) {
+	internal virtual IRef ReadRef(long minUpdateIndex) {
 		long updateIndex = minUpdateIndex + ReadUpdateIndexDelta();
 		string name = RawParseUtils.Decode(StandardCharsets.UTF_8, nameBuf, 0, nameLen);
 		switch (valueType & ReftableConstants.ValueTypeMask) {
@@ -125,13 +125,13 @@ internal class BlockReader {
 			// delete
 			return NewRef(name, updateIndex);
 		case ReftableConstants.Value1id:
-			return new ObjectIdRef.PeeledNonTag(Ref.Storage.Packed, name, ReadValueId(), updateIndex);
+			return new ObjectIdRef.PeeledNonTag(IRef.Storage.Packed, name, ReadValueId(), updateIndex);
 		case ReftableConstants.Value2id:
 			{
 				// annotated tag
 				ObjectId id1 = ReadValueId();
 				ObjectId id2 = ReadValueId();
-				return new ObjectIdRef.PeeledTag(Ref.Storage.Packed, name, id1, id2, updateIndex);
+				return new ObjectIdRef.PeeledTag(IRef.Storage.Packed, name, id1, id2, updateIndex);
 			}
 		case ReftableConstants.ValueSymref:
 			{
@@ -164,7 +164,7 @@ internal class BlockReader {
 		return ReftableConstants.ReverseUpdateIndex(NB.DecodeUInt64(nameBuf, nameLen - 8));
 	}
 
-	internal sealed class ReflogEntry_1 : ReflogEntry {
+	internal sealed class ReflogEntry_1 : IReflogEntry {
 		internal ReflogEntry_1(BlockReader outer_, ObjectId val_oldId, ObjectId val_newId, PersonIdent val_who, string val_msg) {
 			this.outer_ = outer_;
 			this.val_oldId = val_oldId;
@@ -181,7 +181,7 @@ internal class BlockReader {
 
 		public string Comment => val_msg;
 
-		public CheckoutEntry ParseCheckout() {
+		public ICheckoutEntry ParseCheckout() {
 			return null;
 		}
 
@@ -196,7 +196,7 @@ internal class BlockReader {
 		internal readonly BlockReader outer_;
 	}
 
-	internal virtual ReflogEntry ReadLogEntry() {
+	internal virtual IReflogEntry ReadLogEntry() {
 		if ((valueType & ReftableConstants.ValueTypeMask) == ReftableConstants.LogNone) {
 			return null;
 		}
@@ -525,8 +525,8 @@ internal class BlockReader {
 		return val;
 	}
 
-	private static Ref NewRef(string name, long updateIndex) {
-		return new ObjectIdRef.Unpeeled(Ref.Storage.New, name, null, updateIndex);
+	private static IRef NewRef(string name, long updateIndex) {
+		return new ObjectIdRef.Unpeeled(IRef.Storage.New, name, null, updateIndex);
 	}
 
 	private static System.IO.IOException InvalidBlock() {

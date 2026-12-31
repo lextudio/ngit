@@ -12,18 +12,18 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
-/// <summary>Aggregates values for all given <see cref="DfsBlockCacheTable.BlockCacheStats"/>.</summary>
-internal class AggregatedBlockCacheStats : DfsBlockCacheTable.BlockCacheStats {
-	private readonly List<DfsBlockCacheTable.BlockCacheStats> blockCacheStats;
+/// <summary>Aggregates values for all given <see cref="IDfsBlockCacheTable.IBlockCacheStats"/>.</summary>
+internal class AggregatedBlockCacheStats : IDfsBlockCacheTable.IBlockCacheStats {
+	private readonly List<IDfsBlockCacheTable.IBlockCacheStats> blockCacheStats;
 
-	internal static DfsBlockCacheTable.BlockCacheStats FromStatsList(List<DfsBlockCacheTable.BlockCacheStats> blockCacheStats) {
+	internal static IDfsBlockCacheTable.IBlockCacheStats FromStatsList(List<IDfsBlockCacheTable.IBlockCacheStats> blockCacheStats) {
 		if (blockCacheStats.Size() == 1) {
 			return blockCacheStats.Get(0);
 		}
 		return new AggregatedBlockCacheStats(blockCacheStats);
 	}
 
-	private AggregatedBlockCacheStats(List<DfsBlockCacheTable.BlockCacheStats> blockCacheStats) {
+	private AggregatedBlockCacheStats(List<IDfsBlockCacheTable.IBlockCacheStats> blockCacheStats) {
 		this.blockCacheStats = blockCacheStats;
 	}
 
@@ -32,7 +32,7 @@ internal class AggregatedBlockCacheStats : DfsBlockCacheTable.BlockCacheStats {
 	public virtual long[] CurrentSize {
 		get {
 			long[] sums = EmptyPackStats();
-			foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
+			foreach (IDfsBlockCacheTable.IBlockCacheStats blockCacheStatsEntry in blockCacheStats) {
 				sums = Add(sums, blockCacheStatsEntry.CurrentSize);
 			}
 			return sums;
@@ -42,7 +42,7 @@ internal class AggregatedBlockCacheStats : DfsBlockCacheTable.BlockCacheStats {
 	public virtual long[] HitCount {
 		get {
 			long[] sums = EmptyPackStats();
-			foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
+			foreach (IDfsBlockCacheTable.IBlockCacheStats blockCacheStatsEntry in blockCacheStats) {
 				sums = Add(sums, blockCacheStatsEntry.HitCount);
 			}
 			return sums;
@@ -52,7 +52,7 @@ internal class AggregatedBlockCacheStats : DfsBlockCacheTable.BlockCacheStats {
 	public virtual long[] MissCount {
 		get {
 			long[] sums = EmptyPackStats();
-			foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
+			foreach (IDfsBlockCacheTable.IBlockCacheStats blockCacheStatsEntry in blockCacheStats) {
 				sums = Add(sums, blockCacheStatsEntry.MissCount);
 			}
 			return sums;
@@ -62,7 +62,7 @@ internal class AggregatedBlockCacheStats : DfsBlockCacheTable.BlockCacheStats {
 	public virtual long[] TotalRequestCount {
 		get {
 			long[] sums = EmptyPackStats();
-			foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
+			foreach (IDfsBlockCacheTable.IBlockCacheStats blockCacheStatsEntry in blockCacheStats) {
 				sums = Add(sums, blockCacheStatsEntry.TotalRequestCount);
 			}
 			return sums;
@@ -93,7 +93,7 @@ internal class AggregatedBlockCacheStats : DfsBlockCacheTable.BlockCacheStats {
 	public virtual long[] Evictions {
 		get {
 			long[] sums = EmptyPackStats();
-			foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
+			foreach (IDfsBlockCacheTable.IBlockCacheStats blockCacheStatsEntry in blockCacheStats) {
 				sums = Add(sums, blockCacheStatsEntry.Evictions);
 			}
 			return sums;

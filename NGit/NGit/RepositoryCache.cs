@@ -39,7 +39,7 @@ public class RepositoryCache {
 	/// <c>org.eclipse.jgit.lib.Repository.close()</c> to decrement the
 	/// repository's usage counter.
 	/// </remarks>
-	public static Repository Open(RepositoryCache.Key location) {
+	public static Repository Open(RepositoryCache.IKey location) {
 		return Open(location, true);
 	}
 
@@ -66,7 +66,7 @@ public class RepositoryCache {
 	/// <c>org.eclipse.jgit.lib.Repository.close()</c> to decrement the
 	/// repository's usage counter.
 	/// </remarks>
-	public static Repository Open(RepositoryCache.Key location, bool mustExist) {
+	public static Repository Open(RepositoryCache.IKey location, bool mustExist) {
 		return cache.OpenRepository(location, mustExist);
 	}
 
@@ -125,13 +125,13 @@ public class RepositoryCache {
 	/// <see cref="RepositoryCache.Close"/> to remove
 	/// and close the repository.
 	/// </remarks>
-	public static void Unregister(RepositoryCache.Key location) {
+	public static void Unregister(RepositoryCache.IKey location) {
 		cache.UnregisterRepository(location);
 	}
 
 	/// <summary>Get the locations of all repositories registered in the cache.</summary>
 	/// <returns>the locations of all repositories registered in the cache.</returns>
-	public static Collection<RepositoryCache.Key> GetRegisteredKeys() {
+	public static Collection<RepositoryCache.IKey> GetRegisteredKeys() {
 		return cache.Keys;
 	}
 
@@ -157,7 +157,7 @@ public class RepositoryCache {
 		cache.ConfigureEviction(repositoryCacheConfig);
 	}
 
-	private readonly Map<RepositoryCache.Key, Repository> cacheMap;
+	private readonly Map<RepositoryCache.IKey, Repository> cacheMap;
 
 	private readonly RepositoryCache.Lock[] openLocks;
 
@@ -168,7 +168,7 @@ public class RepositoryCache {
 	private readonly object schedulerLock = new RepositoryCache.Lock();
 
 	private RepositoryCache() {
-		cacheMap = new ConcurrentHashMap<RepositoryCache.Key, Repository>();
+		cacheMap = new ConcurrentHashMap<RepositoryCache.IKey, Repository>();
 		openLocks = new RepositoryCache.Lock[4];
 		for (int i = 0; i < openLocks.Length; i++) {
 			openLocks[i] = new RepositoryCache.Lock();
@@ -198,7 +198,7 @@ public class RepositoryCache {
 		}
 	}
 
-	private Repository OpenRepository(RepositoryCache.Key location, bool mustExist) {
+	private Repository OpenRepository(RepositoryCache.IKey location, bool mustExist) {
 		Repository db = cacheMap.Get(location);
 		if (db == null) {
 			lock (LockFor(location)) {
@@ -218,14 +218,14 @@ public class RepositoryCache {
 		return db;
 	}
 
-	private void RegisterRepository(RepositoryCache.Key location, Repository db) {
+	private void RegisterRepository(RepositoryCache.IKey location, Repository db) {
 		using (Repository _ = cacheMap.Put(location, db))
 		{
 			// old repository is auto-closed
 		}
 	}
 
-	private Repository UnregisterRepository(RepositoryCache.Key location) {
+	private Repository UnregisterRepository(RepositoryCache.IKey location) {
 		return cacheMap.Remove(location);
 	}
 
@@ -233,7 +233,7 @@ public class RepositoryCache {
 		return db != null && db.useCnt.Get() <= 0 && (JavaSystem.CurrentTimeMillis() - db.closedAt.Get() > expireAfter);
 	}
 
-	private void UnregisterAndCloseRepository(RepositoryCache.Key location) {
+	private void UnregisterAndCloseRepository(RepositoryCache.IKey location) {
 		lock (LockFor(location)) {
 			Repository oldDb = UnregisterRepository(location);
 			if (oldDb != null) {
@@ -242,7 +242,7 @@ public class RepositoryCache {
 		}
 	}
 
-	private Collection<RepositoryCache.Key> Keys => new ArrayList<RepositoryCache.Key>(cacheMap.KeySet());
+	private Collection<RepositoryCache.IKey> Keys => new ArrayList<RepositoryCache.IKey>(cacheMap.KeySet());
 
 	private void ClearAllExpired() {
 		foreach (Repository db in cacheMap.Values()) {
@@ -253,12 +253,12 @@ public class RepositoryCache {
 	}
 
 	private void ClearAll() {
-		foreach (RepositoryCache.Key k in cacheMap.KeySet()) {
+		foreach (RepositoryCache.IKey k in cacheMap.KeySet()) {
 			UnregisterAndCloseRepository(k);
 		}
 	}
 
-	private RepositoryCache.Lock LockFor(RepositoryCache.Key location) {
+	private RepositoryCache.Lock LockFor(RepositoryCache.IKey location) {
 		return openLocks[(location.GetHashCode() >>> 1) % openLocks.Length];
 	}
 
@@ -271,7 +271,8 @@ public class RepositoryCache {
 	/// equals() such that two Key instances are equal if they represent the same
 	/// Repository location.
 	/// </remarks>
-	public interface Key {
+	[Sharpen.JavaName("Key")]
+	public interface IKey {
 		/// <summary>Called by <see cref="RepositoryCache.Open"/> if it doesn't exist yet.</summary>
 		/// <param name="mustExist">
 		/// true if the repository must exist in order to be opened;
@@ -294,14 +295,14 @@ public class RepositoryCache {
 		Repository Open(bool mustExist);
 	}
 
-	public sealed class KeyLambda(System.Func<bool, Repository> body) : Key {
+	public sealed class KeyLambda(System.Func<bool, Repository> body) : IKey {
 		public Repository Open(bool a0) {
 			return body(a0);
 		}
 	}
 
 	/// <summary>Location of a Repository, using the standard java.io.File API.</summary>
-	public class FileKey : RepositoryCache.Key {
+	public class FileKey : RepositoryCache.IKey {
 		/// <summary>Obtain a pointer to an exact location on disk.</summary>
 		/// <param name="directory">location where the repository database is.</param>
 		/// <param name="fs">

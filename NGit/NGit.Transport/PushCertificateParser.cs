@@ -44,7 +44,8 @@ public class PushCertificateParser {
 	[Sharpen.JavaName("VERSION_0_1")] private const string Version0_1 = "0.1";
 
 	//$NON-NLS-1$
-	internal interface StringReader {
+	[Sharpen.JavaName("StringReader")]
+	internal interface IStringReader {
 		/// <returns>
 		/// the next string from the input, up to an optional newline, with
 		///         newline stripped if present
@@ -54,13 +55,13 @@ public class PushCertificateParser {
 		string Read();
 	}
 
-	internal sealed class StringReaderLambda(System.Func<string> body) : StringReader {
+	internal sealed class StringReaderLambda(System.Func<string> body) : IStringReader {
 		public string Read() {
 			return body();
 		}
 	}
 
-	internal class PacketLineReader : PushCertificateParser.StringReader {
+	internal class PacketLineReader : PushCertificateParser.IStringReader {
 		internal readonly PacketLineIn pckIn;
 
 		internal PacketLineReader(PacketLineIn pckIn) {
@@ -72,7 +73,7 @@ public class PushCertificateParser {
 		}
 	}
 
-	internal class StreamReader : PushCertificateParser.StringReader {
+	internal class StreamReader : PushCertificateParser.IStringReader {
 		internal readonly Reader reader;
 
 		internal StreamReader(Reader reader) {
@@ -122,7 +123,7 @@ public class PushCertificateParser {
 	/// <exception cref="PackProtocolException">if the certificate is malformed.</exception>
 	/// <exception cref="System.IO.IOException">if there was an error reading from the input.</exception>
 	public static PushCertificate FromString(string str) {
-		return FromReader(new global::Sharpen.StringReader(str));
+		return FromReader(new StringReader(str));
 	}
 
 	private bool received;
@@ -158,7 +159,7 @@ public class PushCertificateParser {
 
 	private readonly bool enabled;
 
-	private readonly NonceGenerator nonceGenerator;
+	private readonly INonceGenerator nonceGenerator;
 
 	private readonly List<ReceiveCommand> commands = new ArrayList<ReceiveCommand>();
 
@@ -271,7 +272,7 @@ public class PushCertificateParser {
 		return sentNonce;
 	}
 
-	private static string ParseHeader(PushCertificateParser.StringReader reader, string header) {
+	private static string ParseHeader(PushCertificateParser.IStringReader reader, string header) {
 		return ParseHeader(reader.Read(), header);
 	}
 
@@ -309,7 +310,7 @@ public class PushCertificateParser {
 		ReceiveHeader(new PushCertificateParser.PacketLineReader(pckIn), stateless);
 	}
 
-	private void ReceiveHeader(PushCertificateParser.StringReader reader, bool stateless) {
+	private void ReceiveHeader(PushCertificateParser.IStringReader reader, bool stateless) {
 		try {
 			try {
 				version = ParseHeader(reader, Version);
@@ -363,14 +364,14 @@ public class PushCertificateParser {
 	/// found, followed by <c>"push-cert-end"</c>.
 	/// </remarks>
 	public virtual void ReceiveSignature(PacketLineIn pckIn) {
-		PushCertificateParser.StringReader reader = new PushCertificateParser.PacketLineReader(pckIn);
+		PushCertificateParser.IStringReader reader = new PushCertificateParser.PacketLineReader(pckIn);
 		ReceiveSignature(reader);
 		if (!reader.Read().Equals(EndCert)) {
 			throw new PackProtocolException(JGitText.Get().pushCertificateInvalidSignature);
 		}
 	}
 
-	private void ReceiveSignature(PushCertificateParser.StringReader reader) {
+	private void ReceiveSignature(PushCertificateParser.IStringReader reader) {
 		received = true;
 		try {
 			StringBuilder sig = (new StringBuilder(BeginSignature)).Append('\n');

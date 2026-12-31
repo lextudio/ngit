@@ -13,8 +13,8 @@ using Sharpen;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using IO = NGit.Util.IO;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 using StringUtils = NGit.Util.StringUtils;
 
@@ -111,7 +111,7 @@ internal class OpenSshBinaryKrl {
 	/// <param name="key"><c>PublicKey</c> to check</param>
 	/// <returns><c>true</c> if the key was revoked, <c>false</c> otherwise</returns>
 	internal virtual bool IsRevoked(PublicKey key) {
-		if (key is OpenSshCertificate certificate) {
+		if (key is IOpenSshCertificate certificate) {
 			if (certificates.IsEmpty()) {
 				return false;
 			}
@@ -139,7 +139,7 @@ internal class OpenSshBinaryKrl {
 		return false;
 	}
 
-	private bool IsRevoked(OpenSshCertificate certificate, OpenSshBinaryKrl.CertificateRevocation revocations) {
+	private bool IsRevoked(IOpenSshCertificate certificate, OpenSshBinaryKrl.CertificateRevocation revocations) {
 		if (revocations == null) {
 			return false;
 		}

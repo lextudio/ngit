@@ -20,9 +20,9 @@ using ObjectId = NGit.ObjectId;
 /// index.
 /// </summary>
 /// <remarks>Creating an instance uses bucket sort on the entries in the forward index.</remarks>
-internal sealed class PackReverseIndexComputed : PackReverseIndex {
+internal sealed class PackReverseIndexComputed : IPackReverseIndex {
 	/// <summary>Index we were created from, and that has our ObjectId data.</summary>
-	private readonly PackIndex index;
+	private readonly IPackIndex index;
 
 	/// <summary>
 	/// The difference in offset between the start of an offset bucket and the
@@ -53,7 +53,7 @@ internal sealed class PackReverseIndexComputed : PackReverseIndex {
 	/// its entries.
 	/// </summary>
 	/// <param name="packIndex">forward index - entries to (reverse) index.</param>
-	internal PackReverseIndexComputed(PackIndex packIndex) {
+	internal PackReverseIndexComputed(IPackIndex packIndex) {
 		index = packIndex;
 		long rawCnt = index.GetObjectCount();
 		if (rawCnt + 1 > Integer.MAX_VALUE) {
@@ -72,7 +72,7 @@ internal sealed class PackReverseIndexComputed : PackReverseIndex {
 		long[] offsetsInIndexOrder = new long[cnt];
 		long maxOffset = 0;
 		int i = 0;
-		foreach (PackIndex.MutableEntry entry in index) {
+		foreach (IPackIndex.MutableEntry entry in index) {
 			long offset = entry.Offset;
 			offsetsInIndexOrder[i++] = offset;
 			if (offset > maxOffset) {

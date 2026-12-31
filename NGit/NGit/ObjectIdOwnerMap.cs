@@ -34,7 +34,7 @@ using Sharpen;
 /// as this implementation runs faster than the more general ObjectIdSubclassMap
 /// implementation.</para>
 /// </remarks>
-public class ObjectIdOwnerMap<V> : Iterable<V>, ObjectIdSet where V : ObjectIdOwnerMap.Entry {
+public class ObjectIdOwnerMap<V> : Iterable<V>, IObjectIdSet where V : ObjectIdOwnerMap.Entry {
 	/// <summary>Top level directory of the segments.</summary>
 	/// <remarks>
 	/// The low <c>bits</c> of the SHA-1 are used to select the segment from

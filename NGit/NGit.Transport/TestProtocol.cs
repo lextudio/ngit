@@ -44,9 +44,9 @@ public class TestProtocol<C> : TransportProtocol {
 		internal readonly TestProtocol<C> outer_;
 	}
 
-	internal readonly global::NGit.Transport.Resolver.UploadPackFactory<C> uploadPackFactory;
+	internal readonly global::NGit.Transport.Resolver.IUploadPackFactory<C> uploadPackFactory;
 
-	internal readonly global::NGit.Transport.Resolver.ReceivePackFactory<C> receivePackFactory;
+	internal readonly global::NGit.Transport.Resolver.IReceivePackFactory<C> receivePackFactory;
 
 	internal readonly HashMap<URIish, TestProtocol<C>.Handle> handles;
 
@@ -61,7 +61,7 @@ public class TestProtocol<C> : TransportProtocol {
 	///            <see cref="ReceivePack"/> used by all
 	///            connections from this protocol instance.
 	/// </param>
-	public TestProtocol(global::NGit.Transport.Resolver.UploadPackFactory<C> uploadPackFactory, global::NGit.Transport.Resolver.ReceivePackFactory<C> receivePackFactory) {
+	public TestProtocol(global::NGit.Transport.Resolver.IUploadPackFactory<C> uploadPackFactory, global::NGit.Transport.Resolver.IReceivePackFactory<C> receivePackFactory) {
 		this.uploadPackFactory = uploadPackFactory;
 		this.receivePackFactory = receivePackFactory;
 		this.handles = new HashMap<URIish, TestProtocol<C>.Handle>();
@@ -111,7 +111,7 @@ public class TestProtocol<C> : TransportProtocol {
 		}
 	}
 
-	internal class TransportInternal : Transport, PackTransport {
+	internal class TransportInternal : Transport, IPackTransport {
 		internal readonly TestProtocol<C>.Handle handle;
 
 		internal TransportInternal(TestProtocol<C> outer_, Repository local, URIish uri, TestProtocol<C>.Handle handle) : base(local, uri) {
@@ -120,7 +120,7 @@ public class TestProtocol<C> : TransportProtocol {
 		}
 
 		internal sealed class InternalFetchConnection_1 : InternalFetchConnection<C> {
-			internal InternalFetchConnection_1(TestProtocol<C>.TransportInternal outer_, PackTransport base0_, global::NGit.Transport.Resolver.UploadPackFactory<C> base1_, C base2_, Repository base3_) : base(base0_, base1_, base2_, base3_) {
+			internal InternalFetchConnection_1(TestProtocol<C>.TransportInternal outer_, IPackTransport base0_, global::NGit.Transport.Resolver.IUploadPackFactory<C> base1_, C base2_, Repository base3_) : base(base0_, base1_, base2_, base3_) {
 				this.outer_ = outer_;
 			}
 
@@ -131,12 +131,12 @@ public class TestProtocol<C> : TransportProtocol {
 			internal readonly TestProtocol<C>.TransportInternal outer_;
 		}
 
-		public override FetchConnection OpenFetch() {
+		public override IFetchConnection OpenFetch() {
 			handle.remote.IncrementOpen();
 			return new InternalFetchConnection_1(this, this, outer_.uploadPackFactory, handle.req, handle.remote);
 		}
 
-		public override PushConnection OpenPush() {
+		public override IPushConnection OpenPush() {
 			handle.remote.IncrementOpen();
 			return new InternalPushConnection<C>(this, outer_.receivePackFactory, handle.req, handle.remote);
 		}

@@ -16,6 +16,7 @@ using Constants = NGit.Constants;
 using DiffEntry = NGit.Diff.DiffEntry;
 using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NoHeadException = NGit.Api.Errors.NoHeadException;
@@ -23,7 +24,6 @@ using NullOutputStream = NGit.Util.Io.NullOutputStream;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
-using ProgressMonitor = NGit.ProgressMonitor;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 
 /// <summary>Show changes between commits, commit and working tree, etc.</summary>
@@ -49,7 +49,7 @@ public class DiffCommand : GitCommand<List<DiffEntry>> {
 
 	private string destinationPrefix;
 
-	private ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Constructor for DiffCommand</summary>
 	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
@@ -205,7 +205,7 @@ public class DiffCommand : GitCommand<List<DiffEntry>> {
 	/// <seealso cref="NullProgressMonitor"/>
 	/// <param name="monitor">a progress monitor</param>
 	/// <returns>this instance</returns>
-	public virtual DiffCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual DiffCommand SetProgressMonitor(IProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.Instance;
 		}

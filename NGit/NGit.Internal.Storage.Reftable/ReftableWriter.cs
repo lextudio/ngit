@@ -13,12 +13,12 @@ using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using LongList = NGit.Util.LongList;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 using PersonIdent = NGit.PersonIdent;
-using Ref = NGit.Ref;
 
 /// <summary>Writes a reftable formatted file.</summary>
 /// <remarks>
@@ -166,8 +166,8 @@ public class ReftableWriter {
 	/// <param name="refsToPack">references to sort and write.</param>
 	/// <returns><c>this</c></returns>
 	/// <exception cref="System.IO.IOException">if reftable cannot be written.</exception>
-	public virtual ReftableWriter SortAndWriteRefs(Collection<Ref> refsToPack) {
-		Iterator<BlockWriter.RefEntry> itr = refsToPack.Stream().Map<BlockWriter.RefEntry>(new FunctionLambda<Ref, BlockWriter.RefEntry>((r) => new BlockWriter.RefEntry(r, maxUpdateIndex - minUpdateIndex))).Sorted(new ComparatorLambda<BlockWriter.RefEntry>((a0_, a1_) => BlockWriter.Entry.Compare(a0_, a1_))).Iterator();
+	public virtual ReftableWriter SortAndWriteRefs(Collection<IRef> refsToPack) {
+		Iterator<BlockWriter.RefEntry> itr = refsToPack.Stream().Map<BlockWriter.RefEntry>(new FunctionLambda<IRef, BlockWriter.RefEntry>((r) => new BlockWriter.RefEntry(r, maxUpdateIndex - minUpdateIndex))).Sorted(new ComparatorLambda<BlockWriter.RefEntry>((a0_, a1_) => BlockWriter.Entry.Compare(a0_, a1_))).Iterator();
 		BlockWriter.RefEntry last = null;
 		while (itr.HasNext()) {
 			BlockWriter.RefEntry entry = itr.Next();
@@ -185,7 +185,7 @@ public class ReftableWriter {
 	/// <param name="ref">the reference to store.</param>
 	/// <exception cref="System.IO.IOException">if reftable cannot be written.</exception>
 	/// <remarks>References must be passed in sorted order.</remarks>
-	public virtual void WriteRef(Ref @ref) {
+	public virtual void WriteRef(IRef @ref) {
 		WriteRef(@ref, maxUpdateIndex);
 	}
 
@@ -197,7 +197,7 @@ public class ReftableWriter {
 	/// </param>
 	/// <exception cref="System.IO.IOException">if reftable cannot be written.</exception>
 	/// <remarks>References must be passed in sorted order.</remarks>
-	public virtual void WriteRef(Ref @ref, long updateIndex) {
+	public virtual void WriteRef(IRef @ref, long updateIndex) {
 		if (updateIndex < minUpdateIndex) {
 			throw new System.ArgumentException();
 		}
@@ -215,7 +215,7 @@ public class ReftableWriter {
 		throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().reftableRecordsMustIncrease, Strings.New(last.key, StandardCharsets.UTF_8), Strings.New(now.key, StandardCharsets.UTF_8)));
 	}
 
-	private void IndexRef(Ref @ref, long blockPos) {
+	private void IndexRef(IRef @ref, long blockPos) {
 		if (indexObjects && !@ref.IsSymbolic) {
 			IndexId(@ref.ObjectId, blockPos);
 			IndexId(@ref.PeeledObjectId, blockPos);

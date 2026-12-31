@@ -44,24 +44,24 @@ using NoClosingBracketException = NGit.Errors.NoClosingBracketException;
 /// Any character can be escaped by prepending it with a \
 /// </remarks>
 public class FileNameMatcher {
-	[Sharpen.JavaName("EMPTY_HEAD_LIST")] internal static readonly List<Head> EmptyHeadList = Collections.EmptyList<Head>();
+	[Sharpen.JavaName("EMPTY_HEAD_LIST")] internal static readonly List<IHead> EmptyHeadList = Collections.EmptyList<IHead>();
 
 	private static readonly Pattern characterClassStartPattern = Pattern.Compile("\\[[.:=]");
 
 	//$NON-NLS-1$
-	private List<Head> headsStartValue;
+	private List<IHead> headsStartValue;
 
-	private List<Head> heads;
+	private List<IHead> heads;
 
 	/// <summary>
 	/// {<c>extendStringToMatchByOneCharacter(char)</c> needs a list for the
 	/// new heads, allocating a new array would be bad for the performance, as
 	/// the method gets called very often.
 	/// </summary>
-	private List<Head> listForLocalUseage;
+	private List<IHead> listForLocalUseage;
 
 	/// <param name="headsStartValue">must be a list which will never be modified.</param>
-	private FileNameMatcher(List<Head> headsStartValue) : this(headsStartValue, headsStartValue) {
+	private FileNameMatcher(List<IHead> headsStartValue) : this(headsStartValue, headsStartValue) {
 	}
 
 	/// <param name="headsStartValue">must be a list which will never be modified.</param>
@@ -69,11 +69,11 @@ public class FileNameMatcher {
 	/// a list which will be cloned and then used as current head
 	///            list.
 	/// </param>
-	private FileNameMatcher(List<Head> headsStartValue, List<Head> heads) {
+	private FileNameMatcher(List<IHead> headsStartValue, List<IHead> heads) {
 		this.headsStartValue = headsStartValue;
-		this.heads = new ArrayList<Head>(heads.Size());
+		this.heads = new ArrayList<IHead>(heads.Size());
 		this.heads.AddAll(heads);
-		this.listForLocalUseage = new ArrayList<Head>(heads.Size());
+		this.listForLocalUseage = new ArrayList<IHead>(heads.Size());
 	}
 
 	/// <summary>Constructor for FileNameMatcher</summary>
@@ -98,9 +98,9 @@ public class FileNameMatcher {
 	public FileNameMatcher(FileNameMatcher other) : this(other.headsStartValue, other.heads) {
 	}
 
-	private static List<Head> CreateHeadsStartValues(string patternString, char? invalidWildgetCharacter) {
+	private static List<IHead> CreateHeadsStartValues(string patternString, char? invalidWildgetCharacter) {
 		List<AbstractHead> allHeads = ParseHeads(patternString, invalidWildgetCharacter);
-		List<Head> nextHeadsSuggestion = new ArrayList<Head>(2);
+		List<IHead> nextHeadsSuggestion = new ArrayList<IHead>(2);
 		nextHeadsSuggestion.Add(LastHead.Instance);
 		for (int i = allHeads.Size() - 1; i >= 0; i--) {
 			AbstractHead head = allHeads.Get(i);
@@ -114,7 +114,7 @@ public class FileNameMatcher {
 			}
 			else {
 				head.SetNewHeads(nextHeadsSuggestion);
-				nextHeadsSuggestion = new ArrayList<Head>(2);
+				nextHeadsSuggestion = new ArrayList<IHead>(2);
 				nextHeadsSuggestion.Add(head);
 			}
 		}
@@ -228,12 +228,12 @@ public class FileNameMatcher {
 	/// <param name="c">new character to append</param>
 	/// <returns>true to continue, false if the matcher can stop appending</returns>
 	private bool ExtendStringToMatchByOneCharacter(char c) {
-		List<Head> newHeads = listForLocalUseage;
+		List<IHead> newHeads = listForLocalUseage;
 		newHeads.Clear();
-		List<Head> lastAddedHeads = null;
+		List<IHead> lastAddedHeads = null;
 		for (int i = 0; i < heads.Size(); i++) {
-			Head head = heads.Get(i);
-			List<Head> headsToAdd = head.GetNextHeads(c);
+			IHead head = heads.Get(i);
+			List<IHead> headsToAdd = head.GetNextHeads(c);
 			// Why the next performance optimization isn't wrong:
 			// Some times two heads return the very same list.
 			// We save future effort if we don't add these heads again.
@@ -296,7 +296,7 @@ public class FileNameMatcher {
 	///         state of this matcher as reset and start point.
 	/// </returns>
 	public virtual FileNameMatcher CreateMatcherForSuffix() {
-		List<Head> copyOfHeads = new ArrayList<Head>(heads.Size());
+		List<IHead> copyOfHeads = new ArrayList<IHead>(heads.Size());
 		copyOfHeads.AddAll(heads);
 		return new FileNameMatcher(copyOfHeads);
 	}
@@ -307,9 +307,9 @@ public class FileNameMatcher {
 		if (heads.IsEmpty()) {
 			return false;
 		}
-		ListIterator<Head> headIterator = heads.ListIterator(heads.Size());
+		ListIterator<IHead> headIterator = heads.ListIterator(heads.Size());
 		while (headIterator.HasPrevious()) {
-			Head head = headIterator.Previous();
+			IHead head = headIterator.Previous();
 			if (head == LastHead.Instance) {
 				return true;
 			}
@@ -320,7 +320,7 @@ public class FileNameMatcher {
 	/// <summary>Whether a match can be appended</summary>
 	/// <returns>a boolean.</returns>
 	public virtual bool CanAppendMatch() {
-		foreach (Head head in heads) {
+		foreach (IHead head in heads) {
 			if (head != LastHead.Instance) {
 				return true;
 			}

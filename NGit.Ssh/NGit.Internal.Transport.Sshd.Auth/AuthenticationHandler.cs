@@ -16,10 +16,10 @@ using Sharpen;
 /// authentication protocol. Intended usage:
 /// </summary>
 /// <typeparam name="ParameterType">
-/// defining the parameter type for <see cref="AuthenticationHandler{ParameterType,TokenType}.SetParams"/>
+/// defining the parameter type for <see cref="IAuthenticationHandler{ParameterType,TokenType}.SetParams"/>
 /// </typeparam>
 /// <typeparam name="TokenType">
-/// defining the token type for <see cref="AuthenticationHandler{ParameterType,TokenType}.Token"/>
+/// defining the token type for <see cref="IAuthenticationHandler{ParameterType,TokenType}.Token"/>
 /// </typeparam>
 /// <remarks>
 /// <code>
@@ -39,10 +39,11 @@ using Sharpen;
 /// An <c>AuthenticationHandler</c> may be stateful and therefore is a
 /// <c>Closeable</c>.
 /// </remarks>
-public interface AuthenticationHandler<ParameterType, out TokenType> : Closeable {
+[Sharpen.JavaName("AuthenticationHandler")]
+public interface IAuthenticationHandler<ParameterType, out TokenType> : Closeable {
 	/// <summary>
 	/// Produces the initial authentication token that can be then retrieved via
-	/// <see cref="AuthenticationHandler{ParameterType,TokenType}.Token"/>.
+	/// <see cref="IAuthenticationHandler{ParameterType,TokenType}.Token"/>.
 	/// </summary>
 	/// <exception cref="System.Exception">if an error occurs</exception>
 	void Start();
@@ -52,8 +53,8 @@ public interface AuthenticationHandler<ParameterType, out TokenType> : Closeable
 	void Process();
 
 	/// <summary>
-	/// Sets the parameters for the next token generation via <see cref="AuthenticationHandler{ParameterType,TokenType}.Start"/> or
-	/// <see cref="AuthenticationHandler{ParameterType,TokenType}.Process"/>.
+	/// Sets the parameters for the next token generation via <see cref="IAuthenticationHandler{ParameterType,TokenType}.Start"/> or
+	/// <see cref="IAuthenticationHandler{ParameterType,TokenType}.Process"/>.
 	/// </summary>
 	/// <param name="input">to set, may be <c>null</c></param>
 	void SetParams(ParameterType input);

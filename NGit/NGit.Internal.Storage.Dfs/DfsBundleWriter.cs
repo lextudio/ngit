@@ -12,8 +12,8 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using BundleWriter = NGit.Transport.BundleWriter;
 using CachedPack = NGit.Internal.Storage.Pack.CachedPack;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 
 /// <summary>Writes <see cref="DfsRepository"/> to a Git bundle.</summary>
 public class DfsBundleWriter {
@@ -26,9 +26,9 @@ public class DfsBundleWriter {
 	/// This method try to avoid traversing the pack files as much as possible
 	/// and dumps all objects as-is to a Git bundle.
 	/// </remarks>
-	public static void WriteEntireRepositoryAsBundle(ProgressMonitor pm, OutputStream os, DfsRepository db) {
+	public static void WriteEntireRepositoryAsBundle(IProgressMonitor pm, OutputStream os, DfsRepository db) {
 		BundleWriter bw = new BundleWriter(db);
-		db.RefDatabase.GetRefs().ForEach(new ConsumerLambda<Ref>((arg0) => bw.Include(arg0)));
+		db.RefDatabase.GetRefs().ForEach(new ConsumerLambda<IRef>((arg0) => bw.Include(arg0)));
 		List<CachedPack> packs = new ArrayList<CachedPack>();
 		foreach (DfsPackFile p in db.ObjectDatabase.Packs) {
 			packs.Add(new DfsCachedPack(p));

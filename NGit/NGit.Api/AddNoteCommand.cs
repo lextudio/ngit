@@ -12,13 +12,13 @@ namespace NGit.Api;
 using Sharpen;
 using CommitBuilder = NGit.CommitBuilder;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using Note = NGit.Notes.Note;
 using NoteMap = NGit.Notes.NoteMap;
 using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
 using PersonIdent = NGit.PersonIdent;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
@@ -46,7 +46,7 @@ public class AddNoteCommand : GitCommand<Note> {
 			using (RevWalk walk = new RevWalk(repo))
 			using (ObjectInserter inserter = repo.NewObjectInserter())
 			{
-				Ref @ref = repo.FindRef(notesRef);
+				IRef @ref = repo.FindRef(notesRef);
 				// if we have a notes ref, use it
 				if (@ref != null) {
 					notesCommit = walk.ParseCommit(@ref.ObjectId);

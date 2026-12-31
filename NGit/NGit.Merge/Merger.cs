@@ -14,13 +14,13 @@ using Sharpen;
 using AbstractTreeIterator = NGit.Treewalk.AbstractTreeIterator;
 using AnyObjectId = NGit.AnyObjectId;
 using CanonicalTreeParser = NGit.Treewalk.CanonicalTreeParser;
+using IProgressMonitor = NGit.IProgressMonitor;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
 using NoMergeBaseException = NGit.Errors.NoMergeBaseException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
-using ProgressMonitor = NGit.ProgressMonitor;
 using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
@@ -59,7 +59,7 @@ public abstract class Merger {
 	protected internal RevTree[] sourceTrees;
 
 	/// <summary>A progress monitor.</summary>
-	protected internal ProgressMonitor monitor = NullProgressMonitor.Instance;
+	protected internal IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Create a new merge instance for a repository.</summary>
 	/// <param name="local">the repository this merger will read and write data on.</param>
@@ -275,7 +275,7 @@ public abstract class Merger {
 	/// Monitor to use, can be null to indicate no progress reporting
 	///            is desired.
 	/// </param>
-	public virtual void SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual void SetProgressMonitor(IProgressMonitor monitor) {
 		if (monitor == null) {
 			this.monitor = NullProgressMonitor.Instance;
 		}

@@ -15,6 +15,7 @@ using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
 using CoreConfig = NGit.CoreConfig;
 using FileUtils = NGit.Util.FileUtils;
+using ICommitGraph = NGit.Internal.Storage.Commitgraph.ICommitGraph;
 using IO = NGit.Internal.Util.IO;
 using JGitText = NGit.Internal.JGitText;
 using ObjectDatabase = NGit.ObjectDatabase;
@@ -44,11 +45,12 @@ using RepositoryCache = NGit.RepositoryCache;
 /// considered.</para>
 /// </remarks>
 public class ObjectDirectory : FileObjectDatabase {
-	internal interface TriFunctionThrowsException<A, A2, A3, R, E> where E : System.Exception {
+	[Sharpen.JavaName("TriFunctionThrowsException")]
+	internal interface ITriFunctionThrowsException<A, A2, A3, R, E> where E : System.Exception {
 		R Apply(A a, A2 a2, A3 a3);
 	}
 
-	internal sealed class TriFunctionThrowsExceptionLambda<A, A2, A3, R, E>(System.Func<A, A2, A3, R> body) : TriFunctionThrowsException<A, A2, A3, R, E> where E : System.Exception {
+	internal sealed class TriFunctionThrowsExceptionLambda<A, A2, A3, R, E>(System.Func<A, A2, A3, R> body) : ITriFunctionThrowsException<A, A2, A3, R, E> where E : System.Exception {
 		public R Apply(A a0, A2 a1, A3 a2) {
 			return body(a0, a1, a2);
 		}
@@ -198,12 +200,12 @@ public class ObjectDirectory : FileObjectDatabase {
 		}
 	}
 
-	public override Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph {
+	public override Optional<ICommitGraph> CommitGraph {
 		get {
 			if (config.Get<CoreConfig>(CoreConfig.Key).EnableCommitGraph()) {
-				return Optional.OfNullable<global::NGit.Internal.Storage.Commitgraph.CommitGraph>(fileCommitGraph.Get());
+				return Optional.OfNullable<ICommitGraph>(fileCommitGraph.Get());
 			}
-			return Optional.Empty<global::NGit.Internal.Storage.Commitgraph.CommitGraph>();
+			return Optional.Empty<ICommitGraph>();
 		}
 	}
 
@@ -425,7 +427,7 @@ public class ObjectDirectory : FileObjectDatabase {
 		return -1;
 	}
 
-	private R GetFromLocalObjectToPack<R>(WindowCursor curs, AnyObjectId objectId, ObjectDirectory.TriFunctionThrowsException<Pack, WindowCursor, LocalObjectToPack, R, System.IO.IOException> func) {
+	private R GetFromLocalObjectToPack<R>(WindowCursor curs, AnyObjectId objectId, ObjectDirectory.ITriFunctionThrowsException<Pack, WindowCursor, LocalObjectToPack, R, System.IO.IOException> func) {
 		if (objectId is LocalObjectToPack) {
 			LocalObjectToPack lotp = (LocalObjectToPack)objectId;
 			Pack pack = lotp.pack;

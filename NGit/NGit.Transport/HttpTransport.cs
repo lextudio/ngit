@@ -12,7 +12,7 @@
 namespace NGit.Transport;
 
 using Sharpen;
-using HttpConnectionFactory = NGit.Transport.Http.HttpConnectionFactory;
+using IHttpConnectionFactory = NGit.Transport.Http.IHttpConnectionFactory;
 using JDKHttpConnectionFactory = NGit.Transport.Http.JDKHttpConnectionFactory;
 using Repository = NGit.Repository;
 
@@ -22,26 +22,26 @@ using Repository = NGit.Repository;
 /// </summary>
 public abstract class HttpTransport : Transport {
 	/// <summary>factory for creating HTTP connections</summary>
-	protected internal static volatile HttpConnectionFactory connectionFactory = new JDKHttpConnectionFactory();
+	protected internal static volatile IHttpConnectionFactory connectionFactory = new JDKHttpConnectionFactory();
 
 	/// <summary>
-	/// Get the <see cref="HttpConnectionFactory"/>
+	/// Get the <see cref="IHttpConnectionFactory"/>
 	/// used to create new connections
 	/// </summary>
 	/// <returns>
-	/// the <see cref="HttpConnectionFactory"/>
+	/// the <see cref="IHttpConnectionFactory"/>
 	///         used to create new connections
 	/// </returns>
-	public static HttpConnectionFactory GetConnectionFactory() {
+	public static IHttpConnectionFactory GetConnectionFactory() {
 		return connectionFactory;
 	}
 
 	/// <summary>
-	/// Set the <see cref="HttpConnectionFactory"/> to
+	/// Set the <see cref="IHttpConnectionFactory"/> to
 	/// be used to create new connections
 	/// </summary>
 	/// <param name="cf">connection factory</param>
-	public static void SetConnectionFactory(HttpConnectionFactory cf) {
+	public static void SetConnectionFactory(IHttpConnectionFactory cf) {
 		connectionFactory = cf;
 	}
 

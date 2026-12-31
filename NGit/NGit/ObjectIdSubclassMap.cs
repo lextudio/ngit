@@ -27,7 +27,7 @@ using Sharpen;
 /// <see cref="ObjectIdOwnerMap{V}"/> is a more efficient
 /// implementation.</para>
 /// </remarks>
-public class ObjectIdSubclassMap<V> : Iterable<V>, ObjectIdSet where V : ObjectId {
+public class ObjectIdSubclassMap<V> : Iterable<V>, IObjectIdSet where V : ObjectId {
 	internal int size;
 
 	internal int grow;

@@ -26,11 +26,12 @@ using Sharpen;
 /// (for tags) the peeled target object id, i.e. the tag resolved recursively
 /// until a non-tag object is referenced.</para>
 /// </remarks>
-public interface Ref {
-	/// <summary>Location where a <see cref="Ref"/> is stored.</summary>
+[Sharpen.JavaName("Ref")]
+public interface IRef {
+	/// <summary>Location where a <see cref="IRef"/> is stored.</summary>
 	public class Storage : Sharpen.Enum {
 		/// <summary>The ref does not exist yet, updating it may create it.</summary>
-		/// <remarks>Creation is likely to choose <see cref="Ref.Storage.Loose"/> storage.</remarks>
+		/// <remarks>Creation is likely to choose <see cref="IRef.Storage.Loose"/> storage.</remarks>
 		[Sharpen.JavaName("NEW")] public static readonly Storage New = (Storage)new Storage(true, false).Init("NEW", 0);
 
 		/// <summary>The ref is stored in a file by itself.</summary>
@@ -44,7 +45,7 @@ public interface Ref {
 		/// </remarks>
 		[Sharpen.JavaName("PACKED")] public static readonly Storage Packed = (Storage)new Storage(false, true).Init("PACKED", 2);
 
-		/// <summary>The ref is both <see cref="Ref.Storage.Loose"/> and <see cref="Ref.Storage.Packed"/>.</summary>
+		/// <summary>The ref is both <see cref="IRef.Storage.Loose"/> and <see cref="IRef.Storage.Packed"/>.</summary>
 		/// <remarks>
 		/// Updating this ref requires only updating the loose file, but deletion
 		/// requires updating both the loose file and the packed refs file.
@@ -107,14 +108,14 @@ public interface Ref {
 	/// </remarks>
 	bool IsSymbolic { get; }
 
-	/// <summary>Traverse target references until <see cref="Ref.IsSymbolic"/> is false.</summary>
+	/// <summary>Traverse target references until <see cref="IRef.IsSymbolic"/> is false.</summary>
 	/// <value>the reference that actually stores the ObjectId value.</value>
 	/// <remarks>
 	/// <para>
-	/// If <see cref="Ref.IsSymbolic"/> is false, returns <c>this</c>.
+	/// If <see cref="IRef.IsSymbolic"/> is false, returns <c>this</c>.
 	/// </para><para>
-	/// If <see cref="Ref.IsSymbolic"/> is true, this method recursively traverses
-	/// <see cref="Ref.Target"/> until <see cref="Ref.IsSymbolic"/> returns false.
+	/// If <see cref="IRef.IsSymbolic"/> is true, this method recursively traverses
+	/// <see cref="IRef.Target"/> until <see cref="IRef.IsSymbolic"/> returns false.
 	/// </para><para>
 	/// This method is effectively
 	///
@@ -122,20 +123,20 @@ public interface Ref {
 	/// return isSymbolic() ? getTarget().getLeaf() : this;
 	/// </code></para>
 	/// </remarks>
-	Ref Leaf { get; }
+	IRef Leaf { get; }
 
 	/// <summary>Get the reference this reference points to, or <c>this</c>.</summary>
 	/// <value>the target reference, or <c>this</c>.</value>
 	/// <remarks>
 	/// <para>
-	/// If <see cref="Ref.IsSymbolic"/> is true this method returns the reference it
+	/// If <see cref="IRef.IsSymbolic"/> is true this method returns the reference it
 	/// directly names, which might not be the leaf reference, but could be
 	/// another symbolic reference.
 	/// </para><para>
 	/// If this is a leaf level reference that contains its own ObjectId,this
 	/// method returns <c>this</c>.</para>
 	/// </remarks>
-	Ref Target { get; }
+	IRef Target { get; }
 
 	/// <summary>Cached value of this ref.</summary>
 	/// <value>
@@ -163,7 +164,7 @@ public interface Ref {
 	/// The current storage model of a Ref may influence how the ref must be
 	/// updated or deleted from the repository.
 	/// </remarks>
-	Ref.Storage GetStorage();
+	IRef.Storage GetStorage();
 
 	/// <summary>
 	/// Indicator of the relative order between updates of a specific reference

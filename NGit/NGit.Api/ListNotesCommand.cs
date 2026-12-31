@@ -11,10 +11,10 @@ namespace NGit.Api;
 
 using Sharpen;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using Note = NGit.Notes.Note;
 using NoteMap = NGit.Notes.NoteMap;
-using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
@@ -35,7 +35,7 @@ public class ListNotesCommand : GitCommand<List<Note>> {
 		try {
 			using (RevWalk walk = new RevWalk(repo))
 			{
-				Ref @ref = repo.FindRef(notesRef);
+				IRef @ref = repo.FindRef(notesRef);
 				// if we have a notes ref, use it
 				if (@ref != null) {
 					RevCommit notesCommit = walk.ParseCommit(@ref.ObjectId);

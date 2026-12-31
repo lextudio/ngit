@@ -14,7 +14,7 @@ using JGitText = NGit.Internal.JGitText;
 
 /// <summary>
 /// The singleton <see cref="ShutdownHook"/> provides a means to register
-/// <see cref="ShutdownHook.Listener"/>s that are run when JGit is uninstalled, either
+/// <see cref="ShutdownHook.IListener"/>s that are run when JGit is uninstalled, either
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -37,7 +37,8 @@ public class ShutdownHook : Sharpen.Enum {
 	}
 
 	/// <summary>Object that needs to cleanup on shutdown.</summary>
-	public interface Listener {
+	[Sharpen.JavaName("Listener")]
+	public interface IListener {
 		/// <summary>Cleanup resources when JGit is shut down.</summary>
 		/// <remarks>
 		/// <para>
@@ -55,9 +56,15 @@ public class ShutdownHook : Sharpen.Enum {
 		/// See <c>Runtime.addShutdownHook</c> for more details.
 		/// </remarks>
 		void OnShutdown();
+
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : ShutdownHook.IListener {
+		public System.Action WhenShutdown { get; set; }
+		public void OnShutdown() => WhenShutdown?.Invoke();
+	}
 	}
 
-	public sealed class ListenerLambda(System.Action body) : Listener {
+	public sealed class ListenerLambda(System.Action body) : IListener {
 		public void OnShutdown() {
 			body();
 		}
@@ -65,7 +72,7 @@ public class ShutdownHook : Sharpen.Enum {
 
 	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(ShutdownHook));
 
-	private readonly Set<ShutdownHook.Listener> listeners = ConcurrentHashMap.NewKeySet<ShutdownHook.Listener>();
+	private readonly Set<ShutdownHook.IListener> listeners = ConcurrentHashMap.NewKeySet<ShutdownHook.IListener>();
 
 	private readonly AtomicBoolean shutdownInProgress = new AtomicBoolean();
 
@@ -98,10 +105,10 @@ public class ShutdownHook : Sharpen.Enum {
 	}
 
 	private void DoCleanup() {
-		listeners.ParallelStream().ForEach(new ConsumerLambda<ShutdownHook.Listener>((a0_) => this.Notify(a0_)));
+		listeners.ParallelStream().ForEach(new ConsumerLambda<ShutdownHook.IListener>((a0_) => this.Notify(a0_)));
 	}
 
-	private void Notify(ShutdownHook.Listener l) {
+	private void Notify(ShutdownHook.IListener l) {
 		Log.Debug(JGitText.Get().shutdownCleanup, l);
 		try {
 			l.OnShutdown();
@@ -117,11 +124,11 @@ public class ShutdownHook : Sharpen.Enum {
 	/// already in progress.
 	/// </summary>
 	/// <param name="l">
-	/// the object to call <see cref="ShutdownHook.Listener.OnShutdown"/> on when JGit
+	/// the object to call <see cref="ShutdownHook.IListener.OnShutdown"/> on when JGit
 	///            shuts down
 	/// </param>
 	/// <returns><c>true</c> if this object has been registered</returns>
-	public virtual bool Register(ShutdownHook.Listener l) {
+	public virtual bool Register(ShutdownHook.IListener l) {
 		if (shutdownInProgress.Get()) {
 			return listeners.Contains(l);
 		}
@@ -141,7 +148,7 @@ public class ShutdownHook : Sharpen.Enum {
 	///            shuts down
 	/// </param>
 	/// <returns><c>true</c> if this object is no longer registered</returns>
-	public virtual bool Unregister(ShutdownHook.Listener l) {
+	public virtual bool Unregister(ShutdownHook.IListener l) {
 		if (shutdownInProgress.Get()) {
 			return !listeners.Contains(l);
 		}

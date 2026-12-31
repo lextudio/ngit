@@ -14,12 +14,12 @@ using ConfigConstants = NGit.ConfigConstants;
 using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
 using Constants = NGit.Constants;
 using FileBasedConfig = NGit.Storage.File.FileBasedConfig;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NoFilepatternException = NGit.Api.Errors.NoFilepatternException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using PathFilter = NGit.Treewalk.Filter.PathFilter;
-using ProgressMonitor = NGit.ProgressMonitor;
 using StoredConfig = NGit.StoredConfig;
 using SubmoduleValidator = NGit.Internal.Submodule.SubmoduleValidator;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
@@ -40,7 +40,7 @@ public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, global:
 
 	private string uri;
 
-	private ProgressMonitor monitor;
+	private IProgressMonitor monitor;
 
 	/// <summary>Constructor for SubmoduleAddCommand.</summary>
 	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
@@ -76,9 +76,9 @@ public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, global:
 	/// this is set to <c>NullProgressMonitor</c>
 	/// </summary>
 	/// <seealso cref="NullProgressMonitor"/>
-	/// <param name="monitor">a <see cref="ProgressMonitor"/> object.</param>
+	/// <param name="monitor">a <see cref="IProgressMonitor"/> object.</param>
 	/// <returns>this command</returns>
-	public virtual SubmoduleAddCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual SubmoduleAddCommand SetProgressMonitor(IProgressMonitor monitor) {
 		this.monitor = monitor;
 		return this;
 	}

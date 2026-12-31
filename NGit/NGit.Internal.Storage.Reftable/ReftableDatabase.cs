@@ -11,11 +11,11 @@ namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
 using DfsReftableDatabase = NGit.Internal.Storage.Dfs.DfsReftableDatabase;
+using IRef = NGit.IRef;
+using IReflogReader = NGit.IReflogReader;
 using ObjectId = NGit.ObjectId;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
-using Ref = NGit.Ref;
 using RefDatabase = NGit.RefDatabase;
-using ReflogReader = NGit.ReflogReader;
 
 /// <summary>
 /// Operations on <see cref="MergedReftable"/> that is common to various reftable-using
@@ -58,7 +58,7 @@ public abstract class ReftableDatabase {
 	/// <returns>a ReflogReader for the given ref</returns>
 	/// <param name="refname">the name of the ref.</param>
 	/// <exception cref="System.IO.IOException">on I/O problems</exception>
-	public virtual ReflogReader GetReflogReader(string refname) {
+	public virtual IReflogReader GetReflogReader(string refname) {
 		@lock.Lock();
 		try {
 			return new ReftableReflogReader(@lock, Reader(), refname);
@@ -72,7 +72,7 @@ public abstract class ReftableDatabase {
 	/// <returns>a ReceiveCommand for the change from oldRef to newRef</returns>
 	/// <param name="oldRef">a ref</param>
 	/// <param name="newRef">a ref</param>
-	public static ReceiveCommand ToCommand(Ref oldRef, Ref newRef) {
+	public static ReceiveCommand ToCommand(IRef oldRef, IRef newRef) {
 		ObjectId oldId = ToId(oldRef);
 		ObjectId newId = ToId(newRef);
 		string name = oldRef != null ? oldRef.Name : newRef.Name;
@@ -99,7 +99,7 @@ public abstract class ReftableDatabase {
 		return new ReceiveCommand(oldId, newId, name);
 	}
 
-	private static ObjectId ToId(Ref @ref) {
+	private static ObjectId ToId(IRef @ref) {
 		if (@ref != null) {
 			ObjectId id = @ref.ObjectId;
 			if (id != null) {
@@ -185,11 +185,11 @@ public abstract class ReftableDatabase {
 	/// This method expects an unshortened reference name and does not search
 	/// using the standard search path.
 	/// </remarks>
-	public virtual Ref ExactRef(string name) {
+	public virtual IRef ExactRef(string name) {
 		@lock.Lock();
 		try {
 			Reftable table = Reader();
-			Ref @ref = table.ExactRef(name);
+			IRef @ref = table.ExactRef(name);
 			if (@ref != null && @ref.IsSymbolic) {
 				return table.Resolve(@ref);
 			}
@@ -207,15 +207,15 @@ public abstract class ReftableDatabase {
 	/// </param>
 	/// <returns>immutable list of refs whose names start with <c>prefix</c>.</returns>
 	/// <exception cref="System.IO.IOException">the reference space cannot be accessed.</exception>
-	public virtual List<Ref> GetRefsByPrefix(string prefix) {
-		List<Ref> all = new ArrayList<Ref>();
+	public virtual List<IRef> GetRefsByPrefix(string prefix) {
+		List<IRef> all = new ArrayList<IRef>();
 		@lock.Lock();
 		try {
 			Reftable table = Reader();
 			using (RefCursor rc = RefDatabase.All.Equals(prefix) ? table.AllRefs() : table.SeekRefsWithPrefix(prefix))
 			{
 				while (rc.Next()) {
-					Ref @ref = table.Resolve(rc.Ref);
+					IRef @ref = table.Resolve(rc.Ref);
 					if (@ref != null && @ref.ObjectId != null) {
 						all.Add(@ref);
 					}
@@ -225,7 +225,7 @@ public abstract class ReftableDatabase {
 		finally {
 			@lock.Unlock();
 		}
-		return Collections.UnmodifiableList<Ref>(all);
+		return Collections.UnmodifiableList<IRef>(all);
 	}
 
 	/// <summary>
@@ -239,11 +239,11 @@ public abstract class ReftableDatabase {
 	///         none of the strings in <c>excludes</c>.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">the reference space cannot be accessed.</exception>
-	public virtual List<Ref> GetRefsByPrefixWithExclusions(string include, Set<string> excludes) {
+	public virtual List<IRef> GetRefsByPrefixWithExclusions(string include, Set<string> excludes) {
 		if (excludes.IsEmpty()) {
 			return GetRefsByPrefix(include);
 		}
-		List<Ref> results = new ArrayList<Ref>();
+		List<IRef> results = new ArrayList<IRef>();
 		@lock.Lock();
 		try {
 			Reftable table = Reader();
@@ -252,7 +252,7 @@ public abstract class ReftableDatabase {
 			using (RefCursor rc = RefDatabase.All.Equals(include) ? table.AllRefs() : table.SeekRefsWithPrefix(include))
 			{
 				while (rc.Next()) {
-					Ref @ref = table.Resolve(rc.Ref);
+					IRef @ref = table.Resolve(rc.Ref);
 					if (@ref == null || @ref.ObjectId == null) {
 						continue;
 					}
@@ -272,7 +272,7 @@ public abstract class ReftableDatabase {
 		finally {
 			@lock.Unlock();
 		}
-		return Collections.UnmodifiableList<Ref>(results);
+		return Collections.UnmodifiableList<IRef>(results);
 	}
 
 	/// <summary>Whether there is a fast SHA1 to ref map</summary>
@@ -294,15 +294,15 @@ public abstract class ReftableDatabase {
 	/// </summary>
 	/// <param name="id"><see cref="ObjectId"/> to resolve</param>
 	/// <returns>
-	/// a <c>Set</c> of <see cref="Ref"/>s whose tips point to the provided
+	/// a <c>Set</c> of <see cref="IRef"/>s whose tips point to the provided
 	///         id.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">on I/O errors.</exception>
-	public virtual Set<Ref> GetTipsWithSha1(ObjectId id) {
+	public virtual Set<IRef> GetTipsWithSha1(ObjectId id) {
 		@lock.Lock();
 		try {
 			RefCursor cursor = Reader().ByObjectId(id);
-			Set<Ref> refs = new HashSet<Ref>();
+			Set<IRef> refs = new HashSet<IRef>();
 			while (cursor.Next()) {
 				refs.Add(cursor.Ref);
 			}

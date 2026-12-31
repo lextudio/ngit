@@ -10,8 +10,8 @@
 namespace NGit.Internal.Revwalk;
 
 using Sharpen;
-using BitmapIndex = NGit.BitmapIndex;
 using Constants = NGit.Constants;
+using IBitmapIndex = NGit.IBitmapIndex;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using RevFlag = NGit.Revwalk.RevFlag;
@@ -29,16 +29,16 @@ using RevWalk = NGit.Revwalk.RevWalk;
 /// there is good bitmap coverage.
 /// </remarks>
 public class AddToBitmapFilter : RevFilter {
-	private readonly BitmapIndex.BitmapBuilder bitmap;
+	private readonly IBitmapIndex.IBitmapBuilder bitmap;
 
 	/// <summary>Create a filter that adds visited commits to the given bitmap.</summary>
 	/// <param name="bitmap">bitmap to write visited commits to</param>
-	public AddToBitmapFilter(BitmapIndex.BitmapBuilder bitmap) {
+	public AddToBitmapFilter(IBitmapIndex.IBitmapBuilder bitmap) {
 		this.bitmap = bitmap;
 	}
 
 	public sealed override bool Include(RevWalk walker, RevCommit cmit) {
-		BitmapIndex.Bitmap visitedBitmap;
+		IBitmapIndex.IBitmap visitedBitmap;
 		if (bitmap.Contains(cmit)) {
 			// already included
 		}

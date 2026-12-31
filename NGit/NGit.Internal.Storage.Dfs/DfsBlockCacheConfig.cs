@@ -46,7 +46,7 @@ public class DfsBlockCacheConfig {
 
 	private Map<PackExt, int?> cacheHotMap;
 
-	private DfsBlockCacheConfig.IndexEventConsumer indexEventConsumer;
+	private DfsBlockCacheConfig.IIndexEventConsumer indexEventConsumer;
 
 	private List<DfsBlockCacheConfig.DfsBlockCachePackExtConfig> packExtCacheConfigurations;
 
@@ -238,14 +238,14 @@ public class DfsBlockCacheConfig {
 
 	/// <summary>Get the consumer of cache index events.</summary>
 	/// <returns>consumer of cache index events.</returns>
-	public virtual DfsBlockCacheConfig.IndexEventConsumer GetIndexEventConsumer() {
+	public virtual DfsBlockCacheConfig.IIndexEventConsumer GetIndexEventConsumer() {
 		return indexEventConsumer;
 	}
 
 	/// <summary>Set the consumer of cache index events.</summary>
 	/// <param name="indexEventConsumer">consumer of cache index events.</param>
 	/// <returns><c>this</c></returns>
-	public virtual DfsBlockCacheConfig SetIndexEventConsumer(DfsBlockCacheConfig.IndexEventConsumer indexEventConsumer) {
+	public virtual DfsBlockCacheConfig SetIndexEventConsumer(DfsBlockCacheConfig.IIndexEventConsumer indexEventConsumer) {
 		this.indexEventConsumer = indexEventConsumer;
 		return this;
 	}
@@ -341,7 +341,8 @@ public class DfsBlockCacheConfig {
 	}
 
 	/// <summary>Consumer of DfsBlockCache loading and eviction events for indexes.</summary>
-	public interface IndexEventConsumer {
+	[Sharpen.JavaName("IndexEventConsumer")]
+	public interface IIndexEventConsumer {
 		/// <summary>
 		/// Accept an event of an index requested. It could be loaded from either
 		/// cache or storage.
@@ -376,7 +377,7 @@ public class DfsBlockCacheConfig {
 		}
 	}
 
-	public sealed class IndexEventConsumerLambda(System.Action<int, bool, long, long, Duration> body) : IndexEventConsumer {
+	public sealed class IndexEventConsumerLambda(System.Action<int, bool, long, long, Duration> body) : IIndexEventConsumer {
 		public void AcceptRequestedEvent(int a0, bool a1, long a2, long a3, Duration a4) {
 			body(a0, a1, a2, a3, a4);
 		}

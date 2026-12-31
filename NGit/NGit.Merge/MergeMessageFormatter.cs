@@ -12,8 +12,8 @@ namespace NGit.Merge;
 using Sharpen;
 using ChangeIdUtil = NGit.Util.ChangeIdUtil;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using ObjectId = NGit.ObjectId;
-using Ref = NGit.Ref;
 using Repository = NGit.Repository;
 using StringUtils = NGit.Util.StringUtils;
 
@@ -24,7 +24,7 @@ public class MergeMessageFormatter {
 	/// <param name="refsToMerge">the refs which will be merged</param>
 	/// <param name="target">the branch ref which will be merged into</param>
 	/// <returns>merge commit message</returns>
-	public virtual string Format(List<Ref> refsToMerge, Ref target) {
+	public virtual string Format(List<IRef> refsToMerge, IRef target) {
 		StringBuilder sb = new StringBuilder();
 		sb.Append("Merge ");
 		//$NON-NLS-1$
@@ -33,7 +33,7 @@ public class MergeMessageFormatter {
 		List<string> tags = new ArrayList<string>();
 		List<string> commits = new ArrayList<string>();
 		List<string> others = new ArrayList<string>();
-		foreach (Ref @ref in refsToMerge) {
+		foreach (IRef @ref in refsToMerge) {
 			if (@ref.Name.StartsWithOrdinal(Constants.RHeads)) {
 				branches.Add("'" + Repository.ShortenRefName(@ref.Name) + "'");
 				//$NON-NLS-1$

@@ -10,15 +10,16 @@
 namespace NGit.Api;
 
 using Sharpen;
+using ISignatureVerifier = NGit.ISignatureVerifier;
 using RevObject = NGit.Revwalk.RevObject;
-using SignatureVerifier = NGit.SignatureVerifier;
 
 /// <summary>
 /// A <c>VerificationResult</c> describes the outcome of a signature
 /// verification.
 /// </summary>
 /// <seealso cref="VerifySignatureCommand"/>
-public interface VerificationResult {
+[Sharpen.JavaName("VerificationResult")]
+public interface IVerificationResult {
 	/// <summary>
 	/// If an error occurred during signature verification, this retrieves the
 	/// exception.
@@ -28,7 +29,7 @@ public interface VerificationResult {
 
 	/// <summary>Retrieves the signature verification result.</summary>
 	/// <value>the result, or <c>null</c> if none was computed</value>
-	SignatureVerifier.SignatureVerification Verification { get; }
+	ISignatureVerifier.SignatureVerification Verification { get; }
 
 	/// <summary>Retrieves the git object of which the signature was verified.</summary>
 	/// <value>the git object</value>

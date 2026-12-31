@@ -16,12 +16,12 @@ using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
 using Constants = NGit.Constants;
 using FS = NGit.Util.FS;
 using FileRepository = NGit.Internal.Storage.File.FileRepository;
+using IRepositoryBuilderFactory = NGit.IRepositoryBuilderFactory;
 using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using Repository = NGit.Repository;
 using RepositoryBuilder = NGit.RepositoryBuilder;
-using RepositoryBuilderFactory = NGit.RepositoryBuilderFactory;
 using StringUtils = NGit.Util.StringUtils;
 using SystemReader = NGit.Util.SystemReader;
 
@@ -36,7 +36,7 @@ public class InitCommand : Callable<Git> {
 
 	private FS fs;
 
-	private RepositoryBuilderFactory repositoryBuilderFactory;
+	private IRepositoryBuilderFactory repositoryBuilderFactory;
 
 	private string initialBranch;
 
@@ -194,7 +194,7 @@ public class InitCommand : Callable<Git> {
 	}
 
 	/// <summary>
-	/// Set the <see cref="RepositoryBuilderFactory"/> used to create the
+	/// Set the <see cref="IRepositoryBuilderFactory"/> used to create the
 	/// <see cref="BaseRepositoryBuilder"/> for the initialized repository.
 	/// </summary>
 	/// <param name="factory">
@@ -202,7 +202,7 @@ public class InitCommand : Callable<Git> {
 	///            <see cref="RepositoryBuilder"/>
 	/// </param>
 	/// <returns><c>this</c> (for chaining calls).</returns>
-	public virtual InitCommand SetRepositoryBuilderFactory(RepositoryBuilderFactory factory) {
+	public virtual InitCommand SetRepositoryBuilderFactory(IRepositoryBuilderFactory factory) {
 		this.repositoryBuilderFactory = factory;
 		return this;
 	}

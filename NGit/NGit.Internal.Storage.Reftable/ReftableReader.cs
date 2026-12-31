@@ -13,6 +13,8 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using BlockSource = NGit.Internal.Storage.Io.BlockSource;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
+using IReflogEntry = NGit.IReflogEntry;
 using JGitText = NGit.Internal.JGitText;
 using LongList = NGit.Util.LongList;
 using NB = NGit.Util.NB;
@@ -421,7 +423,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 
 		internal readonly bool prefix;
 
-		internal global::NGit.Ref @ref;
+		internal IRef @ref;
 
 		internal BlockReader block;
 
@@ -471,7 +473,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 			block = outer_.Seek(ReftableConstants.RefBlockType, byteBuffer.Array(), outer_.refIndex, 0, outer_.refEnd);
 		}
 
-		public override global::NGit.Ref Ref => @ref;
+		public override IRef Ref => @ref;
 
 		public override void Close() {
 			// Do nothing.
@@ -489,7 +491,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 
 		internal long updateIndex;
 
-		internal global::NGit.ReflogEntry entry;
+		internal IReflogEntry entry;
 
 		internal BlockReader block;
 
@@ -534,7 +536,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 
 		public override long UpdateIndex => updateIndex;
 
-		public override global::NGit.ReflogEntry ReflogEntry => entry;
+		public override IReflogEntry ReflogEntry => entry;
 
 		public override void Close() {
 			// Do nothing.
@@ -550,7 +552,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 
 		internal readonly ObjectId match;
 
-		internal global::NGit.Ref @ref;
+		internal IRef @ref;
 
 		internal int listIdx;
 
@@ -644,7 +646,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 			throw new System.NotSupportedException();
 		}
 
-		public override global::NGit.Ref Ref => @ref;
+		public override IRef Ref => @ref;
 
 		public override void Close() {
 			// Do nothing.

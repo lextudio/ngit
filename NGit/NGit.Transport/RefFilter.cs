@@ -10,7 +10,7 @@
 namespace NGit.Transport;
 
 using Sharpen;
-using Ref = NGit.Ref;
+using IRef = NGit.IRef;
 
 /// <summary>Filters the list of refs that are advertised to the client.</summary>
 /// <remarks>
@@ -22,18 +22,19 @@ using Ref = NGit.Ref;
 /// This can be used by applications to control visibility of certain refs based
 /// on a custom set of rules.</para>
 /// </remarks>
-public interface RefFilter {
+[Sharpen.JavaName("RefFilter")]
+public interface IRefFilter {
 	/// <summary>The default filter, allows all refs to be shown.</summary>
-	[Sharpen.JavaName("DEFAULT")] public static readonly RefFilter Default = new RefFilterLambda((refs) => refs);
+	[Sharpen.JavaName("DEFAULT")] public static readonly IRefFilter Default = new RefFilterLambda((refs) => refs);
 
 	/// <summary>Filters a <c>Map</c> of refs before it is advertised to the client.</summary>
 	/// <param name="refs">the refs which this method need to consider.</param>
 	/// <returns>the filtered map of refs.</returns>
-	Map<string, Ref> Filter(Map<string, Ref> refs);
+	Map<string, IRef> Filter(Map<string, IRef> refs);
 }
 
-public sealed class RefFilterLambda(System.Func<Map<string, Ref>, Map<string, Ref>> body) : RefFilter {
-	public Map<string, Ref> Filter(Map<string, Ref> a0) {
+public sealed class RefFilterLambda(System.Func<Map<string, IRef>, Map<string, IRef>> body) : IRefFilter {
+	public Map<string, IRef> Filter(Map<string, IRef> a0) {
 		return body(a0);
 	}
 }

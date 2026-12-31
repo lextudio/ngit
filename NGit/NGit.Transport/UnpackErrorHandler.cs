@@ -12,14 +12,15 @@ namespace NGit.Transport;
 using Sharpen;
 
 /// <summary>Exception handler for processing an incoming pack file.</summary>
-public interface UnpackErrorHandler {
+[Sharpen.JavaName("UnpackErrorHandler")]
+public interface IUnpackErrorHandler {
 	/// <summary>Handle an exception thrown while unpacking the pack file.</summary>
 	/// <param name="t">exception thrown</param>
 	/// <exception cref="System.IO.IOException">thrown when failed to write an error back to the client.</exception>
 	void HandleUnpackException(System.Exception t);
 }
 
-public sealed class UnpackErrorHandlerLambda(System.Action<System.Exception> body) : UnpackErrorHandler {
+public sealed class UnpackErrorHandlerLambda(System.Action<System.Exception> body) : IUnpackErrorHandler {
 	public void HandleUnpackException(System.Exception a0) {
 		body(a0);
 	}

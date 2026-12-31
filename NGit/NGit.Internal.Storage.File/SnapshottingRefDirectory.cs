@@ -11,8 +11,8 @@
 namespace NGit.Internal.Storage.File;
 
 using Sharpen;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using RefUpdate = NGit.RefUpdate;
 using RevWalk = NGit.Revwalk.RevWalk;
 
@@ -102,7 +102,7 @@ public class SnapshottingRefDirectory : RefDirectory {
 		return base.NewTemporaryUpdate();
 	}
 
-	internal override RefDirectoryUpdate CreateRefDirectoryUpdate(Ref @ref) {
+	internal override RefDirectoryUpdate CreateRefDirectoryUpdate(IRef @ref) {
 		return new SnapshottingRefDirectory.SnapshotRefDirectoryUpdate(this, @ref);
 	}
 
@@ -135,41 +135,44 @@ public class SnapshottingRefDirectory : RefDirectory {
 		}
 	}
 
-	internal interface SupplierThrowsException<out R, E> where E : System.Exception {
+	[Sharpen.JavaName("SupplierThrowsException")]
+	internal interface ISupplierThrowsException<out R, E> where E : System.Exception {
 		R Call();
 	}
 
-	internal sealed class SupplierThrowsExceptionLambda<R, E>(System.Func<R> body) : SupplierThrowsException<R, E> where E : System.Exception {
+	internal sealed class SupplierThrowsExceptionLambda<R, E>(System.Func<R> body) : ISupplierThrowsException<R, E> where E : System.Exception {
 		public R Call() {
 			return body();
 		}
 	}
 
-	internal interface FunctionThrowsException<A, R, E> where E : System.Exception {
+	[Sharpen.JavaName("FunctionThrowsException")]
+	internal interface IFunctionThrowsException<A, R, E> where E : System.Exception {
 		R Apply(A a);
 	}
 
-	internal sealed class FunctionThrowsExceptionLambda<A, R, E>(System.Func<A, R> body) : FunctionThrowsException<A, R, E> where E : System.Exception {
+	internal sealed class FunctionThrowsExceptionLambda<A, R, E>(System.Func<A, R> body) : IFunctionThrowsException<A, R, E> where E : System.Exception {
 		public R Apply(A a0) {
 			return body(a0);
 		}
 	}
 
-	internal interface TriConsumerThrowsException<A1, A2, A3, E> where E : System.Exception {
+	[Sharpen.JavaName("TriConsumerThrowsException")]
+	internal interface ITriConsumerThrowsException<A1, A2, A3, E> where E : System.Exception {
 		void Accept(A1 a1, A2 a2, A3 a3);
 	}
 
-	internal sealed class TriConsumerThrowsExceptionLambda<A1, A2, A3, E>(System.Action<A1, A2, A3> body) : TriConsumerThrowsException<A1, A2, A3, E> where E : System.Exception {
+	internal sealed class TriConsumerThrowsExceptionLambda<A1, A2, A3, E>(System.Action<A1, A2, A3> body) : ITriConsumerThrowsException<A1, A2, A3, E> where E : System.Exception {
 		public void Accept(A1 a0, A2 a1, A3 a2) {
 			body(a0, a1, a2);
 		}
 	}
 
-	private static T InvalidateSnapshotOnError<T>(SnapshottingRefDirectory.SupplierThrowsException<T, System.IO.IOException> f, SnapshottingRefDirectory refDb) {
+	private static T InvalidateSnapshotOnError<T>(SnapshottingRefDirectory.ISupplierThrowsException<T, System.IO.IOException> f, SnapshottingRefDirectory refDb) {
 		return InvalidateSnapshotOnError<object, T>(new SnapshottingRefDirectory.FunctionThrowsExceptionLambda<object, T, System.IO.IOException>((a) => f.Call()), null, refDb);
 	}
 
-	private static R InvalidateSnapshotOnError<A, R>(SnapshottingRefDirectory.FunctionThrowsException<A, R, System.IO.IOException> f, A a, SnapshottingRefDirectory refDb) {
+	private static R InvalidateSnapshotOnError<A, R>(SnapshottingRefDirectory.IFunctionThrowsException<A, R, System.IO.IOException> f, A a, SnapshottingRefDirectory refDb) {
 		try {
 			return f.Apply(a);
 		}
@@ -179,7 +182,7 @@ public class SnapshottingRefDirectory : RefDirectory {
 		}
 	}
 
-	private static void InvalidateSnapshotOnError<A1, A2, A3>(SnapshottingRefDirectory.TriConsumerThrowsException<A1, A2, A3, System.IO.IOException> f, A1 a1, A2 a2, A3 a3, SnapshottingRefDirectory refDb) {
+	private static void InvalidateSnapshotOnError<A1, A2, A3>(SnapshottingRefDirectory.ITriConsumerThrowsException<A1, A2, A3, System.IO.IOException> f, A1 a1, A2 a2, A3 a3, SnapshottingRefDirectory refDb) {
 		try {
 			f.Accept(a1, a2, a3);
 		}
@@ -190,7 +193,7 @@ public class SnapshottingRefDirectory : RefDirectory {
 	}
 
 	internal class SnapshotRefDirectoryUpdate : RefDirectoryUpdate {
-		internal SnapshotRefDirectoryUpdate(RefDirectory r, global::NGit.Ref @ref) : base(r, @ref) {
+		internal SnapshotRefDirectoryUpdate(RefDirectory r, IRef @ref) : base(r, @ref) {
 		}
 
 		public override RefUpdate.Result ForceUpdate() {
@@ -279,16 +282,16 @@ public class SnapshottingRefDirectory : RefDirectory {
 		internal SnapshotPackedBatchRefUpdate(RefDirectory refDb, bool shouldLockLooseRefs) : base(refDb, shouldLockLooseRefs) {
 		}
 
-		public override void Execute(RevWalk walk, ProgressMonitor monitor, List<string> options) {
-			SnapshottingRefDirectory.InvalidateSnapshotOnError<RevWalk, ProgressMonitor, List<string>>(new SnapshottingRefDirectory.TriConsumerThrowsExceptionLambda<RevWalk, ProgressMonitor, List<string>, System.IO.IOException>((a0_, a1_, a2_) => this.SuperExecute(a0_, a1_, a2_)), walk, monitor, options, RefDatabase);
+		public override void Execute(RevWalk walk, IProgressMonitor monitor, List<string> options) {
+			SnapshottingRefDirectory.InvalidateSnapshotOnError<RevWalk, IProgressMonitor, List<string>>(new SnapshottingRefDirectory.TriConsumerThrowsExceptionLambda<RevWalk, IProgressMonitor, List<string>, System.IO.IOException>((a0_, a1_, a2_) => this.SuperExecute(a0_, a1_, a2_)), walk, monitor, options, RefDatabase);
 		}
 
-		internal void SuperExecute(RevWalk walk, ProgressMonitor monitor, List<string> options) {
+		internal void SuperExecute(RevWalk walk, IProgressMonitor monitor, List<string> options) {
 			base.Execute(walk, monitor, options);
 		}
 
-		public override void Execute(RevWalk walk, ProgressMonitor monitor) {
-			SnapshottingRefDirectory.InvalidateSnapshotOnError<RevWalk, ProgressMonitor, object>(new SnapshottingRefDirectory.TriConsumerThrowsExceptionLambda<RevWalk, ProgressMonitor, object, System.IO.IOException>((rw, m, a3) => base.Execute(rw, m)), walk, monitor, null, RefDatabase);
+		public override void Execute(RevWalk walk, IProgressMonitor monitor) {
+			SnapshottingRefDirectory.InvalidateSnapshotOnError<RevWalk, IProgressMonitor, object>(new SnapshottingRefDirectory.TriConsumerThrowsExceptionLambda<RevWalk, IProgressMonitor, object, System.IO.IOException>((rw, m, a3) => base.Execute(rw, m)), walk, monitor, null, RefDatabase);
 		}
 
 		public override SnapshottingRefDirectory RefDatabase => (SnapshottingRefDirectory)base.RefDatabase;

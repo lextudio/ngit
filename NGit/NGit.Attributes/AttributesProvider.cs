@@ -12,12 +12,13 @@ namespace NGit.Attributes;
 using Sharpen;
 
 /// <summary>Interface for classes which provide git attributes</summary>
-public interface AttributesProvider {
+[Sharpen.JavaName("AttributesProvider")]
+public interface IAttributesProvider {
 	/// <summary>Get attributes</summary>
 	/// <value>the currently active attributes</value>
 	global::NGit.Attributes.Attributes Attributes { get; }
 }
 
-public sealed class AttributesProviderLambda(System.Func<Attributes> body) : AttributesProvider {
+public sealed class AttributesProviderLambda(System.Func<Attributes> body) : IAttributesProvider {
 	public Attributes Attributes => body();
 }

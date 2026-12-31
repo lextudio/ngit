@@ -24,7 +24,7 @@ using TransportException = NGit.Errors.TransportException;
 /// configuration settings, such as known hosts and private keys.
 /// </para>
 /// <para>
-/// A <see cref="RemoteSession"/> must be returned to the factory that created it.
+/// A <see cref="IRemoteSession"/> must be returned to the factory that created it.
 /// Callers are encouraged to retain the SshSessionFactory for the duration of
 /// the period they are using the session.
 /// </para>
@@ -107,7 +107,7 @@ public abstract class SshSessionFactory {
 	///         remote host given by the <c>uri</c>
 	/// </returns>
 	/// <exception cref="TransportException">if the session could not be created</exception>
-	public abstract RemoteSession GetSession(URIish uri, CredentialsProvider credentialsProvider, FS fs, int tms);
+	public abstract IRemoteSession GetSession(URIish uri, CredentialsProvider credentialsProvider, FS fs, int tms);
 
 	/// <summary>The name of the type of session factory.</summary>
 	/// <value>the name of the type of session factory.</value>
@@ -119,7 +119,7 @@ public abstract class SshSessionFactory {
 	///            <see cref="SshSessionFactory.GetSession"/>
 	///            method.
 	/// </param>
-	public virtual void ReleaseSession(RemoteSession session) {
+	public virtual void ReleaseSession(IRemoteSession session) {
 		session.Disconnect();
 	}
 }

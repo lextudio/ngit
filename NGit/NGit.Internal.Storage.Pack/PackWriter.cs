@@ -12,23 +12,24 @@ namespace NGit.Internal.Storage.Pack;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
-using AsyncRevObjectQueue = NGit.Revwalk.AsyncRevObjectQueue;
 using BasePackIndexWriter = NGit.Internal.Storage.File.BasePackIndexWriter;
 using BatchingProgressMonitor = NGit.BatchingProgressMonitor;
-using BitmapIndex = NGit.BitmapIndex;
 using BitmapObject = NGit.BitmapObject;
 using BitmapWalker = NGit.Revwalk.BitmapWalker;
 using Constants = NGit.Constants;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
-using DepthWalk = NGit.Revwalk.DepthWalk;
 using FilterSpec = NGit.Transport.FilterSpec;
+using IAsyncRevObjectQueue = NGit.Revwalk.IAsyncRevObjectQueue;
+using IBitmapIndex = NGit.IBitmapIndex;
+using IDepthWalk = NGit.Revwalk.IDepthWalk;
+using IObjectCountCallback = NGit.Transport.IObjectCountCallback;
+using IObjectIdSet = NGit.IObjectIdSet;
+using IProgressMonitor = NGit.IProgressMonitor;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
-using ObjectCountCallback = NGit.Transport.ObjectCountCallback;
 using ObjectId = NGit.ObjectId;
-using ObjectIdSet = NGit.ObjectIdSet;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
 using PackBitmapIndexBuilder = NGit.Internal.Storage.File.PackBitmapIndexBuilder;
@@ -37,7 +38,6 @@ using PackObjectSizeIndexWriter = NGit.Internal.Storage.File.PackObjectSizeIndex
 using PackReverseIndexWriter = NGit.Internal.Storage.File.PackReverseIndexWriter;
 using PackStatistics = NGit.Storage.Pack.PackStatistics;
 using PacketLineOut = NGit.Transport.PacketLineOut;
-using ProgressMonitor = NGit.ProgressMonitor;
 using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFlag = NGit.Revwalk.RevFlag;
@@ -78,7 +78,7 @@ using WriteAbortedException = NGit.Transport.WriteAbortedException;
 /// </para>
 /// <para>
 /// Class provide set of configurable options and
-/// <see cref="ProgressMonitor"/> support, as operations may take
+/// <see cref="IProgressMonitor"/> support, as operations may take
 /// a long time for big repositories. Deltas searching algorithm is NOT
 /// IMPLEMENTED yet - this implementation relies only on deltas and objects
 /// reuse.
@@ -153,7 +153,7 @@ public class PackWriter : AutoCloseable {
 	private List<ObjectToPack> edgeObjects = new global::NGit.Util.BlockList<ObjectToPack>();
 
 	// Objects the client is known to have already.
-	private BitmapIndex.BitmapBuilder haveObjects;
+	private IBitmapIndex.IBitmapBuilder haveObjects;
 
 	private List<CachedPack> cachedPacks = new ArrayList<CachedPack>(2);
 
@@ -161,16 +161,16 @@ public class PackWriter : AutoCloseable {
 
 	private Set<ObjectId> excludeFromBitmapSelection = None;
 
-	private ObjectIdSet[] excludeInPacks;
+	private IObjectIdSet[] excludeInPacks;
 
-	private ObjectIdSet excludeInPackLast;
+	private IObjectIdSet excludeInPackLast;
 
 	private global::Sharpen.Deflater myDeflater;
 
 	private readonly ObjectReader reader;
 
 	/// <summary><c>reader</c> recast to the reuse interface, if it supports it.</summary>
-	private readonly ObjectReuseAsIs reuseSupport;
+	private readonly IObjectReuseAsIs reuseSupport;
 
 	internal readonly PackConfig config;
 
@@ -226,7 +226,7 @@ public class PackWriter : AutoCloseable {
 
 	private CRC32 crc32;
 
-	private ObjectCountCallback callback;
+	private IObjectCountCallback callback;
 
 	private FilterSpec filterSpec = FilterSpec.NoFilter;
 
@@ -273,8 +273,8 @@ public class PackWriter : AutoCloseable {
 		Init_();
 		this.config = config;
 		this.reader = reader;
-		if (reader is ObjectReuseAsIs) {
-			reuseSupport = ((ObjectReuseAsIs)reader);
+		if (reader is IObjectReuseAsIs) {
+			reuseSupport = ((IObjectReuseAsIs)reader);
 		}
 		else {
 			reuseSupport = null;
@@ -297,7 +297,7 @@ public class PackWriter : AutoCloseable {
 	/// It should be set before calling
 	/// <see cref="PackWriter.WritePack"/>.
 	/// </remarks>
-	public virtual PackWriter SetObjectCountCallback(ObjectCountCallback callback) {
+	public virtual PackWriter SetObjectCountCallback(IObjectCountCallback callback) {
 		this.callback = callback;
 		return this;
 	}
@@ -539,7 +539,7 @@ public class PackWriter : AutoCloseable {
 			objCnt += objectsLists[Constants.ObjBlob].Size();
 			objCnt += objectsLists[Constants.ObjTag].Size();
 			foreach (CachedPack pack in cachedPacks) {
-				CachedPackUriProvider.PackInfo packInfo = packfileUriConfig.cachedPackUriProvider.GetInfo(pack, packfileUriConfig.protocolsSupported);
+				ICachedPackUriProvider.PackInfo packInfo = packfileUriConfig.cachedPackUriProvider.GetInfo(pack, packfileUriConfig.protocolsSupported);
 				if (packInfo == null) {
 					objCnt += pack.ObjectCount;
 				}
@@ -584,14 +584,14 @@ public class PackWriter : AutoCloseable {
 
 	/// <summary>Add a pack index whose contents should be excluded from the result.</summary>
 	/// <param name="idx">objects in this index will not be in the output pack.</param>
-	public virtual void ExcludeObjects(ObjectIdSet idx) {
+	public virtual void ExcludeObjects(IObjectIdSet idx) {
 		if (excludeInPacks == null) {
-			excludeInPacks = new ObjectIdSet[] { idx };
+			excludeInPacks = new IObjectIdSet[] { idx };
 			excludeInPackLast = idx;
 		}
 		else {
 			int cnt = excludeInPacks.Length;
-			ObjectIdSet[] newList = new ObjectIdSet[cnt + 1];
+			IObjectIdSet[] newList = new IObjectIdSet[cnt + 1];
 			JavaSystem.Arraycopy(excludeInPacks, 0, newList, 0, cnt);
 			newList[cnt] = idx;
 			excludeInPacks = newList;
@@ -655,7 +655,7 @@ public class PackWriter : AutoCloseable {
 	/// optimal order in output pack. Order is consistent with general git
 	/// in-pack rules: sort by object type, recency, path and delta-base first.
 	/// </remarks>
-	public virtual void PreparePack<T0_, T1_>(ProgressMonitor countingMonitor, Set<T0_> want, Set<T1_> have) where T0_ : ObjectId where T1_ : ObjectId {
+	public virtual void PreparePack<T0_, T1_>(IProgressMonitor countingMonitor, Set<T0_> want, Set<T1_> have) where T0_ : ObjectId where T1_ : ObjectId {
 		PreparePack(countingMonitor, want, have, None, None);
 	}
 
@@ -687,7 +687,7 @@ public class PackWriter : AutoCloseable {
 	/// shallow any more ("unshallow" commits as in <see cref="PackWriter.SetShallowPack"/>) from
 	/// the shallow set.
 	/// </remarks>
-	public virtual void PreparePack<T0_, T1_, T2_>(ProgressMonitor countingMonitor, Set<T0_> want, Set<T1_> have, Set<T2_> shallow) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
+	public virtual void PreparePack<T0_, T1_, T2_>(IProgressMonitor countingMonitor, Set<T0_> want, Set<T1_> have, Set<T2_> shallow) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
 		PreparePack(countingMonitor, want, have, shallow, None);
 	}
 
@@ -723,7 +723,7 @@ public class PackWriter : AutoCloseable {
 	/// shallow any more ("unshallow" commits as in <see cref="PackWriter.SetShallowPack"/>) from
 	/// the shallow set.
 	/// </remarks>
-	public virtual void PreparePack<T0_, T1_, T2_, T3_>(ProgressMonitor countingMonitor, Set<T0_> want, Set<T1_> have, Set<T2_> shallow, Set<T3_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId where T3_ : ObjectId {
+	public virtual void PreparePack<T0_, T1_, T2_, T3_>(IProgressMonitor countingMonitor, Set<T0_> want, Set<T1_> have, Set<T2_> shallow, Set<T3_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId where T3_ : ObjectId {
 		using (global::NGit.Revwalk.ObjectWalk ow = ObjectWalk)
 		{
 			ow.AssumeShallow(shallow);
@@ -731,7 +731,7 @@ public class PackWriter : AutoCloseable {
 		}
 	}
 
-	private global::NGit.Revwalk.ObjectWalk ObjectWalk => shallowPack ? new DepthWalk.ObjectWalk(reader, depth - 1) : new global::NGit.Revwalk.ObjectWalk(reader);
+	private global::NGit.Revwalk.ObjectWalk ObjectWalk => shallowPack ? new IDepthWalk.ObjectWalk(reader, depth - 1) : new global::NGit.Revwalk.ObjectWalk(reader);
 
 	/// <summary>
 	/// A visitation policy which uses the depth at which the object is seen to
@@ -739,7 +739,7 @@ public class PackWriter : AutoCloseable {
 	/// already been visited at this depth or shallower, it is not necessary to
 	/// re-visit at this depth.
 	/// </summary>
-	internal class DepthAwareVisitationPolicy : global::NGit.Revwalk.ObjectWalk.VisitationPolicy {
+	internal class DepthAwareVisitationPolicy : global::NGit.Revwalk.ObjectWalk.IVisitationPolicy {
 		internal readonly Map<ObjectId, int?> lowestDepthVisited = new HashMap<ObjectId, int?>();
 
 		internal readonly global::NGit.Revwalk.ObjectWalk walk;
@@ -788,11 +788,11 @@ public class PackWriter : AutoCloseable {
 	/// optimal order in output pack. Order is consistent with general git
 	/// in-pack rules: sort by object type, recency, path and delta-base first.
 	/// </remarks>
-	public virtual void PreparePack<T0_, T1_, T2_>(ProgressMonitor countingMonitor, global::NGit.Revwalk.ObjectWalk walk, Set<T0_> interestingObjects, Set<T1_> uninterestingObjects, Set<T2_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
+	public virtual void PreparePack<T0_, T1_, T2_>(IProgressMonitor countingMonitor, global::NGit.Revwalk.ObjectWalk walk, Set<T0_> interestingObjects, Set<T1_> uninterestingObjects, Set<T2_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
 		if (countingMonitor == null) {
 			countingMonitor = NullProgressMonitor.Instance;
 		}
-		if (shallowPack && !(walk is DepthWalk.ObjectWalk)) {
+		if (shallowPack && !(walk is IDepthWalk.ObjectWalk)) {
 			throw new System.ArgumentException(JGitText.Get().shallowPacksRequireDepthWalk);
 		}
 		if (filterSpec.TreeDepthLimit >= 0) {
@@ -871,7 +871,7 @@ public class PackWriter : AutoCloseable {
 	}
 
 	/// <summary>Create an index file to match the pack file just written.</summary>
-	/// <param name="iw">an <see cref="PackIndexWriter"/> instance to write the index</param>
+	/// <param name="iw">an <see cref="IPackIndexWriter"/> instance to write the index</param>
 	/// <exception cref="System.IO.IOException">the index data could not be written to the supplied stream.</exception>
 	/// <remarks>
 	/// <para>
@@ -881,7 +881,7 @@ public class PackWriter : AutoCloseable {
 	/// Writing an index is only required for local pack storage. Packs sent on
 	/// the network do not need to create an index.</para>
 	/// </remarks>
-	public virtual void WriteIndex(PackIndexWriter iw) {
+	public virtual void WriteIndex(IPackIndexWriter iw) {
 		if (IsIndexDisabled()) {
 			throw new System.IO.IOException(JGitText.Get().cachedPacksPreventsIndexCreation);
 		}
@@ -915,7 +915,7 @@ public class PackWriter : AutoCloseable {
 		}
 		long writeStart = JavaSystem.CurrentTimeMillis();
 		// We only need to populate the size of blobs
-		global::NGit.AsyncObjectSizeQueue<ObjectToPack> sizeQueue = reader.GetObjectSize<ObjectToPack>(objectsLists[Constants.ObjBlob], false);
+		global::NGit.IAsyncObjectSizeQueue<ObjectToPack> sizeQueue = reader.GetObjectSize<ObjectToPack>(objectsLists[Constants.ObjBlob], false);
 		try {
 			while (sizeQueue.Next()) {
 				ObjectToPack otp = sizeQueue.Current;
@@ -961,7 +961,7 @@ public class PackWriter : AutoCloseable {
 	/// <param name="bitmapIndexWriter">a writer to store the bitmap index in this object database</param>
 	/// <exception cref="System.IO.IOException">the index data could not be written using the supplied writer</exception>
 	/// <remarks>Called after <see cref="PackWriter.PrepareBitmapIndex"/>.</remarks>
-	public virtual void WriteBitmapIndex(PackBitmapIndexWriter bitmapIndexWriter) {
+	public virtual void WriteBitmapIndex(IPackBitmapIndexWriter bitmapIndexWriter) {
 		if (writeBitmaps == null) {
 			throw new System.IO.IOException(JGitText.Get().bitmapsMustBePrepared);
 		}
@@ -987,7 +987,7 @@ public class PackWriter : AutoCloseable {
 		return sortedByName;
 	}
 
-	private void BeginPhase(PackWriter.PackingPhase phase, ProgressMonitor monitor, long cnt) {
+	private void BeginPhase(PackWriter.PackingPhase phase, IProgressMonitor monitor, long cnt) {
 		state.phase = phase;
 		string task;
 		switch (phase.Ordinal()) {
@@ -1015,7 +1015,7 @@ public class PackWriter : AutoCloseable {
 		monitor.BeginTask(task, (int)cnt);
 	}
 
-	private void EndPhase(ProgressMonitor monitor) {
+	private void EndPhase(IProgressMonitor monitor) {
 		monitor.EndTask();
 	}
 
@@ -1033,7 +1033,7 @@ public class PackWriter : AutoCloseable {
 	/// </exception>
 	/// <exception cref="WriteAbortedException">
 	/// the write operation is aborted by
-	///             <see cref="ObjectCountCallback"/> .
+	///             <see cref="IObjectCountCallback"/> .
 	/// </exception>
 	/// <remarks>
 	/// <para>
@@ -1046,7 +1046,7 @@ public class PackWriter : AutoCloseable {
 	/// All reused objects data checksum (Adler32/CRC32) is computed and
 	/// validated against existing checksum.</para>
 	/// </remarks>
-	public virtual void WritePack(ProgressMonitor compressMonitor, ProgressMonitor writeMonitor, OutputStream packStream) {
+	public virtual void WritePack(IProgressMonitor compressMonitor, IProgressMonitor writeMonitor, OutputStream packStream) {
 		if (compressMonitor == null) {
 			compressMonitor = NullProgressMonitor.Instance;
 		}
@@ -1082,12 +1082,12 @@ public class PackWriter : AutoCloseable {
 			List<CachedPack> unwrittenCachedPacks;
 			if (packfileUriConfig != null) {
 				unwrittenCachedPacks = new ArrayList<CachedPack>();
-				CachedPackUriProvider p = packfileUriConfig.cachedPackUriProvider;
+				ICachedPackUriProvider p = packfileUriConfig.cachedPackUriProvider;
 				PacketLineOut o = packfileUriConfig.pckOut;
 				o.WriteString("packfile-uris\n");
 				//$NON-NLS-1$
 				foreach (CachedPack pack in cachedPacks) {
-					CachedPackUriProvider.PackInfo packInfo = p.GetInfo(pack, packfileUriConfig.protocolsSupported);
+					ICachedPackUriProvider.PackInfo packInfo = p.GetInfo(pack, packfileUriConfig.protocolsSupported);
 					if (packInfo != null) {
 						o.WriteString(packInfo.Hash + ' ' + packInfo.Uri + '\n');
 						stats.offloadedPackfiles += 1;
@@ -1171,7 +1171,7 @@ public class PackWriter : AutoCloseable {
 		instances.Remove(selfRef);
 	}
 
-	private void SearchForReuse(ProgressMonitor monitor) {
+	private void SearchForReuse(IProgressMonitor monitor) {
 		long cnt = 0;
 		cnt += objectsLists[Constants.ObjCommit].Size();
 		cnt += objectsLists[Constants.ObjTree].Size();
@@ -1210,7 +1210,7 @@ public class PackWriter : AutoCloseable {
 		}
 	}
 
-	private void SearchForReuse(ProgressMonitor monitor, List<ObjectToPack> list) {
+	private void SearchForReuse(IProgressMonitor monitor, List<ObjectToPack> list) {
 		pruneCurrentObjectList = false;
 		reuseSupport.SelectObjectRepresentation(this, monitor, list);
 		if (pruneCurrentObjectList) {
@@ -1242,7 +1242,7 @@ public class PackWriter : AutoCloseable {
 		}
 	}
 
-	private void SearchForDeltas(ProgressMonitor monitor) {
+	private void SearchForDeltas(IProgressMonitor monitor) {
 		// Commits and annotated tags tend to have too many differences to
 		// really benefit from delta compression. Consequently just don't
 		// bother examining those types here.
@@ -1272,7 +1272,7 @@ public class PackWriter : AutoCloseable {
 		//
 		long sizingStart = JavaSystem.CurrentTimeMillis();
 		BeginPhase(PackWriter.PackingPhase.GettingSizes, monitor, cnt);
-		global::NGit.AsyncObjectSizeQueue<ObjectToPack> sizeQueue = reader.GetObjectSize<ObjectToPack>(Arrays.AsList<ObjectToPack>(list).SubList(0, cnt), false);
+		global::NGit.IAsyncObjectSizeQueue<ObjectToPack> sizeQueue = reader.GetObjectSize<ObjectToPack>(Arrays.AsList<ObjectToPack>(list).SubList(0, cnt), false);
 		try {
 			long limit = JavaMath.Min(config.BigFileThreshold, Integer.MAX_VALUE);
 			for (; ; ) {
@@ -1390,7 +1390,7 @@ public class PackWriter : AutoCloseable {
 		reuseDeltas = old;
 	}
 
-	private void SearchForDeltas(ProgressMonitor monitor, ObjectToPack[] list, int cnt) {
+	private void SearchForDeltas(IProgressMonitor monitor, ObjectToPack[] list, int cnt) {
 		int threads = config.Threads;
 		if (threads == 0) {
 			threads = Runtime.GetRuntime().AvailableProcessors();
@@ -1403,7 +1403,7 @@ public class PackWriter : AutoCloseable {
 		}
 	}
 
-	private void SingleThreadDeltaSearch(ProgressMonitor monitor, ObjectToPack[] list, int cnt) {
+	private void SingleThreadDeltaSearch(IProgressMonitor monitor, ObjectToPack[] list, int cnt) {
 		long totalWeight = 0;
 		for (int i = 0; i < cnt; i++) {
 			ObjectToPack o = list[i];
@@ -1422,7 +1422,7 @@ public class PackWriter : AutoCloseable {
 		EndPhase(monitor);
 	}
 
-	private void ParallelDeltaSearch(ProgressMonitor monitor, ObjectToPack[] list, int cnt, int threads) {
+	private void ParallelDeltaSearch(IProgressMonitor monitor, ObjectToPack[] list, int cnt, int threads) {
 		DeltaCache dc = new ThreadSafeDeltaCache(config);
 		ThreadSafeProgressMonitor pm = new ThreadSafeProgressMonitor(monitor);
 		DeltaTask.Block taskBlock = new DeltaTask.Block(threads, config, reader, dc, pm, list, 0, cnt);
@@ -1707,15 +1707,15 @@ public class PackWriter : AutoCloseable {
 		@out.Write(packcsum);
 	}
 
-	private void FindObjectsToPack<T0_, T1_, T2_>(ProgressMonitor countingMonitor, global::NGit.Revwalk.ObjectWalk walker, Set<T0_> want, Set<T1_> have, Set<T2_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
+	private void FindObjectsToPack<T0_, T1_, T2_>(IProgressMonitor countingMonitor, global::NGit.Revwalk.ObjectWalk walker, Set<T0_> want, Set<T1_> have, Set<T2_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
 		long countingStart = JavaSystem.CurrentTimeMillis();
-		BeginPhase(PackWriter.PackingPhase.Counting, countingMonitor, ProgressMonitor.Unknown);
+		BeginPhase(PackWriter.PackingPhase.Counting, countingMonitor, IProgressMonitor.Unknown);
 		stats.interestingObjects = Collections.UnmodifiableSet<ObjectId>(new HashSet<ObjectId>(Collections.ListOf<ObjectId>(want)));
 		stats.uninterestingObjects = Collections.UnmodifiableSet<ObjectId>(new HashSet<ObjectId>(Collections.ListOf<ObjectId>(have)));
 		excludeFromBitmapSelection = Collections.SetOf<ObjectId>(noBitmaps);
 		canBuildBitmaps = config.BuildBitmaps && !shallowPack && have.IsEmpty() && createBitmaps;
 		if (!shallowPack && useBitmaps) {
-			BitmapIndex bitmapIndex = reader.BitmapIndex;
+			IBitmapIndex bitmapIndex = reader.BitmapIndex;
 			if (bitmapIndex != null) {
 				BitmapWalker bitmapWalker = new BitmapWalker(walker, bitmapIndex, countingMonitor);
 				FindObjectsToPackUsingBitmaps(bitmapWalker, want, have);
@@ -1748,7 +1748,7 @@ public class PackWriter : AutoCloseable {
 		List<RevTag> wantTags = new ArrayList<RevTag>(want.Size());
 		// Retrieve the RevWalk's versions of "want" and "have" objects to
 		// maintain any state previously set in the RevWalk.
-		AsyncRevObjectQueue q = walker.ParseAny<ObjectId>(all, true);
+		IAsyncRevObjectQueue q = walker.ParseAny<ObjectId>(all, true);
 		try {
 			for (; ; ) {
 				try {
@@ -1793,8 +1793,8 @@ public class PackWriter : AutoCloseable {
 				q.Release();
 			}
 		}
-		if (walker is DepthWalk.ObjectWalk) {
-			DepthWalk.ObjectWalk depthWalk = (DepthWalk.ObjectWalk)walker;
+		if (walker is IDepthWalk.ObjectWalk) {
+			IDepthWalk.ObjectWalk depthWalk = (IDepthWalk.ObjectWalk)walker;
 			foreach (RevObject obj in wantObjs) {
 				depthWalk.MarkRoot(obj);
 			}
@@ -1924,9 +1924,9 @@ public class PackWriter : AutoCloseable {
 	}
 
 	private void FindObjectsToPackUsingBitmaps<T0_, T1_>(BitmapWalker bitmapWalker, Set<T0_> want, Set<T1_> have) where T0_ : ObjectId where T1_ : ObjectId {
-		BitmapIndex.BitmapBuilder haveBitmap = bitmapWalker.FindObjects(have, null, true);
-		BitmapIndex.BitmapBuilder wantBitmap = bitmapWalker.FindObjects(want, haveBitmap, false);
-		BitmapIndex.BitmapBuilder needBitmap = wantBitmap.AndNot(haveBitmap);
+		IBitmapIndex.IBitmapBuilder haveBitmap = bitmapWalker.FindObjects(have, null, true);
+		IBitmapIndex.IBitmapBuilder wantBitmap = bitmapWalker.FindObjects(want, haveBitmap, false);
+		IBitmapIndex.IBitmapBuilder needBitmap = wantBitmap.AndNot(haveBitmap);
 		if (useCachedPacks && reuseSupport != null && !reuseValidate && (excludeInPacks == null || excludeInPacks.Length == 0)) {
 			cachedPacks.AddAll(reuseSupport.GetCachedPacksAndUpdate(needBitmap));
 		}
@@ -2047,7 +2047,7 @@ public class PackWriter : AutoCloseable {
 		if (excludeInPackLast.Contains(objectId)) {
 			return true;
 		}
-		foreach (ObjectIdSet idx in excludeInPacks) {
+		foreach (IObjectIdSet idx in excludeInPacks) {
 			if (idx.Contains(objectId)) {
 				excludeInPackLast = idx;
 				return true;
@@ -2176,7 +2176,7 @@ public class PackWriter : AutoCloseable {
 	/// out the new bitmaps with
 	/// <see cref="PackWriter.WriteBitmapIndex"/>.</para>
 	/// </remarks>
-	public virtual bool PrepareBitmapIndex(ProgressMonitor pm) {
+	public virtual bool PrepareBitmapIndex(IProgressMonitor pm) {
 		if (!canBuildBitmaps || ObjectCount > Integer.MAX_VALUE || !cachedPacks.IsEmpty()) {
 			return false;
 		}
@@ -2329,7 +2329,7 @@ public class PackWriter : AutoCloseable {
 
 		internal readonly Collection<string> protocolsSupported;
 
-		internal readonly CachedPackUriProvider cachedPackUriProvider;
+		internal readonly ICachedPackUriProvider cachedPackUriProvider;
 
 		/// <param name="pckOut">
 		/// where to write "packfile-uri" lines to (should
@@ -2341,7 +2341,7 @@ public class PackWriter : AutoCloseable {
 		/// provider of URIs corresponding
 		///     to cached packs
 		/// </param>
-		public PackfileUriConfig(PacketLineOut pckOut, Collection<string> protocolsSupported, CachedPackUriProvider cachedPackUriProvider) {
+		public PackfileUriConfig(PacketLineOut pckOut, Collection<string> protocolsSupported, ICachedPackUriProvider cachedPackUriProvider) {
 			this.pckOut = pckOut;
 			this.protocolsSupported = protocolsSupported;
 			this.cachedPackUriProvider = cachedPackUriProvider;

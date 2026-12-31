@@ -12,9 +12,9 @@ namespace NGit.Transport;
 
 using Sharpen;
 using IO = NGit.Util.IO;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitText = NGit.Internal.JGitText;
 using PackProtocolException = NGit.Errors.PackProtocolException;
-using ProgressMonitor = NGit.ProgressMonitor;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using TransportException = NGit.Errors.TransportException;
 
@@ -51,7 +51,7 @@ public class SideBandInputStream : InputStream {
 
 	private readonly PacketLineIn pckIn;
 
-	private readonly ProgressMonitor monitor;
+	private readonly IProgressMonitor monitor;
 
 	private readonly Writer messages;
 
@@ -70,7 +70,7 @@ public class SideBandInputStream : InputStream {
 
 	private int available;
 
-	internal SideBandInputStream(InputStream @in, ProgressMonitor progress, Writer messageStream, OutputStream outputStream) {
+	internal SideBandInputStream(InputStream @in, IProgressMonitor progress, Writer messageStream, OutputStream outputStream) {
 		rawIn = @in;
 		pckIn = new PacketLineIn(rawIn);
 		monitor = progress;
@@ -184,7 +184,7 @@ public class SideBandInputStream : InputStream {
 			if (!currentTask.Equals(taskname)) {
 				currentTask = taskname;
 				lastCnt = 0;
-				BeginTask(ProgressMonitor.Unknown);
+				BeginTask(IProgressMonitor.Unknown);
 			}
 			int cnt = Integer.ParseInt(matcher.Group(2));
 			monitor.Update(cnt - lastCnt);

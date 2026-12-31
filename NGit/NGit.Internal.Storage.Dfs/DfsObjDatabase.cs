@@ -14,14 +14,14 @@ using AnyObjectId = NGit.AnyObjectId;
 using BasePackIndexWriter = NGit.Internal.Storage.File.BasePackIndexWriter;
 using ConfigConstants = NGit.ConfigConstants;
 using CountingOutputStream = NGit.Util.Io.CountingOutputStream;
+using IPackBitmapIndexWriter = NGit.Internal.Storage.Pack.IPackBitmapIndexWriter;
+using IPackIndexWriter = NGit.Internal.Storage.Pack.IPackIndexWriter;
 using ObjectDatabase = NGit.ObjectDatabase;
 using ObjectInserter = NGit.ObjectInserter;
 using ObjectReader = NGit.ObjectReader;
-using PackBitmapIndexWriter = NGit.Internal.Storage.Pack.PackBitmapIndexWriter;
 using PackBitmapIndexWriterLambda = NGit.Internal.Storage.Pack.PackBitmapIndexWriterLambda;
 using PackBitmapIndexWriterV1 = NGit.Internal.Storage.File.PackBitmapIndexWriterV1;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
-using PackIndexWriter = NGit.Internal.Storage.Pack.PackIndexWriter;
 using PackIndexWriterLambda = NGit.Internal.Storage.Pack.PackIndexWriterLambda;
 
 /// <summary>
@@ -358,7 +358,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	/// </remarks>
 	protected internal virtual void CommitPack(Collection<DfsPackDescription> desc, Collection<DfsPackDescription> replaces) {
 		CommitPackImpl(desc, replaces);
-		Repository.FireEvent<DfsPacksChangedListener>(new DfsPacksChangedEvent());
+		Repository.FireEvent<IDfsPacksChangedListener>(new DfsPacksChangedEvent());
 	}
 
 	/// <summary>Implementation of pack commit.</summary>
@@ -417,7 +417,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	/// <returns>channel to read the file.</returns>
 	/// <exception cref="System.IO.FileNotFoundException">the file does not exist.</exception>
 	/// <exception cref="System.IO.IOException">the file cannot be opened.</exception>
-	protected internal abstract ReadableChannel OpenFile(DfsPackDescription desc, PackExt ext);
+	protected internal abstract IReadableChannel OpenFile(DfsPackDescription desc, PackExt ext);
 
 	/// <summary>Open a pack, pack index, or other related file for writing.</summary>
 	/// <param name="desc">
@@ -515,7 +515,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 				}
 			} while (!packList.CompareAndSet(o, n));
 		}
-		Repository.FireEvent<DfsPacksChangedListener>(new DfsPacksChangedEvent());
+		Repository.FireEvent<IDfsPacksChangedListener>(new DfsPacksChangedEvent());
 		return n;
 	}
 
@@ -691,7 +691,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	/// when some I/O problem occurs while creating or writing to
 	///             output stream
 	/// </exception>
-	public virtual PackBitmapIndexWriter GetPackBitmapIndexWriter(DfsPackDescription pack) {
+	public virtual IPackBitmapIndexWriter GetPackBitmapIndexWriter(DfsPackDescription pack) {
 		return new PackBitmapIndexWriterLambda((bitmaps, packDataChecksum) => {
 			using (DfsOutputStream @out = WriteFile(pack, PackExt.BitmapIndex))
 			{
@@ -713,12 +713,12 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	/// when some I/O problem occurs while creating or writing to
 	///             output stream
 	/// </exception>
-	public virtual PackIndexWriter GetPackIndexWriter(DfsPackDescription pack, int indexVersion) {
+	public virtual IPackIndexWriter GetPackIndexWriter(DfsPackDescription pack, int indexVersion) {
 		return new PackIndexWriterLambda((objectsToStore, packDataChecksum) => {
 			using (DfsOutputStream @out = WriteFile(pack, PackExt.Index))
 			using (CountingOutputStream cnt = new CountingOutputStream(@out))
 			{
-				PackIndexWriter iw = BasePackIndexWriter.CreateVersion(cnt, indexVersion);
+				IPackIndexWriter iw = BasePackIndexWriter.CreateVersion(cnt, indexVersion);
 				iw.Write(objectsToStore, packDataChecksum);
 				pack.AddFileExt(PackExt.Index);
 				pack.SetFileSize(PackExt.Index, cnt.Count);

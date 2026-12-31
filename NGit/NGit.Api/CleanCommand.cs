@@ -14,10 +14,10 @@ using Sharpen;
 using Constants = NGit.Constants;
 using FS = NGit.Util.FS;
 using FileUtils = NGit.Util.FileUtils;
+using IWorkingTreeModifiedListener = NGit.Events.IWorkingTreeModifiedListener;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using Paths = NGit.Util.Paths;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
-using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
 /// <summary>Remove untracked files from the working tree</summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-clean.html"/>
@@ -79,7 +79,7 @@ public class CleanCommand : GitCommand<Set<string>> {
 		}
 		finally {
 			if (!dryRun && !files.IsEmpty()) {
-				repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(null, files));
+				repo.FireEvent<IWorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(null, files));
 			}
 		}
 		return files;

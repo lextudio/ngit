@@ -11,14 +11,14 @@
 namespace NGit.Transport;
 
 using Sharpen;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using NoRemoteRepositoryException = NGit.Errors.NoRemoteRepositoryException;
 using NotSupportedException = NGit.Errors.NotSupportedException;
 using ObjectId = NGit.ObjectId;
 using PackProtocolException = NGit.Errors.PackProtocolException;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using TooLargeObjectInPackException = NGit.Errors.TooLargeObjectInPackException;
 using TooLargePackException = NGit.Errors.TooLargePackException;
 using TransportException = NGit.Errors.TransportException;
@@ -43,7 +43,7 @@ using TransportException = NGit.Errors.TransportException;
 /// <see cref="BasePackConnection.ReadAdvertisedRefs"/> methods in constructor or before any use. They
 /// should also handle resources releasing in <c>close()</c> method if needed.</para>
 /// </remarks>
-public abstract class BasePackPushConnection : BasePackConnection, PushConnection {
+public abstract class BasePackPushConnection : BasePackConnection, IPushConnection {
 	/// <summary>The client expects a status report after the server processes the pack.</summary>
 	[Sharpen.JavaName("CAPABILITY_REPORT_STATUS")] public const string CapabilityReportStatus = "report-status";
 
@@ -89,18 +89,18 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 
 	/// <summary>Create a new connection to push using the native git transport.</summary>
 	/// <param name="packTransport">the transport.</param>
-	public BasePackPushConnection(PackTransport packTransport) : base(packTransport) {
+	public BasePackPushConnection(IPackTransport packTransport) : base(packTransport) {
 		thinPack = transport.IsPushThin;
 		atomic = transport.IsPushAtomic;
 		pushOptions = transport.PushOptions;
 		useBitmaps = transport.IsPushUseBitmaps;
 	}
 
-	public virtual void Push(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates) {
+	public virtual void Push(IProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates) {
 		Push(monitor, refUpdates, null);
 	}
 
-	public virtual void Push(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates, OutputStream outputStream) {
+	public virtual void Push(IProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates, OutputStream outputStream) {
 		MarkStartedOperation();
 		DoPush(monitor, refUpdates, outputStream);
 	}
@@ -137,7 +137,7 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 	/// <param name="refUpdates">update commands to be applied to the remote repository.</param>
 	/// <param name="outputStream">output stream to write sideband messages to</param>
 	/// <exception cref="TransportException">if any exception occurs.</exception>
-	protected internal virtual void DoPush(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates, OutputStream outputStream) {
+	protected internal virtual void DoPush(IProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates, OutputStream outputStream) {
 		System.Exception suppressedThrowable = null;
 		try {
 			WriteCommands(refUpdates.Values(), monitor, outputStream);
@@ -196,7 +196,7 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 		}
 	}
 
-	private void WriteCommands(Collection<RemoteRefUpdate> refUpdates, ProgressMonitor monitor, OutputStream outputStream) {
+	private void WriteCommands(Collection<RemoteRefUpdate> refUpdates, IProgressMonitor monitor, OutputStream outputStream) {
 		string capabilities = EnableCapabilities(monitor, outputStream);
 		if (atomic && !capableAtomic) {
 			throw new TransportException(uri, JGitText.Get().atomicPushNotSupported);
@@ -212,7 +212,7 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 			StringBuilder sb = new StringBuilder();
 			ObjectId oldId = rru.ExpectedOldObjectId;
 			if (oldId == null) {
-				Ref advertised = GetRef(rru.RemoteName);
+				IRef advertised = GetRef(rru.RemoteName);
 				oldId = advertised != null ? advertised.ObjectId : null;
 				if (oldId == null) {
 					oldId = ObjectId.ZeroId();
@@ -247,7 +247,7 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 		pckOut.End();
 	}
 
-	private string EnableCapabilities(ProgressMonitor monitor, OutputStream outputStream) {
+	private string EnableCapabilities(IProgressMonitor monitor, OutputStream outputStream) {
 		StringBuilder line = new StringBuilder();
 		if (atomic) {
 			capableAtomic = WantCapability(line, GitProtocolConstants.CapabilityAtomic);
@@ -270,12 +270,12 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 		return line.ToString();
 	}
 
-	private void WritePack(Map<string, RemoteRefUpdate> refUpdates, ProgressMonitor monitor) {
+	private void WritePack(Map<string, RemoteRefUpdate> refUpdates, IProgressMonitor monitor) {
 		Set<ObjectId> remoteObjects = new HashSet<ObjectId>();
 		Set<ObjectId> newObjects = new HashSet<ObjectId>();
 		using (PackWriter writer = new PackWriter(transport.PackConfig, local.NewObjectReader()))
 		{
-			foreach (Ref r in Refs) {
+			foreach (IRef r in Refs) {
 				// only add objects that we actually have
 				ObjectId oid = r.ObjectId;
 				if (local.ObjectDatabase.Has(oid)) {

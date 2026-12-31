@@ -15,6 +15,8 @@ using Config = NGit.Config;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
 using DetachedHeadException = NGit.Api.Errors.DetachedHeadException;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using InvalidRemoteException = NGit.Api.Errors.InvalidRemoteException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
@@ -23,7 +25,6 @@ using NotSupportedException = NGit.Errors.NotSupportedException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using PushConfig = NGit.Transport.PushConfig;
 using PushResult = NGit.Transport.PushResult;
-using Ref = NGit.Ref;
 using RefLeaseSpec = NGit.Transport.RefLeaseSpec;
 using RefSpec = NGit.Transport.RefSpec;
 using RemoteConfig = NGit.Transport.RemoteConfig;
@@ -46,7 +47,7 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 
 	private readonly Map<string, RefLeaseSpec> refLeaseSpecs;
 
-	private global::NGit.ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	private string receivePack = RemoteConfig.DefaultReceivePack;
 
@@ -155,7 +156,7 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 		if (remoteName != null) {
 			return remoteName;
 		}
-		Ref head = repo.ExactRef(Constants.Head);
+		IRef head = repo.ExactRef(Constants.Head);
 		string effectiveRemote = null;
 		BranchConfig branchCfg = null;
 		if (head != null && head.IsSymbolic) {
@@ -177,7 +178,7 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 
 	private string CurrentBranch {
 		get {
-			Ref head = repo.ExactRef(Constants.Head);
+			IRef head = repo.ExactRef(Constants.Head);
 			if (head != null && head.IsSymbolic) {
 				return head.Leaf.Name;
 			}
@@ -317,16 +318,16 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 
 	/// <summary>Get the progress monitor</summary>
 	/// <value>the progress monitor for the push operation</value>
-	public virtual global::NGit.ProgressMonitor ProgressMonitor => monitor;
+	public virtual IProgressMonitor ProgressMonitor => monitor;
 
 	/// <summary>
 	/// The progress monitor associated with the push operation. By default, this
 	/// is set to <c>NullProgressMonitor</c>
 	/// </summary>
 	/// <seealso cref="NullProgressMonitor"/>
-	/// <param name="monitor">a <see cref="global::NGit.ProgressMonitor"/></param>
+	/// <param name="monitor">a <see cref="IProgressMonitor"/></param>
 	/// <returns><c>this</c></returns>
-	public virtual PushCommand SetProgressMonitor(global::NGit.ProgressMonitor monitor) {
+	public virtual PushCommand SetProgressMonitor(IProgressMonitor monitor) {
 		CheckCallable();
 		if (monitor == null) {
 			monitor = NullProgressMonitor.Instance;
@@ -425,7 +426,7 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 	/// <summary>Add a reference to push.</summary>
 	/// <param name="ref">the source reference. The remote name will match.</param>
 	/// <returns><c>this</c>.</returns>
-	public virtual PushCommand Add(Ref @ref) {
+	public virtual PushCommand Add(IRef @ref) {
 		refSpecs.Add(new RefSpec(@ref.Leaf.Name));
 		return this;
 	}
@@ -439,7 +440,7 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 			refSpecs.Add(new RefSpec(nameOrSpec));
 		}
 		else {
-			Ref src;
+			IRef src;
 			try {
 				src = repo.FindRef(nameOrSpec);
 			}

@@ -37,7 +37,7 @@ public class MergeConfig {
 	/// a parser for use with
 	///         <see cref="Config.Get"/>
 	/// </returns>
-	public static Config.SectionParser<MergeConfig> GetParser(string branch) {
+	public static Config.ISectionParser<MergeConfig> GetParser(string branch) {
 		return new MergeConfig.MergeConfigSectionParser(branch);
 	}
 
@@ -125,7 +125,7 @@ public class MergeConfig {
 		return new string[0];
 	}
 
-	internal class MergeConfigSectionParser : Config.SectionParser<MergeConfig> {
+	internal class MergeConfigSectionParser : Config.ISectionParser<MergeConfig> {
 		internal readonly string branch;
 
 		public MergeConfigSectionParser(string branch) {

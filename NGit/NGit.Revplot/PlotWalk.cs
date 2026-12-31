@@ -13,9 +13,9 @@ namespace NGit.Revplot;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using JGitText = NGit.Internal.JGitText;
 using PersonIdent = NGit.PersonIdent;
-using Ref = NGit.Ref;
 using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
@@ -24,9 +24,9 @@ using RevWalk = NGit.Revwalk.RevWalk;
 
 /// <summary>Specialized RevWalk for visualization of a commit graph.</summary>
 public class PlotWalk : RevWalk {
-	private Map<AnyObjectId, Set<Ref>> additionalRefMap;
+	private Map<AnyObjectId, Set<IRef>> additionalRefMap;
 
-	private Map<AnyObjectId, Set<Ref>> reverseRefMap;
+	private Map<AnyObjectId, Set<IRef>> reverseRefMap;
 
 	private Repository repository;
 
@@ -47,21 +47,21 @@ public class PlotWalk : RevWalk {
 	/// <param name="repo">the repository the walker will obtain data from.</param>
 	public PlotWalk(Repository repo) : base(repo) {
 		base.Sort(global::NGit.Revwalk.RevSort.Topo, true);
-		additionalRefMap = new HashMap<AnyObjectId, Set<Ref>>();
+		additionalRefMap = new HashMap<AnyObjectId, Set<IRef>>();
 		repository = repo;
 	}
 
 	/// <summary>Add additional refs to the walk</summary>
 	/// <param name="refs">additional refs</param>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	public virtual void AddAdditionalRefs(Iterable<Ref> refs) {
-		foreach (Ref @ref in refs) {
-			Set<Ref> set = additionalRefMap.Get(@ref.ObjectId);
+	public virtual void AddAdditionalRefs(Iterable<IRef> refs) {
+		foreach (IRef @ref in refs) {
+			Set<IRef> set = additionalRefMap.Get(@ref.ObjectId);
 			if (set == null) {
-				set = Collections.Singleton<Ref>(@ref);
+				set = Collections.Singleton<IRef>(@ref);
 			}
 			else {
-				set = new HashSet<Ref>(set);
+				set = new HashSet<IRef>(set);
 				set.Add(@ref);
 			}
 			additionalRefMap.Put(@ref.ObjectId, set);
@@ -87,16 +87,16 @@ public class PlotWalk : RevWalk {
 		return pc;
 	}
 
-	private Ref[] GetRefs(AnyObjectId commitId) {
+	private IRef[] GetRefs(AnyObjectId commitId) {
 		if (reverseRefMap == null) {
 			reverseRefMap = repository.AllRefsByPeeledObjectId;
-			foreach (Map.Entry<AnyObjectId, Set<Ref>> entry in additionalRefMap.EntrySet()) {
-				Set<Ref> set = reverseRefMap.Get(entry.GetKey());
-				Set<Ref> additional = entry.GetValue();
+			foreach (Map.Entry<AnyObjectId, Set<IRef>> entry in additionalRefMap.EntrySet()) {
+				Set<IRef> set = reverseRefMap.Get(entry.GetKey());
+				Set<IRef> additional = entry.GetValue();
 				if (set != null) {
 					if (additional.Size() == 1) {
 						// It's an unmodifiable singleton set...
-						additional = new HashSet<Ref>(additional);
+						additional = new HashSet<IRef>(additional);
 					}
 					additional.AddAll(set);
 				}
@@ -105,17 +105,17 @@ public class PlotWalk : RevWalk {
 			additionalRefMap.Clear();
 			additionalRefMap = null;
 		}
-		Collection<Ref> list = reverseRefMap.Get(commitId);
+		Collection<IRef> list = reverseRefMap.Get(commitId);
 		if (list == null) {
 			return PlotCommit.NoRefs;
 		}
-		Ref[] tags = list.ToArray<Ref>(new Ref[0]);
-		Arrays.Sort<Ref>(tags, new PlotWalk.PlotRefComparator(this));
+		IRef[] tags = list.ToArray<IRef>(new IRef[0]);
+		Arrays.Sort<IRef>(tags, new PlotWalk.PlotRefComparator(this));
 		return tags;
 	}
 
-	internal class PlotRefComparator : Comparator<Ref> {
-		public virtual int Compare(Ref o1, Ref o2) {
+	internal class PlotRefComparator : Comparator<IRef> {
+		public virtual int Compare(IRef o1, IRef o2) {
 			try {
 				RevObject obj1 = outer_.ParseAny(o1.ObjectId);
 				RevObject obj2 = outer_.ParseAny(o2.ObjectId);
@@ -156,7 +156,7 @@ public class PlotWalk : RevWalk {
 			return 0;
 		}
 
-		internal virtual int Kind(Ref r) {
+		internal virtual int Kind(IRef r) {
 			if (r.Name.StartsWithOrdinal(Constants.RTags)) {
 				return 0;
 			}

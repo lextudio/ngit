@@ -17,8 +17,9 @@ using CorruptObjectException = NGit.Errors.CorruptObjectException;
 /// Unlike trees, commits and tags, there's no validity of blobs. Implementers
 /// can optionally implement this blob checker to reject certain blobs.
 /// </remarks>
-public interface BlobObjectChecker {
-	internal sealed class BlobObjectChecker_1 : BlobObjectChecker {
+[Sharpen.JavaName("BlobObjectChecker")]
+public interface IBlobObjectChecker {
+	internal sealed class BlobObjectChecker_1 : IBlobObjectChecker {
 		internal BlobObjectChecker_1() {
 		}
 
@@ -31,8 +32,8 @@ public interface BlobObjectChecker {
 		}
 	}
 
-	/// <summary>No-op implementation of <see cref="BlobObjectChecker"/>.</summary>
-	[Sharpen.JavaName("NULL_CHECKER")] public static readonly BlobObjectChecker NullChecker = new BlobObjectChecker_1();
+	/// <summary>No-op implementation of <see cref="IBlobObjectChecker"/>.</summary>
+	[Sharpen.JavaName("NULL_CHECKER")] public static readonly IBlobObjectChecker NullChecker = new BlobObjectChecker_1();
 
 	/// <summary>Check a new fragment of the blob.</summary>
 	/// <param name="in">input array of bytes.</param>

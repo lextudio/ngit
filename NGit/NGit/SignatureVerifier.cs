@@ -13,16 +13,17 @@ using Sharpen;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 
 /// <summary>A <c>SignatureVerifier</c> can verify signatures on git commits and tags.</summary>
-public interface SignatureVerifier {
+[Sharpen.JavaName("SignatureVerifier")]
+public interface ISignatureVerifier {
 	/// <summary>Verifies a given signature for given data.</summary>
 	/// <param name="repository">the <see cref="Repository"/> the data comes from.</param>
 	/// <param name="config">the <see cref="GpgConfig"/></param>
 	/// <param name="data">the signature is for</param>
 	/// <param name="signatureData">the ASCII-armored signature</param>
-	/// <returns>a <see cref="SignatureVerifier.SignatureVerification"/> describing the outcome</returns>
+	/// <returns>a <see cref="ISignatureVerifier.SignatureVerification"/> describing the outcome</returns>
 	/// <exception cref="System.IO.IOException">if the signature cannot be parsed</exception>
 	/// <exception cref="JGitInternalException">if signature verification fails</exception>
-	SignatureVerifier.SignatureVerification Verify(Repository repository, GpgConfig config, byte[] data, byte[] signatureData);
+	ISignatureVerifier.SignatureVerification Verify(Repository repository, GpgConfig config, byte[] data, byte[] signatureData);
 
 	/// <summary>
 	/// Retrieves the name of this verifier. This should be a short string
@@ -33,7 +34,7 @@ public interface SignatureVerifier {
 	string Name { get; }
 
 	/// <summary>
-	/// A <see cref="SignatureVerifier"/> may cache public keys to speed up
+	/// A <see cref="ISignatureVerifier"/> may cache public keys to speed up
 	/// verifying signatures on multiple objects. This clears this cache, if any.
 	/// </summary>
 	void Clear();
@@ -57,11 +58,11 @@ public interface SignatureVerifier {
 
 		internal readonly bool expired;
 
-		internal readonly SignatureVerifier.TrustLevel trustLevel;
+		internal readonly ISignatureVerifier.TrustLevel trustLevel;
 
 		internal readonly string message;
 
-		public SignatureVerification(string verifierName, Date creationDate, string signer, string keyFingerprint, string keyUser, bool verified, bool expired, SignatureVerifier.TrustLevel trustLevel, string message) {
+		public SignatureVerification(string verifierName, Date creationDate, string signer, string keyFingerprint, string keyUser, bool verified, bool expired, ISignatureVerifier.TrustLevel trustLevel, string message) {
 			this.verifierName = verifierName;
 			this.creationDate = creationDate;
 			this.signer = signer;
@@ -109,7 +110,7 @@ public interface SignatureVerifier {
 		}
 
 		/// <returns>trustLevel</returns>
-		public SignatureVerifier.TrustLevel TrustLevel() {
+		public ISignatureVerifier.TrustLevel TrustLevel() {
 			return trustLevel;
 		}
 
@@ -119,10 +120,10 @@ public interface SignatureVerifier {
 		}
 
 		public override bool Equals(object o) {
-			if (!(o is SignatureVerifier.SignatureVerification)) {
+			if (!(o is ISignatureVerifier.SignatureVerification)) {
 				return false;
 			}
-			SignatureVerifier.SignatureVerification other = (SignatureVerifier.SignatureVerification)o;
+			ISignatureVerifier.SignatureVerification other = (ISignatureVerifier.SignatureVerification)o;
 			return true && Objects.Equals(verifierName, other.verifierName) && Objects.Equals(creationDate, other.creationDate) && Objects.Equals(signer, other.signer) && Objects.Equals(keyFingerprint, other.keyFingerprint) && Objects.Equals(keyUser, other.keyUser) && Objects.Equals(verified, other.verified) && Objects.Equals(expired, other.expired) && Objects.Equals(trustLevel, other.trustLevel) && Objects.Equals(message, other.message);
 		}
 

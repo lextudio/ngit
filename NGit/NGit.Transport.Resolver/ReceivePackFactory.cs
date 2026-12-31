@@ -18,7 +18,8 @@ using Repository = NGit.Repository;
 /// instance.
 /// </summary>
 /// <typeparam name="C">type of connection</typeparam>
-public interface ReceivePackFactory<C> {
+[Sharpen.JavaName("ReceivePackFactory")]
+public interface IReceivePackFactory<C> {
 	/// <summary>Create and configure a new ReceivePack instance for a repository.</summary>
 	/// <param name="req">
 	/// current request, in case information from the request may help
@@ -37,14 +38,14 @@ public interface ReceivePackFactory<C> {
 	ReceivePack Create(C req, Repository db);
 }
 
-public static class ReceivePackFactory {
+public static class IReceivePackFactory {
 	/// <summary>A factory disabling the ReceivePack service for all repositories</summary>
-	[Sharpen.JavaName("DISABLED")] public static readonly ReceivePackFactory<object> Disabled = new ReceivePackFactoryLambda<object>((req, db) => {
+	[Sharpen.JavaName("DISABLED")] public static readonly IReceivePackFactory<object> Disabled = new ReceivePackFactoryLambda<object>((req, db) => {
 		throw new ServiceNotEnabledException();
 	});
 }
 
-public sealed class ReceivePackFactoryLambda<C>(System.Func<C, Repository, ReceivePack> body) : ReceivePackFactory<C> {
+public sealed class ReceivePackFactoryLambda<C>(System.Func<C, Repository, ReceivePack> body) : IReceivePackFactory<C> {
 	public ReceivePack Create(C a0, Repository a1) {
 		return body(a0, a1);
 	}

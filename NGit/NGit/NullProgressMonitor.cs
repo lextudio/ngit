@@ -14,7 +14,7 @@ namespace NGit;
 using Sharpen;
 
 /// <summary>A NullProgressMonitor does not report progress anywhere.</summary>
-public class NullProgressMonitor : ProgressMonitor {
+public class NullProgressMonitor : IProgressMonitor {
 	/// <summary>Immutable instance of a null progress monitor.</summary>
 	[Sharpen.JavaName("INSTANCE")] public static readonly NullProgressMonitor Instance = new NullProgressMonitor();
 

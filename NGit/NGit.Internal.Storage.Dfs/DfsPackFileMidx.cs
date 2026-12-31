@@ -12,13 +12,13 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
-using MultiPackIndex = NGit.Internal.Storage.Midx.MultiPackIndex;
+using IMultiPackIndex = NGit.Internal.Storage.Midx.IMultiPackIndex;
+using IPackIndex = NGit.Internal.Storage.File.IPackIndex;
+using IPackReverseIndex = NGit.Internal.Storage.File.IPackReverseIndex;
 using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
-using PackIndex = NGit.Internal.Storage.File.PackIndex;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
-using PackReverseIndex = NGit.Internal.Storage.File.PackReverseIndex;
 
 /// <summary>DfsPackFile with the extra methods to support midx.</summary>
 /// <remarks>
@@ -116,9 +116,9 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 	/// <param name="ctx">a ready</param>
 	/// <returns>an iterator over the objects in this midx in sha1 order</returns>
 	/// <exception cref="System.IO.IOException">an error loading the underlying data</exception>
-	protected internal abstract MultiPackIndex.MidxIterator LocalIterator(DfsReader ctx);
+	protected internal abstract IMultiPackIndex.IMidxIterator LocalIterator(DfsReader ctx);
 
-	public sealed override PackIndex GetPackIndex(DfsReader ctx) {
+	public sealed override IPackIndex GetPackIndex(DfsReader ctx) {
 		return new DfsPackFileMidx.MidxPackIndex(this, ctx);
 	}
 
@@ -138,7 +138,7 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 	/// </remarks>
 	public abstract List<ObjectToPack> GetLocalObjects(DfsReader ctx);
 
-	public abstract override PackReverseIndex GetReverseIdx(DfsReader ctx);
+	public abstract override IPackReverseIndex GetReverseIdx(DfsReader ctx);
 
 	internal override ObjectLoader Load(DfsReader ctx, long midxOffset) {
 		DfsPackFileMidx.DfsPackOffset location = OffsetCalculator.Decode(midxOffset);
@@ -193,7 +193,7 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 		r.offset = offset;
 	}
 
-	internal sealed override void FillRepresentation(DfsObjectRepresentation r, long offset, DfsReader ctx, PackReverseIndex rev) {
+	internal sealed override void FillRepresentation(DfsObjectRepresentation r, long offset, DfsReader ctx, IPackReverseIndex rev) {
 		// This method shouldn't be called on the midx pack
 		throw new System.NotSupportedException();
 	}
@@ -208,7 +208,7 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 		return location.Pack.IsCorrupt(location.PackOffset);
 	}
 
-	internal sealed override DfsBlock ReadOneBlock(long pos, DfsReader ctx, ReadableChannel rc) {
+	internal sealed override DfsBlock ReadOneBlock(long pos, DfsReader ctx, IReadableChannel rc) {
 		// The index must have been loaded before to have this offset
 		DfsPackFileMidx.DfsPackOffset location = OffsetCalculator.Decode(pos);
 		return new DfsBlockMidx(location.Pack.ReadOneBlock(location.PackOffset, ctx, rc), location.PackStart);
@@ -222,13 +222,14 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 
 	/// <summary>Get the object calculator of this midx</summary>
 	/// <value>an offset calculator for this midx (including its chain)</value>
-	protected internal abstract DfsPackFileMidx.VOffsetCalculator OffsetCalculator { get; }
+	protected internal abstract DfsPackFileMidx.IVOffsetCalculator OffsetCalculator { get; }
 
 	/// <summary>
 	/// Translates from midx-offset (considering all packs concatenated in midx
 	/// order) to (pack, offset) pair. This covers the whole midx chain.
 	/// </summary>
-	protected internal interface VOffsetCalculator {
+	[Sharpen.JavaName("VOffsetCalculator")]
+	protected internal interface IVOffsetCalculator {
 		/// <summary>Return the pair of pack and offset from a midx offset</summary>
 		/// <param name="voffset">an offset in the midx chain</param>
 		/// <returns>the corresponding pack and offset pair</returns>
@@ -295,7 +296,7 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 		internal long PackOffset => midxOffset - packStart;
 	}
 
-	internal class MidxPackIndex : PackIndex {
+	internal class MidxPackIndex : IPackIndex {
 		internal readonly DfsPackFileMidx pack;
 
 		internal readonly DfsReader ctx;
@@ -305,7 +306,7 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 			this.ctx = ctx;
 		}
 
-		public virtual global::Sharpen.Iterator<PackIndex.MutableEntry> Iterator() {
+		public virtual global::Sharpen.Iterator<IPackIndex.MutableEntry> Iterator() {
 			throw new System.NotSupportedException("Not implemented yet");
 		}
 

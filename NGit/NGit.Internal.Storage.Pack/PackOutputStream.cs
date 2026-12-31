@@ -13,8 +13,8 @@ namespace NGit.Internal.Storage.Pack;
 using Sharpen;
 using CancellableDigestOutputStream = NGit.Internal.Storage.Io.CancellableDigestOutputStream;
 using Constants = NGit.Constants;
+using IProgressMonitor = NGit.IProgressMonitor;
 using NB = NGit.Util.NB;
-using ProgressMonitor = NGit.ProgressMonitor;
 
 /// <summary>
 /// Custom output stream to support
@@ -39,7 +39,7 @@ public sealed class PackOutputStream : CancellableDigestOutputStream {
 	/// instead use <see cref="PackWriter"/>,
 	/// and let the writer create the stream.
 	/// </remarks>
-	public PackOutputStream(ProgressMonitor writeMonitor, OutputStream @out, PackWriter pw) : base(writeMonitor, @out) {
+	public PackOutputStream(IProgressMonitor writeMonitor, OutputStream @out, PackWriter pw) : base(writeMonitor, @out) {
 		this.packWriter = pw;
 	}
 

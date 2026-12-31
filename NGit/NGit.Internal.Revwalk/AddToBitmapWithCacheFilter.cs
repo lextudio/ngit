@@ -11,8 +11,8 @@ namespace NGit.Internal.Revwalk;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
-using BitmapIndex = NGit.BitmapIndex;
 using Constants = NGit.Constants;
+using IBitmapIndex = NGit.IBitmapIndex;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using RevFlag = NGit.Revwalk.RevFlag;
@@ -29,9 +29,9 @@ using RevWalk = NGit.Revwalk.RevWalk;
 public class AddToBitmapWithCacheFilter : RevFilter {
 	private readonly AnyObjectId cachedCommit;
 
-	private readonly BitmapIndex.Bitmap cachedBitmap;
+	private readonly IBitmapIndex.IBitmap cachedBitmap;
 
-	private readonly BitmapIndex.BitmapBuilder bitmap;
+	private readonly IBitmapIndex.IBitmapBuilder bitmap;
 
 	/// <summary>
 	/// Create a filter with a cached BitmapCommit that adds visited commits to
@@ -40,14 +40,14 @@ public class AddToBitmapWithCacheFilter : RevFilter {
 	/// <param name="cachedCommit">the cached commit</param>
 	/// <param name="cachedBitmap">the bitmap corresponds to <c>cachedCommit</c>}</param>
 	/// <param name="bitmap">bitmap to write visited commits to</param>
-	public AddToBitmapWithCacheFilter(AnyObjectId cachedCommit, BitmapIndex.Bitmap cachedBitmap, BitmapIndex.BitmapBuilder bitmap) {
+	public AddToBitmapWithCacheFilter(AnyObjectId cachedCommit, IBitmapIndex.IBitmap cachedBitmap, IBitmapIndex.IBitmapBuilder bitmap) {
 		this.cachedCommit = cachedCommit;
 		this.cachedBitmap = cachedBitmap;
 		this.bitmap = bitmap;
 	}
 
 	public sealed override bool Include(RevWalk rw, RevCommit c) {
-		BitmapIndex.Bitmap visitedBitmap;
+		IBitmapIndex.IBitmap visitedBitmap;
 		if (bitmap.Contains(c)) {
 			// already included
 		}

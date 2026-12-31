@@ -12,13 +12,13 @@ namespace NGit.Api;
 using Sharpen;
 using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
 using Constants = NGit.Constants;
-using FetchConnection = NGit.Transport.FetchConnection;
 using GitAPIException = NGit.Api.Errors.GitAPIException;
+using IFetchConnection = NGit.Transport.IFetchConnection;
+using IRef = NGit.IRef;
 using InvalidRemoteException = NGit.Api.Errors.InvalidRemoteException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NotSupportedException = NGit.Errors.NotSupportedException;
-using Ref = NGit.Ref;
 using RefSpec = NGit.Transport.RefSpec;
 using SystemReader = NGit.Util.SystemReader;
 using Transport = NGit.Transport.Transport;
@@ -28,7 +28,7 @@ using UrlConfig = NGit.Transport.UrlConfig;
 
 /// <summary>The ls-remote command</summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-ls-remote.html"/>
-public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<Ref>> {
+public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<IRef>> {
 	private string remote = Constants.DefaultRemoteName;
 
 	private bool heads;
@@ -92,7 +92,7 @@ public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<Ref>
 	/// class. Each instance of this class should only be used for one invocation
 	/// of the command. Don't call this method twice on an instance.
 	/// </summary>
-	public override Collection<Ref> Call() {
+	public override Collection<IRef> Call() {
 		return Execute().Values();
 	}
 
@@ -101,11 +101,11 @@ public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<Ref>
 	/// <exception cref="GitAPIException">or subclass thereof when an error occurs</exception>
 	/// <exception cref="InvalidRemoteException">when called with an invalid remote uri</exception>
 	/// <exception cref="TransportException">for errors that occurs during transport</exception>
-	public virtual Map<string, Ref> CallAsMap() {
-		return Collections.UnmodifiableMap<string, Ref>(Execute());
+	public virtual Map<string, IRef> CallAsMap() {
+		return Collections.UnmodifiableMap<string, IRef>(Execute());
 	}
 
-	private Map<string, Ref> Execute() {
+	private Map<string, IRef> Execute() {
 		CheckCallable();
 		try {
 			using (Transport transport = repo != null ? Transport.Open(repo, remote) : Transport.Open(new URIish(Translate(remote))))
@@ -121,18 +121,18 @@ public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<Ref>
 					refSpecs.Add(new RefSpec("refs/heads/*:refs/remotes/origin/*"));
 				}
 				//$NON-NLS-1$
-				Collection<Ref> refs;
-				Map<string, Ref> refmap = new HashMap<string, Ref>();
-				using (FetchConnection fc = transport.OpenFetch(refSpecs))
+				Collection<IRef> refs;
+				Map<string, IRef> refmap = new HashMap<string, IRef>();
+				using (IFetchConnection fc = transport.OpenFetch(refSpecs))
 				{
 					refs = fc.Refs;
 					if (refSpecs.IsEmpty()) {
-						foreach (Ref r in refs) {
+						foreach (IRef r in refs) {
 							refmap.Put(r.Name, r);
 						}
 					}
 					else {
-						foreach (Ref r in refs) {
+						foreach (IRef r in refs) {
 							foreach (RefSpec rs in refSpecs) {
 								if (rs.MatchSource(r)) {
 									refmap.Put(r.Name, r);

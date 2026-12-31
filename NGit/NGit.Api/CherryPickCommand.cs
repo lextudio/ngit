@@ -17,6 +17,9 @@ using Constants = NGit.Constants;
 using ContentMergeStrategy = NGit.Merge.ContentMergeStrategy;
 using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
 using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
+using IWorkingTreeModifiedListener = NGit.Events.IWorkingTreeModifiedListener;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using MergeMessageFormatter = NGit.Merge.MergeMessageFormatter;
@@ -27,13 +30,10 @@ using NoHeadException = NGit.Api.Errors.NoHeadException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using ObjectIdRef = NGit.ObjectIdRef;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using ResolveMerger = NGit.Merge.ResolveMerger;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
-using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
 /// <summary>
 /// A class used to execute a <c>cherry-pick</c> command. It has setters for all
@@ -46,11 +46,11 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 	private string reflogPrefix = "cherry-pick:";
 
 	//$NON-NLS-1$
-	private List<Ref> commits = new ArrayList<Ref>();
+	private List<IRef> commits = new ArrayList<IRef>();
 
 	private string ourCommitName = null;
 
-	private CherryPickCommitMessageProvider messageProvider = CherryPickCommitMessageProvider.Original;
+	private ICherryPickCommitMessageProvider messageProvider = ICherryPickCommitMessageProvider.Original;
 
 	private MergeStrategy strategy = MergeStrategy.Recursive;
 
@@ -62,7 +62,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 
 	private bool noCommit = false;
 
-	private ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Constructor for CherryPickCommand</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
@@ -77,19 +77,19 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 	/// </summary>
 	public override CherryPickResult Call() {
 		RevCommit newHead = null;
-		List<Ref> cherryPickedRefs = new ArrayList<Ref>();
+		List<IRef> cherryPickedRefs = new ArrayList<IRef>();
 		CheckCallable();
 		try {
 			using (RevWalk revWalk = new RevWalk(repo))
 			{
 				// get the head commit
-				Ref headRef = repo.ExactRef(Constants.Head);
+				IRef headRef = repo.ExactRef(Constants.Head);
 				if (headRef == null) {
 					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}
 				newHead = revWalk.ParseCommit(headRef.ObjectId);
 				// loop through all refs to be cherry-picked
-				foreach (Ref src in commits) {
+				foreach (IRef src in commits) {
 					// get the commit to be cherry-picked
 					// handle annotated tags
 					ObjectId srcObjectId = src.PeeledObjectId;
@@ -120,7 +120,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 						failingPaths = resolveMerger.GetFailingPaths();
 						unmergedPaths = resolveMerger.UnmergedPaths;
 						if (!resolveMerger.ModifiedFiles.IsEmpty()) {
-							repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(resolveMerger.ModifiedFiles, null));
+							repo.FireEvent<IWorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(resolveMerger.ModifiedFiles, null));
 						}
 					}
 					else {
@@ -201,7 +201,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 	///            head
 	/// </param>
 	/// <returns><c>this</c></returns>
-	public virtual CherryPickCommand Include(Ref commit) {
+	public virtual CherryPickCommand Include(IRef commit) {
 		CheckCallable();
 		commits.Add(commit);
 		return this;
@@ -219,7 +219,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 	/// <param name="commit">the Id of a commit which is cherry-picked to the current head</param>
 	/// <returns><c>this</c></returns>
 	public virtual CherryPickCommand Include(string name, AnyObjectId commit) {
-		return Include(new ObjectIdRef.Unpeeled(Ref.Storage.Loose, name, commit.Copy()));
+		return Include(new ObjectIdRef.Unpeeled(IRef.Storage.Loose, name, commit.Copy()));
 	}
 
 	/// <summary>Set the name that should be used in the "OURS" place for conflict markers</summary>
@@ -236,11 +236,11 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 	/// <summary>
 	/// Set a message provider for a target cherry-picked commit
 	/// By default original commit message is used (see
-	/// <see cref="CherryPickCommitMessageProvider.Original"/>)
+	/// <see cref="ICherryPickCommitMessageProvider.Original"/>)
 	/// </summary>
 	/// <param name="messageProvider">the commit message provider</param>
 	/// <returns><c>this</c></returns>
-	public virtual CherryPickCommand SetCherryPickCommitMessageProvider(CherryPickCommitMessageProvider messageProvider) {
+	public virtual CherryPickCommand SetCherryPickCommitMessageProvider(ICherryPickCommitMessageProvider messageProvider) {
 		this.messageProvider = messageProvider;
 		return this;
 	}
@@ -320,9 +320,9 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 	/// default, this is set to <c>NullProgressMonitor</c>
 	/// </summary>
 	/// <seealso cref="NullProgressMonitor"/>
-	/// <param name="monitor">a <see cref="ProgressMonitor"/></param>
+	/// <param name="monitor">a <see cref="IProgressMonitor"/></param>
 	/// <returns><c>this</c></returns>
-	public virtual CherryPickCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual CherryPickCommand SetProgressMonitor(IProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.Instance;
 		}
@@ -330,7 +330,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 		return this;
 	}
 
-	private string CalculateOurName(Ref headRef) {
+	private string CalculateOurName(IRef headRef) {
 		if (ourCommitName != null) {
 			return ourCommitName;
 		}

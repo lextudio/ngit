@@ -12,8 +12,9 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
+using IReflogEntry = NGit.IReflogEntry;
 using RefUpdate = NGit.RefUpdate;
-using ReflogEntry = NGit.ReflogEntry;
 
 /// <summary>Updates any reference stored by <see cref="RefDirectory"/>.</summary>
 public class RefDirectoryUpdate : RefUpdate {
@@ -27,7 +28,7 @@ public class RefDirectoryUpdate : RefUpdate {
 
 	private bool lockedRefIsLoose;
 
-	internal RefDirectoryUpdate(RefDirectory r, global::NGit.Ref @ref) : base(@ref) {
+	internal RefDirectoryUpdate(RefDirectory r, IRef @ref) : base(@ref) {
 		database = r;
 	}
 
@@ -37,7 +38,7 @@ public class RefDirectoryUpdate : RefUpdate {
 
 	protected internal override bool TryLock(bool deref) {
 		shouldDeref = deref;
-		global::NGit.Ref dst = Ref;
+		IRef dst = Ref;
 		if (deref) {
 			dst = dst.Leaf;
 		}
@@ -98,18 +99,18 @@ public class RefDirectoryUpdate : RefUpdate {
 	private string ToResultString(RefUpdate.Result status) {
 		switch (status.Ordinal()) {
 		case 4 /* FORCED */:
-			return ReflogEntry.PrefixForcedUpdate;
+			return IReflogEntry.PrefixForcedUpdate;
 		case 5 /* FAST_FORWARD */:
-			return ReflogEntry.PrefixFastForward;
+			return IReflogEntry.PrefixFastForward;
 		case 3 /* NEW */:
-			return ReflogEntry.PrefixCreated;
+			return IReflogEntry.PrefixCreated;
 		default:
 			return null;
 		}
 	}
 
 	protected internal override RefUpdate.Result DoDelete(RefUpdate.Result status) {
-		if (Ref.GetStorage() != global::NGit.Ref.Storage.New) {
+		if (Ref.GetStorage() != IRef.Storage.New) {
 			database.Delete(this);
 		}
 		return status;
@@ -128,7 +129,7 @@ public class RefDirectoryUpdate : RefUpdate {
 			return RefUpdate.Result.LockFailure;
 		}
 		database.StoredSymbolicRef(this, @lock.CommitSnapshot, target);
-		if (Ref.GetStorage() == global::NGit.Ref.Storage.New) {
+		if (Ref.GetStorage() == IRef.Storage.New) {
 			return RefUpdate.Result.New;
 		}
 		return RefUpdate.Result.Forced;

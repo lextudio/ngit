@@ -15,8 +15,9 @@ using Sharpen;
 /// Simple interface for connecting to something and making RPC-style
 /// request-reply calls.
 /// </summary>
-/// <seealso cref="ConnectorFactory"/>
-public interface Connector : Closeable {
+/// <seealso cref="IConnectorFactory"/>
+[Sharpen.JavaName("Connector")]
+public interface IConnector : Closeable {
 	/// <summary>
 	/// Connects to an SSH agent if there is one running. If called when already
 	/// connected just returns <c>true</c>.

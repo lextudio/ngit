@@ -29,9 +29,10 @@ using Sharpen;
 /// Hooks should execute quickly, as they block the server and the client from
 /// completing the connection.</para>
 /// </remarks>
-public interface PostReceiveHook {
+[Sharpen.JavaName("PostReceiveHook")]
+public interface IPostReceiveHook {
 	/// <summary>A simple no-op hook.</summary>
-	[Sharpen.JavaName("NULL")] public static readonly PostReceiveHook Null = new PostReceiveHookLambda((rp, commands) => {
+	[Sharpen.JavaName("NULL")] public static readonly IPostReceiveHook Null = new PostReceiveHookLambda((rp, commands) => {
 		// Do nothing.
 	});
 
@@ -47,7 +48,7 @@ public interface PostReceiveHook {
 	void OnPostReceive(ReceivePack rp, Collection<ReceiveCommand> commands);
 }
 
-public sealed class PostReceiveHookLambda(System.Action<ReceivePack, Collection<ReceiveCommand>> body) : PostReceiveHook {
+public sealed class PostReceiveHookLambda(System.Action<ReceivePack, Collection<ReceiveCommand>> body) : IPostReceiveHook {
 	public void OnPostReceive(ReceivePack a0, Collection<ReceiveCommand> a1) {
 		body(a0, a1);
 	}

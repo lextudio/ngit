@@ -12,7 +12,8 @@ namespace NGit.Internal.Diffmergetool;
 using Sharpen;
 
 /// <summary>The external tool interface.</summary>
-public interface ExternalDiffTool {
+[Sharpen.JavaName("ExternalDiffTool")]
+public interface IExternalDiffTool {
 	/// <summary>Get tool name</summary>
 	/// <value>the tool name</value>
 	string Name { get; }

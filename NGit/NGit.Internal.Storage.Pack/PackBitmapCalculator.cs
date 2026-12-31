@@ -11,14 +11,14 @@ namespace NGit.Internal.Storage.Pack;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
-using BitmapIndex = NGit.BitmapIndex;
 using BitmapWalker = NGit.Revwalk.BitmapWalker;
+using IBitmapIndex = NGit.IBitmapIndex;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
 using PackBitmapIndexBuilder = NGit.Internal.Storage.File.PackBitmapIndexBuilder;
 using PackConfig = NGit.Storage.Pack.PackConfig;
-using ProgressMonitor = NGit.ProgressMonitor;
 
 /// <summary>
 /// Helper to find out interesting commits, create their bitmaps and write them
@@ -41,7 +41,7 @@ public class PackBitmapCalculator {
 	/// <param name="excludeFromBitmapSelection">commits to ignore</param>
 	/// <param name="writeBitmaps">store of newly created bitmaps</param>
 	/// <exception cref="System.IO.IOException">an error</exception>
-	public virtual void Calculate<T0_, T1_>(ObjectReader reader, ProgressMonitor pm, int numCommits, Set<T0_> wants, Set<T1_> excludeFromBitmapSelection, PackBitmapIndexBuilder writeBitmaps) where T0_ : ObjectId where T1_ : ObjectId {
+	public virtual void Calculate<T0_, T1_>(ObjectReader reader, IProgressMonitor pm, int numCommits, Set<T0_> wants, Set<T1_> excludeFromBitmapSelection, PackBitmapIndexBuilder writeBitmaps) where T0_ : ObjectId where T1_ : ObjectId {
 		PackWriterBitmapPreparer bitmapPreparer = new PackWriterBitmapPreparer(reader, writeBitmaps, pm, Collections.SetOf<ObjectId>(wants), config);
 		Collection<BitmapCommit> selectedCommits = bitmapPreparer.SelectCommits(numCommits, excludeFromBitmapSelection);
 		pm.BeginTask(JGitText.Get().buildingBitmaps, selectedCommits.Size());
@@ -51,7 +51,7 @@ public class PackBitmapCalculator {
 			if (!cmit.IsReuseWalker) {
 				walker = bitmapPreparer.NewBitmapWalker();
 			}
-			BitmapIndex.BitmapBuilder bitmap = walker.FindObjects(Collections.Singleton<BitmapCommit>(cmit), null, false);
+			IBitmapIndex.IBitmapBuilder bitmap = walker.FindObjects(Collections.Singleton<BitmapCommit>(cmit), null, false);
 			if (last != null && cmit.IsReuseWalker && !bitmap.Contains(last)) {
 				throw new System.InvalidOperationException(MessageFormat.Format(JGitText.Get().bitmapMissingObject, cmit.Name(), last.Name()));
 			}

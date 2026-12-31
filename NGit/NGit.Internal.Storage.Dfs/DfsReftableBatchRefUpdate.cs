@@ -12,9 +12,9 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using BatchRefUpdate = NGit.BatchRefUpdate;
 using BlockSource = NGit.Internal.Storage.Io.BlockSource;
+using IRef = NGit.IRef;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
-using Ref = NGit.Ref;
 using ReftableBatchRefUpdate = NGit.Internal.Storage.Reftable.ReftableBatchRefUpdate;
 using ReftableCompactor = NGit.Internal.Storage.Reftable.ReftableCompactor;
 using ReftableConfig = NGit.Internal.Storage.Reftable.ReftableConfig;
@@ -40,7 +40,7 @@ public class DfsReftableBatchRefUpdate : ReftableBatchRefUpdate {
 		this.odb = odb;
 	}
 
-	protected internal override void ApplyUpdates(List<Ref> newRefs, List<ReceiveCommand> pending) {
+	protected internal override void ApplyUpdates(List<IRef> newRefs, List<ReceiveCommand> pending) {
 		Set<DfsPackDescription> prune = Collections.EmptySet<DfsPackDescription>();
 		DfsPackDescription pack = odb.NewPack(DfsObjDatabase.PackSource.Insert);
 		using (DfsOutputStream @out = odb.WriteFile(pack, PackExt.Reftable))

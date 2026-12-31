@@ -15,7 +15,7 @@ using Sharpen;
 /// An abstraction for JGit's builtin implementations for hooks and filters.
 /// Instead of spawning an external processes to start a filter/hook and to pump
 /// data from/to stdin/stdout these builtin commmands may be used. They are
-/// constructed by <see cref="FilterCommandFactory"/>.
+/// constructed by <see cref="IFilterCommandFactory"/>.
 /// </summary>
 public abstract class FilterCommand {
 	/// <summary>The <c>InputStream</c> this command should read from</summary>

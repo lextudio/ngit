@@ -13,11 +13,11 @@ using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using CanceledException = NGit.Api.Errors.CanceledException;
 using FileMode = NGit.FileMode;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitText = NGit.Internal.JGitText;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectReader = NGit.ObjectReader;
 using PackConfig = NGit.Storage.Pack.PackConfig;
-using ProgressMonitor = NGit.ProgressMonitor;
 using Repository = NGit.Repository;
 
 /// <summary>Detect and resolve object renames.</summary>
@@ -272,7 +272,7 @@ public class RenameDetector {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">file contents cannot be read from the repository.</exception>
 	/// <exception cref="CanceledException">if rename detection was cancelled</exception>
-	public virtual List<DiffEntry> Compute(ProgressMonitor pm) {
+	public virtual List<DiffEntry> Compute(IProgressMonitor pm) {
 		if (!done) {
 			try {
 				return Compute(objectReader, pm);
@@ -293,7 +293,7 @@ public class RenameDetector {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">file contents cannot be read from the repository.</exception>
 	/// <exception cref="CanceledException">if rename detection was cancelled</exception>
-	public virtual List<DiffEntry> Compute(ObjectReader reader, ProgressMonitor pm) {
+	public virtual List<DiffEntry> Compute(ObjectReader reader, IProgressMonitor pm) {
 		ContentSource cs = ContentSource.Create(reader);
 		return Compute(new ContentSource.Pair(cs, cs), pm);
 	}
@@ -307,7 +307,7 @@ public class RenameDetector {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">file contents cannot be read from the repository.</exception>
 	/// <exception cref="CanceledException">if rename detection was cancelled</exception>
-	public virtual List<DiffEntry> Compute(ContentSource.Pair reader, ProgressMonitor pm) {
+	public virtual List<DiffEntry> Compute(ContentSource.Pair reader, IProgressMonitor pm) {
 		if (!done) {
 			done = true;
 			if (pm == null) {
@@ -342,14 +342,14 @@ public class RenameDetector {
 		done = false;
 	}
 
-	private void AdvanceOrCancel(ProgressMonitor pm) {
+	private void AdvanceOrCancel(IProgressMonitor pm) {
 		if (pm.IsCancelled) {
 			throw new CanceledException(JGitText.Get().renameCancelled);
 		}
 		pm.Update(1);
 	}
 
-	private void BreakModifies(ContentSource.Pair reader, ProgressMonitor pm) {
+	private void BreakModifies(ContentSource.Pair reader, IProgressMonitor pm) {
 		ArrayList<DiffEntry> newEntries = new ArrayList<DiffEntry>(entries.Size());
 		pm.BeginTask(JGitText.Get().renamesBreakingModifies, entries.Size());
 		for (int i = 0; i < entries.Size(); i++) {
@@ -375,7 +375,7 @@ public class RenameDetector {
 		entries = newEntries;
 	}
 
-	private void RejoinModifies(ProgressMonitor pm) {
+	private void RejoinModifies(IProgressMonitor pm) {
 		HashMap<string, DiffEntry> nameMap = new HashMap<string, DiffEntry>();
 		ArrayList<DiffEntry> newAdded = new ArrayList<DiffEntry>(added.Size());
 		pm.BeginTask(JGitText.Get().renamesRejoiningModifies, added.Size() + deleted.Size());
@@ -423,7 +423,7 @@ public class RenameDetector {
 		}
 	}
 
-	private void FindContentRenames(ContentSource.Pair reader, ProgressMonitor pm) {
+	private void FindContentRenames(ContentSource.Pair reader, IProgressMonitor pm) {
 		int cnt = JavaMath.Max(added.Size(), deleted.Size());
 		if (RenameLimit == 0 || cnt <= RenameLimit) {
 			SimilarityRenameDetector d;
@@ -442,7 +442,7 @@ public class RenameDetector {
 		}
 	}
 
-	private void FindExactRenames(ProgressMonitor pm) {
+	private void FindExactRenames(IProgressMonitor pm) {
 		pm.BeginTask(JGitText.Get().renamesFindingExact, added.Size() + added.Size() + deleted.Size() + added.Size() * deleted.Size());
 		HashMap<AbbreviatedObjectId, object> deletedMap = PopulateMap(deleted, pm);
 		HashMap<AbbreviatedObjectId, object> addedMap = PopulateMap(added, pm);
@@ -617,7 +617,7 @@ public class RenameDetector {
 		return best;
 	}
 
-	private HashMap<AbbreviatedObjectId, object> PopulateMap(List<DiffEntry> diffEntries, ProgressMonitor pm) {
+	private HashMap<AbbreviatedObjectId, object> PopulateMap(List<DiffEntry> diffEntries, IProgressMonitor pm) {
 		HashMap<AbbreviatedObjectId, object> map = new HashMap<AbbreviatedObjectId, object>();
 		foreach (DiffEntry de in diffEntries) {
 			object old = map.Put(Id(de), de);

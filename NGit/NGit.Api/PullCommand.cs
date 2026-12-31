@@ -21,6 +21,8 @@ using Constants = NGit.Constants;
 using ContentMergeStrategy = NGit.Merge.ContentMergeStrategy;
 using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
 using FetchResult = NGit.Transport.FetchResult;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using InvalidConfigurationException = NGit.Api.Errors.InvalidConfigurationException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
@@ -28,8 +30,6 @@ using MergeStrategy = NGit.Merge.MergeStrategy;
 using NoHeadException = NGit.Api.Errors.NoHeadException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RefNotAdvertisedException = NGit.Api.Errors.RefNotAdvertisedException;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using RefUpdate = NGit.RefUpdate;
@@ -46,7 +46,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 	[Sharpen.JavaName("DOT")] private const string Dot = ".";
 
 	//$NON-NLS-1$
-	private ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	private BranchConfig.BranchRebaseMode pullRebaseMode = null;
 
@@ -74,7 +74,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 	/// <summary>Set progress monitor</summary>
 	/// <param name="monitor">a progress monitor</param>
 	/// <returns>this instance</returns>
-	public virtual PullCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual PullCommand SetProgressMonitor(IProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.Instance;
 		}
@@ -222,7 +222,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 		// corresponds to the remote branch name
 		AnyObjectId commitToMerge;
 		if (isRemote) {
-			Ref r = null;
+			IRef r = null;
 			if (fetchRes != null) {
 				r = fetchRes.GetAdvertisedRef(remoteBranchName);
 				if (r == null) {
@@ -249,7 +249,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 		PullResult result;
 		if (pullRebaseMode != BranchConfig.BranchRebaseMode.None) {
 			try {
-				Ref head = repo.ExactRef(Constants.Head);
+				IRef head = repo.ExactRef(Constants.Head);
 				if (head == null) {
 					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}

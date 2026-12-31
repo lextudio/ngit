@@ -42,7 +42,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 	/// control things such as whether to recurse into a directory or create a
 	/// gitlink.
 	/// </summary>
-	protected internal readonly FileTreeIterator.FileModeStrategy fileModeStrategy;
+	protected internal readonly FileTreeIterator.IFileModeStrategy fileModeStrategy;
 
 	/// <summary>Create a new iterator to traverse the work tree and its children.</summary>
 	/// <param name="repo">the repository whose working tree will be scanned.</param>
@@ -55,7 +55,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 	/// the strategy to use to determine the FileMode for a FileEntry;
 	///            controls gitlinks etc.
 	/// </param>
-	public FileTreeIterator(global::NGit.Repository repo, FileTreeIterator.FileModeStrategy fileModeStrategy) : this(repo.WorkTree, repo.FS, repo.GetConfig().Get<WorkingTreeOptions>(WorkingTreeOptions.Key), fileModeStrategy) {
+	public FileTreeIterator(global::NGit.Repository repo, FileTreeIterator.IFileModeStrategy fileModeStrategy) : this(repo.WorkTree, repo.FS, repo.GetConfig().Get<WorkingTreeOptions>(WorkingTreeOptions.Key), fileModeStrategy) {
 		InitRootIterator(repo);
 	}
 
@@ -86,7 +86,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 	/// the strategy to use to determine the FileMode for a FileEntry;
 	///            controls gitlinks etc.
 	/// </param>
-	public FileTreeIterator(File root, FS fs, WorkingTreeOptions options, FileTreeIterator.FileModeStrategy fileModeStrategy) : base(options) {
+	public FileTreeIterator(File root, FS fs, WorkingTreeOptions options, FileTreeIterator.IFileModeStrategy fileModeStrategy) : base(options) {
 		directory = root;
 		this.fs = fs;
 		this.fileModeStrategy = fileModeStrategy;
@@ -123,7 +123,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 	/// the strategy to use to determine the FileMode for a given
 	///            FileEntry.
 	/// </param>
-	protected internal FileTreeIterator(WorkingTreeIterator p, File root, FS fs, FileTreeIterator.FileModeStrategy fileModeStrategy) : base(p) {
+	protected internal FileTreeIterator(WorkingTreeIterator p, File root, FS fs, FileTreeIterator.IFileModeStrategy fileModeStrategy) : base(p) {
 		directory = root;
 		this.fs = fs;
 		this.fileModeStrategy = fileModeStrategy;
@@ -163,7 +163,8 @@ public class FileTreeIterator : WorkingTreeIterator {
 	/// An interface representing the methods used to determine the FileMode for
 	/// a FileEntry.
 	/// </summary>
-	public interface FileModeStrategy {
+	[Sharpen.JavaName("FileModeStrategy")]
+	public interface IFileModeStrategy {
 		/// <summary>Compute the FileMode for a given File, based on its attributes.</summary>
 		/// <param name="f">the file to return a FileMode for</param>
 		/// <param name="attributes">the attributes of a file</param>
@@ -174,7 +175,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 		FileMode GetMode(File f, FS.Attributes attributes);
 	}
 
-	public sealed class FileModeStrategyLambda(System.Func<File, FS.Attributes, FileMode> body) : FileModeStrategy {
+	public sealed class FileModeStrategyLambda(System.Func<File, FS.Attributes, FileMode> body) : IFileModeStrategy {
 		public FileMode GetMode(File a0, FS.Attributes a1) {
 			return body(a0, a1);
 		}
@@ -184,7 +185,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 	/// A default implementation of a FileModeStrategy; defaults to treating
 	/// nested .git directories as gitlinks, etc.
 	/// </summary>
-	public class DefaultFileModeStrategy : FileTreeIterator.FileModeStrategy {
+	public class DefaultFileModeStrategy : FileTreeIterator.IFileModeStrategy {
 		/// <summary>a singleton instance of the default FileModeStrategy</summary>
 		[Sharpen.JavaName("INSTANCE")] public static readonly FileTreeIterator.DefaultFileModeStrategy Instance = new FileTreeIterator.DefaultFileModeStrategy();
 
@@ -213,7 +214,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 	/// all directories will be treated as directories regardless of whether
 	/// or not they contain a .git directory or file.
 	/// </summary>
-	public class NoGitlinksStrategy : FileTreeIterator.FileModeStrategy {
+	public class NoGitlinksStrategy : FileTreeIterator.IFileModeStrategy {
 		/// <summary>a singleton instance of the default FileModeStrategy</summary>
 		[Sharpen.JavaName("INSTANCE")] public static readonly FileTreeIterator.NoGitlinksStrategy Instance = new FileTreeIterator.NoGitlinksStrategy();
 
@@ -254,7 +255,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 		/// the strategy to use when determining the FileMode of a
 		///            file; controls gitlinks etc.
 		/// </param>
-		public FileEntry(global::Sharpen.File f, FS fs, FileTreeIterator.FileModeStrategy fileModeStrategy) {
+		public FileEntry(global::Sharpen.File f, FS fs, FileTreeIterator.IFileModeStrategy fileModeStrategy) {
 			this.fs = fs;
 			f = fs.Normalize(f);
 			attributes = fs.GetAttributes(f);
@@ -269,7 +270,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 		/// the strategy to use when determining the FileMode of a
 		///            file; controls gitlinks etc.
 		/// </param>
-		public FileEntry(global::Sharpen.File f, FS fs, FS.Attributes attributes, FileTreeIterator.FileModeStrategy fileModeStrategy) {
+		public FileEntry(global::Sharpen.File f, FS fs, FS.Attributes attributes, FileTreeIterator.IFileModeStrategy fileModeStrategy) {
 			this.fs = fs;
 			this.attributes = attributes;
 			f = fs.Normalize(f);

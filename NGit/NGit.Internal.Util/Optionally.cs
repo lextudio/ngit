@@ -14,7 +14,8 @@ using Sharpen;
 
 /// <summary>Interface representing a reference to a potentially mutable optional object.</summary>
 /// <typeparam name="T">type of the mutable optional object</typeparam>
-public interface Optionally<T> {
+[Sharpen.JavaName("Optionally")]
+public interface IOptionally<T> {
 	/// <summary>Clear the object</summary>
 	void Clear();
 
@@ -23,10 +24,10 @@ public interface Optionally<T> {
 	global::Sharpen.Optional<T> Optional { get; }
 }
 
-public static class Optionally {
+public static class IOptionally {
 	/// <summary>A permanently empty Optionally</summary>
 	/// <typeparam name="T">type of the mutable optional object</typeparam>
-	public class Empty<T> : Optionally<T> {
+	public class Empty<T> : IOptionally<T> {
 		public virtual void Clear() {
 			// empty
 		}
@@ -36,7 +37,7 @@ public static class Optionally {
 
 	/// <summary>A permanent(hard) reference to an object</summary>
 	/// <typeparam name="T">type of the mutable optional object</typeparam>
-	public class Hard<T> : Optionally<T> {
+	public class Hard<T> : IOptionally<T> {
 		/// <summary>The mutable optional object</summary>
 		protected internal global::Sharpen.Optional<T> optional;
 
@@ -54,7 +55,7 @@ public static class Optionally {
 
 	/// <summary>A SoftReference Optionally</summary>
 	/// <typeparam name="T">type of the mutable optional object</typeparam>
-	public class Soft<T> : SoftReference<T>, Optionally<T> {
+	public class Soft<T> : SoftReference<T>, IOptionally<T> {
 		/// <param name="t">the mutable optional object</param>
 		public Soft(T t) : base(t) {
 		}
@@ -65,7 +66,7 @@ public static class Optionally {
 	/// <summary>Get empty Optionally</summary>
 	/// <typeparam name="T">type of the empty Optionally</typeparam>
 	/// <returns>the empty Optionally</returns>
-	public static Optionally<T> DoEmpty<T>() {
-		return new Optionally.Empty<T>();
+	public static IOptionally<T> DoEmpty<T>() {
+		return new IOptionally.Empty<T>();
 	}
 }

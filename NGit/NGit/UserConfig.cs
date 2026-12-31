@@ -17,7 +17,7 @@ using SystemReader = NGit.Util.SystemReader;
 /// <summary>The standard "user" configuration parameters.</summary>
 public class UserConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<UserConfig> Key = new Config.SectionParserLambda<UserConfig>((a0_) => new UserConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.ISectionParser<UserConfig> Key = new Config.SectionParserLambda<UserConfig>((a0_) => new UserConfig(a0_));
 
 	private string authorName;
 

@@ -207,14 +207,15 @@ public class FileReftableStack : AutoCloseable {
 	/// It should set the min/max update index, and then write refs and/or logs.
 	/// It should not call finish() on the writer.
 	/// </summary>
-	public interface Writer {
+	[Sharpen.JavaName("Writer")]
+	public interface IWriter {
 		/// <summary>Write data to reftable</summary>
 		/// <param name="w">writer to use</param>
 		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 		void Call(ReftableWriter w);
 	}
 
-	public sealed class WriterLambda(System.Action<ReftableWriter> body) : Writer {
+	public sealed class WriterLambda(System.Action<ReftableWriter> body) : IWriter {
 		public void Call(ReftableWriter a0) {
 			body(a0);
 		}
@@ -319,7 +320,7 @@ public class FileReftableStack : AutoCloseable {
 	/// <param name="w">writer to write data to a reftable under construction</param>
 	/// <returns>true if the transaction was successful.</returns>
 	/// <exception cref="System.IO.IOException">on I/O problems</exception>
-	public virtual bool AddReftable(FileReftableStack.Writer w) {
+	public virtual bool AddReftable(FileReftableStack.IWriter w) {
 		LockFile @lock = new LockFile(tablesListFile);
 		try {
 			if (!@lock.LockForAppend()) {

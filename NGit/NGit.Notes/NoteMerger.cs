@@ -18,7 +18,8 @@ using ObjectReader = NGit.ObjectReader;
 /// This operation takes three versions of a note: base, ours and theirs,
 /// performs the three-way merge and returns the merge result.
 /// </remarks>
-public interface NoteMerger {
+[Sharpen.JavaName("NoteMerger")]
+public interface INoteMerger {
 	/// <summary>Merges the conflicting note changes.</summary>
 	/// <param name="base">version of the Note</param>
 	/// <param name="ours">version of the Note</param>
@@ -39,7 +40,7 @@ public interface NoteMerger {
 	Note Merge(Note @base, Note ours, Note their, ObjectReader reader, ObjectInserter inserter);
 }
 
-public sealed class NoteMergerLambda(System.Func<Note, Note, Note, ObjectReader, ObjectInserter, Note> body) : NoteMerger {
+public sealed class NoteMergerLambda(System.Func<Note, Note, Note, ObjectReader, ObjectInserter, Note> body) : INoteMerger {
 	public Note Merge(Note a0, Note a1, Note a2, ObjectReader a3, ObjectInserter a4) {
 		return body(a0, a1, a2, a3, a4);
 	}

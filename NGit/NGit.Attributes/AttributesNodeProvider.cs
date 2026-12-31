@@ -16,7 +16,8 @@ using CoreConfig = NGit.CoreConfig;
 /// An interface used to retrieve the global and info
 /// <see cref="AttributesNode"/>s.
 /// </summary>
-public interface AttributesNodeProvider {
+[Sharpen.JavaName("AttributesNodeProvider")]
+public interface IAttributesNodeProvider {
 	/// <summary>
 	/// Retrieve the <see cref="AttributesNode"/> that
 	/// holds the information located in $GIT_DIR/info/attributes file.

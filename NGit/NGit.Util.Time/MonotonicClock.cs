@@ -35,7 +35,8 @@ using Sharpen;
 ///   }
 /// </code></para>
 /// </remarks>
-public interface MonotonicClock {
+[Sharpen.JavaName("MonotonicClock")]
+public interface IMonotonicClock {
 	/// <summary>Obtain a timestamp close to "now".</summary>
 	/// <returns>a <see cref="ProposedTimestamp"/> object.</returns>
 	/// <remarks>
@@ -56,7 +57,7 @@ public interface MonotonicClock {
 	ProposedTimestamp Propose();
 }
 
-public sealed class MonotonicClockLambda(System.Func<ProposedTimestamp> body) : MonotonicClock {
+public sealed class MonotonicClockLambda(System.Func<ProposedTimestamp> body) : IMonotonicClock {
 	public ProposedTimestamp Propose() {
 		return body();
 	}

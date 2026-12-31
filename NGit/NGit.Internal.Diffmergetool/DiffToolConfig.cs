@@ -17,7 +17,7 @@ using ConfigConstants = NGit.ConfigConstants;
 /// <summary>Keeps track of difftool related configuration options.</summary>
 public class DiffToolConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<DiffToolConfig> Key = new Config.SectionParserLambda<DiffToolConfig>((a0_) => new DiffToolConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.ISectionParser<DiffToolConfig> Key = new Config.SectionParserLambda<DiffToolConfig>((a0_) => new DiffToolConfig(a0_));
 
 	private readonly string toolName;
 
@@ -27,7 +27,7 @@ public class DiffToolConfig {
 
 	private readonly BooleanTriState trustExitCode;
 
-	private readonly Map<string, ExternalDiffTool> tools;
+	private readonly Map<string, IExternalDiffTool> tools;
 
 	private DiffToolConfig(Config rc) {
 		toolName = rc.GetString(ConfigConstants.ConfigDiffSection, null, ConfigConstants.ConfigKeyTool);
@@ -40,7 +40,7 @@ public class DiffToolConfig {
 		else {
 			trustExitCode = BooleanTriState.Unset;
 		}
-		tools = new HashMap<string, ExternalDiffTool>();
+		tools = new HashMap<string, IExternalDiffTool>();
 		Set<string> subsections = rc.GetSubsections(ConfigConstants.ConfigDifftoolSection);
 		foreach (string name in subsections) {
 			string cmd = rc.GetString(ConfigConstants.ConfigDifftoolSection, name, ConfigConstants.ConfigKeyCmd);
@@ -69,7 +69,7 @@ public class DiffToolConfig {
 
 	/// <summary>Get tools map</summary>
 	/// <value>the tools map</value>
-	public virtual Map<string, ExternalDiffTool> Tools => tools;
+	public virtual Map<string, IExternalDiffTool> Tools => tools;
 
 	/// <summary>Get tool names</summary>
 	/// <value>the tool names</value>

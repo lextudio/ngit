@@ -11,14 +11,14 @@ namespace NGit.Internal.Storage.Dfs;
 
 using Sharpen;
 using BatchRefUpdate = NGit.BatchRefUpdate;
+using IRef = NGit.IRef;
+using IReflogReader = NGit.IReflogReader;
 using MergedReftable = NGit.Internal.Storage.Reftable.MergedReftable;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
-using Ref = NGit.Ref;
 using RefMap = NGit.Util.RefMap;
-using ReflogReader = NGit.ReflogReader;
 using ReftableDatabase = NGit.Internal.Storage.Reftable.ReftableDatabase;
 using ReftableReader = NGit.Internal.Storage.Reftable.ReftableReader;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -105,32 +105,32 @@ public class DfsReftableDatabase : DfsRefDatabase {
 		return reftableDatabase.IsNameConflicting(refName, new TreeSet<string>(), new HashSet<string>());
 	}
 
-	public override Ref ExactRef(string name) {
+	public override IRef ExactRef(string name) {
 		return reftableDatabase.ExactRef(name);
 	}
 
-	public override Map<string, Ref> GetRefs(string prefix) {
-		List<Ref> refs = reftableDatabase.GetRefsByPrefix(prefix);
-		global::NGit.Util.RefList.Builder<Ref> builder = new global::NGit.Util.RefList.Builder<Ref>(refs.Size());
-		foreach (Ref r in refs) {
+	public override Map<string, IRef> GetRefs(string prefix) {
+		List<IRef> refs = reftableDatabase.GetRefsByPrefix(prefix);
+		global::NGit.Util.RefList.Builder<IRef> builder = new global::NGit.Util.RefList.Builder<IRef>(refs.Size());
+		foreach (IRef r in refs) {
 			builder.Add(r);
 		}
-		return new RefMap(prefix, builder.ToRefList(), global::NGit.Util.RefList.EmptyList<Ref>(), global::NGit.Util.RefList.EmptyList<Ref>());
+		return new RefMap(prefix, builder.ToRefList(), global::NGit.Util.RefList.EmptyList<IRef>(), global::NGit.Util.RefList.EmptyList<IRef>());
 	}
 
-	public override List<Ref> GetRefsByPrefix(string prefix) {
+	public override List<IRef> GetRefsByPrefix(string prefix) {
 		return reftableDatabase.GetRefsByPrefix(prefix);
 	}
 
-	public override List<Ref> GetRefsByPrefixWithExclusions(string include, Set<string> excludes) {
+	public override List<IRef> GetRefsByPrefixWithExclusions(string include, Set<string> excludes) {
 		return reftableDatabase.GetRefsByPrefixWithExclusions(include, excludes);
 	}
 
-	public override ReflogReader GetReflogReader(Ref @ref) {
+	public override IReflogReader GetReflogReader(IRef @ref) {
 		return reftableDatabase.GetReflogReader(@ref.Name);
 	}
 
-	public override Set<Ref> GetTipsWithSha1(ObjectId id) {
+	public override Set<IRef> GetTipsWithSha1(ObjectId id) {
 		if (!ReftableConfig.IsIndexObjects) {
 			return base.GetTipsWithSha1(id);
 		}
@@ -141,8 +141,8 @@ public class DfsReftableDatabase : DfsRefDatabase {
 		return reftableDatabase.HasFastTipsWithSha1();
 	}
 
-	public override Ref Peel(Ref @ref) {
-		Ref oldLeaf = @ref.Leaf;
+	public override IRef Peel(IRef @ref) {
+		IRef oldLeaf = @ref.Leaf;
 		if (oldLeaf.IsPeeled || oldLeaf.ObjectId == null) {
 			return @ref;
 		}
@@ -173,7 +173,7 @@ public class DfsReftableDatabase : DfsRefDatabase {
 		}
 	}
 
-	protected internal override bool CompareAndPut(Ref oldRef, Ref newRef) {
+	protected internal override bool CompareAndPut(IRef oldRef, IRef newRef) {
 		ReceiveCommand cmd = ReftableDatabase.ToCommand(oldRef, newRef);
 		using (RevWalk rw = new RevWalk(Repository))
 		{
@@ -191,7 +191,7 @@ public class DfsReftableDatabase : DfsRefDatabase {
 		}
 	}
 
-	protected internal override bool CompareAndRemove(Ref oldRef) {
+	protected internal override bool CompareAndRemove(IRef oldRef) {
 		return CompareAndPut(oldRef, null);
 	}
 
@@ -199,7 +199,7 @@ public class DfsReftableDatabase : DfsRefDatabase {
 		throw new System.NotSupportedException();
 	}
 
-	internal override void Stored(Ref @ref) {
+	internal override void Stored(IRef @ref) {
 		// Unnecessary; DfsReftableBatchRefUpdate calls clearCache().
 	}
 
@@ -207,7 +207,7 @@ public class DfsReftableDatabase : DfsRefDatabase {
 		// Unnecessary; DfsReftableBatchRefUpdate calls clearCache().
 	}
 
-	protected internal override void CachePeeledState(Ref oldLeaf, Ref newLeaf) {
+	protected internal override void CachePeeledState(IRef oldLeaf, IRef newLeaf) {
 		// Do not cache peeled state in reftable.
 	}
 

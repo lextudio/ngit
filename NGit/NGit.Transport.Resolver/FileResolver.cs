@@ -18,7 +18,7 @@ using StringUtils = NGit.Util.StringUtils;
 
 /// <summary>Default resolver serving from the local filesystem.</summary>
 /// <typeparam name="C">type of connection</typeparam>
-public class FileResolver<C> : RepositoryResolver<C> {
+public class FileResolver<C> : IRepositoryResolver<C> {
 	internal volatile bool exportAll;
 
 	internal readonly Map<string, Repository> exports;

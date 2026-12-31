@@ -10,21 +10,22 @@
 namespace NGit.Internal.Transport.Sshd;
 
 using Sharpen;
-using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
 using CredentialItem = NGit.Transport.CredentialItem;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
-using FactoryManager = SshdSharp.Common.FactoryManager;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
+using IClientFactoryManager = SshdSharp.Client.IClientFactoryManager;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IPublicKeyIdentity = SshdSharp.Client.Auth.Pubkey.IPublicKeyIdentity;
+using ISignature = SshdSharp.Common.Signature.ISignature;
+using ISignatureFactoriesHolder = SshdSharp.Common.Signature.ISignatureFactoriesHolder;
+using ISignatureFactoriesManager = SshdSharp.Common.Signature.ISignatureFactoriesManager;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
+using ISshAgentFactory = SshdSharp.Agent.ISshAgentFactory;
 using KeyAgentIdentity = SshdSharp.Client.Auth.Pubkey.KeyAgentIdentity;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using OpenSshConfigFile = NGit.Internal.Transport.Ssh.OpenSshConfigFile;
-using PublicKeyIdentity = SshdSharp.Client.Auth.Pubkey.PublicKeyIdentity;
-using Signature = SshdSharp.Common.Signature.Signature;
-using SignatureFactoriesHolder = SshdSharp.Common.Signature.SignatureFactoriesHolder;
-using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
-using SshAgent = SshdSharp.Agent.SshAgent;
-using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
 using SshAgentKeyConstraint = SshdSharp.Agent.SshAgentKeyConstraint;
 using SshConstants = NGit.Transport.SshConstants;
 using StringUtils = NGit.Util.StringUtils;
@@ -41,7 +42,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 	[Sharpen.JavaName("LOG_FORMAT")] private const string LogFormat = "{}";
 
 	//$NON-NLS-1$
-	private SshAgent agent;
+	private ISshAgent agent;
 
 	private HostConfigEntry hostConfig;
 
@@ -53,10 +54,10 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 
 	private SshAgentKeyConstraint[] constraints;
 
-	internal JGitPublicKeyAuthentication(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) : base(factories) {
+	internal JGitPublicKeyAuthentication(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) : base(factories) {
 	}
 
-	public override void Init(global::SshdSharp.Client.Session.ClientSession rawSession, string service) {
+	public override void Init(IClientSession rawSession, string service) {
 		if (!(rawSession is JGitClientSession)) {
 			throw new System.InvalidOperationException("Wrong session type: " + rawSession.GetType().GetCanonicalName());
 		}
@@ -65,13 +66,13 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		// Set signature algorithms for public key authentication
 		string pubkeyAlgos = hostConfig.GetProperty(SshConstants.PubkeyAcceptedAlgorithms);
 		if (!StringUtils.IsEmptyOrNull(pubkeyAlgos)) {
-			List<string> signatures = ((SignatureFactoriesHolder)session).SignatureFactoriesNames;
+			List<string> signatures = ((ISignatureFactoriesHolder)session).SignatureFactoriesNames;
 			signatures = session.ModifyAlgorithmList(signatures, session.AllAvailableSignatureAlgorithms, pubkeyAlgos, SshConstants.PubkeyAcceptedAlgorithms);
 			if (!signatures.IsEmpty()) {
 				if (log.IsDebugEnabled()) {
 					log.Debug(SshConstants.PubkeyAcceptedAlgorithms + ' ' + signatures);
 				}
-				((SignatureFactoriesManager)this).SetSignatureFactoriesNames(signatures);
+				((ISignatureFactoriesManager)this).SetSignatureFactoriesNames(signatures);
 				base.Init(session, service);
 				return;
 			}
@@ -79,14 +80,14 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		}
 		// TODO: remove this once we're on an sshd version that has SSHD-1272
 		// fixed
-		List<global::SshdSharp.Common.NamedFactory<Signature>> localFactories = SignatureFactories;
+		List<global::SshdSharp.Common.INamedFactory<ISignature>> localFactories = SignatureFactories;
 		if (localFactories == null || localFactories.IsEmpty()) {
-			((SignatureFactoriesManager)this).SetSignatureFactoriesNames(((SignatureFactoriesHolder)session).SignatureFactoriesNames);
+			((ISignatureFactoriesManager)this).SetSignatureFactoriesNames(((ISignatureFactoriesHolder)session).SignatureFactoriesNames);
 		}
 		base.Init(session, service);
 	}
 
-	protected override Iterator<PublicKeyIdentity> CreatePublicKeyIterator(global::SshdSharp.Client.Session.ClientSession session, SignatureFactoriesManager manager) {
+	protected override Iterator<IPublicKeyIdentity> CreatePublicKeyIterator(IClientSession session, ISignatureFactoriesManager manager) {
 		agent = GetAgent(session);
 		if (agent != null) {
 			ParseAddKeys(hostConfig);
@@ -97,8 +98,8 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		return new JGitPublicKeyAuthentication.KeyIterator(this, session, manager);
 	}
 
-	protected override PublicKeyIdentity ResolveAttemptedPublicKeyIdentity(global::SshdSharp.Client.Session.ClientSession session, string service) {
-		PublicKeyIdentity id = base.ResolveAttemptedPublicKeyIdentity(session, service);
+	protected override IPublicKeyIdentity ResolveAttemptedPublicKeyIdentity(IClientSession session, string service) {
+		IPublicKeyIdentity id = base.ResolveAttemptedPublicKeyIdentity(session, service);
 		if (addKeysToAgent && id != null && !(id is KeyAgentIdentity)) {
 			KeyPair key = id.KeyIdentity;
 			if (key != null && key.GetPublic() != null && key.GetPrivate() != null) {
@@ -126,7 +127,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 						}
 					}
 					SshAgentKeyConstraint[] rules = constraints;
-					if (pk is global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey> && !StringUtils.IsEmptyOrNull(skProvider)) {
+					if (pk is global::SshdSharp.Common.Config.Keys.U2f.ISecurityKeyPublicKey<PublicKey> && !StringUtils.IsEmptyOrNull(skProvider)) {
 						rules = Arrays.CopyOf<SshAgentKeyConstraint>(rules, rules.Length + 1);
 						rules[rules.Length - 1] = new SshAgentKeyConstraint.FidoProviderExtension(skProvider);
 					}
@@ -191,10 +192,10 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		}
 	}
 
-	private SshAgent GetAgent(global::SshdSharp.Client.Session.ClientSession session) {
-		FactoryManager manager = Objects.RequireNonNull<ClientFactoryManager>(session.FactoryManager, "No session factory manager");
+	private ISshAgent GetAgent(IClientSession session) {
+		IFactoryManager manager = Objects.RequireNonNull<IClientFactoryManager>(session.FactoryManager, "No session factory manager");
 		//$NON-NLS-1$
-		SshAgentFactory factory = manager.AgentFactory;
+		ISshAgentFactory factory = manager.AgentFactory;
 		if (factory == null) {
 			return null;
 		}
@@ -266,7 +267,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		}
 	}
 
-	internal class KeyIterator(JGitPublicKeyAuthentication outer_, global::SshdSharp.Client.Session.ClientSession session, SignatureFactoriesManager manager) : UserAuthPublicKeyIterator(session, manager) {
+	internal class KeyIterator(JGitPublicKeyAuthentication outer_, IClientSession session, ISignatureFactoriesManager manager) : UserAuthPublicKeyIterator(session, manager) {
 		[Sharpen.JavaName("PUB_KEY_SUFFIX")] internal const string PubKeySuffix = ".pub";
 
 		//$NON-NLS-1$
@@ -327,7 +328,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 			return null;
 		}
 
-		protected override Iterable<KeyAgentIdentity> InitializeAgentIdentities(global::SshdSharp.Client.Session.ClientSession session) {
+		protected override Iterable<KeyAgentIdentity> InitializeAgentIdentities(IClientSession session) {
 			Iterable<KeyAgentIdentity> allAgentKeys = GetAgentIdentities();
 			if (allAgentKeys == null) {
 				return null;

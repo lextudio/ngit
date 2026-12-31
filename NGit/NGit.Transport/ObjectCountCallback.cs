@@ -13,7 +13,8 @@ using Sharpen;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
 
 /// <summary>A callback to tell caller the count of objects ASAP.</summary>
-public interface ObjectCountCallback {
+[Sharpen.JavaName("ObjectCountCallback")]
+public interface IObjectCountCallback {
 	/// <summary>
 	/// Invoked when the
 	/// <see cref="PackWriter"/> has counted the
@@ -33,7 +34,7 @@ public interface ObjectCountCallback {
 	void SetObjectCount(long objectCount);
 }
 
-public sealed class ObjectCountCallbackLambda(System.Action<long> body) : ObjectCountCallback {
+public sealed class ObjectCountCallbackLambda(System.Action<long> body) : IObjectCountCallback {
 	public void SetObjectCount(long a0) {
 		body(a0);
 	}

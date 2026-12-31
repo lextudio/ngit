@@ -14,6 +14,7 @@ using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
+using ICommitGraph = NGit.Internal.Storage.Commitgraph.ICommitGraph;
 using ObjectDatabase = NGit.ObjectDatabase;
 using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
@@ -213,7 +214,7 @@ internal class CachedObjectDirectory : FileObjectDatabase {
 
 	public override Collection<Pack> Packs => wrapped.Packs;
 
-	public override Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph => wrapped.CommitGraph;
+	public override Optional<ICommitGraph> CommitGraph => wrapped.CommitGraph;
 
 	internal class UnpackedObjectId : global::NGit.ObjectIdOwnerMap.Entry {
 		internal UnpackedObjectId(AnyObjectId id) : base(id) {

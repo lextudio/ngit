@@ -18,7 +18,8 @@ using ObjectId = NGit.ObjectId;
 using Repository = NGit.Repository;
 
 /// <summary>Interface for revision walkers that perform depth filtering.</summary>
-public interface DepthWalk {
+[Sharpen.JavaName("DepthWalk")]
+public interface IDepthWalk {
 	/// <summary>Get depth to filter to.</summary>
 	/// <value>Depth to filter to.</value>
 	int Depth { get; }
@@ -93,7 +94,7 @@ public interface DepthWalk {
 	}
 
 	/// <summary>Subclass of RevWalk that performs depth filtering.</summary>
-	public class RevWalk : global::NGit.Revwalk.RevWalk, DepthWalk {
+	public class RevWalk : global::NGit.Revwalk.RevWalk, IDepthWalk {
 		internal readonly int depth;
 
 		internal int deepenSince;
@@ -134,14 +135,14 @@ public interface DepthWalk {
 		/// <exception cref="IncorrectObjectTypeException">if object has an unexpected type</exception>
 		/// <exception cref="MissingObjectException">if object is missing</exception>
 		public virtual void MarkRoot(RevCommit c) {
-			if (c is DepthWalk.Commit) {
-				((DepthWalk.Commit)c).depth = 0;
+			if (c is IDepthWalk.Commit) {
+				((IDepthWalk.Commit)c).depth = 0;
 			}
 			base.MarkStart(c);
 		}
 
 		protected internal override RevCommit CreateCommit(AnyObjectId id, int graphPos) {
-			return new DepthWalk.Commit(id, graphPos);
+			return new IDepthWalk.Commit(id, graphPos);
 		}
 
 		public virtual int Depth => depth;
@@ -174,8 +175,8 @@ public interface DepthWalk {
 		public virtual RevFlag DeepenNotFlag => DEEPEN_NOT;
 
 		/// <summary>Convert to ObjectWalk with same objects</summary>
-		public override DepthWalk.ObjectWalk ToObjectWalkWithSameObjects() {
-			DepthWalk.ObjectWalk ow = new DepthWalk.ObjectWalk(reader, depth);
+		public override IDepthWalk.ObjectWalk ToObjectWalkWithSameObjects() {
+			IDepthWalk.ObjectWalk ow = new IDepthWalk.ObjectWalk(reader, depth);
 			ow.deepenSince = deepenSince;
 			ow.deepenNots = deepenNots;
 			ow.objects = objects;
@@ -185,7 +186,7 @@ public interface DepthWalk {
 	}
 
 	/// <summary>Subclass of ObjectWalk that performs depth filtering.</summary>
-	public class ObjectWalk : global::NGit.Revwalk.ObjectWalk, DepthWalk {
+	public class ObjectWalk : global::NGit.Revwalk.ObjectWalk, IDepthWalk {
 		internal readonly int depth;
 
 		internal int deepenSince;
@@ -231,8 +232,8 @@ public interface DepthWalk {
 				c = ((RevTag)c).Object;
 				ParseHeaders(c);
 			}
-			if (c is DepthWalk.Commit) {
-				((DepthWalk.Commit)c).depth = 0;
+			if (c is IDepthWalk.Commit) {
+				((IDepthWalk.Commit)c).depth = 0;
 			}
 			base.MarkStart(o);
 		}
@@ -255,7 +256,7 @@ public interface DepthWalk {
 		}
 
 		protected internal override RevCommit CreateCommit(AnyObjectId id, int graphPos) {
-			return new DepthWalk.Commit(id, graphPos);
+			return new IDepthWalk.Commit(id, graphPos);
 		}
 
 		public virtual int Depth => depth;

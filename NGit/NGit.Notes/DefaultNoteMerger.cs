@@ -17,7 +17,7 @@ using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
 using UnionInputStream = NGit.Util.Io.UnionInputStream;
 
-/// <summary>Default implementation of the <see cref="NoteMerger"/>.</summary>
+/// <summary>Default implementation of the <see cref="INoteMerger"/>.</summary>
 /// <remarks>
 /// <para>
 /// If ours and theirs are both non-null, which means they are either both edits
@@ -30,7 +30,7 @@ using UnionInputStream = NGit.Util.Io.UnionInputStream;
 /// </para><para>
 /// If both ours and theirs are null then the result of the merge is also null.</para>
 /// </remarks>
-public class DefaultNoteMerger : NoteMerger {
+public class DefaultNoteMerger : INoteMerger {
 	public virtual Note Merge(Note @base, Note ours, Note theirs, ObjectReader reader, ObjectInserter inserter) {
 		if (ours == null) {
 			return theirs;

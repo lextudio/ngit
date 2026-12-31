@@ -213,7 +213,7 @@ public class ObjectChecker {
 
 	private EnumSet<ObjectChecker.ErrorType> errors = EnumSet.AllOf<ObjectChecker.ErrorType>(typeof(ObjectChecker.ErrorType));
 
-	private ObjectIdSet skipList;
+	private IObjectIdSet skipList;
 
 	private bool allowInvalidPersonIdent;
 
@@ -229,7 +229,7 @@ public class ObjectChecker {
 	///            way that should be ignored by the checker.
 	/// </param>
 	/// <returns><c>this</c></returns>
-	public virtual ObjectChecker SetSkipList(ObjectIdSet objects) {
+	public virtual ObjectChecker SetSkipList(IObjectIdSet objects) {
 		skipList = objects;
 		return this;
 	}
@@ -350,7 +350,7 @@ public class ObjectChecker {
 			CheckTree(id, raw);
 			break;
 		case Constants.ObjBlob:
-			BlobObjectChecker checker = NewBlobObjectChecker(raw.Length);
+			IBlobObjectChecker checker = NewBlobObjectChecker(raw.Length);
 			if (checker == null) {
 				CheckBlob(raw);
 			}
@@ -1055,15 +1055,15 @@ public class ObjectChecker {
 		return '1' <= (sbyte)b && (sbyte)b <= '9';
 	}
 
-	/// <summary>Create a new <see cref="BlobObjectChecker"/>.</summary>
+	/// <summary>Create a new <see cref="IBlobObjectChecker"/>.</summary>
 	/// <returns>new BlobObjectChecker or null if it's not provided.</returns>
 	/// <remarks>Deprecated. use <see cref="ObjectChecker.NewBlobObjectChecker"/> instead</remarks>
-	public virtual BlobObjectChecker NewBlobObjectChecker() {
+	public virtual IBlobObjectChecker NewBlobObjectChecker() {
 		return null;
 	}
 
 	/// <summary>
-	/// Create a new <see cref="BlobObjectChecker"/> for a blob of
+	/// Create a new <see cref="IBlobObjectChecker"/> for a blob of
 	/// the given uncompressed size.
 	/// </summary>
 	/// <param name="size">
@@ -1080,7 +1080,7 @@ public class ObjectChecker {
 	/// method. Subclasses overriding this method should handle <c>-1</c> when
 	/// the caller does not know the size in advance.
 	/// </remarks>
-	public virtual BlobObjectChecker NewBlobObjectChecker(long size) {
+	public virtual IBlobObjectChecker NewBlobObjectChecker(long size) {
 		return NewBlobObjectChecker();
 	}
 

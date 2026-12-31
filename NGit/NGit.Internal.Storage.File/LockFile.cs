@@ -84,7 +84,7 @@ public class LockFile {
 
 	private FS.LockToken token;
 
-	private ShutdownHook.Listener shutdownListener;
+	private ShutdownHook.IListener shutdownListener;
 
 	/// <summary>Create a new lock for any file.</summary>
 	/// <param name="f">the file that will be locked.</param>

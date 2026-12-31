@@ -13,7 +13,7 @@ using Sharpen;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
 /// <summary>Keeps track of stats for a Block Cache table.</summary>
-internal class DfsBlockCacheStats : DfsBlockCacheTable.BlockCacheStats {
+internal class DfsBlockCacheStats : IDfsBlockCacheTable.IBlockCacheStats {
 	private readonly string name;
 
 	/// <summary>Number of times a block was found in the cache, per pack file extension.</summary>

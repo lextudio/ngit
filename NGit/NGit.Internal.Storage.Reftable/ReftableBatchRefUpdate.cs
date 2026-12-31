@@ -12,15 +12,15 @@ namespace NGit.Internal.Storage.Reftable;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using BatchRefUpdate = NGit.BatchRefUpdate;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
+using IReflogEntry = NGit.IReflogEntry;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 using ObjectIdRef = NGit.ObjectIdRef;
 using PersonIdent = NGit.PersonIdent;
-using ProgressMonitor = NGit.ProgressMonitor;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
-using Ref = NGit.Ref;
-using ReflogEntry = NGit.ReflogEntry;
 using Repository = NGit.Repository;
 using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
@@ -46,7 +46,7 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 		this.repository = repository;
 	}
 
-	public override void Execute(RevWalk rw, ProgressMonitor pm, List<string> options) {
+	public override void Execute(RevWalk rw, IProgressMonitor pm, List<string> options) {
 		List<ReceiveCommand> pending = Pending;
 		if (pending.IsEmpty()) {
 			return;
@@ -79,7 +79,7 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 				if (!BlockUntilTimestamps(BatchRefUpdate.MaxWait)) {
 					return;
 				}
-				List<Ref> newRefs = ToNewRefs(rw, pending);
+				List<IRef> newRefs = ToNewRefs(rw, pending);
 				ApplyUpdates(newRefs, pending);
 				foreach (ReceiveCommand cmd in pending) {
 					if (cmd.GetResult() == ReceiveCommand.Result.NotAttempted) {
@@ -103,7 +103,7 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 	/// <param name="newRefs">the new refs to create</param>
 	/// <param name="pending">the pending receive commands to be executed</param>
 	/// <exception cref="System.IO.IOException">if any of the writes fail.</exception>
-	protected internal abstract void ApplyUpdates(List<Ref> newRefs, List<ReceiveCommand> pending);
+	protected internal abstract void ApplyUpdates(List<IRef> newRefs, List<ReceiveCommand> pending);
 
 	private List<ReceiveCommand> Pending => ReceiveCommand.Filter(Commands, ReceiveCommand.Result.NotAttempted);
 
@@ -193,7 +193,7 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 		return true;
 	}
 
-	private static bool MatchOld(ReceiveCommand cmd, Ref @ref) {
+	private static bool MatchOld(ReceiveCommand cmd, IRef @ref) {
 		if (@ref == null) {
 			return AnyObjectId.IsEqual(ObjectId.ZeroId(), cmd.OldId) && cmd.OldSymref == null;
 		}
@@ -212,7 +212,7 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 	/// <param name="newRefs">the ref data to write..</param>
 	/// <param name="pending">the log data to write.</param>
 	/// <exception cref="System.IO.IOException">in case of problems.</exception>
-	protected internal virtual void Write(ReftableWriter writer, List<Ref> newRefs, List<ReceiveCommand> pending) {
+	protected internal virtual void Write(ReftableWriter writer, List<IRef> newRefs, List<ReceiveCommand> pending) {
 		long updateIndex = refDb.NextUpdateIndex();
 		writer.SetMinUpdateIndex(updateIndex).SetMaxUpdateIndex(updateIndex).Begin().SortAndWriteRefs(newRefs);
 		if (!IsRefLogDisabled()) {
@@ -252,7 +252,7 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 	private string ToResultString(ReceiveCommand cmd) {
 		switch (cmd.GetType().Ordinal()) {
 		case 0 /* CREATE */:
-			return ReflogEntry.PrefixCreated;
+			return IReflogEntry.PrefixCreated;
 		case 1 /* UPDATE */:
 			// Match the behavior of a single RefUpdate. In that case, setting
 			// the force bit completely bypasses the potentially expensive
@@ -263,17 +263,17 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 			// force bit is set, meaning we can't actually distinguish between
 			// UPDATE and UPDATE_NONFASTFORWARD when isAllowNonFastForwards()
 			// returns true.
-			return IsAllowNonFastForwards ? ReflogEntry.PrefixForcedUpdate : ReflogEntry.PrefixFastForward;
+			return IsAllowNonFastForwards ? IReflogEntry.PrefixForcedUpdate : IReflogEntry.PrefixFastForward;
 		case 2 /* UPDATE_NONFASTFORWARD */:
-			return ReflogEntry.PrefixForcedUpdate;
+			return IReflogEntry.PrefixForcedUpdate;
 		default:
 			return null;
 		}
 	}
 
 	// Extracts and peels the refs out of the ReceiveCommands
-	private static List<Ref> ToNewRefs(RevWalk rw, List<ReceiveCommand> pending) {
-		List<Ref> refs = new ArrayList<Ref>(pending.Size());
+	private static List<IRef> ToNewRefs(RevWalk rw, List<ReceiveCommand> pending) {
+		List<IRef> refs = new ArrayList<IRef>(pending.Size());
 		foreach (ReceiveCommand cmd in pending) {
 			if (cmd.GetResult() != ReceiveCommand.Result.NotAttempted) {
 				continue;
@@ -282,11 +282,11 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 			ObjectId newId = cmd.NewId;
 			string newSymref = cmd.NewSymref;
 			if (AnyObjectId.IsEqual(ObjectId.ZeroId(), newId) && newSymref == null) {
-				refs.Add(new ObjectIdRef.Unpeeled(Ref.Storage.New, name, null));
+				refs.Add(new ObjectIdRef.Unpeeled(IRef.Storage.New, name, null));
 				continue;
 			}
 			else if (newSymref != null) {
-				refs.Add(new SymbolicRef(name, new ObjectIdRef.Unpeeled(Ref.Storage.New, newSymref, null)));
+				refs.Add(new SymbolicRef(name, new ObjectIdRef.Unpeeled(IRef.Storage.New, newSymref, null)));
 				continue;
 			}
 			RevObject obj = rw.ParseAny(newId);
@@ -295,10 +295,10 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 				peel = rw.Peel(obj);
 			}
 			if (peel != null) {
-				refs.Add(new ObjectIdRef.PeeledTag(Ref.Storage.Packed, name, newId, peel.Copy()));
+				refs.Add(new ObjectIdRef.PeeledTag(IRef.Storage.Packed, name, newId, peel.Copy()));
 			}
 			else {
-				refs.Add(new ObjectIdRef.PeeledNonTag(Ref.Storage.Packed, name, newId));
+				refs.Add(new ObjectIdRef.PeeledNonTag(IRef.Storage.Packed, name, newId));
 			}
 		}
 		return refs;

@@ -16,9 +16,9 @@ namespace NGit.Transport;
 
 using Sharpen;
 using Constants = NGit.Constants;
+using IReferences = NGit.Util.IReferences;
 using JGitText = NGit.Internal.JGitText;
 using RawParseUtils = NGit.Util.RawParseUtils;
-using References = NGit.Util.References;
 using StringUtils = NGit.Util.StringUtils;
 
 /// <summary>
@@ -474,7 +474,7 @@ public class URIish {
 	}
 
 	private static bool Eq(string a, string b) {
-		if (References.IsSameObject<string>(a, b)) {
+		if (IReferences.IsSameObject<string>(a, b)) {
 			return true;
 		}
 		if (StringUtils.IsEmptyOrNull(a) && StringUtils.IsEmptyOrNull(b)) {

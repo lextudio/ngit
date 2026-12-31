@@ -10,7 +10,7 @@
 namespace NGit.Revplot;
 
 using Sharpen;
-using Ref = NGit.Ref;
+using IRef = NGit.IRef;
 using RevFlag = NGit.Revwalk.RevFlag;
 
 /// <summary>Basic commit graph renderer for graphical user interfaces.</summary>
@@ -129,7 +129,7 @@ public abstract class AbstractPlotRenderer<TLane, TColor> where TLane : PlotLane
 	/// <param name="y">top</param>
 	/// <param name="ref">A peeled ref</param>
 	/// <returns>width of label in pixels</returns>
-	protected internal abstract int DrawLabel(int x, int y, Ref @ref);
+	protected internal abstract int DrawLabel(int x, int y, IRef @ref);
 
 	/// <summary>Obtain the color reference used to paint this lane.</summary>
 	/// <param name="myLane">the current lane. May be null.</param>

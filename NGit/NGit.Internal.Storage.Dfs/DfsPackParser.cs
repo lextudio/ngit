@@ -12,12 +12,12 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
+using IPackIndex = NGit.Internal.Storage.File.IPackIndex;
+using IPackLock = NGit.Transport.IPackLock;
+using IProgressMonitor = NGit.IProgressMonitor;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
-using PackIndex = NGit.Internal.Storage.File.PackIndex;
-using PackLock = NGit.Transport.PackLock;
 using PackParser = NGit.Transport.PackParser;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
-using ProgressMonitor = NGit.ProgressMonitor;
 
 /// <summary>Parses a pack stream into the DFS, by creating a new pack and index.</summary>
 public class DfsPackParser : PackParser {
@@ -53,7 +53,7 @@ public class DfsPackParser : PackParser {
 	private DfsStreamKey packKey;
 
 	/// <summary>If the index was small enough, the entire index after writing.</summary>
-	private PackIndex packIndex;
+	private IPackIndex packIndex;
 
 	/// <summary>Stream to the DFS storage, opened during <see cref="DfsPackParser.OnPackHeader"/>.</summary>
 	private DfsOutputStream @out;
@@ -86,7 +86,7 @@ public class DfsPackParser : PackParser {
 		this.packDigest = Constants.NewMessageDigest();
 	}
 
-	public override PackLock Parse(ProgressMonitor receiving, ProgressMonitor resolving) {
+	public override IPackLock Parse(IProgressMonitor receiving, IProgressMonitor resolving) {
 		bool rollback = true;
 		try {
 			blockCache = DfsBlockCache.GetInstance();

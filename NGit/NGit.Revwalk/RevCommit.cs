@@ -13,8 +13,8 @@ namespace NGit.Revwalk;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using ChangedPathFilter = NGit.Internal.Storage.Commitgraph.ChangedPathFilter;
-using CommitGraph = NGit.Internal.Storage.Commitgraph.CommitGraph;
 using Constants = NGit.Constants;
+using ICommitGraph = NGit.Internal.Storage.Commitgraph.ICommitGraph;
 using MutableObjectId = NGit.MutableObjectId;
 using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
@@ -229,8 +229,8 @@ public class RevCommit : RevObject {
 		if (!walk.shallowCommitsInitialized) {
 			walk.InitializeShallowCommits(this);
 		}
-		CommitGraph graph = walk.CommitGraph();
-		CommitGraph.CommitData data = graph.GetCommitData(graphPosition);
+		ICommitGraph graph = walk.CommitGraph();
+		ICommitGraph.ICommitData data = graph.GetCommitData(graphPosition);
 		if (data == null) {
 			// parseInGraph was called because we know this commit's
 			// position in the commit graph. If now the commit-graph doesn't
@@ -659,7 +659,7 @@ public class RevCommit : RevObject {
 
 	/// <summary>
 	/// Get the distance of the commit from the root, as defined in
-	/// <see cref="CommitGraph"/>
+	/// <see cref="ICommitGraph"/>
 	/// </summary>
 	/// <value>the generation number</value>
 	/// <remarks>
@@ -674,7 +674,7 @@ public class RevCommit : RevObject {
 
 	/// <summary>
 	/// Get the distance of the commit from the root, as defined in
-	/// <see cref="CommitGraph"/>
+	/// <see cref="ICommitGraph"/>
 	/// </summary>
 	/// <value>
 	/// the generation number, never

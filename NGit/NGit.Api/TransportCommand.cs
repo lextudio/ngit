@@ -22,7 +22,7 @@ using Transport = NGit.Transport.Transport;
 /// <remarks>
 /// This class provides standard configuration of a transport for options such as
 /// a <see cref="CredentialsProvider"/>, a timeout, and a
-/// <see cref="TransportConfigCallback"/>.
+/// <see cref="ITransportConfigCallback"/>.
 /// </remarks>
 public abstract class TransportCommand<C, T> : GitCommand<T> where C : GitCommand<T> {
 	/// <summary>Configured credentials provider</summary>
@@ -32,7 +32,7 @@ public abstract class TransportCommand<C, T> : GitCommand<T> where C : GitComman
 	protected internal int timeout;
 
 	/// <summary>Configured callback for transport configuration</summary>
-	protected internal TransportConfigCallback transportConfigCallback;
+	protected internal ITransportConfigCallback transportConfigCallback;
 
 	/// <summary>Constructor for TransportCommand.</summary>
 	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
@@ -69,7 +69,7 @@ public abstract class TransportCommand<C, T> : GitCommand<T> where C : GitComman
 	///            <see cref="Transport"/> instance.
 	/// </param>
 	/// <returns><c>this</c></returns>
-	public virtual C SetTransportConfigCallback(TransportConfigCallback transportConfigCallback) {
+	public virtual C SetTransportConfigCallback(ITransportConfigCallback transportConfigCallback) {
 		this.transportConfigCallback = transportConfigCallback;
 		return Self();
 	}

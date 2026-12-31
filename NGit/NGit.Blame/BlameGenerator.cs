@@ -11,7 +11,6 @@ namespace NGit.Blame;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
-using BlameCache = NGit.Blame.Cache.BlameCache;
 using CacheRegion = NGit.Blame.Cache.CacheRegion;
 using ChangedPathTreeFilter = NGit.Treewalk.Filter.ChangedPathTreeFilter;
 using Constants = NGit.Constants;
@@ -25,6 +24,7 @@ using FileMode = NGit.FileMode;
 using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
 using FilteredRenameDetector = NGit.Internal.Diff.FilteredRenameDetector;
 using HistogramDiff = NGit.Diff.HistogramDiff;
+using IBlameCache = NGit.Blame.Cache.IBlameCache;
 using IO = NGit.Util.IO;
 using JGitText = NGit.Internal.JGitText;
 using MutableObjectId = NGit.MutableObjectId;
@@ -114,7 +114,7 @@ public class BlameGenerator : AutoCloseable {
 
 	private Region outRegion;
 
-	private readonly BlameCache blameCache;
+	private readonly IBlameCache blameCache;
 
 	/// <summary>
 	/// Blame in reverse order needs the source lines, but we don't have them in
@@ -157,7 +157,7 @@ public class BlameGenerator : AutoCloseable {
 	/// previously calculated blames. This generator will *not*
 	///            populate it, just consume it.
 	/// </param>
-	public BlameGenerator(global::NGit.Repository repository, string path, BlameCache blameCache) {
+	public BlameGenerator(global::NGit.Repository repository, string path, IBlameCache blameCache) {
 		this.repository = repository;
 		this.resultPath = PathFilter.Create(path);
 		idBuf = new MutableObjectId();

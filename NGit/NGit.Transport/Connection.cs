@@ -12,7 +12,7 @@
 namespace NGit.Transport;
 
 using Sharpen;
-using Ref = NGit.Ref;
+using IRef = NGit.IRef;
 
 /// <summary>Represent connection for operation on a remote repository.</summary>
 /// <seealso cref="Transport"/>
@@ -21,7 +21,8 @@ using Ref = NGit.Ref;
 /// information about remote refs. Every connection is able to be closed and
 /// should be closed - this is a connection client responsibility.
 /// </remarks>
-public interface Connection : AutoCloseable {
+[Sharpen.JavaName("Connection")]
+public interface IConnection : AutoCloseable {
 	/// <summary>
 	/// Get the complete map of refs advertised as available for fetching or
 	/// pushing.
@@ -31,7 +32,7 @@ public interface Connection : AutoCloseable {
 	///         modifiable. The collection can be empty if the remote side has no
 	///         refs (it is an empty/newly created repository).
 	/// </value>
-	Map<string, Ref> RefsMap { get; }
+	Map<string, IRef> RefsMap { get; }
 
 	/// <summary>
 	/// Get the complete list of refs advertised as available for fetching or
@@ -47,7 +48,7 @@ public interface Connection : AutoCloseable {
 	/// be sorted, they should be copied into a new array or List and then sorted
 	/// by the caller as necessary.
 	/// </remarks>
-	Collection<Ref> Refs { get; }
+	Collection<IRef> Refs { get; }
 
 	/// <summary>Get a single advertised ref by name.</summary>
 	/// <param name="name">name of the ref to obtain.</param>
@@ -57,7 +58,7 @@ public interface Connection : AutoCloseable {
 	/// ref (aka <c>refs/tags/v1.0^{}</c>) use the base name (without
 	/// the <c>^{}</c> suffix) and look at the peeled object id.
 	/// </remarks>
-	Ref GetRef(string name);
+	IRef GetRef(string name);
 
 	/// <summary>Get the additional messages, if any, returned by the remote process.</summary>
 	/// <returns>

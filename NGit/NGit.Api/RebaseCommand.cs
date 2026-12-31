@@ -25,6 +25,8 @@ using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using FileUtils = NGit.Util.FileUtils;
 using GitAPIException = NGit.Api.Errors.GitAPIException;
 using IO = NGit.Util.IO;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using InvalidRebaseStepException = NGit.Api.Errors.InvalidRebaseStepException;
 using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
@@ -35,10 +37,8 @@ using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
 using PersonIdent = NGit.PersonIdent;
-using ProgressMonitor = NGit.ProgressMonitor;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using RebaseTodoLine = NGit.RebaseTodoLine;
-using Ref = NGit.Ref;
 using RefAlreadyExistsException = NGit.Api.Errors.RefAlreadyExistsException;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using RefUpdate = NGit.RefUpdate;
@@ -189,13 +189,13 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 
 	private string upstreamCommitName;
 
-	private ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	private readonly RevWalk walk;
 
 	private readonly RebaseCommand.RebaseState rebaseState;
 
-	private RebaseCommand.InteractiveHandler interactiveHandler;
+	private RebaseCommand.IInteractiveHandler interactiveHandler;
 
 	private CommitConfig commitConfig;
 
@@ -373,7 +373,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	}
 
 	private void UpdateStashRef(ObjectId commitId, PersonIdent refLogIdent, string refLogMessage) {
-		Ref currentRef = repo.ExactRef(Constants.RStash);
+		IRef currentRef = repo.ExactRef(Constants.RStash);
 		RefUpdate refUpdate = repo.UpdateRef(Constants.RStash);
 		refUpdate.SetNewObjectId(commitId);
 		refUpdate.SetRefLogIdent(refLogIdent);
@@ -462,8 +462,8 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	private string EditCommitMessage(bool[] doChangeId, string message, CommitConfig.CleanupMode mode, char commentChar) {
 		string newMessage;
 		CommitConfig.CleanupMode cleanup;
-		if (interactiveHandler is RebaseCommand.InteractiveHandler2) {
-			RebaseCommand.InteractiveHandler2.ModifyResult modification = ((RebaseCommand.InteractiveHandler2)interactiveHandler).EditCommitMessage(message, mode, commentChar);
+		if (interactiveHandler is RebaseCommand.IInteractiveHandler2) {
+			RebaseCommand.IInteractiveHandler2.IModifyResult modification = ((RebaseCommand.IInteractiveHandler2)interactiveHandler).EditCommitMessage(message, mode, commentChar);
 			newMessage = modification.Message;
 			cleanup = modification.CleanupMode;
 			if (CommitConfig.CleanupMode.Default.Equals(cleanup)) {
@@ -481,7 +481,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 
 	private RebaseResult CherryPickCommit(RevCommit commitToPick) {
 		try {
-			monitor.BeginTask(MessageFormat.Format(JGitText.Get().applyingCommit, commitToPick.ShortMessage), ProgressMonitor.Unknown);
+			monitor.BeginTask(MessageFormat.Format(JGitText.Get().applyingCommit, commitToPick.ShortMessage), IProgressMonitor.Unknown);
 			if (preserveMerges) {
 				return CherryPickCommitPreservingMerges(commitToPick);
 			}
@@ -699,7 +699,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	}
 
 	private void ResetSoftToParent() {
-		Ref @ref = repo.ExactRef(Constants.OrigHead);
+		IRef @ref = repo.ExactRef(Constants.OrigHead);
 		ObjectId orig_head = @ref == null ? null : @ref.ObjectId;
 		try {
 			using (Git git = Git.Wrap(repo))
@@ -1035,7 +1035,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	private RebaseResult InitFilesAndRewind() {
 		// we need to store everything into files so that we can implement
 		// --skip, --continue, and --abort
-		Ref head = Head;
+		IRef head = Head;
 		ObjectId headId = head.ObjectId;
 		if (headId == null) {
 			throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, Constants.Head));
@@ -1048,13 +1048,13 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		}
 		else if (!IsInteractive && walk.IsMergedInto(headCommit, upstream)) {
 			// head is already merged into upstream, fast-forward
-			monitor.BeginTask(MessageFormat.Format(JGitText.Get().resettingHead, upstreamCommit.ShortMessage), ProgressMonitor.Unknown);
+			monitor.BeginTask(MessageFormat.Format(JGitText.Get().resettingHead, upstreamCommit.ShortMessage), IProgressMonitor.Unknown);
 			CheckoutCommit(headName, upstreamCommit);
 			monitor.EndTask();
 			UpdateHead(headName, upstreamCommit, upstream);
 			return RebaseResult.FastForwardResult;
 		}
-		monitor.BeginTask(JGitText.Get().obtainingCommitsForCherryPick, ProgressMonitor.Unknown);
+		monitor.BeginTask(JGitText.Get().obtainingCommitsForCherryPick, IProgressMonitor.Unknown);
 		// create the folder for the meta information
 		FileUtils.Mkdir(rebaseState.Dir, true);
 		repo.WriteOrigHead(headId);
@@ -1084,7 +1084,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		repo.WriteRebaseTodoFile(rebaseState.GetPath(GitRebaseTodo), toDoSteps, false);
 		monitor.EndTask();
 		// we rewind to the upstream commit
-		monitor.BeginTask(MessageFormat.Format(JGitText.Get().rewinding, upstreamCommit.ShortMessage), ProgressMonitor.Unknown);
+		monitor.BeginTask(MessageFormat.Format(JGitText.Get().rewinding, upstreamCommit.ShortMessage), IProgressMonitor.Unknown);
 		bool checkoutOk = false;
 		try {
 			checkoutOk = CheckoutCommit(headName, upstreamCommit);
@@ -1154,7 +1154,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		return cherryPickList;
 	}
 
-	private static string GetHeadName(Ref head) {
+	private static string GetHeadName(IRef head) {
 		string headName;
 		if (head.IsSymbolic) {
 			headName = head.Target.Name;
@@ -1168,9 +1168,9 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		return headName;
 	}
 
-	private Ref Head {
+	private IRef Head {
 		get {
-			Ref head = repo.ExactRef(Constants.Head);
+			IRef head = repo.ExactRef(Constants.Head);
 			if (head == null || head.ObjectId == null) {
 				throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, Constants.Head));
 			}
@@ -1189,7 +1189,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	/// <exception cref="GitAPIException">if a JGit API exception occurred</exception>
 	public virtual RevCommit TryFastForward(RevCommit newCommit) {
-		Ref head = Head;
+		IRef head = Head;
 		ObjectId headId = head.ObjectId;
 		if (headId == null) {
 			throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, Constants.Head));
@@ -1285,7 +1285,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		ObjectId origHead = GetOriginalHead();
 		try {
 			string commitId = origHead != null ? origHead.Name() : null;
-			monitor.BeginTask(MessageFormat.Format(JGitText.Get().abortingRebase, commitId), ProgressMonitor.Unknown);
+			monitor.BeginTask(MessageFormat.Format(JGitText.Get().abortingRebase, commitId), IProgressMonitor.Unknown);
 			DirCacheCheckout dco;
 			if (commitId == null) {
 				throw new JGitInternalException(JGitText.Get().abortingRebaseFailedNoOrigHead);
@@ -1308,7 +1308,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		}
 		try {
 			string headName = rebaseState.ReadFile(HeadName);
-			monitor.BeginTask(MessageFormat.Format(JGitText.Get().resettingHead, headName), ProgressMonitor.Unknown);
+			monitor.BeginTask(MessageFormat.Format(JGitText.Get().resettingHead, headName), IProgressMonitor.Unknown);
 			RefUpdate.Result res = null;
 			RefUpdate refUpdate = repo.UpdateRef(Constants.Head, false);
 			refUpdate.SetRefLogMessage("rebase: aborting", false);
@@ -1461,7 +1461,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	/// <summary>Set progress monitor</summary>
 	/// <param name="monitor">a progress monitor</param>
 	/// <returns>this instance</returns>
-	public virtual RebaseCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual RebaseCommand SetProgressMonitor(IProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.Instance;
 		}
@@ -1472,7 +1472,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	/// <summary>Enable interactive rebase</summary>
 	/// <param name="handler">
 	/// the
-	///            <see cref="RebaseCommand.InteractiveHandler"/>
+	///            <see cref="RebaseCommand.IInteractiveHandler"/>
 	///            to use
 	/// </param>
 	/// <returns>this</returns>
@@ -1481,14 +1481,14 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	/// equivalent to
 	/// <see cref="RebaseCommand.RunInteractively">runInteractively(handler, false)</see>;
 	/// </remarks>
-	public virtual RebaseCommand RunInteractively(RebaseCommand.InteractiveHandler handler) {
+	public virtual RebaseCommand RunInteractively(RebaseCommand.IInteractiveHandler handler) {
 		return RunInteractively(handler, false);
 	}
 
 	/// <summary>Enable interactive rebase</summary>
 	/// <param name="handler">
 	/// the
-	///            <see cref="RebaseCommand.InteractiveHandler"/>
+	///            <see cref="RebaseCommand.IInteractiveHandler"/>
 	///            to use
 	/// </param>
 	/// <param name="stopAfterRebaseInteractiveInitialization">if <c>true</c> the rebase stops after initialization</param>
@@ -1498,7 +1498,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	/// stops after initialization of interactive rebase returning
 	/// <c>org.eclipse.jgit.api.RebaseResult.INTERACTIVE_PREPARED_RESULT</c>
 	/// </remarks>
-	public virtual RebaseCommand RunInteractively(RebaseCommand.InteractiveHandler handler, bool stopAfterRebaseInteractiveInitialization) {
+	public virtual RebaseCommand RunInteractively(RebaseCommand.IInteractiveHandler handler, bool stopAfterRebaseInteractiveInitialization) {
 		this.stopAfterInitialization = stopAfterRebaseInteractiveInitialization;
 		this.interactiveHandler = handler;
 		return this;
@@ -1551,7 +1551,8 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	/// Allows to configure the interactive rebase process steps and to modify
 	/// commit messages.
 	/// </summary>
-	public interface InteractiveHandler {
+	[Sharpen.JavaName("InteractiveHandler")]
+	public interface IInteractiveHandler {
 		/// <summary>Callback API to modify the initial list of interactive rebase steps.</summary>
 		/// <param name="steps">initial configuration of interactive rebase</param>
 		void PrepareSteps(List<RebaseTodoLine> steps);
@@ -1563,31 +1564,32 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	}
 
 	/// <summary>
-	/// Extends <see cref="RebaseCommand.InteractiveHandler"/> with an enhanced callback for editing
+	/// Extends <see cref="RebaseCommand.IInteractiveHandler"/> with an enhanced callback for editing
 	/// commit messages.
 	/// </summary>
-	public interface InteractiveHandler2 : RebaseCommand.InteractiveHandler {
+	[Sharpen.JavaName("InteractiveHandler2")]
+	public interface IInteractiveHandler2 : RebaseCommand.IInteractiveHandler {
 		/// <summary>Callback API for editing a commit message on REWORD or SQUASH.</summary>
 		/// <param name="message">existing commit message</param>
 		/// <param name="mode"><see cref="CommitConfig.CleanupMode"/> currently set</param>
 		/// <param name="commentChar">comment character used</param>
-		/// <returns>a <see cref="RebaseCommand.InteractiveHandler2.ModifyResult"/></returns>
+		/// <returns>a <see cref="RebaseCommand.IInteractiveHandler2.IModifyResult"/></returns>
 		/// <remarks>
 		/// The callback gets the comment character currently set, and the
 		/// clean-up mode. It can use this information when presenting the
 		/// message to the user, and it also has the possibility to clean the
-		/// message itself (in which case the returned <see cref="RebaseCommand.InteractiveHandler2.ModifyResult"/>
+		/// message itself (in which case the returned <see cref="RebaseCommand.IInteractiveHandler2.IModifyResult"/>
 		/// should have <see cref="CommitConfig.CleanupMode.Verbatim"/> set lest JGit cleans the
 		/// message again). It can also override the initial clean-up mode by
 		/// returning clean-up mode other than <see cref="CommitConfig.CleanupMode.Default"/>. If it
 		/// does return <c>DEFAULT</c>, the passed-in <c>mode</c> will be
 		/// applied.
 		/// </remarks>
-		RebaseCommand.InteractiveHandler2.ModifyResult EditCommitMessage(string message, CommitConfig.CleanupMode mode, char commentChar);
+		RebaseCommand.IInteractiveHandler2.IModifyResult EditCommitMessage(string message, CommitConfig.CleanupMode mode, char commentChar);
 
 		string ModifyCommitMessage(string message) {
 			// Should actually not be called; but do something reasonable anyway
-			RebaseCommand.InteractiveHandler2.ModifyResult result = EditCommitMessage(message == null ? "" : message, CommitConfig.CleanupMode.Strip, '#');
+			RebaseCommand.IInteractiveHandler2.IModifyResult result = EditCommitMessage(message == null ? "" : message, CommitConfig.CleanupMode.Strip, '#');
 			return result.Message;
 		}
 
@@ -1595,13 +1597,14 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		/// Describes the result of editing a commit message: the new message,
 		/// and how it should be cleaned.
 		/// </summary>
-		public interface ModifyResult {
+		[Sharpen.JavaName("ModifyResult")]
+		public interface IModifyResult {
 			/// <summary>Retrieves the new commit message.</summary>
 			/// <value>the message</value>
 			string Message { get; }
 
 			/// <summary>
-			/// Tells how the message returned by <see cref="RebaseCommand.InteractiveHandler2.ModifyResult.Message"/> should be
+			/// Tells how the message returned by <see cref="RebaseCommand.IInteractiveHandler2.IModifyResult.Message"/> should be
 			/// cleaned.
 			/// </summary>
 			/// <value>the <see cref="CommitConfig.CleanupMode"/></value>
@@ -1619,7 +1622,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			bool ShouldAddChangeId();
 		}
 
-		string RebaseCommand.InteractiveHandler.ModifyCommitMessage(string a0) {
+		string RebaseCommand.IInteractiveHandler.ModifyCommitMessage(string a0) {
 			return ModifyCommitMessage(a0);
 		}
 	}

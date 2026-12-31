@@ -12,8 +12,8 @@ namespace NGit.Transport;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using ObjectId = NGit.ObjectId;
-using Ref = NGit.Ref;
 using RefComparator = NGit.RefComparator;
 using Repository = NGit.Repository;
 
@@ -225,9 +225,9 @@ public abstract class RefAdvertiser {
 	/// the underlying output stream failed to write out an
 	///             advertisement record.
 	/// </exception>
-	public virtual Set<ObjectId> Send(Collection<Ref> refs) {
-		foreach (Ref @ref_each in RefComparator.Sort(refs)) {
-			Ref @ref = @ref_each;
+	public virtual Set<ObjectId> Send(Collection<IRef> refs) {
+		foreach (IRef @ref_each in RefComparator.Sort(refs)) {
+			IRef @ref = @ref_each;
 			// TODO(jrn) revive the SortedMap optimization e.g. by introducing
 			// SortedList
 			ObjectId objectId = @ref.ObjectId;

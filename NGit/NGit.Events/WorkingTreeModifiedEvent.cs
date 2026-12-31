@@ -18,7 +18,7 @@ using DirCacheCheckout = NGit.Dircache.DirCacheCheckout;
 /// <see cref="DirCacheCheckout"/> modifies
 /// (adds/deletes/updates) files in the working tree.
 /// </summary>
-public class WorkingTreeModifiedEvent : RepositoryEvent<WorkingTreeModifiedListener> {
+public class WorkingTreeModifiedEvent : RepositoryEvent<IWorkingTreeModifiedListener> {
 	private Collection<string> modified;
 
 	private Collection<string> deleted;
@@ -75,9 +75,9 @@ public class WorkingTreeModifiedEvent : RepositoryEvent<WorkingTreeModifiedListe
 		}
 	}
 
-	public override System.Type ListenerType => typeof(WorkingTreeModifiedListener);
+	public override System.Type ListenerType => typeof(IWorkingTreeModifiedListener);
 
-	public override void Dispatch(WorkingTreeModifiedListener listener) {
+	public override void Dispatch(IWorkingTreeModifiedListener listener) {
 		listener.OnWorkingTreeModified(this);
 	}
 }

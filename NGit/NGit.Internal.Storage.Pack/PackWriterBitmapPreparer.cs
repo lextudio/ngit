@@ -12,21 +12,21 @@ namespace NGit.Internal.Storage.Pack;
 using Sharpen;
 using AddUnseenToBitmapFilter = NGit.Internal.Revwalk.AddUnseenToBitmapFilter;
 using AnyObjectId = NGit.AnyObjectId;
-using BitmapIndex = NGit.BitmapIndex;
 using BitmapIndexImpl = NGit.Internal.Storage.File.BitmapIndexImpl;
 using BitmapWalker = NGit.Revwalk.BitmapWalker;
 using Constants = NGit.Constants;
+using IBitmapIndex = NGit.IBitmapIndex;
+using IPackBitmapIndex = NGit.Internal.Storage.File.IPackBitmapIndex;
+using IProgressMonitor = NGit.IProgressMonitor;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
 using ObjectWalk = NGit.Revwalk.ObjectWalk;
-using PackBitmapIndex = NGit.Internal.Storage.File.PackBitmapIndex;
 using PackBitmapIndexBuilder = NGit.Internal.Storage.File.PackBitmapIndexBuilder;
 using PackBitmapIndexRemapper = NGit.Internal.Storage.File.PackBitmapIndexRemapper;
 using PackConfig = NGit.Storage.Pack.PackConfig;
-using ProgressMonitor = NGit.ProgressMonitor;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using RevFlag = NGit.Revwalk.RevFlag;
@@ -47,7 +47,7 @@ internal class PackWriterBitmapPreparer {
 
 	private readonly ObjectReader reader;
 
-	private readonly ProgressMonitor pm;
+	private readonly IProgressMonitor pm;
 
 	private readonly Set<ObjectId> want;
 
@@ -73,7 +73,7 @@ internal class PackWriterBitmapPreparer {
 
 	private readonly long inactiveBranchTimestamp;
 
-	internal PackWriterBitmapPreparer(ObjectReader reader, PackBitmapIndexBuilder writeBitmaps, ProgressMonitor pm, Set<ObjectId> want, PackConfig config) {
+	internal PackWriterBitmapPreparer(ObjectReader reader, PackBitmapIndexBuilder writeBitmaps, IProgressMonitor pm, Set<ObjectId> want, PackConfig config) {
 		this.reader = reader;
 		this.writeBitmaps = writeBitmaps;
 		this.pm = pm;
@@ -111,7 +111,7 @@ internal class PackWriterBitmapPreparer {
 		using (RevWalk rw = new RevWalk(reader))
 		using (RevWalk rw2 = new RevWalk(reader))
 		{
-			pm.BeginTask(JGitText.Get().selectingCommits, ProgressMonitor.Unknown);
+			pm.BeginTask(JGitText.Get().selectingCommits, IProgressMonitor.Unknown);
 			rw.RetainBody = false;
 			PackWriterBitmapPreparer.CommitSelectionHelper selectionHelper = CaptureOldAndNewCommits(rw, expectedCommitCount, excludeFromBitmapSelection);
 			pm.EndTask();
@@ -131,7 +131,7 @@ internal class PackWriterBitmapPreparer {
 			}
 			pm.BeginTask(JGitText.Get().selectingCommits, newCommits);
 			int totalWants = want.Size();
-			BitmapIndex.BitmapBuilder seen = commitBitmapIndex.NewBitmapBuilder();
+			IBitmapIndex.IBitmapBuilder seen = commitBitmapIndex.NewBitmapBuilder();
 			seen.Or(selectionHelper.reusedCommitsBitmap);
 			rw2.RetainBody = false;
 			rw2.RevFilter = new PackWriterBitmapPreparer.NotInBitmapFilter(seen);
@@ -143,7 +143,7 @@ internal class PackWriterBitmapPreparer {
 			// Then iterate through all new commits from oldest to newest,
 			// selecting well-spaced commits in this branch.
 			foreach (RevCommit rc in selectionHelper.newWantsByNewest.SubList(0, maxBranches)) {
-				BitmapIndex.BitmapBuilder tipBitmap = commitBitmapIndex.NewBitmapBuilder();
+				IBitmapIndex.IBitmapBuilder tipBitmap = commitBitmapIndex.NewBitmapBuilder();
 				rw2.MarkStart((RevCommit)rw2.Peel(rw2.ParseAny(rc)));
 				RevCommit rc2;
 				while ((rc2 = rw2.Next()) != null) {
@@ -171,7 +171,7 @@ internal class PackWriterBitmapPreparer {
 				// for more distant commits.
 				int index = -1;
 				int nextIn = NextSpan(cardinality);
-				int nextFlg = nextIn == distantCommitSpan ? PackBitmapIndex.FlagReuse : 0;
+				int nextFlg = nextIn == distantCommitSpan ? IPackBitmapIndex.FlagReuse : 0;
 				// For the current branch, iterate through all commits from
 				// oldest to newest.
 				foreach (RevCommit c in selectionHelper) {
@@ -212,9 +212,9 @@ internal class PackWriterBitmapPreparer {
 					int flags = nextFlg;
 					int currDist = distanceFromTip;
 					nextIn = NextSpan(distanceFromTip);
-					nextFlg = nextIn == distantCommitSpan ? PackBitmapIndex.FlagReuse : 0;
+					nextFlg = nextIn == distantCommitSpan ? IPackBitmapIndex.FlagReuse : 0;
 					// Create the commit bitmap for the current commit
-					BitmapIndex.BitmapBuilder bitmap = commitBitmapIndex.NewBitmapBuilder();
+					IBitmapIndex.IBitmapBuilder bitmap = commitBitmapIndex.NewBitmapBuilder();
 					rw.Reset();
 					rw.MarkStart(c);
 					rw.RevFilter = new AddUnseenToBitmapFilter(selectionHelper.reusedCommitsBitmap, bitmap);
@@ -275,9 +275,9 @@ internal class PackWriterBitmapPreparer {
 	/// and does not change the commits emitted.
 	/// </remarks>
 	internal class NotInBitmapFilter : RevFilter {
-		internal readonly BitmapIndex.BitmapBuilder bitmap;
+		internal readonly IBitmapIndex.IBitmapBuilder bitmap;
 
-		internal NotInBitmapFilter(BitmapIndex.BitmapBuilder bitmap) {
+		internal NotInBitmapFilter(IBitmapIndex.IBitmapBuilder bitmap) {
 			this.bitmap = bitmap;
 		}
 
@@ -320,11 +320,11 @@ internal class PackWriterBitmapPreparer {
 	/// <exception cref="MissingObjectException">if an expected object is missing</exception>
 	private PackWriterBitmapPreparer.CommitSelectionHelper CaptureOldAndNewCommits<T0_>(RevWalk rw, int expectedCommitCount, Set<T0_> excludeFromBitmapSelection) where T0_ : ObjectId {
 		// Track bitmaps and commits from the previous GC pack bitmap indices.
-		BitmapIndex.BitmapBuilder reuse = commitBitmapIndex.NewBitmapBuilder();
+		IBitmapIndex.IBitmapBuilder reuse = commitBitmapIndex.NewBitmapBuilder();
 		List<BitmapCommit> reuseCommits = new ArrayList<BitmapCommit>();
 		foreach (PackBitmapIndexRemapper.Entry entry in bitmapRemapper) {
 			// More recent commits did not have the reuse flag set, so skip them
-			if ((entry.Flags & PackBitmapIndex.FlagReuse) != PackBitmapIndex.FlagReuse) {
+			if ((entry.Flags & IPackBitmapIndex.FlagReuse) != IPackBitmapIndex.FlagReuse) {
 				continue;
 			}
 			RevObject ro = rw.Peel(rw.ParseAny(entry));
@@ -423,7 +423,7 @@ internal class PackWriterBitmapPreparer {
 
 		internal readonly List<RevCommit> newWantsByNewest;
 
-		internal readonly BitmapIndex.BitmapBuilder reusedCommitsBitmap;
+		internal readonly IBitmapIndex.IBitmapBuilder reusedCommitsBitmap;
 
 		internal readonly List<BitmapCommit> reusedCommits;
 
@@ -431,7 +431,7 @@ internal class PackWriterBitmapPreparer {
 
 		internal readonly int newCommitStartPos;
 
-		internal CommitSelectionHelper(Set<ObjectId> newWants, RevCommit[] commitsByOldest, int commitStartPos, List<RevCommit> newWantsByNewest, BitmapIndex.BitmapBuilder reusedCommitsBitmap, List<BitmapCommit> reuse) {
+		internal CommitSelectionHelper(Set<ObjectId> newWants, RevCommit[] commitsByOldest, int commitStartPos, List<RevCommit> newWantsByNewest, IBitmapIndex.IBitmapBuilder reusedCommitsBitmap, List<BitmapCommit> reuse) {
 			this.newWants = newWants;
 			this.newCommitsByOldest = commitsByOldest;
 			this.newCommitStartPos = commitStartPos;

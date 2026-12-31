@@ -14,7 +14,7 @@ using Sharpen;
 /// <summary>
 /// Read-only snapshot of an SSH session's identity, endpoints, protocol
 /// versions, negotiated key-exchange parameters, and state at the time a
-/// <see cref="SshdSessionListener"/> event was emitted. Mirrors the read-only metadata
+/// <see cref="ISshdSessionListener"/> event was emitted. Mirrors the read-only metadata
 /// of Apache MINA sshd's <c>SessionContext</c> and <c>ClientSession</c>
 /// without exposing Apache MINA sshd types.
 /// </summary>

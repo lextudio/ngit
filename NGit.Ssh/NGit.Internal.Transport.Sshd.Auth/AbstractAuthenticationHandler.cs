@@ -12,12 +12,12 @@ namespace NGit.Internal.Transport.Sshd.Auth;
 using Sharpen;
 
 /// <summary>
-/// Abstract base class for <see cref="AuthenticationHandler{ParameterType,TokenType}"/>s encapsulating basic
+/// Abstract base class for <see cref="IAuthenticationHandler{ParameterType,TokenType}"/>s encapsulating basic
 /// common things.
 /// </summary>
 /// <typeparam name="ParameterType">defining the parameter type for the authentication</typeparam>
 /// <typeparam name="TokenType">defining the token type for the authentication</typeparam>
-public abstract class AbstractAuthenticationHandler<ParameterType, TokenType> : AuthenticationHandler<ParameterType, TokenType> {
+public abstract class AbstractAuthenticationHandler<ParameterType, TokenType> : IAuthenticationHandler<ParameterType, TokenType> {
 	/// <summary>The <c>InetSocketAddress</c> or the proxy to connect to.</summary>
 	protected internal InetSocketAddress proxy;
 

@@ -10,9 +10,9 @@
 namespace NGit.Api;
 
 using Sharpen;
+using IRef = NGit.IRef;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 
 /// <summary>
@@ -42,7 +42,7 @@ public class DeleteTagCommand : GitCommand<List<string>> {
 				if (tagName == null) {
 					continue;
 				}
-				Ref currentRef = repo.FindRef(tagName);
+				IRef currentRef = repo.FindRef(tagName);
 				if (currentRef == null) {
 					continue;
 				}

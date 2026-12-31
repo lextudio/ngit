@@ -29,13 +29,14 @@ using Transport = NGit.Transport.Transport;
 /// will be invoked and passed the transport instance, which the
 /// client can then inspect and configure as necessary.</para>
 /// </remarks>
-public interface TransportConfigCallback {
+[Sharpen.JavaName("TransportConfigCallback")]
+public interface ITransportConfigCallback {
 	/// <summary>Add any additional transport-specific configuration required.</summary>
 	/// <param name="transport">a <see cref="Transport"/> object.</param>
 	void Configure(Transport transport);
 }
 
-public sealed class TransportConfigCallbackLambda(System.Action<Transport> body) : TransportConfigCallback {
+public sealed class TransportConfigCallbackLambda(System.Action<Transport> body) : ITransportConfigCallback {
 	public void Configure(Transport a0) {
 		body(a0);
 	}

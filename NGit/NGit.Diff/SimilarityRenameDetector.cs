@@ -12,11 +12,11 @@ namespace NGit.Diff;
 using Sharpen;
 using CanceledException = NGit.Api.Errors.CanceledException;
 using FileMode = NGit.FileMode;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitText = NGit.Internal.JGitText;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectLoader = NGit.ObjectLoader;
 using PackConfig = NGit.Storage.Pack.PackConfig;
-using ProgressMonitor = NGit.ProgressMonitor;
 
 internal class SimilarityRenameDetector {
 	/// <summary>Number of bits we need to express an index into src or dst list.</summary>
@@ -100,7 +100,7 @@ internal class SimilarityRenameDetector {
 		skipBinaryFiles = value;
 	}
 
-	internal virtual void Compute(ProgressMonitor pm) {
+	internal virtual void Compute(IProgressMonitor pm) {
 		if (pm == null) {
 			pm = NullProgressMonitor.Instance;
 		}
@@ -174,7 +174,7 @@ internal class SimilarityRenameDetector {
 		return r;
 	}
 
-	private int BuildMatrix(ProgressMonitor pm) {
+	private int BuildMatrix(IProgressMonitor pm) {
 		// Allocate for the worst-case scenario where every pair has a
 		// score that we need to consider. We might not need that many.
 		//

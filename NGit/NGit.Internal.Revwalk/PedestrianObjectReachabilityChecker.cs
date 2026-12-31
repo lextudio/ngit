@@ -10,8 +10,8 @@
 namespace NGit.Internal.Revwalk;
 
 using Sharpen;
+using IObjectReachabilityChecker = NGit.Revwalk.IObjectReachabilityChecker;
 using MissingObjectException = NGit.Errors.MissingObjectException;
-using ObjectReachabilityChecker = NGit.Revwalk.ObjectReachabilityChecker;
 using ObjectWalk = NGit.Revwalk.ObjectWalk;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
@@ -21,7 +21,7 @@ using RevSort = NGit.Revwalk.RevSort;
 /// Checks if all objects are reachable from certain starting points doing a
 /// walk.
 /// </summary>
-public class PedestrianObjectReachabilityChecker : ObjectReachabilityChecker {
+public class PedestrianObjectReachabilityChecker : IObjectReachabilityChecker {
 	private readonly ObjectWalk walk;
 
 	/// <summary>New instance of the reachability checker using a existing walk.</summary>

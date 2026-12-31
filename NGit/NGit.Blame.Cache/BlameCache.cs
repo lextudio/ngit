@@ -15,7 +15,8 @@ using Repository = NGit.Repository;
 
 /// <summary>Keeps the blame information for a path at certain commit.</summary>
 /// <remarks>If there is a result, it covers the whole file at that revision</remarks>
-public interface BlameCache {
+[Sharpen.JavaName("BlameCache")]
+public interface IBlameCache {
 	/// <summary>Gets the blame of a path at a given commit if available.</summary>
 	/// <param name="repo">repository containing the commit</param>
 	/// <param name="commitId">we are looking at the file in this revision</param>
@@ -30,7 +31,7 @@ public interface BlameCache {
 	List<CacheRegion> Get(Repository repo, ObjectId commitId, string path);
 }
 
-public sealed class BlameCacheLambda(System.Func<Repository, ObjectId, string, List<CacheRegion>> body) : BlameCache {
+public sealed class BlameCacheLambda(System.Func<Repository, ObjectId, string, List<CacheRegion>> body) : IBlameCache {
 	public List<CacheRegion> Get(Repository a0, ObjectId a1, string a2) {
 		return body(a0, a1, a2);
 	}

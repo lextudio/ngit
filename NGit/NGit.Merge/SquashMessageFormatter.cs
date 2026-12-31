@@ -11,8 +11,8 @@ namespace NGit.Merge;
 
 using Sharpen;
 using GitDateFormatter = NGit.Util.GitDateFormatter;
+using IRef = NGit.IRef;
 using PersonIdent = NGit.PersonIdent;
-using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 
 /// <summary>Formatter for constructing the commit message for a squashed commit.</summary>
@@ -29,7 +29,7 @@ public class SquashMessageFormatter {
 	/// <param name="squashedCommits">the squashed commits</param>
 	/// <param name="target">the target branch</param>
 	/// <returns>squashed commit message</returns>
-	public virtual string Format(List<RevCommit> squashedCommits, Ref target) {
+	public virtual string Format(List<RevCommit> squashedCommits, IRef target) {
 		StringBuilder sb = new StringBuilder();
 		sb.Append("Squashed commit of the following:\n");
 		//$NON-NLS-1$

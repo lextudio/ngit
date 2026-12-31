@@ -13,7 +13,7 @@ namespace NGit;
 
 using Sharpen;
 using CommitCommand = NGit.Api.CommitCommand;
-using References = NGit.Util.References;
+using IReferences = NGit.Util.IReferences;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
@@ -228,7 +228,7 @@ public class CommitBuilder : ObjectBuilder {
 		r.Append(signature != null ? signature.ToString() : "NOT_SET");
 		r.Append("\n");
 		Charset encoding = Encoding;
-		if (!References.IsSameObject<Charset>(encoding, StandardCharsets.UTF_8)) {
+		if (!IReferences.IsSameObject<Charset>(encoding, StandardCharsets.UTF_8)) {
 			r.Append("encoding ");
 			r.Append(encoding.Name());
 			r.Append("\n");

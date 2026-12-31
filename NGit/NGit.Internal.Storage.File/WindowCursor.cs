@@ -16,7 +16,11 @@ using AnyObjectId = NGit.AnyObjectId;
 using CachedPack = NGit.Internal.Storage.Pack.CachedPack;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
+using IBitmapIndex = NGit.IBitmapIndex;
+using ICommitGraph = NGit.Internal.Storage.Commitgraph.ICommitGraph;
 using IO = NGit.Internal.Util.IO;
+using IObjectReuseAsIs = NGit.Internal.Storage.Pack.IObjectReuseAsIs;
+using IProgressMonitor = NGit.IProgressMonitor;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using InflaterCache = NGit.InflaterCache;
 using JGitText = NGit.Internal.JGitText;
@@ -25,14 +29,12 @@ using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
-using ObjectReuseAsIs = NGit.Internal.Storage.Pack.ObjectReuseAsIs;
 using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
 using PackOutputStream = NGit.Internal.Storage.Pack.PackOutputStream;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
-using ProgressMonitor = NGit.ProgressMonitor;
 
 /// <summary>Active handle to a ByteWindow.</summary>
-internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
+internal sealed class WindowCursor : ObjectReader, IObjectReuseAsIs {
 	/// <summary>Temporary buffer large enough for at least one raw object id.</summary>
 	internal readonly byte[] tempId = new byte[Constants.ObjectIdLength];
 
@@ -77,10 +79,10 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 		return new WindowCursor(db);
 	}
 
-	public override global::NGit.BitmapIndex BitmapIndex {
+	public override IBitmapIndex BitmapIndex {
 		get {
 			foreach (Pack pack in db.Packs) {
-				PackBitmapIndex index = pack.BitmapIndex;
+				IPackBitmapIndex index = pack.BitmapIndex;
 				if (index != null) {
 					return new BitmapIndexImpl(index);
 				}
@@ -89,9 +91,9 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 		}
 	}
 
-	public override Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph => db.CommitGraph;
+	public override Optional<ICommitGraph> CommitGraph => db.CommitGraph;
 
-	public Collection<CachedPack> GetCachedPacksAndUpdate(global::NGit.BitmapIndex.BitmapBuilder needBitmap) {
+	public Collection<CachedPack> GetCachedPacksAndUpdate(IBitmapIndex.IBitmapBuilder needBitmap) {
 		List<CachedPack> toUseAsIs = new ArrayList<CachedPack>();
 		foreach (Pack pack in db.Packs) {
 			List<Pack> packs = pack.FullyIncludedIn(needBitmap);
@@ -191,7 +193,7 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 		return new LocalObjectToPack(objectId, type);
 	}
 
-	public void SelectObjectRepresentation(PackWriter packer, ProgressMonitor monitor, Iterable<ObjectToPack> objects) {
+	public void SelectObjectRepresentation(PackWriter packer, IProgressMonitor monitor, Iterable<ObjectToPack> objects) {
 		foreach (ObjectToPack otp in objects) {
 			db.SelectObjectRepresentation(packer, otp, this);
 			monitor.Update(1);
@@ -346,7 +348,7 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 		}
 	}
 
-	ObjectToPack ObjectReuseAsIs.NewObjectToPack(AnyObjectId a0, int a1) {
+	ObjectToPack IObjectReuseAsIs.NewObjectToPack(AnyObjectId a0, int a1) {
 		return NewObjectToPack(a0, a1);
 	}
 }

@@ -11,13 +11,13 @@ namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using IntList = NGit.Util.IntList;
 using JGitText = NGit.Internal.JGitText;
 using LongList = NGit.Util.LongList;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 using PersonIdent = NGit.PersonIdent;
-using Ref = NGit.Ref;
 
 /// <summary>Formats and writes blocks for <see cref="ReftableWriter"/>.</summary>
 internal class BlockWriter {
@@ -284,11 +284,11 @@ internal class BlockWriter {
 	}
 
 	internal class RefEntry : BlockWriter.Entry {
-		internal readonly Ref @ref;
+		internal readonly IRef @ref;
 
 		internal readonly long updateIndexDelta;
 
-		internal RefEntry(Ref @ref, long updateIndexDelta) : base(NameUtf8(@ref)) {
+		internal RefEntry(IRef @ref, long updateIndexDelta) : base(NameUtf8(@ref)) {
 			this.@ref = @ref;
 			this.updateIndexDelta = updateIndexDelta;
 		}
@@ -301,7 +301,7 @@ internal class BlockWriter {
 			if (@ref.IsSymbolic) {
 				return ReftableConstants.ValueSymref;
 			}
-			else if (@ref.GetStorage() == Ref.Storage.New && @ref.ObjectId == null) {
+			else if (@ref.GetStorage() == IRef.Storage.New && @ref.ObjectId == null) {
 				return ReftableConstants.ValueNone;
 			}
 			else if (@ref.PeeledObjectId != null) {
@@ -372,7 +372,7 @@ internal class BlockWriter {
 			throw new System.InvalidOperationException();
 		}
 
-		internal static byte[] NameUtf8(Ref @ref) {
+		internal static byte[] NameUtf8(IRef @ref) {
 			return @ref.Name.GetBytes(StandardCharsets.UTF_8);
 		}
 	}

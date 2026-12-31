@@ -12,29 +12,29 @@ namespace NGit.Transport;
 using Sharpen;
 
 /// <summary>
-/// <see cref="PreReceiveHook"/> that delegates to a list of
+/// <see cref="IPreReceiveHook"/> that delegates to a list of
 /// other hooks.
 /// </summary>
 /// <remarks>Hooks are run in the order passed to the constructor.</remarks>
-public class PreReceiveHookChain : PreReceiveHook {
-	private readonly PreReceiveHook[] hooks;
+public class PreReceiveHookChain : IPreReceiveHook {
+	private readonly IPreReceiveHook[] hooks;
 
 	private readonly int count;
 
 	/// <summary>Create a new hook chaining the given hooks together.</summary>
 	/// <param name="hooks">hooks to execute, in order.</param>
 	/// <returns>a new hook chain of the given hooks.</returns>
-	public static PreReceiveHook NewChain<T0_>(List<T0_> hooks) where T0_ : class, PreReceiveHook {
-		PreReceiveHook[] newHooks = new PreReceiveHook[hooks.Size()];
+	public static IPreReceiveHook NewChain<T0_>(List<T0_> hooks) where T0_ : class, IPreReceiveHook {
+		IPreReceiveHook[] newHooks = new IPreReceiveHook[hooks.Size()];
 		int i = 0;
-		foreach (PreReceiveHook hook in hooks) {
-			if (hook != PreReceiveHook.Null) {
+		foreach (IPreReceiveHook hook in hooks) {
+			if (hook != IPreReceiveHook.Null) {
 				newHooks[i++] = hook;
 			}
 		}
 		switch (i) {
 		case 0:
-			return PreReceiveHook.Null;
+			return IPreReceiveHook.Null;
 		case 1:
 			return newHooks[0];
 		default:
@@ -48,7 +48,7 @@ public class PreReceiveHookChain : PreReceiveHook {
 		}
 	}
 
-	private PreReceiveHookChain(PreReceiveHook[] hooks, int count) {
+	private PreReceiveHookChain(IPreReceiveHook[] hooks, int count) {
 		this.hooks = hooks;
 		this.count = count;
 	}

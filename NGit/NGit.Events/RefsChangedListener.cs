@@ -12,13 +12,20 @@ namespace NGit.Events;
 using Sharpen;
 
 /// <summary>Receives <see cref="RefsChangedEvent"/>s.</summary>
-public interface RefsChangedListener : RepositoryListener {
+[Sharpen.JavaName("RefsChangedListener")]
+public interface IRefsChangedListener : IRepositoryListener {
 	/// <summary>Invoked when any reference changes.</summary>
 	/// <param name="event">information about the changes.</param>
 	void OnRefsChanged(RefsChangedEvent @event);
+
+/// <summary>A listener that calls what it is given.</summary>
+public sealed class Handlers : IRefsChangedListener {
+	public System.Action<RefsChangedEvent> WhenRefsChanged { get; set; }
+	public void OnRefsChanged(RefsChangedEvent a0) => WhenRefsChanged?.Invoke(a0);
+}
 }
 
-public sealed class RefsChangedListenerLambda(System.Action<RefsChangedEvent> body) : RefsChangedListener {
+public sealed class RefsChangedListenerLambda(System.Action<RefsChangedEvent> body) : IRefsChangedListener {
 	public void OnRefsChanged(RefsChangedEvent a0) {
 		body(a0);
 	}

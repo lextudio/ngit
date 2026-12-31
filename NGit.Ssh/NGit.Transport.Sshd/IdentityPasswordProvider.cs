@@ -17,8 +17,8 @@ using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 using StringUtils = NGit.Util.StringUtils;
 using URIish = NGit.Transport.URIish;
 
-/// <summary>A <see cref="KeyPasswordProvider"/> based on a <see cref="CredentialsProvider"/>.</summary>
-public class IdentityPasswordProvider : KeyPasswordProvider {
+/// <summary>A <see cref="IKeyPasswordProvider"/> based on a <see cref="CredentialsProvider"/>.</summary>
+public class IdentityPasswordProvider : IKeyPasswordProvider {
 	private global::NGit.Transport.CredentialsProvider provider;
 
 	/// <summary>

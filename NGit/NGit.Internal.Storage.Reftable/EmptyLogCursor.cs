@@ -10,6 +10,7 @@
 namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
+using IReflogEntry = NGit.IReflogEntry;
 
 /// <summary>Empty <see cref="LogCursor"/> with no results.</summary>
 internal class EmptyLogCursor : LogCursor {
@@ -21,7 +22,7 @@ internal class EmptyLogCursor : LogCursor {
 
 	public override long UpdateIndex => 0;
 
-	public override global::NGit.ReflogEntry ReflogEntry => null;
+	public override IReflogEntry ReflogEntry => null;
 
 	public override void Close() {
 		// Do nothing.

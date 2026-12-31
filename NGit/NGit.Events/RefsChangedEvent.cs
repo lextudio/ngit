@@ -12,10 +12,10 @@ namespace NGit.Events;
 using Sharpen;
 
 /// <summary>Describes a change to one or more references of a repository.</summary>
-public class RefsChangedEvent : RepositoryEvent<RefsChangedListener> {
-	public override System.Type ListenerType => typeof(RefsChangedListener);
+public class RefsChangedEvent : RepositoryEvent<IRefsChangedListener> {
+	public override System.Type ListenerType => typeof(IRefsChangedListener);
 
-	public override void Dispatch(RefsChangedListener listener) {
+	public override void Dispatch(IRefsChangedListener listener) {
 		listener.OnRefsChanged(this);
 	}
 }

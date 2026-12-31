@@ -17,7 +17,8 @@ using Sharpen;
 /// It is not guaranteed that the implementation contains the sizes of all
 /// objects (e.g. it could store only objects over certain threshold).
 /// </summary>
-public interface PackObjectSizeIndex {
+[Sharpen.JavaName("PackObjectSizeIndex")]
+public interface IPackObjectSizeIndex {
 	/// <summary>Returns the inflated size of the object.</summary>
 	/// <param name="idxOffset">position in the pack (as returned from PackIndex)</param>
 	/// <returns>size of the object, -1 if not found in the index.</returns>

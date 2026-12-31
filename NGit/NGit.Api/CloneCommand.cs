@@ -21,18 +21,18 @@ using FS = NGit.Util.FS;
 using FetchResult = NGit.Transport.FetchResult;
 using FileUtils = NGit.Util.FileUtils;
 using GitAPIException = NGit.Api.Errors.GitAPIException;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
+using IRepositoryBuilderFactory = NGit.IRepositoryBuilderFactory;
 using InvalidRemoteException = NGit.Api.Errors.InvalidRemoteException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RefSpec = NGit.Transport.RefSpec;
 using RefUpdate = NGit.RefUpdate;
 using RemoteConfig = NGit.Transport.RemoteConfig;
 using RepositoryBuilder = NGit.RepositoryBuilder;
-using RepositoryBuilderFactory = NGit.RepositoryBuilderFactory;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using ShutdownHook = NGit.Internal.Util.ShutdownHook;
@@ -55,13 +55,13 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 
 	private FS fs;
 
-	private RepositoryBuilderFactory repositoryBuilderFactory;
+	private IRepositoryBuilderFactory repositoryBuilderFactory;
 
 	private string remote = Constants.DefaultRemoteName;
 
 	private string branch = Constants.Head;
 
-	private ProgressMonitor monitor = NullProgressMonitor.Instance;
+	private IProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	private bool cloneAllBranches;
 
@@ -73,7 +73,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 
 	private Collection<string> branchesToClone;
 
-	private CloneCommand.Callback callback;
+	private CloneCommand.ICallback callback;
 
 	private bool directoryExistsInitially;
 
@@ -89,7 +89,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 
 	private List<string> shallowExcludes = new ArrayList<string>();
 
-	private ShutdownHook.Listener shutdownListener;
+	private ShutdownHook.IListener shutdownListener;
 
 	internal class FETCH_TYPE : Sharpen.Enum {
 		[Sharpen.JavaName("MULTIPLE_BRANCHES")] public static readonly FETCH_TYPE MultipleBranches = (FETCH_TYPE)new FETCH_TYPE().Init("MULTIPLE_BRANCHES", 0);
@@ -110,7 +110,8 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	}
 
 	/// <summary>Callback for status of clone operation.</summary>
-	public interface Callback {
+	[Sharpen.JavaName("Callback")]
+	public interface ICallback {
 		/// <summary>Notify initialized submodules.</summary>
 		/// <param name="submodules">the submodules</param>
 		void InitializedSubmodules(Collection<string> submodules);
@@ -332,9 +333,9 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	}
 
 	private void Checkout(global::NGit.Repository clonedRepo, FetchResult result) {
-		Ref head = null;
+		IRef head = null;
 		if (branch.Equals(Constants.Head)) {
-			Ref foundBranch = FindBranchToCheckout(result);
+			IRef foundBranch = FindBranchToCheckout(result);
 			if (foundBranch != null) {
 				head = foundBranch;
 			}
@@ -400,8 +401,8 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		}
 	}
 
-	private Ref FindBranchToCheckout(FetchResult result) {
-		Ref idHEAD = result.GetAdvertisedRef(Constants.Head);
+	private IRef FindBranchToCheckout(FetchResult result) {
+		IRef idHEAD = result.GetAdvertisedRef(Constants.Head);
 		ObjectId headId = idHEAD != null ? idHEAD.ObjectId : null;
 		if (headId == null) {
 			return null;
@@ -409,13 +410,13 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		if (idHEAD != null && idHEAD.IsSymbolic) {
 			return idHEAD.Target;
 		}
-		Ref master = result.GetAdvertisedRef(Constants.RHeads + Constants.Master);
+		IRef master = result.GetAdvertisedRef(Constants.RHeads + Constants.Master);
 		ObjectId objectId = master != null ? master.ObjectId : null;
 		if (headId.Equals(objectId)) {
 			return master;
 		}
-		Ref foundBranch = null;
-		foreach (Ref r in result.AdvertisedRefs) {
+		IRef foundBranch = null;
+		foreach (IRef r in result.AdvertisedRefs) {
 			string n = r.Name;
 			if (!n.StartsWithOrdinal(Constants.RHeads)) {
 				continue;
@@ -428,7 +429,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		return foundBranch;
 	}
 
-	private void AddMergeConfig(global::NGit.Repository clonedRepo, Ref head) {
+	private void AddMergeConfig(global::NGit.Repository clonedRepo, IRef head) {
 		string branchName = global::NGit.Repository.ShortenRefName(head.Name);
 		clonedRepo.GetConfig().SetString(ConfigConstants.ConfigBranchSection, branchName, ConfigConstants.ConfigKeyRemote, remote);
 		clonedRepo.GetConfig().SetString(ConfigConstants.ConfigBranchSection, branchName, ConfigConstants.ConfigKeyMerge, head.Name);
@@ -439,7 +440,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		clonedRepo.GetConfig().Save();
 	}
 
-	private RevCommit ParseCommit(global::NGit.Repository clonedRepo, Ref @ref) {
+	private RevCommit ParseCommit(global::NGit.Repository clonedRepo, IRef @ref) {
 		RevCommit commit;
 		using (RevWalk rw = new RevWalk(clonedRepo))
 		{
@@ -537,7 +538,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	}
 
 	/// <summary>
-	/// Set the <see cref="RepositoryBuilderFactory"/> used to create the
+	/// Set the <see cref="IRepositoryBuilderFactory"/> used to create the
 	/// <see cref="BaseRepositoryBuilder"/> for the cloned
 	/// repository.
 	/// </summary>
@@ -550,7 +551,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	/// Applies only to the cloned repository itself and not to submodules cloned
 	/// via <see cref="CloneCommand.SetCloneSubmodules"/>.
 	/// </remarks>
-	public virtual CloneCommand SetRepositoryBuilderFactory(RepositoryBuilderFactory factory) {
+	public virtual CloneCommand SetRepositoryBuilderFactory(IRepositoryBuilderFactory factory) {
 		this.repositoryBuilderFactory = factory;
 		return this;
 	}
@@ -597,9 +598,9 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	/// this is set to <c>NullProgressMonitor</c>
 	/// </summary>
 	/// <seealso cref="NullProgressMonitor"/>
-	/// <param name="monitor">a <see cref="ProgressMonitor"/></param>
+	/// <param name="monitor">a <see cref="IProgressMonitor"/></param>
 	/// <returns><c>this</c></returns>
-	public virtual CloneCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual CloneCommand SetProgressMonitor(IProgressMonitor monitor) {
 		if (monitor == null) {
 			monitor = NullProgressMonitor.Instance;
 		}
@@ -698,7 +699,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	/// <summary>Register a progress callback.</summary>
 	/// <param name="callback">the callback</param>
 	/// <returns><c>this</c></returns>
-	public virtual CloneCommand SetCallback(CloneCommand.Callback callback) {
+	public virtual CloneCommand SetCallback(CloneCommand.ICallback callback) {
 		this.callback = callback;
 		return this;
 	}

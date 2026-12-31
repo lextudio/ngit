@@ -10,6 +10,7 @@
 namespace NGit.Internal.Storage.Dfs;
 
 using Sharpen;
+using IRef = NGit.IRef;
 using ObjectIdRef = NGit.ObjectIdRef;
 using RefUpdate = NGit.RefUpdate;
 using RevObject = NGit.Revwalk.RevObject;
@@ -20,11 +21,11 @@ using SymbolicRef = NGit.SymbolicRef;
 internal sealed class DfsRefUpdate : RefUpdate {
 	private readonly DfsRefDatabase refdb;
 
-	private global::NGit.Ref dstRef;
+	private IRef dstRef;
 
 	private RevWalk rw;
 
-	internal DfsRefUpdate(DfsRefDatabase refdb, global::NGit.Ref @ref) : base(@ref) {
+	internal DfsRefUpdate(DfsRefDatabase refdb, IRef @ref) : base(@ref) {
 		this.refdb = refdb;
 	}
 
@@ -64,10 +65,10 @@ internal sealed class DfsRefUpdate : RefUpdate {
 		ObjectIdRef newRef;
 		RevObject obj = rw.ParseAny(NewObjectId);
 		if (obj is RevTag) {
-			newRef = new ObjectIdRef.PeeledTag(global::NGit.Ref.Storage.Packed, dstRef.Name, NewObjectId, rw.Peel(obj).Copy());
+			newRef = new ObjectIdRef.PeeledTag(IRef.Storage.Packed, dstRef.Name, NewObjectId, rw.Peel(obj).Copy());
 		}
 		else {
-			newRef = new ObjectIdRef.PeeledNonTag(global::NGit.Ref.Storage.Packed, dstRef.Name, NewObjectId);
+			newRef = new ObjectIdRef.PeeledNonTag(IRef.Storage.Packed, dstRef.Name, NewObjectId);
 		}
 		if (RefDatabase.CompareAndPut(dstRef, newRef)) {
 			RefDatabase.Stored(newRef);
@@ -85,10 +86,10 @@ internal sealed class DfsRefUpdate : RefUpdate {
 	}
 
 	protected internal override RefUpdate.Result DoLink(string target) {
-		SymbolicRef newRef = new SymbolicRef(dstRef.Name, new ObjectIdRef.Unpeeled(global::NGit.Ref.Storage.New, target, null));
+		SymbolicRef newRef = new SymbolicRef(dstRef.Name, new ObjectIdRef.Unpeeled(IRef.Storage.New, target, null));
 		if (RefDatabase.CompareAndPut(dstRef, newRef)) {
 			RefDatabase.Stored(newRef);
-			if (dstRef.GetStorage() == global::NGit.Ref.Storage.New) {
+			if (dstRef.GetStorage() == IRef.Storage.New) {
 				return RefUpdate.Result.New;
 			}
 			return RefUpdate.Result.Forced;

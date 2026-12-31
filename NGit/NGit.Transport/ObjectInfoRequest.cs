@@ -16,7 +16,7 @@ using ObjectId = NGit.ObjectId;
 /// <seealso href="https://www.kernel.org/pub/software/scm/git/docs/technical/protocol-v2.html#_object_info"/>
 /// <remarks>
 /// This is the parsed request for an object-info call, used as input to
-/// <see cref="ProtocolV2Hook"/>.
+/// <see cref="IProtocolV2Hook"/>.
 /// </remarks>
 public sealed class ObjectInfoRequest {
 	private readonly List<ObjectId> objectIDs;

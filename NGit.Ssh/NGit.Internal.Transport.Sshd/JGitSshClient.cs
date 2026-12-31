@@ -11,24 +11,26 @@ namespace NGit.Internal.Transport.Sshd;
 
 using Sharpen;
 using AbstractSession = SshdSharp.Common.Session.Helpers.AbstractSession;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
-using ClientSessionCreator = SshdSharp.Client.Session.ClientSessionCreator;
 using ClientSessionImpl = SshdSharp.Client.Session.ClientSessionImpl;
-using ConnectFuture = SshdSharp.Client.Future.ConnectFuture;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using DefaultConnectFuture = SshdSharp.Client.Future.DefaultConnectFuture;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using FilePasswordProviderManager = SshdSharp.Common.Config.Keys.FilePasswordProviderManager;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
 using HttpClientConnector = NGit.Internal.Transport.Sshd.Proxy.HttpClientConnector;
-using IoConnectFuture = SshdSharp.Common.Io.IoConnectFuture;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using KeyCache = NGit.Transport.Sshd.KeyCache;
-using KeyPasswordProvider = NGit.Transport.Sshd.KeyPasswordProvider;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IClientSessionCreator = SshdSharp.Client.Session.IClientSessionCreator;
+using IConnectFuture = SshdSharp.Client.Future.IConnectFuture;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using IFilePasswordProviderManager = SshdSharp.Common.Config.Keys.IFilePasswordProviderManager;
+using IIoConnectFuture = SshdSharp.Common.Io.IIoConnectFuture;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IKeyCache = NGit.Transport.Sshd.IKeyCache;
+using IKeyIdentityProvider = SshdSharp.Common.Keyprovider.IKeyIdentityProvider;
+using IKeyPasswordProvider = NGit.Transport.Sshd.IKeyPasswordProvider;
+using IProxyDataFactory = NGit.Transport.Sshd.IProxyDataFactory;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using OpenSshConfigFile = NGit.Internal.Transport.Ssh.OpenSshConfigFile;
 using ProxyData = NGit.Transport.Sshd.ProxyData;
-using ProxyDataFactory = NGit.Transport.Sshd.ProxyDataFactory;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using Socks5ClientConnector = NGit.Internal.Transport.Sshd.Proxy.Socks5ClientConnector;
 using SshClient = SshdSharp.Client.SshClient;
 using SshConstants = NGit.Transport.SshConstants;
@@ -47,18 +49,18 @@ public class JGitSshClient : SshClient {
 	/// before setConnectAddress() can have been called. So we have to remember
 	/// it in an attribute on the SshClient, from where we can then retrieve it.
 	/// </summary>
-	[Sharpen.JavaName("HOST_CONFIG_ENTRY")] internal static readonly AttributeRepository.AttributeKey<global::SshdSharp.Client.Config.Hosts.HostConfigEntry> HostConfigEntry = new AttributeRepository.AttributeKey<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>();
+	[Sharpen.JavaName("HOST_CONFIG_ENTRY")] internal static readonly IAttributeRepository.AttributeKey<global::SshdSharp.Client.Config.Hosts.HostConfigEntry> HostConfigEntry = new IAttributeRepository.AttributeKey<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>();
 
-	[Sharpen.JavaName("ORIGINAL_REMOTE_ADDRESS")] internal static readonly AttributeRepository.AttributeKey<InetSocketAddress> OriginalRemoteAddress = new AttributeRepository.AttributeKey<InetSocketAddress>();
+	[Sharpen.JavaName("ORIGINAL_REMOTE_ADDRESS")] internal static readonly IAttributeRepository.AttributeKey<InetSocketAddress> OriginalRemoteAddress = new IAttributeRepository.AttributeKey<InetSocketAddress>();
 
 	/// <summary>
 	/// An attribute key for the comma-separated list of default preferred
 	/// authentication mechanisms.
 	/// </summary>
-	[Sharpen.JavaName("PREFERRED_AUTHENTICATIONS")] public static readonly AttributeRepository.AttributeKey<string> PreferredAuthentications = new AttributeRepository.AttributeKey<string>();
+	[Sharpen.JavaName("PREFERRED_AUTHENTICATIONS")] public static readonly IAttributeRepository.AttributeKey<string> PreferredAuthentications = new IAttributeRepository.AttributeKey<string>();
 
 	/// <summary>An attribute key for the home directory.</summary>
-	[Sharpen.JavaName("HOME_DIRECTORY")] public static readonly AttributeRepository.AttributeKey<Path> HomeDirectory = new AttributeRepository.AttributeKey<Path>();
+	[Sharpen.JavaName("HOME_DIRECTORY")] public static readonly IAttributeRepository.AttributeKey<Path> HomeDirectory = new IAttributeRepository.AttributeKey<Path>();
 
 	/// <summary>
 	/// An attribute key for storing an alternate local address to connect to if
@@ -68,22 +70,22 @@ public class JGitSshClient : SshClient {
 	/// but to the address stored in this key (which is assumed to forward the
 	/// <c>HostConfigEntry</c> address).
 	/// </summary>
-	[Sharpen.JavaName("LOCAL_FORWARD_ADDRESS")] public static readonly AttributeRepository.AttributeKey<SshdSocketAddress> LocalForwardAddress = new AttributeRepository.AttributeKey<SshdSocketAddress>();
+	[Sharpen.JavaName("LOCAL_FORWARD_ADDRESS")] public static readonly IAttributeRepository.AttributeKey<SshdSocketAddress> LocalForwardAddress = new IAttributeRepository.AttributeKey<SshdSocketAddress>();
 
-	private KeyCache keyCache;
+	private IKeyCache keyCache;
 
 	private global::NGit.Transport.CredentialsProvider credentialsProvider;
 
-	private Supplier<KeyPasswordProvider> keyPasswordProviderFactory;
+	private Supplier<IKeyPasswordProvider> keyPasswordProviderFactory;
 
-	private ProxyDataFactory proxyDatabase;
+	private IProxyDataFactory proxyDatabase;
 
 	protected override global::SshdSharp.Client.Session.SessionFactory CreateSessionFactory() {
 		// Override the parent's default
 		return new JGitSshClient.JGitSessionFactory(this);
 	}
 
-	public override ConnectFuture Connect(global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig, AttributeRepository context, SocketAddress localAddress) {
+	public override IConnectFuture Connect(global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig, IAttributeRepository context, SocketAddress localAddress) {
 		if (connector == null) {
 			throw new System.InvalidOperationException("SshClient not started.");
 			//$NON-NLS-1$
@@ -98,14 +100,14 @@ public class JGitSshClient : SshClient {
 		InetSocketAddress targetAddress = originalAddress;
 		string userName = hostConfig.Username;
 		string id = userName + '@' + originalAddress;
-		AttributeRepository attributes = Chain(context, this);
+		IAttributeRepository attributes = Chain(context, this);
 		SshdSocketAddress localForward = attributes.ResolveAttribute<SshdSocketAddress>(LocalForwardAddress);
 		if (localForward != null) {
 			targetAddress = new InetSocketAddress(localForward.HostName, localForward.Port);
 			id += '/' + targetAddress.ToString();
 		}
-		ConnectFuture connectFuture = new DefaultConnectFuture(id, null);
-		global::SshdSharp.Common.Future.SshFutureListener<IoConnectFuture> listener = CreateConnectCompletionListener(connectFuture, userName, originalAddress, hostConfig);
+		IConnectFuture connectFuture = new DefaultConnectFuture(id, null);
+		global::SshdSharp.Common.Future.ISshFutureListener<IIoConnectFuture> listener = CreateConnectCompletionListener(connectFuture, userName, originalAddress, hostConfig);
 		attributes = SessionAttributes(attributes, hostConfig, originalAddress);
 		// Proxy support
 		if (localForward == null) {
@@ -119,9 +121,9 @@ public class JGitSshClient : SshClient {
 		return connectFuture;
 	}
 
-	private AttributeRepository Chain(AttributeRepository self, AttributeRepository parent) {
+	private IAttributeRepository Chain(IAttributeRepository self, IAttributeRepository parent) {
 		if (self == null) {
-			return Objects.RequireNonNull<AttributeRepository>(parent);
+			return Objects.RequireNonNull<IAttributeRepository>(parent);
 		}
 		if (parent == null || parent == self) {
 			return self;
@@ -129,7 +131,7 @@ public class JGitSshClient : SshClient {
 		return new JGitClientSession.ChainingAttributes(self, parent);
 	}
 
-	private AttributeRepository SessionAttributes(AttributeRepository parent, global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig, InetSocketAddress originalAddress) {
+	private IAttributeRepository SessionAttributes(IAttributeRepository parent, global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig, InetSocketAddress originalAddress) {
 		// sshd needs some entries from the host config already in the
 		// constructor of the session. Put those into a dedicated
 		// AttributeRepository for the new session where it will find them.
@@ -138,16 +140,16 @@ public class JGitSshClient : SshClient {
 		Map<object, object> data = new HashMap<object, object>();
 		data.Put(HostConfigEntry, hostConfig);
 		data.Put(OriginalRemoteAddress, originalAddress);
-		data.Put(ClientSessionCreator.TargetServer, new SshdSocketAddress(originalAddress));
-		string preferredAuths = hostConfig.GetProperty(SshConstants.PreferredAuthentications, ((FactoryManager)this).ResolveAttribute<string>(PreferredAuthentications));
+		data.Put(IClientSessionCreator.TargetServer, new SshdSocketAddress(originalAddress));
+		string preferredAuths = hostConfig.GetProperty(SshConstants.PreferredAuthentications, ((IFactoryManager)this).ResolveAttribute<string>(PreferredAuthentications));
 		if (!StringUtils.IsEmptyOrNull(preferredAuths)) {
 			data.Put(JGitClientSession.SessionAttributes.PROPERTIES, Collections.SingletonMap<string, string>(CoreModuleProperties.PreferredAuths.Name, preferredAuths));
 		}
-		return new JGitClientSession.SessionAttributes(AttributeRepository.OfAttributesMap(data), parent, this);
+		return new JGitClientSession.SessionAttributes(IAttributeRepository.OfAttributesMap(data), parent, this);
 	}
 
 	private ProxyData GetProxyData(InetSocketAddress remoteAddress) {
-		ProxyDataFactory factory = ProxyDatabase;
+		IProxyDataFactory factory = ProxyDatabase;
 		return factory == null ? null : factory.Get(remoteAddress);
 	}
 
@@ -173,8 +175,8 @@ public class JGitSshClient : SshClient {
 		}
 	}
 
-	internal sealed class SshFutureListener_1 : global::SshdSharp.Common.Future.SshFutureListener<IoConnectFuture> {
-		internal SshFutureListener_1(JGitSshClient outer_, ConnectFuture val_connectFuture, string val_username, InetSocketAddress val_address, global::SshdSharp.Client.Config.Hosts.HostConfigEntry val_hostConfig) {
+	internal sealed class SshFutureListener_1 : global::SshdSharp.Common.Future.ISshFutureListener<IIoConnectFuture> {
+		internal SshFutureListener_1(JGitSshClient outer_, IConnectFuture val_connectFuture, string val_username, InetSocketAddress val_address, global::SshdSharp.Client.Config.Hosts.HostConfigEntry val_hostConfig) {
 			this.outer_ = outer_;
 			this.val_connectFuture = val_connectFuture;
 			this.val_username = val_username;
@@ -182,7 +184,7 @@ public class JGitSshClient : SshClient {
 			this.val_hostConfig = val_hostConfig;
 		}
 
-		public void OperationComplete(IoConnectFuture future) {
+		public void OperationComplete(IIoConnectFuture future) {
 			if (future.IsCanceled) {
 				val_connectFuture.Cancel();
 				return;
@@ -192,7 +194,7 @@ public class JGitSshClient : SshClient {
 				val_connectFuture.SetException(t);
 				return;
 			}
-			IoSession ioSession = future.Session;
+			IIoSession ioSession = future.Session;
 			try {
 				JGitClientSession session = outer_.CreateSession(ioSession, val_username, val_address, val_hostConfig);
 				val_connectFuture.SetSession(session);
@@ -207,7 +209,7 @@ public class JGitSshClient : SshClient {
 			return "JGitSshClient$ConnectCompletionListener[" + val_username + '@' + val_address + ']';
 		}
 
-		internal readonly ConnectFuture val_connectFuture;
+		internal readonly IConnectFuture val_connectFuture;
 
 		internal readonly string val_username;
 
@@ -218,11 +220,11 @@ public class JGitSshClient : SshClient {
 		internal readonly JGitSshClient outer_;
 	}
 
-	private global::SshdSharp.Common.Future.SshFutureListener<IoConnectFuture> CreateConnectCompletionListener(ConnectFuture connectFuture, string username, InetSocketAddress address, global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig) {
+	private global::SshdSharp.Common.Future.ISshFutureListener<IIoConnectFuture> CreateConnectCompletionListener(IConnectFuture connectFuture, string username, InetSocketAddress address, global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig) {
 		return new SshFutureListener_1(this, connectFuture, username, address, hostConfig);
 	}
 
-	private JGitClientSession CreateSession(IoSession ioSession, string username, InetSocketAddress address, global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig) {
+	private JGitClientSession CreateSession(IIoSession ioSession, string username, InetSocketAddress address, global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig) {
 		AbstractSession rawSession = AbstractSession.GetSession(ioSession);
 		if (!(rawSession is JGitClientSession)) {
 			throw new System.InvalidOperationException("Wrong session type: " + rawSession.GetType().GetCanonicalName());
@@ -236,7 +238,7 @@ public class JGitSshClient : SshClient {
 		}
 		int numberOfPasswordPrompts = GetNumberOfPasswordPrompts(hostConfig);
 		CoreModuleProperties.PasswordPrompts.Set(session, Integer.ValueOf(numberOfPasswordPrompts));
-		session.SetAttribute<Supplier<KeyPasswordProvider>>(JGitClientSession.KeyPasswordProviderFactory, KeyPasswordProviderFactory);
+		session.SetAttribute<Supplier<IKeyPasswordProvider>>(JGitClientSession.KeyPasswordProviderFactory, KeyPasswordProviderFactory);
 		List<Path> identities = hostConfig.Identities.Stream().Map<Path>(new FunctionLambda<string, Path>((s) => {
 			try {
 				return Paths.Get(s);
@@ -247,17 +249,17 @@ public class JGitSshClient : SshClient {
 			}
 		})).Filter(new PredicateLambda<Path>((p) => p != null && Files.Exists(p))).Collect<List<Path>, object>(Collectors.ToList<Path>());
 		CachingKeyPairProvider ourConfiguredKeysProvider = new CachingKeyPairProvider(identities, keyCache);
-		global::SshdSharp.Common.Config.Keys.FilePasswordProvider passwordProvider = FilePasswordProvider;
+		IFilePasswordProvider passwordProvider = FilePasswordProvider;
 		ourConfiguredKeysProvider.PasswordFinder = passwordProvider;
 		if (hostConfig.IsIdentitiesOnly) {
 			session.KeyIdentityProvider = ourConfiguredKeysProvider;
 		}
 		else {
-			global::SshdSharp.Common.Keyprovider.KeyIdentityProvider defaultKeysProvider = KeyIdentityProvider;
-			if (defaultKeysProvider is FilePasswordProviderManager) {
-				((FilePasswordProviderManager)defaultKeysProvider).SetFilePasswordProvider(passwordProvider);
+			IKeyIdentityProvider defaultKeysProvider = KeyIdentityProvider;
+			if (defaultKeysProvider is IFilePasswordProviderManager) {
+				((IFilePasswordProviderManager)defaultKeysProvider).SetFilePasswordProvider(passwordProvider);
 			}
-			global::SshdSharp.Common.Keyprovider.KeyIdentityProvider combinedProvider = new JGitSshClient.CombinedKeyIdentityProvider(ourConfiguredKeysProvider, defaultKeysProvider);
+			IKeyIdentityProvider combinedProvider = new JGitSshClient.CombinedKeyIdentityProvider(ourConfiguredKeysProvider, defaultKeysProvider);
 			session.KeyIdentityProvider = combinedProvider;
 		}
 		return session;
@@ -282,22 +284,22 @@ public class JGitSshClient : SshClient {
 	/// session authentication.
 	/// </summary>
 	/// <param name="cache">to use</param>
-	public virtual void SetKeyCache(KeyCache cache) {
+	public virtual void SetKeyCache(IKeyCache cache) {
 		keyCache = cache;
 	}
 
-	/// <summary>Sets a <see cref="ProxyDataFactory"/> for connecting through proxies.</summary>
+	/// <summary>Sets a <see cref="IProxyDataFactory"/> for connecting through proxies.</summary>
 	/// <param name="factory">
 	/// to use, or <c>null</c> if proxying is not desired or
 	///            supported
 	/// </param>
-	public virtual void SetProxyDatabase(ProxyDataFactory factory) {
+	public virtual void SetProxyDatabase(IProxyDataFactory factory) {
 		proxyDatabase = factory;
 	}
 
-	/// <summary>Retrieves the <see cref="ProxyDataFactory"/>.</summary>
+	/// <summary>Retrieves the <see cref="IProxyDataFactory"/>.</summary>
 	/// <value>the factory, or <c>null</c> if none is set</value>
-	protected internal virtual ProxyDataFactory ProxyDatabase => proxyDatabase;
+	protected internal virtual IProxyDataFactory ProxyDatabase => proxyDatabase;
 
 	/// <summary>Retrieves the <see cref="global::NGit.Transport.CredentialsProvider"/> set for this client.</summary>
 	/// <value>the provider, or <c>null</c> if none is set.</value>
@@ -310,9 +312,9 @@ public class JGitSshClient : SshClient {
 		}
 	}
 
-	/// <summary>Retrieves the <see cref="KeyPasswordProvider"/> factory of this client.</summary>
-	/// <value>a factory to create <see cref="KeyPasswordProvider"/>s</value>
-	public virtual Supplier<KeyPasswordProvider> KeyPasswordProviderFactory {
+	/// <summary>Retrieves the <see cref="IKeyPasswordProvider"/> factory of this client.</summary>
+	/// <value>a factory to create <see cref="IKeyPasswordProvider"/>s</value>
+	public virtual Supplier<IKeyPasswordProvider> KeyPasswordProviderFactory {
 		get {
 			return keyPasswordProviderFactory;
 		}
@@ -329,33 +331,33 @@ public class JGitSshClient : SshClient {
 		public JGitSessionFactory(JGitSshClient client) : base(client) {
 		}
 
-		protected override ClientSessionImpl DoCreateSession(IoSession ioSession) {
+		protected override ClientSessionImpl DoCreateSession(IIoSession ioSession) {
 			return new JGitClientSession(Client, ioSession);
 		}
 	}
 
 	/// <summary>
-	/// A <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> that iterates over the <c>Iterable</c>s
-	/// returned by other <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/>s.
+	/// A <see cref="IKeyIdentityProvider"/> that iterates over the <c>Iterable</c>s
+	/// returned by other <see cref="IKeyIdentityProvider"/>s.
 	/// </summary>
-	internal class CombinedKeyIdentityProvider : global::SshdSharp.Common.Keyprovider.KeyIdentityProvider {
-		internal readonly List<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider> providers;
+	internal class CombinedKeyIdentityProvider : IKeyIdentityProvider {
+		internal readonly List<IKeyIdentityProvider> providers;
 
-		public CombinedKeyIdentityProvider(params global::SshdSharp.Common.Keyprovider.KeyIdentityProvider[] providers) : this(Arrays.Stream<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider>(providers).Filter(new PredicateLambda<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider>((a0_) => Objects.NonNull(a0_))).Collect<List<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider>, object>(Collectors.ToList<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider>())) {
+		public CombinedKeyIdentityProvider(params IKeyIdentityProvider[] providers) : this(Arrays.Stream<IKeyIdentityProvider>(providers).Filter(new PredicateLambda<IKeyIdentityProvider>((a0_) => Objects.NonNull(a0_))).Collect<List<IKeyIdentityProvider>, object>(Collectors.ToList<IKeyIdentityProvider>())) {
 		}
 
-		public CombinedKeyIdentityProvider(List<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider> providers) {
+		public CombinedKeyIdentityProvider(List<IKeyIdentityProvider> providers) {
 			this.providers = providers;
 		}
 
 		internal sealed class Iterator_2 : Iterator<KeyPair> {
-			internal Iterator_2(JGitSshClient.CombinedKeyIdentityProvider outer_, SessionContext val_context) {
+			internal Iterator_2(JGitSshClient.CombinedKeyIdentityProvider outer_, ISessionContext val_context) {
 				this.outer_ = outer_;
 				this.val_context = val_context;
 				Init_();
 			}
 
-			internal Iterator<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider> factories;
+			internal Iterator<IKeyIdentityProvider> factories;
 
 			internal Iterator<KeyPair> current;
 
@@ -406,12 +408,12 @@ public class JGitSshClient : SshClient {
 				factories = outer_.providers.Iterator();
 			}
 
-			internal readonly SessionContext val_context;
+			internal readonly ISessionContext val_context;
 
 			internal readonly JGitSshClient.CombinedKeyIdentityProvider outer_;
 		}
 
-		public virtual Iterable<KeyPair> LoadKeys(SessionContext context) {
+		public virtual Iterable<KeyPair> LoadKeys(ISessionContext context) {
 			return new IterableLambda<KeyPair>(() => new Iterator_2(this, context));
 		}
 	}

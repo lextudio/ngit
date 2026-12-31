@@ -10,18 +10,18 @@
 namespace NGit.Internal.Signing.Ssh;
 
 using Sharpen;
-using CachingSigningKeyDatabase = NGit.Signing.Ssh.CachingSigningKeyDatabase;
 using FS = NGit.Util.FS;
 using GpgConfig = NGit.GpgConfig;
+using ICachingSigningKeyDatabase = NGit.Signing.Ssh.ICachingSigningKeyDatabase;
 using PersonIdent = NGit.PersonIdent;
 using Repository = NGit.Repository;
 using StringUtils = NGit.Util.StringUtils;
 
 /// <summary>
-/// A <see cref="CachingSigningKeyDatabase"/> using the OpenSSH allowed signers file
+/// A <see cref="ICachingSigningKeyDatabase"/> using the OpenSSH allowed signers file
 /// and the OpenSSH key revocation list.
 /// </summary>
-public class OpenSshSigningKeyDatabase : CachingSigningKeyDatabase {
+public class OpenSshSigningKeyDatabase : ICachingSigningKeyDatabase {
 	// Keep caches of allowed signers and KRLs. Cache by canonical path.
 	[Sharpen.JavaName("DEFAULT_CACHE_SIZE")] private const int DefaultCacheSize = 5;
 

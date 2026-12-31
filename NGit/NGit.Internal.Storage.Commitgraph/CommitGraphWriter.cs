@@ -13,11 +13,11 @@ using Sharpen;
 using CancellableDigestOutputStream = NGit.Internal.Storage.Io.CancellableDigestOutputStream;
 using Constants = NGit.Constants;
 using EmptyTreeIterator = NGit.Treewalk.EmptyTreeIterator;
+using IProgressMonitor = NGit.IProgressMonitor;
 using JGitText = NGit.Internal.JGitText;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
-using ProgressMonitor = NGit.ProgressMonitor;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
@@ -66,7 +66,7 @@ public class CommitGraphWriter {
 	/// </param>
 	/// <returns>statistics gathered during the run</returns>
 	/// <exception cref="System.IO.IOException">if an error occurred</exception>
-	public virtual CommitGraphWriter.Stats Write(ProgressMonitor monitor, OutputStream commitGraphStream) {
+	public virtual CommitGraphWriter.Stats Write(IProgressMonitor monitor, OutputStream commitGraphStream) {
 		if (graphCommits.Size() == 0) {
 			return CommitGraphWriter.Stats.Empty;
 		}
@@ -202,7 +202,7 @@ public class CommitGraphWriter {
 	}
 
 	private void WriteCommitData(CancellableDigestOutputStream @out) {
-		ProgressMonitor monitor = @out.WriteMonitor;
+		IProgressMonitor monitor = @out.WriteMonitor;
 		int[] generations = ComputeGenerationNumbers(monitor);
 		monitor.BeginTask(JGitText.Get().writingOutCommitGraph, graphCommits.Size());
 		int num = 0;
@@ -247,7 +247,7 @@ public class CommitGraphWriter {
 		monitor.EndTask();
 	}
 
-	private int[] ComputeGenerationNumbers(ProgressMonitor monitor) {
+	private int[] ComputeGenerationNumbers(IProgressMonitor monitor) {
 		int[] generations = new int[graphCommits.Size()];
 		monitor.BeginTask(JGitText.Get().computingCommitGeneration, graphCommits.Size());
 		foreach (RevCommit cmit in graphCommits) {
@@ -289,7 +289,7 @@ public class CommitGraphWriter {
 		return generations;
 	}
 
-	private CommitGraphWriter.BloomFilterChunks ComputeBloomFilterChunks(ProgressMonitor monitor) {
+	private CommitGraphWriter.BloomFilterChunks ComputeBloomFilterChunks(IProgressMonitor monitor) {
 		ByteArrayOutputStream index = new ByteArrayOutputStream();
 		ByteArrayOutputStream data = new ByteArrayOutputStream();
 		long filtersReused = 0;

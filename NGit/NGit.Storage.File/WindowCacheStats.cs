@@ -13,10 +13,11 @@ using Sharpen;
 using WindowCache = NGit.Internal.Storage.File.WindowCache;
 
 /// <summary>Cache statistics for <see cref="WindowCache"/>.</summary>
-public interface WindowCacheStats {
+[Sharpen.JavaName("WindowCacheStats")]
+public interface IWindowCacheStats {
 	/// <summary>Get cache statistics</summary>
 	/// <returns>cache statistics for the WindowCache</returns>
-	public static WindowCacheStats GetStats() {
+	public static IWindowCacheStats GetStats() {
 		return WindowCache.GetInstance().Stats;
 	}
 

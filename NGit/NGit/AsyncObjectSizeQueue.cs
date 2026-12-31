@@ -19,7 +19,8 @@ using MissingObjectException = NGit.Errors.MissingObjectException;
 /// (possibly out-of-order) to the application.
 /// </summary>
 /// <typeparam name="T">type of identifier supplied to the call that made the queue.</typeparam>
-public interface AsyncObjectSizeQueue<out T> : AsyncOperation where T : global::NGit.ObjectId {
+[Sharpen.JavaName("AsyncObjectSizeQueue")]
+public interface IAsyncObjectSizeQueue<out T> : IAsyncOperation where T : global::NGit.ObjectId {
 	/// <summary>Position this queue onto the next available result.</summary>
 	/// <returns>
 	/// true if there is a result available; false if the queue has
@@ -27,7 +28,7 @@ public interface AsyncObjectSizeQueue<out T> : AsyncOperation where T : global::
 	/// </returns>
 	/// <exception cref="MissingObjectException">
 	/// the object does not exist. If the implementation is retaining
-	///             the application's objects <see cref="AsyncObjectSizeQueue{T}.Current"/> will be the
+	///             the application's objects <see cref="IAsyncObjectSizeQueue{T}.Current"/> will be the
 	///             current object that is missing. There may be more results
 	///             still available, so the caller should continue invoking next
 	///             to examine another result.
@@ -39,7 +40,7 @@ public interface AsyncObjectSizeQueue<out T> : AsyncOperation where T : global::
 	/// <value>
 	/// the current object, null if the implementation lost track.
 	///         Implementations may for performance reasons discard the caller's
-	///         ObjectId and provider their own through <see cref="AsyncObjectSizeQueue{T}.ObjectId"/>.
+	///         ObjectId and provider their own through <see cref="IAsyncObjectSizeQueue{T}.ObjectId"/>.
 	/// </value>
 	T Current { get; }
 

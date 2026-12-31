@@ -50,6 +50,7 @@ using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using CountingOutputStream = NGit.Util.Io.CountingOutputStream;
 using FileUtils = NGit.Util.FileUtils;
 using IO = NGit.Util.IO;
+using IPackIndexWriter = NGit.Internal.Storage.Pack.IPackIndexWriter;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using InflaterCache = NGit.InflaterCache;
 using JGitText = NGit.Internal.JGitText;
@@ -62,7 +63,6 @@ using ObjectReader = NGit.ObjectReader;
 using ObjectStream = NGit.ObjectStream;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
-using PackIndexWriter = NGit.Internal.Storage.Pack.PackIndexWriter;
 using PackParser = NGit.Transport.PackParser;
 using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 using SHA1 = NGit.Util.Sha1.SHA1;
@@ -291,7 +291,7 @@ public class PackInserter : ObjectInserter {
 	private static void WritePackIndex(File idx, byte[] packHash, List<PackedObjectInfo> list) {
 		using (OutputStream os = new FileOutputStream(idx))
 		{
-			PackIndexWriter w = BasePackIndexWriter.CreateVersion(os, IndexVersion);
+			IPackIndexWriter w = BasePackIndexWriter.CreateVersion(os, IndexVersion);
 			w.Write(list, packHash);
 		}
 	}

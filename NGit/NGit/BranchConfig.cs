@@ -17,7 +17,7 @@ using RemoteConfig = NGit.Transport.RemoteConfig;
 /// <summary>Branch section of a Git configuration file.</summary>
 public class BranchConfig {
 	/// <summary>Config values for branch.[name].rebase (and pull.rebase).</summary>
-	public class BranchRebaseMode : Sharpen.Enum, Config.ConfigEnum {
+	public class BranchRebaseMode : Sharpen.Enum, Config.IConfigEnum {
 		/// <summary>Value for rebasing</summary>
 		[Sharpen.JavaName("REBASE")] public static readonly BranchRebaseMode Rebase = (BranchRebaseMode)new BranchRebaseMode("true").Init("REBASE", 0);
 

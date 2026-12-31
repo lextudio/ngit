@@ -24,13 +24,17 @@ using FileUtils = NGit.Util.FileUtils;
 using GitAPIException = NGit.Api.Errors.GitAPIException;
 using GitTimeParser = NGit.Util.GitTimeParser;
 using GraphCommits = NGit.Internal.Storage.Commitgraph.GraphCommits;
+using IObjectIdSet = NGit.IObjectIdSet;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
+using IReflogEntry = NGit.IReflogEntry;
+using IReflogReader = NGit.IReflogReader;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using NoWorkTreeException = NGit.Errors.NoWorkTreeException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
-using ObjectIdSet = NGit.ObjectIdSet;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
 using ObjectWalk = NGit.Revwalk.ObjectWalk;
@@ -38,11 +42,7 @@ using PackConfig = NGit.Storage.Pack.PackConfig;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
 using PackRefsCommand = NGit.Api.PackRefsCommand;
 using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RefDatabase = NGit.RefDatabase;
-using ReflogEntry = NGit.ReflogEntry;
-using ReflogReader = NGit.ReflogReader;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
 using ShutdownHook = NGit.Internal.Util.ShutdownHook;
@@ -98,7 +98,7 @@ public class GC {
 
 	private readonly FileRepository repo;
 
-	private ProgressMonitor pm;
+	private IProgressMonitor pm;
 
 	private Duration expireAge;
 
@@ -120,7 +120,7 @@ public class GC {
 	/// difference between the current refs and the refs which existed during
 	/// last <see cref="GC.Repack"/>.
 	/// </summary>
-	private Collection<Ref> lastPackedRefs;
+	private Collection<IRef> lastPackedRefs;
 
 	/// <summary>
 	/// Holds the starting time of the last repack() execution. This is needed in
@@ -289,7 +289,7 @@ public class GC {
 	/// <param name="existing">existing objects</param>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void Loosen(ObjectDirectoryInserter inserter, ObjectReader reader, Pack pack, HashSet<ObjectId> existing) {
-		foreach (PackIndex.MutableEntry entry in pack) {
+		foreach (IPackIndex.MutableEntry entry in pack) {
 			ObjectId oid = entry.ToObjectId();
 			if (existing.Contains(oid)) {
 				continue;
@@ -319,7 +319,7 @@ public class GC {
 	private void DeleteOldPacks(Collection<Pack> oldPacks, Collection<Pack> newPacks) {
 		HashSet<ObjectId> ids = new HashSet<ObjectId>();
 		foreach (Pack pack in newPacks) {
-			foreach (PackIndex.MutableEntry entry in pack) {
+			foreach (IPackIndex.MutableEntry entry in pack) {
 				ids.Add(entry.ToObjectId());
 			}
 		}
@@ -552,18 +552,18 @@ public class GC {
 		// during last repack(). Only those refs will survive which have been
 		// added or modified since the last repack. Only these can save existing
 		// loose refs from being pruned.
-		Collection<Ref> newRefs;
+		Collection<IRef> newRefs;
 		if (lastPackedRefs == null || lastPackedRefs.IsEmpty()) {
 			newRefs = AllRefs;
 		}
 		else {
-			Map<string, Ref> last = new HashMap<string, Ref>();
-			foreach (Ref r in lastPackedRefs) {
+			Map<string, IRef> last = new HashMap<string, IRef>();
+			foreach (IRef r in lastPackedRefs) {
 				last.Put(r.Name, r);
 			}
-			newRefs = new ArrayList<Ref>();
-			foreach (Ref r in AllRefs) {
-				Ref old = last.Get(r.Name);
+			newRefs = new ArrayList<IRef>();
+			foreach (IRef r in AllRefs) {
+				IRef old = last.Get(r.Name);
 				if (!Equals(r, old)) {
 					newRefs.Add(r);
 				}
@@ -577,12 +577,12 @@ public class GC {
 			// leave this method.
 			ObjectWalk w = new ObjectWalk(repo);
 			try {
-				foreach (Ref cr in newRefs) {
+				foreach (IRef cr in newRefs) {
 					CheckCancelled();
 					w.MarkStart(w.ParseAny(cr.ObjectId));
 				}
 				if (lastPackedRefs != null) {
-					foreach (Ref lpr in lastPackedRefs) {
+					foreach (IRef lpr in lastPackedRefs) {
 						w.MarkUninteresting(w.ParseAny(lpr.ObjectId));
 					}
 				}
@@ -602,14 +602,14 @@ public class GC {
 		// additional reflog entries not handled during last repack()
 		ObjectWalk w_1 = new ObjectWalk(repo);
 		try {
-			foreach (Ref ar in AllRefs) {
+			foreach (IRef ar in AllRefs) {
 				foreach (ObjectId id in ListRefLogObjects(ar, lastRepackTime)) {
 					CheckCancelled();
 					w_1.MarkStart(w_1.ParseAny(id));
 				}
 			}
 			if (lastPackedRefs != null) {
-				foreach (Ref lpr in lastPackedRefs) {
+				foreach (IRef lpr in lastPackedRefs) {
 					CheckCancelled();
 					w_1.MarkUninteresting(w_1.ParseAny(lpr.ObjectId));
 				}
@@ -704,7 +704,7 @@ public class GC {
 		}
 	}
 
-	private static bool Equals(Ref r1, Ref r2) {
+	private static bool Equals(IRef r1, IRef r2) {
 		if (r1 == null || r2 == null) {
 			return false;
 		}
@@ -731,15 +731,15 @@ public class GC {
 	public virtual Collection<Pack> Repack() {
 		Collection<Pack> toBeDeleted = repo.ObjectDatabase.Packs;
 		Instant time = SystemReader.GetInstance().Now();
-		Collection<Ref> refsBefore = AllRefs;
+		Collection<IRef> refsBefore = AllRefs;
 		Set<ObjectId> allHeadsAndTags = new HashSet<ObjectId>();
 		Set<ObjectId> allHeads = new HashSet<ObjectId>();
 		Set<ObjectId> allTags = new HashSet<ObjectId>();
 		Set<ObjectId> nonHeads = new HashSet<ObjectId>();
 		Set<ObjectId> tagTargets = new HashSet<ObjectId>();
 		Set<ObjectId> indexObjects = ListNonHEADIndexObjects();
-		Set<ObjectId> refsToExcludeFromBitmap = repo.RefDatabase.GetRefsByPrefix(pconfig.BitmapExcludedRefsPrefixes).Stream().Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => a0_.ObjectId)).Collect<Set<ObjectId>, object>(Collectors.ToSet<ObjectId>());
-		foreach (Ref @ref in refsBefore) {
+		Set<ObjectId> refsToExcludeFromBitmap = repo.RefDatabase.GetRefsByPrefix(pconfig.BitmapExcludedRefsPrefixes).Stream().Map<ObjectId>(new FunctionLambda<IRef, ObjectId>((a0_) => a0_.ObjectId)).Collect<Set<ObjectId>, object>(Collectors.ToSet<ObjectId>());
+		foreach (IRef @ref in refsBefore) {
 			CheckCancelled();
 			nonHeads.AddAll(ListRefLogObjects(@ref, Instant.EPOCH));
 			if (@ref.IsSymbolic || @ref.ObjectId == null) {
@@ -758,7 +758,7 @@ public class GC {
 				tagTargets.Add(@ref.PeeledObjectId);
 			}
 		}
-		List<ObjectIdSet> excluded = new ArrayList<ObjectIdSet>();
+		List<IObjectIdSet> excluded = new ArrayList<IObjectIdSet>();
 		foreach (Pack p in repo.ObjectDatabase.Packs) {
 			CheckCancelled();
 			if (!ShouldPackKeptObjects() && p.ShouldBeKept()) {
@@ -813,9 +813,9 @@ public class GC {
 		return ret;
 	}
 
-	private Set<ObjectId> RefsToObjectIds(Collection<Ref> refs) {
+	private Set<ObjectId> RefsToObjectIds(Collection<IRef> refs) {
 		Set<ObjectId> objectIds = new HashSet<ObjectId>();
-		foreach (Ref @ref in refs) {
+		foreach (IRef @ref in refs) {
 			CheckCancelled();
 			if (@ref.PeeledObjectId != null) {
 				objectIds.Add(@ref.PeeledObjectId);
@@ -909,11 +909,11 @@ public class GC {
 		return repo.GetConfig().GetBoolean(ConfigConstants.ConfigGcSection, ConfigConstants.ConfigKeyWriteChangedPaths, DefaultWriteBloomFilter);
 	}
 
-	private static bool IsHead(Ref @ref) {
+	private static bool IsHead(IRef @ref) {
 		return @ref.Name.StartsWithOrdinal(Constants.RHeads);
 	}
 
-	private static bool IsTag(Ref @ref) {
+	private static bool IsTag(IRef @ref) {
 		return @ref.Name.StartsWithOrdinal(Constants.RTags);
 	}
 
@@ -1059,14 +1059,14 @@ public class GC {
 	/// </param>
 	/// <returns>the <see cref="ObjectId"/>s contained in the reflog</returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	private Set<ObjectId> ListRefLogObjects(Ref @ref, Instant minTime) {
-		ReflogReader reflogReader = repo.RefDatabase.GetReflogReader(@ref);
-		List<ReflogEntry> rlEntries = reflogReader.GetReverseEntries();
+	private Set<ObjectId> ListRefLogObjects(IRef @ref, Instant minTime) {
+		IReflogReader reflogReader = repo.RefDatabase.GetReflogReader(@ref);
+		List<IReflogEntry> rlEntries = reflogReader.GetReverseEntries();
 		if (rlEntries == null || rlEntries.IsEmpty()) {
 			return Collections.EmptySet<ObjectId>();
 		}
 		Set<ObjectId> ret = new HashSet<ObjectId>();
-		foreach (ReflogEntry e in rlEntries) {
+		foreach (IReflogEntry e in rlEntries) {
 			if (e.Who.WhenAsInstant.IsBefore(minTime)) {
 				break;
 			}
@@ -1092,16 +1092,16 @@ public class GC {
 	/// </summary>
 	/// <value>a collection of refs pointing to live objects.</value>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	private Collection<Ref> AllRefs {
+	private Collection<IRef> AllRefs {
 		get {
 			RefDatabase refdb = repo.RefDatabase;
-			Collection<Ref> refs = refdb.GetRefs();
-			List<Ref> addl = refdb.GetAdditionalRefs();
+			Collection<IRef> refs = refdb.GetRefs();
+			List<IRef> addl = refdb.GetAdditionalRefs();
 			if (!addl.IsEmpty()) {
-				List<Ref> all = new ArrayList<Ref>(refs.Size() + addl.Size());
+				List<IRef> all = new ArrayList<IRef>(refs.Size() + addl.Size());
 				all.AddAll(refs);
 				// add additional refs which start with refs/
-				foreach (Ref r in addl) {
+				foreach (IRef r in addl) {
 					CheckCancelled();
 					if (r.Name.StartsWithOrdinal(Constants.RRefs)) {
 						all.Add(r);
@@ -1158,7 +1158,7 @@ public class GC {
 		}
 	}
 
-	private Pack WritePack<T0_, T1_>(Set<T0_> want, Set<T1_> have, Set<ObjectId> tags, Set<ObjectId> excludedRefsTips, Set<ObjectId> tagTargets, List<ObjectIdSet> excludeObjects, bool createBitmap) where T0_ : ObjectId where T1_ : ObjectId {
+	private Pack WritePack<T0_, T1_>(Set<T0_> want, Set<T1_> have, Set<ObjectId> tags, Set<ObjectId> excludedRefsTips, Set<ObjectId> tagTargets, List<IObjectIdSet> excludeObjects, bool createBitmap) where T0_ : ObjectId where T1_ : ObjectId {
 		CheckCancelled();
 		File tmpPack = null;
 		Map<PackExt, File> tmpExts = new TreeMap<PackExt, File>(new ComparatorLambda<PackExt>((o1, o2) => {
@@ -1186,7 +1186,7 @@ public class GC {
 					pw.SetTagTargets(tagTargets);
 				}
 				if (excludeObjects != null) {
-					foreach (ObjectIdSet idx in excludeObjects) {
+					foreach (IObjectIdSet idx in excludeObjects) {
 						pw.ExcludeObjects(idx);
 					}
 				}
@@ -1467,12 +1467,12 @@ public class GC {
 			}
 		}
 		RefDatabase refDb = repo.RefDatabase;
-		foreach (Ref r in refDb.GetRefs()) {
-			Ref.Storage storage = r.GetStorage();
-			if (storage == Ref.Storage.Loose || storage == Ref.Storage.LoosePacked) {
+		foreach (IRef r in refDb.GetRefs()) {
+			IRef.Storage storage = r.GetStorage();
+			if (storage == IRef.Storage.Loose || storage == IRef.Storage.LoosePacked) {
 				ret.numberOfLooseRefs++;
 			}
-			if (storage == Ref.Storage.Packed || storage == Ref.Storage.LoosePacked) {
+			if (storage == IRef.Storage.Packed || storage == IRef.Storage.LoosePacked) {
 				ret.numberOfPackedRefs++;
 			}
 		}
@@ -1480,9 +1480,9 @@ public class GC {
 	}
 
 	/// <summary>Set the progress monitor used for garbage collection methods.</summary>
-	/// <param name="pm">a <see cref="ProgressMonitor"/> object.</param>
+	/// <param name="pm">a <see cref="IProgressMonitor"/> object.</param>
 	/// <returns>this</returns>
-	public virtual GC SetProgressMonitor(ProgressMonitor pm) {
+	public virtual GC SetProgressMonitor(IProgressMonitor pm) {
 		this.pm = (pm == null) ? NullProgressMonitor.Instance : pm;
 		return this;
 	}
@@ -1748,7 +1748,7 @@ public class GC {
 
 		internal FileChannel channel;
 
-		internal ShutdownHook.Listener shutdownListener;
+		internal ShutdownHook.IListener shutdownListener;
 
 		internal PidLock(GC outer_) {
 			this.outer_ = outer_;

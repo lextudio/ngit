@@ -12,13 +12,13 @@ namespace NGit.Internal.Storage.File;
 using Sharpen;
 using Constants = NGit.Constants;
 using IO = NGit.Util.IO;
+using IReflogEntry = NGit.IReflogEntry;
+using IReflogReader = NGit.IReflogReader;
 using RawParseUtils = NGit.Util.RawParseUtils;
-using ReflogEntry = NGit.ReflogEntry;
-using ReflogReader = NGit.ReflogReader;
 using Repository = NGit.Repository;
 
 /// <summary>Utility for reading reflog entries</summary>
-internal class ReflogReaderImpl : ReflogReader {
+internal class ReflogReaderImpl : IReflogReader {
 	private File logName;
 
 	/// <param name="db">repository to read reflogs from</param>
@@ -28,15 +28,15 @@ internal class ReflogReaderImpl : ReflogReader {
 		logName = new File(logBaseDir, Constants.LLogs + refname);
 	}
 
-	public virtual ReflogEntry GetLastEntry() {
+	public virtual IReflogEntry GetLastEntry() {
 		return GetReverseEntry(0);
 	}
 
-	public virtual List<ReflogEntry> GetReverseEntries() {
+	public virtual List<IReflogEntry> GetReverseEntries() {
 		return GetReverseEntries(Integer.MAX_VALUE);
 	}
 
-	public virtual ReflogEntry GetReverseEntry(int number) {
+	public virtual IReflogEntry GetReverseEntry(int number) {
 		if (number < 0) {
 			throw new System.ArgumentException();
 		}
@@ -62,7 +62,7 @@ internal class ReflogReaderImpl : ReflogReader {
 		return null;
 	}
 
-	public virtual List<ReflogEntry> GetReverseEntries(int max) {
+	public virtual List<IReflogEntry> GetReverseEntries(int max) {
 		byte[] log;
 		try {
 			log = IO.ReadFully(logName);
@@ -71,13 +71,13 @@ internal class ReflogReaderImpl : ReflogReader {
 			if (logName.Exists()) {
 				throw e;
 			}
-			return Collections.EmptyList<ReflogEntry>();
+			return Collections.EmptyList<IReflogEntry>();
 		}
 		int rs = RawParseUtils.PrevLF(log, log.Length);
-		List<ReflogEntry> ret = new ArrayList<ReflogEntry>();
+		List<IReflogEntry> ret = new ArrayList<IReflogEntry>();
 		while (rs >= 0 && max-- > 0) {
 			rs = RawParseUtils.PrevLF(log, rs);
-			ReflogEntry entry = new ReflogEntryImpl(log, rs < 0 ? 0 : rs + 2);
+			IReflogEntry entry = new ReflogEntryImpl(log, rs < 0 ? 0 : rs + 2);
 			ret.Add(entry);
 		}
 		return ret;

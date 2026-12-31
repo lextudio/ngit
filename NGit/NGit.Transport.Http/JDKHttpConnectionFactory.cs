@@ -18,7 +18,7 @@ using JGitText = NGit.Internal.JGitText;
 /// A factory returning instances of
 /// <see cref="JDKHttpConnection"/>
 /// </summary>
-public class JDKHttpConnectionFactory : HttpConnectionFactory2 {
+public class JDKHttpConnectionFactory : IHttpConnectionFactory2 {
 	private readonly SSLSocketFactory customSslSocketFactory;
 
 	/// <summary>Creates a factory using the JDK defaults for verified HTTPS connections.</summary>
@@ -37,26 +37,26 @@ public class JDKHttpConnectionFactory : HttpConnectionFactory2 {
 	/// Connections with <c>sslVerify == false</c> continue to use an internal
 	/// trust-all <c>SSLContext</c> rather than <c>sslSocketFactory</c>. The
 	/// same <c>sslSocketFactory</c> instance is shared across all
-	/// <see cref="HttpConnectionFactory2.GitSession"/>s created by this factory and
+	/// <see cref="IHttpConnectionFactory2.IGitSession"/>s created by this factory and
 	/// must therefore be thread-safe.
 	/// </remarks>
 	public JDKHttpConnectionFactory(SSLSocketFactory sslSocketFactory) {
 		this.customSslSocketFactory = sslSocketFactory;
 	}
 
-	public virtual HttpConnection Create(URL url) {
+	public virtual IHttpConnection Create(URL url) {
 		return new JDKHttpConnection(url);
 	}
 
-	public virtual HttpConnection Create(URL url, Proxy proxy) {
+	public virtual IHttpConnection Create(URL url, Proxy proxy) {
 		return new JDKHttpConnection(url, proxy);
 	}
 
-	public virtual HttpConnectionFactory2.GitSession NewSession() {
+	public virtual IHttpConnectionFactory2.IGitSession NewSession() {
 		return new JDKHttpConnectionFactory.JdkConnectionSession(customSslSocketFactory);
 	}
 
-	internal class JdkConnectionSession : HttpConnectionFactory2.GitSession {
+	internal class JdkConnectionSession : IHttpConnectionFactory2.IGitSession {
 		internal readonly SSLSocketFactory customSslSocketFactory;
 
 		internal SSLContext securityContext;
@@ -79,7 +79,7 @@ public class JDKHttpConnectionFactory : HttpConnectionFactory2 {
 			internal readonly JDKHttpConnectionFactory.JdkConnectionSession outer_;
 		}
 
-		public virtual JDKHttpConnection Configure(HttpConnection connection, bool sslVerify) {
+		public virtual JDKHttpConnection Configure(IHttpConnection connection, bool sslVerify) {
 			if (!(connection is JDKHttpConnection)) {
 				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().httpWrongConnectionType, (typeof(JDKHttpConnection)).GetName(), connection.GetType().GetName()));
 			}
@@ -112,7 +112,7 @@ public class JDKHttpConnectionFactory : HttpConnectionFactory2 {
 			socketFactory = null;
 		}
 
-		HttpConnection HttpConnectionFactory2.GitSession.Configure(HttpConnection a0, bool a1) {
+		IHttpConnection IHttpConnectionFactory2.IGitSession.Configure(IHttpConnection a0, bool a1) {
 			return Configure(a0, a1);
 		}
 	}

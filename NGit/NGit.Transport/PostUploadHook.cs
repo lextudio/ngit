@@ -55,9 +55,10 @@ using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
 /// information. One method is to use a <c>java.lang.ThreadLocal</c> to remember
 /// the connection information before invoking UploadPack.
 /// </remarks>
-public interface PostUploadHook {
+[Sharpen.JavaName("PostUploadHook")]
+public interface IPostUploadHook {
 	/// <summary>A simple no-op hook.</summary>
-	[Sharpen.JavaName("NULL")] public static readonly PostUploadHook Null = new PostUploadHookLambda((stats) => {
+	[Sharpen.JavaName("NULL")] public static readonly IPostUploadHook Null = new PostUploadHookLambda((stats) => {
 		// Do nothing.
 	});
 
@@ -70,7 +71,7 @@ public interface PostUploadHook {
 	void OnPostUpload(PackStatistics stats);
 }
 
-public sealed class PostUploadHookLambda(System.Action<PackStatistics> body) : PostUploadHook {
+public sealed class PostUploadHookLambda(System.Action<PackStatistics> body) : IPostUploadHook {
 	public void OnPostUpload(PackStatistics a0) {
 		body(a0);
 	}

@@ -124,7 +124,7 @@ public class InMemoryRepository : DfsRepository {
 			// Do nothing. Pack is not recorded until commitPack.
 		}
 
-		protected internal override ReadableChannel OpenFile(DfsPackDescription desc, PackExt ext) {
+		protected internal override IReadableChannel OpenFile(DfsPackDescription desc, PackExt ext) {
 			InMemoryRepository.MemPack memPack = (InMemoryRepository.MemPack)desc;
 			byte[] file = memPack.Get(ext);
 			if (file == null) {
@@ -227,7 +227,7 @@ public class InMemoryRepository : DfsRepository {
 		}
 	}
 
-	internal class ByteArrayReadableChannel : ReadableChannel {
+	internal class ByteArrayReadableChannel : IReadableChannel {
 		internal readonly byte[] data;
 
 		internal readonly int blockSize;

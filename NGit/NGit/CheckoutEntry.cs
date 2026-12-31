@@ -3,7 +3,8 @@ namespace NGit;
 using Sharpen;
 
 /// <summary>Parsed information about a checkout.</summary>
-public interface CheckoutEntry {
+[Sharpen.JavaName("CheckoutEntry")]
+public interface ICheckoutEntry {
 	/// <summary>Get the name of the branch before checkout</summary>
 	/// <value>the name of the branch before checkout</value>
 	string FromBranch { get; }

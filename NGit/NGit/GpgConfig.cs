@@ -14,7 +14,7 @@ using Sharpen;
 /// <summary>Typed access to GPG related configuration options.</summary>
 public class GpgConfig {
 	/// <summary>Config values for gpg.format.</summary>
-	public class GpgFormat : Sharpen.Enum, Config.ConfigEnum {
+	public class GpgFormat : Sharpen.Enum, Config.IConfigEnum {
 		/// <summary>Value for openpgp</summary>
 		[Sharpen.JavaName("OPENPGP")] public static readonly GpgFormat Openpgp = (GpgFormat)new GpgFormat("openpgp").Init("OPENPGP", 0);
 

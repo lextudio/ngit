@@ -13,7 +13,8 @@ using Sharpen;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 
 /// <summary>Exception handler for processing <see cref="ReceiveCommand"/>.</summary>
-public interface ReceiveCommandErrorHandler {
+[Sharpen.JavaName("ReceiveCommandErrorHandler")]
+public interface IReceiveCommandErrorHandler {
 	/// <summary>Handle an exception thrown while validating the new commit ID.</summary>
 	/// <param name="cmd">offending command</param>
 	/// <param name="e">exception thrown</param>

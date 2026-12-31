@@ -12,7 +12,8 @@ namespace NGit;
 using Sharpen;
 
 /// <summary>Parsed reflog entry</summary>
-public interface ReflogEntry {
+[Sharpen.JavaName("ReflogEntry")]
+public interface IReflogEntry {
 	/// <summary>Prefix used in reflog messages when the ref was first created.</summary>
 	/// <remarks>
 	/// Does not have a corresponding constant in C git, but is untranslated like
@@ -60,9 +61,9 @@ public interface ReflogEntry {
 
 	/// <summary>Parse checkout</summary>
 	/// <returns>
-	/// a <see cref="CheckoutEntry"/> with parsed
+	/// a <see cref="ICheckoutEntry"/> with parsed
 	///         information about a branch switch, or null if the entry is not a
 	///         checkout
 	/// </returns>
-	CheckoutEntry ParseCheckout();
+	ICheckoutEntry ParseCheckout();
 }

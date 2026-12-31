@@ -18,6 +18,8 @@ using Constants = NGit.Constants;
 using FirstCommand = NGit.Internal.Transport.Parser.FirstCommand;
 using FullConnectivityChecker = NGit.Internal.Transport.Connectivity.FullConnectivityChecker;
 using GitmoduleEntry = NGit.GitmoduleEntry;
+using IProgressMonitor = NGit.IProgressMonitor;
+using IRef = NGit.IRef;
 using InterruptTimer = NGit.Util.Io.InterruptTimer;
 using InvalidObjectIdException = NGit.Errors.InvalidObjectIdException;
 using JGitText = NGit.Internal.JGitText;
@@ -31,8 +33,6 @@ using ObjectInserter = NGit.ObjectInserter;
 using ObjectLoader = NGit.ObjectLoader;
 using PackProtocolException = NGit.Errors.PackProtocolException;
 using PersonIdent = NGit.PersonIdent;
-using ProgressMonitor = NGit.ProgressMonitor;
-using Ref = NGit.Ref;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using SubmoduleValidator = NGit.Internal.Submodule.SubmoduleValidator;
@@ -99,10 +99,10 @@ public class ReceivePack {
 	private PersonIdent refLogIdent;
 
 	/// <summary>Hook used while advertising the refs to the client.</summary>
-	private global::NGit.Transport.AdvertiseRefsHook advertiseRefsHook;
+	private IAdvertiseRefsHook advertiseRefsHook;
 
 	/// <summary>Filter used while advertising the refs to the client.</summary>
-	private global::NGit.Transport.RefFilter refFilter;
+	private IRefFilter refFilter;
 
 	/// <summary>Timeout in seconds to wait for client interaction.</summary>
 	private int timeout;
@@ -138,7 +138,7 @@ public class ReceivePack {
 	private PackParser parser;
 
 	/// <summary>The refs we advertised as existing at the start of the connection.</summary>
-	private Map<string, Ref> refs;
+	private Map<string, IRef> refs;
 
 	/// <summary>All SHA-1s shown to the client, which can be possible edges.</summary>
 	private Set<ObjectId> advertisedHaves;
@@ -167,7 +167,7 @@ public class ReceivePack {
 	private bool quiet;
 
 	/// <summary>Lock around the received pack file, while updating refs.</summary>
-	private PackLock packLock;
+	private IPackLock packLock;
 
 	private bool checkReferencedAreReachable;
 
@@ -195,12 +195,12 @@ public class ReceivePack {
 	private long timeCheckingConnectivity;
 
 	/// <summary>Connectivity checker to use.</summary>
-	protected internal ConnectivityChecker connectivityChecker = new FullConnectivityChecker();
+	protected internal IConnectivityChecker connectivityChecker = new FullConnectivityChecker();
 
 	/// <summary>Hook to validate the update commands before execution.</summary>
-	private global::NGit.Transport.PreReceiveHook preReceive;
+	private IPreReceiveHook preReceive;
 
-	internal sealed class ReceiveCommandErrorHandler_1 : ReceiveCommandErrorHandler {
+	internal sealed class ReceiveCommandErrorHandler_1 : IReceiveCommandErrorHandler {
 		internal ReceiveCommandErrorHandler_1(ReceivePack outer_) {
 			this.outer_ = outer_;
 		}
@@ -208,12 +208,12 @@ public class ReceivePack {
 		internal readonly ReceivePack outer_;
 	}
 
-	private ReceiveCommandErrorHandler receiveCommandErrorHandler;
+	private IReceiveCommandErrorHandler receiveCommandErrorHandler;
 
-	private global::NGit.Transport.UnpackErrorHandler unpackErrorHandler;
+	private IUnpackErrorHandler unpackErrorHandler;
 
 	/// <summary>Hook to report on the commands after execution.</summary>
-	private global::NGit.Transport.PostReceiveHook postReceive;
+	private IPostReceiveHook postReceive;
 
 	/// <summary>If <see cref="BasePackPushConnection.CapabilityReportStatus"/> is enabled.</summary>
 	private bool reportStatus;
@@ -242,13 +242,13 @@ public class ReceivePack {
 		allowPushOptions = rc.allowPushOptions;
 		maxCommandBytes = rc.maxCommandBytes;
 		maxDiscardBytes = rc.maxDiscardBytes;
-		advertiseRefsHook = global::NGit.Transport.AdvertiseRefsHook.Default;
-		refFilter = global::NGit.Transport.RefFilter.Default;
+		advertiseRefsHook = IAdvertiseRefsHook.Default;
+		refFilter = IRefFilter.Default;
 		advertisedHaves = new HashSet<ObjectId>();
 		clientShallowCommits = new HashSet<ObjectId>();
 		signedPushConfig = rc.signedPush;
-		preReceive = global::NGit.Transport.PreReceiveHook.Null;
-		postReceive = global::NGit.Transport.PostReceiveHook.Null;
+		preReceive = IPreReceiveHook.Null;
+		postReceive = IPostReceiveHook.Null;
 	}
 
 	/// <summary>Configuration for receive operations.</summary>
@@ -346,7 +346,7 @@ public class ReceivePack {
 	/// all refs which were advertised to the client, or null if
 	///         <see cref="ReceivePack.SetAdvertisedRefs"/> has not been called yet.
 	/// </value>
-	public virtual Map<string, Ref> AdvertisedRefs => refs;
+	public virtual Map<string, IRef> AdvertisedRefs => refs;
 
 	/// <summary>Set the refs advertised by this ReceivePack.</summary>
 	/// <param name="allRefs">
@@ -364,17 +364,17 @@ public class ReceivePack {
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	/// <remarks>
 	/// Intended to be called from a
-	/// <see cref="global::NGit.Transport.PreReceiveHook"/>.
+	/// <see cref="IPreReceiveHook"/>.
 	/// </remarks>
-	public virtual void SetAdvertisedRefs(Map<string, Ref> allRefs, Set<ObjectId> additionalHaves) {
+	public virtual void SetAdvertisedRefs(Map<string, IRef> allRefs, Set<ObjectId> additionalHaves) {
 		refs = allRefs != null ? allRefs : AllRefs;
 		refs = refFilter.Filter(refs);
 		advertisedHaves.Clear();
-		Ref head = refs.Get(Constants.Head);
+		IRef head = refs.Get(Constants.Head);
 		if (head != null && head.IsSymbolic) {
 			refs.Remove(Constants.Head);
 		}
-		foreach (Ref @ref in refs.Values()) {
+		foreach (IRef @ref in refs.Values()) {
 			if (@ref.ObjectId != null) {
 				advertisedHaves.Add(@ref.ObjectId);
 			}
@@ -564,7 +564,7 @@ public class ReceivePack {
 
 	/// <summary>Get the hook used while advertising the refs to the client</summary>
 	/// <value>the hook used while advertising the refs to the client</value>
-	public virtual global::NGit.Transport.AdvertiseRefsHook AdvertiseRefsHook {
+	public virtual IAdvertiseRefsHook AdvertiseRefsHook {
 		get {
 			return advertiseRefsHook;
 		}
@@ -573,19 +573,19 @@ public class ReceivePack {
 				this.advertiseRefsHook = value;
 			}
 			else {
-				this.advertiseRefsHook = global::NGit.Transport.AdvertiseRefsHook.Default;
+				this.advertiseRefsHook = IAdvertiseRefsHook.Default;
 			}
 		}
 	}
 
 	/// <summary>Get the filter used while advertising the refs to the client</summary>
 	/// <value>the filter used while advertising the refs to the client</value>
-	public virtual global::NGit.Transport.RefFilter RefFilter {
+	public virtual IRefFilter RefFilter {
 		get {
 			return refFilter;
 		}
 		set {
-			this.refFilter = value != null ? value : global::NGit.Transport.RefFilter.Default;
+			this.refFilter = value != null ? value : IRefFilter.Default;
 		}
 	}
 
@@ -748,7 +748,7 @@ public class ReceivePack {
 
 	/// <summary>Set an error handler for <see cref="ReceiveCommand"/>.</summary>
 	/// <param name="receiveCommandErrorHandler">the error handler</param>
-	public virtual void SetReceiveCommandErrorHandler(ReceiveCommandErrorHandler receiveCommandErrorHandler) {
+	public virtual void SetReceiveCommandErrorHandler(IReceiveCommandErrorHandler receiveCommandErrorHandler) {
 		this.receiveCommandErrorHandler = receiveCommandErrorHandler;
 	}
 
@@ -769,7 +769,7 @@ public class ReceivePack {
 	/// message will be discarded, with no other indication to the caller or to
 	/// the client.
 	/// </para><para>
-	/// <see cref="global::NGit.Transport.PreReceiveHook"/>s should always try to
+	/// <see cref="IPreReceiveHook"/>s should always try to
 	/// use
 	/// <see cref="ReceiveCommand.SetResult"/>
 	/// with a result status of
@@ -919,7 +919,7 @@ public class ReceivePack {
 	/// <summary>Get advertised refs, or the default if not explicitly advertised.</summary>
 	/// <returns>advertised refs, or the default if not explicitly advertised.</returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
-	private Map<string, Ref> GetAdvertisedOrDefaultRefs() {
+	private Map<string, IRef> GetAdvertisedOrDefaultRefs() {
 		if (refs == null) {
 			SetAdvertisedRefs(null, null);
 		}
@@ -1021,10 +1021,10 @@ public class ReceivePack {
 
 	/// <summary>Extract the full list of refs from the ref-db.</summary>
 	/// <value>Map of all refname/ref</value>
-	private Map<string, Ref> AllRefs {
+	private Map<string, IRef> AllRefs {
 		get {
 			try {
-				return db.RefDatabase.GetRefs().Stream().Collect<Map<string, Ref>, object>(Collectors.ToMap<Ref, string, Ref>(new FunctionLambda<Ref, string>((a0_) => a0_.Name), Function.Identity<Ref>()));
+				return db.RefDatabase.GetRefs().Stream().Collect<Map<string, IRef>, object>(Collectors.ToMap<IRef, string, IRef>(new FunctionLambda<IRef, string>((a0_) => a0_.Name), Function.Identity<IRef>()));
 			}
 			catch (System.IO.IOException e) {
 				throw new UncheckedIOException(e);
@@ -1214,8 +1214,8 @@ public class ReceivePack {
 		if (timeoutIn != null) {
 			timeoutIn.Timeout = 10 * timeout * 1000;
 		}
-		ProgressMonitor receiving = NullProgressMonitor.Instance;
-		ProgressMonitor resolving = NullProgressMonitor.Instance;
+		IProgressMonitor receiving = NullProgressMonitor.Instance;
+		IProgressMonitor resolving = NullProgressMonitor.Instance;
 		if (sideBand && !quiet) {
 			resolving = new SideBandProgressMonitor(msgOut);
 		}
@@ -1283,7 +1283,7 @@ public class ReceivePack {
 	}
 
 	private void CheckConnectivity() {
-		ProgressMonitor checking = NullProgressMonitor.Instance;
+		IProgressMonitor checking = NullProgressMonitor.Instance;
 		if (sideBand && !quiet) {
 			SideBandProgressMonitor m = new SideBandProgressMonitor(msgOut);
 			m.SetDelayStart(750, TimeUnit.MILLISECONDS);
@@ -1292,8 +1292,8 @@ public class ReceivePack {
 		connectivityChecker.CheckConnectivity(CreateConnectivityCheckInfo(), advertisedHaves, checking);
 	}
 
-	private ConnectivityChecker.ConnectivityCheckInfo CreateConnectivityCheckInfo() {
-		ConnectivityChecker.ConnectivityCheckInfo info = new ConnectivityChecker.ConnectivityCheckInfo();
+	private IConnectivityChecker.ConnectivityCheckInfo CreateConnectivityCheckInfo() {
+		IConnectivityChecker.ConnectivityCheckInfo info = new IConnectivityChecker.ConnectivityCheckInfo();
 		info.CheckObjects = checkReferencedAreReachable;
 		info.Commands = AllCommands;
 		info.Repository = db;
@@ -1305,7 +1305,7 @@ public class ReceivePack {
 	/// <summary>Validate the command list.</summary>
 	private void ValidateCommands() {
 		foreach (ReceiveCommand cmd in commands) {
-			Ref @ref = cmd.Ref;
+			IRef @ref = cmd.Ref;
 			if (cmd.GetResult() != ReceiveCommand.Result.NotAttempted) {
 				continue;
 			}
@@ -1461,7 +1461,7 @@ public class ReceivePack {
 		if (toApply.IsEmpty()) {
 			return;
 		}
-		ProgressMonitor updating = NullProgressMonitor.Instance;
+		IProgressMonitor updating = NullProgressMonitor.Instance;
 		if (sideBand) {
 			SideBandProgressMonitor pm = new SideBandProgressMonitor(msgOut);
 			pm.SetDelayStart(250, TimeUnit.MILLISECONDS);
@@ -1703,29 +1703,29 @@ public class ReceivePack {
 
 	/// <summary>Get the hook invoked before updates occur.</summary>
 	/// <value>the hook invoked before updates occur.</value>
-	public virtual global::NGit.Transport.PreReceiveHook PreReceiveHook {
+	public virtual IPreReceiveHook PreReceiveHook {
 		get {
 			return preReceive;
 		}
 		set {
-			preReceive = value != null ? value : global::NGit.Transport.PreReceiveHook.Null;
+			preReceive = value != null ? value : IPreReceiveHook.Null;
 		}
 	}
 
 	/// <summary>Get the hook invoked after updates occur.</summary>
 	/// <value>the hook invoked after updates occur.</value>
-	public virtual global::NGit.Transport.PostReceiveHook PostReceiveHook {
+	public virtual IPostReceiveHook PostReceiveHook {
 		get {
 			return postReceive;
 		}
 		set {
-			postReceive = value != null ? value : global::NGit.Transport.PostReceiveHook.Null;
+			postReceive = value != null ? value : IPostReceiveHook.Null;
 		}
 	}
 
 	/// <summary>Get the current unpack error handler.</summary>
 	/// <value>the current unpack error handler.</value>
-	public virtual global::NGit.Transport.UnpackErrorHandler UnpackErrorHandler {
+	public virtual IUnpackErrorHandler UnpackErrorHandler {
 		get {
 			return unpackErrorHandler;
 		}
@@ -1929,7 +1929,7 @@ public class ReceivePack {
 		internal readonly ReceivePack outer_;
 	}
 
-	internal class DefaultUnpackErrorHandler : global::NGit.Transport.UnpackErrorHandler {
+	internal class DefaultUnpackErrorHandler : IUnpackErrorHandler {
 		public virtual void HandleUnpackException(System.Exception t) {
 			outer_.SendStatusReport(t);
 		}

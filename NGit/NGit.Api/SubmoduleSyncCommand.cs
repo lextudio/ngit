@@ -13,9 +13,9 @@ using Sharpen;
 using ConfigConstants = NGit.ConfigConstants;
 using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
 using Constants = NGit.Constants;
+using IRef = NGit.IRef;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
-using Ref = NGit.Ref;
 using StoredConfig = NGit.StoredConfig;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 
@@ -48,7 +48,7 @@ public class SubmoduleSyncCommand : GitCommand<Map<string, string>> {
 	/// <returns>shortened branch name, null on failures</returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual string GetHeadBranch(global::NGit.Repository subRepo) {
-		Ref head = subRepo.ExactRef(Constants.Head);
+		IRef head = subRepo.ExactRef(Constants.Head);
 		if (head != null && head.IsSymbolic) {
 			return global::NGit.Repository.ShortenRefName(head.Leaf.Name);
 		}

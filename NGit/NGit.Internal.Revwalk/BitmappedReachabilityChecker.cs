@@ -10,9 +10,9 @@
 namespace NGit.Internal.Revwalk;
 
 using Sharpen;
-using BitmapIndex = NGit.BitmapIndex;
 using Constants = NGit.Constants;
-using ReachabilityChecker = NGit.Revwalk.ReachabilityChecker;
+using IBitmapIndex = NGit.IBitmapIndex;
+using IReachabilityChecker = NGit.Revwalk.IReachabilityChecker;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using RevFlag = NGit.Revwalk.RevFlag;
@@ -20,7 +20,7 @@ using RevSort = NGit.Revwalk.RevSort;
 using RevWalk = NGit.Revwalk.RevWalk;
 
 /// <summary>Checks the reachability using bitmaps.</summary>
-public class BitmappedReachabilityChecker : ReachabilityChecker {
+public class BitmappedReachabilityChecker : IReachabilityChecker {
 	private readonly RevWalk walk;
 
 	/// <param name="walk">
@@ -52,7 +52,7 @@ public class BitmappedReachabilityChecker : ReachabilityChecker {
 		// Filter emits only commits that are unreachable from previously
 		// visited commits. Internally it keeps a bitmap of everything
 		// reachable so far, which we use to discard reachable targets.
-		BitmapIndex repoBitmaps = walk.ObjectReader.BitmapIndex;
+		IBitmapIndex repoBitmaps = walk.ObjectReader.BitmapIndex;
 		BitmappedReachabilityChecker.ReachedFilter reachedFilter = new BitmappedReachabilityChecker.ReachedFilter(repoBitmaps);
 		walk.RevFilter = reachedFilter;
 		Iterator<RevCommit> startersIter = starters.Iterator();
@@ -77,19 +77,19 @@ public class BitmappedReachabilityChecker : ReachabilityChecker {
 	/// Current progress can be queried via <c>isReachable(RevCommit)</c>.
 	/// </summary>
 	internal class ReachedFilter : RevFilter {
-		internal readonly BitmapIndex repoBitmaps;
+		internal readonly IBitmapIndex repoBitmaps;
 
-		internal readonly BitmapIndex.BitmapBuilder reached;
+		internal readonly IBitmapIndex.IBitmapBuilder reached;
 
 		/// <summary>Create a filter that emits only previously unreachable commits.</summary>
 		/// <param name="repoBitmaps">bitmap index of the repo</param>
-		public ReachedFilter(BitmapIndex repoBitmaps) {
+		public ReachedFilter(IBitmapIndex repoBitmaps) {
 			this.repoBitmaps = repoBitmaps;
 			this.reached = repoBitmaps.NewBitmapBuilder();
 		}
 
 		public sealed override bool Include(RevWalk walker, RevCommit cmit) {
-			BitmapIndex.Bitmap commitBitmap;
+			IBitmapIndex.IBitmap commitBitmap;
 			if (reached.Contains(cmit)) {
 				// already seen or included
 				DontFollow(cmit);
