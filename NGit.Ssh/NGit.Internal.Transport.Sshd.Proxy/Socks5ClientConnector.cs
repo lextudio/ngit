@@ -207,7 +207,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 
 	public override void SendClientProxyMetadata(ClientSession sshSession) {
 		Init(sshSession);
-		IoSession session = sshSession.GetIoSession();
+		IoSession session = sshSession.IoSession;
 		// Send the initial request
 		Buffer buffer = new ByteArrayBuffer(5, false);
 		buffer.PutByte(SOCKS_VERSION_5);

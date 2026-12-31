@@ -49,8 +49,8 @@ public class JGitServerKeyVerifier : ServerKeyVerifier, ServerKeyLookup {
 			return Collections.EmptyList<PublicKey>();
 		}
 		JGitServerKeyVerifier.SessionConfig config = new JGitServerKeyVerifier.SessionConfig((JGitClientSession)session);
-		SshdSocketAddress connectAddress = SshdSocketAddress.ToSshdSocketAddress(session.GetConnectAddress());
-		string connect = KnownHostHashValue.CreateHostPattern(connectAddress.GetHostName(), connectAddress.GetPort());
+		SshdSocketAddress connectAddress = SshdSocketAddress.ToSshdSocketAddress(session.ConnectAddress);
+		string connect = KnownHostHashValue.CreateHostPattern(connectAddress.HostName, connectAddress.Port);
 		return database.Lookup(connect, (InetSocketAddress)remoteAddress, config);
 	}
 
@@ -63,8 +63,8 @@ public class JGitServerKeyVerifier : ServerKeyVerifier, ServerKeyLookup {
 			return false;
 		}
 		JGitServerKeyVerifier.SessionConfig config = new JGitServerKeyVerifier.SessionConfig((JGitClientSession)session);
-		SshdSocketAddress connectAddress = SshdSocketAddress.ToSshdSocketAddress(session.GetConnectAddress());
-		string connect = KnownHostHashValue.CreateHostPattern(connectAddress.GetHostName(), connectAddress.GetPort());
+		SshdSocketAddress connectAddress = SshdSocketAddress.ToSshdSocketAddress(session.ConnectAddress);
+		string connect = KnownHostHashValue.CreateHostPattern(connectAddress.HostName, connectAddress.Port);
 		CredentialsProvider provider = ((JGitClientSession)session).GetCredentialsProvider();
 		return database.Accept(connect, (InetSocketAddress)remoteAddress, serverKey, config, provider);
 	}
@@ -118,7 +118,7 @@ public class JGitServerKeyVerifier : ServerKeyVerifier, ServerKeyLookup {
 		}
 
 		public virtual string GetUsername() {
-			return session.GetUsername();
+			return session.Username;
 		}
 	}
 }

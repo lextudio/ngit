@@ -11,7 +11,6 @@ namespace NGit.Internal.Transport.Sshd;
 
 using Sharpen;
 using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using CredentialItem = NGit.Transport.CredentialItem;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using FactoryManager = SshdSharp.Common.FactoryManager;
@@ -57,7 +56,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 	internal JGitPublicKeyAuthentication(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) : base(factories) {
 	}
 
-	public override void Init(ClientSession rawSession, string service) {
+	public override void Init(global::SshdSharp.Client.Session.ClientSession rawSession, string service) {
 		if (!(rawSession is JGitClientSession)) {
 			throw new System.InvalidOperationException("Wrong session type: " + rawSession.GetType().GetCanonicalName());
 		}
@@ -66,7 +65,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		// Set signature algorithms for public key authentication
 		string pubkeyAlgos = hostConfig.GetProperty(SshConstants.PUBKEY_ACCEPTED_ALGORITHMS);
 		if (!StringUtils.IsEmptyOrNull(pubkeyAlgos)) {
-			List<string> signatures = ((SignatureFactoriesHolder)session).GetSignatureFactoriesNames();
+			List<string> signatures = ((SignatureFactoriesHolder)session).SignatureFactoriesNames;
 			signatures = session.ModifyAlgorithmList(signatures, session.GetAllAvailableSignatureAlgorithms(), pubkeyAlgos, SshConstants.PUBKEY_ACCEPTED_ALGORITHMS);
 			if (!signatures.IsEmpty()) {
 				if (log.IsDebugEnabled()) {
@@ -80,14 +79,14 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		}
 		// TODO: remove this once we're on an sshd version that has SSHD-1272
 		// fixed
-		List<global::SshdSharp.Common.NamedFactory<Signature>> localFactories = GetSignatureFactories();
+		List<global::SshdSharp.Common.NamedFactory<Signature>> localFactories = SignatureFactories;
 		if (localFactories == null || localFactories.IsEmpty()) {
-			((SignatureFactoriesManager)this).SetSignatureFactoriesNames(((SignatureFactoriesHolder)session).GetSignatureFactoriesNames());
+			((SignatureFactoriesManager)this).SetSignatureFactoriesNames(((SignatureFactoriesHolder)session).SignatureFactoriesNames);
 		}
 		base.Init(session, service);
 	}
 
-	protected override Iterator<PublicKeyIdentity> CreatePublicKeyIterator(ClientSession session, SignatureFactoriesManager manager) {
+	protected override Iterator<PublicKeyIdentity> CreatePublicKeyIterator(global::SshdSharp.Client.Session.ClientSession session, SignatureFactoriesManager manager) {
 		agent = GetAgent(session);
 		if (agent != null) {
 			ParseAddKeys(hostConfig);
@@ -98,10 +97,10 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		return new JGitPublicKeyAuthentication.KeyIterator(this, session, manager);
 	}
 
-	protected override PublicKeyIdentity ResolveAttemptedPublicKeyIdentity(ClientSession session, string service) {
+	protected override PublicKeyIdentity ResolveAttemptedPublicKeyIdentity(global::SshdSharp.Client.Session.ClientSession session, string service) {
 		PublicKeyIdentity id = base.ResolveAttemptedPublicKeyIdentity(session, service);
 		if (addKeysToAgent && id != null && !(id is KeyAgentIdentity)) {
-			KeyPair key = id.GetKeyIdentity();
+			KeyPair key = id.KeyIdentity;
 			if (key != null && key.GetPublic() != null && key.GetPrivate() != null) {
 				// We've just successfully loaded a key that wasn't in the
 				// agent. Add it to the agent.
@@ -171,12 +170,12 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 	private URIish GetUri() {
 		string uri = SshConstants.SSH_SCHEME + "://";
 		//$NON-NLS-1$
-		string userName = hostConfig.GetUsername();
+		string userName = hostConfig.Username;
 		if (!StringUtils.IsEmptyOrNull(userName)) {
 			uri += userName + '@';
 		}
-		uri += hostConfig.GetHost();
-		int port = hostConfig.GetPort();
+		uri += hostConfig.Host;
+		int port = hostConfig.Port;
 		if (port > 0 && port != SshConstants.SSH_DEFAULT_PORT) {
 			uri += ":" + port;
 			//$NON-NLS-1$
@@ -190,10 +189,10 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		return new URIish();
 	}
 
-	private SshAgent GetAgent(ClientSession session) {
-		FactoryManager manager = Objects.RequireNonNull<ClientFactoryManager>(session.GetFactoryManager(), "No session factory manager");
+	private SshAgent GetAgent(global::SshdSharp.Client.Session.ClientSession session) {
+		FactoryManager manager = Objects.RequireNonNull<ClientFactoryManager>(session.FactoryManager, "No session factory manager");
 		//$NON-NLS-1$
-		SshAgentFactory factory = manager.GetAgentFactory();
+		SshAgentFactory factory = manager.AgentFactory;
 		if (factory == null) {
 			return null;
 		}
@@ -265,7 +264,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		}
 	}
 
-	internal class KeyIterator(JGitPublicKeyAuthentication outer_, ClientSession session, SignatureFactoriesManager manager) : UserAuthPublicKeyIterator(session, manager) {
+	internal class KeyIterator(JGitPublicKeyAuthentication outer_, global::SshdSharp.Client.Session.ClientSession session, SignatureFactoriesManager manager) : UserAuthPublicKeyIterator(session, manager) {
 		internal const string PUB_KEY_SUFFIX = ".pub";
 
 		//$NON-NLS-1$
@@ -329,7 +328,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 			return null;
 		}
 
-		protected override Iterable<KeyAgentIdentity> InitializeAgentIdentities(ClientSession session) {
+		protected override Iterable<KeyAgentIdentity> InitializeAgentIdentities(global::SshdSharp.Client.Session.ClientSession session) {
 			Iterable<KeyAgentIdentity> allAgentKeys = GetAgentIdentities();
 			if (allAgentKeys == null) {
 				return null;
@@ -337,10 +336,10 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 			if (outer_.hostConfig == null) {
 				return allAgentKeys;
 			}
-			Collection<PublicKey> explicitKeys = GetExplicitKeys(outer_.hostConfig.GetIdentities());
+			Collection<PublicKey> explicitKeys = GetExplicitKeys(outer_.hostConfig.Identities);
 			if (GenericUtils.IsEmpty(explicitKeys)) {
-				if (outer_.hostConfig.IsIdentitiesOnly()) {
-					outer_.log.Warn(LOG_FORMAT, MessageFormat.Format(SshdText.Get().noExplicitKeys, outer_.hostConfig.GetHost()));
+				if (outer_.hostConfig.IsIdentitiesOnly) {
+					outer_.log.Warn(LOG_FORMAT, MessageFormat.Format(SshdText.Get().noExplicitKeys, outer_.hostConfig.Host));
 					return Collections.EmptyList<KeyAgentIdentity>();
 				}
 				return allAgentKeys;
@@ -348,7 +347,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 			// Sort the identities such that the ones for the explicitly listed
 			// keys come first, in the order listed.
 			Map<string, KeyAgentIdentity> fromAgent = new LinkedHashMap<string, KeyAgentIdentity>();
-			allAgentKeys.ForEach(new ConsumerLambda<KeyAgentIdentity>((k) => fromAgent.ComputeIfAbsent(KeyUtils.GetFingerPrint(k.GetKeyIdentity().GetPublic()), new FunctionLambda<string, KeyAgentIdentity>((_) => k))));
+			allAgentKeys.ForEach(new ConsumerLambda<KeyAgentIdentity>((k) => fromAgent.ComputeIfAbsent(KeyUtils.GetFingerPrint(k.KeyIdentity.GetPublic()), new FunctionLambda<string, KeyAgentIdentity>((_) => k))));
 			List<KeyAgentIdentity> result = new ArrayList<KeyAgentIdentity>();
 			foreach (PublicKey pk in explicitKeys) {
 				KeyAgentIdentity id = fromAgent.Remove(KeyUtils.GetFingerPrint(pk));
@@ -356,7 +355,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 					result.Add(id);
 				}
 			}
-			if (!outer_.hostConfig.IsIdentitiesOnly()) {
+			if (!outer_.hostConfig.IsIdentitiesOnly) {
 				result.AddAll(fromAgent.Values());
 			}
 			return result;
@@ -468,7 +467,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 			if (StringUtils.IsEmptyOrNull(value) || SshConstants.NONE.Equals(value)) {
 				return null;
 			}
-			throw new System.NotSupportedException(MessageFormat.Format(SshdText.Get().pkcs11Unsupported, outer_.hostConfig.GetHost(), outer_.hostConfig.GetHostName(), SshConstants.PKCS11_PROVIDER, value));
+			throw new System.NotSupportedException(MessageFormat.Format(SshdText.Get().pkcs11Unsupported, outer_.hostConfig.Host, outer_.hostConfig.HostName, SshConstants.PKCS11_PROVIDER, value));
 		}
 
 		internal void CheckCancellation(System.Exception e) {

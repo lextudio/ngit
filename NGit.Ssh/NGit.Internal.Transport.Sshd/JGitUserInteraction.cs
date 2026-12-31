@@ -88,7 +88,7 @@ public class JGitUserInteraction : UserInteraction {
 			return prompt;
 			// Is known to have length zero here
 		}
-		URIish uri = ToURI(session.GetUsername(), (InetSocketAddress)session.GetConnectAddress());
+		URIish uri = ToURI(session.Username, (InetSocketAddress)session.ConnectAddress);
 		// Reset the provider for this URI if it's not the first attempt and we
 		// have hidden inputs. Otherwise add a session listener that will remove
 		// itself once authenticated.

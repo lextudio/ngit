@@ -13,7 +13,6 @@ using Sharpen;
 using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 using FileKeyPairProvider = SshdSharp.Common.Keyprovider.FileKeyPairProvider;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using KeyCache = NGit.Transport.Sshd.KeyCache;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
@@ -53,7 +52,7 @@ public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
 	}
 
 	private global::Sharpen.Iterator<KeyPair> Iterator(SessionContext session) {
-		Collection<Path> resources = GetPaths();
+		Collection<Path> resources = Paths;
 		if (resources.IsEmpty()) {
 			return Collections.EmptyListIterator<KeyPair>();
 		}
@@ -98,12 +97,12 @@ public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
 		}
 		global::SshdSharp.Common.Util.Io.Resource.IoResource<object> resource = GetIoResource(session, path);
 		if (cache == null) {
-			return LoadKey(session, resource, path, GetPasswordFinder());
+			return LoadKey(session, resource, path, PasswordFinder);
 		}
 		System.Exception[] t = new System.Exception[] { null };
 		KeyPair key = cache.Get(path, new FunctionLambda<Path, KeyPair>((p) => {
 			try {
-				return LoadKey(session, resource, p, GetPasswordFinder());
+				return LoadKey(session, resource, p, PasswordFinder);
 			}
 			catch (System.IO.IOException e) {
 				t[0] = e;
@@ -123,7 +122,7 @@ public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
 		return key;
 	}
 
-	private KeyPair LoadKey(SessionContext session, NamedResource resource, Path path, FilePasswordProvider passwordProvider) {
+	private KeyPair LoadKey(SessionContext session, NamedResource resource, Path path, global::SshdSharp.Common.Config.Keys.FilePasswordProvider passwordProvider) {
 		using (InputStream stream = Files.NewInputStream(path))
 		{
 			Iterable<KeyPair> ids = SecurityUtils.LoadKeyPairIdentities(session, resource, stream, passwordProvider);

@@ -59,7 +59,7 @@ internal class OpenSshKrl : ModifiableFileWatcher {
 
 	private OpenSshKrl.State state;
 
-	public OpenSshKrl(Path path) : base(path) {
+	public OpenSshKrl(global::Sharpen.Path path) : base(path) {
 		state = new OpenSshKrl.State(Set.Of<string>(), null);
 	}
 
@@ -74,7 +74,7 @@ internal class OpenSshKrl : ModifiableFileWatcher {
 			if (krl != null && krl.IsRevoked(cert)) {
 				return true;
 			}
-			if (IsRevoked(current, cert.GetCaPubKey()) || IsRevoked(current, cert.GetCertPubKey())) {
+			if (IsRevoked(current, cert.CaPubKey) || IsRevoked(current, cert.CertPubKey)) {
 				return true;
 			}
 			return false;
@@ -91,7 +91,7 @@ internal class OpenSshKrl : ModifiableFileWatcher {
 			if (CheckReloadRequired()) {
 				UpdateReloadAttributes();
 				try {
-					state = Reload(GetPath());
+					state = Reload(Path);
 				}
 				catch (NoSuchFileException e) {
 					// File disappeared
@@ -103,7 +103,7 @@ internal class OpenSshKrl : ModifiableFileWatcher {
 		}
 	}
 
-	private static OpenSshKrl.State Reload(Path path) {
+	private static OpenSshKrl.State Reload(global::Sharpen.Path path) {
 		using (BufferedInputStream @in = new BufferedInputStream(Files.NewInputStream(path)))
 		{
 			byte[] magic = new byte[OpenSshBinaryKrl.MAGIC.Length];

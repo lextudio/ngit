@@ -48,7 +48,7 @@ public class JGitSshConfig : HostConfigEntryResolver {
 		// And what if a value contains a comma??
 		entry.GetMultiValuedOptions().EntrySet().Stream().ForEach(new ConsumerLambda<Map.Entry<string, List<string>>>((e) => allOptions.Put(e.GetKey(), Strings.Join(",", e.GetValue()))));
 		//$NON-NLS-1$
-		config.SetProperties(allOptions);
+		config.Properties = allOptions;
 		// The following is an extension from JGitHostConfigEntry
 		config.SetMultiValuedOptions(entry.GetMultiValuedOptions());
 		// Also make sure the underlying properties are set
@@ -56,9 +56,9 @@ public class JGitSshConfig : HostConfigEntryResolver {
 		if (hostName == null || hostName.IsEmpty()) {
 			hostName = host;
 		}
-		config.SetHostName(hostName);
+		config.HostName = hostName;
 		config.SetProperty(SshConstants.HOST_NAME, hostName);
-		config.SetHost(SshdSocketAddress.IsIPv6Address(hostName) ? "" : hostName);
+		config.Host = SshdSocketAddress.IsIPv6Address(hostName) ? "" : hostName;
 		//$NON-NLS-1$
 		string user = username != null && !username.IsEmpty() ? username : entry.GetValue(SshConstants.USER);
 		if (user == null || user.IsEmpty()) {
@@ -67,10 +67,10 @@ public class JGitSshConfig : HostConfigEntryResolver {
 		config.SetUsername(user);
 		config.SetProperty(SshConstants.USER, user);
 		int p = port >= 0 ? port : OpenSshConfigFile.Positive(entry.GetValue(SshConstants.PORT));
-		config.SetPort(p >= 0 ? p : SshConstants.SSH_DEFAULT_PORT);
-		config.SetProperty(SshConstants.PORT, Integer.ToString(config.GetPort()));
-		config.SetIdentities(entry.GetValues(SshConstants.IDENTITY_FILE));
-		config.SetIdentitiesOnly(OpenSshConfigFile.Flag(entry.GetValue(SshConstants.IDENTITIES_ONLY)));
+		config.Port = p >= 0 ? p : SshConstants.SSH_DEFAULT_PORT;
+		config.SetProperty(SshConstants.PORT, Integer.ToString(config.Port));
+		config.Identities = entry.GetValues(SshConstants.IDENTITY_FILE);
+		config.IsIdentitiesOnly = OpenSshConfigFile.Flag(entry.GetValue(SshConstants.IDENTITIES_ONLY));
 		return config;
 	}
 }

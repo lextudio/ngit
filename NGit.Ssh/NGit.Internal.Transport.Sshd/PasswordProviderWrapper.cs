@@ -50,7 +50,7 @@ public class PasswordProviderWrapper : FilePasswordProvider {
 		if (state == null) {
 			state = new PasswordProviderWrapper.PerSessionState();
 			state.@delegate = factory.Get();
-			state.@delegate.SetAttempts(CoreModuleProperties.PASSWORD_PROMPTS.GetRequiredDefault().IntValue());
+			state.@delegate.SetAttempts(CoreModuleProperties.PASSWORD_PROMPTS.RequiredDefault.IntValue());
 			if (context != null) {
 				context.SetAttribute<PasswordProviderWrapper.PerSessionState>(STATE, state);
 			}
@@ -62,7 +62,7 @@ public class PasswordProviderWrapper : FilePasswordProvider {
 	}
 
 	public virtual string GetPassword(SessionContext session, NamedResource resource, int attemptIndex) {
-		string key = resource.GetName();
+		string key = resource.Name;
 		PasswordProviderWrapper.PerSessionState state = GetState(session);
 		int attempt = state.counts.ComputeIfAbsent(key, new FunctionLambda<string, AtomicInteger>((_) => new AtomicInteger())).Get();
 		char[] passphrase = state.@delegate.GetPassphrase(ToUri(key), attempt);
@@ -78,7 +78,7 @@ public class PasswordProviderWrapper : FilePasswordProvider {
 	}
 
 	public virtual FilePasswordProvider.ResourceDecodeResult HandleDecodeAttemptResult(SessionContext session, NamedResource resource, int retryIndex, string password, System.Exception err) {
-		string key = resource.GetName();
+		string key = resource.Name;
 		PasswordProviderWrapper.PerSessionState state = GetState(session);
 		AtomicInteger count = state.counts.Get(key);
 		int numberOfAttempts = count == null ? 0 : count.IncrementAndGet();

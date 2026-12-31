@@ -82,7 +82,7 @@ public class KnownHostEntryReader {
 
 	internal static KnownHostEntry ParseHostEntry(string line) {
 		KnownHostEntry entry = new KnownHostEntry();
-		entry.SetConfigLine(line);
+		entry.ConfigLine = line;
 		string tmp = line;
 		int i = 0;
 		if (tmp[0] == KnownHostEntry.MARKER_INDICATOR) {
@@ -91,7 +91,7 @@ public class KnownHostEntryReader {
 			if (i < 0) {
 				return null;
 			}
-			entry.SetMarker(tmp.SubstringTo(1, i));
+			entry.Marker = tmp.SubstringTo(1, i);
 			tmp = tmp.Substring(i + 1).TrimAscii();
 		}
 		i = tmp.IndexOfOrdinal(' ');
@@ -105,23 +105,23 @@ public class KnownHostEntryReader {
 			if (hash == null) {
 				return null;
 			}
-			entry.SetHashedEntry(hash);
-			entry.SetPatterns(null);
+			entry.HashedEntry = hash;
+			entry.Patterns = null;
 		}
 		else {
 			Collection<HostPatternValue> patterns = ParsePatterns(tmp.SubstringTo(0, i));
 			if (patterns == null || patterns.IsEmpty()) {
 				return null;
 			}
-			entry.SetHashedEntry(null);
-			entry.SetPatterns(patterns);
+			entry.HashedEntry = null;
+			entry.Patterns = patterns;
 		}
 		tmp = tmp.Substring(i + 1).TrimAscii();
 		AuthorizedKeyEntry key = PublicKeyEntry.ParsePublicKeyEntry<AuthorizedKeyEntry>(new AuthorizedKeyEntry(), tmp);
 		if (key == null) {
 			return null;
 		}
-		entry.SetKeyEntry(key);
+		entry.KeyEntry = key;
 		return entry;
 	}
 

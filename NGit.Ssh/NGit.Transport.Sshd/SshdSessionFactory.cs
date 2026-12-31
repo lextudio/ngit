@@ -182,9 +182,9 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 				KeyIdentityProvider defaultKeysProvider = ToKeyIdentityProvider(GetDefaultKeys(sshDir));
 				Supplier<KeyPasswordProvider> keyPasswordProvider = NewKeyPasswordProvider(credentialsProvider);
 				SshClient client = ClientBuilder.Builder().Factory(new global::SshdSharp.Common.FactoryLambda<SshClient>(() => new JGitSshClient())).FilePasswordProvider(CreateFilePasswordProvider(keyPasswordProvider)).HostConfigEntryResolver(configFile).ServerKeyVerifier(new JGitServerKeyVerifier(GetServerKeyDatabase(home, sshDir))).SignatureFactories(GetSignatureFactories()).CompressionFactories(new ArrayList<global::SshdSharp.Common.NamedFactory<Compression>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Compression>>(BuiltinCompressions.VALUES))).Build();
-				client.SetUserInteraction(new JGitUserInteraction(credentialsProvider));
-				client.SetUserAuthFactories(GetUserAuthFactories());
-				client.SetKeyIdentityProvider(defaultKeysProvider);
+				client.UserInteraction = new JGitUserInteraction(credentialsProvider);
+				client.UserAuthFactories = GetUserAuthFactories();
+				client.KeyIdentityProvider = defaultKeysProvider;
 				ConnectorFactory connectors = GetConnectorFactory();
 				if (connectors != null) {
 					client.SetAgentFactory(new JGitSshAgentFactory(connectors, home));

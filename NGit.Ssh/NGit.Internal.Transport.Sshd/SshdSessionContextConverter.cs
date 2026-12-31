@@ -26,6 +26,6 @@ internal sealed class SshdSessionContextConverter {
 		if (session == null) {
 			return null;
 		}
-		return SshdSessionContext.DoBuilder().ConnectAddress(session.GetConnectAddress()).LocalAddress(session.GetLocalAddress()).RemoteAddress(session.GetRemoteAddress()).Username(session.GetUsername()).ClientVersion(session.GetClientVersion()).ServerVersion(session.GetServerVersion()).SessionId(session.GetSessionId()).KexNegotiationResult(KexProposalOptionConverter.FromApacheMap(session.GetKexNegotiationResult())).Authenticated(session.IsAuthenticated()).Open(session.IsOpen()).Build();
+		return SshdSessionContext.DoBuilder().ConnectAddress(session.ConnectAddress).LocalAddress(session.LocalAddress).RemoteAddress(session.RemoteAddress).Username(session.Username).ClientVersion(session.ClientVersion).ServerVersion(session.ServerVersion).SessionId(session.SessionId).KexNegotiationResult(KexProposalOptionConverter.FromApacheMap(session.KexNegotiationResult)).Authenticated(session.IsAuthenticated).Open(session.IsOpen()).Build();
 	}
 }

@@ -26,6 +26,6 @@ public class JGitPublicKeyAuthFactory : UserAuthPublicKeyFactory {
 	}
 
 	public override UserAuthPublicKey CreateUserAuth(ClientSession session) {
-		return new JGitPublicKeyAuthentication(GetSignatureFactories());
+		return new JGitPublicKeyAuthentication(SignatureFactories);
 	}
 }

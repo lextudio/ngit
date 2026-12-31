@@ -38,7 +38,7 @@ internal sealed class SshCertificateUtils {
 	 */
 	internal static string Verify(OpenSshCertificate certificate, Instant signatureTime) {
 		if (!OpenSshCertificate.Type.USER.Equals(certificate.GetType())) {
-			return MessageFormat.Format(SshdText.Get().signNotUserCertificate, KeyUtils.GetFingerPrint(certificate.GetCaPubKey()));
+			return MessageFormat.Format(SshdText.Get().signNotUserCertificate, KeyUtils.GetFingerPrint(certificate.CaPubKey));
 		}
 		string message = VerifySignature(certificate);
 		if (message == null && signatureTime != null) {
@@ -66,26 +66,26 @@ internal sealed class SshCertificateUtils {
 		// make the signature and reconstructs the public key that it stores in
 		// the certificate from that, so the CA public key also cannot be an
 		// OpenSshCertificate.
-		PublicKey caKey = certificate.GetCaPubKey();
-		PublicKey certifiedKey = certificate.GetCertPubKey();
+		PublicKey caKey = certificate.CaPubKey;
+		PublicKey certifiedKey = certificate.CertPubKey;
 		if (caKey == null || caKey is OpenSshCertificate || certifiedKey == null || certifiedKey is OpenSshCertificate) {
 			return SshdText.Get().signCertificateInvalid;
 		}
 		// Verify that key type and algorithm match
 		string keyType = KeyUtils.GetKeyType(caKey);
-		string certAlgorithm = certificate.GetSignatureAlgorithm();
+		string certAlgorithm = certificate.SignatureAlgorithm;
 		if (!KeyUtils.GetCanonicalKeyType(keyType).Equals(KeyUtils.GetCanonicalKeyType(certAlgorithm))) {
-			return MessageFormat.Format(SshdText.Get().signCertAlgorithmMismatch, keyType, KeyUtils.GetFingerPrint(certificate.GetCaPubKey()), certAlgorithm);
+			return MessageFormat.Format(SshdText.Get().signCertAlgorithmMismatch, keyType, KeyUtils.GetFingerPrint(certificate.CaPubKey), certAlgorithm);
 		}
 		BuiltinSignatures factory = BuiltinSignatures.FromFactoryName(certAlgorithm);
-		if (factory == null || !factory.IsSupported()) {
-			return MessageFormat.Format(SshdText.Get().signCertAlgorithmUnknown, KeyUtils.GetFingerPrint(certificate.GetCaPubKey()), certAlgorithm);
+		if (factory == null || !factory.IsSupported) {
+			return MessageFormat.Format(SshdText.Get().signCertAlgorithmUnknown, KeyUtils.GetFingerPrint(certificate.CaPubKey), certAlgorithm);
 		}
 		Signature signer = factory.Create();
 		try {
 			signer.InitVerifier(null, caKey);
-			signer.Update(null, certificate.GetMessage());
-			if (signer.Verify(null, certificate.GetRawSignature())) {
+			signer.Update(null, certificate.Message);
+			if (signer.Verify(null, certificate.RawSignature)) {
 				return null;
 			}
 		}
@@ -94,7 +94,7 @@ internal sealed class SshCertificateUtils {
 			//$NON-NLS-1$
 			return SshdText.Get().signSeeLog;
 		}
-		return MessageFormat.Format(SshdText.Get().signCertificateInvalid, KeyUtils.GetFingerPrint(certificate.GetCaPubKey()));
+		return MessageFormat.Format(SshdText.Get().signCertificateInvalid, KeyUtils.GetFingerPrint(certificate.CaPubKey));
 	}
 
 	/*
@@ -109,11 +109,11 @@ internal sealed class SshCertificateUtils {
 	 */
 	internal static string CheckExpiration(OpenSshCertificate certificate, Instant signatureTime) {
 		long instant = signatureTime.GetEpochSecond();
-		if (Long.CompareUnsigned(instant, certificate.GetValidAfter()) < 0) {
-			return MessageFormat.Format(SshdText.Get().signCertificateTooEarly, KeyUtils.GetFingerPrint(certificate.GetCaPubKey()));
+		if (Long.CompareUnsigned(instant, certificate.ValidAfter) < 0) {
+			return MessageFormat.Format(SshdText.Get().signCertificateTooEarly, KeyUtils.GetFingerPrint(certificate.CaPubKey));
 		}
-		else if (Long.CompareUnsigned(instant, certificate.GetValidBefore()) > 0) {
-			return MessageFormat.Format(SshdText.Get().signCertificateExpired, KeyUtils.GetFingerPrint(certificate.GetCaPubKey()));
+		else if (Long.CompareUnsigned(instant, certificate.ValidBefore) > 0) {
+			return MessageFormat.Format(SshdText.Get().signCertificateExpired, KeyUtils.GetFingerPrint(certificate.CaPubKey));
 		}
 		return null;
 	}

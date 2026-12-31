@@ -91,7 +91,7 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 
 	public override void SendClientProxyMetadata(ClientSession sshSession) {
 		Init(sshSession);
-		IoSession session = sshSession.GetIoSession();
+		IoSession session = sshSession.IoSession;
 		session.AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((_) => Close()));
 		StringBuilder msg = Connect();
 		if ((proxyUser != null && !proxyUser.IsEmpty()) || (proxyPassword != null && proxyPassword.Length > 0)) {

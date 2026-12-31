@@ -130,8 +130,8 @@ public class AuthenticationLogger {
 	 */
 	public AuthenticationLogger(ClientSession session) {
 		Init_();
-		session.SetPublicKeyAuthenticationReporter(pubkeyLogger);
-		session.SetPasswordAuthenticationReporter(passwordLogger);
+		session.PublicKeyAuthenticationReporter = pubkeyLogger;
+		session.PasswordAuthenticationReporter = passwordLogger;
 		// TODO: keyboard-interactive? sshd 2.8.0 has no callback
 		// interface for it.
 	}

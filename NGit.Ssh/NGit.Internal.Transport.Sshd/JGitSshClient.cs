@@ -19,20 +19,17 @@ using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using DefaultConnectFuture = SshdSharp.Client.Future.DefaultConnectFuture;
 using FactoryManager = SshdSharp.Common.FactoryManager;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using FilePasswordProviderManager = SshdSharp.Common.Config.Keys.FilePasswordProviderManager;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
 using HttpClientConnector = NGit.Internal.Transport.Sshd.Proxy.HttpClientConnector;
 using IoConnectFuture = SshdSharp.Common.Io.IoConnectFuture;
 using IoSession = SshdSharp.Common.Io.IoSession;
 using KeyCache = NGit.Transport.Sshd.KeyCache;
-using KeyIdentityProvider = SshdSharp.Common.Keyprovider.KeyIdentityProvider;
 using KeyPasswordProvider = NGit.Transport.Sshd.KeyPasswordProvider;
 using OpenSshConfigFile = NGit.Internal.Transport.Ssh.OpenSshConfigFile;
 using ProxyData = NGit.Transport.Sshd.ProxyData;
 using ProxyDataFactory = NGit.Transport.Sshd.ProxyDataFactory;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
-using SessionFactory = SshdSharp.Client.Session.SessionFactory;
 using Socks5ClientConnector = NGit.Internal.Transport.Sshd.Proxy.Socks5ClientConnector;
 using SshClient = SshdSharp.Client.SshClient;
 using SshConstants = NGit.Transport.SshConstants;
@@ -84,7 +81,7 @@ public class JGitSshClient : SshClient {
 
 	private ProxyDataFactory proxyDatabase;
 
-	protected override SessionFactory CreateSessionFactory() {
+	protected override global::SshdSharp.Client.Session.SessionFactory CreateSessionFactory() {
 		// Override the parent's default
 		return new JGitSshClient.JGitSessionFactory(this);
 	}
@@ -96,18 +93,18 @@ public class JGitSshClient : SshClient {
 		}
 		Objects.RequireNonNull<HostConfigEntry>(hostConfig, "No host configuration");
 		//$NON-NLS-1$
-		string originalHost = ValidateUtils.CheckNotNullAndNotEmpty(hostConfig.GetHostName(), "No target host");
+		string originalHost = ValidateUtils.CheckNotNullAndNotEmpty(hostConfig.HostName, "No target host");
 		//$NON-NLS-1$
-		int originalPort = hostConfig.GetPort();
+		int originalPort = hostConfig.Port;
 		ValidateUtils.CheckTrue(originalPort > 0, "Invalid port: %d", originalPort);
 		InetSocketAddress originalAddress = new InetSocketAddress(originalHost, originalPort);
 		InetSocketAddress targetAddress = originalAddress;
-		string userName = hostConfig.GetUsername();
+		string userName = hostConfig.Username;
 		string id = userName + '@' + originalAddress;
 		AttributeRepository attributes = Chain(context, this);
 		SshdSocketAddress localForward = attributes.ResolveAttribute<SshdSocketAddress>(LOCAL_FORWARD_ADDRESS);
 		if (localForward != null) {
-			targetAddress = new InetSocketAddress(localForward.GetHostName(), localForward.GetPort());
+			targetAddress = new InetSocketAddress(localForward.HostName, localForward.Port);
 			id += '/' + targetAddress.ToString();
 		}
 		ConnectFuture connectFuture = new DefaultConnectFuture(id, null);
@@ -147,7 +144,7 @@ public class JGitSshClient : SshClient {
 		data.Put(ClientSessionCreator.TARGET_SERVER, new SshdSocketAddress(originalAddress));
 		string preferredAuths = hostConfig.GetProperty(SshConstants.PREFERRED_AUTHENTICATIONS, ((FactoryManager)this).ResolveAttribute<string>(PREFERRED_AUTHENTICATIONS));
 		if (!StringUtils.IsEmptyOrNull(preferredAuths)) {
-			data.Put(JGitClientSession.SessionAttributes.PROPERTIES, Collections.SingletonMap<string, string>(CoreModuleProperties.PREFERRED_AUTHS.GetName(), preferredAuths));
+			data.Put(JGitClientSession.SessionAttributes.PROPERTIES, Collections.SingletonMap<string, string>(CoreModuleProperties.PREFERRED_AUTHS.Name, preferredAuths));
 		}
 		return new JGitClientSession.SessionAttributes(AttributeRepository.OfAttributesMap(data), parent, this);
 	}
@@ -168,10 +165,10 @@ public class JGitSshClient : SshClient {
 		}
 		switch (proxy.Type().Ordinal()) {
 		case 1 /* HTTP */:
-			SetClientProxyConnector(new HttpClientConnector(address, remoteAddress, proxyData.GetUser(), proxyData.GetPassword()));
+			ClientProxyConnector = new HttpClientConnector(address, remoteAddress, proxyData.GetUser(), proxyData.GetPassword());
 			return address;
 		case 2 /* SOCKS */:
-			SetClientProxyConnector(new Socks5ClientConnector(address, remoteAddress, proxyData.GetUser(), proxyData.GetPassword()));
+			ClientProxyConnector = new Socks5ClientConnector(address, remoteAddress, proxyData.GetUser(), proxyData.GetPassword());
 			return address;
 		default:
 			log.Warn(MessageFormat.Format(SshdText.Get().unknownProxyProtocol, proxy.Type().Name()));
@@ -189,16 +186,16 @@ public class JGitSshClient : SshClient {
 		}
 
 		public void OperationComplete(IoConnectFuture future) {
-			if (future.IsCanceled()) {
+			if (future.IsCanceled) {
 				val_connectFuture.Cancel();
 				return;
 			}
-			System.Exception t = future.GetException();
+			System.Exception t = future.Exception;
 			if (t != null) {
 				val_connectFuture.SetException(t);
 				return;
 			}
-			IoSession ioSession = future.GetSession();
+			IoSession ioSession = future.Session;
 			try {
 				JGitClientSession session = outer_.CreateSession(ioSession, val_username, val_address, val_hostConfig);
 				val_connectFuture.SetSession(session);
@@ -243,7 +240,7 @@ public class JGitSshClient : SshClient {
 		int numberOfPasswordPrompts = GetNumberOfPasswordPrompts(hostConfig);
 		CoreModuleProperties.PASSWORD_PROMPTS.Set(session, Integer.ValueOf(numberOfPasswordPrompts));
 		session.SetAttribute<Supplier<KeyPasswordProvider>>(JGitClientSession.KEY_PASSWORD_PROVIDER_FACTORY, GetKeyPasswordProviderFactory());
-		List<Path> identities = hostConfig.GetIdentities().Stream().Map<Path>(new FunctionLambda<string, Path>((s) => {
+		List<Path> identities = hostConfig.Identities.Stream().Map<Path>(new FunctionLambda<string, Path>((s) => {
 			try {
 				return Paths.Get(s);
 			}
@@ -253,18 +250,18 @@ public class JGitSshClient : SshClient {
 			}
 		})).Filter(new PredicateLambda<Path>((p) => p != null && Files.Exists(p))).Collect<List<Path>, object>(Collectors.ToList<Path>());
 		CachingKeyPairProvider ourConfiguredKeysProvider = new CachingKeyPairProvider(identities, keyCache);
-		FilePasswordProvider passwordProvider = GetFilePasswordProvider();
-		ourConfiguredKeysProvider.SetPasswordFinder(passwordProvider);
-		if (hostConfig.IsIdentitiesOnly()) {
-			session.SetKeyIdentityProvider(ourConfiguredKeysProvider);
+		global::SshdSharp.Common.Config.Keys.FilePasswordProvider passwordProvider = FilePasswordProvider;
+		ourConfiguredKeysProvider.PasswordFinder = passwordProvider;
+		if (hostConfig.IsIdentitiesOnly) {
+			session.KeyIdentityProvider = ourConfiguredKeysProvider;
 		}
 		else {
-			KeyIdentityProvider defaultKeysProvider = GetKeyIdentityProvider();
+			global::SshdSharp.Common.Keyprovider.KeyIdentityProvider defaultKeysProvider = KeyIdentityProvider;
 			if (defaultKeysProvider is FilePasswordProviderManager) {
 				((FilePasswordProviderManager)defaultKeysProvider).SetFilePasswordProvider(passwordProvider);
 			}
-			KeyIdentityProvider combinedProvider = new JGitSshClient.CombinedKeyIdentityProvider(ourConfiguredKeysProvider, defaultKeysProvider);
-			session.SetKeyIdentityProvider(combinedProvider);
+			global::SshdSharp.Common.Keyprovider.KeyIdentityProvider combinedProvider = new JGitSshClient.CombinedKeyIdentityProvider(ourConfiguredKeysProvider, defaultKeysProvider);
+			session.KeyIdentityProvider = combinedProvider;
 		}
 		return session;
 	}
@@ -279,7 +276,7 @@ public class JGitSshClient : SshClient {
 			}
 			log.Warn(MessageFormat.Format(SshdText.Get().configInvalidPositive, SshConstants.NUMBER_OF_PASSWORD_PROMPTS, prompts));
 		}
-		return CoreModuleProperties.PASSWORD_PROMPTS.GetRequiredDefault().IntValue();
+		return CoreModuleProperties.PASSWORD_PROMPTS.RequiredDefault.IntValue();
 	}
 
 	/*
@@ -356,12 +353,12 @@ public class JGitSshClient : SshClient {
 	 * A {@link SessionFactory} to create our own specialized
 	 * {@link JGitClientSession}s.
 	 */
-	internal class JGitSessionFactory : SessionFactory {
+	internal class JGitSessionFactory : global::SshdSharp.Client.Session.SessionFactory {
 		public JGitSessionFactory(JGitSshClient client) : base(client) {
 		}
 
 		protected override ClientSessionImpl DoCreateSession(IoSession ioSession) {
-			return new JGitClientSession(GetClient(), ioSession);
+			return new JGitClientSession(Client, ioSession);
 		}
 	}
 
@@ -369,13 +366,13 @@ public class JGitSshClient : SshClient {
 	 * A {@link KeyIdentityProvider} that iterates over the {@link Iterable}s
 	 * returned by other {@link KeyIdentityProvider}s.
 	 */
-	internal class CombinedKeyIdentityProvider : KeyIdentityProvider {
-		internal readonly List<KeyIdentityProvider> providers;
+	internal class CombinedKeyIdentityProvider : global::SshdSharp.Common.Keyprovider.KeyIdentityProvider {
+		internal readonly List<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider> providers;
 
-		public CombinedKeyIdentityProvider(params KeyIdentityProvider[] providers) : this(Arrays.Stream<KeyIdentityProvider>(providers).Filter(new PredicateLambda<KeyIdentityProvider>((a0_) => Objects.NonNull(a0_))).Collect<List<KeyIdentityProvider>, object>(Collectors.ToList<KeyIdentityProvider>())) {
+		public CombinedKeyIdentityProvider(params global::SshdSharp.Common.Keyprovider.KeyIdentityProvider[] providers) : this(Arrays.Stream<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider>(providers).Filter(new PredicateLambda<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider>((a0_) => Objects.NonNull(a0_))).Collect<List<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider>, object>(Collectors.ToList<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider>())) {
 		}
 
-		public CombinedKeyIdentityProvider(List<KeyIdentityProvider> providers) {
+		public CombinedKeyIdentityProvider(List<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider> providers) {
 			this.providers = providers;
 		}
 
@@ -386,7 +383,7 @@ public class JGitSshClient : SshClient {
 				Init_();
 			}
 
-			internal Iterator<KeyIdentityProvider> factories;
+			internal Iterator<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider> factories;
 
 			internal Iterator<KeyPair> current;
 

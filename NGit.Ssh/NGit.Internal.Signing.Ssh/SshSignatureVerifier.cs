@@ -83,7 +83,7 @@ public class SshSignatureVerifier : SignatureVerifier {
 		PublicKey key = signature.GetPublicKey();
 		string fingerprint;
 		if (key is OpenSshCertificate cert) {
-			fingerprint = KeyUtils.GetFingerPrint(cert.GetCertPubKey());
+			fingerprint = KeyUtils.GetFingerPrint(cert.CertPubKey);
 			string message = SshCertificateUtils.Verify(cert, signatureInstant);
 			if (message != null) {
 				return new SignatureVerifier.SignatureVerification(GetName(), signatureDate, null, fingerprint, null, false, false, trust, message);
@@ -123,14 +123,14 @@ public class SshSignatureVerifier : SignatureVerifier {
 			return new SignatureVerifier.SignatureVerification(GetName(), signatureDate, null, fingerprint, null, false, false, trust, MessageFormat.Format(SshdText.Get().signMismatchedSignatureAlgorithm, keyType, signatureAlgorithm));
 		}
 		BuiltinSignatures factory = BuiltinSignatures.FromFactoryName(signatureAlgorithm);
-		if (factory == null || !factory.IsSupported()) {
+		if (factory == null || !factory.IsSupported) {
 			return new SignatureVerifier.SignatureVerification(GetName(), signatureDate, null, fingerprint, null, false, false, trust, MessageFormat.Format(SshdText.Get().signUnknownSignatureAlgorithm, signatureAlgorithm));
 		}
 		bool valid;
 		string message_1 = null;
 		try {
 			Signature verifier = factory.Create();
-			verifier.InitVerifier(null, key is OpenSshCertificate cert_1 ? cert_1.GetCertPubKey() : key);
+			verifier.InitVerifier(null, key is OpenSshCertificate cert_1 ? cert_1.CertPubKey : key);
 			// Feed it the data
 			Buffer toSign = new ByteArrayBuffer();
 			toSign.PutRawBytes(SshSignatureConstants.MAGIC);
@@ -139,7 +139,7 @@ public class SshSignatureVerifier : SignatureVerifier {
 			// reserved: zero-length string
 			toSign.PutString(hashAlgorithm);
 			toSign.PutBytes(hash);
-			verifier.Update(null, toSign.GetCompactData());
+			verifier.Update(null, toSign.CompactData);
 			valid = verifier.Verify(null, rawSignature.GetBytes());
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
@@ -160,7 +160,7 @@ public class SshSignatureVerifier : SignatureVerifier {
 				if (database.IsRevoked(repository, config, key)) {
 					valid = false;
 					if (key is OpenSshCertificate certificate) {
-						message_1 = MessageFormat.Format(SshdText.Get().signCertificateRevoked, KeyUtils.GetFingerPrint(certificate.GetCaPubKey()));
+						message_1 = MessageFormat.Format(SshdText.Get().signCertificateRevoked, KeyUtils.GetFingerPrint(certificate.CaPubKey));
 					}
 					else {
 						message_1 = SshdText.Get().signKeyRevoked;

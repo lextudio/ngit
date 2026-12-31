@@ -148,7 +148,7 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 
 	private AllowedSigners.State state;
 
-	public AllowedSigners(Path path) : base(path) {
+	public AllowedSigners(global::Sharpen.Path path) : base(path) {
 		state = new AllowedSigners.State(new HashMap<string, List<AllowedSigners.AllowedEntry>>());
 	}
 
@@ -156,9 +156,9 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 		AllowedSigners.State currentState = Refresh();
 		PublicKey keyToCheck = key;
 		if (key is OpenSshCertificate certificate) {
-			AllowedSigners.AllowedEntry entry = Find(currentState, certificate.GetCaPubKey(), @namespace, name, time, CERTIFICATES);
+			AllowedSigners.AllowedEntry entry = Find(currentState, certificate.CaPubKey, @namespace, name, time, CERTIFICATES);
 			if (entry != null) {
-				Collection<string> principals = certificate.GetPrincipals();
+				Collection<string> principals = certificate.Principals;
 				if (principals.IsEmpty()) {
 					// According to the OpenSSH documentation, a certificate
 					// without principals is valid for anyone.
@@ -182,11 +182,11 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 						identities = Arrays.Stream<string>(entry.Identities()).Collect<string, object>(Collectors.Joining(Strings.Chars(",")));
 						//$NON-NLS-1$
 					}
-					throw new VerificationException(false, MessageFormat.Format(SshdText.Get().signCertificateWithoutPrincipals, KeyUtils.GetFingerPrint(certificate.GetCaPubKey()), identities));
+					throw new VerificationException(false, MessageFormat.Format(SshdText.Get().signCertificateWithoutPrincipals, KeyUtils.GetFingerPrint(certificate.CaPubKey), identities));
 				}
 				if (!StringUtils.IsEmptyOrNull(name)) {
 					if (!principals.Contains(name)) {
-						throw new VerificationException(false, MessageFormat.Format(SshdText.Get().signCertificateNotForName, KeyUtils.GetFingerPrint(certificate.GetCaPubKey()), name));
+						throw new VerificationException(false, MessageFormat.Format(SshdText.Get().signCertificateNotForName, KeyUtils.GetFingerPrint(certificate.CaPubKey), name));
 					}
 					return name;
 				}
@@ -271,7 +271,7 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 			if (CheckReloadRequired()) {
 				UpdateReloadAttributes();
 				try {
-					state = Reload(GetPath());
+					state = Reload(Path);
 				}
 				catch (NoSuchFileException e) {
 					// File disappeared
@@ -283,7 +283,7 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 		}
 	}
 
-	private static AllowedSigners.State Reload(Path path) {
+	private static AllowedSigners.State Reload(global::Sharpen.Path path) {
 		Map<string, List<AllowedSigners.AllowedEntry>> entries = new HashMap<string, List<AllowedSigners.AllowedEntry>>();
 		using (BufferedReader r = Files.NewBufferedReader(path, StandardCharsets.UTF_8))
 		{

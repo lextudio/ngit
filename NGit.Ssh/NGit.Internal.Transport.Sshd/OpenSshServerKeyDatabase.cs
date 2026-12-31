@@ -142,14 +142,14 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		Collection<SshdSocketAddress> candidates = GetCandidates(connectAddress, remoteAddress);
 		foreach (OpenSshServerKeyDatabase.HostKeyFile file in filesToUse) {
 			foreach (KnownHostsServerKeyVerifier.HostEntryPair current in file.Get()) {
-				KnownHostEntry entry = current.GetHostEntry();
-				if (current.GetServerKey() is UnsupportedSshPublicKey) {
+				KnownHostEntry entry = current.HostEntry;
+				if (current.ServerKey is UnsupportedSshPublicKey) {
 					continue;
 				}
 				if (!IsRevoked(entry) && !IsCertificateAuthority(entry)) {
 					foreach (SshdSocketAddress host in candidates) {
-						if (entry.IsHostMatch(host.GetHostName(), host.GetPort())) {
-							result.Add(current.GetServerKey());
+						if (entry.IsHostMatch(host.HostName, host.Port)) {
+							result.Add(current.ServerKey);
 							break;
 						}
 					}
@@ -165,7 +165,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		Collection<SshdSocketAddress> candidates = GetCandidates(connectAddress, remoteAddress);
 		if (AcceptKey(remoteAddress, candidates, serverKey, filesToUse, config, ask)) {
 			if (serverKey is OpenSshCertificate certificate) {
-				if (IsRevoked(remoteAddress, candidates, filesToUse, certificate.GetCertPubKey(), ask)) {
+				if (IsRevoked(remoteAddress, candidates, filesToUse, certificate.CertPubKey, ask)) {
 					return false;
 				}
 			}
@@ -185,13 +185,13 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 				}
 			}
 			catch (OpenSshServerKeyDatabase.RevokedKeyException e) {
-				ask.RevokedKey(remoteAddress, serverKey, file.GetPath());
+				ask.RevokedKey(remoteAddress, serverKey, file.Path);
 				return false;
 			}
 			if (modified[0] != lastModified) {
 				// Remember the file in which we might need to update the
 				// entry
-				path = file.GetPath();
+				path = file.Path;
 			}
 		}
 		if (serverKey is OpenSshCertificate) {
@@ -199,9 +199,9 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		}
 		if (modified[0] != null) {
 			// We found an entry, but with a different key.
-			OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling toDo = ask.AcceptModifiedServerKey(remoteAddress, modified[0].GetServerKey(), serverKey, path);
+			OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling toDo = ask.AcceptModifiedServerKey(remoteAddress, modified[0].ServerKey, serverKey, path);
 			if (toDo == OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.ALLOW_AND_STORE) {
-				if (modified[0].GetServerKey() is UnsupportedSshPublicKey) {
+				if (modified[0].ServerKey is UnsupportedSshPublicKey) {
 					// Never update a line containing an unknown key type,
 					// always add.
 					AddKeyToFile(filesToUse.Get(0), candidates, serverKey, ask, config);
@@ -238,11 +238,11 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 	}
 
 	private static bool IsRevoked(KnownHostEntry entry) {
-		return MARKER_REVOKED.Equals(entry.GetMarker());
+		return MARKER_REVOKED.Equals(entry.Marker);
 	}
 
 	private static bool IsCertificateAuthority(KnownHostEntry entry) {
-		return MARKER_CA.Equals(entry.GetMarker());
+		return MARKER_CA.Equals(entry.Marker);
 	}
 
 	private static bool IsRevoked(InetSocketAddress remoteAddress, Collection<SshdSocketAddress> candidates, List<OpenSshServerKeyDatabase.HostKeyFile> filesToUse, PublicKey serverKey, OpenSshServerKeyDatabase.AskUser ask) {
@@ -255,7 +255,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 				}
 			}
 			catch (OpenSshServerKeyDatabase.RevokedKeyException e) {
-				ask.RevokedKey(remoteAddress, serverKey, file.GetPath());
+				ask.RevokedKey(remoteAddress, serverKey, file.Path);
 				return true;
 			}
 		}
@@ -269,18 +269,18 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		string keyType = KeyUtils.GetKeyType(keyToCheck);
 		string modifiedKeyType = null;
 		if (modified[0] != null) {
-			modifiedKeyType = modified[0].GetHostEntry().GetKeyEntry().GetKeyType();
+			modifiedKeyType = modified[0].HostEntry.KeyEntry.KeyType;
 		}
 		if (serverKey is OpenSshCertificate) {
-			keyToCheck = ((OpenSshCertificate)serverKey).GetCaPubKey();
+			keyToCheck = ((OpenSshCertificate)serverKey).CaPubKey;
 			isCert = true;
 		}
 		foreach (KnownHostsServerKeyVerifier.HostEntryPair current in entries) {
-			KnownHostEntry entry = current.GetHostEntry();
-			if (candidates.Stream().AnyMatch(new PredicateLambda<SshdSocketAddress>((host) => entry.IsHostMatch(host.GetHostName(), host.GetPort())))) {
+			KnownHostEntry entry = current.HostEntry;
+			if (candidates.Stream().AnyMatch(new PredicateLambda<SshdSocketAddress>((host) => entry.IsHostMatch(host.HostName, host.Port)))) {
 				bool revoked = IsRevoked(entry);
 				bool haveCert = IsCertificateAuthority(entry);
-				if (KeyUtils.CompareKeys(keyToCheck, current.GetServerKey())) {
+				if (KeyUtils.CompareKeys(keyToCheck, current.ServerKey)) {
 					// Exact match
 					if (revoked) {
 						throw new OpenSshServerKeyDatabase.RevokedKeyException();
@@ -294,10 +294,10 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 					// Server sent a different key.
 					if (modifiedKeyType == null) {
 						modified[0] = current;
-						modifiedKeyType = entry.GetKeyEntry().GetKeyType();
+						modifiedKeyType = entry.KeyEntry.KeyType;
 					}
 					else if (!keyType.Equals(modifiedKeyType)) {
-						string thisKeyType = entry.GetKeyEntry().GetKeyType();
+						string thisKeyType = entry.KeyEntry.KeyType;
 						if (IsBetterMatch(keyType, thisKeyType, modifiedKeyType)) {
 							// Since we may replace the modified[0] key,
 							// prefer to report a key of the same key type
@@ -355,7 +355,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 	}
 
 	private void AddKeyToFile(OpenSshServerKeyDatabase.HostKeyFile file, Collection<SshdSocketAddress> candidates, PublicKey serverKey, OpenSshServerKeyDatabase.AskUser ask, ServerKeyDatabase.Configuration config) {
-		Path path = file.GetPath();
+		Path path = file.Path;
 		try {
 			if (Files.Exists(path) || !askAboutNewFile || ask.CreateNewFile(path)) {
 				UpdateKnownHostsFile(candidates, serverKey, path, config);
@@ -394,8 +394,8 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 	}
 
 	private void UpdateModifiedServerKey(PublicKey serverKey, KnownHostsServerKeyVerifier.HostEntryPair entry, Path path) {
-		KnownHostEntry hostEntry = entry.GetHostEntry();
-		string oldLine = hostEntry.GetConfigLine();
+		KnownHostEntry hostEntry = entry.HostEntry;
+		string oldLine = hostEntry.ConfigLine;
 		if (oldLine == null) {
 			return;
 		}
@@ -522,7 +522,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			}
 			InetSocketAddress remote = (InetSocketAddress)remoteAddress;
 			bool isCert = serverKey is OpenSshCertificate;
-			PublicKey keyToReport = isCert ? ((OpenSshCertificate)serverKey).GetCaPubKey() : serverKey;
+			PublicKey keyToReport = isCert ? ((OpenSshCertificate)serverKey).CaPubKey : serverKey;
 			URIish uri = JGitUserInteraction.ToURI(config.GetUsername(), remote);
 			string sha256 = KeyUtils.GetFingerPrint(BuiltinDigests.sha256, keyToReport);
 			string md5 = KeyUtils.GetFingerPrint(BuiltinDigests.md5, keyToReport);
@@ -595,15 +595,15 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 	internal class HostKeyFile : ModifiableFileWatcher, Supplier<List<KnownHostsServerKeyVerifier.HostEntryPair>> {
 		internal List<KnownHostsServerKeyVerifier.HostEntryPair> entries = Collections.EmptyList<KnownHostsServerKeyVerifier.HostEntryPair>();
 
-		public HostKeyFile(Path path) : base(path) {
+		public HostKeyFile(global::Sharpen.Path path) : base(path) {
 		}
 
 		public virtual List<KnownHostsServerKeyVerifier.HostEntryPair> Get() {
-			Path path = GetPath();
+			global::Sharpen.Path path = Path;
 			lock (this) {
 				try {
 					if (CheckReloadRequired()) {
-						entries = Reload(GetPath());
+						entries = Reload(Path);
 					}
 				}
 				catch (System.IO.IOException e) {
@@ -613,7 +613,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			}
 		}
 
-		internal List<KnownHostsServerKeyVerifier.HostEntryPair> Reload(Path path) {
+		internal List<KnownHostsServerKeyVerifier.HostEntryPair> Reload(global::Sharpen.Path path) {
 			try {
 				List<KnownHostEntry> rawEntries = KnownHostEntryReader.ReadFromFile(path);
 				UpdateReloadAttributes();
@@ -622,21 +622,21 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 				}
 				List<KnownHostsServerKeyVerifier.HostEntryPair> newEntries = new ArrayList<KnownHostsServerKeyVerifier.HostEntryPair>();
 				foreach (KnownHostEntry entry in rawEntries) {
-					AuthorizedKeyEntry keyPart = entry.GetKeyEntry();
+					AuthorizedKeyEntry keyPart = entry.KeyEntry;
 					if (keyPart == null) {
 						continue;
 					}
 					try {
 						PublicKey serverKey = keyPart.ResolvePublicKey(null, PublicKeyEntryResolver.UNSUPPORTED);
 						if (serverKey == null) {
-							LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsUnknownKeyType, path, entry.GetConfigLine()));
+							LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsUnknownKeyType, path, entry.ConfigLine));
 						}
 						else {
 							newEntries.Add(new KnownHostsServerKeyVerifier.HostEntryPair(entry, serverKey));
 						}
 					}
 					catch (GeneralSecurityException e) {
-						LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsInvalidLine, path, entry.GetConfigLine()));
+						LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsInvalidLine, path, entry.ConfigLine));
 					}
 				}
 				return newEntries;
@@ -720,25 +720,25 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			if (prng == null) {
 				prng = new SecureRandom();
 			}
-			byte[] salt = new byte[mac.GetDefaultBlockSize()];
+			byte[] salt = new byte[mac.DefaultBlockSize];
 			// For hashed hostnames, only one hashed pattern is allowed per
 			// https://man.openbsd.org/sshd.8#SSH_KNOWN_HOSTS_FILE_FORMAT
 			if (!patterns.IsEmpty()) {
 				SshdSocketAddress address = patterns.Iterator().Next();
 				prng.NextBytes(salt);
-				KnownHostHashValue.Append<StringBuilder>(result, digester, salt, KnownHostHashValue.CalculateHashValue(address.GetHostName(), address.GetPort(), mac, salt));
+				KnownHostHashValue.Append<StringBuilder>(result, digester, salt, KnownHostHashValue.CalculateHashValue(address.HostName, address.Port, mac, salt));
 			}
 		}
 		else {
 			foreach (SshdSocketAddress address in patterns) {
-				string tgt = address.GetHostName() + ':' + address.GetPort();
+				string tgt = address.HostName + ':' + address.Port;
 				if (!knownNames.Add(tgt)) {
 					continue;
 				}
 				if (result.Length() > 0) {
 					result.Append(',');
 				}
-				KnownHostHashValue.AppendHostPattern<StringBuilder>(result, address.GetHostName(), address.GetPort());
+				KnownHostHashValue.AppendHostPattern<StringBuilder>(result, address.HostName, address.Port);
 			}
 		}
 		result.Append(' ');

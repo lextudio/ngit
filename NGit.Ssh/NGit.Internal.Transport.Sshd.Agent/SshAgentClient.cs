@@ -175,7 +175,7 @@ public class SshAgentClient : SshAgent {
 		if (debugging) {
 			LOG.Debug("sign({}): signing request to SSH agent for {} key, {} signature; flags={}", session, keyType, signatureAlgorithm, Integer.ToString(flags));
 		}
-		Buffer reply = Rpc(SshAgentConstants.SSH2_AGENTC_SIGN_REQUEST, msg.GetCompactData());
+		Buffer reply = Rpc(SshAgentConstants.SSH2_AGENTC_SIGN_REQUEST, msg.CompactData);
 		byte cmd = reply.GetByte();
 		if (cmd != SshAgentConstants.SSH2_AGENT_SIGN_RESPONSE) {
 			throw new SshException(MessageFormat.Format(SshdText.Get().sshAgentReplyUnexpected, SshAgentConstants.GetCommandMessageName((sbyte)cmd)));
@@ -233,7 +233,7 @@ public class SshAgentClient : SshAgent {
 			if (debugging) {
 				LOG.Debug("addIdentity: adding {} key {} to SSH agent; comment {}", keyType, KeyUtils.GetFingerPrint(key.GetPublic()), comment);
 			}
-			message = msg.GetCompactData();
+			message = msg.CompactData;
 		}
 		finally {
 			// The message contains the private key data, so clear intermediary
@@ -352,7 +352,7 @@ public class SshAgentClient : SshAgent {
 				// skip version
 				oneAsymmetricKey.ReadObject();
 				// skip algorithm identifier
-				privateKey = oneAsymmetricKey.ReadObject().GetValue();
+				privateKey = oneAsymmetricKey.ReadObject().Value;
 				// The last n bytes of this must be the private key bytes
 				return Arrays.CopyOfRange(privateKey, privateKey.Length - n, privateKey.Length);
 			}

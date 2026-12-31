@@ -132,7 +132,7 @@ internal class OpenSshBinaryKrl {
 			if (IsRevoked(certificate, certificates.Get(null))) {
 				return true;
 			}
-			if (IsRevoked(certificate, certificates.Get(DoBlob(certificate.GetCaPubKey())))) {
+			if (IsRevoked(certificate, certificates.Get(DoBlob(certificate.CaPubKey)))) {
 				return true;
 			}
 			// Keys themselves are checked in OpenSshKrl.
@@ -156,11 +156,11 @@ internal class OpenSshBinaryKrl {
 		if (revocations == null) {
 			return false;
 		}
-		string id = certificate.GetId();
+		string id = certificate.Id;
 		if (!StringUtils.IsEmptyOrNull(id) && revocations.keyIds.Contains(id)) {
 			return true;
 		}
-		long serial = certificate.GetSerial();
+		long serial = certificate.Serial;
 		if (serial != 0 && revocations.ranges.Contains(serial)) {
 			return true;
 		}
@@ -170,14 +170,14 @@ internal class OpenSshBinaryKrl {
 	private OpenSshBinaryKrl.Blob DoBlob(PublicKey key) {
 		ByteArrayBuffer buf = new ByteArrayBuffer();
 		buf.PutRawPublicKey(key);
-		return new OpenSshBinaryKrl.Blob(buf.GetCompactData());
+		return new OpenSshBinaryKrl.Blob(buf.CompactData);
 	}
 
 	private OpenSshBinaryKrl.Blob Hash(string algorithm, PublicKey key) {
 		ByteArrayBuffer buf = new ByteArrayBuffer();
 		buf.PutRawPublicKey(key);
 		try {
-			return new OpenSshBinaryKrl.Blob(MessageDigest.GetInstance(algorithm).Digest(buf.GetCompactData()));
+			return new OpenSshBinaryKrl.Blob(MessageDigest.GetInstance(algorithm).Digest(buf.CompactData));
 		}
 		catch (NoSuchAlgorithmException e) {
 			throw new JGitInternalException(e.Message, e);

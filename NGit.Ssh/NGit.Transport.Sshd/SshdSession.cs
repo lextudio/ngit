@@ -66,7 +66,7 @@ public class SshdSession : RemoteSession2 {
 	}
 
 	internal virtual void Connect(Duration timeout) {
-		if (!client.IsStarted()) {
+		if (!client.IsStarted) {
 			client.Start();
 		}
 		try {
@@ -83,8 +83,8 @@ public class SshdSession : RemoteSession2 {
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxyJumpAbort, target));
 		}
 		HostConfigEntry hostConfig = GetHostConfig(target.GetUser(), target.GetHost(), target.GetPort());
-		string host = hostConfig.GetHostName();
-		int port = hostConfig.GetPort();
+		string host = hostConfig.HostName;
+		int port = hostConfig.Port;
 		List<URIish> hops = DetermineHops(jumps, hostConfig, target.GetHost());
 		ClientSession resultSession = null;
 		ClientSession proxySession = null;
@@ -105,7 +105,7 @@ public class SshdSession : RemoteSession2 {
 				portForward = proxySession.CreateLocalPortForwardingTracker(SshdSocketAddress.LOCALHOST_ADDRESS, remoteAddress);
 				// We must connect to the locally bound address, not the one
 				// from the host config.
-				context = AttributeRepository.OfKeyValuePair<SshdSocketAddress>(JGitSshClient.LOCAL_FORWARD_ADDRESS, portForward.GetBoundAddress());
+				context = AttributeRepository.OfKeyValuePair<SshdSocketAddress>(JGitSshClient.LOCAL_FORWARD_ADDRESS, portForward.BoundAddress);
 			}
 			int timeoutInSec = OpenSshConfigFile.TimeSpec(hostConfig.GetProperty(SshConstants.CONNECT_TIMEOUT));
 			resultSession = Connect(hostConfig, context, timeoutInSec > 0 ? Duration.OfSeconds(timeoutInSec) : timeout);
@@ -130,14 +130,14 @@ public class SshdSession : RemoteSession2 {
 			}
 			// Authentication timeout is by default 2 minutes.
 			authLog = new AuthenticationLogger(resultSession);
-			resultSession.Auth().Verify(resultSession.GetAuthTimeout());
+			resultSession.Auth().Verify(resultSession.AuthTimeout);
 			return resultSession;
 		}
 		catch (System.IO.IOException e) {
 			Close(portForward, e);
 			Close(proxySession, e);
 			Close(resultSession, e);
-			if (e is SshException && ((SshException)e).GetDisconnectCode() == global::SshdSharp.Common.SshConstants.SSH2_DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE) {
+			if (e is SshException && ((SshException)e).DisconnectCode == global::SshdSharp.Common.SshConstants.SSH2_DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE) {
 				string message = MessageFormat.Format(SshdText.Get().loginDenied, host, Integer.ToString(port));
 				throw new TransportException(target, WithAuthLog(message, authLog), e);
 			}
@@ -173,7 +173,7 @@ public class SshdSession : RemoteSession2 {
 		else {
 			connected = connected.Verify(timeoutMillis);
 		}
-		return connected.GetSession();
+		return connected.Session;
 	}
 
 	private void Close(Closeable toClose, System.Exception error) {
@@ -188,7 +188,7 @@ public class SshdSession : RemoteSession2 {
 	}
 
 	private HostConfigEntry GetHostConfig(string username, string host, int port) {
-		HostConfigEntry entry = client.GetHostConfigEntryResolver().ResolveEffectiveHost(host, port, null, username, null, null);
+		HostConfigEntry entry = client.HostConfigEntryResolver.ResolveEffectiveHost(host, port, null, username, null, null);
 		if (entry == null) {
 			if (SshdSocketAddress.IsIPv6Address(host)) {
 				return new HostConfigEntry("", host, port, username);
@@ -356,15 +356,15 @@ public class SshdSession : RemoteSession2 {
 		}
 
 		public override OutputStream GetOutputStream() {
-			return channel.GetInvertedIn();
+			return channel.InvertedIn;
 		}
 
 		public override InputStream GetInputStream() {
-			return channel.GetInvertedOut();
+			return channel.InvertedOut;
 		}
 
 		public override InputStream GetErrorStream() {
-			return channel.GetInvertedErr();
+			return channel.InvertedErr;
 		}
 
 		public override int WaitFor() {
@@ -380,7 +380,7 @@ public class SshdSession : RemoteSession2 {
 		}
 
 		public override int ExitValue() {
-			int? exitCode = channel.GetExitStatus();
+			int? exitCode = channel.ExitStatus;
 			if (exitCode == null) {
 				throw new IllegalThreadStateException(MessageFormat.Format(SshdText.Get().sshProcessStillRunning, commandName));
 			}
@@ -425,7 +425,7 @@ public class SshdSession : RemoteSession2 {
 		}
 
 		public virtual bool IsConnected() {
-			return outer_.session.IsAuthenticated() && ftp.IsOpen();
+			return outer_.session.IsAuthenticated && ftp.IsOpen();
 		}
 
 		internal string Absolute(string path) {
@@ -450,7 +450,7 @@ public class SshdSession : RemoteSession2 {
 			}
 			catch (System.IO.IOException e) {
 				if (e is SftpException) {
-					throw new FtpChannel.FtpException(e.Message, ((SftpException)e).GetStatus(), e);
+					throw new FtpChannel.FtpException(e.Message, ((SftpException)e).Status, e);
 				}
 				throw e;
 			}
@@ -474,15 +474,15 @@ public class SshdSession : RemoteSession2 {
 			}
 
 			public string GetFilename() {
-				return val_remote.GetFilename();
+				return val_remote.Filename;
 			}
 
 			public long GetModifiedTime() {
-				return val_remote.GetAttributes().GetModifyTime().ToMillis();
+				return val_remote.Attributes.GetModifyTime().ToMillis();
 			}
 
 			public bool IsDirectory() {
-				return val_remote.GetAttributes().IsDirectory();
+				return val_remote.Attributes.IsDirectory;
 			}
 
 			internal readonly SftpClient.DirEntry val_remote;

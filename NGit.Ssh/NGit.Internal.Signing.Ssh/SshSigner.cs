@@ -96,7 +96,7 @@ public class SshSigner : Signer {
 		catch (GeneralSecurityException e) {
 			throw new UnsupportedSigningFormatException(MessageFormat.Format(SshdText.Get().signPublicKeyError, key), e);
 		}
-		string algorithm = KeyUtils.GetKeyType(identity.GetKeyIdentity().GetPublic());
+		string algorithm = KeyUtils.GetKeyType(identity.KeyIdentity.GetPublic());
 		switch (algorithm) {
 		case KeyPairProvider.SSH_DSS:
 		case KeyPairProvider.SSH_DSS_CERT:
@@ -112,7 +112,7 @@ public class SshSigner : Signer {
 		}
 		Map.Entry<string, byte[]> rawSignature;
 		try {
-			rawSignature = identity.Sign(null, algorithm, toSign.GetCompactData());
+			rawSignature = identity.Sign(null, algorithm, toSign.CompactData);
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
 			throw new UnsupportedSigningFormatException(SshdText.Get().signSignatureError, e);
@@ -121,17 +121,17 @@ public class SshSigner : Signer {
 		Buffer signature = new ByteArrayBuffer();
 		signature.PutRawBytes(SshSignatureConstants.MAGIC);
 		signature.PutUInt(SshSignatureConstants.VERSION);
-		signature.PutPublicKey(identity.GetKeyIdentity().GetPublic());
+		signature.PutPublicKey(identity.KeyIdentity.GetPublic());
 		signature.PutString(SshSignatureConstants.NAMESPACE);
 		signature.PutUInt(0);
 		// reserved: zero-length string
 		signature.PutString("sha512");
 		//$NON-NLS-1$
 		Buffer sig = new ByteArrayBuffer();
-		sig.PutString(KeyUtils.GetSignatureAlgorithm(algorithm, identity.GetKeyIdentity().GetPublic()));
+		sig.PutString(KeyUtils.GetSignatureAlgorithm(algorithm, identity.KeyIdentity.GetPublic()));
 		sig.PutBytes(rawSignature.GetValue());
-		signature.PutBytes(sig.GetCompactData());
-		return Armor(signature.GetCompactData());
+		signature.PutBytes(sig.CompactData);
+		return Armor(signature.CompactData);
 	}
 
 	private static string DefaultKeyCommand(Repository repository, GpgConfig config) {
@@ -238,7 +238,7 @@ public class SshSigner : Signer {
 							else {
 								PublicKey original = publicKey;
 								if (publicKey is OpenSshCertificate cert) {
-									original = cert.GetCertPubKey();
+									original = cert.CertPubKey;
 								}
 								if (KeyUtils.CompareKeys(original, pk)) {
 									privateKey = pair.GetPrivate();
@@ -375,19 +375,17 @@ public class SshSigner : Signer {
 			this.pair = pair;
 		}
 
-		public virtual KeyPair GetKeyIdentity() {
-			return pair;
-		}
+		public virtual KeyPair KeyIdentity => pair;
 
 		public virtual Map.Entry<string, byte[]> Sign(SessionContext session, string algo, byte[] data) {
 			BuiltinSignatures factory = BuiltinSignatures.FromFactoryName(algo);
-			if (factory == null || !factory.IsSupported()) {
+			if (factory == null || !factory.IsSupported) {
 				throw new GeneralSecurityException(MessageFormat.Format(SshdText.Get().signUnknownSignatureAlgorithm, algo));
 			}
 			Signature signer = factory.Create();
 			signer.InitSigner(null, pair.GetPrivate());
 			signer.Update(null, data);
-			return new AbstractMap.SimpleImmutableEntry<string, byte[]>(factory.GetName(), signer.Sign(null));
+			return new AbstractMap.SimpleImmutableEntry<string, byte[]>(factory.Name, signer.Sign(null));
 		}
 	}
 
@@ -404,7 +402,7 @@ public class SshSigner : Signer {
 			}
 			using (SshAgentClient agent = new SshAgentClient(connector))
 			{
-				return agent.Sign(null, GetKeyIdentity().GetPublic(), algo, data);
+				return agent.Sign(null, KeyIdentity.GetPublic(), algo, data);
 			}
 		}
 	}
