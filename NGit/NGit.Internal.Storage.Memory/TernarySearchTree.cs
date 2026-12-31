@@ -51,9 +51,7 @@ public class TernarySearchTree<Value> {
 	 *
 	 * @return lock guarding read and write access to the cache
 	 */
-	public virtual ReadWriteLock GetLock() {
-		return @lock;
-	}
+	public virtual ReadWriteLock Lock => @lock;
 
 	/*
 	 * Replace the tree with a new tree containing all entries provided by an

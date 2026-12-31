@@ -63,7 +63,7 @@ internal class BoundaryGenerator : Generator {
 		public override RevCommit Next() {
 			RevCommit c = source.Next();
 			if (c != null) {
-				int n = c.GetParentCount();
+				int n = c.ParentCount;
 				for (int i = 0; i < n; i++) {
 					if (firstParent && i > 0) {
 						break;

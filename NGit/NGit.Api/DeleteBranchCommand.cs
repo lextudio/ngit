@@ -19,10 +19,8 @@ using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NotMergedException = NGit.Api.Errors.NotMergedException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
-using ProgressMonitor = NGit.ProgressMonitor;
 using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using StoredConfig = NGit.StoredConfig;
@@ -43,7 +41,7 @@ using StoredConfig = NGit.StoredConfig;
 public class DeleteBranchCommand : GitCommand<List<string>> {
 	private readonly Set<string> branchNames = new HashSet<string>();
 
-	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private global::NGit.ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
 
 	private bool force;
 
@@ -53,7 +51,7 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal DeleteBranchCommand(Repository repo) : base(repo) {
+	protected internal DeleteBranchCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	public override List<string> Call() {
@@ -83,7 +81,7 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 
 	private void DeleteBranches(List<string> result, Set<string> shortNames) {
 		try {
-			string currentBranch = repo.GetFullBranch();
+			string currentBranch = repo.FullBranch;
 			if (!force) {
 				// check if the branches to be deleted
 				// are all merged into the current branch
@@ -119,14 +117,14 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 						monitor.Update(1);
 						continue;
 					}
-					string fullName = currentRef.GetName();
+					string fullName = currentRef.Name;
 					if (fullName.Equals(currentBranch)) {
 						throw new CannotDeleteCurrentBranchException(MessageFormat.Format(JGitText.Get().cannotDeleteCheckedOutBranch, branchName));
 					}
 					RefUpdate update = repo.UpdateRef(fullName);
 					update.SetRefLogMessage("branch deleted", false);
 					//$NON-NLS-1$
-					update.SetForceUpdate(true);
+					update.IsForceUpdate = true;
 					RefUpdate.Result deleteResult = update.Delete();
 					switch (deleteResult.Ordinal()) {
 					case 8 /* IO_FAILURE */:
@@ -141,7 +139,7 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 						break;
 					}
 					monitor.Update(1);
-					if (monitor.IsCancelled()) {
+					if (monitor.IsCancelled) {
 						break;
 					}
 				}
@@ -253,9 +251,7 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 	 * @return the {@link ProgressMonitor} for the delete operation
 	 * @since 6.8
 	 */
-	public virtual ProgressMonitor GetProgressMonitor() {
-		return monitor;
-	}
+	public virtual global::NGit.ProgressMonitor ProgressMonitor => monitor;
 
 	/*
 	 * Sets the progress monitor associated with the delete operation. By
@@ -267,7 +263,7 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 	 * @return {@code this}
 	 * @since 6.8
 	 */
-	public virtual DeleteBranchCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual DeleteBranchCommand SetProgressMonitor(global::NGit.ProgressMonitor monitor) {
 		CheckCallable();
 		if (monitor == null) {
 			monitor = NullProgressMonitor.INSTANCE;

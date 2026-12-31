@@ -13,7 +13,6 @@ namespace NGit;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
-using PushCertificate = NGit.Transport.PushCertificate;
 using References = NGit.Util.References;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
@@ -175,9 +174,9 @@ public abstract class RefUpdate {
 	private RefUpdate.Result result = RefUpdate.Result.NOT_ATTEMPTED;
 
 	/* Push certificate associated with this update. */
-	private PushCertificate pushCert;
+	private global::NGit.Transport.PushCertificate pushCert;
 
-	private readonly Ref @ref;
+	private readonly global::NGit.Ref @ref;
 
 	/*
 	 * Is this RefUpdate detaching a symbolic ref?
@@ -201,9 +200,9 @@ public abstract class RefUpdate {
 	 * @param ref
 	 *            the reference that will be updated by this operation.
 	 */
-	protected internal RefUpdate(Ref @ref) {
+	protected internal RefUpdate(global::NGit.Ref @ref) {
 		this.@ref = @ref;
-		oldValue = @ref.GetObjectId();
+		oldValue = @ref.ObjectId;
 		refLogMessage = "";
 		//$NON-NLS-1$
 	}
@@ -213,14 +212,14 @@ public abstract class RefUpdate {
 	 *
 	 * @return the reference database this update modifies.
 	 */
-	public abstract RefDatabase GetRefDatabase();
+	public abstract global::NGit.RefDatabase RefDatabase { get; }
 
 	/*
 	 * Get the repository storing the database's objects.
 	 *
 	 * @return the repository storing the database's objects.
 	 */
-	protected internal abstract Repository GetRepository();
+	protected internal abstract global::NGit.Repository Repository { get; }
 
 	/*
 	 * Try to acquire the lock on the reference.
@@ -283,27 +282,21 @@ public abstract class RefUpdate {
 	 *
 	 * @return name of underlying ref.
 	 */
-	public virtual string GetName() {
-		return GetRef().GetName();
-	}
+	public virtual string Name => Ref.Name;
 
 	/*
 	 * Get the reference this update will create or modify.
 	 *
 	 * @return the reference this update will create or modify.
 	 */
-	public virtual Ref GetRef() {
-		return @ref;
-	}
+	public virtual global::NGit.Ref Ref => @ref;
 
 	/*
 	 * Get the new value the ref will be (or was) updated to.
 	 *
 	 * @return new value. Null if the caller has not configured it.
 	 */
-	public virtual ObjectId GetNewObjectId() {
-		return newValue;
-	}
+	public virtual ObjectId NewObjectId => newValue;
 
 	/*
 	 * Tells this RefUpdate that it is actually detaching a symbolic ref.
@@ -318,9 +311,7 @@ public abstract class RefUpdate {
 	 * @return true if detaching a symref.
 	 * @since 4.9
 	 */
-	public virtual bool IsDetachingSymbolicRef() {
-		return detachingSymbolicRef;
-	}
+	public virtual bool IsDetachingSymbolicRef => detachingSymbolicRef;
 
 	/*
 	 * Set the new value the ref will update to.
@@ -341,9 +332,7 @@ public abstract class RefUpdate {
 	 *         {@link org.eclipse.jgit.lib.ObjectId#zeroId()} to indicate
 	 *         expectation of a non-existant ref.
 	 */
-	public virtual ObjectId GetExpectedOldObjectId() {
-		return expValue;
-	}
+	public virtual ObjectId ExpectedOldObjectId => expValue;
 
 	/*
 	 * Set the expected value of the ref after the lock is taken, but before
@@ -364,18 +353,19 @@ public abstract class RefUpdate {
 	 *
 	 * @return true if this update should ignore merge tests.
 	 */
-	public virtual bool IsForceUpdate() {
-		return force;
-	}
-
-	/*
-	 * Set if this update wants to forcefully change the ref.
-	 *
-	 * @param b
-	 *            true if this update should ignore merge tests.
-	 */
-	public virtual void SetForceUpdate(bool b) {
-		force = b;
+	public virtual bool IsForceUpdate {
+		get {
+			return force;
+		}
+		/*
+		 * Set if this update wants to forcefully change the ref.
+		 *
+		 * @param b
+		 *            true if this update should ignore merge tests.
+		 */
+		set {
+			force = value;
+		}
 	}
 
 	/*
@@ -383,9 +373,7 @@ public abstract class RefUpdate {
 	 *
 	 * @return identity of the user making the change in the reflog.
 	 */
-	public virtual PersonIdent GetRefLogIdent() {
-		return refLogIdent;
-	}
+	public virtual PersonIdent RefLogIdent => refLogIdent;
 
 	/*
 	 * Set the identity of the user appearing in the reflog.
@@ -409,18 +397,14 @@ public abstract class RefUpdate {
 	 * @return message the caller wants to include in the reflog; null if the
 	 *         update should not be logged.
 	 */
-	public virtual string GetRefLogMessage() {
-		return refLogMessage;
-	}
+	public virtual string RefLogMessage => refLogMessage;
 
 	/*
 	 * Whether the ref log message should show the result.
 	 *
 	 * @return {@code true} if the ref log message should show the result.
 	 */
-	protected internal virtual bool IsRefLogIncludingResult() {
-		return refLogIncludeResult;
-	}
+	protected internal virtual bool IsRefLogIncludingResult => refLogIncludeResult;
 
 	/*
 	 * Set the message to include in the reflog.
@@ -478,9 +462,7 @@ public abstract class RefUpdate {
 	 * @return whether force writing is enabled.
 	 * @since 4.9
 	 */
-	protected internal virtual bool IsForceRefLog() {
-		return forceRefLog;
-	}
+	protected internal virtual bool IsForceRefLog => forceRefLog;
 
 	/*
 	 * The old value of the ref, prior to the update being attempted.
@@ -493,9 +475,7 @@ public abstract class RefUpdate {
 	 * @return the value of the ref prior to the update being attempted; null if
 	 *         the updated has not been attempted yet.
 	 */
-	public virtual ObjectId GetOldObjectId() {
-		return oldValue;
-	}
+	public virtual ObjectId OldObjectId => oldValue;
 
 	/*
 	 * Set the old value of the ref.
@@ -516,7 +496,7 @@ public abstract class RefUpdate {
 	 *            push certificate, may be null.
 	 * @since 4.1
 	 */
-	public virtual void SetPushCertificate(PushCertificate cert) {
+	public virtual void SetPushCertificate(global::NGit.Transport.PushCertificate cert) {
 		pushCert = cert;
 	}
 
@@ -528,9 +508,7 @@ public abstract class RefUpdate {
 	 * @return push certificate, may be null.
 	 * @since 4.1
 	 */
-	protected internal virtual PushCertificate GetPushCertificate() {
-		return pushCert;
-	}
+	protected internal virtual global::NGit.Transport.PushCertificate PushCertificate => pushCert;
 
 	/*
 	 * Get the status of this update.
@@ -580,9 +558,9 @@ public abstract class RefUpdate {
 	 *             an unexpected IO error occurred while writing changes.
 	 */
 	public virtual RefUpdate.Result Update() {
-		using (RevWalk rw = new RevWalk(GetRepository()))
+		using (RevWalk rw = new RevWalk(Repository))
 		{
-			rw.SetRetainBody(false);
+			rw.RetainBody = false;
 			return Update(rw);
 		}
 	}
@@ -639,9 +617,9 @@ public abstract class RefUpdate {
 	 *             if an IO error occurred
 	 */
 	public virtual RefUpdate.Result Delete() {
-		using (RevWalk rw = new RevWalk(GetRepository()))
+		using (RevWalk rw = new RevWalk(Repository))
 		{
-			rw.SetRetainBody(false);
+			rw.RetainBody = false;
 			return Delete(rw);
 		}
 	}
@@ -669,13 +647,13 @@ public abstract class RefUpdate {
 	 *             if an IO error occurred
 	 */
 	public virtual RefUpdate.Result Delete(RevWalk walk) {
-		string myName = detachingSymbolicRef ? GetRef().GetName() : GetRef().GetLeaf().GetName();
-		if (myName.StartsWithOrdinal(Constants.R_HEADS) && !GetRepository().IsBare()) {
+		string myName = detachingSymbolicRef ? Ref.Name : Ref.Leaf.Name;
+		if (myName.StartsWithOrdinal(Constants.R_HEADS) && !Repository.IsBare) {
 			// Don't allow the currently checked out branch to be deleted.
-			Ref head = GetRefDatabase().ExactRef(Constants.HEAD);
-			while (head != null && head.IsSymbolic()) {
-				head = head.GetTarget();
-				if (myName.Equals(head.GetName())) {
+			global::NGit.Ref head = RefDatabase.ExactRef(Constants.HEAD);
+			while (head != null && head.IsSymbolic) {
+				head = head.Target;
+				if (myName.Equals(head.Name)) {
 					return result = RefUpdate.Result.REJECTED_CURRENT_BRANCH;
 				}
 			}
@@ -707,29 +685,29 @@ public abstract class RefUpdate {
 		if (!target.StartsWithOrdinal(Constants.R_REFS)) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().illegalArgumentNotA, Constants.R_REFS));
 		}
-		if (!Repository.IsValidRefName(target)) {
+		if (!global::NGit.Repository.IsValidRefName(target)) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidRefName, target));
 		}
-		if (checkConflicting && GetRefDatabase().IsNameConflicting(GetName())) {
+		if (checkConflicting && RefDatabase.IsNameConflicting(Name)) {
 			return RefUpdate.Result.LOCK_FAILURE;
 		}
 		try {
 			if (!TryLock(false)) {
 				return RefUpdate.Result.LOCK_FAILURE;
 			}
-			Ref old = GetRefDatabase().ExactRef(GetName());
-			if (old != null && old.IsSymbolic()) {
-				Ref dst = old.GetTarget();
-				if (target.Equals(dst.GetName())) {
+			global::NGit.Ref old = RefDatabase.ExactRef(Name);
+			if (old != null && old.IsSymbolic) {
+				global::NGit.Ref dst = old.Target;
+				if (target.Equals(dst.Name)) {
 					return result = RefUpdate.Result.NO_CHANGE;
 				}
 			}
-			if (old != null && old.GetObjectId() != null) {
-				SetOldObjectId(old.GetObjectId());
+			if (old != null && old.ObjectId != null) {
+				SetOldObjectId(old.ObjectId);
 			}
-			Ref dst_1 = GetRefDatabase().ExactRef(target);
-			if (dst_1 != null && dst_1.GetObjectId() != null) {
-				SetNewObjectId(dst_1.GetObjectId());
+			global::NGit.Ref dst_1 = RefDatabase.ExactRef(target);
+			if (dst_1 != null && dst_1.ObjectId != null) {
+				SetNewObjectId(dst_1.ObjectId);
 			}
 			return result = DoLink(target);
 		}
@@ -746,7 +724,7 @@ public abstract class RefUpdate {
 		RevObject newObj;
 		RevObject oldObj;
 		// don't make expensive conflict check if this is an existing Ref
-		if (oldValue == null && checkConflicting && GetRefDatabase().IsNameConflicting(GetName())) {
+		if (oldValue == null && checkConflicting && RefDatabase.IsNameConflicting(Name)) {
 			return RefUpdate.Result.LOCK_FAILURE;
 		}
 		try {
@@ -776,7 +754,7 @@ public abstract class RefUpdate {
 			if (References.IsSameObject<RevObject>(newObj, oldObj) && !detachingSymbolicRef) {
 				return store.Execute(RefUpdate.Result.NO_CHANGE);
 			}
-			if (IsForceUpdate()) {
+			if (IsForceUpdate) {
 				return store.Execute(RefUpdate.Result.FORCED);
 			}
 			if (newObj is RevCommit && oldObj is RevCommit) {

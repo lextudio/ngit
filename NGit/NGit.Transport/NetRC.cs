@@ -229,9 +229,7 @@ public class NetRC {
 	 *
 	 * @return all entries collected from .netrc file
 	 */
-	public virtual Collection<NetRC.NetRCEntry> GetEntries() {
-		return hosts.Values();
-	}
+	public virtual Collection<NetRC.NetRCEntry> Entries => hosts.Values();
 
 	private void Parse() {
 		this.hosts.Clear();

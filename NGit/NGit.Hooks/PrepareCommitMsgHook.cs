@@ -10,7 +10,6 @@
 namespace NGit.Hooks;
 
 using Sharpen;
-using Repository = NGit.Repository;
 
 /*
  * The <code>prepare-commit-msg</code> hook implementation. This hook is run
@@ -66,9 +65,7 @@ public class PrepareCommitMsgHook : GitHook<string> {
 		/*
 		 * @return the argument value passed to the hook script
 		 */
-		internal virtual string GetValue() {
-			return value;
-		}
+		internal virtual string Value => value;
 	}
 
 	private string commitMessage;
@@ -87,37 +84,35 @@ public class PrepareCommitMsgHook : GitHook<string> {
 	 *            The error stream the hook must use. {@code null} is allowed,
 	 *            in which case the hook will use {@code System.err}.
 	 */
-	protected internal PrepareCommitMsgHook(Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
+	protected internal PrepareCommitMsgHook(global::NGit.Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
 	}
 
 	public override string Call() {
 		if (commitMessage == null) {
 			throw new System.InvalidOperationException();
 		}
-		if (GetCommitEditMessageFilePath() != null) {
-			GetRepository().WriteCommitEditMsg(commitMessage);
+		if (CommitEditMessageFilePath != null) {
+			Repository.WriteCommitEditMsg(commitMessage);
 			DoRun();
-			commitMessage = GetRepository().ReadCommitEditMsg();
+			commitMessage = Repository.ReadCommitEditMsg();
 		}
 		return commitMessage;
 	}
 
-	public override string GetHookName() {
-		return NAME;
-	}
+	public override string HookName => NAME;
 
-	protected internal override string[] GetParameters() {
-		List<string> @params = new ArrayList<string>(2);
-		@params.Add(GetCommitEditMessageFilePath());
-		if (messageSource != null) {
-			@params.Add(messageSource.GetValue());
+	protected internal override string[] Parameters {
+		get {
+			List<string> @params = new ArrayList<string>(2);
+			@params.Add(CommitEditMessageFilePath);
+			if (messageSource != null) {
+				@params.Add(messageSource.Value);
+			}
+			return @params.ToArray<string>(new string[0]);
 		}
-		return @params.ToArray<string>(new string[0]);
 	}
 
-	private string GetCommitEditMessageFilePath() {
-		return GitHook.GetCommitEditMessageFilePath(GetRepository());
-	}
+	private string CommitEditMessageFilePath => GitHook.GetCommitEditMessageFilePath(Repository);
 
 	/*
 	 * It is mandatory to call this method with a non-null value before actually

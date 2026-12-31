@@ -10,28 +10,27 @@
 namespace NGit.Api;
 
 using Sharpen;
-using FetchResult = NGit.Transport.FetchResult;
 
 /*
  * Encapsulates the result of a {@link org.eclipse.jgit.api.PullCommand}
  */
 public class PullResult {
-	private readonly FetchResult fetchResult;
+	private readonly global::NGit.Transport.FetchResult fetchResult;
 
-	private readonly MergeResult mergeResult;
+	private readonly global::NGit.Api.MergeResult mergeResult;
 
-	private readonly RebaseResult rebaseResult;
+	private readonly global::NGit.Api.RebaseResult rebaseResult;
 
 	private readonly string fetchedFrom;
 
-	internal PullResult(FetchResult fetchResult, string fetchedFrom, MergeResult mergeResult) {
+	internal PullResult(global::NGit.Transport.FetchResult fetchResult, string fetchedFrom, global::NGit.Api.MergeResult mergeResult) {
 		this.fetchResult = fetchResult;
 		this.fetchedFrom = fetchedFrom;
 		this.mergeResult = mergeResult;
 		this.rebaseResult = null;
 	}
 
-	internal PullResult(FetchResult fetchResult, string fetchedFrom, RebaseResult rebaseResult) {
+	internal PullResult(global::NGit.Transport.FetchResult fetchResult, string fetchedFrom, global::NGit.Api.RebaseResult rebaseResult) {
 		this.fetchResult = fetchResult;
 		this.fetchedFrom = fetchedFrom;
 		this.mergeResult = null;
@@ -43,27 +42,21 @@ public class PullResult {
 	 *
 	 * @return the fetch result, or <code>null</code>
 	 */
-	public virtual FetchResult GetFetchResult() {
-		return this.fetchResult;
-	}
+	public virtual global::NGit.Transport.FetchResult FetchResult => this.fetchResult;
 
 	/*
 	 * Get merge result
 	 *
 	 * @return the merge result, or <code>null</code>
 	 */
-	public virtual MergeResult GetMergeResult() {
-		return this.mergeResult;
-	}
+	public virtual global::NGit.Api.MergeResult MergeResult => this.mergeResult;
 
 	/*
 	 * Get rebase result
 	 *
 	 * @return the rebase result, or <code>null</code>
 	 */
-	public virtual RebaseResult GetRebaseResult() {
-		return this.rebaseResult;
-	}
+	public virtual global::NGit.Api.RebaseResult RebaseResult => this.rebaseResult;
 
 	/*
 	 * Get name of the remote configuration from which fetch was tried
@@ -71,23 +64,23 @@ public class PullResult {
 	 * @return the name of the remote configuration from which fetch was tried,
 	 *         or <code>null</code>
 	 */
-	public virtual string GetFetchedFrom() {
-		return this.fetchedFrom;
-	}
+	public virtual string FetchedFrom => this.fetchedFrom;
 
 	/*
 	 * Whether the pull was successful
 	 *
 	 * @return whether the pull was successful
 	 */
-	public virtual bool IsSuccessful() {
-		if (mergeResult != null) {
-			return mergeResult.GetMergeStatus().IsSuccessful();
+	public virtual bool IsSuccessful {
+		get {
+			if (mergeResult != null) {
+				return mergeResult.GetMergeStatus().IsSuccessful;
+			}
+			else if (rebaseResult != null) {
+				return rebaseResult.GetStatus().IsSuccessful;
+			}
+			return true;
 		}
-		else if (rebaseResult != null) {
-			return rebaseResult.GetStatus().IsSuccessful();
-		}
-		return true;
 	}
 
 	public override string ToString() {

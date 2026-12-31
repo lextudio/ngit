@@ -42,11 +42,11 @@ public abstract class RefRename {
 		destination = dst;
 		string cmd = "";
 		//$NON-NLS-1$
-		if (source.GetName().StartsWithOrdinal(Constants.R_HEADS) && destination.GetName().StartsWithOrdinal(Constants.R_HEADS)) {
+		if (source.Name.StartsWithOrdinal(Constants.R_HEADS) && destination.Name.StartsWithOrdinal(Constants.R_HEADS)) {
 			cmd = "Branch: ";
 		}
 		//$NON-NLS-1$
-		SetRefLogMessage(cmd + "renamed " + Repository.ShortenRefName(source.GetName()) + " to " + Repository.ShortenRefName(destination.GetName()));
+		RefLogMessage = cmd + "renamed " + Repository.ShortenRefName(source.Name) + " to " + Repository.ShortenRefName(destination.Name);
 	}
 
 	/*
@@ -54,24 +54,25 @@ public abstract class RefRename {
 	 *
 	 * @return identity of the user making the change in the reflog.
 	 */
-	public virtual PersonIdent GetRefLogIdent() {
-		return destination.GetRefLogIdent();
-	}
-
-	/*
-	 * Set the identity of the user appearing in the reflog.
-	 * <p>
-	 * The timestamp portion of the identity is ignored. A new identity with the
-	 * current timestamp will be created automatically when the rename occurs
-	 * and the log record is written.
-	 *
-	 * @param pi
-	 *            identity of the user. If null the identity will be
-	 *            automatically determined based on the repository
-	 *            configuration.
-	 */
-	public virtual void SetRefLogIdent(PersonIdent pi) {
-		destination.SetRefLogIdent(pi);
+	public virtual PersonIdent RefLogIdent {
+		get {
+			return destination.RefLogIdent;
+		}
+		/*
+		 * Set the identity of the user appearing in the reflog.
+		 * <p>
+		 * The timestamp portion of the identity is ignored. A new identity with the
+		 * current timestamp will be created automatically when the rename occurs
+		 * and the log record is written.
+		 *
+		 * @param pi
+		 *            identity of the user. If null the identity will be
+		 *            automatically determined based on the repository
+		 *            configuration.
+		 */
+		set {
+			destination.SetRefLogIdent(value);
+		}
 	}
 
 	/*
@@ -80,22 +81,23 @@ public abstract class RefRename {
 	 * @return message the caller wants to include in the reflog; null if the
 	 *         rename should not be logged.
 	 */
-	public virtual string GetRefLogMessage() {
-		return destination.GetRefLogMessage();
-	}
-
-	/*
-	 * Set the message to include in the reflog.
-	 *
-	 * @param msg
-	 *            the message to describe this change.
-	 */
-	public virtual void SetRefLogMessage(string msg) {
-		if (msg == null) {
-			DisableRefLog();
+	public virtual string RefLogMessage {
+		get {
+			return destination.RefLogMessage;
 		}
-		else {
-			destination.SetRefLogMessage(msg, false);
+		/*
+		 * Set the message to include in the reflog.
+		 *
+		 * @param msg
+		 *            the message to describe this change.
+		 */
+		set {
+			if (value == null) {
+				DisableRefLog();
+			}
+			else {
+				destination.SetRefLogMessage(value, false);
+			}
 		}
 	}
 
@@ -112,9 +114,7 @@ public abstract class RefRename {
 	 *
 	 * @return result of rename operation
 	 */
-	public virtual RefUpdate.Result GetResult() {
-		return result;
-	}
+	public virtual RefUpdate.Result Result => result;
 
 	/*
 	 * Rename
@@ -153,10 +153,10 @@ public abstract class RefRename {
 	 *             the current value of {@code HEAD} cannot be read.
 	 */
 	protected internal virtual bool NeedToUpdateHEAD() {
-		Ref head = source.GetRefDatabase().ExactRef(Constants.HEAD);
-		if (head != null && head.IsSymbolic()) {
-			head = head.GetTarget();
-			return head.GetName().Equals(source.GetName());
+		Ref head = source.RefDatabase.ExactRef(Constants.HEAD);
+		if (head != null && head.IsSymbolic) {
+			head = head.Target;
+			return head.Name.Equals(source.Name);
 		}
 		return false;
 	}

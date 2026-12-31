@@ -129,9 +129,7 @@ internal class PackIndexV2 : PackIndex {
 		return objectCnt;
 	}
 
-	public virtual long GetOffset64Count() {
-		return offset64.Length / 8;
-	}
+	public virtual long Offset64Count => offset64.Length / 8;
 
 	private int FindLevelOne(long nthPosition) {
 		int levelOne = Arrays.BinarySearch(fanoutTable, nthPosition + 1);
@@ -172,7 +170,7 @@ internal class PackIndexV2 : PackIndex {
 	}
 
 	public virtual long FindOffset(AnyObjectId objId) {
-		int levelOne = objId.GetFirstByte();
+		int levelOne = objId.FirstByte;
 		int levelTwo = BinarySearchLevelTwo(objId, levelOne);
 		if (levelTwo == -1) {
 			return -1;
@@ -181,7 +179,7 @@ internal class PackIndexV2 : PackIndex {
 	}
 
 	public virtual int FindPosition(AnyObjectId objId) {
-		int levelOne = objId.GetFirstByte();
+		int levelOne = objId.FirstByte;
 		int levelTwo = BinarySearchLevelTwo(objId, levelOne);
 		if (levelTwo < 0) {
 			return -1;
@@ -199,7 +197,7 @@ internal class PackIndexV2 : PackIndex {
 	}
 
 	public virtual long FindCRC32(AnyObjectId objId) {
-		int levelOne = objId.GetFirstByte();
+		int levelOne = objId.FirstByte;
 		int levelTwo = BinarySearchLevelTwo(objId, levelOne);
 		if (levelTwo == -1) {
 			throw new MissingObjectException(objId.Copy(), "unknown");
@@ -217,8 +215,8 @@ internal class PackIndexV2 : PackIndex {
 	}
 
 	public virtual void Resolve(Set<ObjectId> matches, AbbreviatedObjectId id, int matchLimit) {
-		int[] data = names[id.GetFirstByte()];
-		int max = offset32[id.GetFirstByte()].Length >>> 2;
+		int[] data = names[id.FirstByte];
+		int max = offset32[id.FirstByte].Length >>> 2;
 		int high = max;
 		if (high == 0) {
 			return;
@@ -282,9 +280,7 @@ internal class PackIndexV2 : PackIndex {
 		return -1;
 	}
 
-	public virtual byte[] GetChecksum() {
-		return packChecksum;
-	}
+	public virtual byte[] Checksum => packChecksum;
 
 	public virtual long GetMemorySize() {
 		return (Constants.OBJECT_ID_LENGTH + 8L) * objectCnt + offset64.Length;

@@ -66,9 +66,7 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 	 *         are unsigned and thus are in the range [0,255] rather than the
 	 *         signed byte range of [-128, 127].
 	 */
-	public int GetFirstByte() {
-		return (int)(w1 >>> 56);
-	}
+	public int FirstByte => (int)(w1 >>> 56);
 
 	/*
 	 * Get the second 8 bits of the LongObjectId.
@@ -77,9 +75,7 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 	 *         are unsigned and thus are in the range [0,255] rather than the
 	 *         signed byte range of [-128, 127].
 	 */
-	public int GetSecondByte() {
-		return (int)((w1 >>> 48) & 0xff);
-	}
+	public int SecondByte => (int)((w1 >>> 48) & 0xff);
 
 	/*
 	 * Get any byte from the LongObjectId.

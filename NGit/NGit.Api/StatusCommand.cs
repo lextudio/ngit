@@ -16,7 +16,6 @@ using IndexDiff = NGit.IndexDiff;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
 using ProgressMonitor = NGit.ProgressMonitor;
-using Repository = NGit.Repository;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
@@ -45,7 +44,7 @@ public class StatusCommand : GitCommand<Status> {
 	 * @param repo
 	 *            a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	protected internal StatusCommand(Repository repo) : base(repo) {
+	protected internal StatusCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -92,9 +91,7 @@ public class StatusCommand : GitCommand<Status> {
 	 *         the complete status for the whole repo is shown.
 	 * @since 3.1
 	 */
-	public virtual List<string> GetPaths() {
-		return paths;
-	}
+	public virtual List<string> Paths => paths;
 
 	/*
 	 * {@inheritDoc}

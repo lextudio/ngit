@@ -136,7 +136,7 @@ public class GitDateFormatter {
 		switch (format.Ordinal()) {
 		case 6 /* RAW */:
 			{
-				int offset = ident.GetZoneOffset().GetTotalSeconds();
+				int offset = ident.ZoneOffset.GetTotalSeconds();
 				string sign = offset < 0 ? "-" : "+";
 				//$NON-NLS-1$ //$NON-NLS-2$
 				int offset2;
@@ -148,28 +148,28 @@ public class GitDateFormatter {
 				}
 				int minutes = (offset2 / 60) % 60;
 				int hours = offset2 / 60 / 60;
-				return Strings.Format("%d %s%02d%02d", ident.GetWhenAsInstant().GetEpochSecond(), sign, hours, minutes);
+				return Strings.Format("%d %s%02d%02d", ident.WhenAsInstant.GetEpochSecond(), sign, hours, minutes);
 			}
 		case 1 /* RELATIVE */:
-			return RelativeDateFormatter.Format(ident.GetWhenAsInstant());
+			return RelativeDateFormatter.Format(ident.WhenAsInstant);
 		case 8 /* LOCALELOCAL */:
 		case 2 /* LOCAL */:
-			return dateTimeFormat.WithZone(SystemReader.GetInstance().GetTimeZoneId()).Format(ident.GetWhenAsInstant());
+			return dateTimeFormat.WithZone(SystemReader.GetInstance().TimeZoneId).Format(ident.WhenAsInstant);
 		case 7 /* LOCALE */:
 			{
-				ZoneId tz = ident.GetZoneId();
+				ZoneId tz = ident.ZoneId;
 				if (tz == null) {
-					tz = SystemReader.GetInstance().GetTimeZoneId();
+					tz = SystemReader.GetInstance().TimeZoneId;
 				}
-				return dateTimeFormat.WithZone(tz).Format(ident.GetWhenAsInstant()) + " " + dateTimeFormat2.WithZone(tz).Format(ident.GetWhenAsInstant());
+				return dateTimeFormat.WithZone(tz).Format(ident.WhenAsInstant) + " " + dateTimeFormat2.WithZone(tz).Format(ident.WhenAsInstant);
 			}
 		default:
 			{
-				ZoneId tz = ident.GetZoneId();
+				ZoneId tz = ident.ZoneId;
 				if (tz == null) {
-					tz = SystemReader.GetInstance().GetTimeZoneId();
+					tz = SystemReader.GetInstance().TimeZoneId;
 				}
-				return dateTimeFormat.WithZone(tz).Format(ident.GetWhenAsInstant());
+				return dateTimeFormat.WithZone(tz).Format(ident.WhenAsInstant);
 			}
 		}
 	}

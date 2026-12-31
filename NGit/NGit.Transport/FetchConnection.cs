@@ -175,5 +175,5 @@ public interface FetchConnection : Connection {
 	 *         fetch. The caller must release these after refs are updated in
 	 *         order to safely permit garbage collection.
 	 */
-	Collection<PackLock> GetPackLocks();
+	Collection<PackLock> PackLocks { get; }
 }

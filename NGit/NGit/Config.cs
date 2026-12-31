@@ -88,9 +88,7 @@ public class Config {
 	 *
 	 * @since 5.5.2
 	 */
-	public virtual Config GetBaseConfig() {
-		return baseConfig;
-	}
+	public virtual Config BaseConfig => baseConfig;
 
 	/*
 	 * Check if a given string is the "missing" value.
@@ -724,7 +722,7 @@ public class Config {
 	 *         instance and progressing through the base.
 	 */
 	public virtual Set<string> GetSubsections(string section) {
-		return GetState().GetSubsections(section);
+		return State.GetSubsections(section);
 	}
 
 	/*
@@ -735,9 +733,7 @@ public class Config {
 	 *         declared by the configuration starting from this instance and
 	 *         progressing through the base.
 	 */
-	public virtual Set<string> GetSections() {
-		return GetState().GetSections();
-	}
+	public virtual Set<string> Sections => State.Sections;
 
 	/*
 	 * Get the list of names defined for this section
@@ -760,7 +756,7 @@ public class Config {
 	 * @return the list of names defined for this subsection
 	 */
 	public virtual Set<string> GetNames(string section, string subsection) {
-		return GetState().GetNames(section, subsection);
+		return State.GetNames(section, subsection);
 	}
 
 	/*
@@ -775,7 +771,7 @@ public class Config {
 	 * @since 3.2
 	 */
 	public virtual Set<string> GetNames(string section, bool recursive) {
-		return GetState().GetNames(section, null, recursive);
+		return State.GetNames(section, null, recursive);
 	}
 
 	/*
@@ -792,7 +788,7 @@ public class Config {
 	 * @since 3.2
 	 */
 	public virtual Set<string> GetNames(string section, string subsection, bool recursive) {
-		return GetState().GetNames(section, subsection, recursive);
+		return State.GetNames(section, subsection, recursive);
 	}
 
 	/*
@@ -808,7 +804,7 @@ public class Config {
 	 * @return the parsed object instance, which is cached inside this config.
 	 */
 	public virtual T Get<T>(Config.SectionParser<T> parser) {
-		ConfigSnapshot myState = GetState();
+		ConfigSnapshot myState = State;
 		T obj = (T)(object)myState.cache.Get(parser);
 		if (obj == null) {
 			obj = parser.Parse(this);
@@ -886,23 +882,23 @@ public class Config {
 		return state.Get().Get(section, subsection, name);
 	}
 
-	private ConfigSnapshot GetState() {
-		ConfigSnapshot cur;
-		ConfigSnapshot upd;
-		do {
-			cur = state.Get();
-			ConfigSnapshot @base = GetBaseState();
-			if (cur.baseState == @base) {
-				return cur;
-			}
-			upd = new ConfigSnapshot(cur.entryList, @base);
-		} while (!state.CompareAndSet(cur, upd));
-		return upd;
+	private ConfigSnapshot State {
+		get {
+			ConfigSnapshot cur;
+			ConfigSnapshot upd;
+			do {
+				cur = state.Get();
+				ConfigSnapshot @base = BaseState;
+				if (cur.baseState == @base) {
+					return cur;
+				}
+				upd = new ConfigSnapshot(cur.entryList, @base);
+			} while (!state.CompareAndSet(cur, upd));
+			return upd;
+		}
 	}
 
-	private ConfigSnapshot GetBaseState() {
-		return baseConfig != null ? baseConfig.GetState() : null;
-	}
+	private ConfigSnapshot BaseState => baseConfig != null ? baseConfig.State : null;
 
 	/*
 	 * Add or modify a configuration value. The parameters will result in a
@@ -1404,11 +1400,11 @@ public class Config {
 	}
 
 	private ConfigSnapshot NewState() {
-		return new ConfigSnapshot(Collections.EmptyList<ConfigLine>(), GetBaseState());
+		return new ConfigSnapshot(Collections.EmptyList<ConfigLine>(), BaseState);
 	}
 
 	private ConfigSnapshot NewState(List<ConfigLine> entries) {
-		return new ConfigSnapshot(Collections.UnmodifiableList<ConfigLine>(entries), GetBaseState());
+		return new ConfigSnapshot(Collections.UnmodifiableList<ConfigLine>(entries), BaseState);
 	}
 
 	/*

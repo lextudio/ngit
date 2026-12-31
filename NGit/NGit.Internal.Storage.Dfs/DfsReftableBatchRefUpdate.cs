@@ -39,7 +39,7 @@ public class DfsReftableBatchRefUpdate : ReftableBatchRefUpdate {
 	 * @param odb
 	 *            object database to store the reftable.
 	 */
-	protected internal DfsReftableBatchRefUpdate(DfsReftableDatabase refdb, DfsObjDatabase odb) : base(refdb, refdb.reftableDatabase, refdb.GetLock(), refdb.GetRepository()) {
+	protected internal DfsReftableBatchRefUpdate(DfsReftableDatabase refdb, DfsObjDatabase odb) : base(refdb, refdb.reftableDatabase, refdb.Lock, refdb.Repository) {
 		this.refdb = refdb;
 		this.odb = odb;
 	}
@@ -49,9 +49,9 @@ public class DfsReftableBatchRefUpdate : ReftableBatchRefUpdate {
 		DfsPackDescription pack = odb.NewPack(DfsObjDatabase.PackSource.INSERT);
 		using (DfsOutputStream @out = odb.WriteFile(pack, PackExt.REFTABLE))
 		{
-			ReftableConfig cfg = DfsPackCompactor.ConfigureReftable(refdb.GetReftableConfig(), @out);
+			ReftableConfig cfg = DfsPackCompactor.ConfigureReftable(refdb.ReftableConfig, @out);
 			ReftableWriter.Stats stats;
-			if (refdb.CompactDuringCommit() && newRefs.Size() * AVG_BYTES <= cfg.GetRefBlockSize() && CanCompactTopOfStack(cfg)) {
+			if (refdb.CompactDuringCommit() && newRefs.Size() * AVG_BYTES <= cfg.RefBlockSize && CanCompactTopOfStack(cfg)) {
 				ByteArrayOutputStream tmp = new ByteArrayOutputStream();
 				ReftableWriter rw = new ReftableWriter(cfg, tmp);
 				Write(rw, newRefs, pending);
@@ -74,7 +74,7 @@ public class DfsReftableBatchRefUpdate : ReftableBatchRefUpdate {
 	}
 
 	private bool CanCompactTopOfStack(ReftableConfig cfg) {
-		refdb.GetLock().Lock();
+		refdb.Lock.Lock();
 		try {
 			DfsReftableStack stack = refdb.Stack();
 			List<ReftableReader> readers = stack.Readers();
@@ -83,21 +83,21 @@ public class DfsReftableBatchRefUpdate : ReftableBatchRefUpdate {
 			}
 			int lastIdx = readers.Size() - 1;
 			DfsReftable last = stack.Files().Get(lastIdx);
-			DfsPackDescription desc = last.GetPackDescription();
-			if (desc.GetPackSource() != DfsObjDatabase.PackSource.INSERT || !PackOnlyContainsReftable(desc)) {
+			DfsPackDescription desc = last.PackDescription;
+			if (desc.PackSource != DfsObjDatabase.PackSource.INSERT || !PackOnlyContainsReftable(desc)) {
 				return false;
 			}
 			ReftableReader table = readers.Get(lastIdx);
-			int bs = cfg.GetRefBlockSize();
+			int bs = cfg.RefBlockSize;
 			return table.Size() <= 3 * bs;
 		}
 		finally {
-			refdb.GetLock().Unlock();
+			refdb.Lock.Unlock();
 		}
 	}
 
 	private ReftableWriter.Stats CompactTopOfStack(OutputStream @out, ReftableConfig cfg, byte[] newTable) {
-		refdb.GetLock().Lock();
+		refdb.Lock.Lock();
 		try {
 			List<ReftableReader> stack = refdb.Stack().Readers();
 			ReftableReader last = stack.Get(stack.Size() - 1);
@@ -109,22 +109,22 @@ public class DfsReftableBatchRefUpdate : ReftableBatchRefUpdate {
 			compactor.SetIncludeDeletes(true);
 			compactor.AddAll(tables);
 			compactor.Compact();
-			return compactor.GetStats();
+			return compactor.Stats;
 		}
 		finally {
-			refdb.GetLock().Unlock();
+			refdb.Lock.Unlock();
 		}
 	}
 
 	private Set<DfsPackDescription> ToPruneTopOfStack() {
-		refdb.GetLock().Lock();
+		refdb.Lock.Lock();
 		try {
 			List<DfsReftable> stack = refdb.Stack().Files();
 			DfsReftable last = stack.Get(stack.Size() - 1);
-			return Collections.Singleton<DfsPackDescription>(last.GetPackDescription());
+			return Collections.Singleton<DfsPackDescription>(last.PackDescription);
 		}
 		finally {
-			refdb.GetLock().Unlock();
+			refdb.Lock.Unlock();
 		}
 	}
 

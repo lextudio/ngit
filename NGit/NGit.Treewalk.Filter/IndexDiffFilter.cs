@@ -98,24 +98,24 @@ public class IndexDiffFilter : TreeFilter {
 	}
 
 	public override bool Include(TreeWalk tw) {
-		int cnt = tw.GetTreeCount();
+		int cnt = tw.TreeCount;
 		int wm = tw.GetRawMode(workingTree);
 		WorkingTreeIterator wi = WorkingTree(tw);
-		string path = tw.GetPathString();
+		string path = tw.PathString;
 		DirCacheIterator di = tw.GetTree<DirCacheIterator>(dirCache, typeof(DirCacheIterator));
 		if (di != null) {
-			DirCacheEntry dce = di.GetDirCacheEntry();
+			DirCacheEntry dce = di.DirCacheEntry;
 			if (dce != null) {
-				if (dce.IsAssumeValid()) {
+				if (dce.IsAssumeValid) {
 					return false;
 				}
 				// Never filter index entries with a stage different from 0
-				if (dce.GetStage() != 0) {
+				if (dce.Stage != 0) {
 					return true;
 				}
 			}
 		}
-		if (!tw.IsPostOrderTraversal()) {
+		if (!tw.IsPostOrderTraversal) {
 			// detect untracked Folders
 			// Whenever we enter a folder in the workingtree assume it will
 			// contain only untracked files and add it to
@@ -158,7 +158,7 @@ public class IndexDiffFilter : TreeFilter {
 		int dm = tw.GetRawMode(dirCache);
 		if (dm == FileMode.TYPE_MISSING) {
 			if (honorIgnores && wi.IsEntryIgnored()) {
-				ignoredPaths.Add(wi.GetEntryPathString());
+				ignoredPaths.Add(wi.EntryPathString);
 				int i = 0;
 				for (; i < cnt; i++) {
 					if (i == dirCache || i == workingTree) {
@@ -177,7 +177,7 @@ public class IndexDiffFilter : TreeFilter {
 		}
 		// Always include subtrees as WorkingTreeIterator cannot provide
 		// efficient elimination of unmodified subtrees.
-		if (tw.IsSubtree()) {
+		if (tw.IsSubtree) {
 			return true;
 		}
 		// Try the inexpensive comparisons between index and all real trees
@@ -194,7 +194,7 @@ public class IndexDiffFilter : TreeFilter {
 		// Only one chance left to detect a diff: between index and working
 		// tree. Make use of the WorkingTreeIterator#isModified() method to
 		// avoid computing SHA1 on filesystem content if not really needed.
-		return wi.IsModified(di == null ? null : di.GetDirCacheEntry(), true, tw.GetObjectReader());
+		return wi.IsModified(di == null ? null : di.DirCacheEntry, true, tw.ObjectReader);
 	}
 
 	/*
@@ -267,9 +267,7 @@ public class IndexDiffFilter : TreeFilter {
 	 *
 	 * @return ignored paths
 	 */
-	public virtual Set<string> GetIgnoredPaths() {
-		return ignoredPaths;
-	}
+	public virtual Set<string> IgnoredPaths => ignoredPaths;
 
 	/*
 	 * <p>Getter for the field <code>untrackedFolders</code>.</p>
@@ -279,15 +277,17 @@ public class IndexDiffFilter : TreeFilter {
 	 *         (see {@link org.eclipse.jgit.treewalk.TreeWalk#setPostOrderTraversal(boolean)}) then an
 	 *         empty list will be returned.
 	 */
-	public virtual List<string> GetUntrackedFolders() {
-		ArrayList<string> ret = new ArrayList<string>(untrackedFolders);
-		if (!untrackedParentFolders.IsEmpty()) {
-			string toBeAdded = untrackedParentFolders.GetLast();
-			while (!ret.IsEmpty() && ret.Get(ret.Size() - 1).StartsWithOrdinal(toBeAdded)) {
-				ret.Remove(ret.Size() - 1);
+	public virtual List<string> UntrackedFolders {
+		get {
+			ArrayList<string> ret = new ArrayList<string>(untrackedFolders);
+			if (!untrackedParentFolders.IsEmpty()) {
+				string toBeAdded = untrackedParentFolders.GetLast();
+				while (!ret.IsEmpty() && ret.Get(ret.Size() - 1).StartsWithOrdinal(toBeAdded)) {
+					ret.Remove(ret.Size() - 1);
+				}
+				ret.Add(toBeAdded);
 			}
-			ret.Add(toBeAdded);
+			return ret;
 		}
-		return ret;
 	}
 }

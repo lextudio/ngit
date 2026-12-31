@@ -12,8 +12,6 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using ObjectId = NGit.ObjectId;
 using PackExt = NGit.Internal.Storage.Pack.PackExt;
-using RefDatabase = NGit.RefDatabase;
-using ReftableConfig = NGit.Internal.Storage.Reftable.ReftableConfig;
 
 /*
  * Git repository stored entirely in the local process memory.
@@ -64,13 +62,9 @@ public class InMemoryRepository : DfsRepository {
 		return new InMemoryRepository.MemRefDatabase(this);
 	}
 
-	public override InMemoryRepository.MemObjDatabase GetObjectDatabase() {
-		return objdb;
-	}
+	public override InMemoryRepository.MemObjDatabase ObjectDatabase => objdb;
 
-	public override RefDatabase GetRefDatabase() {
-		return refdb;
-	}
+	public override global::NGit.RefDatabase RefDatabase => refdb;
 
 	/*
 	 * Enable (or disable) the atomic reference transaction support.
@@ -84,12 +78,13 @@ public class InMemoryRepository : DfsRepository {
 		refdb.performsAtomicTransactions = atomic;
 	}
 
-	public override string GetGitwebDescription() {
-		return gitwebDescription;
-	}
-
-	public override void SetGitwebDescription(string d) {
-		gitwebDescription = d;
+	public override string GitwebDescription {
+		get {
+			return gitwebDescription;
+		}
+		set {
+			gitwebDescription = value;
+		}
 	}
 
 	/* DfsObjDatabase used by InMemoryRepository. */
@@ -121,7 +116,7 @@ public class InMemoryRepository : DfsRepository {
 
 		protected internal override DfsPackDescription NewPack(DfsObjDatabase.PackSource source) {
 			int id = packId.IncrementAndGet();
-			return new InMemoryRepository.MemPack("pack-" + id + "-" + source.Name(), GetRepository().GetDescription(), source);
+			return new InMemoryRepository.MemPack("pack-" + id + "-" + source.Name(), Repository.Description, source);
 		}
 
 		protected internal override void CommitPackImpl(Collection<DfsPackDescription> desc, Collection<DfsPackDescription> replace) {
@@ -162,7 +157,7 @@ public class InMemoryRepository : DfsRepository {
 			}
 
 			public override void Flush() {
-				val_memPack.Put(val_ext, GetData());
+				val_memPack.Put(val_ext, Data);
 			}
 
 			internal readonly InMemoryRepository.MemPack val_memPack;
@@ -177,20 +172,23 @@ public class InMemoryRepository : DfsRepository {
 			return new Out_1(this, memPack, ext);
 		}
 
-		public override Set<ObjectId> GetShallowCommits() {
-			return shallowCommits;
-		}
-
-		public override void SetShallowCommits(Set<ObjectId> shallowCommits) {
-			this.shallowCommits = shallowCommits;
-		}
-
-		public override long GetApproximateObjectCount() {
-			long count = 0;
-			foreach (DfsPackDescription p in packs) {
-				count += p.GetObjectCount();
+		public override Set<ObjectId> ShallowCommits {
+			get {
+				return shallowCommits;
 			}
-			return count;
+			set {
+				this.shallowCommits = value;
+			}
+		}
+
+		public override long ApproximateObjectCount {
+			get {
+				long count = 0;
+				foreach (DfsPackDescription p in packs) {
+					count += p.ObjectCount;
+				}
+				return count;
+			}
 		}
 	}
 
@@ -201,11 +199,11 @@ public class InMemoryRepository : DfsRepository {
 		}
 
 		internal virtual void Put(PackExt ext, byte[] data) {
-			fileMap[ext.GetPosition()] = data;
+			fileMap[ext.Position] = data;
 		}
 
 		internal virtual byte[] Get(PackExt ext) {
-			return fileMap[ext.GetPosition()];
+			return fileMap[ext.Position];
 		}
 	}
 
@@ -220,7 +218,7 @@ public class InMemoryRepository : DfsRepository {
 		}
 
 		public override int Read(long position, ByteBuffer buf) {
-			byte[] d = GetData();
+			byte[] d = Data;
 			int n = JavaMath.Min(buf.Remaining(), d.Length - (int)position);
 			if (n == 0) {
 				return -1;
@@ -229,11 +227,13 @@ public class InMemoryRepository : DfsRepository {
 			return n;
 		}
 
-		internal virtual byte[] GetData() {
-			if (data == null) {
-				data = dst.ToByteArray();
+		internal virtual byte[] Data {
+			get {
+				if (data == null) {
+					data = dst.ToByteArray();
+				}
+				return data;
 			}
-			return data;
 		}
 
 		public abstract override void Flush();
@@ -305,12 +305,14 @@ public class InMemoryRepository : DfsRepository {
 			this.outer_ = outer_;
 		}
 
-		public override ReftableConfig GetReftableConfig() {
-			ReftableConfig cfg = new ReftableConfig();
-			cfg.SetAlignBlocks(false);
-			cfg.SetIndexObjects(false);
-			cfg.FromConfig(GetRepository().GetConfig());
-			return cfg;
+		public override global::NGit.Internal.Storage.Reftable.ReftableConfig ReftableConfig {
+			get {
+				global::NGit.Internal.Storage.Reftable.ReftableConfig cfg = new global::NGit.Internal.Storage.Reftable.ReftableConfig();
+				cfg.IsAlignBlocks = false;
+				cfg.IsIndexObjects = false;
+				cfg.FromConfig(Repository.GetConfig());
+				return cfg;
+			}
 		}
 
 		public override bool PerformsAtomicTransactions() {

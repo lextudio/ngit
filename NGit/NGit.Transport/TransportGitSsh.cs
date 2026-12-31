@@ -16,7 +16,6 @@ using Sharpen;
 using Constants = NGit.Constants;
 using FS = NGit.Util.FS;
 using JGitText = NGit.Internal.JGitText;
-using MessageWriter = NGit.Util.Io.MessageWriter;
 using NoRemoteRepositoryException = NGit.Errors.NoRemoteRepositoryException;
 using QuotedString = NGit.Util.QuotedString;
 using Repository = NGit.Repository;
@@ -48,30 +47,20 @@ public class TransportGitSsh : SshTransport, PackTransport {
 		//$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 		internal Set<string> schemeSet;
 
-		public override string GetName() {
-			return JGitText.Get().transportProtoSSH;
-		}
+		public override string Name => JGitText.Get().transportProtoSSH;
 
-		public override Set<string> GetSchemes() {
-			return schemeSet;
-		}
+		public override Set<string> Schemes => schemeSet;
 
-		public override Set<TransportProtocol.URIishField> GetRequiredFields() {
-			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
-		}
+		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
 
-		public override Set<TransportProtocol.URIishField> GetOptionalFields() {
-			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
-		}
+		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
 
-		public override int GetDefaultPort() {
-			return 22;
-		}
+		public override int DefaultPort => 22;
 
 		public override bool CanHandle(URIish uri, Repository local, string remoteName) {
-			if (uri.GetScheme() == null) {
+			if (uri.Scheme == null) {
 				// scp-style URI "host:path" does not have scheme.
-				return uri.GetHost() != null && uri.GetPath() != null && uri.GetHost().Length != 0 && uri.GetPath().Length != 0;
+				return uri.Host != null && uri.Path != null && uri.Host.Length != 0 && uri.Path.Length != 0;
 			}
 			return base.CanHandle(uri, local, remoteName);
 		}
@@ -100,25 +89,23 @@ public class TransportGitSsh : SshTransport, PackTransport {
 		InitSshSessionFactory();
 	}
 
-	internal sealed class SshSessionFactory_2 : SshSessionFactory {
+	internal sealed class SshSessionFactory_2 : global::NGit.Transport.SshSessionFactory {
 		internal SshSessionFactory_2(TransportGitSsh outer_) {
 			this.outer_ = outer_;
 		}
 
-		public override RemoteSession GetSession(URIish uri2, CredentialsProvider credentialsProvider, FS fs, int tms) {
+		public override RemoteSession GetSession(URIish uri2, global::NGit.Transport.CredentialsProvider credentialsProvider, FS fs, int tms) {
 			return new TransportGitSsh.ExtSession(this.outer_);
 		}
 
-		public override string GetType() {
-			return EXT;
-		}
+		public override string Type => EXT;
 
 		internal readonly TransportGitSsh outer_;
 	}
 
 	private void InitSshSessionFactory() {
 		if (UseExtSession()) {
-			SetSshSessionFactory(new SshSessionFactory_2(this));
+			SshSessionFactory = new SshSessionFactory_2(this);
 		}
 	}
 
@@ -135,9 +122,9 @@ public class TransportGitSsh : SshTransport, PackTransport {
 	}
 
 	internal virtual string CommandFor(string exe) {
-		string path = uri.GetPath();
-		if (uri.GetScheme() != null && uri.GetPath().StartsWithOrdinal("/~")) {
-			path = uri.GetPath().Substring(1);
+		string path = uri.Path;
+		if (uri.Scheme != null && uri.Path.StartsWithOrdinal("/~")) {
+			path = uri.Path.Substring(1);
 		}
 		StringBuilder cmd = new StringBuilder();
 		cmd.Append(exe);
@@ -160,9 +147,9 @@ public class TransportGitSsh : SshTransport, PackTransport {
 		if (why == null || why.Length == 0) {
 			return nf;
 		}
-		string path = uri.GetPath();
-		if (uri.GetScheme() != null && uri.GetPath().StartsWithOrdinal("/~")) {
-			path = uri.GetPath().Substring(1);
+		string path = uri.Path;
+		if (uri.Scheme != null && uri.Path.StartsWithOrdinal("/~")) {
+			path = uri.Path.Substring(1);
 		}
 		StringBuilder pfx = new StringBuilder();
 		pfx.Append("fatal: ");
@@ -198,17 +185,17 @@ public class TransportGitSsh : SshTransport, PackTransport {
 				args.Add("-batch");
 				//$NON-NLS-1$
 			}
-			if (0 < outer_.GetURI().GetPort()) {
+			if (0 < outer_.URI.Port) {
 				args.Add(putty ? "-P" : "-p");
 				//$NON-NLS-1$ //$NON-NLS-2$
-				args.Add(Strings.ValueOf(outer_.GetURI().GetPort()));
+				args.Add(Strings.ValueOf(outer_.URI.Port));
 			}
-			if (outer_.GetURI().GetUser() != null) {
-				args.Add(outer_.GetURI().GetUser() + "@" + outer_.GetURI().GetHost());
+			if (outer_.URI.User != null) {
+				args.Add(outer_.URI.User + "@" + outer_.URI.Host);
 				//$NON-NLS-1$
 			}
 			else {
-				args.Add(outer_.GetURI().GetHost());
+				args.Add(outer_.URI.Host);
 			}
 			args.Add(command);
 			ProcessBuilder pb = CreateProcess(args, environment);
@@ -226,11 +213,11 @@ public class TransportGitSsh : SshTransport, PackTransport {
 			if (environment != null) {
 				pb.Environment().PutAll(environment);
 			}
-			File directory = outer_.local != null ? outer_.local.GetDirectory() : null;
+			File directory = outer_.local != null ? outer_.local.Directory : null;
 			if (directory != null) {
 				pb.Environment().Put(Constants.GIT_DIR_KEY, directory.GetPath());
 			}
-			File commonDirectory = outer_.local != null ? outer_.local.GetCommonDirectory() : null;
+			File commonDirectory = outer_.local != null ? outer_.local.CommonDirectory : null;
 			if (commonDirectory != null) {
 				pb.Environment().Put(Constants.GIT_COMMON_DIR_KEY, commonDirectory.GetPath());
 			}
@@ -259,21 +246,21 @@ public class TransportGitSsh : SshTransport, PackTransport {
 		internal SshFetchConnection(TransportGitSsh outer_, Collection<RefSpec> refSpecs, params string[] additionalPatterns) : base(outer_) {
 			this.outer_ = outer_;
 			try {
-				RemoteSession session = outer_.GetSession();
+				RemoteSession session = outer_.Session;
 				TransferConfig.ProtocolVersion gitProtocol = outer_.protocol;
 				if (gitProtocol == null) {
 					gitProtocol = TransferConfig.ProtocolVersion.V2;
 				}
 				if (session is RemoteSession2 && TransferConfig.ProtocolVersion.V2.Equals(gitProtocol)) {
-					process = ((RemoteSession2)session).Exec(outer_.CommandFor(outer_.GetOptionUploadPack()), Collections.SingletonMap<string, string>(GitProtocolConstants.PROTOCOL_ENVIRONMENT_VARIABLE, GitProtocolConstants.VERSION_2_REQUEST), outer_.GetTimeout());
+					process = ((RemoteSession2)session).Exec(outer_.CommandFor(outer_.OptionUploadPack), Collections.SingletonMap<string, string>(GitProtocolConstants.PROTOCOL_ENVIRONMENT_VARIABLE, GitProtocolConstants.VERSION_2_REQUEST), outer_.Timeout);
 				}
 				else {
-					process = session.Exec(outer_.CommandFor(outer_.GetOptionUploadPack()), outer_.GetTimeout());
+					process = session.Exec(outer_.CommandFor(outer_.OptionUploadPack), outer_.Timeout);
 				}
-				MessageWriter msg = new MessageWriter();
-				SetMessageWriter(msg);
+				global::NGit.Util.Io.MessageWriter msg = new global::NGit.Util.Io.MessageWriter();
+				MessageWriter = msg;
 				InputStream upErr = process.GetErrorStream();
-				errorThread = new StreamCopyThread(upErr, msg.GetRawStream());
+				errorThread = new StreamCopyThread(upErr, msg.RawStream);
 				errorThread.Start();
 				Init(process.GetInputStream(), process.GetOutputStream());
 			}
@@ -292,7 +279,7 @@ public class TransportGitSsh : SshTransport, PackTransport {
 			}
 			catch (NoRemoteRepositoryException notFound) {
 				string msgs = GetMessages();
-				outer_.CheckExecFailure(process.ExitValue(), outer_.GetOptionUploadPack(), msgs);
+				outer_.CheckExecFailure(process.ExitValue(), outer_.OptionUploadPack, msgs);
 				throw outer_.CleanNotFound(notFound, msgs);
 			}
 		}
@@ -327,11 +314,11 @@ public class TransportGitSsh : SshTransport, PackTransport {
 		internal SshPushConnection(TransportGitSsh outer_) : base(outer_) {
 			this.outer_ = outer_;
 			try {
-				process = outer_.GetSession().Exec(outer_.CommandFor(outer_.GetOptionReceivePack()), outer_.GetTimeout());
-				MessageWriter msg = new MessageWriter();
-				SetMessageWriter(msg);
+				process = outer_.Session.Exec(outer_.CommandFor(outer_.OptionReceivePack), outer_.Timeout);
+				global::NGit.Util.Io.MessageWriter msg = new global::NGit.Util.Io.MessageWriter();
+				MessageWriter = msg;
 				InputStream rpErr = process.GetErrorStream();
-				errorThread = new StreamCopyThread(rpErr, msg.GetRawStream());
+				errorThread = new StreamCopyThread(rpErr, msg.RawStream);
 				errorThread.Start();
 				Init(process.GetInputStream(), process.GetOutputStream());
 			}
@@ -358,7 +345,7 @@ public class TransportGitSsh : SshTransport, PackTransport {
 			}
 			catch (NoRemoteRepositoryException notFound) {
 				string msgs = GetMessages();
-				outer_.CheckExecFailure(process.ExitValue(), outer_.GetOptionReceivePack(), msgs);
+				outer_.CheckExecFailure(process.ExitValue(), outer_.OptionReceivePack, msgs);
 				throw outer_.CleanNotFound(notFound, msgs);
 			}
 		}

@@ -99,12 +99,13 @@ public abstract class BasePackConnection : BaseConnection {
 		uri = transport.uri;
 	}
 
-	internal virtual TransferConfig.ProtocolVersion GetProtocolVersion() {
-		return protocol;
-	}
-
-	internal virtual void SetProtocolVersion(TransferConfig.ProtocolVersion protocol) {
-		this.protocol = protocol;
+	internal virtual TransferConfig.ProtocolVersion ProtocolVersion {
+		get {
+			return protocol;
+		}
+		set {
+			this.protocol = value;
+		}
 	}
 
 	/*
@@ -119,7 +120,7 @@ public abstract class BasePackConnection : BaseConnection {
 	 *            suffer.
 	 */
 	protected internal void Init(InputStream myIn, OutputStream myOut) {
-		int timeout = transport.GetTimeout();
+		int timeout = transport.Timeout;
 		if (timeout > 0) {
 			Thread caller = Thread.CurrentThread();
 			if (myTimer == null) {
@@ -128,8 +129,8 @@ public abstract class BasePackConnection : BaseConnection {
 			}
 			timeoutIn = new TimeoutInputStream(myIn, myTimer);
 			timeoutOut = new TimeoutOutputStream(myOut, myTimer);
-			timeoutIn.SetTimeout(timeout * 1000);
-			timeoutOut.SetTimeout(timeout * 1000);
+			timeoutIn.Timeout = timeout * 1000;
+			timeoutOut.Timeout = timeout * 1000;
 			myIn = timeoutIn;
 			myOut = timeoutOut;
 		}
@@ -204,7 +205,7 @@ public abstract class BasePackConnection : BaseConnection {
 				if (line != null && GitProtocolConstants.VERSION_1.Equals(line)) {
 					// Same as V0, except for this extra line. We shouldn't get
 					// it since we never request V1.
-					SetProtocolVersion(TransferConfig.ProtocolVersion.V0);
+					ProtocolVersion = TransferConfig.ProtocolVersion.V0;
 					isV1 = true;
 					line = ReadLine();
 				}
@@ -229,19 +230,19 @@ public abstract class BasePackConnection : BaseConnection {
 						}
 					}
 					line = line.SubstringTo(0, nul);
-					SetProtocolVersion(TransferConfig.ProtocolVersion.V0);
+					ProtocolVersion = TransferConfig.ProtocolVersion.V0;
 				}
 				else if (!isV1 && GitProtocolConstants.VERSION_2.Equals(line)) {
 					// Protocol V2: remaining lines are capabilities as
 					// key=value pairs
-					SetProtocolVersion(TransferConfig.ProtocolVersion.V2);
+					ProtocolVersion = TransferConfig.ProtocolVersion.V2;
 					ReadCapabilitiesV2();
 					// Break out here so that stateless RPC transports get a
 					// chance to set up the output stream.
 					return false;
 				}
 				else {
-					SetProtocolVersion(TransferConfig.ProtocolVersion.V0);
+					ProtocolVersion = TransferConfig.ProtocolVersion.V0;
 				}
 			}
 			else {
@@ -360,7 +361,7 @@ public abstract class BasePackConnection : BaseConnection {
 			// TODO: for now we only do protocol V2 for fetch. For push
 			// RefSpecs, the logic would need to be different. (At the
 			// minimum, take spec.getDestination().)
-			string src = spec.GetSource();
+			string src = spec.Source;
 			if (ObjectId.IsId(src)) {
 				continue;
 			}
@@ -419,11 +420,11 @@ public abstract class BasePackConnection : BaseConnection {
 			if (prior == null) {
 				throw new PackProtocolException(uri, MessageFormat.Format(JGitText.Get().advertisementCameBefore, name, name));
 			}
-			if (prior.GetPeeledObjectId() != null) {
+			if (prior.PeeledObjectId != null) {
 				throw DuplicateAdvertisement(name + "^{}");
 				//$NON-NLS-1$
 			}
-			avail.Put(name, new ObjectIdRef.PeeledTag(Ref.Storage.NETWORK, name, prior.GetObjectId(), id));
+			avail.Put(name, new ObjectIdRef.PeeledTag(Ref.Storage.NETWORK, name, prior.ObjectId, id));
 		}
 		else {
 			Ref prior = avail.Put(name, new ObjectIdRef.PeeledNonTag(Ref.Storage.NETWORK, name, id));
@@ -546,7 +547,7 @@ public abstract class BasePackConnection : BaseConnection {
 		if (headRefName != null && !refMap.ContainsKey(headRefName)) {
 			Ref headRef = refMap.Get(Constants.HEAD);
 			if (headRef != null) {
-				ObjectId headObj = headRef.GetObjectId();
+				ObjectId headObj = headRef.ObjectId;
 				headRef = new ObjectIdRef.PeeledNonTag(Ref.Storage.NETWORK, headRefName, headObj);
 				refMap.Put(headRefName, headRef);
 				headRef = new SymbolicRef(Constants.HEAD, headRef);
@@ -624,9 +625,11 @@ public abstract class BasePackConnection : BaseConnection {
 		}
 	}
 
-	public override string GetPeerUserAgent() {
-		string agent = remoteCapabilities.Get(GitProtocolConstants.OPTION_AGENT);
-		return agent != null ? agent : base.GetPeerUserAgent();
+	public override string PeerUserAgent {
+		get {
+			string agent = remoteCapabilities.Get(GitProtocolConstants.OPTION_AGENT);
+			return agent != null ? agent : base.PeerUserAgent;
+		}
 	}
 
 	private PackProtocolException DuplicateAdvertisement(string name) {

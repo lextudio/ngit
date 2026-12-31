@@ -127,18 +127,14 @@ public class DirCacheCheckout {
 	 *
 	 * @return a list of updated paths and smudgeFilterCommands
 	 */
-	public virtual Map<string, DirCacheCheckout.CheckoutMetadata> GetUpdated() {
-		return updated;
-	}
+	public virtual Map<string, DirCacheCheckout.CheckoutMetadata> Updated => updated;
 
 	/*
 	 * Get a list of conflicts created by this checkout
 	 *
 	 * @return a list of conflicts created by this checkout
 	 */
-	public virtual List<string> GetConflicts() {
-		return conflicts;
-	}
+	public virtual List<string> Conflicts => conflicts;
 
 	/*
 	 * Get list of paths of files which couldn't be deleted during last call to
@@ -152,18 +148,14 @@ public class DirCacheCheckout {
 	 *         the working tree these files have to be deleted by the callers of
 	 *         {@link org.eclipse.jgit.dircache.DirCacheCheckout}.
 	 */
-	public virtual List<string> GetToBeDeleted() {
-		return toBeDeleted;
-	}
+	public virtual List<string> ToBeDeleted => toBeDeleted;
 
 	/*
 	 * Get list of all files removed by this checkout
 	 *
 	 * @return a list of all files removed by this checkout
 	 */
-	public virtual List<string> GetRemoved() {
-		return new ArrayList<string>(removed);
-	}
+	public virtual List<string> Removed => new ArrayList<string>(removed);
 
 	/*
 	 * Constructs a DirCacheCeckout for merging and checking out two trees (HEAD
@@ -188,8 +180,8 @@ public class DirCacheCheckout {
 		this.headCommitTree = headCommitTree;
 		this.mergeCommitTree = mergeCommitTree;
 		this.workingTree = workingTree;
-		this.initialCheckout = !repo.IsBare() && !repo.GetIndexFile().Exists();
-		bool caseInsensitive = !repo.IsBare() && repo.IsWorkTreeCaseInsensitive();
+		this.initialCheckout = !repo.IsBare && !repo.IndexFile.Exists();
+		bool caseInsensitive = !repo.IsBare && repo.IsWorkTreeCaseInsensitive;
 		this.removed = caseInsensitive ? new TreeSet<string>(new ComparatorLambda<string>((a0_, a1_) => a0_.CompareToIgnoreCase(a1_))) : new TreeSet<string>();
 		this.existing = caseInsensitive ? new TreeSet<string>(new ComparatorLambda<string>((a0_, a1_) => a0_.CompareToIgnoreCase(a1_))) : null;
 	}
@@ -283,7 +275,7 @@ public class DirCacheCheckout {
 		workingTree.SetDirCacheIterator(walk, dciPos);
 		while (walk.Next()) {
 			ProcessEntry(walk.GetTree<CanonicalTreeParser>(0, typeof(CanonicalTreeParser)), walk.GetTree<CanonicalTreeParser>(1, typeof(CanonicalTreeParser)), walk.GetTree<DirCacheBuildIterator>(2, typeof(DirCacheBuildIterator)), walk.GetTree<WorkingTreeIterator>(3, typeof(WorkingTreeIterator)));
-			if (walk.IsSubtree()) {
+			if (walk.IsSubtree) {
 				walk.EnterSubtree();
 			}
 		}
@@ -314,7 +306,7 @@ public class DirCacheCheckout {
 		workingTree.SetDirCacheIterator(walk, dciPos);
 		while (walk.Next()) {
 			ProcessEntry(walk.GetTree<CanonicalTreeParser>(0, typeof(CanonicalTreeParser)), walk.GetTree<DirCacheBuildIterator>(1, typeof(DirCacheBuildIterator)), walk.GetTree<WorkingTreeIterator>(2, typeof(WorkingTreeIterator)));
-			if (walk.IsSubtree()) {
+			if (walk.IsSubtree) {
 				walk.EnterSubtree();
 			}
 		}
@@ -348,10 +340,10 @@ public class DirCacheCheckout {
 			// what's currently in the index and working-tree to that one
 			if (i == null) {
 				// The index entry is missing
-				if (f != null && !FileMode.TREE.Equals(f.GetEntryFileMode()) && !f.IsEntryIgnored()) {
+				if (f != null && !FileMode.TREE.Equals(f.EntryFileMode) && !f.IsEntryIgnored()) {
 					if (failOnConflict) {
 						// don't overwrite an untracked and not ignored file
-						conflicts.Add(walk.GetPathString());
+						conflicts.Add(walk.PathString);
 					}
 					else {
 						// failOnConflict is false. Putting something to conflicts
@@ -364,14 +356,14 @@ public class DirCacheCheckout {
 					Update(m);
 				}
 			}
-			else if (f == null || !m.IdEqual(i) || m.GetEntryRawMode() != i.GetEntryRawMode()) {
+			else if (f == null || !m.IdEqual(i) || m.EntryRawMode != i.EntryRawMode) {
 				// The working tree file is missing or the merge content differs
 				// from index content
 				Update(m);
 			}
-			else if (i.GetDirCacheEntry() != null) {
+			else if (i.DirCacheEntry != null) {
 				// The index contains a file (and not a folder)
-				if (f.IsModified(i.GetDirCacheEntry(), true, this.walk.GetObjectReader()) || i.GetDirCacheEntry().GetStage() != 0) {
+				if (f.IsModified(i.DirCacheEntry, true, this.walk.ObjectReader) || i.DirCacheEntry.Stage != 0) {
 					// The working tree file is dirty or the index contains a
 					// conflict
 					Update(m);
@@ -379,17 +371,17 @@ public class DirCacheCheckout {
 				else {
 					// update the timestamp of the index with the one from the
 					// file if not set, as we are sure to be in sync here.
-					DirCacheEntry entry = i.GetDirCacheEntry();
-					Instant mtime = entry.GetLastModifiedInstant();
+					DirCacheEntry entry = i.DirCacheEntry;
+					Instant mtime = entry.LastModifiedInstant;
 					if (mtime == null || mtime.Equals(Instant.EPOCH)) {
-						entry.SetLastModified(f.GetEntryLastModifiedInstant());
+						entry.SetLastModified(f.EntryLastModifiedInstant);
 					}
-					Keep(i.GetEntryPathString(), entry, f);
+					Keep(i.EntryPathString, entry, f);
 				}
 			}
 			else {
 				// The index contains a folder
-				Keep(i.GetEntryPathString(), i.GetDirCacheEntry(), f);
+				Keep(i.EntryPathString, i.DirCacheEntry, f);
 			}
 		}
 		else {
@@ -397,11 +389,11 @@ public class DirCacheCheckout {
 			// what's currently in the index and working tree
 			if (f != null) {
 				// There is a file/folder for that path in the working tree
-				if (walk.IsDirectoryFileConflict()) {
+				if (walk.IsDirectoryFileConflict) {
 					// We put it in conflicts. Even if failOnConflict is false
 					// this would cause the path to be deleted. Thats exactly what
 					// we want in this situation
-					conflicts.Add(walk.GetPathString());
+					conflicts.Add(walk.PathString);
 				}
 				else {
 					// No file/folder conflict exists. All entries are files or
@@ -410,8 +402,8 @@ public class DirCacheCheckout {
 						// ... and the working tree contained a file or folder
 						// -> add it to the removed set and remove it from
 						// conflicts set
-						Remove(i.GetEntryPathString());
-						conflicts.Remove(i.GetEntryPathString());
+						Remove(i.EntryPathString);
+						conflicts.Remove(i.EntryPathString);
 					}
 					else {
 						// untracked file, neither contained in tree to merge
@@ -459,9 +451,9 @@ public class DirCacheCheckout {
 			finally {
 				if (performingCheckout) {
 					Set<string> touched = new HashSet<string>(conflicts);
-					touched.AddAll(GetUpdated().KeySet());
+					touched.AddAll(Updated.KeySet());
 					touched.AddAll(kept);
-					WorkingTreeModifiedEvent @event = new WorkingTreeModifiedEvent(touched, GetRemoved());
+					WorkingTreeModifiedEvent @event = new WorkingTreeModifiedEvent(touched, Removed);
 					if (!@event.IsEmpty()) {
 						repo.FireEvent<WorkingTreeModifiedListener>(@event);
 					}
@@ -472,7 +464,7 @@ public class DirCacheCheckout {
 
 	private bool DoCheckout() {
 		toBeDeleted.Clear();
-		using (ObjectReader objectReader = repo.GetObjectDatabase().NewReader())
+		using (ObjectReader objectReader = repo.ObjectDatabase.NewReader())
 		{
 			checkout = new global::NGit.Dircache.Checkout(repo, null);
 			if (headCommitTree != null) {
@@ -507,26 +499,26 @@ public class DirCacheCheckout {
 			Iterator<string> iter = removed.DescendingIterator();
 			while (iter.HasNext()) {
 				string r = iter.Next();
-				file = new File(repo.GetWorkTree(), r);
-				if (!file.Delete() && repo.GetFS().Exists(file)) {
+				file = new File(repo.WorkTree, r);
+				if (!file.Delete() && repo.FS.Exists(file)) {
 					// The list of stuff to delete comes from the index
 					// which will only contain a directory if it is
 					// a submodule, in which case we shall not attempt
 					// to delete it. A submodule is not empty, so it
 					// is safe to check this after a failed delete.
-					if (!repo.GetFS().IsDirectory(file)) {
+					if (!repo.FS.IsDirectory(file)) {
 						iter.Remove();
 						toBeDeleted.Add(r);
 					}
 				}
 				else {
 					if (last != null && !IsSamePrefix(r, last)) {
-						RemoveEmptyParents(new File(repo.GetWorkTree(), last));
+						RemoveEmptyParents(new File(repo.WorkTree, last));
 					}
 					last = r;
 				}
 				monitor.Update(1);
-				if (monitor.IsCancelled()) {
+				if (monitor.IsCancelled) {
 					throw new CanceledException(MessageFormat.Format(JGitText.Get().operationCanceled, JGitText.Get().checkingOutFiles));
 				}
 			}
@@ -541,7 +533,7 @@ public class DirCacheCheckout {
 					string path = e.GetKey();
 					DirCacheCheckout.CheckoutMetadata meta = e.GetValue();
 					DirCacheEntry entry = dc.GetEntry(path);
-					if (FileMode.GITLINK.Equals(entry.GetRawMode())) {
+					if (FileMode.GITLINK.Equals(entry.RawMode)) {
 						checkout.CheckoutGitlink(entry, path);
 					}
 					else {
@@ -549,7 +541,7 @@ public class DirCacheCheckout {
 					}
 					e = null;
 					monitor.Update(1);
-					if (monitor.IsCancelled()) {
+					if (monitor.IsCancelled) {
 						throw new CanceledException(MessageFormat.Format(JGitText.Get().operationCanceled, JGitText.Get().checkingOutFiles));
 					}
 				}
@@ -572,12 +564,12 @@ public class DirCacheCheckout {
 				// tree
 				int entryIdx = dc.FindEntry(conflict);
 				if (entryIdx >= 0) {
-					while (entryIdx < dc.GetEntryCount()) {
+					while (entryIdx < dc.EntryCount) {
 						DirCacheEntry entry = dc.GetEntry(entryIdx);
-						if (!entry.GetPathString().Equals(conflict)) {
+						if (!entry.PathString.Equals(conflict)) {
 							break;
 						}
-						if (entry.GetStage() == DirCacheEntry.STAGE_3) {
+						if (entry.Stage == DirCacheEntry.STAGE_3) {
 							checkout.DoCheckout(entry, null, objectReader, conflict);
 							break;
 						}
@@ -585,7 +577,7 @@ public class DirCacheCheckout {
 					}
 				}
 				monitor.Update(1);
-				if (monitor.IsCancelled()) {
+				if (monitor.IsCancelled) {
 					throw new CanceledException(MessageFormat.Format(JGitText.Get().operationCanceled, JGitText.Get().checkingOutFiles));
 				}
 			}
@@ -606,7 +598,7 @@ public class DirCacheCheckout {
 
 	private void RemoveEmptyParents(File f) {
 		File parentFile = f.GetParentFile();
-		while (parentFile != null && !parentFile.Equals(repo.GetWorkTree())) {
+		while (parentFile != null && !parentFile.Equals(repo.WorkTree)) {
 			if (!parentFile.Delete()) {
 				break;
 			}
@@ -653,14 +645,14 @@ public class DirCacheCheckout {
 	 *             if an IO error occurred
 	 */
 	internal virtual void ProcessEntry(CanonicalTreeParser h, CanonicalTreeParser m, DirCacheBuildIterator i, WorkingTreeIterator f) {
-		DirCacheEntry dce = i != null ? i.GetDirCacheEntry() : null;
-		string name = walk.GetPathString();
+		DirCacheEntry dce = i != null ? i.DirCacheEntry : null;
+		string name = walk.PathString;
 		if (m != null) {
 			CheckValidPath(m);
 		}
 		if (i == null && m == null && h == null) {
 			// File/Directory conflict case #20
-			if (walk.IsDirectoryFileConflict()) {
+			if (walk.IsDirectoryFileConflict) {
 				Conflict(name, null, null, null);
 			}
 			// file only exists in working tree -> ignore it
@@ -669,9 +661,9 @@ public class DirCacheCheckout {
 		ObjectId iId = (i == null ? null : i.GetEntryObjectId());
 		ObjectId mId = (m == null ? null : m.GetEntryObjectId());
 		ObjectId hId = (h == null ? null : h.GetEntryObjectId());
-		FileMode iMode = (i == null ? null : i.GetEntryFileMode());
-		FileMode mMode = (m == null ? null : m.GetEntryFileMode());
-		FileMode hMode = (h == null ? null : h.GetEntryFileMode());
+		FileMode iMode = (i == null ? null : i.EntryFileMode);
+		FileMode mMode = (m == null ? null : m.EntryFileMode);
+		FileMode hMode = (h == null ? null : h.EntryFileMode);
 		/*
 		 * <pre>
 		 *  File/Directory conflicts:
@@ -807,7 +799,7 @@ public class DirCacheCheckout {
 			case 0xFFD:
 				// 12 13 14
 				if (EqualIdAndMode(hId, hMode, iId, iMode)) {
-					if (f != null && f.IsModified(dce, true, this.walk.GetObjectReader())) {
+					if (f != null && f.IsModified(dce, true, this.walk.ObjectReader)) {
 						Conflict(name, dce, h, m);
 					}
 					else {
@@ -837,7 +829,7 @@ public class DirCacheCheckout {
 		if ((ffMask & 0x222) == 0) {
 			// HEAD, MERGE and index don't contain a file (e.g. all contain a
 			// folder)
-			if (f == null || FileMode.TREE.Equals(f.GetEntryFileMode())) {
+			if (f == null || FileMode.TREE.Equals(f.EntryFileMode)) {
 				// the workingtree entry doesn't exist or also contains a folder
 				// -> no problem
 				return;
@@ -850,7 +842,7 @@ public class DirCacheCheckout {
 			}
 			return;
 		}
-		if ((ffMask == 0x00F) && f != null && FileMode.TREE.Equals(f.GetEntryFileMode())) {
+		if ((ffMask == 0x00F) && f != null && FileMode.TREE.Equals(f.EntryFileMode)) {
 			// File/Directory conflict case #20
 			Conflict(name, null, h, m);
 			return;
@@ -864,7 +856,7 @@ public class DirCacheCheckout {
 				if (!FileMode.GITLINK.Equals(mMode)) {
 					// a dirty worktree: the index is empty but we have a
 					// workingtree-file
-					if (mId == null || !EqualIdAndMode(mId, mMode, f.GetEntryObjectId(), f.GetEntryFileMode())) {
+					if (mId == null || !EqualIdAndMode(mId, mMode, f.GetEntryObjectId(), f.EntryFileMode)) {
 						Conflict(name, null, h, m);
 						return;
 					}
@@ -932,12 +924,12 @@ public class DirCacheCheckout {
 					// Merge contains nothing or the same as Index
 					// Nothing in Head
 					// Something in Index
-					if (m == null && walk.IsDirectoryFileConflict()) {
+					if (m == null && walk.IsDirectoryFileConflict) {
 						// Nothing in Merge and current path is part of
 						// File/Folder conflict
 						// Nothing in Head
 						// Something in Index
-						if (dce != null && (f == null || f.IsModified(dce, true, this.walk.GetObjectReader()))) {
+						if (dce != null && (f == null || f.IsModified(dce, true, this.walk.ObjectReader))) {
 							Conflict(name, dce, h, m);
 						}
 						else {
@@ -983,13 +975,13 @@ public class DirCacheCheckout {
 						// Something different from a submodule in Index
 						// Nothing in Merge
 						// Something in Head
-						if (f != null && f.IsModified(dce, true, this.walk.GetObjectReader())) {
+						if (f != null && f.IsModified(dce, true, this.walk.ObjectReader)) {
 							// file is dirty
 							// Index contains the same as Head
 							// Something different from a submodule in Index
 							// Nothing in Merge
 							// Something in Head
-							if (!FileMode.TREE.Equals(f.GetEntryFileMode()) && FileMode.TREE.Equals(iMode)) {
+							if (!FileMode.TREE.Equals(f.EntryFileMode) && FileMode.TREE.Equals(iMode)) {
 								// The workingtree contains a file and the index semantically contains a folder.
 								// Git considers the workingtree file as untracked. Just keep the untracked file.
 								return;
@@ -1031,7 +1023,7 @@ public class DirCacheCheckout {
 					// Head contains the same as Index. Merge differs
 					// Something in Merge
 					// For submodules just update the index with the new SHA-1
-					if (dce != null && FileMode.GITLINK.Equals(dce.GetFileMode())) {
+					if (dce != null && FileMode.GITLINK.Equals(dce.FileMode)) {
 						// Index and Head contain the same submodule. Merge
 						// differs
 						// Something in Merge
@@ -1041,7 +1033,7 @@ public class DirCacheCheckout {
 						// file content
 						Update(1, name, mId, mMode);
 					}
-					else if (dce != null && (f != null && f.IsModified(dce, true, this.walk.GetObjectReader()))) {
+					else if (dce != null && (f != null && f.IsModified(dce, true, this.walk.ObjectReader))) {
 						// File exists and is dirty
 						// Head and Index don't contain a submodule
 						// Head contains the same as Index. Merge differs
@@ -1099,19 +1091,19 @@ public class DirCacheCheckout {
 		conflicts.Add(path);
 		DirCacheEntry entry;
 		if (e != null) {
-			entry = new DirCacheEntry(e.GetPathString(), DirCacheEntry.STAGE_1);
+			entry = new DirCacheEntry(e.PathString, DirCacheEntry.STAGE_1);
 			entry.CopyMetaData(e, true);
 			builder.Add(entry);
 		}
-		if (h != null && !FileMode.TREE.Equals(h.GetEntryFileMode())) {
-			entry = new DirCacheEntry(h.GetEntryPathString(), DirCacheEntry.STAGE_2);
-			entry.SetFileMode(h.GetEntryFileMode());
+		if (h != null && !FileMode.TREE.Equals(h.EntryFileMode)) {
+			entry = new DirCacheEntry(h.EntryPathString, DirCacheEntry.STAGE_2);
+			entry.FileMode = h.EntryFileMode;
 			entry.SetObjectId(h.GetEntryObjectId());
 			builder.Add(entry);
 		}
-		if (m != null && !FileMode.TREE.Equals(m.GetEntryFileMode())) {
-			entry = new DirCacheEntry(m.GetEntryPathString(), DirCacheEntry.STAGE_3);
-			entry.SetFileMode(m.GetEntryFileMode());
+		if (m != null && !FileMode.TREE.Equals(m.EntryFileMode)) {
+			entry = new DirCacheEntry(m.EntryPathString, DirCacheEntry.STAGE_3);
+			entry.FileMode = m.EntryFileMode;
 			entry.SetObjectId(m.GetEntryObjectId());
 			builder.Add(entry);
 		}
@@ -1121,16 +1113,16 @@ public class DirCacheCheckout {
 		if (e == null) {
 			return;
 		}
-		if (!FileMode.TREE.Equals(e.GetFileMode())) {
+		if (!FileMode.TREE.Equals(e.FileMode)) {
 			builder.Add(e);
 		}
 		if (existing != null) {
 			existing.Add(path);
 		}
 		if (force) {
-			if (f == null || f.IsModified(e, true, walk.GetObjectReader())) {
+			if (f == null || f.IsModified(e, true, walk.ObjectReader)) {
 				kept.Add(path);
-				checkout.DoCheckout(e, new DirCacheCheckout.CheckoutMetadata(walk.GetEolStreamType(TreeWalk.OperationType.CHECKOUT_OP), walk.GetFilterCommand(Constants.ATTR_FILTER_TYPE_SMUDGE)), walk.GetObjectReader(), path);
+				checkout.DoCheckout(e, new DirCacheCheckout.CheckoutMetadata(walk.GetEolStreamType(TreeWalk.OperationType.CHECKOUT_OP), walk.GetFilterCommand(Constants.ATTR_FILTER_TYPE_SMUDGE)), walk.ObjectReader, path);
 			}
 		}
 	}
@@ -1140,7 +1132,7 @@ public class DirCacheCheckout {
 	}
 
 	private void Update(CanonicalTreeParser tree) {
-		Update(0, tree.GetEntryPathString(), tree.GetEntryObjectId(), tree.GetEntryFileMode());
+		Update(0, tree.EntryPathString, tree.GetEntryObjectId(), tree.EntryFileMode);
 	}
 
 	private void Update(int index, string path, ObjectId mId, FileMode mode) {
@@ -1148,7 +1140,7 @@ public class DirCacheCheckout {
 			updated.Put(path, new DirCacheCheckout.CheckoutMetadata(walk.GetCheckoutEolStreamType(index), walk.GetSmudgeCommand(index)));
 			DirCacheEntry entry = new DirCacheEntry(path, DirCacheEntry.STAGE_0);
 			entry.SetObjectId(mId);
-			entry.SetFileMode(mode);
+			entry.FileMode = mode;
 			builder.Add(entry);
 		}
 	}
@@ -1190,7 +1182,7 @@ public class DirCacheCheckout {
 	private void CleanUpConflicts() {
 		// TODO: couldn't we delete unsaved worktree content here?
 		foreach (string c in conflicts) {
-			File conflict = new File(repo.GetWorkTree(), c);
+			File conflict = new File(repo.WorkTree, c);
 			if (!conflict.Delete()) {
 				throw new CheckoutConflictException(MessageFormat.Format(JGitText.Get().cannotDeleteFile, c));
 			}
@@ -1217,8 +1209,8 @@ public class DirCacheCheckout {
 			FileTreeIterator fti = new FileTreeIterator(repo);
 			tw.AddTree(fti);
 			fti.SetDirCacheIterator(tw, dciPos);
-			tw.SetRecursive(true);
-			tw.SetFilter(PathFilter.Create(path));
+			tw.IsRecursive = true;
+			tw.Filter = PathFilter.Create(path);
 			DirCacheIterator dcIt;
 			WorkingTreeIterator wtIt;
 			while (tw.Next()) {
@@ -1227,7 +1219,7 @@ public class DirCacheCheckout {
 				if (dcIt == null || wtIt == null) {
 					return true;
 				}
-				if (wtIt.IsModified(dcIt.GetDirCacheEntry(), true, this.walk.GetObjectReader())) {
+				if (wtIt.IsModified(dcIt.DirCacheEntry, true, this.walk.ObjectReader)) {
 					return true;
 				}
 			}
@@ -1264,15 +1256,15 @@ public class DirCacheCheckout {
 		{
 			tw.AddTree(new DirCacheIterator(dc));
 			tw.AddTree(tree);
-			tw.SetRecursive(true);
-			tw.SetFilter(PathFilter.Create(path));
+			tw.IsRecursive = true;
+			tw.Filter = PathFilter.Create(path);
 			while (tw.Next()) {
 				AbstractTreeIterator dcIt = tw.GetTree<DirCacheIterator>(0, typeof(DirCacheIterator));
 				AbstractTreeIterator treeIt = tw.GetTree<AbstractTreeIterator>(1, typeof(AbstractTreeIterator));
 				if (dcIt == null || treeIt == null) {
 					return true;
 				}
-				if (dcIt.GetEntryRawMode() != treeIt.GetEntryRawMode()) {
+				if (dcIt.EntryRawMode != treeIt.EntryRawMode) {
 					return true;
 				}
 				if (!dcIt.GetEntryObjectId().Equals(treeIt.GetEntryObjectId())) {
@@ -1374,7 +1366,7 @@ public class DirCacheCheckout {
 		if (checkoutMetadata.eolStreamType != null) {
 			nonNullEolStreamType = checkoutMetadata.eolStreamType;
 		}
-		else if (opt.GetAutoCRLF() == CoreConfig.AutoCRLF.TRUE) {
+		else if (opt.AutoCRLF == CoreConfig.AutoCRLF.TRUE) {
 			nonNullEolStreamType = CoreConfig.EolStreamType.AUTO_CRLF;
 		}
 		else {
@@ -1401,11 +1393,11 @@ public class DirCacheCheckout {
 
 	// Run an external filter command
 	private static void RunExternalFilterCommand(Repository repo, string path, DirCacheCheckout.CheckoutMetadata checkoutMetadata, DirCacheCheckout.StreamSupplier inputStream, OutputStream channel) {
-		FS fs = repo.GetFS();
+		FS fs = repo.FS;
 		ProcessBuilder filterProcessBuilder = fs.RunInShell(checkoutMetadata.smudgeFilterCommand, new string[0]);
-		filterProcessBuilder.Directory(repo.GetWorkTree());
-		filterProcessBuilder.Environment().Put(Constants.GIT_DIR_KEY, repo.GetDirectory().GetAbsolutePath());
-		filterProcessBuilder.Environment().Put(Constants.GIT_COMMON_DIR_KEY, repo.GetCommonDirectory().GetAbsolutePath());
+		filterProcessBuilder.Directory(repo.WorkTree);
+		filterProcessBuilder.Environment().Put(Constants.GIT_DIR_KEY, repo.Directory.GetAbsolutePath());
+		filterProcessBuilder.Environment().Put(Constants.GIT_COMMON_DIR_KEY, repo.CommonDirectory.GetAbsolutePath());
 		FS.ExecutionResult result;
 		int rc;
 		try {
@@ -1414,9 +1406,9 @@ public class DirCacheCheckout {
 			{
 				result = fs.Execute(filterProcessBuilder, @in);
 			}
-			rc = result.GetRc();
+			rc = result.Rc;
 			if (rc == 0) {
-				result.GetStdout().WriteTo(channel, NullProgressMonitor.INSTANCE);
+				result.Stdout.WriteTo(channel, NullProgressMonitor.INSTANCE);
 			}
 		}
 		catch (System.IO.IOException e) {
@@ -1426,7 +1418,7 @@ public class DirCacheCheckout {
 			throw new System.IO.IOException(Throwables.TextOf(new FilterFailedException(e, checkoutMetadata.smudgeFilterCommand, path)), new FilterFailedException(e, checkoutMetadata.smudgeFilterCommand, path));
 		}
 		if (rc != 0) {
-			throw new System.IO.IOException(Throwables.TextOf(new FilterFailedException(rc, checkoutMetadata.smudgeFilterCommand, path, result.GetStdout().ToByteArray(MAX_EXCEPTION_TEXT_SIZE), result.GetStderr().ToString(MAX_EXCEPTION_TEXT_SIZE))), new FilterFailedException(rc, checkoutMetadata.smudgeFilterCommand, path, result.GetStdout().ToByteArray(MAX_EXCEPTION_TEXT_SIZE), result.GetStderr().ToString(MAX_EXCEPTION_TEXT_SIZE)));
+			throw new System.IO.IOException(Throwables.TextOf(new FilterFailedException(rc, checkoutMetadata.smudgeFilterCommand, path, result.Stdout.ToByteArray(MAX_EXCEPTION_TEXT_SIZE), result.Stderr.ToString(MAX_EXCEPTION_TEXT_SIZE))), new FilterFailedException(rc, checkoutMetadata.smudgeFilterCommand, path, result.Stdout.ToByteArray(MAX_EXCEPTION_TEXT_SIZE), result.Stderr.ToString(MAX_EXCEPTION_TEXT_SIZE)));
 		}
 	}
 
@@ -1463,20 +1455,20 @@ public class DirCacheCheckout {
 	}
 
 	private static void CheckValidPath(CanonicalTreeParser t) {
-		ObjectChecker chk = (new ObjectChecker()).SetSafeForWindows(SystemReader.GetInstance().IsWindows()).SetSafeForMacOS(SystemReader.GetInstance().IsMacOS());
-		for (CanonicalTreeParser i = t; i != null; i = i.GetParent()) {
+		ObjectChecker chk = (new ObjectChecker()).SetSafeForWindows(SystemReader.GetInstance().IsWindows).SetSafeForMacOS(SystemReader.GetInstance().IsMacOS);
+		for (CanonicalTreeParser i = t; i != null; i = i.Parent) {
 			CheckValidPathSegment(chk, i);
 		}
 	}
 
 	private static void CheckValidPathSegment(ObjectChecker chk, CanonicalTreeParser t) {
 		try {
-			int ptr = t.GetNameOffset();
-			int end = ptr + t.GetNameLength();
-			chk.CheckPathSegment(t.GetEntryPathBuffer(), ptr, end);
+			int ptr = t.NameOffset;
+			int end = ptr + t.NameLength;
+			chk.CheckPathSegment(t.EntryPathBuffer, ptr, end);
 		}
 		catch (CorruptObjectException err) {
-			string path = t.GetEntryPathString();
+			string path = t.EntryPathString;
 			InvalidPathException i = new InvalidPathException(path);
 			i.InitCause(err);
 			throw i;

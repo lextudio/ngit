@@ -81,9 +81,7 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 	 * @return the parent of this tree parser.
 	 * @deprecated internal use only
 	 */
-	public virtual CanonicalTreeParser GetParent() {
-		return (CanonicalTreeParser)parent;
-	}
+	public virtual CanonicalTreeParser Parent => (CanonicalTreeParser)parent;
 
 	/*
 	 * Reset this parser to walk through the given tree data.
@@ -171,7 +169,7 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 	 *             a loose object or pack file could not be read.
 	 */
 	public virtual void Reset(ObjectReader reader, AnyObjectId id) {
-		Reset(reader.Open(id, Constants.OBJ_TREE).GetCachedBytes());
+		Reset(reader.Open(id, Constants.OBJ_TREE).CachedBytes);
 	}
 
 	public override CanonicalTreeParser CreateSubtreeIterator(ObjectReader reader, MutableObjectId idBuffer) {
@@ -349,7 +347,7 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 		if (attributesNode == null) {
 			attributesNode = FindAttributes(reader);
 		}
-		return attributesNode.GetRules().IsEmpty() ? null : attributesNode;
+		return attributesNode.Rules.IsEmpty() ? null : attributesNode;
 	}
 
 	private AttributesNode FindAttributes(ObjectReader reader) {
@@ -367,7 +365,7 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 		{
 			r.Parse(@in);
 		}
-		return r.GetRules().IsEmpty() ? NoAttributes() : r;
+		return r.Rules.IsEmpty() ? NoAttributes() : r;
 	}
 
 	private static AttributesNode NoAttributes() {

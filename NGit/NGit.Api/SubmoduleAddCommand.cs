@@ -19,7 +19,6 @@ using JGitText = NGit.Internal.JGitText;
 using NoFilepatternException = NGit.Api.Errors.NoFilepatternException;
 using PathFilter = NGit.Treewalk.Filter.PathFilter;
 using ProgressMonitor = NGit.ProgressMonitor;
-using Repository = NGit.Repository;
 using StoredConfig = NGit.StoredConfig;
 using SubmoduleValidator = NGit.Internal.Submodule.SubmoduleValidator;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
@@ -36,7 +35,7 @@ using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
  *      "http://www.kernel.org/pub/software/scm/git/docs/git-submodule.html"
  *      >Git documentation about submodules</a>
  */
-public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, Repository> {
+public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, global::NGit.Repository> {
 	private string name;
 
 	private string path;
@@ -51,7 +50,7 @@ public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, Reposit
 	 * @param repo
 	 *            a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	public SubmoduleAddCommand(Repository repo) : base(repo) {
+	public SubmoduleAddCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -130,7 +129,7 @@ public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, Reposit
 	 * instance. It is recommended to call this method as soon as you don't need
 	 * a reference to this {@code Repository} instance anymore.
 	 */
-	public override Repository Call() {
+	public override global::NGit.Repository Call() {
 		CheckCallable();
 		if (path == null || path.Length == 0) {
 			throw new System.ArgumentException(JGitText.Get().pathNotConfigured);
@@ -166,7 +165,7 @@ public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, Reposit
 			throw new JGitInternalException(e.Message, e);
 		}
 		try {
-			SubmoduleValidator.AssertPathInTree(repo.GetWorkTree(), path);
+			SubmoduleValidator.AssertPathInTree(repo.WorkTree, path);
 		}
 		catch (SubmoduleValidator.SubmoduleValidationException e) {
 			throw new System.ArgumentException(e.Message);
@@ -179,16 +178,16 @@ public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, Reposit
 		CloneCommand clone = Git.CloneRepository();
 		Configure<CloneCommand, Git>(clone);
 		clone.SetDirectory(moduleDirectory);
-		clone.SetGitDir(new File(new File(repo.GetCommonDirectory(), Constants.MODULES), path));
+		clone.SetGitDir(new File(new File(repo.CommonDirectory, Constants.MODULES), path));
 		clone.SetRelativePaths(true);
 		clone.SetURI(resolvedUri);
 		if (monitor != null) {
 			clone.SetProgressMonitor(monitor);
 		}
-		Repository subRepo = null;
+		global::NGit.Repository subRepo = null;
 		using (Git git = clone.Call())
 		{
-			subRepo = git.GetRepository();
+			subRepo = git.Repository;
 			subRepo.IncrementOpen();
 		}
 		// Save submodule URL to parent repository's config
@@ -201,7 +200,7 @@ public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, Reposit
 			throw new JGitInternalException(e.Message, e);
 		}
 		// Save path and URL to parent repository's .gitmodules file
-		FileBasedConfig modulesConfig = new FileBasedConfig(new File(repo.GetWorkTree(), Constants.DOT_GIT_MODULES), repo.GetFS());
+		FileBasedConfig modulesConfig = new FileBasedConfig(new File(repo.WorkTree, Constants.DOT_GIT_MODULES), repo.FS);
 		try {
 			modulesConfig.Load();
 			modulesConfig.SetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, name, ConfigConstants.CONFIG_KEY_PATH, path);

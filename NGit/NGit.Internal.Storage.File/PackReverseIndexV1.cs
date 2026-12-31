@@ -42,7 +42,7 @@ internal sealed class PackReverseIndexV1 : PackReverseIndex {
 	 * reverse index. Allow lazy loading so that the parsing of the forward and
 	 * reverse indices could happen in parallel.
 	 */
-	private readonly PackBitmapIndex.SupplierWithIOException<PackIndex> packIndexSupplier;
+	private readonly PackBitmapIndex.SupplierWithIOException<global::NGit.Internal.Storage.File.PackIndex> packIndexSupplier;
 
 	private int objectCount;
 
@@ -50,9 +50,9 @@ internal sealed class PackReverseIndexV1 : PackReverseIndex {
 
 	private int[] indexPositionsSortedByOffset;
 
-	private PackIndex packIndex;
+	private global::NGit.Internal.Storage.File.PackIndex packIndex;
 
-	internal PackReverseIndexV1(DigestInputStream inputStream, long objectCount, PackBitmapIndex.SupplierWithIOException<PackIndex> packIndexSupplier) {
+	internal PackReverseIndexV1(DigestInputStream inputStream, long objectCount, PackBitmapIndex.SupplierWithIOException<global::NGit.Internal.Storage.File.PackIndex> packIndexSupplier) {
 		try {
 			this.objectCount = JavaMath.ToIntExact(objectCount);
 		}
@@ -79,8 +79,8 @@ internal sealed class PackReverseIndexV1 : PackReverseIndex {
 	}
 
 	public void VerifyPackChecksum(string packFilePath) {
-		if (!Arrays.Equals(packChecksum, GetPackIndex().GetChecksum())) {
-			throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packChecksumMismatch, packFilePath, PackExt.INDEX.GetExtension(), Hex.ToHexString(GetPackIndex().GetChecksum()), PackExt.REVERSE_INDEX.GetExtension(), Hex.ToHexString(packChecksum)));
+		if (!Arrays.Equals(packChecksum, PackIndex.Checksum)) {
+			throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packChecksumMismatch, packFilePath, PackExt.INDEX.Extension, Hex.ToHexString(PackIndex.Checksum), PackExt.REVERSE_INDEX.Extension, Hex.ToHexString(packChecksum)));
 		}
 	}
 
@@ -108,7 +108,7 @@ internal sealed class PackReverseIndexV1 : PackReverseIndex {
 			return null;
 		}
 		int forwardPosition = FindForwardPositionByReversePosition(reversePosition);
-		return GetPackIndex().GetObjectId(forwardPosition);
+		return PackIndex.GetObjectId(forwardPosition);
 	}
 
 	public long FindNextOffset(long offset, long maxOffset) {
@@ -127,11 +127,11 @@ internal sealed class PackReverseIndexV1 : PackReverseIndex {
 	}
 
 	public ObjectId FindObjectByPosition(int position) {
-		return GetPackIndex().GetObjectId(FindForwardPositionByReversePosition(position));
+		return PackIndex.GetObjectId(FindForwardPositionByReversePosition(position));
 	}
 
 	private long FindOffsetByReversePosition(int position) {
-		return GetPackIndex().GetOffset(FindForwardPositionByReversePosition(position));
+		return PackIndex.GetOffset(FindForwardPositionByReversePosition(position));
 	}
 
 	private int FindForwardPositionByReversePosition(int reversePosition) {
@@ -159,15 +159,17 @@ internal sealed class PackReverseIndexV1 : PackReverseIndex {
 		return -1;
 	}
 
-	private PackIndex GetPackIndex() {
-		if (packIndex == null) {
-			try {
-				packIndex = packIndexSupplier.Get();
+	private global::NGit.Internal.Storage.File.PackIndex PackIndex {
+		get {
+			if (packIndex == null) {
+				try {
+					packIndex = packIndexSupplier.Get();
+				}
+				catch (System.IO.IOException e) {
+					throw new UncheckedIOException(e);
+				}
 			}
-			catch (System.IO.IOException e) {
-				throw new UncheckedIOException(e);
-			}
+			return packIndex;
 		}
-		return packIndex;
 	}
 }

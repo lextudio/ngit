@@ -181,15 +181,13 @@ public class ReftableCompactor {
 	 *
 	 * @return statistics of the last written reftable.
 	 */
-	public virtual ReftableWriter.Stats GetStats() {
-		return stats;
-	}
+	public virtual ReftableWriter.Stats Stats => stats;
 
 	private void MergeRefs(MergedReftable mr) {
 		using (RefCursor rc = mr.AllRefs())
 		{
 			while (rc.Next()) {
-				writer.WriteRef(rc.GetRef(), rc.GetRef().GetUpdateIndex());
+				writer.WriteRef(rc.Ref, rc.Ref.UpdateIndex);
 			}
 		}
 	}
@@ -201,21 +199,21 @@ public class ReftableCompactor {
 		using (LogCursor lc = mr.AllLogs())
 		{
 			while (lc.Next()) {
-				long updateIndex = lc.GetUpdateIndex();
+				long updateIndex = lc.UpdateIndex;
 				if (updateIndex > reflogExpireMaxUpdateIndex || updateIndex < reflogExpireMinUpdateIndex) {
 					continue;
 				}
-				string refName = lc.GetRefName();
-				ReflogEntry log = lc.GetReflogEntry();
+				string refName = lc.RefName;
+				ReflogEntry log = lc.ReflogEntry;
 				if (log == null) {
 					if (includeDeletes) {
 						writer.DeleteLog(refName, updateIndex);
 					}
 					continue;
 				}
-				PersonIdent who = log.GetWho();
-				if (who.GetWhenAsInstant().CompareTo(reflogExpireOldestReflogTime) >= 0) {
-					writer.WriteLog(refName, updateIndex, who, log.GetOldId(), log.GetNewId(), log.GetComment());
+				PersonIdent who = log.Who;
+				if (who.WhenAsInstant.CompareTo(reflogExpireOldestReflogTime) >= 0) {
+					writer.WriteLog(refName, updateIndex, who, log.OldId, log.NewId, log.Comment);
 				}
 			}
 		}

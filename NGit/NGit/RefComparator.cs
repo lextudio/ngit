@@ -48,7 +48,7 @@ public class RefComparator : Comparator<Ref> {
 	 * @return standard Comparator result of &lt; 0, 0, &gt; 0.
 	 */
 	public static int CompareTo(Ref o1, string o2) {
-		return o1.GetName().CompareToOrdinal(o2);
+		return o1.Name.CompareToOrdinal(o2);
 	}
 
 	/*
@@ -61,6 +61,6 @@ public class RefComparator : Comparator<Ref> {
 	 * @return standard Comparator result of &lt; 0, 0, &gt; 0.
 	 */
 	public static int CompareTo(Ref o1, Ref o2) {
-		return o1.GetName().CompareToOrdinal(o2.GetName());
+		return o1.Name.CompareToOrdinal(o2.Name);
 	}
 }

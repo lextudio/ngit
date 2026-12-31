@@ -39,8 +39,8 @@ public class Status {
 	 */
 	public Status(IndexDiff diff) {
 		this.diff = diff;
-		hasUncommittedChanges = !diff.GetAdded().IsEmpty() || !diff.GetChanged().IsEmpty() || !diff.GetRemoved().IsEmpty() || !diff.GetMissing().IsEmpty() || !diff.GetModified().IsEmpty() || !diff.GetConflicting().IsEmpty();
-		clean = !hasUncommittedChanges && diff.GetUntracked().IsEmpty();
+		hasUncommittedChanges = !diff.Added.IsEmpty() || !diff.Changed.IsEmpty() || !diff.Removed.IsEmpty() || !diff.Missing.IsEmpty() || !diff.Modified.IsEmpty() || !diff.Conflicting.IsEmpty();
+		clean = !hasUncommittedChanges && diff.Untracked.IsEmpty();
 	}
 
 	/*
@@ -50,9 +50,7 @@ public class Status {
 	 *         the index, and the current HEAD, {@code false} if differences do
 	 *         exist
 	 */
-	public virtual bool IsClean() {
-		return clean;
-	}
+	public virtual bool IsClean => clean;
 
 	/*
 	 * Whether there are uncommitted changes
@@ -70,9 +68,7 @@ public class Status {
 	 * @return list of files added to the index, not in HEAD (e.g. what you get
 	 *         if you call {@code git add ...} on a newly created file)
 	 */
-	public virtual Set<string> GetAdded() {
-		return Collections.UnmodifiableSet<string>(diff.GetAdded());
-	}
+	public virtual Set<string> Added => Collections.UnmodifiableSet<string>(diff.Added);
 
 	/*
 	 * Get changed files from HEAD to index
@@ -80,9 +76,7 @@ public class Status {
 	 * @return list of files changed from HEAD to index (e.g. what you get if
 	 *         you modify an existing file and call 'git add ...' on it)
 	 */
-	public virtual Set<string> GetChanged() {
-		return Collections.UnmodifiableSet<string>(diff.GetChanged());
-	}
+	public virtual Set<string> Changed => Collections.UnmodifiableSet<string>(diff.Changed);
 
 	/*
 	 * Get removed files
@@ -90,9 +84,7 @@ public class Status {
 	 * @return list of files removed from index, but in HEAD (e.g. what you get
 	 *         if you call 'git rm ...' on a existing file)
 	 */
-	public virtual Set<string> GetRemoved() {
-		return Collections.UnmodifiableSet<string>(diff.GetRemoved());
-	}
+	public virtual Set<string> Removed => Collections.UnmodifiableSet<string>(diff.Removed);
 
 	/*
 	 * Get missing files
@@ -100,9 +92,7 @@ public class Status {
 	 * @return list of files in index, but not filesystem (e.g. what you get if
 	 *         you call 'rm ...' on a existing file)
 	 */
-	public virtual Set<string> GetMissing() {
-		return Collections.UnmodifiableSet<string>(diff.GetMissing());
-	}
+	public virtual Set<string> Missing => Collections.UnmodifiableSet<string>(diff.Missing);
 
 	/*
 	 * Get modified files relative to the index
@@ -111,9 +101,7 @@ public class Status {
 	 *         you get if you modify an existing file without adding it to the
 	 *         index)
 	 */
-	public virtual Set<string> GetModified() {
-		return Collections.UnmodifiableSet<string>(diff.GetModified());
-	}
+	public virtual Set<string> Modified => Collections.UnmodifiableSet<string>(diff.Modified);
 
 	/*
 	 * Get untracked files
@@ -122,18 +110,14 @@ public class Status {
 	 *         what you get if you create a new file without adding it to the
 	 *         index)
 	 */
-	public virtual Set<string> GetUntracked() {
-		return Collections.UnmodifiableSet<string>(diff.GetUntracked());
-	}
+	public virtual Set<string> Untracked => Collections.UnmodifiableSet<string>(diff.Untracked);
 
 	/*
 	 * Get untracked folders
 	 *
 	 * @return set of directories that are not ignored, and not in the index.
 	 */
-	public virtual Set<string> GetUntrackedFolders() {
-		return Collections.UnmodifiableSet<string>(diff.GetUntrackedFolders());
-	}
+	public virtual Set<string> UntrackedFolders => Collections.UnmodifiableSet<string>(diff.UntrackedFolders);
 
 	/*
 	 * Get conflicting files
@@ -141,9 +125,7 @@ public class Status {
 	 * @return list of files that are in conflict. (e.g what you get if you
 	 *         modify file that was modified by someone else in the meantime)
 	 */
-	public virtual Set<string> GetConflicting() {
-		return Collections.UnmodifiableSet<string>(diff.GetConflicting());
-	}
+	public virtual Set<string> Conflicting => Collections.UnmodifiableSet<string>(diff.Conflicting);
 
 	/*
 	 * Get StageState of conflicting files
@@ -152,18 +134,14 @@ public class Status {
 	 *         {@link org.eclipse.jgit.lib.IndexDiff.StageState}.
 	 * @since 3.0
 	 */
-	public virtual Map<string, IndexDiff.StageState> GetConflictingStageState() {
-		return Collections.UnmodifiableMap<string, IndexDiff.StageState>(diff.GetConflictingStageStates());
-	}
+	public virtual Map<string, IndexDiff.StageState> ConflictingStageState => Collections.UnmodifiableMap<string, IndexDiff.StageState>(diff.ConflictingStageStates);
 
 	/*
 	 * Get ignored files which are not in the index
 	 *
 	 * @return set of files and folders that are ignored and not in the index.
 	 */
-	public virtual Set<string> GetIgnoredNotInIndex() {
-		return Collections.UnmodifiableSet<string>(diff.GetIgnoredNotInIndex());
-	}
+	public virtual Set<string> IgnoredNotInIndex => Collections.UnmodifiableSet<string>(diff.IgnoredNotInIndex);
 
 	/*
 	 * Get uncommitted changes, i.e. all files changed in the index or working
@@ -173,29 +151,31 @@ public class Status {
 	 *         either in the index or in the working tree.
 	 * @since 3.2
 	 */
-	public virtual Set<string> GetUncommittedChanges() {
-		Set<string> uncommittedChanges = new HashSet<string>();
-		uncommittedChanges.AddAll(diff.GetAdded());
-		uncommittedChanges.AddAll(diff.GetChanged());
-		uncommittedChanges.AddAll(diff.GetRemoved());
-		uncommittedChanges.AddAll(diff.GetMissing());
-		uncommittedChanges.AddAll(diff.GetModified());
-		uncommittedChanges.AddAll(diff.GetConflicting());
-		return uncommittedChanges;
+	public virtual Set<string> UncommittedChanges {
+		get {
+			Set<string> uncommittedChanges = new HashSet<string>();
+			uncommittedChanges.AddAll(diff.Added);
+			uncommittedChanges.AddAll(diff.Changed);
+			uncommittedChanges.AddAll(diff.Removed);
+			uncommittedChanges.AddAll(diff.Missing);
+			uncommittedChanges.AddAll(diff.Modified);
+			uncommittedChanges.AddAll(diff.Conflicting);
+			return uncommittedChanges;
+		}
 	}
 
 	public override string ToString() {
-		if (IsClean()) {
+		if (IsClean) {
 			return "Working tree is clean";
 		}
 		StringBuilder sb = new StringBuilder("Git Status [\n");
-		AppendSection(sb, "Added", diff.GetAdded());
-		AppendSection(sb, "Modified", diff.GetModified());
-		AppendSection(sb, "Removed", diff.GetRemoved());
-		AppendSection(sb, "Changed", diff.GetChanged());
-		AppendSection(sb, "Missing", diff.GetMissing());
-		AppendSection(sb, "Conflicting", diff.GetConflicting());
-		AppendSection(sb, "Untracked", diff.GetUntracked());
+		AppendSection(sb, "Added", diff.Added);
+		AppendSection(sb, "Modified", diff.Modified);
+		AppendSection(sb, "Removed", diff.Removed);
+		AppendSection(sb, "Changed", diff.Changed);
+		AppendSection(sb, "Missing", diff.Missing);
+		AppendSection(sb, "Conflicting", diff.Conflicting);
+		AppendSection(sb, "Untracked", diff.Untracked);
 		sb.Append("]");
 		return sb.ToString().TrimAscii();
 	}

@@ -177,9 +177,9 @@ public class DfsMidxWriter {
 					throw new System.IO.IOException("MIDX not supported to build new midx");
 					//$NON-NLS-1$
 				}
-				dataBuilder.AddPack(pack.GetPackDescription().GetPackName(), pack.GetPackIndex(ctx), new PackIndexMerger.ObjectTypeLookupLambda((offset) => pack.GetObjectType(ctx, offset)));
+				dataBuilder.AddPack(pack.PackDescription.PackName, pack.GetPackIndex(ctx), new PackIndexMerger.ObjectTypeLookupLambda((offset) => pack.GetObjectType(ctx, offset)));
 			}
-			List<DfsPackDescription> packDescs = packs.Stream().Map<DfsPackDescription>(new FunctionLambda<DfsPackFile, DfsPackDescription>((a0_) => a0_.GetPackDescription())).Collect<List<DfsPackDescription>, object>(Collectors.ToList<DfsPackDescription>());
+			List<DfsPackDescription> packDescs = packs.Stream().Map<DfsPackDescription>(new FunctionLambda<DfsPackFile, DfsPackDescription>((a0_) => a0_.PackDescription)).Collect<List<DfsPackDescription>, object>(Collectors.ToList<DfsPackDescription>());
 			return WriteMidx(pm, objdb, dataBuilder.Build(), packDescs, @base, packConfig);
 		}
 	}
@@ -217,18 +217,18 @@ public class DfsMidxWriter {
 			midxPackDesc.SetFileSize(PackExt.MULTI_PACK_INDEX, result.BytesWritten());
 			midxPackDesc.SetObjectCount(result.ObjectCount());
 			checksum = Base64.Decode(result.Checksum());
-			Map<string, DfsPackDescription> byName = packs.Stream().Collect<Map<string, DfsPackDescription>, object>(Collectors.ToMap<DfsPackDescription, string, DfsPackDescription>(new FunctionLambda<DfsPackDescription, string>((a0_) => a0_.GetPackName()), Function.Identity<DfsPackDescription>()));
+			Map<string, DfsPackDescription> byName = packs.Stream().Collect<Map<string, DfsPackDescription>, object>(Collectors.ToMap<DfsPackDescription, string, DfsPackDescription>(new FunctionLambda<DfsPackDescription, string>((a0_) => a0_.PackName), Function.Identity<DfsPackDescription>()));
 			List<DfsPackDescription> coveredPacks = result.PackNames().Stream().Map<DfsPackDescription>(new FunctionLambda<string, DfsPackDescription>((arg0) => byName.Get(arg0))).Collect<List<DfsPackDescription>, object>(Collectors.ToList<DfsPackDescription>());
 			midxPackDesc.SetCoveredPacks(coveredPacks);
 			if (@base != null) {
-				midxPackDesc.SetMultiPackIndexBase(@base);
+				midxPackDesc.MultiPackIndexBase = @base;
 			}
 		}
 		long timeWritingMidx = JavaSystem.CurrentTimeMillis() - writeMidxStart;
 		DfsMidxWriter.BitmapStats bitmapStats = DfsMidxWriter.BitmapStats.ZERO;
 		// TODO(ifrade): At the moment we only support bitmaps on the base
 		if (@base == null && packConfig != null) {
-			bitmapStats = CreateAndAttachBitmaps(pm, objdb.GetRepository(), midxPackDesc, checksum, data, packConfig);
+			bitmapStats = CreateAndAttachBitmaps(pm, objdb.Repository, midxPackDesc, checksum, data, packConfig);
 		}
 		midxPackDesc.SetMidxStats(new DfsMidxWriter.Stats(timeWritingMidx, bitmapStats.TimePreparing(), bitmapStats.TimeBuilding(), bitmapStats.TimeWriting()));
 		return midxPackDesc;
@@ -238,18 +238,18 @@ public class DfsMidxWriter {
 		long prepareStart = JavaSystem.CurrentTimeMillis();
 		// TODO(ifrade): Verify we duplicate the behaviour about tags of regular
 		// bitmapping
-		List<ObjectId> allHeads = db.GetRefDatabase().GetRefsByPrefix(Constants.R_HEADS).Stream().Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((r) => r.GetObjectId())).Filter(new PredicateLambda<ObjectId>((a0_) => Objects.NonNull(a0_))).ToList();
+		List<ObjectId> allHeads = db.RefDatabase.GetRefsByPrefix(Constants.R_HEADS).Stream().Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((r) => r.ObjectId)).Filter(new PredicateLambda<ObjectId>((a0_) => Objects.NonNull(a0_))).ToList();
 		if (allHeads.IsEmpty()) {
 			return DfsMidxWriter.BitmapStats.ZERO;
 		}
-		using (DfsReader ctx = db.GetObjectDatabase().NewReader())
+		using (DfsReader ctx = db.ObjectDatabase.NewReader())
 		{
 			global::NGit.ObjectIdOwnerMap<ObjectToPack> byId = new global::NGit.ObjectIdOwnerMap<ObjectToPack>();
 			List<ObjectToPack> otps = data.ToObjectsToPack(pm, byId);
 			RefAdvancerWalk adv = new RefAdvancerWalk(db, new RefAdvancerWalk.InPackPredicateLambda((c) => byId.Contains(c)));
 			Set<RevCommit> inPack = adv.Advance(allHeads);
 			PackBitmapIndexBuilder writeBitmaps = new PackBitmapIndexBuilder(otps);
-			int commitCount = writeBitmaps.GetCommits().Cardinality();
+			int commitCount = writeBitmaps.Commits.Cardinality();
 			long buildStart = JavaSystem.CurrentTimeMillis();
 			long timePreparing = buildStart - prepareStart;
 			PackBitmapCalculator calculator = new PackBitmapCalculator(cfg);
@@ -257,7 +257,7 @@ public class DfsMidxWriter {
 			calculator.Calculate(ctx, pm, commitCount, inPack, new HashSet<ObjectId>(), writeBitmaps);
 			long writeStart = JavaSystem.CurrentTimeMillis();
 			long timeBuilding = writeStart - buildStart;
-			PackBitmapIndexWriter pbiWriter = db.GetObjectDatabase().GetPackBitmapIndexWriter(desc);
+			PackBitmapIndexWriter pbiWriter = db.ObjectDatabase.GetPackBitmapIndexWriter(desc);
 			pbiWriter.Write(writeBitmaps, checksum);
 			long timeWriting = JavaSystem.CurrentTimeMillis() - writeStart;
 			return new DfsMidxWriter.BitmapStats(timePreparing, timeBuilding, timeWriting);

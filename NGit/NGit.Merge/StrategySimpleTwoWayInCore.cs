@@ -41,9 +41,11 @@ public class StrategySimpleTwoWayInCore : ThreeWayMergeStrategy {
 		//
 	}
 
-	public override string GetName() {
-		return "simple-two-way-in-core";
-		//$NON-NLS-1$
+	public override string Name {
+		get {
+			return "simple-two-way-in-core";
+			//$NON-NLS-1$
+		}
 	}
 
 	public override ThreeWayMerger NewMerger(Repository db) {
@@ -74,12 +76,12 @@ public class StrategySimpleTwoWayInCore : ThreeWayMergeStrategy {
 
 		internal ObjectId resultTree;
 
-		internal InCoreMerger(Repository local) : base(local) {
+		internal InCoreMerger(global::NGit.Repository local) : base(local) {
 			tw = new NameConflictTreeWalk(local, reader);
 			cache = DirCache.NewInCore();
 		}
 
-		internal InCoreMerger(ObjectInserter inserter) : base(inserter) {
+		internal InCoreMerger(global::NGit.ObjectInserter inserter) : base(inserter) {
 			tw = new NameConflictTreeWalk(null, reader);
 			cache = DirCache.NewInCore();
 		}
@@ -117,7 +119,7 @@ public class StrategySimpleTwoWayInCore : ThreeWayMergeStrategy {
 						Add(T_THEIRS, DirCacheEntry.STAGE_3);
 						hasConflict = true;
 					}
-					if (tw.IsSubtree()) {
+					if (tw.IsSubtree) {
 						tw.EnterSubtree();
 					}
 				}
@@ -128,7 +130,7 @@ public class StrategySimpleTwoWayInCore : ThreeWayMergeStrategy {
 				return false;
 			}
 			try {
-				ObjectInserter odi = GetObjectInserter();
+				global::NGit.ObjectInserter odi = ObjectInserter;
 				resultTree = cache.WriteTree(odi);
 				odi.Flush();
 				return true;
@@ -147,13 +149,13 @@ public class StrategySimpleTwoWayInCore : ThreeWayMergeStrategy {
 			AbstractTreeIterator i = GetTree(tree);
 			if (i != null) {
 				if (FileMode.TREE.Equals(tw.GetRawMode(tree))) {
-					builder.AddTree(tw.GetRawPath(), stage, reader, tw.GetObjectId(tree));
+					builder.AddTree(tw.RawPath, stage, reader, tw.GetObjectId(tree));
 				}
 				else {
 					DirCacheEntry e;
-					e = new DirCacheEntry(tw.GetRawPath(), stage);
+					e = new DirCacheEntry(tw.RawPath, stage);
 					e.SetObjectIdFromRaw(i.IdBuffer(), i.IdOffset());
-					e.SetFileMode(tw.GetFileMode(tree));
+					e.FileMode = tw.GetFileMode(tree);
 					builder.Add(e);
 				}
 			}
@@ -163,8 +165,6 @@ public class StrategySimpleTwoWayInCore : ThreeWayMergeStrategy {
 			return tw.GetTree<AbstractTreeIterator>(tree, typeof(AbstractTreeIterator));
 		}
 
-		public override ObjectId GetResultTreeId() {
-			return resultTree;
-		}
+		public override ObjectId ResultTreeId => resultTree;
 	}
 }

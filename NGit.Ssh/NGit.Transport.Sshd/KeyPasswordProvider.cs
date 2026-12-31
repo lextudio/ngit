@@ -52,9 +52,7 @@ public interface KeyPasswordProvider {
 	 *
 	 * @return the number of times to ask for a passphrase; should be &gt;= 1.
 	 */
-	int GetAttempts() {
-		return 1;
-	}
+	int Attempts => 1;
 
 	/*
 	 * Invoked after a key has been loaded. If this raises an exception, the

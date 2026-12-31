@@ -12,9 +12,6 @@ namespace NGit.Internal.Storage.File;
 using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
-using CommitGraph = NGit.Internal.Storage.Commitgraph.CommitGraph;
-using Config = NGit.Config;
-using FS = NGit.Util.FS;
 using ObjectDatabase = NGit.ObjectDatabase;
 using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
@@ -48,18 +45,18 @@ public abstract class FileObjectDatabase : ObjectDatabase {
 	}
 
 	public override ObjectDirectoryInserter NewInserter() {
-		return new ObjectDirectoryInserter(this, GetConfig());
+		return new ObjectDirectoryInserter(this, Config);
 	}
 
 	internal abstract void Resolve(Set<ObjectId> matches, AbbreviatedObjectId id);
 
-	internal abstract Config GetConfig();
+	internal abstract global::NGit.Config Config { get; }
 
-	internal abstract FS GetFS();
+	internal abstract global::NGit.Util.FS FS { get; }
 
 	internal abstract void SelectObjectRepresentation(PackWriter packer, ObjectToPack otp, WindowCursor curs);
 
-	public abstract File GetDirectory();
+	public abstract File Directory { get; }
 
 	public abstract File FileFor(AnyObjectId id);
 
@@ -73,7 +70,7 @@ public abstract class FileObjectDatabase : ObjectDatabase {
 
 	public abstract Pack OpenPack(File pack);
 
-	public abstract Collection<Pack> GetPacks();
+	public abstract Collection<Pack> Packs { get; }
 
-	public abstract Optional<CommitGraph> GetCommitGraph();
+	public abstract Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph { get; }
 }

@@ -12,13 +12,12 @@ namespace NGit.Errors;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using JGitText = NGit.Internal.JGitText;
-using ObjectId = NGit.ObjectId;
 
 /*
  * An object is too big to load into memory as a single byte array.
  */
 public class LargeObjectException : Sharpen.RuntimeException {
-	private ObjectId objectId;
+	private global::NGit.ObjectId objectId;
 
 	/*
 	 * Create a large object exception, where the object isn't known.
@@ -54,20 +53,20 @@ public class LargeObjectException : Sharpen.RuntimeException {
 	 *
 	 * @return identity of the object that is too large; may be null
 	 */
-	public virtual ObjectId GetObjectId() {
-		return objectId;
-	}
+	public virtual global::NGit.ObjectId ObjectId => objectId;
 
 	/*
 	 * Get the hex encoded name of the object, or 'unknown object'
 	 *
 	 * @return either the hex encoded name of the object, or 'unknown object'
 	 */
-	protected internal virtual string GetObjectName() {
-		if (GetObjectId() != null) {
-			return GetObjectId().Name();
+	protected internal virtual string ObjectName {
+		get {
+			if (ObjectId != null) {
+				return ObjectId.Name();
+			}
+			return JGitText.Get().unknownObject;
 		}
-		return JGitText.Get().unknownObject;
 	}
 
 	/*
@@ -84,7 +83,7 @@ public class LargeObjectException : Sharpen.RuntimeException {
 
 	public override string Message {
 		get {
-			return MessageFormat.Format(JGitText.Get().largeObjectException, GetObjectName());
+			return MessageFormat.Format(JGitText.Get().largeObjectException, ObjectName);
 		}
 	}
 
@@ -102,7 +101,7 @@ public class LargeObjectException : Sharpen.RuntimeException {
 
 		public override string Message {
 			get {
-				return MessageFormat.Format(JGitText.Get().largeObjectOutOfMemory, GetObjectName());
+				return MessageFormat.Format(JGitText.Get().largeObjectOutOfMemory, ObjectName);
 			}
 		}
 	}
@@ -111,7 +110,7 @@ public class LargeObjectException : Sharpen.RuntimeException {
 	public class ExceedsByteArrayLimit : LargeObjectException {
 		public override string Message {
 			get {
-				return MessageFormat.Format(JGitText.Get().largeObjectExceedsByteArray, GetObjectName());
+				return MessageFormat.Format(JGitText.Get().largeObjectExceedsByteArray, ObjectName);
 			}
 		}
 	}
@@ -137,7 +136,7 @@ public class LargeObjectException : Sharpen.RuntimeException {
 
 		public override string Message {
 			get {
-				return MessageFormat.Format(JGitText.Get().largeObjectExceedsLimit, GetObjectName(), Long.ValueOf(limit), Long.ValueOf(size));
+				return MessageFormat.Format(JGitText.Get().largeObjectExceedsLimit, ObjectName, Long.ValueOf(limit), Long.ValueOf(size));
 			}
 		}
 	}

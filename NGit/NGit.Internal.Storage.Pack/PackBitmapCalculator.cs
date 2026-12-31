@@ -62,15 +62,15 @@ public class PackBitmapCalculator {
 		BitmapWalker walker = bitmapPreparer.NewBitmapWalker();
 		AnyObjectId last = null;
 		foreach (BitmapCommit cmit in selectedCommits) {
-			if (!cmit.IsReuseWalker()) {
+			if (!cmit.IsReuseWalker) {
 				walker = bitmapPreparer.NewBitmapWalker();
 			}
 			BitmapIndex.BitmapBuilder bitmap = walker.FindObjects(Collections.Singleton<BitmapCommit>(cmit), null, false);
-			if (last != null && cmit.IsReuseWalker() && !bitmap.Contains(last)) {
+			if (last != null && cmit.IsReuseWalker && !bitmap.Contains(last)) {
 				throw new System.InvalidOperationException(MessageFormat.Format(JGitText.Get().bitmapMissingObject, cmit.Name(), last.Name()));
 			}
 			last = BitmapCommit.CopyFrom(cmit).Build();
-			writeBitmaps.ProcessBitmapForWrite(cmit, bitmap.Build(), cmit.GetFlags());
+			writeBitmaps.ProcessBitmapForWrite(cmit, bitmap.Build(), cmit.Flags);
 			// The bitmap walker should stop when the walk hits the previous
 			// commit, which saves time.
 			walker.SetPrevCommit(last);

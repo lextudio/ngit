@@ -35,9 +35,7 @@ public abstract class EmptyProgressMonitor : ProgressMonitor {
 		// empty
 	}
 
-	public virtual bool IsCancelled() {
-		return false;
-	}
+	public virtual bool IsCancelled => false;
 
 	public virtual void ShowDuration(bool enabled) {
 		// not implemented

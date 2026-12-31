@@ -19,7 +19,6 @@ using Ref = NGit.Ref;
 using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
-using RevSort = NGit.Revwalk.RevSort;
 using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
 
@@ -53,7 +52,7 @@ public class PlotWalk : RevWalk {
 	 *            the repository the walker will obtain data from.
 	 */
 	public PlotWalk(Repository repo) : base(repo) {
-		base.Sort(RevSort.TOPO, true);
+		base.Sort(global::NGit.Revwalk.RevSort.TOPO, true);
 		additionalRefMap = new HashMap<AnyObjectId, Set<Ref>>();
 		repository = repo;
 	}
@@ -68,7 +67,7 @@ public class PlotWalk : RevWalk {
 	 */
 	public virtual void AddAdditionalRefs(Iterable<Ref> refs) {
 		foreach (Ref @ref in refs) {
-			Set<Ref> set = additionalRefMap.Get(@ref.GetObjectId());
+			Set<Ref> set = additionalRefMap.Get(@ref.ObjectId);
 			if (set == null) {
 				set = Collections.Singleton<Ref>(@ref);
 			}
@@ -76,12 +75,12 @@ public class PlotWalk : RevWalk {
 				set = new HashSet<Ref>(set);
 				set.Add(@ref);
 			}
-			additionalRefMap.Put(@ref.GetObjectId(), set);
+			additionalRefMap.Put(@ref.ObjectId, set);
 		}
 	}
 
-	public override void Sort(RevSort s, bool use) {
-		if (s == RevSort.TOPO && !use) {
+	public override void Sort(global::NGit.Revwalk.RevSort s, bool use) {
+		if (s == global::NGit.Revwalk.RevSort.TOPO && !use) {
 			throw new System.ArgumentException(JGitText.Get().topologicalSortRequired);
 		}
 		base.Sort(s, use);
@@ -101,7 +100,7 @@ public class PlotWalk : RevWalk {
 
 	private Ref[] GetRefs(AnyObjectId commitId) {
 		if (reverseRefMap == null) {
-			reverseRefMap = repository.GetAllRefsByPeeledObjectId();
+			reverseRefMap = repository.AllRefsByPeeledObjectId;
 			foreach (Map.Entry<AnyObjectId, Set<Ref>> entry in additionalRefMap.EntrySet()) {
 				Set<Ref> set = reverseRefMap.Get(entry.GetKey());
 				Set<Ref> additional = entry.GetValue();
@@ -129,8 +128,8 @@ public class PlotWalk : RevWalk {
 	internal class PlotRefComparator : Comparator<Ref> {
 		public virtual int Compare(Ref o1, Ref o2) {
 			try {
-				RevObject obj1 = outer_.ParseAny(o1.GetObjectId());
-				RevObject obj2 = outer_.ParseAny(o2.GetObjectId());
+				RevObject obj1 = outer_.ParseAny(o1.ObjectId);
+				RevObject obj2 = outer_.ParseAny(o2.ObjectId);
 				long t1 = Timeof(obj1);
 				long t2 = Timeof(obj2);
 				if (t1 > t2) {
@@ -145,14 +144,14 @@ public class PlotWalk : RevWalk {
 			}
 			int cmp = Kind(o1) - Kind(o2);
 			if (cmp == 0) {
-				cmp = o1.GetName().CompareToOrdinal(o2.GetName());
+				cmp = o1.Name.CompareToOrdinal(o2.Name);
 			}
 			return cmp;
 		}
 
 		internal virtual long Timeof(RevObject o) {
 			if (o is RevCommit) {
-				return ((RevCommit)o).GetCommitTime() * 1000L;
+				return ((RevCommit)o).CommitTime * 1000L;
 			}
 			if (o is RevTag) {
 				RevTag tag = (RevTag)o;
@@ -162,20 +161,20 @@ public class PlotWalk : RevWalk {
 				catch (System.IO.IOException e) {
 					return 0;
 				}
-				PersonIdent who = tag.GetTaggerIdent();
-				return who != null ? who.GetWhenAsInstant().ToEpochMilli() : 0;
+				PersonIdent who = tag.TaggerIdent;
+				return who != null ? who.WhenAsInstant.ToEpochMilli() : 0;
 			}
 			return 0;
 		}
 
 		internal virtual int Kind(Ref r) {
-			if (r.GetName().StartsWithOrdinal(Constants.R_TAGS)) {
+			if (r.Name.StartsWithOrdinal(Constants.R_TAGS)) {
 				return 0;
 			}
-			if (r.GetName().StartsWithOrdinal(Constants.R_HEADS)) {
+			if (r.Name.StartsWithOrdinal(Constants.R_HEADS)) {
 				return 1;
 			}
-			if (r.GetName().StartsWithOrdinal(Constants.R_REMOTES)) {
+			if (r.Name.StartsWithOrdinal(Constants.R_REMOTES)) {
 				return 2;
 			}
 			return 3;

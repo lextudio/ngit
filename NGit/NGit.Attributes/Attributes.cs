@@ -92,9 +92,7 @@ public sealed class Attributes {
 	 *
 	 * @return all attributes
 	 */
-	public Collection<Attribute> GetAll() {
-		return new ArrayList<Attribute>(map.Values());
-	}
+	public Collection<Attribute> All => new ArrayList<Attribute>(map.Values());
 
 	/*
 	 * Put an attribute
@@ -103,7 +101,7 @@ public sealed class Attributes {
 	 *            an {@link org.eclipse.jgit.attributes.Attribute}
 	 */
 	public void Put(Attribute a) {
-		map.Put(a.GetKey(), a);
+		map.Put(a.Key, a);
 	}
 
 	/*
@@ -202,7 +200,7 @@ public sealed class Attributes {
 	 */
 	public string GetValue(string key) {
 		Attribute a = map.Get(key);
-		return a != null ? a.GetValue() : null;
+		return a != null ? a.Value : null;
 	}
 
 	/*

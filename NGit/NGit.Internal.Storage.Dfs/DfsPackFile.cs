@@ -55,7 +55,7 @@ public class DfsPackFile : BlockBasedFile {
 	/*
 	 * Order objects by offset
 	 */
-	protected internal static readonly Comparator<DfsObjectToPack> OFFSET_SORT = new ComparatorLambda<DfsObjectToPack>((a, b) => Long.Signum(a.GetOffset() - b.GetOffset()));
+	protected internal static readonly Comparator<DfsObjectToPack> OFFSET_SORT = new ComparatorLambda<DfsObjectToPack>((a, b) => Long.Signum(a.Offset - b.Offset));
 
 	/*
 	 * Loader for the default file-based {@link PackBitmapIndex} implementation.
@@ -188,18 +188,14 @@ public class DfsPackFile : BlockBasedFile {
 	 *
 	 * @return description that was originally used to configure this pack file.
 	 */
-	public virtual DfsPackDescription GetPackDescription() {
-		return desc;
-	}
+	public virtual DfsPackDescription PackDescription => desc;
 
 	/*
 	 * Whether the pack index file is loaded and cached in memory.
 	 *
 	 * @return whether the pack index file is loaded and cached in memory.
 	 */
-	public virtual bool IsIndexLoaded() {
-		return index != null;
-	}
+	public virtual bool IsIndexLoaded => index != null;
 
 	internal virtual void SetPackIndex(PackIndex idx) {
 		cache.PutRef<PackIndex>(desc.GetStreamKey(PackExt.INDEX), idx.GetMemorySize(), idx);
@@ -237,7 +233,7 @@ public class DfsPackFile : BlockBasedFile {
 			return index;
 		}
 		if (invalid) {
-			throw new PackInvalidException(GetFileName(), invalidatingCause);
+			throw new PackInvalidException(FileName, invalidatingCause);
 		}
 		Repository.GetGlobalListenerList().Dispatch<BeforeDfsPackIndexLoadedListener>(new BeforeDfsPackIndexLoadedEvent(this));
 		try {
@@ -256,9 +252,7 @@ public class DfsPackFile : BlockBasedFile {
 		}
 	}
 
-	internal bool IsGarbage() {
-		return desc.GetPackSource() == DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE;
-	}
+	internal bool IsGarbage => desc.PackSource == DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE;
 
 	/*
 	 * Get the BitmapIndex for this PackFile.
@@ -271,7 +265,7 @@ public class DfsPackFile : BlockBasedFile {
 	 *             the bitmap index is not available, or is corrupt.
 	 */
 	public virtual PackBitmapIndex GetBitmapIndex(DfsReader ctx) {
-		if (invalid || IsGarbage() || !bitmapLoader.HasBitmaps(desc)) {
+		if (invalid || IsGarbage || !bitmapLoader.HasBitmaps(desc)) {
 			return null;
 		}
 		if (bitmapIndex != null) {
@@ -313,10 +307,10 @@ public class DfsPackFile : BlockBasedFile {
 	 *             the Commit Graph is not available, or is corrupt.
 	 */
 	public virtual CommitGraph GetCommitGraph(DfsReader ctx) {
-		if (invalid || IsGarbage() || !desc.HasFileExt(PackExt.COMMIT_GRAPH)) {
+		if (invalid || IsGarbage || !desc.HasFileExt(PackExt.COMMIT_GRAPH)) {
 			return null;
 		}
-		int changedPathsVersion = GetChangedPathsVersion(ctx.db.GetRepository().GetConfig());
+		int changedPathsVersion = GetChangedPathsVersion(ctx.db.Repository.GetConfig());
 		if (commitGraph != null) {
 			return (changedPathsVersion == -1 || changedPathsVersion >= 2) ? commitGraph : new DfsPackFile.CommitGraphWithoutCpf(commitGraph);
 		}
@@ -364,7 +358,7 @@ public class DfsPackFile : BlockBasedFile {
 		if (objectSizeIndex != null) {
 			return objectSizeIndex;
 		}
-		if (objectSizeIndexLoadAttempted || !ctx.GetOptions().ShouldUseObjectSizeIndex() || !desc.HasFileExt(PackExt.OBJECT_SIZE_INDEX)) {
+		if (objectSizeIndexLoadAttempted || !ctx.Options.ShouldUseObjectSizeIndex() || !desc.HasFileExt(PackExt.OBJECT_SIZE_INDEX)) {
 			// Pack doesn't have object size index
 			return null;
 		}
@@ -453,14 +447,14 @@ public class DfsPackFile : BlockBasedFile {
 		List<DfsObjectToPack> tmp = new global::NGit.Util.BlockList<DfsObjectToPack>();
 		foreach (ObjectToPack obj in objects) {
 			DfsObjectToPack otp = (DfsObjectToPack)obj;
-			if (skipFound && otp.IsFound()) {
+			if (skipFound && otp.IsFound) {
 				continue;
 			}
 			long p = GetPackIndex(ctx).FindOffset(otp);
 			if (p <= 0 || IsCorrupt(p)) {
 				continue;
 			}
-			otp.SetOffset(p);
+			otp.Offset = p;
 			tmp.Add(otp);
 		}
 		Collections.Sort<DfsObjectToPack>(tmp, OFFSET_SORT);
@@ -500,7 +494,7 @@ public class DfsPackFile : BlockBasedFile {
 		}
 		using (ReadableChannel rc = ctx.db.OpenFile(desc, PackExt.PACK))
 		{
-			int sz = ctx.GetOptions().GetStreamPackBufferSize();
+			int sz = ctx.Options.StreamPackBufferSize;
 			if (sz > 0) {
 				rc.SetReadAheadBytes(sz);
 			}
@@ -568,7 +562,7 @@ public class DfsPackFile : BlockBasedFile {
 
 	private ByteBuffer NewCopyBuffer(PackOutputStream @out, ReadableChannel rc) {
 		int bs = BlockSize(rc);
-		byte[] copyBuf = @out.GetCopyBuffer();
+		byte[] copyBuf = @out.CopyBuffer;
 		if (bs > copyBuf.Length) {
 			copyBuf = new byte[bs];
 		}
@@ -578,7 +572,7 @@ public class DfsPackFile : BlockBasedFile {
 	internal virtual void CopyAsIs(PackOutputStream @out, DfsObjectToPack src, bool validate, DfsReader ctx) {
 		CRC32 crc1 = validate ? new CRC32() : null;
 		CRC32 crc2 = validate ? new CRC32() : null;
-		byte[] buf = @out.GetCopyBuffer();
+		byte[] buf = @out.CopyBuffer;
 		// Rip apart the header so we can discover the size.
 		//
 		try {
@@ -656,7 +650,7 @@ public class DfsPackFile : BlockBasedFile {
 				}
 				if (crc1.GetValue() != expectedCRC) {
 					SetCorrupt(src.offset);
-					throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(src.offset), GetFileName()));
+					throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(src.offset), FileName));
 				}
 			}
 			else if (validate) {
@@ -697,7 +691,7 @@ public class DfsPackFile : BlockBasedFile {
 		}
 		catch (DataFormatException dataFormat) {
 			SetCorrupt(src.offset);
-			CorruptObjectException corruptObject = new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(src.offset), GetFileName()), dataFormat);
+			CorruptObjectException corruptObject = new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(src.offset), FileName), dataFormat);
 			throw new StoredObjectRepresentationNotAvailableException(corruptObject);
 		}
 		catch (System.IO.IOException ioError) {
@@ -749,7 +743,7 @@ public class DfsPackFile : BlockBasedFile {
 			if (validate) {
 				System.Diagnostics.Debug.Assert((crc2 != null));
 				if (crc2.GetValue() != expectedCRC) {
-					throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(src.offset), GetFileName()));
+					throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(src.offset), FileName));
 				}
 			}
 		}
@@ -757,7 +751,7 @@ public class DfsPackFile : BlockBasedFile {
 
 	private System.IO.IOException PackfileIsTruncated() {
 		invalid = true;
-		System.IO.IOException exc = new System.IO.IOException(MessageFormat.Format(JGitText.Get().packfileIsTruncated, GetFileName()));
+		System.IO.IOException exc = new System.IO.IOException(MessageFormat.Format(JGitText.Get().packfileIsTruncated, FileName));
 		invalidatingCause = exc;
 		return exc;
 	}
@@ -804,7 +798,7 @@ public class DfsPackFile : BlockBasedFile {
 							type = typeCode;
 							goto SEARCH_break;
 						}
-						if (sz < ctx.GetStreamFileThreshold()) {
+						if (sz < ctx.StreamFileThreshold) {
 							data = Decompress(pos + p, (int)sz, ctx);
 							if (data != null) {
 								return new ObjectLoader.SmallObject(typeCode, data);
@@ -827,7 +821,7 @@ public class DfsPackFile : BlockBasedFile {
 						if (sz != delta.deltaSize) {
 							goto SEARCH_break;
 						}
-						DeltaBaseCache.Entry e = ctx.GetDeltaBaseCache().Get(key, @base);
+						DeltaBaseCache.Entry e = ctx.DeltaBaseCache.Get(key, @base);
 						if (e != null) {
 							type = e.type;
 							data = e.data;
@@ -845,7 +839,7 @@ public class DfsPackFile : BlockBasedFile {
 						if (sz != delta.deltaSize) {
 							goto SEARCH_break;
 						}
-						DeltaBaseCache.Entry e = ctx.GetDeltaBaseCache().Get(key, @base);
+						DeltaBaseCache.Entry e = ctx.DeltaBaseCache.Get(key, @base);
 						if (e != null) {
 							type = e.type;
 							data = e.data;
@@ -873,7 +867,7 @@ public class DfsPackFile : BlockBasedFile {
 					cached = false;
 				}
 				else if (delta.next == null) {
-					ctx.GetDeltaBaseCache().Put(key, delta.basePos, type, data);
+					ctx.DeltaBaseCache.Put(key, delta.basePos, type, data);
 				}
 				pos = delta.deltaPos;
 				byte[] cmds = Decompress(pos + delta.hdrLen, delta.deltaSize, ctx);
@@ -903,7 +897,7 @@ public class DfsPackFile : BlockBasedFile {
 			return new ObjectLoader.SmallObject(type, data);
 		}
 		catch (DataFormatException dfe) {
-			throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(pos), GetFileName()), dfe);
+			throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(pos), FileName), dfe);
 		}
 	}
 
@@ -1038,7 +1032,7 @@ public class DfsPackFile : BlockBasedFile {
 			return BinaryDelta.GetResultSize(GetDeltaHeader(ctx, deltaAt));
 		}
 		catch (DataFormatException dfe) {
-			throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(pos), GetFileName()), dfe);
+			throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(pos), FileName), dfe);
 		}
 	}
 
@@ -1078,7 +1072,7 @@ public class DfsPackFile : BlockBasedFile {
 			throw new System.IO.IOException("Asking threshold of non-existing obj-size");
 			//$NON-NLS-1$
 		}
-		return idx.GetThreshold();
+		return idx.Threshold;
 	}
 
 	/*
@@ -1423,14 +1417,14 @@ public class DfsPackFile : BlockBasedFile {
 		}
 
 		public DfsPackFile.PackBitmapIndexLoader.LoadResult LoadPackBitmapIndex(DfsReader ctx, DfsPackFile pack) {
-			DfsPackDescription desc = pack.GetPackDescription();
+			DfsPackDescription desc = pack.PackDescription;
 			try {
 				using (ReadableChannel rc = ctx.db.OpenFile(desc, PackExt.BITMAP_INDEX))
 				{
 					long size;
 					PackBitmapIndex bmidx;
 					try {
-						bmidx = PackBitmapIndex.Read(DfsPackFile.AlignTo8kBlocks(rc), new PackBitmapIndex.SupplierWithIOExceptionLambda<PackIndex>(() => pack.GetPackIndex(ctx)), new PackBitmapIndex.SupplierWithIOExceptionLambda<PackReverseIndex>(() => pack.GetReverseIdx(ctx)), ctx.GetOptions().ShouldLoadRevIndexInParallel());
+						bmidx = PackBitmapIndex.Read(DfsPackFile.AlignTo8kBlocks(rc), new PackBitmapIndex.SupplierWithIOExceptionLambda<PackIndex>(() => pack.GetPackIndex(ctx)), new PackBitmapIndex.SupplierWithIOExceptionLambda<PackReverseIndex>(() => pack.GetReverseIdx(ctx)), ctx.Options.ShouldLoadRevIndexInParallel());
 					}
 					finally {
 						size = rc.Position();
@@ -1599,9 +1593,7 @@ public class DfsPackFile : BlockBasedFile {
 			return null;
 		}
 
-		public long GetCommitCnt() {
-			return @delegate.GetCommitCnt();
-		}
+		public long CommitCnt => @delegate.CommitCnt;
 
 		/* @return delegate */
 		public CommitGraph Delegate() {

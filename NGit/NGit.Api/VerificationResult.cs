@@ -28,7 +28,7 @@ public interface VerificationResult {
 	 *
 	 * @return the exception, or {@code null} if none occurred
 	 */
-	System.Exception GetException();
+	System.Exception Exception { get; }
 
 	/*
 	 * Retrieves the signature verification result.
@@ -36,12 +36,12 @@ public interface VerificationResult {
 	 * @return the result, or {@code null} if none was computed
 	 * @since 7.0
 	 */
-	SignatureVerifier.SignatureVerification GetVerification();
+	SignatureVerifier.SignatureVerification Verification { get; }
 
 	/*
 	 * Retrieves the git object of which the signature was verified.
 	 *
 	 * @return the git object
 	 */
-	RevObject GetObject();
+	RevObject Object { get; }
 }

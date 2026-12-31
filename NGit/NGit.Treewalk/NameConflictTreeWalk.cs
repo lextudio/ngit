@@ -10,8 +10,6 @@
 namespace NGit.Treewalk;
 
 using Sharpen;
-using FileMode = NGit.FileMode;
-using ObjectReader = NGit.ObjectReader;
 using Repository = NGit.Repository;
 
 /*
@@ -50,7 +48,7 @@ using Repository = NGit.Repository;
  * in favor of more-time/less-space, as that better suits the typical case.
  */
 public class NameConflictTreeWalk : TreeWalk {
-	private static readonly int TREE_MODE = FileMode.TREE.GetBits();
+	private static readonly int TREE_MODE = global::NGit.FileMode.TREE.Bits;
 
 	/*
 	 * True if all {@link #trees} point to entries with equal names.
@@ -81,7 +79,7 @@ public class NameConflictTreeWalk : TreeWalk {
 	 *            the reader the walker will obtain tree data from.
 	 * @since 4.3
 	 */
-	public NameConflictTreeWalk(Repository repo, ObjectReader or) : base(repo, or) {
+	public NameConflictTreeWalk(Repository repo, global::NGit.ObjectReader or) : base(repo, or) {
 	}
 
 	/*
@@ -90,7 +88,7 @@ public class NameConflictTreeWalk : TreeWalk {
 	 * @param or
 	 *            the reader the walker will obtain tree data from.
 	 */
-	public NameConflictTreeWalk(ObjectReader or) : base(or) {
+	public NameConflictTreeWalk(global::NGit.ObjectReader or) : base(or) {
 	}
 
 	internal override AbstractTreeIterator Min() {
@@ -116,7 +114,7 @@ public class NameConflictTreeWalk : TreeWalk {
 	}
 
 	private AbstractTreeIterator FastMin() {
-		int i = GetFirstNonEofTreeIndex();
+		int i = FirstNonEofTreeIndex;
 		if (i == -1) {
 			// All trees reached the end.
 			allTreesNamesMatchFastMinRef = true;
@@ -186,13 +184,15 @@ public class NameConflictTreeWalk : TreeWalk {
 		return minRef;
 	}
 
-	private int GetFirstNonEofTreeIndex() {
-		for (int i = 0; i < trees.Length; i++) {
-			if (!trees[i].Eof()) {
-				return i;
+	private int FirstNonEofTreeIndex {
+		get {
+			for (int i = 0; i < trees.Length; i++) {
+				if (!trees[i].Eof()) {
+					return i;
+				}
 			}
+			return -1;
 		}
-		return -1;
 	}
 
 	private static bool NameEqual(AbstractTreeIterator a, AbstractTreeIterator b) {
@@ -200,11 +200,11 @@ public class NameConflictTreeWalk : TreeWalk {
 	}
 
 	private bool IsGitlink(AbstractTreeIterator p) {
-		return FileMode.GITLINK.Equals(p.mode);
+		return global::NGit.FileMode.GITLINK.Equals(p.mode);
 	}
 
 	private static bool IsTree(AbstractTreeIterator p) {
-		return FileMode.TREE.Equals(p.mode);
+		return global::NGit.FileMode.TREE.Equals(p.mode);
 	}
 
 	private bool SkipEntry(AbstractTreeIterator minRef) {
@@ -407,7 +407,5 @@ public class NameConflictTreeWalk : TreeWalk {
 	 * @return <code>true</code> if the current entry is covered by a
 	 *         directory/file conflict, <code>false</code> otherwise
 	 */
-	public virtual bool IsDirectoryFileConflict() {
-		return dfConflict != null;
-	}
+	public virtual bool IsDirectoryFileConflict => dfConflict != null;
 }

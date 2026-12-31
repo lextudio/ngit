@@ -88,7 +88,7 @@ public class JDKHttpConnectionFactory : HttpConnectionFactory2 {
 				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().httpWrongConnectionType, (typeof(JDKHttpConnection)).GetName(), connection.GetType().GetName()));
 			}
 			JDKHttpConnection conn = (JDKHttpConnection)connection;
-			string scheme = conn.GetURL().GetProtocol();
+			string scheme = conn.URL.GetProtocol();
 			if (!"https".Equals(scheme)) {
 				//$NON-NLS-1$
 				return conn;

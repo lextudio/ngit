@@ -30,7 +30,6 @@ using Ref = NGit.Ref;
 using RefSpec = NGit.Transport.RefSpec;
 using RefUpdate = NGit.RefUpdate;
 using RemoteConfig = NGit.Transport.RemoteConfig;
-using Repository = NGit.Repository;
 using RepositoryBuilderFactory = NGit.RepositoryBuilderFactory;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -158,9 +157,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	 *
 	 * @return the git directory
 	 */
-	internal virtual File GetDirectory() {
-		return directory;
-	}
+	internal virtual File Directory => directory;
 
 	/*
 	 * {@inheritDoc}
@@ -183,7 +180,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 			throw new InvalidRemoteException(MessageFormat.Format(JGitText.Get().invalidURL, uri), e);
 		}
 		SetFetchType();
-		Repository repository = Init();
+		global::NGit.Repository repository = Init();
 		FetchResult fetchResult = null;
 		ShutdownHook.INSTANCE.Register(shutdownListener);
 		try {
@@ -265,7 +262,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 
 	internal virtual void VerifyDirectories(URIish u) {
 		if (directory == null && gitDir == null) {
-			directory = new File(u.GetHumanishName() + (bare ? Constants.DOT_GIT_EXT : ""));
+			directory = new File(u.HumanishName + (bare ? Constants.DOT_GIT_EXT : ""));
 			//$NON-NLS-1$
 		}
 		directoryExistsInitially = directory != null && directory.Exists();
@@ -279,7 +276,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		}
 	}
 
-	private Repository Init() {
+	private global::NGit.Repository Init() {
 		InitCommand command = Git.Init();
 		command.SetBare(bare);
 		command.SetRelativeDirs(relativePaths);
@@ -295,18 +292,18 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		if (gitDir != null) {
 			command.SetGitDir(gitDir);
 		}
-		return command.Call().GetRepository();
+		return command.Call().Repository;
 	}
 
-	private FetchResult Fetch(Repository clonedRepo, URIish u) {
+	private FetchResult Fetch(global::NGit.Repository clonedRepo, URIish u) {
 		// create the remote config and save it
 		RemoteConfig config = new RemoteConfig(clonedRepo.GetConfig(), remote);
 		config.AddURI(u);
 		bool fetchAll = fetchType == CloneCommand.FETCH_TYPE.ALL_BRANCHES || fetchType == CloneCommand.FETCH_TYPE.MIRROR;
-		config.SetFetchRefSpecs(CalculateRefSpecs(fetchType, config.GetName()));
-		config.SetMirror(fetchType == CloneCommand.FETCH_TYPE.MIRROR);
+		config.FetchRefSpecs = CalculateRefSpecs(fetchType, config.Name);
+		config.IsMirror = fetchType == CloneCommand.FETCH_TYPE.MIRROR;
 		if (tagOption != null) {
-			config.SetTagOpt(tagOption);
+			config.TagOpt = tagOption;
 		}
 		config.Update(clonedRepo.GetConfig());
 		clonedRepo.GetConfig().Save();
@@ -361,7 +358,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		return specs;
 	}
 
-	private void Checkout(Repository clonedRepo, FetchResult result) {
+	private void Checkout(global::NGit.Repository clonedRepo, FetchResult result) {
 		Ref head = null;
 		if (branch.Equals(Constants.HEAD)) {
 			Ref foundBranch = FindBranchToCheckout(result);
@@ -378,24 +375,24 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 				head = result.GetAdvertisedRef(Constants.R_TAGS + branch);
 			}
 		}
-		if (head == null || head.GetObjectId() == null) {
+		if (head == null || head.ObjectId == null) {
 			return;
 		}
 		// TODO throw exception?
-		if (head.GetName().StartsWithOrdinal(Constants.R_HEADS)) {
+		if (head.Name.StartsWithOrdinal(Constants.R_HEADS)) {
 			RefUpdate newHead = clonedRepo.UpdateRef(Constants.HEAD);
 			newHead.DisableRefLog();
-			newHead.Link(head.GetName());
+			newHead.Link(head.Name);
 			AddMergeConfig(clonedRepo, head);
 		}
 		RevCommit commit = ParseCommit(clonedRepo, head);
-		bool detached = !head.GetName().StartsWithOrdinal(Constants.R_HEADS);
+		bool detached = !head.Name.StartsWithOrdinal(Constants.R_HEADS);
 		RefUpdate u = clonedRepo.UpdateRef(Constants.HEAD, detached);
-		u.SetNewObjectId(commit.GetId());
+		u.SetNewObjectId(commit.Id);
 		u.ForceUpdate();
 		if (!bare && !noCheckout) {
 			DirCache dc = clonedRepo.LockDirCache();
-			DirCacheCheckout co = new DirCacheCheckout(clonedRepo, dc, commit.GetTree());
+			DirCacheCheckout co = new DirCacheCheckout(clonedRepo, dc, commit.Tree);
 			co.SetProgressMonitor(monitor);
 			co.Checkout();
 			if (cloneSubmodules) {
@@ -404,7 +401,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		}
 	}
 
-	private void CloneSubmodules(Repository clonedRepo) {
+	private void CloneSubmodules(global::NGit.Repository clonedRepo) {
 		SubmoduleInitCommand init = new SubmoduleInitCommand(clonedRepo);
 		Collection<string> submodules = init.Call();
 		if (submodules.IsEmpty()) {
@@ -420,7 +417,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		if (!update.Call().IsEmpty()) {
 			SubmoduleWalk walk = SubmoduleWalk.ForIndex(clonedRepo);
 			while (walk.Next()) {
-				using (Repository subRepo = walk.GetRepository())
+				using (global::NGit.Repository subRepo = walk.Repository)
 				{
 					if (subRepo != null) {
 						CloneSubmodules(subRepo);
@@ -432,25 +429,25 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 
 	private Ref FindBranchToCheckout(FetchResult result) {
 		Ref idHEAD = result.GetAdvertisedRef(Constants.HEAD);
-		ObjectId headId = idHEAD != null ? idHEAD.GetObjectId() : null;
+		ObjectId headId = idHEAD != null ? idHEAD.ObjectId : null;
 		if (headId == null) {
 			return null;
 		}
-		if (idHEAD != null && idHEAD.IsSymbolic()) {
-			return idHEAD.GetTarget();
+		if (idHEAD != null && idHEAD.IsSymbolic) {
+			return idHEAD.Target;
 		}
 		Ref master = result.GetAdvertisedRef(Constants.R_HEADS + Constants.MASTER);
-		ObjectId objectId = master != null ? master.GetObjectId() : null;
+		ObjectId objectId = master != null ? master.ObjectId : null;
 		if (headId.Equals(objectId)) {
 			return master;
 		}
 		Ref foundBranch = null;
-		foreach (Ref r in result.GetAdvertisedRefs()) {
-			string n = r.GetName();
+		foreach (Ref r in result.AdvertisedRefs) {
+			string n = r.Name;
 			if (!n.StartsWithOrdinal(Constants.R_HEADS)) {
 				continue;
 			}
-			if (headId.Equals(r.GetObjectId())) {
+			if (headId.Equals(r.ObjectId)) {
 				foundBranch = r;
 				break;
 			}
@@ -458,10 +455,10 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		return foundBranch;
 	}
 
-	private void AddMergeConfig(Repository clonedRepo, Ref head) {
-		string branchName = Repository.ShortenRefName(head.GetName());
+	private void AddMergeConfig(global::NGit.Repository clonedRepo, Ref head) {
+		string branchName = global::NGit.Repository.ShortenRefName(head.Name);
 		clonedRepo.GetConfig().SetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REMOTE, remote);
-		clonedRepo.GetConfig().SetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_MERGE, head.GetName());
+		clonedRepo.GetConfig().SetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_MERGE, head.Name);
 		string autosetupRebase = clonedRepo.GetConfig().GetString(ConfigConstants.CONFIG_BRANCH_SECTION, null, ConfigConstants.CONFIG_KEY_AUTOSETUPREBASE);
 		if (ConfigConstants.CONFIG_KEY_ALWAYS.Equals(autosetupRebase) || ConfigConstants.CONFIG_KEY_REMOTE.Equals(autosetupRebase)) {
 			clonedRepo.GetConfig().SetEnum<BranchConfig.BranchRebaseMode>(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REBASE, BranchConfig.BranchRebaseMode.REBASE);
@@ -469,11 +466,11 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		clonedRepo.GetConfig().Save();
 	}
 
-	private RevCommit ParseCommit(Repository clonedRepo, Ref @ref) {
+	private RevCommit ParseCommit(global::NGit.Repository clonedRepo, Ref @ref) {
 		RevCommit commit;
 		using (RevWalk rw = new RevWalk(clonedRepo))
 		{
-			commit = rw.ParseCommit(@ref.GetObjectId());
+			commit = rw.ParseCommit(@ref.ObjectId);
 		}
 		return commit;
 	}

@@ -160,9 +160,7 @@ public class DeltaIndex {
 	 *
 	 * @return size of the source buffer this index has scanned.
 	 */
-	public virtual long GetSourceSize() {
-		return src.Length;
-	}
+	public virtual long SourceSize => src.Length;
 
 	/*
 	 * Get an estimate of the memory required by this index.
@@ -172,13 +170,15 @@ public class DeltaIndex {
 	 *         {@link #getSourceSize()}, as well as a rough approximation of JVM
 	 *         object overheads.
 	 */
-	public virtual long GetIndexSize() {
-		long sz = 8;
-		sz += 4 * 4;
-		sz += SizeOf(src);
-		sz += SizeOf(table);
-		sz += SizeOf(entries);
-		return sz;
+	public virtual long IndexSize {
+		get {
+			long sz = 8;
+			sz += 4 * 4;
+			sz += SizeOf(src);
+			sz += SizeOf(table);
+			sz += SizeOf(entries);
+			return sz;
+		}
 	}
 
 	private static long SizeOf(byte[] b) {
@@ -351,7 +351,7 @@ public class DeltaIndex {
 	}
 
 	private DeltaEncoder NewEncoder(OutputStream @out, long resSize, int limit) {
-		return new DeltaEncoder(@out, GetSourceSize(), resSize, limit);
+		return new DeltaEncoder(@out, SourceSize, resSize, limit);
 	}
 
 	private static int Fwdmatch(byte[] res, int resPtr, byte[] src, int srcPtr) {
@@ -383,7 +383,7 @@ public class DeltaIndex {
 
 	public override string ToString() {
 		string[] units = new string[] { "bytes", "KiB", "MiB", "GiB" };
-		long sz = GetIndexSize();
+		long sz = IndexSize;
 		int u = 0;
 		while (1024 <= sz && u < units.Length - 1) {
 			int rem = (int)(sz % 1024);

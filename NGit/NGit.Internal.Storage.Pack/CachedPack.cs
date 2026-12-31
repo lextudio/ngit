@@ -24,7 +24,7 @@ public abstract class CachedPack {
 	 * @throws java.io.IOException
 	 *             if the object count cannot be read.
 	 */
-	public abstract long GetObjectCount();
+	public abstract long ObjectCount { get; }
 
 	/*
 	 * Get the number of delta objects stored in this pack.
@@ -43,9 +43,7 @@ public abstract class CachedPack {
 	 * @throws java.io.IOException
 	 *             if the delta count cannot be read.
 	 */
-	public virtual long GetDeltaCount() {
-		return 0;
-	}
+	public virtual long DeltaCount => 0;
 
 	/*
 	 * Determine if this pack contains the object representation given.

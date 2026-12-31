@@ -24,7 +24,6 @@ using PrePushHook = NGit.Hooks.PrePushHook;
 using Ref = NGit.Ref;
 using RefDatabase = NGit.RefDatabase;
 using RemoteRefUpdate = NGit.Transport.RemoteRefUpdate;
-using Repository = NGit.Repository;
 using RevObject = NGit.Revwalk.RevObject;
 
 /*
@@ -44,7 +43,7 @@ public class LfsPrePushHook : PrePushHook {
 	 * @param outputStream
 	 *            not used by this implementation
 	 */
-	public LfsPrePushHook(Repository repo, PrintStream outputStream) : base(repo, outputStream) {
+	public LfsPrePushHook(global::NGit.Repository repo, PrintStream outputStream) : base(repo, outputStream) {
 	}
 
 	/*
@@ -56,7 +55,7 @@ public class LfsPrePushHook : PrePushHook {
 	 *            not used by this implementation
 	 * @since 5.6
 	 */
-	public LfsPrePushHook(Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
+	public LfsPrePushHook(global::NGit.Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
 	}
 
 	public override void SetRefs(Collection<RemoteRefUpdate> toRefs) {
@@ -68,8 +67,8 @@ public class LfsPrePushHook : PrePushHook {
 		if (toPush.IsEmpty()) {
 			return EMPTY;
 		}
-		HttpConnection api = LfsConnectionFactory.GetLfsConnection(GetRepository(), HttpSupport.METHOD_POST, Protocol.OPERATION_UPLOAD);
-		if (!IsDryRun()) {
+		HttpConnection api = LfsConnectionFactory.GetLfsConnection(Repository, HttpSupport.METHOD_POST, Protocol.OPERATION_UPLOAD);
+		if (!IsDryRun) {
 			Map<string, LfsPointer> oid2ptr = RequestBatchUpload(api, toPush);
 			UploadContents(api, oid2ptr);
 		}
@@ -78,15 +77,15 @@ public class LfsPrePushHook : PrePushHook {
 
 	private Set<LfsPointer> FindObjectsToPush() {
 		Set<LfsPointer> toPush = new TreeSet<LfsPointer>();
-		using (ObjectWalk walk = new ObjectWalk(GetRepository()))
+		using (ObjectWalk walk = new ObjectWalk(Repository))
 		{
 			foreach (RemoteRefUpdate up in refs) {
-				if (up.IsDelete()) {
+				if (up.IsDelete) {
 					continue;
 				}
 				walk.SetRewriteParents(false);
 				ExcludeRemoteRefs(walk);
-				walk.MarkStart(walk.ParseCommit(up.GetNewObjectId()));
+				walk.MarkStart(walk.ParseCommit(up.NewObjectId));
 				while (walk.Next() != null) {
 					// walk all commits to populate objects
 				}
@@ -98,9 +97,9 @@ public class LfsPrePushHook : PrePushHook {
 
 	private static void FindLfsPointers(Set<LfsPointer> toPush, ObjectWalk walk) {
 		RevObject obj;
-		ObjectReader r = walk.GetObjectReader();
+		ObjectReader r = walk.ObjectReader;
 		while ((obj = walk.NextObject()) != null) {
-			if (obj.GetType() == Constants.OBJ_BLOB && GetObjectSize(r, obj) < LfsPointer.SIZE_THRESHOLD) {
+			if (obj.Type == Constants.OBJ_BLOB && GetObjectSize(r, obj) < LfsPointer.SIZE_THRESHOLD) {
 				LfsPointer ptr = LoadLfsPointer(r, obj);
 				if (ptr != null) {
 					toPush.Add(ptr);
@@ -110,7 +109,7 @@ public class LfsPrePushHook : PrePushHook {
 	}
 
 	private static long GetObjectSize(ObjectReader r, RevObject obj) {
-		return r.GetObjectSize(obj.GetId(), Constants.OBJ_BLOB);
+		return r.GetObjectSize(obj.Id, Constants.OBJ_BLOB);
 	}
 
 	private static LfsPointer LoadLfsPointer(ObjectReader r, AnyObjectId obj) {
@@ -121,26 +120,26 @@ public class LfsPrePushHook : PrePushHook {
 	}
 
 	private void ExcludeRemoteRefs(ObjectWalk walk) {
-		RefDatabase refDatabase = GetRepository().GetRefDatabase();
+		RefDatabase refDatabase = Repository.RefDatabase;
 		List<Ref> remoteRefs = refDatabase.GetRefsByPrefix(Remote());
 		foreach (Ref r in remoteRefs) {
-			ObjectId oid = r.GetPeeledObjectId();
+			ObjectId oid = r.PeeledObjectId;
 			if (oid == null) {
-				oid = r.GetObjectId();
+				oid = r.ObjectId;
 			}
 			if (oid == null) {
 				// ignore (e.g. symbolic, ...)
 				continue;
 			}
 			RevObject o = walk.ParseAny(oid);
-			if (o.GetType() == Constants.OBJ_COMMIT || o.GetType() == Constants.OBJ_TAG) {
+			if (o.Type == Constants.OBJ_COMMIT || o.Type == Constants.OBJ_TAG) {
 				walk.MarkUninteresting(o);
 			}
 		}
 	}
 
 	private string Remote() {
-		string remoteName = GetRemoteName() == null ? Constants.DEFAULT_REMOTE_NAME : GetRemoteName();
+		string remoteName = RemoteName == null ? Constants.DEFAULT_REMOTE_NAME : RemoteName;
 		return Constants.R_REMOTES + remoteName;
 	}
 
@@ -148,19 +147,19 @@ public class LfsPrePushHook : PrePushHook {
 		LfsPointer[] res = toPush.ToArray<LfsPointer>(new LfsPointer[0]);
 		Map<string, LfsPointer> oidStr2ptr = new HashMap<string, LfsPointer>();
 		foreach (LfsPointer p in res) {
-			oidStr2ptr.Put(p.GetOid().Name(), p);
+			oidStr2ptr.Put(p.Oid.Name(), p);
 		}
 		Gson gson = Protocol.Gson();
-		api.GetOutputStream().Write(gson.ToJson(LfsConnectionFactory.ToRequest(Protocol.OPERATION_UPLOAD, res)).GetBytes(StandardCharsets.UTF_8));
-		int responseCode = api.GetResponseCode();
+		api.OutputStream.Write(gson.ToJson(LfsConnectionFactory.ToRequest(Protocol.OPERATION_UPLOAD, res)).GetBytes(StandardCharsets.UTF_8));
+		int responseCode = api.ResponseCode;
 		if (responseCode != HttpConnection.HTTP_OK) {
-			throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, api.GetURL(), Integer.ValueOf(responseCode)));
+			throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, api.URL, Integer.ValueOf(responseCode)));
 		}
 		return oidStr2ptr;
 	}
 
 	private void UploadContents(HttpConnection api, Map<string, LfsPointer> oid2ptr) {
-		using (JsonReader reader = new JsonReader(new InputStreamReader(api.GetInputStream(), StandardCharsets.UTF_8)))
+		using (JsonReader reader = new JsonReader(new InputStreamReader(api.InputStream, StandardCharsets.UTF_8)))
 		{
 			foreach (Protocol.ObjectInfo o in ParseObjects(reader)) {
 				if (o.actions == null) {
@@ -175,8 +174,8 @@ public class LfsPrePushHook : PrePushHook {
 				if (uploadAction == null || uploadAction.href == null) {
 					continue;
 				}
-				Lfs lfs = new Lfs(GetRepository());
-				Path path = lfs.GetMediaFile(ptr.GetOid());
+				Lfs lfs = new Lfs(Repository);
+				Path path = lfs.GetMediaFile(ptr.Oid);
 				if (!Files.Exists(path)) {
 					throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().missingLocalObject, path));
 				}
@@ -192,19 +191,19 @@ public class LfsPrePushHook : PrePushHook {
 	}
 
 	private void UploadFile(Protocol.ObjectInfo o, Protocol.Action uploadAction, Path path) {
-		HttpConnection contentServer = LfsConnectionFactory.GetLfsContentConnection(GetRepository(), uploadAction, HttpSupport.METHOD_PUT);
+		HttpConnection contentServer = LfsConnectionFactory.GetLfsContentConnection(Repository, uploadAction, HttpSupport.METHOD_PUT);
 		contentServer.SetDoOutput(true);
 		contentServer.SetChunkedStreamingMode(256 << 10);
-		using (OutputStream @out = contentServer.GetOutputStream())
+		using (global::Sharpen.OutputStream @out = contentServer.OutputStream)
 		{
 			long size = Files.Copy(path, @out);
 			if (size != o.size) {
 				throw new CorruptMediaFile(path, o.size, size);
 			}
 		}
-		int responseCode = contentServer.GetResponseCode();
+		int responseCode = contentServer.ResponseCode;
 		if (responseCode != HttpConnection.HTTP_OK && responseCode != HttpConnection.HTTP_CREATED) {
-			throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, contentServer.GetURL(), Integer.ValueOf(responseCode)));
+			throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, contentServer.URL, Integer.ValueOf(responseCode)));
 		}
 	}
 }

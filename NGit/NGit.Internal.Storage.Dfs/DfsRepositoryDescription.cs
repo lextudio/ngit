@@ -38,27 +38,25 @@ public class DfsRepositoryDescription {
 	 *
 	 * @return the name of the repository.
 	 */
-	public virtual string GetRepositoryName() {
-		return repositoryName;
-	}
+	public virtual string RepositoryName => repositoryName;
 
 	public override int GetHashCode() {
-		if (GetRepositoryName() != null) {
-			return GetRepositoryName().GetHashCode();
+		if (RepositoryName != null) {
+			return RepositoryName.GetHashCode();
 		}
 		return JavaSystem.IdentityHashCode(this);
 	}
 
 	public override bool Equals(object b) {
 		if (b is DfsRepositoryDescription) {
-			string name = GetRepositoryName();
-			string otherName = ((DfsRepositoryDescription)b).GetRepositoryName();
+			string name = RepositoryName;
+			string otherName = ((DfsRepositoryDescription)b).RepositoryName;
 			return name != null ? name.Equals(otherName) : (object)this == (object)b;
 		}
 		return false;
 	}
 
 	public override string ToString() {
-		return "DfsRepositoryDescription[" + GetRepositoryName() + "]";
+		return "DfsRepositoryDescription[" + RepositoryName + "]";
 	}
 }

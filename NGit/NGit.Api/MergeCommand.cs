@@ -35,7 +35,6 @@ using ObjectIdRef = NGit.ObjectIdRef;
 using ProgressMonitor = NGit.ProgressMonitor;
 using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
-using Repository = NGit.Repository;
 using ResolveMerger = NGit.Merge.ResolveMerger;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -223,7 +222,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal MergeCommand(Repository repo) : base(repo) {
+	protected internal MergeCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -251,22 +250,22 @@ public class MergeCommand : GitCommand<MergeResult> {
 				// Check for FAST_FORWARD, ALREADY_UP_TO_DATE
 				// we know for now there is only one commit
 				Ref @ref = commits.Get(0);
-				refLogMessage.Append(@ref.GetName());
+				refLogMessage.Append(@ref.Name);
 				// handle annotated tags
-				@ref = repo.GetRefDatabase().Peel(@ref);
-				ObjectId objectId = @ref.GetPeeledObjectId();
+				@ref = repo.RefDatabase.Peel(@ref);
+				ObjectId objectId = @ref.PeeledObjectId;
 				if (objectId == null) {
-					objectId = @ref.GetObjectId();
+					objectId = @ref.ObjectId;
 				}
 				RevCommit srcCommit = revWalk.LookupCommit(objectId);
-				ObjectId headId = head.GetObjectId();
+				ObjectId headId = head.ObjectId;
 				if (headId == null) {
 					revWalk.ParseHeaders(srcCommit);
-					dco = new DirCacheCheckout(repo, repo.LockDirCache(), srcCommit.GetTree());
+					dco = new DirCacheCheckout(repo, repo.LockDirCache(), srcCommit.Tree);
 					dco.SetFailOnConflict(true);
 					dco.SetProgressMonitor(monitor);
 					dco.Checkout();
-					RefUpdate refUpdate = repo.UpdateRef(head.GetTarget().GetName());
+					RefUpdate refUpdate = repo.UpdateRef(head.Target.Name);
 					refUpdate.SetNewObjectId(objectId);
 					refUpdate.SetExpectedOldObjectId(null);
 					refUpdate.SetRefLogMessage("initial pull", false);
@@ -287,7 +286,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 					// update HEAD
 					refLogMessage.Append(": " + MergeResult.MergeStatus.FAST_FORWARD);
 					//$NON-NLS-1$
-					dco = new DirCacheCheckout(repo, headCommit.GetTree(), repo.LockDirCache(), srcCommit.GetTree());
+					dco = new DirCacheCheckout(repo, headCommit.Tree, repo.LockDirCache(), srcCommit.Tree);
 					dco.SetProgressMonitor(monitor);
 					dco.SetFailOnConflict(true);
 					dco.Checkout();
@@ -325,7 +324,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 							mergeMessage = (new MergeMessageFormatter()).Format(commits, head);
 						}
 						repo.WriteMergeCommitMsg(mergeMessage);
-						repo.WriteMergeHeads(Arrays.AsList<ObjectId>(@ref.GetObjectId()));
+						repo.WriteMergeHeads(Arrays.AsList<ObjectId>(@ref.ObjectId));
 					}
 					else {
 						List<RevCommit> squashedCommits = RevWalkUtils.Find(revWalk, srcCommit, headCommit);
@@ -339,17 +338,17 @@ public class MergeCommand : GitCommand<MergeResult> {
 					Map<string, ResolveMerger.MergeFailureReason> failingPaths = null;
 					List<string> unmergedPaths = null;
 					if (merger is ResolveMerger resolveMerger) {
-						resolveMerger.SetContentMergeStrategy(contentStrategy);
+						resolveMerger.ContentMergeStrategy = contentStrategy;
 						resolveMerger.SetConflictStyle(conflictStyle);
-						resolveMerger.SetCommitNames(new string[] { "BASE", "HEAD", @ref.GetName() });
+						resolveMerger.CommitNames = new string[] { "BASE", "HEAD", @ref.Name };
 						//$NON-NLS-1$ //$NON-NLS-2$
 						resolveMerger.SetWorkingTreeIterator(new FileTreeIterator(repo));
 						noProblems = merger.Merge(headCommit, srcCommit);
-						lowLevelResults = resolveMerger.GetMergeResults();
+						lowLevelResults = resolveMerger.MergeResults;
 						failingPaths = resolveMerger.GetFailingPaths();
-						unmergedPaths = resolveMerger.GetUnmergedPaths();
-						if (!resolveMerger.GetModifiedFiles().IsEmpty()) {
-							repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(resolveMerger.GetModifiedFiles(), null));
+						unmergedPaths = resolveMerger.UnmergedPaths;
+						if (!resolveMerger.ModifiedFiles.IsEmpty()) {
+							repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(resolveMerger.ModifiedFiles, null));
 						}
 					}
 					else {
@@ -358,7 +357,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 					refLogMessage.Append(": Merge made by ");
 					//$NON-NLS-1$
 					if (!revWalk.IsMergedInto(headCommit, srcCommit)) {
-						refLogMessage.Append(mergeStrategy.GetName());
+						refLogMessage.Append(mergeStrategy.Name);
 					}
 					else {
 						refLogMessage.Append("recursive");
@@ -366,7 +365,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 					//$NON-NLS-1$
 					refLogMessage.Append('.');
 					if (noProblems) {
-						dco = new DirCacheCheckout(repo, headCommit.GetTree(), repo.LockDirCache(), merger.GetResultTreeId());
+						dco = new DirCacheCheckout(repo, headCommit.Tree, repo.LockDirCache(), merger.ResultTreeId);
 						dco.SetFailOnConflict(true);
 						dco.SetProgressMonitor(monitor);
 						dco.Checkout();
@@ -380,35 +379,35 @@ public class MergeCommand : GitCommand<MergeResult> {
 							mergeStatus = MergeResult.MergeStatus.MERGED_NOT_COMMITTED;
 						}
 						if (commit.Value && !squash.Value) {
-							using (Git git = new Git(GetRepository()))
+							using (Git git = new Git(Repository))
 							{
-								newHeadId = git.Commit().SetReflogComment(refLogMessage.ToString()).SetInsertChangeId(insertChangeId).Call().GetId();
+								newHeadId = git.Commit().SetReflogComment(refLogMessage.ToString()).SetInsertChangeId(insertChangeId).Call().Id;
 							}
 							mergeStatus = MergeResult.MergeStatus.MERGED;
-							GetRepository().AutoGC(monitor);
+							Repository.AutoGC(monitor);
 						}
 						if (commit.Value && squash.Value) {
 							msg = JGitText.Get().squashCommitNotUpdatingHEAD;
-							newHeadId = headCommit.GetId();
+							newHeadId = headCommit.Id;
 							mergeStatus = MergeResult.MergeStatus.MERGED_SQUASHED;
 						}
-						return new MergeResult(newHeadId, null, new ObjectId[] { headCommit.GetId(), srcCommit.GetId() }, mergeStatus, mergeStrategy, null, msg);
+						return new MergeResult(newHeadId, null, new ObjectId[] { headCommit.Id, srcCommit.Id }, mergeStatus, mergeStrategy, null, msg);
 					}
 					if (failingPaths != null) {
 						repo.WriteMergeCommitMsg(null);
 						repo.WriteMergeHeads((List<ObjectId>)null);
-						return new MergeResult(null, merger.GetBaseCommitId(), new ObjectId[] { headCommit.GetId(), srcCommit.GetId() }, MergeResult.MergeStatus.FAILED, mergeStrategy, lowLevelResults, failingPaths, null);
+						return new MergeResult(null, merger.BaseCommitId, new ObjectId[] { headCommit.Id, srcCommit.Id }, MergeResult.MergeStatus.FAILED, mergeStrategy, lowLevelResults, failingPaths, null);
 					}
 					CommitConfig cfg = repo.GetConfig().Get<CommitConfig>(CommitConfig.KEY);
 					char commentChar = cfg.GetCommentChar(message);
 					string mergeMessageWithConflicts = (new MergeMessageFormatter()).FormatWithConflicts(mergeMessage, unmergedPaths, commentChar);
 					repo.WriteMergeCommitMsg(mergeMessageWithConflicts);
-					return new MergeResult(null, merger.GetBaseCommitId(), new ObjectId[] { headCommit.GetId(), srcCommit.GetId() }, MergeResult.MergeStatus.CONFLICTING, mergeStrategy, lowLevelResults, null);
+					return new MergeResult(null, merger.BaseCommitId, new ObjectId[] { headCommit.Id, srcCommit.Id }, MergeResult.MergeStatus.CONFLICTING, mergeStrategy, lowLevelResults, null);
 				}
 			}
 		}
 		catch (CheckoutConflictException e) {
-			List<string> conflicts = (dco == null) ? Collections.EmptyList<string>() : dco.GetConflicts();
+			List<string> conflicts = (dco == null) ? Collections.EmptyList<string>() : dco.Conflicts;
 			throw new global::NGit.Api.Errors.CheckoutConflictException(conflicts, e);
 		}
 		catch (System.IO.IOException e) {
@@ -421,7 +420,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 			throw new JGitInternalException(JGitText.Get().cannotCombineSquashWithNoff);
 		}
 		if (commits.Size() != 1) {
-			throw new InvalidMergeHeadsException(commits.IsEmpty() ? JGitText.Get().noMergeHeadSpecified : MessageFormat.Format(JGitText.Get().mergeStrategyDoesNotSupportHeads, mergeStrategy.GetName(), Integer.ValueOf(commits.Size())));
+			throw new InvalidMergeHeadsException(commits.IsEmpty() ? JGitText.Get().noMergeHeadSpecified : MessageFormat.Format(JGitText.Get().mergeStrategyDoesNotSupportHeads, mergeStrategy.Name, Integer.ValueOf(commits.Size())));
 		}
 	}
 
@@ -432,16 +431,16 @@ public class MergeCommand : GitCommand<MergeResult> {
 	private void FallBackToConfiguration() {
 		MergeConfig config = MergeConfig.GetConfigForCurrentBranch(repo);
 		if (squash == null) {
-			squash = Boolean.ValueOf(config.IsSquash());
+			squash = Boolean.ValueOf(config.IsSquash);
 		}
 		if (commit == null) {
-			commit = Boolean.ValueOf(config.IsCommit());
+			commit = Boolean.ValueOf(config.IsCommit);
 		}
 		if (fastForwardMode == null) {
-			fastForwardMode = config.GetFastForwardMode();
+			fastForwardMode = config.FastForwardMode;
 		}
 		if (conflictStyle == null) {
-			conflictStyle = config.GetConflictStyle();
+			conflictStyle = config.ConflictStyle;
 		}
 	}
 
@@ -457,7 +456,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 			return;
 		case 6 /* REJECTED */:
 		case 1 /* LOCK_FAILURE */:
-			throw new ConcurrentRefUpdateException(JGitText.Get().couldNotLockHEAD, refUpdate.GetRef(), rc);
+			throw new ConcurrentRefUpdateException(JGitText.Get().couldNotLockHEAD, refUpdate.Ref, rc);
 		default:
 			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().updatingRefFailed, Constants.HEAD, newHeadId.ToString(), rc));
 		}

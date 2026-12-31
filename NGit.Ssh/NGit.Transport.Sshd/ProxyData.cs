@@ -17,7 +17,7 @@ using Sharpen;
  * @since 5.2
  */
 public class ProxyData {
-	private readonly Proxy proxy;
+	private readonly global::Sharpen.Proxy proxy;
 
 	private readonly string proxyUser;
 
@@ -30,7 +30,7 @@ public class ProxyData {
 	 *            to connect to; must not be {@link java.net.Proxy.Type#DIRECT}
 	 *            and must have an {@link InetSocketAddress}.
 	 */
-	public ProxyData(Proxy proxy) : this(proxy, null, null) {
+	public ProxyData(global::Sharpen.Proxy proxy) : this(proxy, null, null) {
 	}
 
 	/*
@@ -44,7 +44,7 @@ public class ProxyData {
 	 * @param proxyPassword
 	 *            to use for log-in to the proxy, may be {@code null}
 	 */
-	public ProxyData(Proxy proxy, string proxyUser, char[] proxyPassword) {
+	public ProxyData(global::Sharpen.Proxy proxy, string proxyUser, char[] proxyPassword) {
 		this.proxy = proxy;
 		if (!(proxy.Address() is InetSocketAddress)) {
 			// Internal error not translated
@@ -60,27 +60,21 @@ public class ProxyData {
 	 *
 	 * @return the remote address of the proxy
 	 */
-	public virtual Proxy GetProxy() {
-		return proxy;
-	}
+	public virtual global::Sharpen.Proxy Proxy => proxy;
 
 	/*
 	 * Obtains the user to log in at the proxy with.
 	 *
 	 * @return the user name, or {@code null} if none
 	 */
-	public virtual string GetUser() {
-		return proxyUser;
-	}
+	public virtual string User => proxyUser;
 
 	/*
 	 * Obtains a copy of the internally stored password.
 	 *
 	 * @return the password or {@code null} if none
 	 */
-	public virtual char[] GetPassword() {
-		return proxyPassword == null ? null : ((char[])proxyPassword.Clone());
-	}
+	public virtual char[] Password => proxyPassword == null ? null : ((char[])proxyPassword.Clone());
 
 	/*
 	 * Clears the stored password, if any.

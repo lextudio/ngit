@@ -137,7 +137,7 @@ public interface BitmapIndex {
 	 * A builder for a bitmap. The bitwise operations update the builder and
 	 * return a reference to the current builder.
 	 */
-	public interface BitmapBuilder : BitmapIndex.Bitmap {
+	public interface BitmapBuilder : global::NGit.BitmapIndex.Bitmap {
 		/*
 		 * Whether the bitmap has the id set.
 		 *
@@ -157,7 +157,7 @@ public interface BitmapIndex {
 		 * @return the current builder.
 		 * @since 4.2
 		 */
-		BitmapIndex.BitmapBuilder AddObject(AnyObjectId objectId, int type);
+		global::NGit.BitmapIndex.BitmapBuilder AddObject(AnyObjectId objectId, int type);
 
 		/*
 		 * Remove the id from the bitmap.
@@ -174,7 +174,7 @@ public interface BitmapIndex {
 		 *            the other bitmap
 		 * @return the current builder.
 		 */
-		BitmapIndex.BitmapBuilder Or(BitmapIndex.Bitmap other);
+		global::NGit.BitmapIndex.BitmapBuilder Or(global::NGit.BitmapIndex.Bitmap other);
 
 		/*
 		 * Bitwise-AND-NOT the current bitmap with the value from the other
@@ -184,7 +184,7 @@ public interface BitmapIndex {
 		 *            the other bitmap
 		 * @return the current builder.
 		 */
-		BitmapIndex.BitmapBuilder AndNot(BitmapIndex.Bitmap other);
+		global::NGit.BitmapIndex.BitmapBuilder AndNot(global::NGit.BitmapIndex.Bitmap other);
 
 		/*
 		 * Bitwise-XOR the current bitmap with the value from the other bitmap.
@@ -193,14 +193,14 @@ public interface BitmapIndex {
 		 *            the other bitmap
 		 * @return the current builder.
 		 */
-		BitmapIndex.BitmapBuilder Xor(BitmapIndex.Bitmap other);
+		global::NGit.BitmapIndex.BitmapBuilder Xor(global::NGit.BitmapIndex.Bitmap other);
 
 		/*
 		 * Build the bitmap
 		 *
 		 * @return the fully built immutable bitmap
 		 */
-		BitmapIndex.Bitmap Build();
+		global::NGit.BitmapIndex.Bitmap Build();
 
 		/*
 		 * Determines if the entire bitmap index is contained in the bitmap. If
@@ -228,17 +228,17 @@ public interface BitmapIndex {
 		 *
 		 * @since 4.2
 		 */
-		BitmapIndex GetBitmapIndex();
+		global::NGit.BitmapIndex BitmapIndex { get; }
 
-		BitmapIndex.Bitmap BitmapIndex.Bitmap.AndNot(BitmapIndex.Bitmap a0) {
+		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.Bitmap.AndNot(global::NGit.BitmapIndex.Bitmap a0) {
 			return AndNot(a0);
 		}
 
-		BitmapIndex.Bitmap BitmapIndex.Bitmap.Or(BitmapIndex.Bitmap a0) {
+		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.Bitmap.Or(global::NGit.BitmapIndex.Bitmap a0) {
 			return Or(a0);
 		}
 
-		BitmapIndex.Bitmap BitmapIndex.Bitmap.Xor(BitmapIndex.Bitmap a0) {
+		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.Bitmap.Xor(global::NGit.BitmapIndex.Bitmap a0) {
 			return Xor(a0);
 		}
 	}

@@ -30,25 +30,21 @@ internal class TransportBundleFile : Transport, TransportBundle {
 		//$NON-NLS-1$ //$NON-NLS-2$
 		internal Set<string> schemeSet;
 
-		public override string GetName() {
-			return JGitText.Get().transportProtoBundleFile;
-		}
+		public override string Name => JGitText.Get().transportProtoBundleFile;
 
-		public override Set<string> GetSchemes() {
-			return schemeSet;
-		}
+		public override Set<string> Schemes => schemeSet;
 
 		public override bool CanHandle(URIish uri, Repository local, string remoteName) {
-			if (uri.GetPath() == null || uri.GetPort() > 0 || uri.GetUser() != null || uri.GetPass() != null || uri.GetHost() != null || (uri.GetScheme() != null && !GetSchemes().Contains(uri.GetScheme()))) {
+			if (uri.Path == null || uri.Port > 0 || uri.User != null || uri.Pass != null || uri.Host != null || (uri.Scheme != null && !Schemes.Contains(uri.Scheme))) {
 				return false;
 			}
 			return true;
 		}
 
 		public override Transport Open(URIish uri, Repository local, string remoteName) {
-			if ("bundle".Equals(uri.GetScheme())) {
+			if ("bundle".Equals(uri.Scheme)) {
 				//$NON-NLS-1$
-				File path = FS.DETECTED.Resolve(new File("."), uri.GetPath());
+				File path = FS.DETECTED.Resolve(new File("."), uri.Path);
 				//$NON-NLS-1$
 				return new TransportBundleFile(local, uri, path);
 			}
@@ -61,9 +57,9 @@ internal class TransportBundleFile : Transport, TransportBundle {
 		}
 
 		public override Transport Open(URIish uri) {
-			if ("bundle".Equals(uri.GetScheme())) {
+			if ("bundle".Equals(uri.Scheme)) {
 				//$NON-NLS-1$
-				File path = FS.DETECTED.Resolve(new File("."), uri.GetPath());
+				File path = FS.DETECTED.Resolve(new File("."), uri.Path);
 				//$NON-NLS-1$
 				return new TransportBundleFile(uri, path);
 			}

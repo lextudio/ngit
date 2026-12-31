@@ -126,13 +126,13 @@ public class MultiPackIndexLoader {
 			case MultiPackIndexConstants.MIDX_CHUNKID_OIDFANOUT:
 				builder.AddOidFanout(ReadChunk(fd, chunkId, len));
 				if (pendingOidLookup != null) {
-					builder.AddOidLookUp(ReadOidLookupBuckets(new ByteArrayInputStream(pendingOidLookup), builder.GetOidBucketFanout(), builder.GetHashLength(), MultiPackIndexConstants.MIDX_CHUNKID_OIDLOOKUP, pendingOidLookup.Length));
+					builder.AddOidLookUp(ReadOidLookupBuckets(new ByteArrayInputStream(pendingOidLookup), builder.OidBucketFanout, builder.HashLength, MultiPackIndexConstants.MIDX_CHUNKID_OIDLOOKUP, pendingOidLookup.Length));
 					pendingOidLookup = null;
 				}
 				break;
 			case MultiPackIndexConstants.MIDX_CHUNKID_OIDLOOKUP:
 				if (builder.HasOidFanout()) {
-					builder.AddOidLookUp(ReadOidLookupBuckets(fd, builder.GetOidBucketFanout(), builder.GetHashLength(), chunkId, len));
+					builder.AddOidLookUp(ReadOidLookupBuckets(fd, builder.OidBucketFanout, builder.HashLength, chunkId, len));
 				}
 				else {
 					// OIDF has not been seen yet (the spec allows chunks in any
@@ -299,13 +299,9 @@ public class MultiPackIndexLoader {
 			return oidBucketFanout != null;
 		}
 
-		internal virtual int GetHashLength() {
-			return hashLength;
-		}
+		internal virtual int HashLength => hashLength;
 
-		internal virtual int[] GetOidBucketFanout() {
-			return oidBucketFanout;
-		}
+		internal virtual int[] OidBucketFanout => oidBucketFanout;
 
 		internal virtual MultiPackIndexLoader.MultiPackIndexBuilder AddOidLookUp(byte[][] buckets) {
 			AssertChunkNotSeenYet(oidBuckets, MultiPackIndexConstants.MIDX_CHUNKID_OIDLOOKUP);

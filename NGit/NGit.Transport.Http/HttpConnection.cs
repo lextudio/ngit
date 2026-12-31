@@ -115,7 +115,7 @@ public interface HttpConnection {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	int GetResponseCode();
+	int ResponseCode { get; }
 
 	/*
 	 * Get URL
@@ -123,7 +123,7 @@ public interface HttpConnection {
 	 * @see HttpURLConnection#getURL()
 	 * @return the URL.
 	 */
-	URL GetURL();
+	global::Sharpen.URL URL { get; }
 
 	/*
 	 * Get response message
@@ -133,7 +133,7 @@ public interface HttpConnection {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	string GetResponseMessage();
+	string ResponseMessage { get; }
 
 	/*
 	 * Get map of header fields
@@ -141,7 +141,7 @@ public interface HttpConnection {
 	 * @see HttpURLConnection#getHeaderFields()
 	 * @return a Map of header fields
 	 */
-	Map<string, List<string>> GetHeaderFields();
+	Map<string, List<string>> HeaderFields { get; }
 
 	/*
 	 * Set request property
@@ -156,18 +156,27 @@ public interface HttpConnection {
 	void SetRequestProperty(string key, string value);
 
 	/*
-	 * Set request method
+	 * Get request method
 	 *
-	 * @see HttpURLConnection#setRequestMethod(String)
-	 * @param method
-	 *            the HTTP method
-	 * @exception ProtocolException
-	 *                if the method cannot be reset or if the requested method
-	 *                isn't valid for HTTP.
-	 * @throws java.net.ProtocolException
-	 *             if any.
+	 * @see HttpURLConnection#getRequestMethod()
+	 * @return the HTTP request method
 	 */
-	void SetRequestMethod(string method);
+	string RequestMethod {
+		get;
+		/*
+		 * Set request method
+		 *
+		 * @see HttpURLConnection#setRequestMethod(String)
+		 * @param method
+		 *            the HTTP method
+		 * @exception ProtocolException
+		 *                if the method cannot be reset or if the requested method
+		 *                isn't valid for HTTP.
+		 * @throws java.net.ProtocolException
+		 *             if any.
+		 */
+		set;
+	}
 
 	/*
 	 * Set if to use caches
@@ -206,7 +215,7 @@ public interface HttpConnection {
 	 * @return the content type of the resource that the URL references, or
 	 *         <code>null</code> if not known.
 	 */
-	string GetContentType();
+	string ContentType { get; }
 
 	/*
 	 * Get input stream
@@ -218,7 +227,7 @@ public interface HttpConnection {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	InputStream GetInputStream();
+	global::Sharpen.InputStream InputStream { get; }
 
 	/*
 	 * Get header field. According to
@@ -260,7 +269,7 @@ public interface HttpConnection {
 	 *         references, {@code -1} if the content length is not known, or if
 	 *         the content length is greater than Integer.MAX_VALUE.
 	 */
-	int GetContentLength();
+	int ContentLength { get; }
 
 	/*
 	 * Set whether or not to follow HTTP redirects.
@@ -298,7 +307,7 @@ public interface HttpConnection {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	OutputStream GetOutputStream();
+	global::Sharpen.OutputStream OutputStream { get; }
 
 	/*
 	 * Set chunked streaming mode
@@ -309,14 +318,6 @@ public interface HttpConnection {
 	 *            less than or equal to zero, a default value will be used.
 	 */
 	void SetChunkedStreamingMode(int chunklen);
-
-	/*
-	 * Get request method
-	 *
-	 * @see HttpURLConnection#getRequestMethod()
-	 * @return the HTTP request method
-	 */
-	string GetRequestMethod();
 
 	/*
 	 * Whether we use a proxy

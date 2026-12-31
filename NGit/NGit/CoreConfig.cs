@@ -420,27 +420,21 @@ public class CoreConfig {
 	 *
 	 * @return The compression level to use when storing loose objects
 	 */
-	public virtual int GetCompression() {
-		return compression;
-	}
+	public virtual int Compression => compression;
 
 	/*
 	 * Get the preferred pack index file format; 0 for oldest possible.
 	 *
 	 * @return the preferred pack index file format; 0 for oldest possible.
 	 */
-	public virtual int GetPackIndexVersion() {
-		return packIndexVersion;
-	}
+	public virtual int PackIndexVersion => packIndexVersion;
 
 	/*
 	 * Get path of excludesfile
 	 *
 	 * @return path of excludesfile
 	 */
-	public virtual string GetExcludesFile() {
-		return excludesfile;
-	}
+	public virtual string ExcludesFile => excludesfile;
 
 	/*
 	 * Get path of attributesfile
@@ -448,9 +442,7 @@ public class CoreConfig {
 	 * @return path of attributesfile
 	 * @since 3.7
 	 */
-	public virtual string GetAttributesFile() {
-		return attributesfile;
-	}
+	public virtual string AttributesFile => attributesfile;
 
 	/*
 	 * Whether to read the commit-graph file (if it exists) to parse the graph
@@ -512,9 +504,7 @@ public class CoreConfig {
 	 *
 	 * @since 7.2
 	 */
-	public virtual CoreConfig.TrustStat GetTrustPackStat() {
-		return trustPackStat;
-	}
+	public virtual CoreConfig.TrustStat TrustPackStat => trustPackStat;
 
 	/*
 	 * Get how far we can trust file attributes of loose ref files which are
@@ -525,9 +515,7 @@ public class CoreConfig {
 	 *
 	 * @since 7.2
 	 */
-	public virtual CoreConfig.TrustStat GetTrustLooseObjectStat() {
-		return trustLooseObjectStat;
-	}
+	public virtual CoreConfig.TrustStat TrustLooseObjectStat => trustLooseObjectStat;
 
 	/*
 	 * Get how far we can trust file attributes of the "tables.list" file which
@@ -539,7 +527,5 @@ public class CoreConfig {
 	 *
 	 * @since 7.2
 	 */
-	public virtual CoreConfig.TrustStat GetTrustTablesListStat() {
-		return trustTablesListStat;
-	}
+	public virtual CoreConfig.TrustStat TrustTablesListStat => trustTablesListStat;
 }

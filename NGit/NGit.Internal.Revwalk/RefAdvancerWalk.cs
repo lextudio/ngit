@@ -64,7 +64,7 @@ public class RefAdvancerWalk {
 	private RevWalk CreateRevWalk() {
 		RevWalk rw = new RevWalk(db);
 		rw.Sort(RevSort.COMMIT_TIME_DESC);
-		rw.SetRevFilter(new RefAdvancerWalk.FirstInPack(includeP));
+		rw.RevFilter = new RefAdvancerWalk.FirstInPack(includeP);
 		return rw;
 	}
 
@@ -111,7 +111,7 @@ public class RefAdvancerWalk {
 			if (!isInPack.Test(cmit)) {
 				return false;
 			}
-			foreach (RevCommit p in cmit.GetParents()) {
+			foreach (RevCommit p in cmit.Parents) {
 				walker.MarkUninteresting(p);
 			}
 			return true;

@@ -107,11 +107,11 @@ internal class BlameRegionMerger {
 		List<Candidate> candidates = new ArrayList<Candidate>();
 		foreach (CacheRegion overlap in overlaps) {
 			Region blamedRegions = IntersectRegions(region, overlap);
-			if (ignoreIds.Contains(overlap.GetSourceCommit())) {
+			if (ignoreIds.Contains(overlap.SourceCommit)) {
 				unblamedOut.Add(blamedRegions);
 				continue;
 			}
-			Candidate c = new Candidate(repo, Parse(overlap.GetSourceCommit()), PathFilter.Create(overlap.GetSourcePath()));
+			Candidate c = new Candidate(repo, Parse(overlap.SourceCommit), PathFilter.Create(overlap.SourcePath));
 			c.regionList = blamedRegions;
 			candidates.Add(c);
 		}
@@ -125,11 +125,11 @@ internal class BlameRegionMerger {
 		List<CacheRegion> overlapping = new ArrayList<CacheRegion>();
 		foreach (CacheRegion blamed in cachedRegions) {
 			// End is not included
-			if (blamed.GetEnd() <= unblamedStart) {
+			if (blamed.End <= unblamedStart) {
 				// Blamed region is completely before
 				continue;
 			}
-			if (blamed.GetStart() >= unblamedEnd) {
+			if (blamed.Start >= unblamedEnd) {
 				// Blamed region is completely after
 				// Blamed regions are sorted by start position, nothing will
 				// match anymore
@@ -156,8 +156,8 @@ internal class BlameRegionMerger {
 	 * @return a new region with the intersection.
 	 */
 	internal static Region IntersectRegions(Region unblamed, CacheRegion cached) {
-		int blamedStart = JavaMath.Max(cached.GetStart(), unblamed.sourceStart);
-		int blamedEnd = JavaMath.Min(cached.GetEnd(), unblamed.sourceStart + unblamed.length);
+		int blamedStart = JavaMath.Max(cached.Start, unblamed.sourceStart);
+		int blamedEnd = JavaMath.Min(cached.End, unblamed.sourceStart + unblamed.length);
 		int length = blamedEnd - blamedStart;
 		// result start and source start should move together
 		int blameStartDelta = blamedStart - unblamed.sourceStart;

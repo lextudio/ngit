@@ -41,9 +41,7 @@ public class StrategyOneSided : MergeStrategy {
 		treeIndex = index;
 	}
 
-	public override string GetName() {
-		return strategyName;
-	}
+	public override string Name => strategyName;
 
 	public override Merger NewMerger(Repository db) {
 		return new StrategyOneSided.OneSide(db, treeIndex);
@@ -60,11 +58,11 @@ public class StrategyOneSided : MergeStrategy {
 	internal class OneSide : Merger {
 		internal readonly int treeIndex;
 
-		protected internal OneSide(Repository local, int index) : base(local) {
+		protected internal OneSide(global::NGit.Repository local, int index) : base(local) {
 			treeIndex = index;
 		}
 
-		protected internal OneSide(ObjectInserter inserter, int index) : base(inserter) {
+		protected internal OneSide(global::NGit.ObjectInserter inserter, int index) : base(inserter) {
 			treeIndex = index;
 		}
 
@@ -72,12 +70,8 @@ public class StrategyOneSided : MergeStrategy {
 			return treeIndex < sourceTrees.Length;
 		}
 
-		public override ObjectId GetResultTreeId() {
-			return sourceTrees[treeIndex];
-		}
+		public override ObjectId ResultTreeId => sourceTrees[treeIndex];
 
-		public override ObjectId GetBaseCommitId() {
-			return null;
-		}
+		public override ObjectId BaseCommitId => null;
 	}
 }

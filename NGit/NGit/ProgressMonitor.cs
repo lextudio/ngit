@@ -65,7 +65,7 @@ public interface ProgressMonitor {
 	 *
 	 * @return true if the user asked the process to stop working.
 	 */
-	bool IsCancelled();
+	bool IsCancelled { get; }
 
 	/*
 	 * Set whether the monitor should show elapsed time per task

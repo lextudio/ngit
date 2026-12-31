@@ -29,16 +29,14 @@ public class RevBlob : RevObject {
 	protected internal RevBlob(AnyObjectId id) : base(id) {
 	}
 
-	public sealed override int GetType() {
-		return Constants.OBJ_BLOB;
-	}
+	public sealed override int Type => Constants.OBJ_BLOB;
 
 	internal override void ParseHeaders(RevWalk walk) {
 		if (walk.reader.Has(this)) {
 			flags |= RevObject.PARSED;
 		}
 		else {
-			throw new MissingObjectException(this, GetType());
+			throw new MissingObjectException(this, Type);
 		}
 	}
 

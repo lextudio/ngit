@@ -10,7 +10,6 @@
 namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
-using Ref = NGit.Ref;
 
 /*
  * Iterator over references inside a
@@ -44,7 +43,7 @@ public abstract class RefCursor : AutoCloseable {
 	 *
 	 * @return reference at the current position.
 	 */
-	public abstract Ref GetRef();
+	public abstract global::NGit.Ref Ref { get; }
 
 	/*
 	 * Whether the current reference was deleted.
@@ -52,8 +51,8 @@ public abstract class RefCursor : AutoCloseable {
 	 * @return {@code true} if the current reference was deleted.
 	 */
 	public virtual bool WasDeleted() {
-		Ref r = GetRef();
-		return r.GetStorage() == Ref.Storage.NEW && r.GetObjectId() == null;
+		global::NGit.Ref r = Ref;
+		return r.GetStorage() == global::NGit.Ref.Storage.NEW && r.ObjectId == null;
 	}
 
 	public abstract void Close();

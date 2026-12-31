@@ -25,7 +25,7 @@ internal class PackIndexWriterV1 : BasePackIndexWriter {
 	internal static bool CanStore(PackedObjectInfo oe) {
 		// We are limited to 4 GB per pack as offset is 32 bit unsigned int.
 		//
-		return oe.GetOffset() >>> 1 < Integer.MAX_VALUE;
+		return oe.Offset >>> 1 < Integer.MAX_VALUE;
 	}
 
 	internal PackIndexWriterV1(OutputStream dst) : base(dst) {
@@ -37,7 +37,7 @@ internal class PackIndexWriterV1 : BasePackIndexWriter {
 			if (!CanStore(oe)) {
 				throw new System.IO.IOException(JGitText.Get().packTooLargeForIndexVersion1);
 			}
-			NB.EncodeInt32(tmp, 0, (int)oe.GetOffset());
+			NB.EncodeInt32(tmp, 0, (int)oe.Offset);
 			oe.CopyRawTo(tmp, 4);
 			@out.Write(tmp);
 		}

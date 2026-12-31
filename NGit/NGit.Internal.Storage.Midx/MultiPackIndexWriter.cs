@@ -131,7 +131,7 @@ public class MultiPackIndexWriter {
 				if (expectedSize != @out.Length()) {
 					throw new System.InvalidOperationException(Strings.Format(JGitText.Get().multiPackIndexUnexpectedSize, Long.ValueOf(expectedSize), Long.ValueOf(@out.Length())));
 				}
-				return new MultiPackIndexWriter.Result(expectedSize, data.GetUniqueObjectCount(), data.GetPackNames(), Base64.EncodeBytes(checksum));
+				return new MultiPackIndexWriter.Result(expectedSize, data.UniqueObjectCount, data.PackNames, Base64.EncodeBytes(checksum));
 			}
 		}
 		catch (InterruptedIOException e) {
@@ -148,14 +148,14 @@ public class MultiPackIndexWriter {
 	private List<MultiPackIndexWriter.ChunkHeader> CreateChunkHeaders(PackIndexMerger data) {
 		List<MultiPackIndexWriter.ChunkHeader> chunkHeaders = new ArrayList<MultiPackIndexWriter.ChunkHeader>();
 		chunkHeaders.Add(new MultiPackIndexWriter.ChunkHeader(MultiPackIndexConstants.MIDX_CHUNKID_OIDFANOUT, MultiPackIndexConstants.MULTIPACK_INDEX_FANOUT_SIZE, new MultiPackIndexWriter.ChunkWriterLambda((a0_) => this.WriteFanoutTable(a0_))));
-		chunkHeaders.Add(new MultiPackIndexWriter.ChunkHeader(MultiPackIndexConstants.MIDX_CHUNKID_OIDLOOKUP, (long)data.GetUniqueObjectCount() * Constants.OBJECT_ID_LENGTH, new MultiPackIndexWriter.ChunkWriterLambda((a0_) => this.WriteOidLookUp(a0_))));
-		chunkHeaders.Add(new MultiPackIndexWriter.ChunkHeader(MultiPackIndexConstants.MIDX_CHUNKID_OBJECTOFFSETS, 8L * data.GetUniqueObjectCount(), new MultiPackIndexWriter.ChunkWriterLambda((a0_) => this.WriteObjectOffsets(a0_))));
+		chunkHeaders.Add(new MultiPackIndexWriter.ChunkHeader(MultiPackIndexConstants.MIDX_CHUNKID_OIDLOOKUP, (long)data.UniqueObjectCount * Constants.OBJECT_ID_LENGTH, new MultiPackIndexWriter.ChunkWriterLambda((a0_) => this.WriteOidLookUp(a0_))));
+		chunkHeaders.Add(new MultiPackIndexWriter.ChunkHeader(MultiPackIndexConstants.MIDX_CHUNKID_OBJECTOFFSETS, 8L * data.UniqueObjectCount, new MultiPackIndexWriter.ChunkWriterLambda((a0_) => this.WriteObjectOffsets(a0_))));
 		if (data.NeedsLargeOffsetsChunk()) {
-			chunkHeaders.Add(new MultiPackIndexWriter.ChunkHeader(MultiPackIndexConstants.MIDX_CHUNKID_LARGEOFFSETS, 8L * data.GetOffsetsOver31BitsCount(), new MultiPackIndexWriter.ChunkWriterLambda((a0_) => this.WriteObjectLargeOffsets(a0_))));
+			chunkHeaders.Add(new MultiPackIndexWriter.ChunkHeader(MultiPackIndexConstants.MIDX_CHUNKID_LARGEOFFSETS, 8L * data.OffsetsOver31BitsCount, new MultiPackIndexWriter.ChunkWriterLambda((a0_) => this.WriteObjectLargeOffsets(a0_))));
 		}
-		chunkHeaders.Add(new MultiPackIndexWriter.ChunkHeader(MultiPackIndexConstants.MIDX_CHUNKID_REVINDEX, 4L * data.GetUniqueObjectCount(), new MultiPackIndexWriter.ChunkWriterLambda((a0_) => this.WriteRidx(a0_))));
+		chunkHeaders.Add(new MultiPackIndexWriter.ChunkHeader(MultiPackIndexConstants.MIDX_CHUNKID_REVINDEX, 4L * data.UniqueObjectCount, new MultiPackIndexWriter.ChunkWriterLambda((a0_) => this.WriteRidx(a0_))));
 		chunkHeaders.Add(new MultiPackIndexWriter.ChunkHeader(MultiPackIndexConstants.MIDX_CHUNKID_BITMAPPEDPACKS, 8L * data.GetPackCount(), new MultiPackIndexWriter.ChunkWriterLambda((a0_) => this.WriteBitmappedPackfiles(a0_))));
-		int packNamesSize = data.GetPackNames().Stream().MapToInt(new ToIntFunctionLambda<string>((a0_) => a0_.Length)).Map(new IntUnaryOperatorLambda((i) => i + 1)).Sum();
+		int packNamesSize = data.PackNames.Stream().MapToInt(new ToIntFunctionLambda<string>((a0_) => a0_.Length)).Map(new IntUnaryOperatorLambda((i) => i + 1)).Sum();
 		chunkHeaders.Add(new MultiPackIndexWriter.ChunkHeader(MultiPackIndexConstants.MIDX_CHUNKID_PACKNAMES, packNamesSize, new MultiPackIndexWriter.ChunkWriterLambda((a0_) => this.WritePackfileNames(a0_))));
 		return chunkHeaders;
 	}
@@ -231,7 +231,7 @@ public class MultiPackIndexWriter {
 		Iterator<MultiPackIndex.MutableEntry> iterator = ctx.data.BySha1Iterator();
 		while (iterator.HasNext()) {
 			MultiPackIndex.MutableEntry e = iterator.Next();
-			fanout[e.GetObjectId().GetFirstByte() & 0xff]++;
+			fanout[e.ObjectId.FirstByte & 0xff]++;
 		}
 		for (int i = 1; i < fanout.Length; i++) {
 			fanout[i] += fanout[i - 1];
@@ -257,7 +257,7 @@ public class MultiPackIndexWriter {
 		Iterator<MultiPackIndex.MutableEntry> iterator = ctx.data.BySha1Iterator();
 		while (iterator.HasNext()) {
 			MultiPackIndex.MutableEntry e = iterator.Next();
-			e.GetObjectId().CopyRawTo(tmp, 0);
+			e.ObjectId.CopyRawTo(tmp, 0);
 			ctx.@out.Write(tmp, 0, Constants.OBJECT_ID_LENGTH);
 		}
 	}
@@ -279,12 +279,12 @@ public class MultiPackIndexWriter {
 		Iterator<MultiPackIndex.MutableEntry> iterator = ctx.data.BySha1Iterator();
 		while (iterator.HasNext()) {
 			MultiPackIndex.MutableEntry e = iterator.Next();
-			NB.EncodeInt32(entry, 0, e.GetPackId());
-			if (!ctx.data.NeedsLargeOffsetsChunk() || FitsIn31bits(e.GetOffset())) {
-				NB.EncodeInt32(entry, 4, (int)e.GetOffset());
+			NB.EncodeInt32(entry, 0, e.PackId);
+			if (!ctx.data.NeedsLargeOffsetsChunk() || FitsIn31bits(e.Offset)) {
+				NB.EncodeInt32(entry, 4, (int)e.Offset);
 			}
 			else {
-				int offloadedPosition = ctx.largeOffsets.Append(e.GetOffset());
+				int offloadedPosition = ctx.largeOffsets.Append(e.Offset);
 				NB.EncodeInt32(entry, 4, offloadedPosition | (1 << 31));
 			}
 			ctx.@out.Write(entry);
@@ -303,7 +303,7 @@ public class MultiPackIndexWriter {
 	 *             error writing to the output stream
 	 */
 	private void WriteRidx(MultiPackIndexWriter.WriteContext ctx) {
-		int[] objsPerPack = ctx.data.GetObjectsPerPack();
+		int[] objsPerPack = ctx.data.ObjectsPerPack;
 		int packCount = objsPerPack.Length;
 		long[][] packOffsets = new long[packCount][];
 		int[][] packPositions = new int[packCount][];
@@ -318,9 +318,9 @@ public class MultiPackIndexWriter {
 		int midxPosition = 0;
 		while (iterator.HasNext()) {
 			MultiPackIndex.MutableEntry e = iterator.Next();
-			int packId = e.GetPackId();
+			int packId = e.PackId;
 			int idx = cursors[packId]++;
-			packOffsets[packId][idx] = e.GetOffset();
+			packOffsets[packId][idx] = e.Offset;
 			packPositions[packId][idx] = midxPosition++;
 		}
 		for (int i = 0; i < packCount; i++) {
@@ -390,7 +390,7 @@ public class MultiPackIndexWriter {
 	}
 
 	private void WriteBitmappedPackfiles(MultiPackIndexWriter.WriteContext ctx) {
-		int[] objsPerPack = ctx.data.GetObjectsPerPack();
+		int[] objsPerPack = ctx.data.ObjectsPerPack;
 		byte[] buffer = new byte[8 * objsPerPack.Length];
 		int bufferPos = 0;
 		int accruedBitmapPositions = 0;
@@ -429,7 +429,7 @@ public class MultiPackIndexWriter {
 	 *             error writing to the output stream
 	 */
 	private void WritePackfileNames(MultiPackIndexWriter.WriteContext ctx) {
-		foreach (string packName in ctx.data.GetPackNames()) {
+		foreach (string packName in ctx.data.PackNames) {
 			// Spec doesn't talk about encoding.
 			ctx.@out.Write(packName.GetBytes(StandardCharsets.UTF_8));
 			ctx.@out.Write(0);
@@ -446,7 +446,7 @@ public class MultiPackIndexWriter {
 	 *             error writing to the output stream
 	 */
 	private byte[] WriteCheckSum(CancellableDigestOutputStream @out) {
-		byte[] checksum = @out.GetDigest();
+		byte[] checksum = @out.Digest;
 		@out.Write(checksum);
 		@out.Flush();
 		return checksum;
@@ -557,7 +557,7 @@ public class MultiPackIndexWriter {
 		internal WriteContext(CancellableDigestOutputStream @out, PackIndexMerger data) {
 			this.@out = @out;
 			this.data = data;
-			this.largeOffsets = new MultiPackIndexWriter.LargeOffsets(data.GetOffsetsOver31BitsCount());
+			this.largeOffsets = new MultiPackIndexWriter.LargeOffsets(data.OffsetsOver31BitsCount);
 		}
 	}
 }

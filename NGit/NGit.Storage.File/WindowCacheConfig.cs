@@ -64,19 +64,20 @@ public class WindowCacheConfig {
 	 * @return maximum number of streams to open at a time. Open packs count
 	 *         against the process limits. <b>Default is 128.</b>
 	 */
-	public virtual int GetPackedGitOpenFiles() {
-		return packedGitOpenFiles;
-	}
-
-	/*
-	 * Set maximum number of streams to open at a time.
-	 *
-	 * @param fdLimit
-	 *            maximum number of streams to open at a time. Open packs count
-	 *            against the process limits
-	 */
-	public virtual void SetPackedGitOpenFiles(int fdLimit) {
-		packedGitOpenFiles = fdLimit;
+	public virtual int PackedGitOpenFiles {
+		get {
+			return packedGitOpenFiles;
+		}
+		/*
+		 * Set maximum number of streams to open at a time.
+		 *
+		 * @param fdLimit
+		 *            maximum number of streams to open at a time. Open packs count
+		 *            against the process limits
+		 */
+		set {
+			packedGitOpenFiles = value;
+		}
 	}
 
 	/*
@@ -86,20 +87,21 @@ public class WindowCacheConfig {
 	 * @return maximum number bytes of heap memory to dedicate to caching pack
 	 *         file data. <b>Default is 10 MB.</b>
 	 */
-	public virtual long GetPackedGitLimit() {
-		return packedGitLimit;
-	}
-
-	/*
-	 * Set maximum number bytes of heap memory to dedicate to caching pack file
-	 * data.
-	 *
-	 * @param newLimit
-	 *            maximum number bytes of heap memory to dedicate to caching
-	 *            pack file data.
-	 */
-	public virtual void SetPackedGitLimit(long newLimit) {
-		packedGitLimit = newLimit;
+	public virtual long PackedGitLimit {
+		get {
+			return packedGitLimit;
+		}
+		/*
+		 * Set maximum number bytes of heap memory to dedicate to caching pack file
+		 * data.
+		 *
+		 * @param newLimit
+		 *            maximum number bytes of heap memory to dedicate to caching
+		 *            pack file data.
+		 */
+		set {
+			packedGitLimit = value;
+		}
 	}
 
 	/*
@@ -110,21 +112,22 @@ public class WindowCacheConfig {
 	 *         otherwise it will use {@link java.lang.ref.SoftReference}s
 	 * @since 5.1.13
 	 */
-	public virtual bool IsPackedGitUseStrongRefs() {
-		return useStrongRefs;
-	}
-
-	/*
-	 * Set if the cache should use strong refs or soft refs
-	 *
-	 * @param useStrongRefs
-	 *            if @{code true} the cache strongly references cache pages
-	 *            otherwise it uses {@link java.lang.ref.SoftReference}s which
-	 *            can be evicted by the Java gc if heap is almost full
-	 * @since 5.1.13
-	 */
-	public virtual void SetPackedGitUseStrongRefs(bool useStrongRefs) {
-		this.useStrongRefs = useStrongRefs;
+	public virtual bool IsPackedGitUseStrongRefs {
+		get {
+			return useStrongRefs;
+		}
+		/*
+		 * Set if the cache should use strong refs or soft refs
+		 *
+		 * @param useStrongRefs
+		 *            if @{code true} the cache strongly references cache pages
+		 *            otherwise it uses {@link java.lang.ref.SoftReference}s which
+		 *            can be evicted by the Java gc if heap is almost full
+		 * @since 5.1.13
+		 */
+		set {
+			this.useStrongRefs = value;
+		}
 	}
 
 	/*
@@ -135,21 +138,22 @@ public class WindowCacheConfig {
 	 *         otherwise it will use {@link java.lang.ref.SoftReference}s
 	 * @since 6.7
 	 */
-	public virtual bool IsPackedIndexGitUseStrongRefs() {
-		return useStrongIndexRefs;
-	}
-
-	/*
-	 * Set if the Pack indices cache should use strong refs or soft refs
-	 *
-	 * @param useStrongRefs
-	 *            if @{code true} the Pack strongly references cached indices
-	 *            otherwise it uses {@link java.lang.ref.SoftReference}s which
-	 *            can be evicted by the Java gc if heap is almost full
-	 * @since 6.7
-	 */
-	public virtual void SetPackedIndexGitUseStrongRefs(bool useStrongRefs) {
-		this.useStrongIndexRefs = useStrongRefs;
+	public virtual bool IsPackedIndexGitUseStrongRefs {
+		get {
+			return useStrongIndexRefs;
+		}
+		/*
+		 * Set if the Pack indices cache should use strong refs or soft refs
+		 *
+		 * @param useStrongRefs
+		 *            if @{code true} the Pack strongly references cached indices
+		 *            otherwise it uses {@link java.lang.ref.SoftReference}s which
+		 *            can be evicted by the Java gc if heap is almost full
+		 * @since 6.7
+		 */
+		set {
+			this.useStrongIndexRefs = value;
+		}
 	}
 
 	/*
@@ -159,18 +163,19 @@ public class WindowCacheConfig {
 	 * @return size in bytes of a single window mapped or read in from the pack
 	 *         file. <b>Default is 8 KB.</b>
 	 */
-	public virtual int GetPackedGitWindowSize() {
-		return packedGitWindowSize;
-	}
-
-	/*
-	 * Set size in bytes of a single window read in from the pack file.
-	 *
-	 * @param newSize
-	 *            size in bytes of a single window read in from the pack file.
-	 */
-	public virtual void SetPackedGitWindowSize(int newSize) {
-		packedGitWindowSize = newSize;
+	public virtual int PackedGitWindowSize {
+		get {
+			return packedGitWindowSize;
+		}
+		/*
+		 * Set size in bytes of a single window read in from the pack file.
+		 *
+		 * @param newSize
+		 *            size in bytes of a single window read in from the pack file.
+		 */
+		set {
+			packedGitWindowSize = value;
+		}
 	}
 
 	/*
@@ -180,20 +185,21 @@ public class WindowCacheConfig {
 	 *         windows; false reads entire window into a byte[] with standard
 	 *         read calls. <b>Default false.</b>
 	 */
-	public virtual bool IsPackedGitMMAP() {
-		return packedGitMMAP;
-	}
-
-	/*
-	 * Set whether to enable use of Java NIO virtual memory mapping for windows
-	 *
-	 * @param usemmap
-	 *            {@code true} enables use of Java NIO virtual memory mapping
-	 *            for windows; false reads entire window into a byte[] with
-	 *            standard read calls.
-	 */
-	public virtual void SetPackedGitMMAP(bool usemmap) {
-		packedGitMMAP = usemmap;
+	public virtual bool IsPackedGitMMAP {
+		get {
+			return packedGitMMAP;
+		}
+		/*
+		 * Set whether to enable use of Java NIO virtual memory mapping for windows
+		 *
+		 * @param usemmap
+		 *            {@code true} enables use of Java NIO virtual memory mapping
+		 *            for windows; false reads entire window into a byte[] with
+		 *            standard read calls.
+		 */
+		set {
+			packedGitMMAP = value;
+		}
 	}
 
 	/*
@@ -204,20 +210,21 @@ public class WindowCacheConfig {
 	 *         inflated, recently accessed objects, without delta chains.
 	 *         <b>Default 10 MB.</b>
 	 */
-	public virtual int GetDeltaBaseCacheLimit() {
-		return deltaBaseCacheLimit;
-	}
-
-	/*
-	 * Set maximum number of bytes to cache in delta base cache for inflated,
-	 * recently accessed objects, without delta chains.
-	 *
-	 * @param newLimit
-	 *            maximum number of bytes to cache in delta base cache for
-	 *            inflated, recently accessed objects, without delta chains.
-	 */
-	public virtual void SetDeltaBaseCacheLimit(int newLimit) {
-		deltaBaseCacheLimit = newLimit;
+	public virtual int DeltaBaseCacheLimit {
+		get {
+			return deltaBaseCacheLimit;
+		}
+		/*
+		 * Set maximum number of bytes to cache in delta base cache for inflated,
+		 * recently accessed objects, without delta chains.
+		 *
+		 * @param newLimit
+		 *            maximum number of bytes to cache in delta base cache for
+		 *            inflated, recently accessed objects, without delta chains.
+		 */
+		set {
+			deltaBaseCacheLimit = value;
+		}
 	}
 
 	/*
@@ -225,21 +232,22 @@ public class WindowCacheConfig {
 	 *
 	 * @return the size threshold beyond which objects must be streamed.
 	 */
-	public virtual int GetStreamFileThreshold() {
-		return streamFileThreshold;
-	}
-
-	/*
-	 * Set new byte limit for objects that must be streamed.
-	 *
-	 * @param newLimit
-	 *            new byte limit for objects that must be streamed. Objects
-	 *            smaller than this size can be obtained as a contiguous byte
-	 *            array, while objects bigger than this size require using an
-	 *            {@link org.eclipse.jgit.lib.ObjectStream}.
-	 */
-	public virtual void SetStreamFileThreshold(int newLimit) {
-		streamFileThreshold = newLimit;
+	public virtual int StreamFileThreshold {
+		get {
+			return streamFileThreshold;
+		}
+		/*
+		 * Set new byte limit for objects that must be streamed.
+		 *
+		 * @param newLimit
+		 *            new byte limit for objects that must be streamed. Objects
+		 *            smaller than this size can be obtained as a contiguous byte
+		 *            array, while objects bigger than this size require using an
+		 *            {@link org.eclipse.jgit.lib.ObjectStream}.
+		 */
+		set {
+			streamFileThreshold = value;
+		}
 	}
 
 	/*
@@ -258,21 +266,22 @@ public class WindowCacheConfig {
 	 *         {@link #install()}
 	 * @since 5.8
 	 */
-	public virtual bool GetExposeStatsViaJmx() {
-		return exposeStats;
-	}
-
-	/*
-	 * Defines whether the statistics JMX MBean should be automatically set up.
-	 * (By default {@code true}.) If set to {@code false}, the JMX monitoring
-	 * bean is not registered.
-	 *
-	 * @param expose
-	 *            whether to register the JMX Bean
-	 * @since 5.8
-	 */
-	public virtual void SetExposeStatsViaJmx(bool expose) {
-		exposeStats = expose;
+	public virtual bool ExposeStatsViaJmx {
+		get {
+			return exposeStats;
+		}
+		/*
+		 * Defines whether the statistics JMX MBean should be automatically set up.
+		 * (By default {@code true}.) If set to {@code false}, the JMX monitoring
+		 * bean is not registered.
+		 *
+		 * @param expose
+		 *            whether to register the JMX Bean
+		 * @since 5.8
+		 */
+		set {
+			exposeStats = value;
+		}
 	}
 
 	/*
@@ -287,20 +296,20 @@ public class WindowCacheConfig {
 	 * @since 3.0
 	 */
 	public virtual WindowCacheConfig FromConfig(Config rc) {
-		SetPackedGitUseStrongRefs(rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_PACKED_GIT_USE_STRONGREFS, IsPackedGitUseStrongRefs()));
-		SetPackedIndexGitUseStrongRefs(rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_PACKED_INDEX_GIT_USE_STRONGREFS, IsPackedIndexGitUseStrongRefs()));
-		SetPackedGitOpenFiles(rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PACKED_GIT_OPENFILES, GetPackedGitOpenFiles()));
-		SetPackedGitLimit(rc.GetLong(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PACKED_GIT_LIMIT, GetPackedGitLimit()));
-		SetPackedGitWindowSize(rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PACKED_GIT_WINDOWSIZE, GetPackedGitWindowSize()));
-		SetPackedGitMMAP(rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PACKED_GIT_MMAP, IsPackedGitMMAP()));
-		SetDeltaBaseCacheLimit(rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_DELTA_BASE_CACHE_LIMIT, GetDeltaBaseCacheLimit()));
+		IsPackedGitUseStrongRefs = rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_PACKED_GIT_USE_STRONGREFS, IsPackedGitUseStrongRefs);
+		IsPackedIndexGitUseStrongRefs = rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_PACKED_INDEX_GIT_USE_STRONGREFS, IsPackedIndexGitUseStrongRefs);
+		PackedGitOpenFiles = rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PACKED_GIT_OPENFILES, PackedGitOpenFiles);
+		PackedGitLimit = rc.GetLong(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PACKED_GIT_LIMIT, PackedGitLimit);
+		PackedGitWindowSize = rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PACKED_GIT_WINDOWSIZE, PackedGitWindowSize);
+		IsPackedGitMMAP = rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PACKED_GIT_MMAP, IsPackedGitMMAP);
+		DeltaBaseCacheLimit = rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_DELTA_BASE_CACHE_LIMIT, DeltaBaseCacheLimit);
 		long maxMem = Runtime.GetRuntime().MaxMemory();
-		long sft = rc.GetLong(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_STREAM_FILE_THRESHOLD, GetStreamFileThreshold());
+		long sft = rc.GetLong(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_STREAM_FILE_THRESHOLD, StreamFileThreshold);
 		sft = JavaMath.Min(sft, maxMem / 4);
 		// don't use more than 1/4 of the heap
 		sft = JavaMath.Min(sft, Integer.MAX_VALUE);
 		// cannot exceed array length
-		SetStreamFileThreshold((int)sft);
+		StreamFileThreshold = (int)sft;
 		return this;
 	}
 

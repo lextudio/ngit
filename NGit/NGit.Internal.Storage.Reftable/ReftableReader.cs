@@ -17,8 +17,6 @@ using JGitText = NGit.Internal.JGitText;
 using LongList = NGit.Util.LongList;
 using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
-using Ref = NGit.Ref;
-using ReflogEntry = NGit.ReflogEntry;
 
 /*
  * Reads a reftable formatted file.
@@ -438,7 +436,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 
 		internal readonly bool prefix;
 
-		internal Ref @ref;
+		internal global::NGit.Ref @ref;
 
 		internal BlockReader block;
 
@@ -488,9 +486,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 			block = outer_.Seek(ReftableConstants.REF_BLOCK_TYPE, byteBuffer.Array(), outer_.refIndex, 0, outer_.refEnd);
 		}
 
-		public override Ref GetRef() {
-			return @ref;
-		}
+		public override global::NGit.Ref Ref => @ref;
 
 		public override void Close() {
 			// Do nothing.
@@ -508,7 +504,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 
 		internal long updateIndex;
 
-		internal ReflogEntry entry;
+		internal global::NGit.ReflogEntry entry;
 
 		internal BlockReader block;
 
@@ -554,17 +550,11 @@ public class ReftableReader : Reftable, AutoCloseable {
 			}
 		}
 
-		public override string GetRefName() {
-			return refName;
-		}
+		public override string RefName => refName;
 
-		public override long GetUpdateIndex() {
-			return updateIndex;
-		}
+		public override long UpdateIndex => updateIndex;
 
-		public override ReflogEntry GetReflogEntry() {
-			return entry;
-		}
+		public override global::NGit.ReflogEntry ReflogEntry => entry;
 
 		public override void Close() {
 			// Do nothing.
@@ -580,7 +570,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 
 		internal readonly ObjectId match;
 
-		internal Ref @ref;
+		internal global::NGit.Ref @ref;
 
 		internal int listIdx;
 
@@ -657,7 +647,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 				}
 				block.ParseKey();
 				@ref = block.ReadRef(outer_.minUpdateIndex);
-				ObjectId id = @ref.GetObjectId();
+				ObjectId id = @ref.ObjectId;
 				if (id != null && match.Equals(id) && (outer_.includeDeletes || !WasDeleted())) {
 					return true;
 				}
@@ -674,9 +664,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 			throw new System.NotSupportedException();
 		}
 
-		public override Ref GetRef() {
-			return @ref;
-		}
+		public override global::NGit.Ref Ref => @ref;
 
 		public override void Close() {
 			// Do nothing.

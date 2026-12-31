@@ -36,7 +36,5 @@ public class ApplyResult {
 	 *
 	 * @return updated files
 	 */
-	public virtual List<File> GetUpdatedFiles() {
-		return updatedFiles;
-	}
+	public virtual List<File> UpdatedFiles => updatedFiles;
 }

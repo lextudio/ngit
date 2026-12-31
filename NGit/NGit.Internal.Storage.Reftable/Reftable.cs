@@ -30,8 +30,8 @@ public abstract class Reftable {
 	public static Reftable From(Collection<Ref> refs) {
 		try {
 			ReftableConfig cfg = new ReftableConfig();
-			cfg.SetIndexObjects(false);
-			cfg.SetAlignBlocks(false);
+			cfg.IsIndexObjects = false;
+			cfg.IsAlignBlocks = false;
 			ByteArrayOutputStream buf = new ByteArrayOutputStream();
 			(new ReftableWriter(buf)).SetConfig(cfg).Begin().SortAndWriteRefs(refs).Finish();
 			return new ReftableReader(BlockSource.From(buf.ToByteArray()));
@@ -185,7 +185,7 @@ public abstract class Reftable {
 	public virtual Ref ExactRef(string refName) {
 		using (RefCursor rc = SeekRef(refName))
 		{
-			return rc.Next() ? rc.GetRef() : null;
+			return rc.Next() ? rc.Ref : null;
 		}
 	}
 
@@ -252,15 +252,15 @@ public abstract class Reftable {
 	}
 
 	private Ref Resolve(Ref @ref, int depth) {
-		if (!@ref.IsSymbolic()) {
+		if (!@ref.IsSymbolic) {
 			return @ref;
 		}
-		Ref dst = @ref.GetTarget();
+		Ref dst = @ref.Target;
 		if (RefDatabase.MAX_SYMBOLIC_REF_DEPTH <= depth) {
 			return null;
 			// claim it doesn't exist
 		}
-		dst = ExactRef(dst.GetName());
+		dst = ExactRef(dst.Name);
 		if (dst == null) {
 			return @ref;
 		}
@@ -269,6 +269,6 @@ public abstract class Reftable {
 			return null;
 			// claim it doesn't exist
 		}
-		return new SymbolicRef(@ref.GetName(), dst, @ref.GetUpdateIndex());
+		return new SymbolicRef(@ref.Name, dst, @ref.UpdateIndex);
 	}
 }

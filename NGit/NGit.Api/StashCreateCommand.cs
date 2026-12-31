@@ -32,7 +32,6 @@ using ObjectReader = NGit.ObjectReader;
 using PersonIdent = NGit.PersonIdent;
 using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using SkipWorkTreeFilter = NGit.Treewalk.Filter.SkipWorkTreeFilter;
@@ -77,7 +76,7 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 	 * @param repo
 	 *            a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	public StashCreateCommand(Repository repo) : base(repo) {
+	public StashCreateCommand(global::NGit.Repository repo) : base(repo) {
 		person = new PersonIdent(repo);
 	}
 
@@ -165,8 +164,8 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 		if (author == null) {
 			author = new PersonIdent(repo);
 		}
-		builder.SetAuthor(author);
-		builder.SetCommitter(author);
+		builder.Author = author;
+		builder.Committer = author;
 		return builder;
 	}
 
@@ -181,7 +180,7 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 		refUpdate.SetRefLogMessage(refLogMessage, false);
 		refUpdate.SetForceRefLog(true);
 		if (currentRef != null) {
-			refUpdate.SetExpectedOldObjectId(currentRef.GetObjectId());
+			refUpdate.SetExpectedOldObjectId(currentRef.ObjectId);
 		}
 		else {
 			refUpdate.SetExpectedOldObjectId(ObjectId.ZeroId());
@@ -189,16 +188,18 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 		refUpdate.ForceUpdate();
 	}
 
-	private Ref GetHead() {
-		try {
-			Ref head = repo.ExactRef(Constants.HEAD);
-			if (head == null || head.GetObjectId() == null) {
-				throw new NoHeadException(JGitText.Get().headRequiredToStash);
+	private Ref Head {
+		get {
+			try {
+				Ref head = repo.ExactRef(Constants.HEAD);
+				if (head == null || head.ObjectId == null) {
+					throw new NoHeadException(JGitText.Get().headRequiredToStash);
+				}
+				return head;
 			}
-			return head;
-		}
-		catch (System.IO.IOException e) {
-			throw new JGitInternalException(JGitText.Get().stashFailed, e);
+			catch (System.IO.IOException e) {
+				throw new JGitInternalException(JGitText.Get().stashFailed, e);
+			}
 		}
 	}
 
@@ -226,23 +227,23 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 	public override RevCommit Call() {
 		CheckCallable();
 		List<string> deletedFiles = new ArrayList<string>();
-		Ref head = GetHead();
+		Ref head = Head;
 		try {
 			using (ObjectReader reader = repo.NewObjectReader())
 			{
-				RevCommit headCommit = ParseCommit(reader, head.GetObjectId());
+				RevCommit headCommit = ParseCommit(reader, head.ObjectId);
 				DirCache cache = repo.LockDirCache();
 				ObjectId commitId;
 				try {
 					using (ObjectInserter inserter = repo.NewObjectInserter())
 					using (TreeWalk treeWalk = new TreeWalk(repo, reader))
 					{
-						treeWalk.SetRecursive(true);
-						treeWalk.AddTree(headCommit.GetTree());
+						treeWalk.IsRecursive = true;
+						treeWalk.AddTree(headCommit.Tree);
 						treeWalk.AddTree(new DirCacheIterator(cache));
 						treeWalk.AddTree(new FileTreeIterator(repo));
 						treeWalk.GetTree<FileTreeIterator>(2, typeof(FileTreeIterator)).SetDirCacheIterator(treeWalk, 1);
-						treeWalk.SetFilter(AndTreeFilter.Create(new SkipWorkTreeFilter(1), new IndexDiffFilter(1, 2)));
+						treeWalk.Filter = AndTreeFilter.Create(new SkipWorkTreeFilter(1), new IndexDiffFilter(1, 2));
 						// Return null if no local changes to stash
 						if (!treeWalk.Next()) {
 							return null;
@@ -256,8 +257,8 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 							AbstractTreeIterator headIter = treeWalk.GetTree<AbstractTreeIterator>(0, typeof(AbstractTreeIterator));
 							DirCacheIterator indexIter = treeWalk.GetTree<DirCacheIterator>(1, typeof(DirCacheIterator));
 							WorkingTreeIterator wtIter = treeWalk.GetTree<WorkingTreeIterator>(2, typeof(WorkingTreeIterator));
-							if (indexIter != null && !indexIter.GetDirCacheEntry().IsMerged()) {
-								throw new UnmergedPathsException(new UnmergedPathException(indexIter.GetDirCacheEntry()));
+							if (indexIter != null && !indexIter.DirCacheEntry.IsMerged) {
+								throw new UnmergedPathsException(new UnmergedPathException(indexIter.DirCacheEntry));
 							}
 							if (wtIter != null) {
 								if (indexIter == null && headIter == null && !includeUntracked) {
@@ -271,10 +272,10 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 									continue;
 								}
 								treeWalk.GetObjectId(id, 0);
-								DirCacheEntry entry = new DirCacheEntry(treeWalk.GetRawPath());
-								entry.SetLength(wtIter.GetEntryLength());
-								entry.SetLastModified(wtIter.GetEntryLastModifiedInstant());
-								entry.SetFileMode(wtIter.GetEntryFileMode());
+								DirCacheEntry entry = new DirCacheEntry(treeWalk.RawPath);
+								entry.SetLength(wtIter.EntryLength);
+								entry.SetLastModified(wtIter.EntryLastModifiedInstant);
+								entry.FileMode = wtIter.EntryFileMode;
 								long contentLength = wtIter.GetEntryContentLength();
 								using (InputStream @in = wtIter.OpenEntryStream())
 								{
@@ -289,18 +290,18 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 							}
 							hasChanges = true;
 							if (wtIter == null && headIter != null) {
-								wtDeletes.Add(treeWalk.GetPathString());
+								wtDeletes.Add(treeWalk.PathString);
 							}
 						} while (treeWalk.Next());
 						if (!hasChanges) {
 							return null;
 						}
-						string branch = Repository.ShortenRefName(head.GetTarget().GetName());
+						string branch = global::NGit.Repository.ShortenRefName(head.Target.Name);
 						// Commit index changes
 						CommitBuilder builder = CreateBuilder();
 						builder.SetParentId(headCommit);
 						builder.SetTreeId(cache.WriteTree(inserter));
-						builder.SetMessage(MessageFormat.Format(indexMessage, branch, headCommit.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name(), headCommit.GetShortMessage()));
+						builder.Message = MessageFormat.Format(indexMessage, branch, headCommit.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name(), headCommit.ShortMessage);
 						ObjectId indexCommit = inserter.Insert(builder);
 						// Commit untracked changes
 						ObjectId untrackedCommit = null;
@@ -313,7 +314,7 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 							untrackedBuilder.Finish();
 							builder.SetParentIds(new ObjectId[0]);
 							builder.SetTreeId(untrackedDirCache.WriteTree(inserter));
-							builder.SetMessage(MessageFormat.Format(MSG_UNTRACKED, branch, headCommit.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name(), headCommit.GetShortMessage()));
+							builder.Message = MessageFormat.Format(MSG_UNTRACKED, branch, headCommit.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name(), headCommit.ShortMessage);
 							untrackedCommit = inserter.Insert(builder);
 						}
 						// Commit working tree changes
@@ -332,16 +333,16 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 						if (untrackedCommit != null) {
 							builder.AddParentId(untrackedCommit);
 						}
-						builder.SetMessage(MessageFormat.Format(workingDirectoryMessage, branch, headCommit.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name(), headCommit.GetShortMessage()));
+						builder.Message = MessageFormat.Format(workingDirectoryMessage, branch, headCommit.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name(), headCommit.ShortMessage);
 						builder.SetTreeId(cache.WriteTree(inserter));
 						commitId = inserter.Insert(builder);
 						inserter.Flush();
-						UpdateStashRef(commitId, builder.GetAuthor(), builder.GetMessage());
+						UpdateStashRef(commitId, builder.Author, builder.Message);
 						// Remove untracked files
 						if (includeUntracked) {
 							foreach (DirCacheEntry entry in untracked) {
-								string repoRelativePath = entry.GetPathString();
-								File file = new File(repo.GetWorkTree(), repoRelativePath);
+								string repoRelativePath = entry.PathString;
+								File file = new File(repo.WorkTree, repoRelativePath);
 								FileUtils.Delete(file);
 								deletedFiles.Add(repoRelativePath);
 							}

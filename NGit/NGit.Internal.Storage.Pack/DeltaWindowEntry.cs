@@ -36,7 +36,7 @@ internal sealed class DeltaWindowEntry {
 	 * @return current delta chain depth of this object.
 	 */
 	internal int Depth() {
-		return @object.GetDeltaDepth();
+		return @object.DeltaDepth;
 	}
 
 	/*
@@ -45,7 +45,7 @@ internal sealed class DeltaWindowEntry {
 	 * @return type of the object in this window entry.
 	 */
 	internal int Type() {
-		return @object.GetType();
+		return @object.Type;
 	}
 
 	/*
@@ -54,7 +54,7 @@ internal sealed class DeltaWindowEntry {
 	 * @return estimated unpacked size of the object, in bytes .
 	 */
 	internal int Size() {
-		return @object.GetWeight();
+		return @object.Weight;
 	}
 
 	/*

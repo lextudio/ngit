@@ -53,7 +53,7 @@ public sealed class PackOutputStream : CancellableDigestOutputStream {
 		NB.EncodeInt32(headerBuffer, 4, version);
 		NB.EncodeInt32(headerBuffer, 8, (int)objectCount);
 		Write(headerBuffer, 0, 12);
-		ofsDelta = packWriter.IsDeltaBaseAsOffset();
+		ofsDelta = packWriter.IsDeltaBaseAsOffset;
 	}
 
 	/*
@@ -92,20 +92,20 @@ public sealed class PackOutputStream : CancellableDigestOutputStream {
 	 *             the underlying stream refused to accept the header.
 	 */
 	public void WriteHeader(ObjectToPack otp, long rawLength) {
-		ObjectToPack b = otp.GetDeltaBase();
-		if (b != null && (b.IsWritten() & ofsDelta)) {
+		ObjectToPack b = otp.DeltaBase;
+		if (b != null && (b.IsWritten & ofsDelta)) {
 			// Non-short-circuit logic is intentional
 			int n = ObjectHeader(rawLength, Constants.OBJ_OFS_DELTA, headerBuffer);
-			n = OfsDelta(Length() - b.GetOffset(), headerBuffer, n);
+			n = OfsDelta(Length() - b.Offset, headerBuffer, n);
 			Write(headerBuffer, 0, n);
 		}
-		else if (otp.IsDeltaRepresentation()) {
+		else if (otp.IsDeltaRepresentation) {
 			int n = ObjectHeader(rawLength, Constants.OBJ_REF_DELTA, headerBuffer);
-			otp.GetDeltaBaseId().CopyRawTo(headerBuffer, n);
+			otp.DeltaBaseId.CopyRawTo(headerBuffer, n);
 			Write(headerBuffer, 0, n + 20);
 		}
 		else {
-			int n = ObjectHeader(rawLength, otp.GetType(), headerBuffer);
+			int n = ObjectHeader(rawLength, otp.Type, headerBuffer);
 			Write(headerBuffer, 0, n);
 		}
 	}
@@ -144,11 +144,9 @@ public sealed class PackOutputStream : CancellableDigestOutputStream {
 	 *
 	 * @return a temporary buffer writers can use to copy data with.
 	 */
-	public byte[] GetCopyBuffer() {
-		return copyBuffer;
-	}
+	public byte[] CopyBuffer => copyBuffer;
 
 	internal void EndObject() {
-		GetWriteMonitor().Update(1);
+		WriteMonitor.Update(1);
 	}
 }

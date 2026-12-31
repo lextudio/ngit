@@ -611,9 +611,7 @@ public class OpenSshConfigFile : SshConfigStore {
 	 *
 	 * @return the user name
 	 */
-	public virtual string GetLocalUserName() {
-		return localUserName;
-	}
+	public virtual string LocalUserName => localUserName;
 
 	/*
 	 * A host entry from the ssh config file. Any merging of global values and
@@ -982,11 +980,13 @@ public class OpenSshConfigFile : SshConfigStore {
 		 *
 		 * @return all single-valued options
 		 */
-		public virtual Map<string, string> GetOptions() {
-			if (options == null) {
-				return Collections.EmptyMap<string, string>();
+		public virtual Map<string, string> Options {
+			get {
+				if (options == null) {
+					return Collections.EmptyMap<string, string>();
+				}
+				return Collections.UnmodifiableMap<string, string>(options);
 			}
-			return Collections.UnmodifiableMap<string, string>(options);
 		}
 
 		/*
@@ -995,18 +995,20 @@ public class OpenSshConfigFile : SshConfigStore {
 		 *
 		 * @return all multi-valued options
 		 */
-		public virtual Map<string, List<string>> GetMultiValuedOptions() {
-			if (listOptions == null && multiOptions == null) {
-				return Collections.EmptyMap<string, List<string>>();
+		public virtual Map<string, List<string>> MultiValuedOptions {
+			get {
+				if (listOptions == null && multiOptions == null) {
+					return Collections.EmptyMap<string, List<string>>();
+				}
+				Map<string, List<string>> allValues = new TreeMap<string, List<string>>(Strings.CASE_INSENSITIVE_ORDER);
+				if (multiOptions != null) {
+					allValues.PutAll(multiOptions);
+				}
+				if (listOptions != null) {
+					allValues.PutAll(listOptions);
+				}
+				return Collections.UnmodifiableMap<string, List<string>>(allValues);
 			}
-			Map<string, List<string>> allValues = new TreeMap<string, List<string>>(Strings.CASE_INSENSITIVE_ORDER);
-			if (multiOptions != null) {
-				allValues.PutAll(multiOptions);
-			}
-			if (listOptions != null) {
-				allValues.PutAll(listOptions);
-			}
-			return Collections.UnmodifiableMap<string, List<string>>(allValues);
 		}
 
 		public override string ToString() {
@@ -1056,7 +1058,7 @@ public class OpenSshConfigFile : SshConfigStore {
 			//$NON-NLS-1$
 			replacements.Put(Character.ValueOf('d'), home.GetPath());
 			replacements.Put(Character.ValueOf('h'), host);
-			string localhost = SystemReader.GetInstance().GetHostname();
+			string localhost = SystemReader.GetInstance().Hostname;
 			replacements.Put(Character.ValueOf('l'), localhost);
 			int period = localhost.IndexOfOrdinal('.');
 			if (period > 0) {

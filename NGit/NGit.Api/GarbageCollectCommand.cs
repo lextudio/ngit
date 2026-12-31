@@ -20,7 +20,6 @@ using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using ProgressMonitor = NGit.ProgressMonitor;
-using Repository = NGit.Repository;
 using StoredConfig = NGit.StoredConfig;
 
 /*
@@ -66,7 +65,7 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 	 * @param repo
 	 *            a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	protected internal GarbageCollectCommand(Repository repo) : base(repo) {
+	protected internal GarbageCollectCommand(global::NGit.Repository repo) : base(repo) {
 		pconfig = new PackConfig(repo);
 		gcConfig = repo.GetConfig().Get<GcConfig>(GcConfig.KEY);
 	}
@@ -134,9 +133,9 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 	public virtual GarbageCollectCommand SetAggressive(bool aggressive) {
 		if (aggressive) {
 			StoredConfig repoConfig = repo.GetConfig();
-			pconfig.SetDeltaSearchWindowSize(repoConfig.GetInt(ConfigConstants.CONFIG_GC_SECTION, ConfigConstants.CONFIG_KEY_AGGRESSIVE_WINDOW, DEFAULT_GC_AGGRESSIVE_WINDOW));
-			pconfig.SetMaxDeltaDepth(repoConfig.GetInt(ConfigConstants.CONFIG_GC_SECTION, ConfigConstants.CONFIG_KEY_AGGRESSIVE_DEPTH, DEFAULT_GC_AGGRESSIVE_DEPTH));
-			pconfig.SetReuseObjects(false);
+			pconfig.DeltaSearchWindowSize = repoConfig.GetInt(ConfigConstants.CONFIG_GC_SECTION, ConfigConstants.CONFIG_KEY_AGGRESSIVE_WINDOW, DEFAULT_GC_AGGRESSIVE_WINDOW);
+			pconfig.MaxDeltaDepth = repoConfig.GetInt(ConfigConstants.CONFIG_GC_SECTION, ConfigConstants.CONFIG_KEY_AGGRESSIVE_DEPTH, DEFAULT_GC_AGGRESSIVE_DEPTH);
+			pconfig.IsReuseObjects = false;
 		}
 		else {
 			pconfig = new PackConfig(repo);
@@ -169,7 +168,7 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 		if (pconfig == null) {
 			pconfig = new PackConfig(repo);
 		}
-		pconfig.SetPreserveOldPacks(preserveOldPacks);
+		pconfig.IsPreserveOldPacks = preserveOldPacks;
 		return this;
 	}
 
@@ -185,7 +184,7 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 		if (pconfig == null) {
 			pconfig = new PackConfig(repo);
 		}
-		pconfig.SetPrunePreserved(prunePreserved);
+		pconfig.PrunePreserved = prunePreserved;
 		return this;
 	}
 
@@ -253,16 +252,18 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 	 *             thrown if the repository statistics cannot be computed
 	 * @since 3.0
 	 */
-	public virtual Properties GetStatistics() {
-		try {
-			if (repo is FileRepository) {
-				GC gc = new GC((FileRepository)repo);
-				return ToProperties(gc.GetStatistics());
+	public virtual Properties Statistics {
+		get {
+			try {
+				if (repo is FileRepository) {
+					GC gc = new GC((FileRepository)repo);
+					return ToProperties(gc.GetStatistics());
+				}
+				return new Properties();
 			}
-			return new Properties();
-		}
-		catch (System.IO.IOException e) {
-			throw new JGitInternalException(JGitText.Get().couldNotGetRepoStatistics, e);
+			catch (System.IO.IOException e) {
+				throw new JGitInternalException(JGitText.Get().couldNotGetRepoStatistics, e);
+			}
 		}
 	}
 

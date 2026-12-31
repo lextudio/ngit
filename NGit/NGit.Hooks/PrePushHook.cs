@@ -12,7 +12,6 @@ namespace NGit.Hooks;
 using Sharpen;
 using ObjectId = NGit.ObjectId;
 using RemoteRefUpdate = NGit.Transport.RemoteRefUpdate;
-using Repository = NGit.Repository;
 
 /*
  * The <code>pre-push</code> hook implementation. The pre-push hook runs during
@@ -48,7 +47,7 @@ public class PrePushHook : GitHook<string> {
 	 *            The output stream the hook must use. {@code null} is allowed,
 	 *            in which case the hook will use {@code System.out}.
 	 */
-	protected internal PrePushHook(Repository repo, PrintStream outputStream) : base(repo, outputStream) {
+	protected internal PrePushHook(global::NGit.Repository repo, PrintStream outputStream) : base(repo, outputStream) {
 	}
 
 	/*
@@ -64,12 +63,10 @@ public class PrePushHook : GitHook<string> {
 	 *            in which case the hook will use {@code System.err}.
 	 * @since 5.6
 	 */
-	protected internal PrePushHook(Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
+	protected internal PrePushHook(global::NGit.Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
 	}
 
-	protected internal override string GetStdinArgs() {
-		return refs;
-	}
+	protected internal override string StdinArgs => refs;
 
 	public override string Call() {
 		if (CanRun()) {
@@ -86,9 +83,7 @@ public class PrePushHook : GitHook<string> {
 		return true;
 	}
 
-	public override string GetHookName() {
-		return NAME;
-	}
+	public override string HookName => NAME;
 
 	/*
 	 * {@inheritDoc}
@@ -96,11 +91,13 @@ public class PrePushHook : GitHook<string> {
 	 * This hook receives two parameters, which is the name and the location of
 	 * the remote repository.
 	 */
-	protected internal override string[] GetParameters() {
-		if (remoteName == null) {
-			remoteName = remoteLocation;
+	protected internal override string[] Parameters {
+		get {
+			if (remoteName == null) {
+				remoteName = remoteLocation;
+			}
+			return new string[] { remoteName, remoteLocation };
 		}
-		return new string[] { remoteName, remoteLocation };
 	}
 
 	/*
@@ -119,9 +116,7 @@ public class PrePushHook : GitHook<string> {
 	 * @return remote name or null
 	 * @since 4.11
 	 */
-	protected internal virtual string GetRemoteName() {
-		return remoteName;
-	}
+	protected internal virtual string RemoteName => remoteName;
 
 	/*
 	 * Set remote location
@@ -150,9 +145,7 @@ public class PrePushHook : GitHook<string> {
 	 * @return {@code true} if the push is a dry run, {@code false} otherwise
 	 * @since 6.2
 	 */
-	protected internal virtual bool IsDryRun() {
-		return dryRun;
-	}
+	protected internal virtual bool IsDryRun => dryRun;
 
 	/*
 	 * Set Refs
@@ -163,16 +156,16 @@ public class PrePushHook : GitHook<string> {
 	public virtual void SetRefs(Collection<RemoteRefUpdate> toRefs) {
 		StringBuilder b = new StringBuilder();
 		foreach (RemoteRefUpdate u in toRefs) {
-			b.Append(u.GetSrcRef());
+			b.Append(u.SrcRef);
 			b.Append(" ");
 			//$NON-NLS-1$
-			b.Append(u.GetNewObjectId().GetName());
+			b.Append(u.NewObjectId.GetName());
 			b.Append(" ");
 			//$NON-NLS-1$
-			b.Append(u.GetRemoteName());
+			b.Append(u.RemoteName);
 			b.Append(" ");
 			//$NON-NLS-1$
-			ObjectId ooid = u.GetExpectedOldObjectId();
+			ObjectId ooid = u.ExpectedOldObjectId;
 			b.Append((ooid == null) ? ObjectId.ZeroId().GetName() : ooid.GetName());
 			b.Append("\n");
 			//$NON-NLS-1$

@@ -13,7 +13,6 @@ namespace NGit.Api;
 using Sharpen;
 using FS = NGit.Util.FS;
 using NLS = NGit.Nls.NLS;
-using Repository = NGit.Repository;
 using RepositoryBuilder = NGit.RepositoryBuilder;
 using RepositoryCache = NGit.RepositoryCache;
 using WorkQueue = NGit.Internal.WorkQueue;
@@ -51,7 +50,7 @@ using WorkQueue = NGit.Internal.WorkQueue;
  */
 public class Git : AutoCloseable {
 	/* The git repository this class is interacting with */
-	private readonly Repository repo;
+	private readonly global::NGit.Repository repo;
 
 	private readonly bool closeRepo;
 
@@ -86,7 +85,7 @@ public class Git : AutoCloseable {
 	public static Git Open(File dir, FS fs) {
 		RepositoryCache.FileKey key;
 		key = RepositoryCache.FileKey.Lenient(dir, fs);
-		Repository db = (new RepositoryBuilder()).SetFS(fs).SetGitDir(key.GetFile()).SetMustExist(true).Build();
+		global::NGit.Repository db = (new RepositoryBuilder()).SetFS(fs).SetGitDir(key.File).SetMustExist(true).Build();
 		return new Git(db, true);
 	}
 
@@ -100,7 +99,7 @@ public class Git : AutoCloseable {
 	 *         repository. The caller is responsible for closing the repository;
 	 *         {@link #close()} on this instance does not close the repo.
 	 */
-	public static Git Wrap(Repository repo) {
+	public static Git Wrap(global::NGit.Repository repo) {
 		return new Git(repo);
 	}
 
@@ -191,7 +190,7 @@ public class Git : AutoCloseable {
 	 *            the git repository this class is interacting with;
 	 *            {@code null} is not allowed.
 	 */
-	public Git(Repository repo) : this(repo, false) {
+	public Git(global::NGit.Repository repo) : this(repo, false) {
 	}
 
 	/*
@@ -211,8 +210,8 @@ public class Git : AutoCloseable {
 	 *            whether to close the repository when this instance is closed
 	 * @since 7.4
 	 */
-	public Git(Repository repo, bool closeRepo) {
-		this.repo = Objects.RequireNonNull<Repository>(repo);
+	public Git(global::NGit.Repository repo, bool closeRepo) {
+		this.repo = Objects.RequireNonNull<global::NGit.Repository>(repo);
 		this.closeRepo = closeRepo;
 	}
 
@@ -810,9 +809,7 @@ public class Git : AutoCloseable {
 	 * @return the git repository this class is interacting with; see
 	 *         {@link #close()} for notes on closing this repository.
 	 */
-	public virtual Repository GetRepository() {
-		return repo;
-	}
+	public virtual global::NGit.Repository Repository => repo;
 
 	public override string ToString() {
 		return "Git[" + repo + "]";

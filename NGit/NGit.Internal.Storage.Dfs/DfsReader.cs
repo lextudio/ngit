@@ -13,10 +13,8 @@ namespace NGit.Internal.Storage.Dfs;
 using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
-using BitmapIndex = NGit.BitmapIndex;
 using BitmapIndexImpl = NGit.Internal.Storage.File.BitmapIndexImpl;
 using CachedPack = NGit.Internal.Storage.Pack.CachedPack;
-using CommitGraph = NGit.Internal.Storage.Commitgraph.CommitGraph;
 using Constants = NGit.Constants;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using InflaterCache = NGit.InflaterCache;
@@ -54,7 +52,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 
 	private DfsBlock block;
 
-	private DeltaBaseCache baseCache;
+	private global::NGit.Internal.Storage.Dfs.DeltaBaseCache baseCache;
 
 	private DfsPackFile last;
 
@@ -70,18 +68,18 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 	 */
 	protected internal DfsReader(DfsObjDatabase db) {
 		this.db = db;
-		this.streamFileThreshold = db.GetReaderOptions().GetStreamFileThreshold();
+		this.streamFileThreshold = db.ReaderOptions.StreamFileThreshold;
 	}
 
-	internal virtual DfsReaderOptions GetOptions() {
-		return db.GetReaderOptions();
-	}
+	internal virtual DfsReaderOptions Options => db.ReaderOptions;
 
-	internal virtual DeltaBaseCache GetDeltaBaseCache() {
-		if (baseCache == null) {
-			baseCache = new DeltaBaseCache(this);
+	internal virtual global::NGit.Internal.Storage.Dfs.DeltaBaseCache DeltaBaseCache {
+		get {
+			if (baseCache == null) {
+				baseCache = new global::NGit.Internal.Storage.Dfs.DeltaBaseCache(this);
+			}
+			return baseCache;
 		}
-		return baseCache;
 	}
 
 	public override ObjectReader NewReader() {
@@ -92,14 +90,16 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		avoidUnreachable = avoid;
 	}
 
-	public override BitmapIndex GetBitmapIndex() {
-		foreach (DfsPackFile pack in db.GetPacks()) {
-			PackBitmapIndex bitmapIndex = pack.GetBitmapIndex(this);
-			if (bitmapIndex != null) {
-				return CreateBitmapIndex(bitmapIndex);
+	public override global::NGit.BitmapIndex BitmapIndex {
+		get {
+			foreach (DfsPackFile pack in db.Packs) {
+				PackBitmapIndex bitmapIndex = pack.GetBitmapIndex(this);
+				if (bitmapIndex != null) {
+					return CreateBitmapIndex(bitmapIndex);
+				}
 			}
+			return null;
 		}
-		return null;
 	}
 
 	/*
@@ -109,22 +109,24 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 	 *            packBitmapIndex found in a pack (never null)
 	 * @return an instance of BitmapIndex
 	 */
-	protected internal virtual BitmapIndex CreateBitmapIndex(PackBitmapIndex packBitmapIndex) {
+	protected internal virtual global::NGit.BitmapIndex CreateBitmapIndex(PackBitmapIndex packBitmapIndex) {
 		return new BitmapIndexImpl(packBitmapIndex);
 	}
 
-	public override Optional<CommitGraph> GetCommitGraph() {
-		foreach (DfsPackFile pack in db.GetPacks()) {
-			CommitGraph cg = pack.GetCommitGraph(this);
-			if (cg != null) {
-				return Optional.Of<CommitGraph>(cg);
+	public override Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph {
+		get {
+			foreach (DfsPackFile pack in db.Packs) {
+				global::NGit.Internal.Storage.Commitgraph.CommitGraph cg = pack.GetCommitGraph(this);
+				if (cg != null) {
+					return Optional.Of<global::NGit.Internal.Storage.Commitgraph.CommitGraph>(cg);
+				}
 			}
+			return Optional.Empty<global::NGit.Internal.Storage.Commitgraph.CommitGraph>();
 		}
-		return Optional.Empty<CommitGraph>();
 	}
 
-	public virtual Collection<CachedPack> GetCachedPacksAndUpdate(BitmapIndex.BitmapBuilder needBitmap) {
-		foreach (DfsPackFile pack in db.GetPacks()) {
+	public virtual Collection<CachedPack> GetCachedPacksAndUpdate(global::NGit.BitmapIndex.BitmapBuilder needBitmap) {
+		foreach (DfsPackFile pack in db.Packs) {
 			// p != pack in the multipack index case
 			List<DfsPackFile> p = pack.FullyIncludedIn(this, needBitmap);
 			if (!p.IsEmpty()) {
@@ -135,7 +137,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 	}
 
 	public override Collection<ObjectId> Resolve(AbbreviatedObjectId id) {
-		if (id.IsComplete()) {
+		if (id.IsComplete) {
 			return Collections.Singleton<ObjectId>(id.ToObjectId());
 		}
 		HashSet<ObjectId> matches = new HashSet<ObjectId>(4);
@@ -227,7 +229,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 	}
 
 	private static ObjectLoader CheckType(ObjectLoader ldr, AnyObjectId id, int typeHint) {
-		if (typeHint != ObjectReader.OBJ_ANY && ldr.GetType() != typeHint) {
+		if (typeHint != ObjectReader.OBJ_ANY && ldr.Type != typeHint) {
 			throw new IncorrectObjectTypeException(id.Copy(), typeHint);
 		}
 		return ldr;
@@ -247,9 +249,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		return null;
 	}
 
-	public override Set<ObjectId> GetShallowCommits() {
-		return Collections.EmptySet<ObjectId>();
-	}
+	public override Set<ObjectId> ShallowCommits => Collections.EmptySet<ObjectId>();
 
 	private static int CompareFoundObjects<T>(DfsReader.FoundObject<T> a, DfsReader.FoundObject<T> b) where T : ObjectId {
 		int cmp = a.packIndex - b.packIndex;
@@ -353,10 +353,10 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 	}
 
 	private bool SkipGarbagePack(DfsPackFile pack) {
-		return avoidUnreachable && pack.IsGarbage();
+		return avoidUnreachable && pack.IsGarbage;
 	}
 
-	internal sealed class AsyncObjectLoaderQueue_1<T> : global::NGit.AsyncObjectLoaderQueue<T> where T : ObjectId {
+	internal sealed class AsyncObjectLoaderQueue_1<T> : global::NGit.AsyncObjectLoaderQueue<T> where T : global::NGit.ObjectId {
 		internal AsyncObjectLoaderQueue_1(DfsReader outer_, Iterator<DfsReader.FoundObject<T>> val_idItr, System.IO.IOException val_findAllError) {
 			this.outer_ = outer_;
 			this.val_idItr = val_idItr;
@@ -378,13 +378,9 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 			}
 		}
 
-		public T GetCurrent() {
-			return cur.id;
-		}
+		public T Current => cur.id;
 
-		public ObjectId GetObjectId() {
-			return cur.id;
-		}
+		public global::NGit.ObjectId ObjectId => cur.id;
 
 		public ObjectLoader Open() {
 			if (cur.pack == null) {
@@ -423,7 +419,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		return new AsyncObjectLoaderQueue_1<T>(this, idItr, findAllError);
 	}
 
-	internal sealed class AsyncObjectSizeQueue_2<T> : global::NGit.AsyncObjectSizeQueue<T> where T : ObjectId {
+	internal sealed class AsyncObjectSizeQueue_2<T> : global::NGit.AsyncObjectSizeQueue<T> where T : global::NGit.ObjectId {
 		internal AsyncObjectSizeQueue_2(DfsReader outer_, Iterator<DfsReader.FoundObject<T>> val_idItr, System.IO.IOException val_findAllError) {
 			this.outer_ = outer_;
 			this.val_idItr = val_idItr;
@@ -451,17 +447,11 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 			}
 		}
 
-		public T GetCurrent() {
-			return cur.id;
-		}
+		public T Current => cur.id;
 
-		public ObjectId GetObjectId() {
-			return cur.id;
-		}
+		public global::NGit.ObjectId ObjectId => cur.id;
 
-		public long GetSize() {
-			return sz;
-		}
+		public long Size => sz;
 
 		public bool Cancel(bool mayInterruptIfRunning) {
 			return true;
@@ -596,11 +586,11 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 			DfsObjectRepresentation rep = new DfsObjectRepresentation(pack);
 			foreach (DfsObjectToPack otp in inPack) {
 				// Populate rep.{offset,length} from the pack
-				pack.FillRepresentation(rep, otp.GetOffset(), this);
-				otp.SetOffset(0);
+				pack.FillRepresentation(rep, otp.Offset, this);
+				otp.Offset = 0;
 				packer.Select(otp, rep);
 				// Set otp.offset from rep
-				if (!otp.IsFound()) {
+				if (!otp.IsFound) {
 					otp.SetFound();
 					monitor.Update(1);
 				}
@@ -608,13 +598,13 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		}
 	}
 
-	private static readonly Comparator<DfsPackFile> PACK_SORT_FOR_REUSE = Comparator.Comparing<DfsPackFile, DfsPackDescription>(new FunctionLambda<DfsPackFile, DfsPackDescription>((a0_) => a0_.GetPackDescription()), DfsPackDescription.ReuseComparator());
+	private static readonly Comparator<DfsPackFile> PACK_SORT_FOR_REUSE = Comparator.Comparing<DfsPackFile, DfsPackDescription>(new FunctionLambda<DfsPackFile, DfsPackDescription>((a0_) => a0_.PackDescription), DfsPackDescription.ReuseComparator());
 
 	private List<DfsPackFile> SortPacksForSelectRepresentation() {
-		DfsPackFile[] packs = db.GetPacks();
+		DfsPackFile[] packs = db.Packs;
 		List<DfsPackFile> sorted = new ArrayList<DfsPackFile>(packs.Length);
 		foreach (DfsPackFile p in packs) {
-			if (p.GetPackDescription().GetPackSource() != DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE) {
+			if (p.PackDescription.PackSource != DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE) {
 				sorted.Add(p);
 			}
 		}
@@ -623,10 +613,10 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 	}
 
 	private List<DfsPackFile> GarbagePacksForSelectRepresentation() {
-		DfsPackFile[] packs = db.GetPacks();
+		DfsPackFile[] packs = db.Packs;
 		List<DfsPackFile> garbage = new ArrayList<DfsPackFile>(packs.Length);
 		foreach (DfsPackFile p in packs) {
-			if (p.GetPackDescription().GetPackSource() == DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE) {
+			if (p.PackDescription.PackSource == DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE) {
 				garbage.Add(p);
 			}
 		}
@@ -635,7 +625,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 
 	private static bool CheckGarbagePacks(Iterable<ObjectToPack> objects) {
 		foreach (ObjectToPack otp in objects) {
-			if (!((DfsObjectToPack)otp).IsFound()) {
+			if (!((DfsObjectToPack)otp).IsFound) {
 				return true;
 			}
 		}
@@ -787,9 +777,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 	 *
 	 * @return IO statistics accumulated by this reader.
 	 */
-	public virtual DfsReaderIoStats GetIoStats() {
-		return new DfsReaderIoStats(stats);
-	}
+	public virtual DfsReaderIoStats IoStats => new DfsReaderIoStats(stats);
 
 	/* Announces when data is loaded by reader */
 	protected internal interface PackLoadListener {
@@ -810,13 +798,9 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 				this.size = src.Size();
 			}
 
-			public virtual int GetIdentityHash() {
-				return identityHash;
-			}
+			public virtual int IdentityHash => identityHash;
 
-			public virtual int GetSize() {
-				return size;
-			}
+			public virtual int Size => size;
 		}
 
 		/*
@@ -861,11 +845,11 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 	}
 
 	internal virtual void EmitIndexLoad(DfsPackDescription packDescription, PackExt ext, object loadedIdx) {
-		packLoadListeners.ForEach(new ConsumerLambda<DfsReader.PackLoadListener>((listener) => listener.OnIndexLoad(packDescription.GetFileName(ext), packDescription.GetPackSource(), ext, packDescription.GetFileSize(ext), loadedIdx)));
+		packLoadListeners.ForEach(new ConsumerLambda<DfsReader.PackLoadListener>((listener) => listener.OnIndexLoad(packDescription.GetFileName(ext), packDescription.PackSource, ext, packDescription.GetFileSize(ext), loadedIdx)));
 	}
 
 	internal virtual void EmitBlockLoad(BlockBasedFile file, long position, DfsBlock dfsBlock) {
-		packLoadListeners.ForEach(new ConsumerLambda<DfsReader.PackLoadListener>((listener) => listener.OnBlockLoad(file.GetFileName(), file.desc.GetPackSource(), file.ext, position, DfsReader.PackLoadListener.DfsBlockData.Of(dfsBlock))));
+		packLoadListeners.ForEach(new ConsumerLambda<DfsReader.PackLoadListener>((listener) => listener.OnBlockLoad(file.FileName, file.desc.PackSource, file.ext, position, DfsReader.PackLoadListener.DfsBlockData.Of(dfsBlock))));
 	}
 
 	/*

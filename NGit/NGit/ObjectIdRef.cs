@@ -30,7 +30,7 @@ public abstract class ObjectIdRef : Ref {
 		 *            current value of the ref. May be {@code null} to indicate
 		 *            a ref that does not exist yet.
 		 */
-		public Unpeeled(Ref.Storage st, string name, ObjectId id) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
+		public Unpeeled(Ref.Storage st, string name, global::NGit.ObjectId id) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
 		}
 
 		/*
@@ -47,21 +47,17 @@ public abstract class ObjectIdRef : Ref {
 		 *            number increasing with each update to the reference.
 		 * @since 5.3
 		 */
-		public Unpeeled(Ref.Storage st, string name, ObjectId id, long updateIndex) : base(st, name, id, updateIndex) {
+		public Unpeeled(Ref.Storage st, string name, global::NGit.ObjectId id, long updateIndex) : base(st, name, id, updateIndex) {
 		}
 
-		public override ObjectId GetPeeledObjectId() {
-			return null;
-		}
+		public override global::NGit.ObjectId PeeledObjectId => null;
 
-		public override bool IsPeeled() {
-			return false;
-		}
+		public override bool IsPeeled => false;
 	}
 
 	/* An annotated tag whose peeled object has been cached. */
 	public class PeeledTag : ObjectIdRef {
-		internal readonly ObjectId peeledObjectId;
+		internal readonly global::NGit.ObjectId peeledObjectId;
 
 		/*
 		 * Create a new ref pairing.
@@ -75,7 +71,7 @@ public abstract class ObjectIdRef : Ref {
 		 * @param p
 		 *            the first non-tag object that tag {@code id} points to.
 		 */
-		public PeeledTag(Ref.Storage st, string name, ObjectId id, ObjectId p) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
+		public PeeledTag(Ref.Storage st, string name, global::NGit.ObjectId id, global::NGit.ObjectId p) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
 			peeledObjectId = p;
 		}
 
@@ -95,17 +91,13 @@ public abstract class ObjectIdRef : Ref {
 		 *            number increasing with each update to the reference.
 		 * @since 5.3
 		 */
-		public PeeledTag(Ref.Storage st, string name, ObjectId id, ObjectId p, long updateIndex) : base(st, name, id, updateIndex) {
+		public PeeledTag(Ref.Storage st, string name, global::NGit.ObjectId id, global::NGit.ObjectId p, long updateIndex) : base(st, name, id, updateIndex) {
 			peeledObjectId = p;
 		}
 
-		public override ObjectId GetPeeledObjectId() {
-			return peeledObjectId;
-		}
+		public override global::NGit.ObjectId PeeledObjectId => peeledObjectId;
 
-		public override bool IsPeeled() {
-			return true;
-		}
+		public override bool IsPeeled => true;
 	}
 
 	/* A reference to a non-tag object coming from a cached source. */
@@ -121,7 +113,7 @@ public abstract class ObjectIdRef : Ref {
 		 *            current value of the ref. May be {@code null} to indicate
 		 *            a ref that does not exist yet.
 		 */
-		public PeeledNonTag(Ref.Storage st, string name, ObjectId id) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
+		public PeeledNonTag(Ref.Storage st, string name, global::NGit.ObjectId id) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
 		}
 
 		/*
@@ -138,23 +130,19 @@ public abstract class ObjectIdRef : Ref {
 		 *            number increasing with each update to the reference.
 		 * @since 5.3
 		 */
-		public PeeledNonTag(Ref.Storage st, string name, ObjectId id, long updateIndex) : base(st, name, id, updateIndex) {
+		public PeeledNonTag(Ref.Storage st, string name, global::NGit.ObjectId id, long updateIndex) : base(st, name, id, updateIndex) {
 		}
 
-		public override ObjectId GetPeeledObjectId() {
-			return null;
-		}
+		public override global::NGit.ObjectId PeeledObjectId => null;
 
-		public override bool IsPeeled() {
-			return true;
-		}
+		public override bool IsPeeled => true;
 	}
 
 	private readonly string name;
 
 	private readonly Ref.Storage storage;
 
-	private readonly ObjectId objectId;
+	private readonly global::NGit.ObjectId objectId;
 
 	private readonly long updateIndex;
 
@@ -173,32 +161,22 @@ public abstract class ObjectIdRef : Ref {
 	 *            storage doesn't support versioning.
 	 * @since 5.3
 	 */
-	protected internal ObjectIdRef(Ref.Storage st, string name, ObjectId id, long updateIndex) {
+	protected internal ObjectIdRef(Ref.Storage st, string name, global::NGit.ObjectId id, long updateIndex) {
 		this.name = name;
 		this.storage = st;
 		this.objectId = id;
 		this.updateIndex = updateIndex;
 	}
 
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
-	public virtual bool IsSymbolic() {
-		return false;
-	}
+	public virtual bool IsSymbolic => false;
 
-	public virtual Ref GetLeaf() {
-		return this;
-	}
+	public virtual Ref Leaf => this;
 
-	public virtual Ref GetTarget() {
-		return this;
-	}
+	public virtual Ref Target => this;
 
-	public virtual ObjectId GetObjectId() {
-		return objectId;
-	}
+	public virtual global::NGit.ObjectId ObjectId => objectId;
 
 	public virtual Ref.Storage GetStorage() {
 		return storage;
@@ -208,20 +186,22 @@ public abstract class ObjectIdRef : Ref {
 	 * {@inheritDoc}
 	 * @since 5.3
 	 */
-	public virtual long GetUpdateIndex() {
-		if (updateIndex == Ref.UNDEFINED_UPDATE_INDEX) {
-			throw new System.NotSupportedException();
+	public virtual long UpdateIndex {
+		get {
+			if (updateIndex == Ref.UNDEFINED_UPDATE_INDEX) {
+				throw new System.NotSupportedException();
+			}
+			return updateIndex;
 		}
-		return updateIndex;
 	}
 
 	public override string ToString() {
 		StringBuilder r = new StringBuilder();
 		r.Append("Ref[");
 		//$NON-NLS-1$
-		r.Append(GetName());
+		r.Append(Name);
 		r.Append('=');
-		r.Append(ObjectId.ToString(GetObjectId()));
+		r.Append(global::NGit.ObjectId.ToString(ObjectId));
 		r.Append('(');
 		r.Append(updateIndex);
 		// Print value, even if -1
@@ -230,7 +210,7 @@ public abstract class ObjectIdRef : Ref {
 		return r.ToString();
 	}
 
-	public abstract ObjectId GetPeeledObjectId();
+	public abstract global::NGit.ObjectId PeeledObjectId { get; }
 
-	public abstract bool IsPeeled();
+	public abstract bool IsPeeled { get; }
 }

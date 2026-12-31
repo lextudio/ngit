@@ -48,8 +48,8 @@ public class FileRepositoryBuilder : BaseRepositoryBuilder {
 	 */
 	public override Repository Build() {
 		FileRepository repo = new FileRepository(Setup());
-		if (IsMustExist() && !repo.GetObjectDatabase().Exists()) {
-			throw new RepositoryNotFoundException(GetGitDir());
+		if (IsMustExist && !repo.ObjectDatabase.Exists()) {
+			throw new RepositoryNotFoundException(GitDir);
 		}
 		return repo;
 	}

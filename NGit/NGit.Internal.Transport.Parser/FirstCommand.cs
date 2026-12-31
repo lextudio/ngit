@@ -68,16 +68,12 @@ public sealed class FirstCommand {
 	 *
 	 * @return non-capabilities part of the line.
 	 */
-	public string GetLine() {
-		return line;
-	}
+	public string Line => line;
 
 	/*
 	 * Get capabilities
 	 *
 	 * @return capabilities parsed from the line, as an immutable map.
 	 */
-	public Map<string, string> GetCapabilities() {
-		return capabilities;
-	}
+	public Map<string, string> Capabilities => capabilities;
 }

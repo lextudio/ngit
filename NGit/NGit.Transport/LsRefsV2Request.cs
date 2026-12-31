@@ -46,27 +46,21 @@ public sealed class LsRefsV2Request {
 	 *
 	 * @return ref prefixes that the client requested.
 	 */
-	public List<string> GetRefPrefixes() {
-		return refPrefixes;
-	}
+	public List<string> RefPrefixes => refPrefixes;
 
 	/*
 	 * Whether the client requests symbolic references
 	 *
 	 * @return true if the client requests symbolic references.
 	 */
-	public bool GetSymrefs() {
-		return symrefs;
-	}
+	public bool Symrefs => symrefs;
 
 	/*
 	 * Whether the client requests tags to be peeled
 	 *
 	 * @return true if the client requests tags to be peeled.
 	 */
-	public bool GetPeel() {
-		return peel;
-	}
+	public bool Peel => peel;
 
 	/*
 	 * Get agent reported by the client
@@ -75,9 +69,7 @@ public sealed class LsRefsV2Request {
 	 *
 	 * @since 5.2
 	 */
-	public string GetAgent() {
-		return agent;
-	}
+	public string Agent => agent;
 
 	/*
 	 * Get session-id reported by the client
@@ -86,9 +78,7 @@ public sealed class LsRefsV2Request {
 	 *
 	 * @since 6.4
 	 */
-	public string GetClientSID() {
-		return clientSID;
-	}
+	public string ClientSID => clientSID;
 
 	/*
 	 * Get application-specific options provided by the client using
@@ -103,9 +93,7 @@ public sealed class LsRefsV2Request {
 	 *
 	 * @since 5.2
 	 */
-	public List<string> GetServerOptions() {
-		return serverOptions;
-	}
+	public List<string> ServerOptions => serverOptions;
 
 	/*
 	 * Create builder

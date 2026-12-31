@@ -56,9 +56,7 @@ public abstract class BlockBasedFile {
 		this.ext = ext;
 	}
 
-	internal virtual string GetFileName() {
-		return desc.GetFileName(ext);
-	}
+	internal virtual string FileName => desc.GetFileName(ext);
 
 	internal virtual bool Invalid() {
 		return invalid;
@@ -75,7 +73,7 @@ public abstract class BlockBasedFile {
 	internal virtual long AlignToBlock(long pos) {
 		int size = blockSize;
 		if (size == 0) {
-			size = cache.GetBlockSize();
+			size = cache.BlockSize;
 		}
 		return (pos / size) * size;
 	}
@@ -87,10 +85,10 @@ public abstract class BlockBasedFile {
 		if (size == 0) {
 			size = rc.BlockSize();
 			if (size <= 0) {
-				size = cache.GetBlockSize();
+				size = cache.BlockSize;
 			}
-			else if (size < cache.GetBlockSize()) {
-				size = (cache.GetBlockSize() / size) * size;
+			else if (size < cache.BlockSize) {
+				size = (cache.BlockSize / size) * size;
 			}
 			blockSize = size;
 		}
@@ -108,7 +106,7 @@ public abstract class BlockBasedFile {
 
 	internal virtual DfsBlock ReadOneBlock(long pos, DfsReader ctx, ReadableChannel rc) {
 		if (invalid) {
-			throw new PackInvalidException(GetFileName(), invalidatingCause);
+			throw new PackInvalidException(FileName, invalidatingCause);
 		}
 		ctx.stats.readBlock++;
 		long start = JavaSystem.NanoTime();
@@ -130,7 +128,7 @@ public abstract class BlockBasedFile {
 				size = (int)(len - pos);
 			}
 			if (size <= 0) {
-				throw new System.IO.EndOfStreamException(MessageFormat.Format(DfsText.Get().shortReadOfBlock, Long.ValueOf(pos), GetFileName(), Long.ValueOf(0), Long.ValueOf(0)));
+				throw new System.IO.EndOfStreamException(MessageFormat.Format(DfsText.Get().shortReadOfBlock, Long.ValueOf(pos), FileName, Long.ValueOf(0), Long.ValueOf(0)));
 			}
 			byte[] buf = new byte[size];
 			rc.Position(pos);
@@ -138,7 +136,7 @@ public abstract class BlockBasedFile {
 			ctx.stats.readBlockBytes += cnt;
 			if (cnt != size) {
 				if (0 <= len) {
-					throw new System.IO.EndOfStreamException(MessageFormat.Format(DfsText.Get().shortReadOfBlock, Long.ValueOf(pos), GetFileName(), Integer.ValueOf(size), Integer.ValueOf(cnt)));
+					throw new System.IO.EndOfStreamException(MessageFormat.Format(DfsText.Get().shortReadOfBlock, Long.ValueOf(pos), FileName, Integer.ValueOf(size), Integer.ValueOf(cnt)));
 				}
 				// Assume the entire thing was read in a single shot, compact
 				// the buffer to only the space required.

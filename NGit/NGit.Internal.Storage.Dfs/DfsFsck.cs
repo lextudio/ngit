@@ -49,7 +49,7 @@ public class DfsFsck {
 	 */
 	public DfsFsck(DfsRepository repository) {
 		repo = repository;
-		objdb = repo.GetObjectDatabase();
+		objdb = repo.ObjectDatabase;
 	}
 
 	/*
@@ -78,9 +78,9 @@ public class DfsFsck {
 	private void CheckPacks(ProgressMonitor pm, FsckError errors) {
 		using (DfsReader ctx = objdb.NewReader())
 		{
-			foreach (DfsPackFile pack in objdb.GetPacks()) {
-				DfsPackDescription packDesc = pack.GetPackDescription();
-				if (packDesc.GetPackSource() == DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE) {
+			foreach (DfsPackFile pack in objdb.Packs) {
+				DfsPackDescription packDesc = pack.PackDescription;
+				if (packDesc.PackSource == DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE) {
 					continue;
 				}
 				try {
@@ -90,10 +90,10 @@ public class DfsFsck {
 					}
 				}
 				catch (MissingObjectException e) {
-					errors.GetMissingObjects().Add(e.GetObjectId());
+					errors.MissingObjects.Add(e.ObjectId);
 				}
 				catch (CorruptPackIndexException e) {
-					errors.GetCorruptIndices().Add(new FsckError.CorruptIndex(pack.GetPackDescription().GetFileName(PackExt.INDEX), e.GetErrorType()));
+					errors.CorruptIndices.Add(new FsckError.CorruptIndex(pack.PackDescription.GetFileName(PackExt.INDEX), e.GetErrorType()));
 				}
 			}
 		}
@@ -103,23 +103,23 @@ public class DfsFsck {
 	private void VerifyPack(ProgressMonitor pm, FsckError errors, DfsReader ctx, DfsPackFile pack, ReadableChannel ch) {
 		FsckPackParser fpp = new FsckPackParser(objdb, ch);
 		fpp.SetObjectChecker(objChecker);
-		fpp.OverwriteObjectCount(pack.GetPackDescription().GetObjectCount());
+		fpp.OverwriteObjectCount(pack.PackDescription.ObjectCount);
 		fpp.Parse(pm);
-		errors.GetCorruptObjects().AddAll(fpp.GetCorruptObjects());
+		errors.CorruptObjects.AddAll(fpp.CorruptObjects);
 		fpp.VerifyIndex(pack.GetPackIndex(ctx));
 	}
 
 	private void CheckGitModules(ProgressMonitor pm, FsckError errors) {
-		pm.BeginTask(JGitText.Get().validatingGitModules, objChecker.GetGitsubmodules().Size());
-		foreach (GitmoduleEntry entry in objChecker.GetGitsubmodules()) {
-			AnyObjectId blobId = entry.GetBlobId();
+		pm.BeginTask(JGitText.Get().validatingGitModules, objChecker.Gitsubmodules.Size());
+		foreach (GitmoduleEntry entry in objChecker.Gitsubmodules) {
+			AnyObjectId blobId = entry.BlobId;
 			ObjectLoader blob = objdb.Open(blobId, Constants.OBJ_BLOB);
 			try {
-				SubmoduleValidator.AssertValidGitModulesFile(Strings.New(blob.GetBytes(), StandardCharsets.UTF_8));
+				SubmoduleValidator.AssertValidGitModulesFile(Strings.New(blob.Bytes, StandardCharsets.UTF_8));
 			}
 			catch (SubmoduleValidator.SubmoduleValidationException e) {
-				FsckError.CorruptObject co = new FsckError.CorruptObject(blobId.ToObjectId(), Constants.OBJ_BLOB, e.GetFsckMessageId());
-				errors.GetCorruptObjects().Add(co);
+				FsckError.CorruptObject co = new FsckError.CorruptObject(blobId.ToObjectId(), Constants.OBJ_BLOB, e.FsckMessageId);
+				errors.CorruptObjects.Add(co);
 			}
 			pm.Update(1);
 		}
@@ -130,8 +130,8 @@ public class DfsFsck {
 		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.UNKNOWN);
 		using (ObjectWalk ow = new ObjectWalk(repo))
 		{
-			foreach (Ref r in repo.GetRefDatabase().GetRefs()) {
-				ObjectId objectId = r.GetObjectId();
+			foreach (Ref r in repo.RefDatabase.GetRefs()) {
+				ObjectId objectId = r.ObjectId;
 				if (objectId == null) {
 					// skip unborn branch
 					continue;
@@ -139,14 +139,14 @@ public class DfsFsck {
 				RevObject tip;
 				try {
 					tip = ow.ParseAny(objectId);
-					if (r.GetLeaf().GetName().StartsWithOrdinal(Constants.R_HEADS) && tip.GetType() != Constants.OBJ_COMMIT) {
+					if (r.Leaf.Name.StartsWithOrdinal(Constants.R_HEADS) && tip.Type != Constants.OBJ_COMMIT) {
 						// heads should only point to a commit object
-						errors.GetNonCommitHeads().Add(r.GetLeaf().GetName());
+						errors.NonCommitHeads.Add(r.Leaf.Name);
 					}
 					ow.MarkStart(tip);
 				}
 				catch (MissingObjectException e) {
-					errors.GetMissingObjects().Add(e.GetObjectId());
+					errors.MissingObjects.Add(e.ObjectId);
 					continue;
 				}
 			}
@@ -154,7 +154,7 @@ public class DfsFsck {
 				ow.CheckConnectivity();
 			}
 			catch (MissingObjectException e) {
-				errors.GetMissingObjects().Add(e.GetObjectId());
+				errors.MissingObjects.Add(e.ObjectId);
 			}
 		}
 		pm.EndTask();

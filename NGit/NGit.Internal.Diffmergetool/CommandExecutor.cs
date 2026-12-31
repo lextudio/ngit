@@ -68,11 +68,11 @@ public class CommandExecutor {
 				envp.PutAll(env);
 			}
 			FS.ExecutionResult result = fs.Execute(pb, null);
-			int rc = result.GetRc();
+			int rc = result.Rc;
 			if (rc != 0) {
 				bool execError = IsCommandExecutionError(rc);
 				if (checkExitCode || execError) {
-					throw new ToolException("JGit: tool execution return code: " + rc + "\n" + "checkExitCode: " + Strings.Of(checkExitCode) + "\n" + "execError: " + Strings.Of(execError) + "\n" + "stderr: \n" + Strings.New(result.GetStderr().ToByteArray(), SystemReader.GetInstance().GetDefaultCharset()), result, execError);
+					throw new ToolException("JGit: tool execution return code: " + rc + "\n" + "checkExitCode: " + Strings.Of(checkExitCode) + "\n" + "execError: " + Strings.Of(execError) + "\n" + "stderr: \n" + Strings.New(result.Stderr.ToByteArray(), SystemReader.GetInstance().DefaultCharset), result, execError);
 				}
 			}
 			return result;
@@ -121,7 +121,7 @@ public class CommandExecutor {
 		bool available = true;
 		try {
 			FS.ExecutionResult rc = Run(command, workingDir, env);
-			if (rc.GetRc() != 0) {
+			if (rc.Rc != 0) {
 				available = false;
 			}
 		}
@@ -215,7 +215,7 @@ public class CommandExecutor {
 		//$NON-NLS-1$
 		using (OutputStream outStream = new FileOutputStream(commandFile))
 		{
-			byte[] strToBytes = command.GetBytes(SystemReader.GetInstance().GetDefaultCharset());
+			byte[] strToBytes = command.GetBytes(SystemReader.GetInstance().DefaultCharset);
 			outStream.Write(strToBytes);
 			outStream.Close();
 		}

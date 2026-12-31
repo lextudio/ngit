@@ -24,7 +24,6 @@ using MergeStrategy = NGit.Merge.MergeStrategy;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
 using ProgressMonitor = NGit.ProgressMonitor;
 using RefUpdate = NGit.RefUpdate;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using SubmoduleValidator = NGit.Internal.Submodule.SubmoduleValidator;
@@ -60,7 +59,7 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 	 * @param repo
 	 *            a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	public SubmoduleUpdateCommand(Repository repo) : base(repo) {
+	public SubmoduleUpdateCommand(global::NGit.Repository repo) : base(repo) {
 		paths = new ArrayList<string>();
 	}
 
@@ -139,39 +138,39 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 		return mode;
 	}
 
-	private Repository GetOrCloneSubmodule(SubmoduleWalk generator, string url) {
-		Repository repository = generator.GetRepository();
+	private global::NGit.Repository GetOrCloneSubmodule(SubmoduleWalk generator, string url) {
+		global::NGit.Repository repository = generator.Repository;
 		bool restored = false;
 		bool cloned = false;
 		if (repository == null) {
-			File gitDir = new File(new File(repo.GetCommonDirectory(), Constants.MODULES), generator.GetPath());
+			File gitDir = new File(new File(repo.CommonDirectory, Constants.MODULES), generator.Path);
 			if (SubmoduleExists(gitDir)) {
-				RestoreSubmodule(gitDir, generator.GetDirectory());
+				RestoreSubmodule(gitDir, generator.Directory);
 				restored = true;
 				clonedRestored = true;
-				repository = generator.GetRepository();
+				repository = generator.Repository;
 			}
 			else {
 				if (callback != null) {
-					callback.CloningSubmodule(generator.GetPath());
+					callback.CloningSubmodule(generator.Path);
 				}
 				CloneCommand clone = Git.CloneRepository();
 				Configure<CloneCommand, Git>(clone);
 				clone.SetURI(url);
-				clone.SetDirectory(generator.GetDirectory());
+				clone.SetDirectory(generator.Directory);
 				clone.SetGitDir(gitDir);
 				clone.SetRelativePaths(true);
 				if (monitor != null) {
 					clone.SetProgressMonitor(monitor);
 				}
-				repository = clone.Call().GetRepository();
+				repository = clone.Call().Repository;
 				cloned = true;
 				clonedRestored = true;
 			}
 		}
 		if ((this.fetch || restored) && !cloned) {
 			if (fetchCallback != null) {
-				fetchCallback.FetchingSubmodule(generator.GetPath());
+				fetchCallback.FetchingSubmodule(generator.Path);
 			}
 			FetchCommand fetchCommand = Git.Wrap(repository).Fetch();
 			if (monitor != null) {
@@ -208,16 +207,16 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 						continue;
 					}
 					try {
-						SubmoduleValidator.AssertPathInTree(repo.GetWorkTree(), generator.GetPath());
+						SubmoduleValidator.AssertPathInTree(repo.WorkTree, generator.Path);
 					}
 					catch (SubmoduleValidator.SubmoduleValidationException e) {
 						throw new JGitInternalException(e.Message, e);
 					}
 					clonedRestored = false;
-					using (Repository submoduleRepo = GetOrCloneSubmodule(generator, url))
+					using (global::NGit.Repository submoduleRepo = GetOrCloneSubmodule(generator, url))
 					using (RevWalk walk = new RevWalk(submoduleRepo))
 					{
-						RevCommit commit = walk.ParseCommit(generator.GetObjectId());
+						RevCommit commit = walk.ParseCommit(generator.ObjectId);
 						string update = DetermineUpdateMode(generator.GetConfigUpdate());
 						if (ConfigConstants.CONFIG_KEY_MERGE.Equals(update)) {
 							MergeCommand merge = new MergeCommand(submoduleRepo);
@@ -236,7 +235,7 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 						else {
 							// Checkout commit referenced in parent repository's
 							// index as a detached HEAD
-							DirCacheCheckout co = new DirCacheCheckout(submoduleRepo, submoduleRepo.LockDirCache(), commit.GetTree());
+							DirCacheCheckout co = new DirCacheCheckout(submoduleRepo, submoduleRepo.LockDirCache(), commit.Tree);
 							co.SetFailOnConflict(true);
 							co.SetProgressMonitor(monitor);
 							co.Checkout();
@@ -244,11 +243,11 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 							refUpdate.SetNewObjectId(commit);
 							refUpdate.ForceUpdate();
 							if (callback != null) {
-								callback.CheckingOut(commit, generator.GetPath());
+								callback.CheckingOut(commit, generator.Path);
 							}
 						}
 					}
-					updated.Add(generator.GetPath());
+					updated.Add(generator.Path);
 				}
 				return updated;
 			}

@@ -16,7 +16,6 @@ using Constants = NGit.Constants;
 using CoreConfig = NGit.CoreConfig;
 using FileUtils = NGit.Util.FileUtils;
 using LockFailedException = NGit.Errors.LockFailedException;
-using MergedReftable = NGit.Internal.Storage.Reftable.MergedReftable;
 using ReftableCompactor = NGit.Internal.Storage.Reftable.ReftableCompactor;
 using ReftableReader = NGit.Internal.Storage.Reftable.ReftableReader;
 using ReftableWriter = NGit.Internal.Storage.Reftable.ReftableWriter;
@@ -34,7 +33,7 @@ public class FileReftableStack : AutoCloseable {
 		internal ReftableReader reftableReader;
 	}
 
-	private MergedReftable mergedReftable;
+	private global::NGit.Internal.Storage.Reftable.MergedReftable mergedReftable;
 
 	private List<FileReftableStack.StackEntry> stack;
 
@@ -102,12 +101,10 @@ public class FileReftableStack : AutoCloseable {
 		lastNextUpdateIndex = 0;
 		Reload();
 		stats = new FileReftableStack.CompactionStats();
-		trustTablesListStat = configSupplier.Get().Get<CoreConfig>(CoreConfig.KEY).GetTrustTablesListStat();
+		trustTablesListStat = configSupplier.Get().Get<CoreConfig>(CoreConfig.KEY).TrustTablesListStat;
 	}
 
-	internal virtual FileReftableStack.CompactionStats GetStats() {
-		return stats;
-	}
+	internal virtual FileReftableStack.CompactionStats Stats => stats;
 
 	/*
 	 * Reloads the stack, potentially reusing opened reftableReaders.
@@ -206,7 +203,7 @@ public class FileReftableStack : AutoCloseable {
 		if (!success) {
 			throw new LockFailedException(tablesListFile);
 		}
-		mergedReftable = new MergedReftable(stack.Stream().Map<ReftableReader>(new FunctionLambda<FileReftableStack.StackEntry, ReftableReader>((x) => x.reftableReader)).Collect<List<ReftableReader>, object>(Collectors.ToList<ReftableReader>()));
+		mergedReftable = new global::NGit.Internal.Storage.Reftable.MergedReftable(stack.Stream().Map<ReftableReader>(new FunctionLambda<FileReftableStack.StackEntry, ReftableReader>((x) => x.reftableReader)).Collect<List<ReftableReader>, object>(Collectors.ToList<ReftableReader>()));
 		long curr = NextUpdateIndex();
 		if (lastNextUpdateIndex > 0 && lastNextUpdateIndex != curr && onChange != null) {
 			onChange.Run();
@@ -219,9 +216,7 @@ public class FileReftableStack : AutoCloseable {
 	 *
 	 * @return the merged reftable
 	 */
-	public virtual MergedReftable GetMergedReftable() {
-		return mergedReftable;
-	}
+	public virtual global::NGit.Internal.Storage.Reftable.MergedReftable MergedReftable => mergedReftable;
 
 	/*
 	 * Writer is a callable that writes data to a reftable under construction.
@@ -428,8 +423,8 @@ public class FileReftableStack : AutoCloseable {
 			stats.bytes += totalBytes;
 			stats.tables += first - last + 1;
 			stats.attempted++;
-			stats.refCount += c.GetStats().RefCount();
-			stats.logCount += c.GetStats().LogCount();
+			stats.refCount += c.Stats.RefCount();
+			stats.logCount += c.Stats.LogCount();
 		}
 		return tmpTable;
 	}
@@ -515,7 +510,7 @@ public class FileReftableStack : AutoCloseable {
 				catch (System.IO.IOException e) {
 					// Ignore: this can happen on Windows in case of concurrent processes.
 					// leave the garbage and continue.
-					if (!SystemReader.GetInstance().IsWindows()) {
+					if (!SystemReader.GetInstance().IsWindows) {
 						throw e;
 					}
 				}

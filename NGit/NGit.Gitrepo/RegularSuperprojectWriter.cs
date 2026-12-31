@@ -46,7 +46,7 @@ internal class RegularSuperprojectWriter {
 				// benign one could be written before a later unsafe path is rejected.
 				AssertManifestPathsSafe(repoProjects);
 				foreach (RepoProject proj in repoProjects) {
-					AddSubmodule(proj.GetName(), proj.GetUrl(), proj.GetPath(), proj.GetRevision(), proj.GetCopyFiles(), proj.GetLinkFiles(), git);
+					AddSubmodule(proj.Name, proj.Url, proj.Path, proj.Revision, proj.CopyFiles, proj.LinkFiles, git);
 				}
 				return git.Commit().SetMessage(RepoText.Get().repoCommitMessage).Call();
 			}
@@ -57,12 +57,12 @@ internal class RegularSuperprojectWriter {
 	}
 
 	private void AssertManifestPathsSafe(List<RepoProject> repoProjects) {
-		File workTree = repo.GetWorkTree();
+		File workTree = repo.WorkTree;
 		foreach (RepoProject proj in repoProjects) {
 			try {
-				SubmoduleValidator.AssertPathInTree(workTree, proj.GetPath());
-				File projectDir = new File(workTree, proj.GetPath());
-				foreach (RepoProject.CopyFile copyfile in proj.GetCopyFiles()) {
+				SubmoduleValidator.AssertPathInTree(workTree, proj.Path);
+				File projectDir = new File(workTree, proj.Path);
+				foreach (RepoProject.CopyFile copyfile in proj.CopyFiles) {
 					SubmoduleValidator.AssertPathInTree(workTree, copyfile.dest);
 					SubmoduleValidator.AssertPathInTree(projectDir, copyfile.src);
 				}
@@ -74,13 +74,13 @@ internal class RegularSuperprojectWriter {
 	}
 
 	private void AddSubmodule(string name, string url, string path, string revision, List<RepoProject.CopyFile> copyfiles, List<RepoProject.LinkFile> linkfiles, Git git) {
-		System.Diagnostics.Debug.Assert(!repo.IsBare());
+		System.Diagnostics.Debug.Assert(!repo.IsBare);
 		System.Diagnostics.Debug.Assert(git != null);
 		if (!linkfiles.IsEmpty()) {
 			throw new System.NotSupportedException(JGitText.Get().nonBareLinkFilesNotSupported);
 		}
 		try {
-			SubmoduleValidator.AssertPathInTree(repo.GetWorkTree(), path);
+			SubmoduleValidator.AssertPathInTree(repo.WorkTree, path);
 		}
 		catch (SubmoduleValidator.SubmoduleValidationException e) {
 			throw new RepoCommand.ManifestErrorException(e);
@@ -100,8 +100,8 @@ internal class RegularSuperprojectWriter {
 		}
 		foreach (RepoProject.CopyFile copyfile in copyfiles) {
 			try {
-				SubmoduleValidator.AssertPathInTree(repo.GetWorkTree(), copyfile.dest);
-				SubmoduleValidator.AssertPathInTree(new File(repo.GetWorkTree(), path), copyfile.src);
+				SubmoduleValidator.AssertPathInTree(repo.WorkTree, copyfile.dest);
+				SubmoduleValidator.AssertPathInTree(new File(repo.WorkTree, path), copyfile.src);
 			}
 			catch (SubmoduleValidator.SubmoduleValidationException e) {
 				throw new RepoCommand.ManifestErrorException(e);
@@ -116,7 +116,7 @@ internal class RegularSuperprojectWriter {
 			Ref r = repo.ExactRef(Constants.R_REMOTES + Constants.DEFAULT_REMOTE_NAME + "/" + @ref);
 			//$NON-NLS-1$
 			if (r != null) {
-				return r.GetName();
+				return r.Name;
 			}
 		}
 		return @ref;

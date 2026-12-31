@@ -36,8 +36,6 @@ using PathFilter = NGit.Treewalk.Filter.PathFilter;
 using PersonIdent = NGit.PersonIdent;
 using RawText = NGit.Diff.RawText;
 using RawTextComparator = NGit.Diff.RawTextComparator;
-using RenameDetector = NGit.Diff.RenameDetector;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFlag = NGit.Revwalk.RevFlag;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -83,7 +81,7 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
  * file's creation point is discovered in history.
  */
 public class BlameGenerator : AutoCloseable {
-	private readonly Repository repository;
+	private readonly global::NGit.Repository repository;
 
 	private readonly PathFilter resultPath;
 
@@ -103,7 +101,7 @@ public class BlameGenerator : AutoCloseable {
 
 	private RawTextComparator textComparator = RawTextComparator.DEFAULT;
 
-	private RenameDetector renameDetector;
+	private global::NGit.Diff.RenameDetector renameDetector;
 
 	/* Potential candidates, sorted by commit time descending. */
 	private Candidate queue;
@@ -144,7 +142,7 @@ public class BlameGenerator : AutoCloseable {
 	 *            initial path of the file to start scanning (relative to the
 	 *            repository).
 	 */
-	public BlameGenerator(Repository repository, string path) : this(repository, path, null) {
+	public BlameGenerator(global::NGit.Repository repository, string path) : this(repository, path, null) {
 	}
 
 	/*
@@ -161,7 +159,7 @@ public class BlameGenerator : AutoCloseable {
 	 *            populate it, just consume it.
 	 * @since 7.2
 	 */
-	public BlameGenerator(Repository repository, string path, BlameCache blameCache) {
+	public BlameGenerator(global::NGit.Repository repository, string path, BlameCache blameCache) {
 		this.repository = repository;
 		this.resultPath = PathFilter.Create(path);
 		idBuf = new MutableObjectId();
@@ -180,16 +178,16 @@ public class BlameGenerator : AutoCloseable {
 		}
 		if (reverse) {
 			useCache = false;
-			revPool = new ReverseWalk(GetRepository());
+			revPool = new ReverseWalk(Repository);
 		}
 		else {
-			revPool = new RevWalk(GetRepository());
+			revPool = new RevWalk(Repository);
 		}
 		SEEN = revPool.NewFlag("SEEN");
 		//$NON-NLS-1$
-		reader = revPool.GetObjectReader();
+		reader = revPool.ObjectReader;
 		treeWalk = new TreeWalk(reader);
-		treeWalk.SetRecursive(true);
+		treeWalk.IsRecursive = true;
 	}
 
 	/*
@@ -197,18 +195,14 @@ public class BlameGenerator : AutoCloseable {
 	 *
 	 * @return repository being scanned for revision history
 	 */
-	public virtual Repository GetRepository() {
-		return repository;
-	}
+	public virtual global::NGit.Repository Repository => repository;
 
 	/*
 	 * Get result path
 	 *
 	 * @return path file path being processed
 	 */
-	public virtual string GetResultPath() {
-		return resultPath.GetPath();
-	}
+	public virtual string ResultPath => resultPath.Path;
 
 	/*
 	 * Difference algorithm to use when comparing revisions.
@@ -248,7 +242,7 @@ public class BlameGenerator : AutoCloseable {
 	 */
 	public virtual BlameGenerator SetFollowFileRenames(bool follow) {
 		if (follow) {
-			renameDetector = new RenameDetector(GetRepository());
+			renameDetector = new global::NGit.Diff.RenameDetector(Repository);
 		}
 		else {
 			renameDetector = null;
@@ -270,8 +264,8 @@ public class BlameGenerator : AutoCloseable {
 	 */
 	public virtual BlameGenerator SetUseCommitGraphOptimizations(bool useCommitGraph) {
 		useCommitGraphOptimizations = useCommitGraph;
-		changedPathTreeFilter = ChangedPathTreeFilter.Create(resultPath.GetPath());
-		revPool.SetRetainBody(!useCommitGraph);
+		changedPathTreeFilter = ChangedPathTreeFilter.Create(resultPath.Path);
+		revPool.RetainBody = !useCommitGraph;
 		return this;
 	}
 
@@ -282,9 +276,7 @@ public class BlameGenerator : AutoCloseable {
 	 * @return the rename detector, or {@code null} if
 	 *         {@code setFollowFileRenames(false)}.
 	 */
-	public virtual RenameDetector GetRenameDetector() {
-		return renameDetector;
-	}
+	public virtual global::NGit.Diff.RenameDetector RenameDetector => renameDetector;
 
 	/*
 	 * Stats about this generator
@@ -335,7 +327,7 @@ public class BlameGenerator : AutoCloseable {
 	}
 
 	private bool IsIgnored(Candidate n) {
-		return !ignoreIds.IsEmpty() && n.sourceCommit != null && !(n is Candidate.ReverseCandidate) && ignoreIds.Contains(n.sourceCommit.GetId());
+		return !ignoreIds.IsEmpty() && n.sourceCommit != null && !(n is Candidate.ReverseCandidate) && ignoreIds.Contains(n.sourceCommit.Id);
 	}
 
 	/*
@@ -378,7 +370,7 @@ public class BlameGenerator : AutoCloseable {
 		if (description == null) {
 			description = JGitText.Get().blameNotCommittedYet;
 		}
-		Candidate.BlobCandidate c = new Candidate.BlobCandidate(GetRepository(), description, resultPath);
+		Candidate.BlobCandidate c = new Candidate.BlobCandidate(Repository, description, resultPath);
 		c.sourceText = contents;
 		c.regionList = new Region(0, 0, contents.Size());
 		remaining = contents.Size();
@@ -400,12 +392,12 @@ public class BlameGenerator : AutoCloseable {
 	 * @since 5.6
 	 */
 	public virtual BlameGenerator PrepareHead() {
-		Repository repo = GetRepository();
+		global::NGit.Repository repo = Repository;
 		ObjectId head = repo.Resolve(Constants.HEAD);
 		if (head == null) {
 			throw new NoHeadException(MessageFormat.Format(JGitText.Get().noSuchRefKnown, Constants.HEAD));
 		}
-		if (repo.IsBare()) {
+		if (repo.IsBare) {
 			return Push(null, head);
 		}
 		DirCache dc = repo.ReadDirCache();
@@ -416,8 +408,8 @@ public class BlameGenerator : AutoCloseable {
 			int fileTree = walk.AddTree(iter);
 			int indexTree = walk.AddTree(new DirCacheIterator(dc));
 			iter.SetDirCacheIterator(walk, indexTree);
-			walk.SetFilter(resultPath);
-			walk.SetRecursive(true);
+			walk.Filter = resultPath;
+			walk.IsRecursive = true;
 			if (!walk.Next()) {
 				return this;
 			}
@@ -427,25 +419,25 @@ public class BlameGenerator : AutoCloseable {
 				return this;
 			}
 			iter = walk.GetTree<FileTreeIterator>(fileTree, typeof(FileTreeIterator));
-			if (iter == null || !IsFile(iter.GetEntryRawMode())) {
+			if (iter == null || !IsFile(iter.EntryRawMode)) {
 				return this;
 			}
 			RawText inTree;
 			long filteredLength = iter.GetEntryContentLength();
 			using (InputStream stream = iter.OpenEntryStream())
 			{
-				inTree = new RawText(GetBytes(iter.GetEntryFile().GetPath(), stream, filteredLength));
+				inTree = new RawText(GetBytes(iter.EntryFile.GetPath(), stream, filteredLength));
 			}
-			DirCacheEntry indexEntry = dcIter.GetDirCacheEntry();
-			if (indexEntry.GetStage() == DirCacheEntry.STAGE_0) {
+			DirCacheEntry indexEntry = dcIter.DirCacheEntry;
+			if (indexEntry.Stage == DirCacheEntry.STAGE_0) {
 				Push(null, head);
-				Push(null, indexEntry.GetObjectId());
+				Push(null, indexEntry.ObjectId);
 				Push(null, inTree);
 			}
 			else {
 				// Create a special candidate using the working tree file as
 				// blob and HEAD and the MERGE_HEADs as parents.
-				Candidate.HeadCandidate c = new Candidate.HeadCandidate(GetRepository(), resultPath, GetHeads(repo, head));
+				Candidate.HeadCandidate c = new Candidate.HeadCandidate(Repository, resultPath, GetHeads(repo, head));
 				c.sourceText = inTree;
 				c.regionList = new Region(0, 0, inTree.Size());
 				remaining = inTree.Size();
@@ -455,7 +447,7 @@ public class BlameGenerator : AutoCloseable {
 		return this;
 	}
 
-	private List<RevCommit> GetHeads(Repository repo, ObjectId head) {
+	private List<RevCommit> GetHeads(global::NGit.Repository repo, ObjectId head) {
 		List<ObjectId> mergeIds = repo.ReadMergeHeads();
 		if (mergeIds == null || mergeIds.IsEmpty()) {
 			return Collections.SingletonList<RevCommit>(revPool.ParseCommit(head));
@@ -501,11 +493,11 @@ public class BlameGenerator : AutoCloseable {
 	 */
 	public virtual BlameGenerator Push(string description, AnyObjectId id) {
 		ObjectLoader ldr = reader.Open(id);
-		if (ldr.GetType() == Constants.OBJ_BLOB) {
+		if (ldr.Type == Constants.OBJ_BLOB) {
 			if (description == null) {
 				description = JGitText.Get().blameNotCommittedYet;
 			}
-			Candidate.BlobCandidate c = new Candidate.BlobCandidate(GetRepository(), description, resultPath);
+			Candidate.BlobCandidate c = new Candidate.BlobCandidate(Repository, description, resultPath);
 			c.sourceBlob = id.ToObjectId();
 			c.sourceText = new RawText(ldr.GetCachedBytes(Integer.MAX_VALUE));
 			stats.blobsParsed++;
@@ -518,7 +510,7 @@ public class BlameGenerator : AutoCloseable {
 		if (!Find(commit, resultPath)) {
 			return this;
 		}
-		Candidate c_1 = new Candidate(GetRepository(), commit, resultPath);
+		Candidate c_1 = new Candidate(Repository, commit, resultPath);
 		c_1.sourceBlob = idBuf.ToObjectId();
 		c_1.LoadText(reader);
 		stats.blobsParsed++;
@@ -599,7 +591,7 @@ public class BlameGenerator : AutoCloseable {
 		while (revPool.Next() != null) {
 			// just pump the queue
 		}
-		Candidate.ReverseCandidate c = new Candidate.ReverseCandidate(GetRepository(), result, resultPath);
+		Candidate.ReverseCandidate c = new Candidate.ReverseCandidate(Repository, result, resultPath);
 		c.sourceBlob = idBuf.ToObjectId();
 		c.LoadText(reader);
 		stats.blobsParsed++;
@@ -763,16 +755,16 @@ public class BlameGenerator : AutoCloseable {
 		toInsert.Add(SEEN);
 		// Insert into the queue using descending commit time, so
 		// the most recent commit will pop next.
-		int time = toInsert.GetTime();
+		int time = toInsert.Time;
 		Candidate n = queue;
-		if (n == null || time >= n.GetTime()) {
+		if (n == null || time >= n.Time) {
 			toInsert.queueNext = n;
 			queue = toInsert;
 			return;
 		}
 		for (Candidate p = n; ; p = n) {
 			n = p.queueNext;
-			if (n == null || time >= n.GetTime()) {
+			if (n == null || time >= n.Time) {
 				toInsert.queueNext = n;
 				p.queueNext = toInsert;
 				return;
@@ -784,7 +776,7 @@ public class BlameGenerator : AutoCloseable {
 		if (blameCache == null || !useCache) {
 			return null;
 		}
-		List<CacheRegion> cachedBlame = blameCache.Get(repository, n.sourceCommit, n.sourcePath.GetPath());
+		List<CacheRegion> cachedBlame = blameCache.Get(repository, n.sourceCommit, n.sourcePath.Path);
 		if (cachedBlame == null) {
 			return null;
 		}
@@ -805,8 +797,8 @@ public class BlameGenerator : AutoCloseable {
 		revPool.ParseHeaders(parent);
 		if (useCommitGraphOptimizations) {
 			RevCommit c = n.sourceCommit;
-			string path = n.sourcePath.GetPath();
-			if (!changedPathTreeFilter.GetPaths().Contains(path)) {
+			string path = n.sourcePath.Path;
+			if (!changedPathTreeFilter.Paths.Contains(path)) {
 				changedPathTreeFilter.SetPaths(path);
 			}
 			changedPathFilterUsed.Reset();
@@ -840,7 +832,7 @@ public class BlameGenerator : AutoCloseable {
 			}
 			return Result(n);
 		}
-		if (0 == r.GetOldId().PrefixCompare(n.sourceBlob)) {
+		if (0 == r.OldId.PrefixCompare(n.sourceBlob)) {
 			if (changedPathFilterUsed.Get()) {
 				stats.changedPathFilterTruePositive++;
 			}
@@ -849,7 +841,7 @@ public class BlameGenerator : AutoCloseable {
 			Candidate cached = BlameFromCache(n);
 			if (n.regionList != null) {
 				n.sourceCommit = parent;
-				n.sourcePath = PathFilter.Create(r.GetOldPath());
+				n.sourcePath = PathFilter.Create(r.OldPath);
 				Push(n);
 			}
 			if (cached != null) {
@@ -861,9 +853,9 @@ public class BlameGenerator : AutoCloseable {
 		if (changedPathFilterUsed.Get()) {
 			stats.changedPathFilterTruePositive++;
 		}
-		Candidate next = n.Create(GetRepository(), parent, PathFilter.Create(r.GetOldPath()));
-		next.sourceBlob = r.GetOldId().ToObjectId();
-		next.renameScore = r.GetScore();
+		Candidate next = n.Create(Repository, parent, PathFilter.Create(r.OldPath));
+		next.sourceBlob = r.OldId.ToObjectId();
+		next.renameScore = r.Score;
 		next.LoadText(reader);
 		stats.blobsParsed++;
 		return Split(next, n);
@@ -877,7 +869,7 @@ public class BlameGenerator : AutoCloseable {
 	}
 
 	private bool SplitBlameWithParent(Candidate n, RevCommit parent) {
-		Candidate next = n.Create(GetRepository(), parent, n.sourcePath);
+		Candidate next = n.Create(Repository, parent, n.sourcePath);
 		next.sourceBlob = idBuf.ToObjectId();
 		next.LoadText(reader);
 		stats.blobsParsed++;
@@ -963,16 +955,16 @@ public class BlameGenerator : AutoCloseable {
 					if (ids == null) {
 						ids = new ObjectId[pCnt];
 					}
-					ids[pCnt] = r.GetOldId().ToObjectId();
+					ids[pCnt] = r.OldId.ToObjectId();
 				}
-				else if (0 == r.GetOldId().PrefixCompare(n.sourceBlob)) {
+				else if (0 == r.OldId.PrefixCompare(n.sourceBlob)) {
 					// A 100% rename without any content change can also
 					// skip directly to the parent. Note this bypasses an
 					// earlier parent that had the path (above) but did not
 					// have an exact content match. For performance reasons
 					// we choose to follow the one parent over trying to do
 					// possibly both parents.
-					n.sourcePath = PathFilter.Create(r.GetOldPath());
+					n.sourcePath = PathFilter.Create(r.OldPath);
 					return BlameEntireRegionOnParent(n, parent);
 				}
 				renames[pIdx] = r;
@@ -984,12 +976,12 @@ public class BlameGenerator : AutoCloseable {
 			RevCommit parent = n.GetParent(pIdx);
 			Candidate p;
 			if (renames != null && renames[pIdx] != null) {
-				p = n.Create(GetRepository(), parent, PathFilter.Create(renames[pIdx].GetOldPath()));
-				p.renameScore = renames[pIdx].GetScore();
-				p.sourceBlob = renames[pIdx].GetOldId().ToObjectId();
+				p = n.Create(Repository, parent, PathFilter.Create(renames[pIdx].OldPath));
+				p.renameScore = renames[pIdx].Score;
+				p.sourceBlob = renames[pIdx].OldId.ToObjectId();
 			}
 			else if (ids != null && ids[pIdx] != null) {
-				p = n.Create(GetRepository(), parent, n.sourcePath);
+				p = n.Create(Repository, parent, n.sourcePath);
 				p.sourceBlob = ids[pIdx];
 			}
 			else {
@@ -1091,9 +1083,9 @@ public class BlameGenerator : AutoCloseable {
 			}
 			else if (pCnt > 0) {
 				RevCommit p0 = n.GetParent(0);
-				PathFilter p0Path = (renames != null && renames[0] != null) ? PathFilter.Create(renames[0].GetOldPath()) : n.sourcePath;
+				PathFilter p0Path = (renames != null && renames[0] != null) ? PathFilter.Create(renames[0].OldPath) : n.sourcePath;
 				if (Find(p0, p0Path)) {
-					Candidate p = n.Create(GetRepository(), p0, p0Path);
+					Candidate p = n.Create(Repository, p0, p0Path);
 					p.sourceBlob = idBuf.ToObjectId();
 					p.LoadText(reader);
 					p.regionList = n.regionList;
@@ -1123,27 +1115,25 @@ public class BlameGenerator : AutoCloseable {
 	 *
 	 * @return current revision being blamed.
 	 */
-	public virtual RevCommit GetSourceCommit() {
-		return outCandidate.sourceCommit;
-	}
+	public virtual RevCommit SourceCommit => outCandidate.sourceCommit;
 
 	/*
 	 * Get source author
 	 *
 	 * @return current author being blamed
 	 */
-	public virtual PersonIdent GetSourceAuthor() {
-		return outCandidate.GetAuthor();
-	}
+	public virtual PersonIdent SourceAuthor => outCandidate.Author;
 
 	/*
 	 * Get source committer
 	 *
 	 * @return current committer being blamed
 	 */
-	public virtual PersonIdent GetSourceCommitter() {
-		RevCommit c = GetSourceCommit();
-		return c != null ? c.GetCommitterIdent() : null;
+	public virtual PersonIdent SourceCommitter {
+		get {
+			RevCommit c = SourceCommit;
+			return c != null ? c.CommitterIdent : null;
+		}
 	}
 
 	/*
@@ -1151,18 +1141,14 @@ public class BlameGenerator : AutoCloseable {
 	 *
 	 * @return path of the file being blamed
 	 */
-	public virtual string GetSourcePath() {
-		return outCandidate.sourcePath.GetPath();
-	}
+	public virtual string SourcePath => outCandidate.sourcePath.Path;
 
 	/*
 	 * Get rename score
 	 *
 	 * @return rename score if a rename occurred in {@link #getSourceCommit}
 	 */
-	public virtual int GetRenameScore() {
-		return outCandidate.renameScore;
-	}
+	public virtual int RenameScore => outCandidate.renameScore;
 
 	/*
 	 * Get first line of the source data that has been blamed for the current
@@ -1177,9 +1163,7 @@ public class BlameGenerator : AutoCloseable {
 	 *         during {@link #getSourceCommit()} in file
 	 *         {@link #getSourcePath()}.
 	 */
-	public virtual int GetSourceStart() {
-		return outRegion.sourceStart;
-	}
+	public virtual int SourceStart => outRegion.sourceStart;
 
 	/*
 	 * Get one past the range of the source data that has been blamed for the
@@ -1194,9 +1178,11 @@ public class BlameGenerator : AutoCloseable {
 	 *         added during {@link #getSourceCommit()} in file
 	 *         {@link #getSourcePath()}.
 	 */
-	public virtual int GetSourceEnd() {
-		Region r = outRegion;
-		return r.sourceStart + r.length;
+	public virtual int SourceEnd {
+		get {
+			Region r = outRegion;
+			return r.sourceStart + r.length;
+		}
 	}
 
 	/*
@@ -1206,9 +1192,7 @@ public class BlameGenerator : AutoCloseable {
 	 * @return first line of the result that {@link #getSourceCommit()} has been
 	 *         blamed for providing. Line numbers use 0 based indexing.
 	 */
-	public virtual int GetResultStart() {
-		return outRegion.resultStart;
-	}
+	public virtual int ResultStart => outRegion.resultStart;
 
 	/*
 	 * Get one past the range of the result that {@link #getSourceCommit()} has
@@ -1220,9 +1204,11 @@ public class BlameGenerator : AutoCloseable {
 	 *         result, {@link #getResultEnd()} is always at least one larger
 	 *         than {@link #getResultStart()}.
 	 */
-	public virtual int GetResultEnd() {
-		Region r = outRegion;
-		return r.resultStart + r.length;
+	public virtual int ResultEnd {
+		get {
+			Region r = outRegion;
+			return r.resultStart + r.length;
+		}
 	}
 
 	/*
@@ -1234,9 +1220,7 @@ public class BlameGenerator : AutoCloseable {
 	 *         expression {@code getResultEnd() - getResultStart()}, but also
 	 *         {@code getSourceEnd() - getSourceStart()}.
 	 */
-	public virtual int GetRegionLength() {
-		return outRegion.length;
-	}
+	public virtual int RegionLength => outRegion.length;
 
 	/*
 	 * Get complete contents of the source file blamed for the current output
@@ -1248,9 +1232,7 @@ public class BlameGenerator : AutoCloseable {
 	 *         temporarily available as an artifact of the blame algorithm. Most
 	 *         applications will want the result contents for display to users.
 	 */
-	public virtual RawText GetSourceContents() {
-		return outCandidate.sourceText;
-	}
+	public virtual RawText SourceContents => outCandidate.sourceText;
 
 	/*
 	 * Get complete file contents of the result file blame is annotating
@@ -1264,9 +1246,7 @@ public class BlameGenerator : AutoCloseable {
 	 * @throws java.lang.IllegalStateException
 	 *             {@link #next()} has already been invoked.
 	 */
-	public virtual RawText GetResultContents() {
-		return queue != null ? queue.sourceText : null;
-	}
+	public virtual RawText ResultContents => queue != null ? queue.sourceText : null;
 
 	/*
 	 * {@inheritDoc}
@@ -1283,8 +1263,8 @@ public class BlameGenerator : AutoCloseable {
 	}
 
 	private bool Find(RevCommit commit, PathFilter path) {
-		treeWalk.SetFilter(path);
-		treeWalk.Reset(commit.GetTree());
+		treeWalk.Filter = path;
+		treeWalk.Reset(commit.Tree);
 		stats.treesParsed++;
 		if (treeWalk.Next() && IsFile(treeWalk.GetRawMode(0))) {
 			treeWalk.GetObjectId(idBuf, 0);
@@ -1301,13 +1281,13 @@ public class BlameGenerator : AutoCloseable {
 		if (renameDetector == null) {
 			return null;
 		}
-		treeWalk.SetFilter(TreeFilter.ANY_DIFF);
-		treeWalk.Reset(parent.GetTree(), commit.GetTree());
+		treeWalk.Filter = TreeFilter.ANY_DIFF;
+		treeWalk.Reset(parent.Tree, commit.Tree);
 		stats.treesParsed += 2;
 		List<DiffEntry> diffs = DiffEntry.Scan(treeWalk);
 		FilteredRenameDetector filteredRenameDetector = new FilteredRenameDetector(renameDetector);
 		foreach (DiffEntry ent in filteredRenameDetector.Compute(diffs, path)) {
-			if (IsRename(ent) && ent.GetNewPath().Equals(path.GetPath())) {
+			if (IsRename(ent) && ent.NewPath.Equals(path.Path)) {
 				return ent;
 			}
 		}
@@ -1348,18 +1328,14 @@ public class BlameGenerator : AutoCloseable {
 		 *
 		 * @return number of candidates taken from the queue
 		 */
-		public virtual int GetCandidatesVisited() {
-			return candidatesVisited;
-		}
+		public virtual int CandidatesVisited => candidatesVisited;
 
 		/*
 		 * The generator found a blamed version in the cache
 		 *
 		 * @return true if we used results from the cache
 		 */
-		public virtual bool IsCacheHit() {
-			return cacheHit;
-		}
+		public virtual bool IsCacheHit => cacheHit;
 
 		/*
 		 * Number of blobs parsed
@@ -1368,9 +1344,7 @@ public class BlameGenerator : AutoCloseable {
 		 *
 		 * @since 7.8
 		 */
-		public virtual int GetBlobsParsed() {
-			return blobsParsed;
-		}
+		public virtual int BlobsParsed => blobsParsed;
 
 		/*
 		 * Number of trees parsed
@@ -1379,9 +1353,7 @@ public class BlameGenerator : AutoCloseable {
 		 *
 		 * @since 7.8
 		 */
-		public virtual int GetTreesParsed() {
-			return treesParsed;
-		}
+		public virtual int TreesParsed => treesParsed;
 
 		/*
 		 * Times the changedPathFilter said the commit does not touch a path
@@ -1390,9 +1362,7 @@ public class BlameGenerator : AutoCloseable {
 		 *
 		 * @since 7.8
 		 */
-		public virtual int GetChangedPathFilterNegative() {
-			return changedPathFilterNegative;
-		}
+		public virtual int ChangedPathFilterNegative => changedPathFilterNegative;
 
 		/*
 		 * Times the changedPathFilter said the commit does contain a path, and
@@ -1403,9 +1373,7 @@ public class BlameGenerator : AutoCloseable {
 		 *
 		 * @since 7.8
 		 */
-		public virtual int GetChangedPathFilterTruePositive() {
-			return changedPathFilterTruePositive;
-		}
+		public virtual int ChangedPathFilterTruePositive => changedPathFilterTruePositive;
 
 		/*
 		 * Times the changedPathFilter said the commit does contains a path, and
@@ -1416,8 +1384,6 @@ public class BlameGenerator : AutoCloseable {
 		 *
 		 * @since 7.8
 		 */
-		public virtual int GetChangedPathFilterFalsePositive() {
-			return changedPathFilterFalsePositive;
-		}
+		public virtual int ChangedPathFilterFalsePositive => changedPathFilterFalsePositive;
 	}
 }

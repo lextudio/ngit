@@ -96,9 +96,9 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 		if (tableSize < 1) {
 			throw new System.ArgumentException(JGitText.Get().tSizeMustBeGreaterOrEqual1);
 		}
-		int concurrencyLevel = cfg.GetConcurrencyLevel();
-		this.maxBytes = cfg.GetBlockLimit();
-		this.blockSize = cfg.GetBlockSize();
+		int concurrencyLevel = cfg.ConcurrencyLevel;
+		this.maxBytes = cfg.BlockLimit;
+		this.blockSize = cfg.BlockSize;
 		int blockSizeShift = Integer.NumberOfTrailingZeros(blockSize);
 		this.hash = new ClockBlockCacheTable.Hash(blockSizeShift);
 		table = new AtomicReferenceArray<ClockBlockCacheTable.HashEntry>(tableSize);
@@ -117,9 +117,9 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 		//$NON-NLS-1$
 		clockHand = new DfsBlockCache.AnyRef(DfsStreamKey.Of(new DfsRepositoryDescription(none), none, null), -1, 0, null);
 		clockHand.next = clockHand;
-		this.name = cfg.GetName();
+		this.name = cfg.Name;
 		this.dfsBlockCacheStats = new DfsBlockCacheStats(this.name);
-		this.refLockWaitTime = cfg.GetRefLockWaitTimeConsumer();
+		this.refLockWaitTime = cfg.RefLockWaitTimeConsumer;
 		this.indexEventConsumer = cfg.GetIndexEventConsumer();
 	}
 
@@ -127,9 +127,7 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 		return List.Of<DfsBlockCacheTable.BlockCacheStats>(dfsBlockCacheStats);
 	}
 
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
 	public bool HasBlock0(DfsStreamKey key) {
 		ClockBlockCacheTable.HashEntry e1 = table.Get(Slot(key, 0));
@@ -316,12 +314,12 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 	private void ReserveSpace(long reserve, DfsStreamKey key) {
 		clockLock.Lock();
 		try {
-			long live = LongStream.Of(dfsBlockCacheStats.GetCurrentSize()).Sum() + reserve;
+			long live = LongStream.Of(dfsBlockCacheStats.CurrentSize).Sum() + reserve;
 			if (maxBytes < live) {
 				DfsBlockCache.AnyRef prev = clockHand;
 				DfsBlockCache.AnyRef hand = clockHand.next;
 				do {
-					if (hand.IsHot()) {
+					if (hand.IsHot) {
 						// Value was recently touched. Cache is still hot so
 						// give it another chance, but cool it down a bit.
 						hand.MarkColder();
@@ -427,7 +425,7 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 		long now = JavaSystem.NanoTime();
 		long sinceLastEvictionNanos = prevEvictedTime == null ? 0L : now - prevEvictedTime.LongValue();
 		indexEvictionMap.Put(evictKey, Long.ValueOf(now));
-		indexEventConsumer.AcceptEvictedEvent(dead.key.packExtPos, dead.size, dead.GetTotalHitCount(), Duration.OfNanos(sinceLastEvictionNanos));
+		indexEventConsumer.AcceptEvictedEvent(dead.key.packExtPos, dead.size, dead.TotalHitCount, Duration.OfNanos(sinceLastEvictionNanos));
 	}
 
 	internal sealed class HashEntry {
@@ -459,12 +457,12 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 	}
 
 	private static bool IsIndexExtPos(int packExtPos) {
-		return packExtPos == PackExt.INDEX.GetPosition() || packExtPos == PackExt.REVERSE_INDEX.GetPosition() || packExtPos == PackExt.BITMAP_INDEX.GetPosition();
+		return packExtPos == PackExt.INDEX.Position || packExtPos == PackExt.REVERSE_INDEX.Position || packExtPos == PackExt.BITMAP_INDEX.Position;
 	}
 
 	private static int TableSize(DfsBlockCacheConfig cfg) {
-		int wsz = cfg.GetBlockSize();
-		long limit = cfg.GetBlockLimit();
+		int wsz = cfg.BlockSize;
+		long limit = cfg.BlockLimit;
 		if (wsz <= 0) {
 			throw new System.ArgumentException(JGitText.Get().invalidWindowSize);
 		}

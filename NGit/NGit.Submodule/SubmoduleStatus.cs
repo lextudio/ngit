@@ -63,34 +63,26 @@ public class SubmoduleStatus {
 	 *
 	 * @return type
 	 */
-	public virtual SubmoduleStatusType GetType() {
-		return type;
-	}
+	public virtual SubmoduleStatusType Type => type;
 
 	/*
 	 * Get submodule path
 	 *
 	 * @return path submodule path
 	 */
-	public virtual string GetPath() {
-		return path;
-	}
+	public virtual string Path => path;
 
 	/*
 	 * Get index object id
 	 *
 	 * @return index object id
 	 */
-	public virtual ObjectId GetIndexId() {
-		return indexId;
-	}
+	public virtual ObjectId IndexId => indexId;
 
 	/*
 	 * Get HEAD object id
 	 *
 	 * @return HEAD object id
 	 */
-	public virtual ObjectId GetHeadId() {
-		return headId;
-	}
+	public virtual ObjectId HeadId => headId;
 }

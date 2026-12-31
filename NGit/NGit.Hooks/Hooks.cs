@@ -139,10 +139,10 @@ public class Hooks {
 	 * @since 4.2
 	 */
 	public static PrePushHook PrePush(Repository repo, PrintStream outputStream) {
-		if (LfsFactory.GetInstance().IsAvailable()) {
+		if (LfsFactory.GetInstance().IsAvailable) {
 			PrePushHook hook = LfsFactory.GetInstance().GetPrePushHook(repo, outputStream);
 			if (hook != null) {
-				if (hook.IsNativeHookPresent()) {
+				if (hook.IsNativeHookPresent) {
 					PrintStream ps = outputStream;
 					if (ps == null) {
 						ps = JavaSystem.@out;
@@ -168,10 +168,10 @@ public class Hooks {
 	 * @since 5.6
 	 */
 	public static PrePushHook PrePush(Repository repo, PrintStream outputStream, PrintStream errorStream) {
-		if (LfsFactory.GetInstance().IsAvailable()) {
+		if (LfsFactory.GetInstance().IsAvailable) {
 			PrePushHook hook = LfsFactory.GetInstance().GetPrePushHook(repo, outputStream, errorStream);
 			if (hook != null) {
-				if (hook.IsNativeHookPresent()) {
+				if (hook.IsNativeHookPresent) {
 					PrintStream ps = outputStream;
 					if (ps == null) {
 						ps = JavaSystem.@out;

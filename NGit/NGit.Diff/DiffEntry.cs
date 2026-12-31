@@ -149,10 +149,10 @@ public class DiffEntry {
 	 * @since 2.3
 	 */
 	public static List<DiffEntry> Scan(TreeWalk walk, bool includeTrees, TreeFilter[] markTreeFilters) {
-		if (walk.GetTreeCount() != 2) {
+		if (walk.TreeCount != 2) {
 			throw new System.ArgumentException(JGitText.Get().treeWalkMustHaveExactlyTwoTrees);
 		}
-		if (includeTrees && walk.IsRecursive()) {
+		if (includeTrees && walk.IsRecursive) {
 			throw new System.ArgumentException(JGitText.Get().cannotBeRecursiveWhenTreesAreIncluded);
 		}
 		TreeFilterMarker treeFilterMarker;
@@ -172,9 +172,9 @@ public class DiffEntry {
 			entry.newId = AbbreviatedObjectId.FromObjectId(idBuf);
 			entry.oldMode = walk.GetFileMode(0);
 			entry.newMode = walk.GetFileMode(1);
-			entry.newPath = entry.oldPath = walk.GetPathString();
-			if (walk.GetAttributesNodeProvider() != null) {
-				entry.diffAttribute = walk.GetAttributes().Get(Constants.ATTR_DIFF);
+			entry.newPath = entry.oldPath = walk.PathString;
+			if (walk.AttributesNodeProvider != null) {
+				entry.diffAttribute = walk.Attributes.Get(Constants.ATTR_DIFF);
 			}
 			if (treeFilterMarker != null) {
 				entry.treeFilterMarks = treeFilterMarker.GetMarks(walk);
@@ -202,7 +202,7 @@ public class DiffEntry {
 				entry.changeType = DiffEntry.ChangeType.MODIFY;
 				r.Add(entry);
 			}
-			if (includeTrees && walk.IsSubtree()) {
+			if (includeTrees && walk.IsSubtree) {
 				walk.EnterSubtree();
 			}
 		}
@@ -254,9 +254,9 @@ public class DiffEntry {
 	 */
 	internal static List<DiffEntry> BreakModify(DiffEntry entry) {
 		DiffEntry del = new DiffEntry();
-		del.oldId = entry.GetOldId();
-		del.oldMode = entry.GetOldMode();
-		del.oldPath = entry.GetOldPath();
+		del.oldId = entry.OldId;
+		del.oldMode = entry.OldMode;
+		del.oldPath = entry.OldPath;
 		del.newId = A_ZERO;
 		del.newMode = FileMode.MISSING;
 		del.newPath = DEV_NULL;
@@ -266,9 +266,9 @@ public class DiffEntry {
 		add.oldId = A_ZERO;
 		add.oldMode = FileMode.MISSING;
 		add.oldPath = DEV_NULL;
-		add.newId = entry.GetNewId();
-		add.newMode = entry.GetNewMode();
-		add.newPath = entry.GetNewPath();
+		add.newId = entry.NewId;
+		add.newMode = entry.NewMode;
+		add.newPath = entry.NewPath;
 		add.changeType = DiffEntry.ChangeType.ADD;
 		add.diffAttribute = entry.diffAttribute;
 		return Arrays.AsList<DiffEntry>(del, add);
@@ -341,9 +341,7 @@ public class DiffEntry {
 	 *
 	 * @return old name for this file.
 	 */
-	public virtual string GetOldPath() {
-		return oldPath;
-	}
+	public virtual string OldPath => oldPath;
 
 	/*
 	 * Get the new name associated with this file.
@@ -360,9 +358,7 @@ public class DiffEntry {
 	 *
 	 * @return new name for this file.
 	 */
-	public virtual string GetNewPath() {
-		return newPath;
-	}
+	public virtual string NewPath => newPath;
 
 	/*
 	 * Get the path associated with this file.
@@ -372,7 +368,7 @@ public class DiffEntry {
 	 * @return name for this file.
 	 */
 	public virtual string GetPath(DiffEntry.Side side) {
-		return side == DiffEntry.Side.OLD ? GetOldPath() : GetNewPath();
+		return side == DiffEntry.Side.OLD ? OldPath : NewPath;
 	}
 
 	/*
@@ -381,27 +377,21 @@ public class DiffEntry {
 	 * @return the {@link Attribute} determining filters to be applied.
 	 * @since 4.11
 	 */
-	public virtual Attribute GetDiffAttribute() {
-		return diffAttribute;
-	}
+	public virtual Attribute DiffAttribute => diffAttribute;
 
 	/*
 	 * Get the old file mode
 	 *
 	 * @return the old file mode, if described in the patch
 	 */
-	public virtual FileMode GetOldMode() {
-		return oldMode;
-	}
+	public virtual FileMode OldMode => oldMode;
 
 	/*
 	 * Get the new file mode
 	 *
 	 * @return the new file mode, if described in the patch
 	 */
-	public virtual FileMode GetNewMode() {
-		return newMode;
-	}
+	public virtual FileMode NewMode => newMode;
 
 	/*
 	 * Get the mode associated with this file.
@@ -411,7 +401,7 @@ public class DiffEntry {
 	 * @return the mode.
 	 */
 	public virtual FileMode GetMode(DiffEntry.Side side) {
-		return side == DiffEntry.Side.OLD ? GetOldMode() : GetNewMode();
+		return side == DiffEntry.Side.OLD ? OldMode : NewMode;
 	}
 
 	/*
@@ -431,27 +421,21 @@ public class DiffEntry {
 	 *         {@link org.eclipse.jgit.diff.DiffEntry.ChangeType#COPY} or
 	 *         {@link org.eclipse.jgit.diff.DiffEntry.ChangeType#RENAME}.
 	 */
-	public virtual int GetScore() {
-		return score;
-	}
+	public virtual int Score => score;
 
 	/*
 	 * Get the old object id from the <code>index</code>.
 	 *
 	 * @return the object id; null if there is no index line
 	 */
-	public virtual AbbreviatedObjectId GetOldId() {
-		return oldId;
-	}
+	public virtual AbbreviatedObjectId OldId => oldId;
 
 	/*
 	 * Get the new object id from the <code>index</code>.
 	 *
 	 * @return the object id; null if there is no index line
 	 */
-	public virtual AbbreviatedObjectId GetNewId() {
-		return newId;
-	}
+	public virtual AbbreviatedObjectId NewId => newId;
 
 	/*
 	 * Whether the mark tree filter with the specified index matched during scan
@@ -489,9 +473,7 @@ public class DiffEntry {
 	 * @return the bitset of tree filter marks
 	 * @since 2.3
 	 */
-	public virtual int GetTreeFilterMarks() {
-		return treeFilterMarks;
-	}
+	public virtual int TreeFilterMarks => treeFilterMarks;
 
 	/*
 	 * Get the object id.
@@ -501,7 +483,7 @@ public class DiffEntry {
 	 * @return the object id; null if there is no index line
 	 */
 	public virtual AbbreviatedObjectId GetId(DiffEntry.Side side) {
-		return side == DiffEntry.Side.OLD ? GetOldId() : GetNewId();
+		return side == DiffEntry.Side.OLD ? OldId : NewId;
 	}
 
 	public override string ToString() {

@@ -57,9 +57,7 @@ public abstract class AbstractConnector : Connector {
 	 *
 	 * @return the maximum message length
 	 */
-	protected internal virtual int GetMaximumMessageLength() {
-		return this.maxReplyLength;
-	}
+	protected internal virtual int MaximumMessageLength => this.maxReplyLength;
 
 	/*
 	 * Prepares a message for sending by inserting the command and message

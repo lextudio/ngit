@@ -57,7 +57,7 @@ public class FollowFilter : TreeFilter {
 
 	internal readonly DiffConfig cfg;
 
-	private RenameCallback renameCallback;
+	private global::NGit.Revwalk.RenameCallback renameCallback;
 
 	internal FollowFilter(ChangedPathTreeFilter path, DiffConfig cfg) {
 		this.path = path;
@@ -69,9 +69,7 @@ public class FollowFilter : TreeFilter {
 	 *
 	 * @return the path this filter matches.
 	 */
-	public virtual string GetPath() {
-		return path.GetPaths().Get(0);
-	}
+	public virtual string Path => path.Paths.Get(0);
 
 	public override bool Include(TreeWalk walker) {
 		return path.Include(walker);
@@ -85,9 +83,7 @@ public class FollowFilter : TreeFilter {
 		return path.ShouldBeRecursive();
 	}
 
-	public override Optional<Set<byte[]>> GetPathsBestEffort() {
-		return path.GetPathsBestEffort();
-	}
+	public override Optional<Set<byte[]>> PathsBestEffort => path.PathsBestEffort;
 
 	/* {@inheritDoc} */
 	public override TreeFilter Clone() {
@@ -104,17 +100,18 @@ public class FollowFilter : TreeFilter {
 	 * @return the callback to which renames are reported, or <code>null</code>
 	 *         if none
 	 */
-	public virtual RenameCallback GetRenameCallback() {
-		return renameCallback;
-	}
-
-	/*
-	 * Sets the callback to which renames shall be reported.
-	 *
-	 * @param callback
-	 *            the callback to use
-	 */
-	public virtual void SetRenameCallback(RenameCallback callback) {
-		renameCallback = callback;
+	public virtual global::NGit.Revwalk.RenameCallback RenameCallback {
+		get {
+			return renameCallback;
+		}
+		/*
+		 * Sets the callback to which renames shall be reported.
+		 *
+		 * @param callback
+		 *            the callback to use
+		 */
+		set {
+			renameCallback = value;
+		}
 	}
 }

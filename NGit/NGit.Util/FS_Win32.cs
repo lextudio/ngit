@@ -54,9 +54,7 @@ public class FS_Win32 : FS {
 		return false;
 	}
 
-	public override bool IsCaseSensitive() {
-		return false;
-	}
+	public override bool IsCaseSensitive => false;
 
 	public override bool RetryFailedLockFileCommit() {
 		return true;
@@ -125,7 +123,7 @@ public class FS_Win32 : FS {
 				// If bash is in $PATH, git should also be in $PATH.
 				string w;
 				try {
-					w = FS.ReadPipe(UserHome(), new string[] { "bash", "--login", "-c", "which git" }, SystemReader.GetInstance().GetDefaultCharset().Name());
+					w = FS.ReadPipe(UserHome(), new string[] { "bash", "--login", "-c", "which git" }, SystemReader.GetInstance().DefaultCharset.Name());
 				}
 				catch (CommandFailedException e) {
 					LOG.Warn(e.Message);

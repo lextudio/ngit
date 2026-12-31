@@ -41,7 +41,7 @@ internal class PackWriterBitmapPreparer {
 
 	private const int DISTANCE_THRESHOLD = 2000;
 
-	private static readonly Comparator<RevCommit> ORDER_BY_REVERSE_TIMESTAMP = new ComparatorLambda<RevCommit>((a, b) => Integer.Signum(b.GetCommitTime() - a.GetCommitTime()));
+	private static readonly Comparator<RevCommit> ORDER_BY_REVERSE_TIMESTAMP = new ComparatorLambda<RevCommit>((a, b) => Integer.Signum(b.CommitTime - a.CommitTime));
 
 	private readonly ObjectReader reader;
 
@@ -77,16 +77,16 @@ internal class PackWriterBitmapPreparer {
 		this.pm = pm;
 		this.want = want;
 		this.commitBitmapIndex = new BitmapIndexImpl(writeBitmaps);
-		this.bitmapRemapper = PackBitmapIndexRemapper.NewPackBitmapIndex(reader.GetBitmapIndex(), writeBitmaps);
+		this.bitmapRemapper = PackBitmapIndexRemapper.NewPackBitmapIndex(reader.BitmapIndex, writeBitmaps);
 		this.bitmapIndex = new BitmapIndexImpl(bitmapRemapper);
-		this.contiguousCommitCount = config.GetBitmapContiguousCommitCount();
-		this.recentCommitCount = config.GetBitmapRecentCommitCount();
-		this.recentCommitSpan = config.GetBitmapRecentCommitSpan();
-		this.distantCommitSpan = config.GetBitmapDistantCommitSpan();
-		this.excessiveBranchCount = config.GetBitmapExcessiveBranchCount();
-		this.excessiveBranchTipCount = JavaMath.Max(excessiveBranchCount, config.GetBitmapExcessiveBranchTipCount());
+		this.contiguousCommitCount = config.BitmapContiguousCommitCount;
+		this.recentCommitCount = config.BitmapRecentCommitCount;
+		this.recentCommitSpan = config.BitmapRecentCommitSpan;
+		this.distantCommitSpan = config.BitmapDistantCommitSpan;
+		this.excessiveBranchCount = config.BitmapExcessiveBranchCount;
+		this.excessiveBranchTipCount = JavaMath.Max(excessiveBranchCount, config.BitmapExcessiveBranchTipCount);
 		Instant now = SystemReader.GetInstance().Now();
-		long ageInSeconds = (long)config.GetBitmapInactiveBranchAgeInDays() * DAY_IN_SECONDS;
+		long ageInSeconds = (long)config.BitmapInactiveBranchAgeInDays * DAY_IN_SECONDS;
 		this.inactiveBranchTimestamp = now.GetEpochSecond() - ageInSeconds;
 	}
 
@@ -118,13 +118,13 @@ internal class PackWriterBitmapPreparer {
 		using (RevWalk rw2 = new RevWalk(reader))
 		{
 			pm.BeginTask(JGitText.Get().selectingCommits, ProgressMonitor.UNKNOWN);
-			rw.SetRetainBody(false);
+			rw.RetainBody = false;
 			PackWriterBitmapPreparer.CommitSelectionHelper selectionHelper = CaptureOldAndNewCommits(rw, expectedCommitCount, excludeFromBitmapSelection);
 			pm.EndTask();
 			// Add reused bitmaps from the previous GC pack's bitmap indices.
 			// Currently they are always fully reused, even if their spans don't
 			// match this run's PackConfig values.
-			int newCommits = selectionHelper.GetCommitCount();
+			int newCommits = selectionHelper.CommitCount;
 			global::NGit.Util.BlockList<BitmapCommit> selections = new global::NGit.Util.BlockList<BitmapCommit>(selectionHelper.reusedCommits.Size() + newCommits / recentCommitSpan + 1);
 			foreach (BitmapCommit reuse in selectionHelper.reusedCommits) {
 				selections.Add(reuse);
@@ -139,8 +139,8 @@ internal class PackWriterBitmapPreparer {
 			int totalWants = want.Size();
 			BitmapIndex.BitmapBuilder seen = commitBitmapIndex.NewBitmapBuilder();
 			seen.Or(selectionHelper.reusedCommitsBitmap);
-			rw2.SetRetainBody(false);
-			rw2.SetRevFilter(new PackWriterBitmapPreparer.NotInBitmapFilter(seen));
+			rw2.RetainBody = false;
+			rw2.RevFilter = new PackWriterBitmapPreparer.NotInBitmapFilter(seen);
 			int newWantsCount = selectionHelper.newWantsByNewest.Size();
 			int maxBranches = JavaMath.Min(excessiveBranchTipCount, newWantsCount);
 			Set<RevCommit> excessiveBranches = new HashSet<RevCommit>(selectionHelper.newWantsByNewest.SubList(maxBranches, newWantsCount));
@@ -202,7 +202,7 @@ internal class PackWriterBitmapPreparer {
 					}
 					else {
 						bool stillInSpan = nextIn >= 0;
-						bool isMergeCommit = c.GetParentCount() > 1;
+						bool isMergeCommit = c.ParentCount > 1;
 						// Force selection if:
 						// a) we have exhausted the window looking for merges
 						// b) we are in the top commits of an active branch
@@ -223,7 +223,7 @@ internal class PackWriterBitmapPreparer {
 					BitmapIndex.BitmapBuilder bitmap = commitBitmapIndex.NewBitmapBuilder();
 					rw.Reset();
 					rw.MarkStart(c);
-					rw.SetRevFilter(new AddUnseenToBitmapFilter(selectionHelper.reusedCommitsBitmap, bitmap));
+					rw.RevFilter = new AddUnseenToBitmapFilter(selectionHelper.reusedCommitsBitmap, bitmap);
 					while (rw.Next() != null) {
 						// The filter adds the reachable commits to bitmap.
 					}
@@ -268,7 +268,7 @@ internal class PackWriterBitmapPreparer {
 	}
 
 	private bool IsRecentCommit(RevCommit revCommit) {
-		return revCommit.GetCommitTime() > inactiveBranchTimestamp;
+		return revCommit.CommitTime > inactiveBranchTimestamp;
 	}
 
 	/*
@@ -292,7 +292,7 @@ internal class PackWriterBitmapPreparer {
 			if (!bitmap.Contains(c)) {
 				return true;
 			}
-			foreach (RevCommit p in c.GetParents()) {
+			foreach (RevCommit p in c.Parents) {
 				p.Add(RevFlag.SEEN);
 			}
 			return false;
@@ -334,7 +334,7 @@ internal class PackWriterBitmapPreparer {
 		List<BitmapCommit> reuseCommits = new ArrayList<BitmapCommit>();
 		foreach (PackBitmapIndexRemapper.Entry entry in bitmapRemapper) {
 			// More recent commits did not have the reuse flag set, so skip them
-			if ((entry.GetFlags() & PackBitmapIndex.FLAG_REUSE) != PackBitmapIndex.FLAG_REUSE) {
+			if ((entry.Flags & PackBitmapIndex.FLAG_REUSE) != PackBitmapIndex.FLAG_REUSE) {
 				continue;
 			}
 			RevObject ro = rw.Peel(rw.ParseAny(entry));
@@ -342,7 +342,7 @@ internal class PackWriterBitmapPreparer {
 				continue;
 			}
 			RevCommit rc = (RevCommit)ro;
-			reuseCommits.Add(new BitmapCommit(rc, false, entry.GetFlags()));
+			reuseCommits.Add(new BitmapCommit(rc, false, entry.Flags));
 			if (!reuse.Contains(rc)) {
 				EWAHCompressedBitmap bitmap = bitmapRemapper.OfObjectType(bitmapRemapper.GetBitmap(rc), Constants.OBJ_COMMIT);
 				reuse.Or(new BitmapIndexImpl.CompressedBitmap(bitmap, commitBitmapIndex));
@@ -367,7 +367,7 @@ internal class PackWriterBitmapPreparer {
 		}
 		// Create a list of commits in reverse order (older to newer) that are
 		// not in the previous bitmap indices and are reachable.
-		rw.SetRevFilter(new PackWriterBitmapPreparer.NotInBitmapFilter(reuse));
+		rw.RevFilter = new PackWriterBitmapPreparer.NotInBitmapFilter(reuse);
 		RevCommit[] commits = new RevCommit[expectedCommitCount];
 		int pos = commits.Length;
 		RevCommit rc_1;
@@ -483,8 +483,6 @@ internal class PackWriterBitmapPreparer {
 			return new Iterator_1(this);
 		}
 
-		internal int GetCommitCount() {
-			return newCommitsByOldest.Length - newCommitStartPos;
-		}
+		internal int CommitCount => newCommitsByOldest.Length - newCommitStartPos;
 	}
 }

@@ -26,7 +26,7 @@ internal class TopoPhase {
 	}
 
 	private static int CompareGenThenDate(RevCommit a, RevCommit b) {
-		int genCompare = Integer.Compare(b.GetEffectiveGeneration(), a.GetEffectiveGeneration());
+		int genCompare = Integer.Compare(b.EffectiveGeneration, a.EffectiveGeneration);
 		if (genCompare != 0) {
 			return genCompare;
 		}
@@ -59,14 +59,12 @@ internal class TopoPhase {
 		}
 		// No need to parse the commit before querying generation, since only
 		// parsed commits can be added to the queue
-		if (candidate.GetEffectiveGeneration() >= minGeneration) {
+		if (candidate.EffectiveGeneration >= minGeneration) {
 			queue.Remove();
 			return candidate;
 		}
 		return null;
 	}
 
-	internal virtual int GetAllocatedFlags() {
-		return testFlag.mask;
-	}
+	internal virtual int AllocatedFlags => testFlag.mask;
 }

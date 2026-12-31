@@ -57,18 +57,14 @@ public class AbortedByHookException : GitAPIException {
 	 *
 	 * @return the type of the hook that interrupted the git command.
 	 */
-	public virtual string GetHookName() {
-		return hookName;
-	}
+	public virtual string HookName => hookName;
 
 	/*
 	 * Get return code
 	 *
 	 * @return the hook process result.
 	 */
-	public virtual int GetReturnCode() {
-		return returnCode;
-	}
+	public virtual int ReturnCode => returnCode;
 
 	/*
 	 * Get the stderr output of the hook.
@@ -76,7 +72,5 @@ public class AbortedByHookException : GitAPIException {
 	 * @return A string containing the complete stderr output of the hook.
 	 * @since 5.6
 	 */
-	public virtual string GetHookStdErr() {
-		return hookStdErr;
-	}
+	public virtual string HookStdErr => hookStdErr;
 }

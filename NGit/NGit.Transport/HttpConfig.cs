@@ -191,36 +191,28 @@ public class HttpConfig {
 	 *
 	 * @return the value of the "http.postBuffer" setting
 	 */
-	public virtual int GetPostBuffer() {
-		return postBuffer;
-	}
+	public virtual int PostBuffer => postBuffer;
 
 	/*
 	 * Get the "http.sslVerify" setting
 	 *
 	 * @return the value of the "http.sslVerify" setting
 	 */
-	public virtual bool IsSslVerify() {
-		return sslVerify;
-	}
+	public virtual bool IsSslVerify => sslVerify;
 
 	/*
 	 * Get the "http.followRedirects" setting
 	 *
 	 * @return the value of the "http.followRedirects" setting
 	 */
-	public virtual HttpConfig.HttpRedirectMode GetFollowRedirects() {
-		return followRedirects;
-	}
+	public virtual HttpConfig.HttpRedirectMode FollowRedirects => followRedirects;
 
 	/*
 	 * Get the "http.maxRedirects" setting
 	 *
 	 * @return the value of the "http.maxRedirects" setting
 	 */
-	public virtual int GetMaxRedirects() {
-		return maxRedirects;
-	}
+	public virtual int MaxRedirects => maxRedirects;
 
 	/*
 	 * Get the "http.userAgent" setting
@@ -228,9 +220,7 @@ public class HttpConfig {
 	 * @return the value of the "http.userAgent" setting
 	 * @since 5.10
 	 */
-	public virtual string GetUserAgent() {
-		return userAgent;
-	}
+	public virtual string UserAgent => userAgent;
 
 	/*
 	 * Get the "http.extraHeader" setting
@@ -238,9 +228,7 @@ public class HttpConfig {
 	 * @return the value of the "http.extraHeader" setting
 	 * @since 5.10
 	 */
-	public virtual List<string> GetExtraHeaders() {
-		return extraHeaders == null ? Collections.EmptyList<string>() : extraHeaders;
-	}
+	public virtual List<string> ExtraHeaders => extraHeaders == null ? Collections.EmptyList<string>() : extraHeaders;
 
 	/*
 	 * Get the "http.cookieFile" setting
@@ -249,9 +237,7 @@ public class HttpConfig {
 	 *
 	 * @since 5.4
 	 */
-	public virtual string GetCookieFile() {
-		return cookieFile;
-	}
+	public virtual string CookieFile => cookieFile;
 
 	/*
 	 * Get the "http.saveCookies" setting
@@ -260,9 +246,7 @@ public class HttpConfig {
 	 *
 	 * @since 5.4
 	 */
-	public virtual bool GetSaveCookies() {
-		return saveCookies;
-	}
+	public virtual bool SaveCookies => saveCookies;
 
 	/*
 	 * Get the "http.cookieFileCacheLimit" setting (gives the maximum number of
@@ -272,9 +256,7 @@ public class HttpConfig {
 	 *
 	 * @since 5.4
 	 */
-	public virtual int GetCookieFileCacheLimit() {
-		return cookieFileCacheLimit;
-	}
+	public virtual int CookieFileCacheLimit => cookieFileCacheLimit;
 
 	/*
 	 * Creates a new {@link org.eclipse.jgit.transport.HttpConfig} tailored to
@@ -299,7 +281,7 @@ public class HttpConfig {
 	public HttpConfig(URIish uri) {
 		StoredConfig userConfig = null;
 		try {
-			userConfig = SystemReader.GetInstance().GetUserConfig();
+			userConfig = SystemReader.GetInstance().UserConfig;
 		}
 		catch (System.IO.IOException e) {
 			// Log it and then work with default values.
@@ -327,7 +309,7 @@ public class HttpConfig {
 		}
 		string agent = config.GetString(HTTP, null, USER_AGENT);
 		if (agent != null) {
-			agent = UserAgent.Clean(agent);
+			agent = global::NGit.Transport.UserAgent.Clean(agent);
 		}
 		userAgent = agent;
 		string[] headers = config.GetStringList(HTTP, null, EXTRA_HEADER);
@@ -353,7 +335,7 @@ public class HttpConfig {
 			}
 			string uriSpecificUserAgent = config.GetString(HTTP, match, USER_AGENT);
 			if (uriSpecificUserAgent != null) {
-				userAgent = UserAgent.Clean(uriSpecificUserAgent);
+				userAgent = global::NGit.Transport.UserAgent.Clean(uriSpecificUserAgent);
 			}
 			string[] uriSpecificExtraHeaders = config.GetStringList(HTTP, match, EXTRA_HEADER);
 			if (uriSpecificExtraHeaders.Length > 0) {
@@ -372,7 +354,7 @@ public class HttpConfig {
 		// Environment overrides config
 		agent = SystemReader.GetInstance().Getenv(ENV_HTTP_USER_AGENT);
 		if (!StringUtils.IsEmptyOrNull(agent)) {
-			userAgent = UserAgent.Clean(agent);
+			userAgent = global::NGit.Transport.UserAgent.Clean(agent);
 		}
 		postBuffer = postBufferSize;
 		sslVerify = sslVerifyFlag;
@@ -404,7 +386,7 @@ public class HttpConfig {
 		string bestMatch = null;
 		int bestMatchLength = -1;
 		bool withUser = false;
-		string uPath = uri.GetPath();
+		string uPath = uri.Path;
 		bool hasPath = !StringUtils.IsEmptyOrNull(uPath);
 		if (hasPath) {
 			uPath = Normalize(uPath);
@@ -417,23 +399,23 @@ public class HttpConfig {
 			try {
 				URIish candidate = new URIish(s);
 				// Scheme and host must match case-insensitively
-				if (!Compare(uri.GetScheme(), candidate.GetScheme()) || !Compare(uri.GetHost(), candidate.GetHost())) {
+				if (!Compare(uri.Scheme, candidate.Scheme) || !Compare(uri.Host, candidate.Host)) {
 					continue;
 				}
 				// Ports must match after default ports have been substituted
-				if (DefaultedPort(uri.GetPort(), uri.GetScheme()) != DefaultedPort(candidate.GetPort(), candidate.GetScheme())) {
+				if (DefaultedPort(uri.Port, uri.Scheme) != DefaultedPort(candidate.Port, candidate.Scheme)) {
 					continue;
 				}
 				// User: if present in candidate, must match
 				bool hasUser = false;
-				if (candidate.GetUser() != null) {
-					if (!candidate.GetUser().Equals(uri.GetUser())) {
+				if (candidate.User != null) {
+					if (!candidate.User.Equals(uri.User)) {
 						continue;
 					}
 					hasUser = true;
 				}
 				// Path: prefix match, longer is better
-				string cPath = candidate.GetPath();
+				string cPath = candidate.Path;
 				int matchLength = -1;
 				if (StringUtils.IsEmptyOrNull(cPath)) {
 					matchLength = 0;

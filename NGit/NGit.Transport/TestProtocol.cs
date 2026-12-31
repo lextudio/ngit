@@ -71,13 +71,9 @@ public class TestProtocol<C> : TransportProtocol {
 		this.handles = new HashMap<URIish, TestProtocol<C>.Handle>();
 	}
 
-	public override string GetName() {
-		return JGitText.Get().transportProtoTest;
-	}
+	public override string Name => JGitText.Get().transportProtoTest;
 
-	public override Set<string> GetSchemes() {
-		return Collections.Singleton<string>(TestProtocol.SCHEME);
-	}
+	public override Set<string> Schemes => Collections.Singleton<string>(TestProtocol.SCHEME);
 
 	public override Transport Open(URIish uri, Repository local, string remoteName) {
 		TestProtocol<C>.Handle h = handles.Get(uri);
@@ -87,13 +83,9 @@ public class TestProtocol<C> : TransportProtocol {
 		return new TestProtocol<C>.TransportInternal(this, local, uri, h);
 	}
 
-	public override Set<TransportProtocol.URIishField> GetRequiredFields() {
-		return EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH);
-	}
+	public override Set<TransportProtocol.URIishField> RequiredFields => EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH);
 
-	public override Set<TransportProtocol.URIishField> GetOptionalFields() {
-		return Collections.EmptySet<TransportProtocol.URIishField>();
-	}
+	public override Set<TransportProtocol.URIishField> OptionalFields => Collections.EmptySet<TransportProtocol.URIishField>();
 
 	/*
 	 * Register a repository connection over the internal test protocol.

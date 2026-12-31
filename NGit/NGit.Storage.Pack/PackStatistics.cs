@@ -106,9 +106,7 @@ public class PackStatistics {
 		 * @return total number of objects output. This total includes the value
 		 *         of {@link #getDeltas()}.
 		 */
-		public virtual long GetObjects() {
-			return objectType.cntObjects;
-		}
+		public virtual long Objects => objectType.cntObjects;
 
 		/*
 		 * Get total number of deltas output
@@ -116,9 +114,7 @@ public class PackStatistics {
 		 * @return total number of deltas output. This may be lower than the
 		 *         actual number of deltas if a cached pack was reused.
 		 */
-		public virtual long GetDeltas() {
-			return objectType.cntDeltas;
-		}
+		public virtual long Deltas => objectType.cntDeltas;
 
 		/*
 		 * Get number of objects whose existing representation was reused in the
@@ -127,9 +123,7 @@ public class PackStatistics {
 		 * @return number of objects whose existing representation was reused in
 		 *         the output. This count includes {@link #getReusedDeltas()}.
 		 */
-		public virtual long GetReusedObjects() {
-			return objectType.reusedObjects;
-		}
+		public virtual long ReusedObjects => objectType.reusedObjects;
 
 		/*
 		 * Get number of deltas whose existing representation was reused in the
@@ -140,9 +134,7 @@ public class PackStatistics {
 		 *         assumed present for a thin pack. This may be lower than the
 		 *         actual number of reused deltas if a cached pack was reused.
 		 */
-		public virtual long GetReusedDeltas() {
-			return objectType.reusedDeltas;
-		}
+		public virtual long ReusedDeltas => objectType.reusedDeltas;
 
 		/*
 		 * Get total number of bytes written
@@ -151,9 +143,7 @@ public class PackStatistics {
 		 *         headers as well as the compressed data. This size also
 		 *         includes all of {@link #getDeltaBytes()}.
 		 */
-		public virtual long GetBytes() {
-			return objectType.bytes;
-		}
+		public virtual long Bytes => objectType.bytes;
 
 		/*
 		 * Get number of delta bytes written
@@ -161,9 +151,7 @@ public class PackStatistics {
 		 * @return number of delta bytes written. This size includes the object
 		 *         headers for the delta objects.
 		 */
-		public virtual long GetDeltaBytes() {
-			return objectType.deltaBytes;
-		}
+		public virtual long DeltaBytes => objectType.deltaBytes;
 	}
 
 	/*
@@ -349,9 +337,7 @@ public class PackStatistics {
 	 * @return count of refs in the ref advertisement.
 	 * @since 4.11
 	 */
-	public virtual long GetAdvertised() {
-		return statistics.advertised;
-	}
+	public virtual long Advertised => statistics.advertised;
 
 	/*
 	 * Get the count of client wants.
@@ -359,9 +345,7 @@ public class PackStatistics {
 	 * @return count of client wants.
 	 * @since 4.11
 	 */
-	public virtual long GetWants() {
-		return statistics.wants;
-	}
+	public virtual long Wants => statistics.wants;
 
 	/*
 	 * Get the count of client haves.
@@ -369,9 +353,7 @@ public class PackStatistics {
 	 * @return count of client haves.
 	 * @since 4.11
 	 */
-	public virtual long GetHaves() {
-		return statistics.haves;
-	}
+	public virtual long Haves => statistics.haves;
 
 	/*
 	 * Get the count of client wants that were not advertised by the server.
@@ -379,9 +361,7 @@ public class PackStatistics {
 	 * @return count of client wants that were not advertised by the server.
 	 * @since 5.10
 	 */
-	public virtual long GetNotAdvertisedWants() {
-		return statistics.notAdvertisedWants;
-	}
+	public virtual long NotAdvertisedWants => statistics.notAdvertisedWants;
 
 	/*
 	 * Time in ms spent in the negotiation phase. For non-bidirectional
@@ -391,9 +371,7 @@ public class PackStatistics {
 	 * @return time for ref advertisement in ms.
 	 * @since 4.11
 	 */
-	public virtual long GetTimeNegotiating() {
-		return statistics.timeNegotiating;
-	}
+	public virtual long TimeNegotiating => statistics.timeNegotiating;
 
 	/*
 	 * Get unmodifiable collection of objects to be included in the pack.
@@ -401,9 +379,7 @@ public class PackStatistics {
 	 * @return unmodifiable collection of objects to be included in the pack.
 	 *         May be {@code null} if the pack was hand-crafted in a unit test.
 	 */
-	public virtual Set<ObjectId> GetInterestingObjects() {
-		return statistics.interestingObjects;
-	}
+	public virtual Set<ObjectId> InterestingObjects => statistics.interestingObjects;
 
 	/*
 	 * Get unmodifiable collection of objects that should be excluded from the
@@ -413,9 +389,7 @@ public class PackStatistics {
 	 *         the pack, as the peer that will receive the pack already has
 	 *         these objects.
 	 */
-	public virtual Set<ObjectId> GetUninterestingObjects() {
-		return statistics.uninterestingObjects;
-	}
+	public virtual Set<ObjectId> UninterestingObjects => statistics.uninterestingObjects;
 
 	/*
 	 * Get unmodifiable collection of objects that were shallow commits on the
@@ -424,9 +398,7 @@ public class PackStatistics {
 	 * @return unmodifiable collection of objects that were shallow commits on
 	 *         the client.
 	 */
-	public virtual Set<ObjectId> GetClientShallowCommits() {
-		return statistics.clientShallowCommits;
-	}
+	public virtual Set<ObjectId> ClientShallowCommits => statistics.clientShallowCommits;
 
 	/*
 	 * Get unmodifiable list of the cached packs that were reused in the output
@@ -434,18 +406,14 @@ public class PackStatistics {
 	 * @return unmodifiable list of the cached packs that were reused in the
 	 *         output, if any were selected for reuse.
 	 */
-	public virtual List<CachedPack> GetReusedPacks() {
-		return statistics.reusedPacks;
-	}
+	public virtual List<CachedPack> ReusedPacks => statistics.reusedPacks;
 
 	/*
 	 * Get unmodifiable collection of the root commits of the history.
 	 *
 	 * @return unmodifiable collection of the root commits of the history.
 	 */
-	public virtual Set<ObjectId> GetRootCommits() {
-		return statistics.rootCommits;
-	}
+	public virtual Set<ObjectId> RootCommits => statistics.rootCommits;
 
 	/*
 	 * Get number of objects in the output pack that went through the delta
@@ -454,9 +422,7 @@ public class PackStatistics {
 	 * @return number of objects in the output pack that went through the delta
 	 *         search process in order to find a potential delta base.
 	 */
-	public virtual int GetDeltaSearchNonEdgeObjects() {
-		return statistics.deltaSearchNonEdgeObjects;
-	}
+	public virtual int DeltaSearchNonEdgeObjects => statistics.deltaSearchNonEdgeObjects;
 
 	/*
 	 * Get number of objects in the output pack that went through delta base
@@ -466,9 +432,7 @@ public class PackStatistics {
 	 *         search and found a suitable base. This is a subset of
 	 *         {@link #getDeltaSearchNonEdgeObjects()}.
 	 */
-	public virtual int GetDeltasFound() {
-		return statistics.deltasFound;
-	}
+	public virtual int DeltasFound => statistics.deltasFound;
 
 	/*
 	 * Get total number of objects output.
@@ -476,9 +440,7 @@ public class PackStatistics {
 	 * @return total number of objects output. This total includes the value of
 	 *         {@link #getTotalDeltas()}.
 	 */
-	public virtual long GetTotalObjects() {
-		return statistics.totalObjects;
-	}
+	public virtual long TotalObjects => statistics.totalObjects;
 
 	/*
 	 * Get the count of objects that needed to be discovered through an object
@@ -488,9 +450,7 @@ public class PackStatistics {
 	 *         object walk because they were not found in bitmap indices.
 	 *         Returns -1 if no bitmap indices were found.
 	 */
-	public virtual long GetBitmapIndexMisses() {
-		return statistics.bitmapIndexMisses;
-	}
+	public virtual long BitmapIndexMisses => statistics.bitmapIndexMisses;
 
 	/*
 	 * Get total number of deltas output.
@@ -498,9 +458,7 @@ public class PackStatistics {
 	 * @return total number of deltas output. This may be lower than the actual
 	 *         number of deltas if a cached pack was reused.
 	 */
-	public virtual long GetTotalDeltas() {
-		return statistics.totalDeltas;
-	}
+	public virtual long TotalDeltas => statistics.totalDeltas;
 
 	/*
 	 * Get number of objects whose existing representation was reused in the
@@ -509,9 +467,7 @@ public class PackStatistics {
 	 * @return number of objects whose existing representation was reused in the
 	 *         output. This count includes {@link #getReusedDeltas()}.
 	 */
-	public virtual long GetReusedObjects() {
-		return statistics.reusedObjects;
-	}
+	public virtual long ReusedObjects => statistics.reusedObjects;
 
 	/*
 	 * Get number of deltas whose existing representation was reused in the
@@ -522,9 +478,7 @@ public class PackStatistics {
 	 *         present for a thin pack. This may be lower than the actual number
 	 *         of reused deltas if a cached pack was reused.
 	 */
-	public virtual long GetReusedDeltas() {
-		return statistics.reusedDeltas;
-	}
+	public virtual long ReusedDeltas => statistics.reusedDeltas;
 
 	/*
 	 * Get total number of bytes written.
@@ -532,9 +486,7 @@ public class PackStatistics {
 	 * @return total number of bytes written. This size includes the pack
 	 *         header, trailer, thin pack, and reused cached pack(s).
 	 */
-	public virtual long GetTotalBytes() {
-		return statistics.totalBytes;
-	}
+	public virtual long TotalBytes => statistics.totalBytes;
 
 	/*
 	 * Get size of the thin pack in bytes.
@@ -545,9 +497,7 @@ public class PackStatistics {
 	 *         being used and some deltas will reference objects in the cached
 	 *         pack. This size does not include the pack header or trailer.
 	 */
-	public virtual long GetThinPackBytes() {
-		return statistics.thinPackBytes;
-	}
+	public virtual long ThinPackBytes => statistics.thinPackBytes;
 
 	/*
 	 * Get information about this type of object in the pack.
@@ -565,18 +515,14 @@ public class PackStatistics {
 	 *
 	 * @return {@code true} if the resulting pack file was a shallow pack.
 	 */
-	public virtual bool IsShallow() {
-		return statistics.depth > 0;
-	}
+	public virtual bool IsShallow => statistics.depth > 0;
 
 	/*
 	 * Get depth (in commits) the pack includes if shallow.
 	 *
 	 * @return depth (in commits) the pack includes if shallow.
 	 */
-	public virtual int GetDepth() {
-		return statistics.depth;
-	}
+	public virtual int Depth => statistics.depth;
 
 	/*
 	 * Get time in milliseconds spent enumerating the objects that need to be
@@ -586,9 +532,7 @@ public class PackStatistics {
 	 *         be included in the output. This time includes any restarts that
 	 *         occur when a cached pack is selected for reuse.
 	 */
-	public virtual long GetTimeCounting() {
-		return statistics.timeCounting;
-	}
+	public virtual long TimeCounting => statistics.timeCounting;
 
 	/*
 	 * Get time in milliseconds spent matching existing representations against
@@ -598,9 +542,7 @@ public class PackStatistics {
 	 *         against objects that will be transmitted, or that the client can
 	 *         be assumed to already have.
 	 */
-	public virtual long GetTimeSearchingForReuse() {
-		return statistics.timeSearchingForReuse;
-	}
+	public virtual long TimeSearchingForReuse => statistics.timeSearchingForReuse;
 
 	/*
 	 * Get time in milliseconds spent finding the sizes of all objects that will
@@ -611,9 +553,7 @@ public class PackStatistics {
 	 *         be known to better match similar objects together and improve
 	 *         delta compression ratios.
 	 */
-	public virtual long GetTimeSearchingForSizes() {
-		return statistics.timeSearchingForSizes;
-	}
+	public virtual long TimeSearchingForSizes => statistics.timeSearchingForSizes;
 
 	/*
 	 * Get time in milliseconds spent on delta compression.
@@ -622,9 +562,7 @@ public class PackStatistics {
 	 *         wall-clock time and does not accurately track CPU time used when
 	 *         multiple threads were used to perform the delta compression.
 	 */
-	public virtual long GetTimeCompressing() {
-		return statistics.timeCompressing;
-	}
+	public virtual long TimeCompressing => statistics.timeCompressing;
 
 	/*
 	 * Get time in milliseconds spent writing the pack output, from start of
@@ -634,9 +572,7 @@ public class PackStatistics {
 	 *         header until end of trailer. The transfer speed can be
 	 *         approximated by dividing {@link #getTotalBytes()} by this value.
 	 */
-	public virtual long GetTimeWriting() {
-		return statistics.timeWriting;
-	}
+	public virtual long TimeWriting => statistics.timeWriting;
 
 	/*
 	 * Get time in milliseconds spent checking if the client has access to the
@@ -646,9 +582,7 @@ public class PackStatistics {
 	 * commits they are requesting.
 	 * @since 5.10
 	 */
-	public virtual long GetReachabilityCheckDuration() {
-		return statistics.reachabilityCheckDuration;
-	}
+	public virtual long ReachabilityCheckDuration => statistics.reachabilityCheckDuration;
 
 	/*
 	 * Get number of trees traversed
@@ -656,9 +590,7 @@ public class PackStatistics {
 	 * @return number of trees traversed in the walk when writing the pack.
 	 * @since 5.4
 	 */
-	public virtual long GetTreesTraversed() {
-		return statistics.treesTraversed;
-	}
+	public virtual long TreesTraversed => statistics.treesTraversed;
 
 	/*
 	 * Get amount of packfiles offloaded
@@ -666,9 +598,7 @@ public class PackStatistics {
 	 * @return amount of packfiles offloaded (sent as "packfile-uri")/
 	 * @since 5.6
 	 */
-	public virtual long GetOffloadedPackfiles() {
-		return statistics.offloadedPackfiles;
-	}
+	public virtual long OffloadedPackfiles => statistics.offloadedPackfiles;
 
 	/*
 	 * Get total size (in bytes) offloaded
@@ -676,18 +606,14 @@ public class PackStatistics {
 	 * @return total size (in bytes) offloaded to HTTP downloads.
 	 * @since 5.6
 	 */
-	public virtual long GetOffloadedPackfilesSize() {
-		return statistics.offloadedPackfileSize;
-	}
+	public virtual long OffloadedPackfilesSize => statistics.offloadedPackfileSize;
 
 	/*
 	 * Get total time spent processing this pack.
 	 *
 	 * @return total time spent processing this pack.
 	 */
-	public virtual long GetTimeTotal() {
-		return statistics.timeNegotiating + statistics.timeCounting + statistics.timeSearchingForReuse + statistics.timeSearchingForSizes + statistics.timeCompressing + statistics.timeWriting;
-	}
+	public virtual long TimeTotal => statistics.timeNegotiating + statistics.timeCounting + statistics.timeSearchingForReuse + statistics.timeSearchingForSizes + statistics.timeCompressing + statistics.timeWriting;
 
 	/*
 	 * Get the average output speed in terms of bytes-per-second.
@@ -695,30 +621,28 @@ public class PackStatistics {
 	 * @return the average output speed in terms of bytes-per-second.
 	 *         {@code getTotalBytes() / (getTimeWriting() / 1000.0)}.
 	 */
-	public virtual double GetTransferRate() {
-		return GetTotalBytes() / (GetTimeWriting() / 1000.0);
-	}
+	public virtual double TransferRate => TotalBytes / (TimeWriting / 1000.0);
 
 	/*
 	 * Get formatted message string for display to clients.
 	 *
 	 * @return formatted message string for display to clients.
 	 */
-	public virtual string GetMessage() {
-		return MessageFormat.Format(JGitText.Get().packWriterStatistics, Long.ValueOf(statistics.totalObjects), Long.ValueOf(statistics.totalDeltas), Long.ValueOf(statistics.reusedObjects), Long.ValueOf(statistics.reusedDeltas));
-	}
+	public virtual string Message => MessageFormat.Format(JGitText.Get().packWriterStatistics, Long.ValueOf(statistics.totalObjects), Long.ValueOf(statistics.totalDeltas), Long.ValueOf(statistics.reusedObjects), Long.ValueOf(statistics.reusedDeltas));
 
 	/*
 	 * Get a map containing ObjectType statistics.
 	 *
 	 * @return a map containing ObjectType statistics.
 	 */
-	public virtual Map<int?, PackStatistics.ObjectType> GetObjectTypes() {
-		HashMap<int?, PackStatistics.ObjectType> map = new HashMap<int?, PackStatistics.ObjectType>();
-		map.Put(Integer.ValueOf(Constants.OBJ_BLOB), new PackStatistics.ObjectType(statistics.objectTypes[Constants.OBJ_BLOB]));
-		map.Put(Integer.ValueOf(Constants.OBJ_COMMIT), new PackStatistics.ObjectType(statistics.objectTypes[Constants.OBJ_COMMIT]));
-		map.Put(Integer.ValueOf(Constants.OBJ_TAG), new PackStatistics.ObjectType(statistics.objectTypes[Constants.OBJ_TAG]));
-		map.Put(Integer.ValueOf(Constants.OBJ_TREE), new PackStatistics.ObjectType(statistics.objectTypes[Constants.OBJ_TREE]));
-		return map;
+	public virtual Map<int?, PackStatistics.ObjectType> ObjectTypes {
+		get {
+			HashMap<int?, PackStatistics.ObjectType> map = new HashMap<int?, PackStatistics.ObjectType>();
+			map.Put(Integer.ValueOf(Constants.OBJ_BLOB), new PackStatistics.ObjectType(statistics.objectTypes[Constants.OBJ_BLOB]));
+			map.Put(Integer.ValueOf(Constants.OBJ_COMMIT), new PackStatistics.ObjectType(statistics.objectTypes[Constants.OBJ_COMMIT]));
+			map.Put(Integer.ValueOf(Constants.OBJ_TAG), new PackStatistics.ObjectType(statistics.objectTypes[Constants.OBJ_TAG]));
+			map.Put(Integer.ValueOf(Constants.OBJ_TREE), new PackStatistics.ObjectType(statistics.objectTypes[Constants.OBJ_TREE]));
+			return map;
+		}
 	}
 }

@@ -48,13 +48,9 @@ public sealed class BitmapCommit : ObjectId {
 		this.addToIndex = addToIndex;
 	}
 
-	internal bool IsReuseWalker() {
-		return reuseWalker;
-	}
+	internal bool IsReuseWalker => reuseWalker;
 
-	internal int GetFlags() {
-		return flags;
-	}
+	internal int Flags => flags;
 
 	/*
 	 * Whether corresponding bitmap should be added to PackBitmapIndexBuilder.
@@ -62,9 +58,7 @@ public sealed class BitmapCommit : ObjectId {
 	 * @return true if the corresponding bitmap should be added to
 	 *         PackBitmapIndexBuilder.
 	 */
-	public bool IsAddToIndex() {
-		return addToIndex;
-	}
+	public bool IsAddToIndex => addToIndex;
 
 	/*
 	 * Get a builder of BitmapCommit whose object id is {@code objId}.
@@ -87,7 +81,7 @@ public sealed class BitmapCommit : ObjectId {
 	 *         commit.
 	 */
 	public static BitmapCommit.Builder CopyFrom(BitmapCommit commit) {
-		return (new BitmapCommit.Builder()).SetId(commit).SetReuseWalker(commit.IsReuseWalker()).SetFlags(commit.GetFlags()).SetAddToIndex(commit.IsAddToIndex());
+		return (new BitmapCommit.Builder()).SetId(commit).SetReuseWalker(commit.IsReuseWalker).SetFlags(commit.Flags).SetAddToIndex(commit.IsAddToIndex);
 	}
 
 	/*

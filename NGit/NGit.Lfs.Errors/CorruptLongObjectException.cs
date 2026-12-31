@@ -43,9 +43,7 @@ public class CorruptLongObjectException : System.ArgumentException {
 	 * @return the id of the object, i.e. the expected hash of the object's
 	 *         content
 	 */
-	public virtual AnyLongObjectId GetId() {
-		return id;
-	}
+	public virtual AnyLongObjectId Id => id;
 
 	/*
 	 * Get the <code>contentHash</code>.
@@ -54,7 +52,5 @@ public class CorruptLongObjectException : System.ArgumentException {
 	 *         object's id when this exception is thrown which signals that the
 	 *         object has been corrupted
 	 */
-	public virtual AnyLongObjectId GetContentHash() {
-		return contentHash;
-	}
+	public virtual AnyLongObjectId ContentHash => contentHash;
 }

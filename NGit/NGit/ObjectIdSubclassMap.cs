@@ -156,9 +156,7 @@ public class ObjectIdSubclassMap<V> : Iterable<V>, ObjectIdSet where V : ObjectI
 	 *
 	 * @return true if {@link #size()} is 0.
 	 */
-	public virtual bool IsEmpty() {
-		return size == 0;
-	}
+	public virtual bool IsEmpty => size == 0;
 
 	internal sealed class Iterator_1 : global::Sharpen.Iterator<V> {
 		internal Iterator_1(ObjectIdSubclassMap<V> outer_) {

@@ -11,7 +11,6 @@ namespace NGit.Gitrepo;
 
 using Sharpen;
 using Constants = NGit.Constants;
-using FileMode = NGit.FileMode;
 using FileUtils = NGit.Util.FileUtils;
 using Git = NGit.Api.Git;
 using GitAPIException = NGit.Api.Errors.GitAPIException;
@@ -23,7 +22,6 @@ using ProgressMonitor = NGit.ProgressMonitor;
 using Ref = NGit.Ref;
 using RefDatabase = NGit.RefDatabase;
 using RepoText = NGit.Gitrepo.Internal.RepoText;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 
@@ -131,7 +129,7 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 	public sealed class RemoteFile {
 		internal readonly byte[] contents;
 
-		internal readonly FileMode fileMode;
+		internal readonly global::NGit.FileMode fileMode;
 
 		/*
 		 * @param contents
@@ -139,9 +137,9 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 		 * @param fileMode
 		 *            Git file mode for this file (e.g. executable or regular)
 		 */
-		public RemoteFile(byte[] contents, FileMode fileMode) {
+		public RemoteFile(byte[] contents, global::NGit.FileMode fileMode) {
 			this.contents = Objects.RequireNonNull<byte[]>(contents);
-			this.fileMode = Objects.RequireNonNull<FileMode>(fileMode);
+			this.fileMode = Objects.RequireNonNull<global::NGit.FileMode>(fileMode);
 		}
 
 		/*
@@ -152,18 +150,14 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 		 *
 		 * @return Raw contents of the file. Do not modify it.
 		 */
-		public byte[] GetContents() {
-			return contents;
-		}
+		public byte[] Contents => contents;
 
 		/*
 		 * Get file mode
 		 *
 		 * @return Git file mode for this file (e.g. executable or regular)
 		 */
-		public FileMode GetFileMode() {
-			return fileMode;
-		}
+		public global::NGit.FileMode FileMode => fileMode;
 	}
 
 	/* A default implementation of {@link RemoteReader} callback. */
@@ -171,7 +165,7 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 		public virtual ObjectId Sha1(string uri, string @ref) {
 			Map<string, Ref> map = Git.LsRemoteRepository().SetRemote(uri).CallAsMap();
 			Ref r = RefDatabase.FindRef(map, @ref);
-			return r != null ? r.GetObjectId() : null;
+			return r != null ? r.ObjectId : null;
 		}
 
 		public virtual RepoCommand.RemoteFile ReadFileWithMode(string uri, string @ref, string path) {
@@ -180,16 +174,16 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 			try {
 				using (Git git = Git.CloneRepository().SetBare(true).SetDirectory(dir).SetURI(uri).Call())
 				{
-					Repository repo = git.GetRepository();
+					global::NGit.Repository repo = git.Repository;
 					ObjectId refCommitId = Sha1(uri, @ref);
 					if (refCommitId == null) {
 						throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().refNotResolved, @ref));
 					}
 					RevCommit commit = repo.ParseCommit(refCommitId);
-					TreeWalk tw = TreeWalk.ForPath(repo, path, commit.GetTree());
+					TreeWalk tw = TreeWalk.ForPath(repo, path, commit.Tree);
 					// TODO(ifrade): Cope better with big files (e.g. using
 					// InputStream instead of byte[])
-					return new RepoCommand.RemoteFile(tw.GetObjectReader().Open(tw.GetObjectId(0)).GetCachedBytes(Integer.MAX_VALUE), tw.GetFileMode(0));
+					return new RepoCommand.RemoteFile(tw.ObjectReader.Open(tw.GetObjectId(0)).GetCachedBytes(Integer.MAX_VALUE), tw.GetFileMode(0));
 				}
 			}
 			finally {
@@ -215,7 +209,7 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	public RepoCommand(Repository repo) : base(repo) {
+	public RepoCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -498,7 +492,7 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 		try {
 			ManifestParser parser = new ManifestParser(includedReader, manifestPath, branch, baseUri, groupsParam, repo);
 			parser.Read(inputStream);
-			filteredProjects = parser.GetFilteredProjects();
+			filteredProjects = parser.FilteredProjects;
 		}
 		catch (System.IO.IOException e) {
 			throw new RepoCommand.ManifestErrorException(e);
@@ -511,7 +505,7 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 				// Just ignore it, it's not important.
 			}
 		}
-		if (repo.IsBare()) {
+		if (repo.IsBare) {
 			List<RepoProject> renamedProjects = RenameProjects(filteredProjects);
 			BareSuperprojectWriter writer = new BareSuperprojectWriter(repo, targetUri, targetBranch, author == null ? new PersonIdent(repo) : author, callback == null ? new RepoCommand.DefaultRemoteReader() : callback, bareWriterConfig, extraContents);
 			return writer.Write(renamedProjects);
@@ -530,10 +524,10 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 	private List<RepoProject> RenameProjects(List<RepoProject> projects) {
 		Map<string, List<RepoProject>> m = new TreeMap<string, List<RepoProject>>();
 		foreach (RepoProject proj in projects) {
-			List<RepoProject> l = m.Get(proj.GetName());
+			List<RepoProject> l = m.Get(proj.Name);
 			if (l == null) {
 				l = new ArrayList<RepoProject>();
-				m.Put(proj.GetName(), l);
+				m.Put(proj.Name, l);
 			}
 			l.Add(proj);
 		}
@@ -541,16 +535,16 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 		foreach (List<RepoProject> ps in m.Values()) {
 			bool nameConflict = ps.Size() != 1;
 			foreach (RepoProject proj in ps) {
-				string name = proj.GetName();
+				string name = proj.Name;
 				if (nameConflict) {
-					name += SLASH + proj.GetPath();
+					name += SLASH + proj.Path;
 				}
-				RepoProject p = new RepoProject(name, proj.GetPath(), proj.GetRevision(), null, proj.GetGroups(), proj.GetRecommendShallow());
-				p.SetUrl(proj.GetUrl());
-				p.AddCopyFiles(proj.GetCopyFiles());
-				p.AddLinkFiles(proj.GetLinkFiles());
-				p.SetUpstream(proj.GetUpstream());
-				p.SetReview(proj.GetReview());
+				RepoProject p = new RepoProject(name, proj.Path, proj.Revision, null, proj.Groups, proj.RecommendShallow);
+				p.SetUrl(proj.Url);
+				p.AddCopyFiles(proj.CopyFiles);
+				p.AddLinkFiles(proj.LinkFiles);
+				p.Upstream = proj.Upstream;
+				p.Review = proj.Review;
 				ret.Add(p);
 			}
 		}

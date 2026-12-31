@@ -82,7 +82,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 	internal WalkPushConnection(WalkTransport walkTransport, WalkRemoteObjectDatabase w) {
 		transport = (Transport)walkTransport;
 		local = transport.local;
-		uri = transport.GetURI();
+		uri = transport.URI;
 		dest = w;
 	}
 
@@ -105,7 +105,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 	public virtual void Push(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates, OutputStream @out) {
 		MarkStartedOperation();
 		packNames = null;
-		newRefs = new TreeMap<string, Ref>(GetRefsMap());
+		newRefs = new TreeMap<string, Ref>(RefsMap);
 		packedRefUpdates = new ArrayList<RemoteRefUpdate>(refUpdates.Size());
 		// Filter the commands and issue all deletes first. This way we
 		// can correctly handle a directory being cleared out and a new
@@ -113,14 +113,14 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 		//
 		List<RemoteRefUpdate> updates = new ArrayList<RemoteRefUpdate>();
 		foreach (RemoteRefUpdate u in refUpdates.Values()) {
-			string n = u.GetRemoteName();
+			string n = u.RemoteName;
 			if (!n.StartsWithOrdinal("refs/") || !Repository.IsValidRefName(n)) {
 				//$NON-NLS-1$
 				u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
 				u.SetMessage(JGitText.Get().funnyRefname);
 				continue;
 			}
-			if (AnyObjectId.IsEqual(ObjectId.ZeroId(), u.GetNewObjectId())) {
+			if (AnyObjectId.IsEqual(ObjectId.ZeroId(), u.NewObjectId)) {
 				DeleteCommand(u);
 			}
 			else {
@@ -175,17 +175,17 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 		PackFile pack = null;
 		PackFile idx = null;
 		try {
-			using (PackWriter writer = new PackWriter(transport.GetPackConfig(), local.NewObjectReader()))
+			using (PackWriter writer = new PackWriter(transport.PackConfig, local.NewObjectReader()))
 			{
 				Set<ObjectId> need = new HashSet<ObjectId>();
 				Set<ObjectId> have = new HashSet<ObjectId>();
 				foreach (RemoteRefUpdate r in updates) {
-					need.Add(r.GetNewObjectId());
+					need.Add(r.NewObjectId);
 				}
-				foreach (Ref r in GetRefs()) {
-					have.Add(r.GetObjectId());
-					if (r.GetPeeledObjectId() != null) {
-						have.Add(r.GetPeeledObjectId());
+				foreach (Ref r in Refs) {
+					have.Add(r.ObjectId);
+					if (r.PeeledObjectId != null) {
+						have.Add(r.PeeledObjectId);
 					}
 				}
 				writer.PreparePack(monitor, need, have);
@@ -193,7 +193,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 				// be an empty pack, as the remote has all objects it
 				// needs to complete this change.
 				//
-				if (writer.GetObjectCount() == 0) {
+				if (writer.ObjectCount == 0) {
 					return;
 				}
 				packNames = new LinkedHashMap<string, string>();
@@ -217,12 +217,12 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 				//
 				string wt = "Put " + pack.GetName().SubstringTo(0, 12);
 				//$NON-NLS-1$
-				using (OutputStream os = new BufferedOutputStream(dest.WriteFile(SanitizedPath(pack), monitor, wt + "." + pack.GetPackExt().GetExtension())))
+				using (OutputStream os = new BufferedOutputStream(dest.WriteFile(SanitizedPath(pack), monitor, wt + "." + pack.PackExt.Extension)))
 				{
 					//$NON-NLS-1$
 					writer.WritePack(monitor, monitor, os);
 				}
-				using (OutputStream os = new BufferedOutputStream(dest.WriteFile(SanitizedPath(idx), monitor, wt + "." + idx.GetPackExt().GetExtension())))
+				using (OutputStream os = new BufferedOutputStream(dest.WriteFile(SanitizedPath(idx), monitor, wt + "." + idx.PackExt.Extension)))
 				{
 					//$NON-NLS-1$
 					writer.WriteIndex(os);
@@ -258,19 +258,19 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 	}
 
 	private void DeleteCommand(RemoteRefUpdate u) {
-		Ref r = newRefs.Remove(u.GetRemoteName());
+		Ref r = newRefs.Remove(u.RemoteName);
 		if (r == null) {
 			// Already gone.
 			//
 			u.SetStatus(RemoteRefUpdate.Status.OK);
 			return;
 		}
-		if (r.GetStorage().IsPacked()) {
+		if (r.GetStorage().IsPacked) {
 			packedRefUpdates.Add(u);
 		}
-		if (r.GetStorage().IsLoose()) {
+		if (r.GetStorage().IsLoose) {
 			try {
-				dest.DeleteRef(u.GetRemoteName());
+				dest.DeleteRef(u.RemoteName);
 				u.SetStatus(RemoteRefUpdate.Status.OK);
 			}
 			catch (System.IO.IOException e) {
@@ -279,7 +279,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 			}
 		}
 		try {
-			dest.DeleteRefLog(u.GetRemoteName());
+			dest.DeleteRefLog(u.RemoteName);
 		}
 		catch (System.IO.IOException e) {
 			u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
@@ -289,8 +289,8 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 
 	private void UpdateCommand(RemoteRefUpdate u) {
 		try {
-			dest.WriteRef(u.GetRemoteName(), u.GetNewObjectId());
-			newRefs.Put(u.GetRemoteName(), new ObjectIdRef.Unpeeled(Ref.Storage.LOOSE, u.GetRemoteName(), u.GetNewObjectId()));
+			dest.WriteRef(u.RemoteName, u.NewObjectId);
+			newRefs.Put(u.RemoteName, new ObjectIdRef.Unpeeled(Ref.Storage.LOOSE, u.RemoteName, u.NewObjectId));
 			u.SetStatus(RemoteRefUpdate.Status.OK);
 		}
 		catch (System.IO.IOException e) {
@@ -300,7 +300,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 	}
 
 	private bool IsNewRepository() {
-		return GetRefsMap().IsEmpty() && packNames != null && packNames.IsEmpty();
+		return RefsMap.IsEmpty() && packNames != null && packNames.IsEmpty();
 	}
 
 	private void CreateNewRepository(List<RemoteRefUpdate> updates) {
@@ -330,7 +330,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 		// the default on the new remote.
 		//
 		foreach (RemoteRefUpdate u in updates) {
-			string n = u.GetRemoteName();
+			string n = u.RemoteName;
 			if (n.Equals(Constants.R_HEADS + Constants.MASTER)) {
 				return n;
 			}
@@ -339,12 +339,12 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 		// one to the remote side.
 		//
 		foreach (RemoteRefUpdate u in updates) {
-			string n = u.GetRemoteName();
+			string n = u.RemoteName;
 			if (n.StartsWithOrdinal(Constants.R_HEADS)) {
 				return n;
 			}
 		}
-		return updates.Get(0).GetRemoteName();
+		return updates.Get(0).RemoteName;
 	}
 
 	private static string SanitizedPath(File file) {

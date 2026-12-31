@@ -35,7 +35,7 @@ public class Lfs {
 	 * @since 4.11
 	 */
 	public Lfs(Repository db) {
-		this.root = db.GetDirectory().ToPath().Resolve(global::NGit.Lfs.Lib.Constants.LFS);
+		this.root = db.Directory.ToPath().Resolve(global::NGit.Lfs.Lib.Constants.LFS);
 	}
 
 	/*
@@ -43,9 +43,7 @@ public class Lfs {
 	 *
 	 * @return the path to the LFS directory
 	 */
-	public virtual Path GetLfsRoot() {
-		return root;
-	}
+	public virtual Path LfsRoot => root;
 
 	/*
 	 * Get the path to the temporary directory used by LFS.
@@ -53,12 +51,14 @@ public class Lfs {
 	 * @return the path to the temporary directory used by LFS. Will be
 	 *         {@code <repo>/.git/lfs/tmp}
 	 */
-	public virtual Path GetLfsTmpDir() {
-		if (tmpDir == null) {
-			tmpDir = root.Resolve("tmp");
-			//$NON-NLS-1$
+	public virtual Path LfsTmpDir {
+		get {
+			if (tmpDir == null) {
+				tmpDir = root.Resolve("tmp");
+				//$NON-NLS-1$
+			}
+			return tmpDir;
 		}
-		return tmpDir;
 	}
 
 	/*
@@ -67,11 +67,13 @@ public class Lfs {
 	 * @return the path to the object directory used by LFS. Will be
 	 *         {@code <repo>/.git/lfs/objects}
 	 */
-	public virtual Path GetLfsObjDir() {
-		if (objDir == null) {
-			objDir = root.Resolve(Constants.OBJECTS);
+	public virtual Path LfsObjDir {
+		get {
+			if (objDir == null) {
+				objDir = root.Resolve(Constants.OBJECTS);
+			}
+			return objDir;
 		}
-		return objDir;
 	}
 
 	/*
@@ -85,7 +87,7 @@ public class Lfs {
 	 */
 	public virtual Path GetMediaFile(AnyLongObjectId id) {
 		string idStr = id.Name();
-		return GetLfsObjDir().Resolve(idStr.SubstringTo(0, 2)).Resolve(idStr.SubstringTo(2, 4)).Resolve(idStr);
+		return LfsObjDir.Resolve(idStr.SubstringTo(0, 2)).Resolve(idStr.SubstringTo(2, 4)).Resolve(idStr);
 	}
 
 	/*
@@ -96,6 +98,6 @@ public class Lfs {
 	 *             when the temp file could not be created
 	 */
 	public virtual Path CreateTmpFile() {
-		return Files.CreateTempFile(GetLfsTmpDir(), null, null);
+		return Files.CreateTempFile(LfsTmpDir, null, null);
 	}
 }

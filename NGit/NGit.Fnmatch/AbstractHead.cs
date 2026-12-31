@@ -51,7 +51,5 @@ internal abstract class AbstractHead : Head {
 		return FileNameMatcher.EMPTY_HEAD_LIST;
 	}
 
-	internal virtual bool IsStar() {
-		return star;
-	}
+	internal virtual bool IsStar => star;
 }

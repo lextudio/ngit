@@ -16,7 +16,6 @@ namespace NGit.Transport;
 using Sharpen;
 using FS = NGit.Util.FS;
 using JGitText = NGit.Internal.JGitText;
-using MessageWriter = NGit.Util.Io.MessageWriter;
 using NoRemoteRepositoryException = NGit.Errors.NoRemoteRepositoryException;
 using Repository = NGit.Repository;
 using RepositoryBuilder = NGit.RepositoryBuilder;
@@ -52,31 +51,31 @@ internal class TransportLocal : Transport, PackTransport {
 		internal TransportProtocol_1() {
 		}
 
-		public override string GetName() {
-			return JGitText.Get().transportProtoLocal;
-		}
+		public override string Name => JGitText.Get().transportProtoLocal;
 
-		public override Set<string> GetSchemes() {
-			return Collections.Singleton<string>("file");
-			//$NON-NLS-1$
+		public override Set<string> Schemes {
+			get {
+				return Collections.Singleton<string>("file");
+				//$NON-NLS-1$
+			}
 		}
 
 		public override bool CanHandle(URIish uri, Repository local, string remoteName) {
-			if (uri.GetPath() == null || uri.GetPort() > 0 || uri.GetUser() != null || uri.GetPass() != null || uri.GetHost() != null || (uri.GetScheme() != null && !GetSchemes().Contains(uri.GetScheme()))) {
+			if (uri.Path == null || uri.Port > 0 || uri.User != null || uri.Pass != null || uri.Host != null || (uri.Scheme != null && !Schemes.Contains(uri.Scheme))) {
 				return false;
 			}
 			return true;
 		}
 
 		public override Transport Open(URIish uri, Repository local, string remoteName) {
-			File localPath = local.IsBare() ? local.GetDirectory() : local.GetWorkTree();
-			File path = local.GetFS().Resolve(localPath, uri.GetPath());
+			File localPath = local.IsBare ? local.Directory : local.WorkTree;
+			File path = local.FS.Resolve(localPath, uri.Path);
 			// If the reference is to a local file, C Git behavior says
 			// assume this is a bundle, since repositories are directories.
 			if (path.IsFile()) {
 				return new TransportBundleFile(local, uri, path);
 			}
-			File gitDir = RepositoryCache.FileKey.Resolve(path, local.GetFS());
+			File gitDir = RepositoryCache.FileKey.Resolve(path, local.FS);
 			if (gitDir == null) {
 				throw new NoRemoteRepositoryException(uri, JGitText.Get().notFound);
 			}
@@ -84,7 +83,7 @@ internal class TransportLocal : Transport, PackTransport {
 		}
 
 		public override Transport Open(URIish uri) {
-			File path = FS.DETECTED.Resolve(new File("."), uri.GetPath());
+			File path = FS.DETECTED.Resolve(new File("."), uri.Path);
 			//$NON-NLS-1$
 			// If the reference is to a local file, C Git behavior says
 			// assume this is a bundle, since repositories are directories.
@@ -121,7 +120,7 @@ internal class TransportLocal : Transport, PackTransport {
 
 	private Repository OpenRepo() {
 		try {
-			return (new RepositoryBuilder()).SetFS(local != null ? local.GetFS() : FS.DETECTED).SetGitDir(remoteGitDir).Build();
+			return (new RepositoryBuilder()).SetFS(local != null ? local.FS : FS.DETECTED).SetGitDir(remoteGitDir).Build();
 		}
 		catch (System.IO.IOException err) {
 			TransportException te = new TransportException(uri, JGitText.Get().notAGitDirectory);
@@ -135,7 +134,7 @@ internal class TransportLocal : Transport, PackTransport {
 	}
 
 	public override FetchConnection OpenFetch(Collection<RefSpec> refSpecs, params string[] additionalPatterns) {
-		string up = GetOptionUploadPack();
+		string up = OptionUploadPack;
 		if (!"git-upload-pack".Equals(up) && !"git upload-pack".Equals(up)) {
 			//$NON-NLS-1$
 			return new TransportLocal.ForkLocalFetchConnection(this, refSpecs, additionalPatterns);
@@ -145,7 +144,7 @@ internal class TransportLocal : Transport, PackTransport {
 	}
 
 	public override PushConnection OpenPush() {
-		string rp = GetOptionReceivePack();
+		string rp = OptionReceivePack;
 		if (!"git-receive-pack".Equals(rp) && !"git receive-pack".Equals(rp)) {
 			return new TransportLocal.ForkLocalPushConnection(this);
 		}
@@ -185,7 +184,7 @@ internal class TransportLocal : Transport, PackTransport {
 		try {
 			string[] args = new string[] { "." };
 			//$NON-NLS-1$
-			ProcessBuilder proc = local.GetFS().RunInShell(cmd, args);
+			ProcessBuilder proc = local.FS.RunInShell(cmd, args);
 			proc.Directory(remoteGitDir);
 			// Remove the same variables CGit does.
 			Map<string, string> env = proc.Environment();
@@ -227,15 +226,15 @@ internal class TransportLocal : Transport, PackTransport {
 
 		internal ForkLocalFetchConnection(TransportLocal outer_, Collection<RefSpec> refSpecs, params string[] additionalPatterns) : base(outer_) {
 			this.outer_ = outer_;
-			MessageWriter msg = new MessageWriter();
-			SetMessageWriter(msg);
+			global::NGit.Util.Io.MessageWriter msg = new global::NGit.Util.Io.MessageWriter();
+			MessageWriter = msg;
 			TransferConfig.ProtocolVersion gitProtocol = outer_.protocol;
 			if (gitProtocol == null) {
 				gitProtocol = TransferConfig.ProtocolVersion.V2;
 			}
-			uploadPack = outer_.Spawn(outer_.GetOptionUploadPack(), gitProtocol);
+			uploadPack = outer_.Spawn(outer_.OptionUploadPack, gitProtocol);
 			InputStream upErr = uploadPack.GetErrorStream();
-			errorReaderThread = new StreamCopyThread(upErr, msg.GetRawStream());
+			errorReaderThread = new StreamCopyThread(upErr, msg.RawStream);
 			errorReaderThread.Start();
 			InputStream upIn = uploadPack.GetInputStream();
 			OutputStream upOut = uploadPack.GetOutputStream();
@@ -283,11 +282,11 @@ internal class TransportLocal : Transport, PackTransport {
 
 		internal ForkLocalPushConnection(TransportLocal outer_) : base(outer_) {
 			this.outer_ = outer_;
-			MessageWriter msg = new MessageWriter();
-			SetMessageWriter(msg);
-			receivePack = outer_.Spawn(outer_.GetOptionReceivePack());
+			global::NGit.Util.Io.MessageWriter msg = new global::NGit.Util.Io.MessageWriter();
+			MessageWriter = msg;
+			receivePack = outer_.Spawn(outer_.OptionReceivePack);
 			InputStream rpErr = receivePack.GetErrorStream();
-			errorReaderThread = new StreamCopyThread(rpErr, msg.GetRawStream());
+			errorReaderThread = new StreamCopyThread(rpErr, msg.RawStream);
 			errorReaderThread.Start();
 			InputStream rpIn = receivePack.GetInputStream();
 			OutputStream rpOut = receivePack.GetOutputStream();

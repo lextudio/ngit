@@ -48,18 +48,14 @@ public class CancellableDigestOutputStream : FilterOutputStream {
 	 *
 	 * @return the monitor
 	 */
-	public ProgressMonitor GetWriteMonitor() {
-		return writeMonitor;
-	}
+	public ProgressMonitor WriteMonitor => writeMonitor;
 
 	/*
 	 * Obtain the current SHA-1 digest.
 	 *
 	 * @return SHA-1 digest
 	 */
-	public byte[] GetDigest() {
-		return md.Digest();
-	}
+	public byte[] Digest => md.Digest();
 
 	/*
 	 * Get total number of bytes written since stream start.
@@ -72,7 +68,7 @@ public class CancellableDigestOutputStream : FilterOutputStream {
 
 	public sealed override void Write(int b) {
 		if (checkCancelAt <= count) {
-			if (writeMonitor.IsCancelled()) {
+			if (writeMonitor.IsCancelled) {
 				throw new InterruptedIOException();
 			}
 			checkCancelAt = count + BYTES_TO_WRITE_BEFORE_CANCEL_CHECK;
@@ -85,7 +81,7 @@ public class CancellableDigestOutputStream : FilterOutputStream {
 	public sealed override void Write(byte[] b, int off, int len) {
 		while (0 < len) {
 			if (checkCancelAt <= count) {
-				if (writeMonitor.IsCancelled()) {
+				if (writeMonitor.IsCancelled) {
 					throw new InterruptedIOException();
 				}
 				checkCancelAt = count + BYTES_TO_WRITE_BEFORE_CANCEL_CHECK;

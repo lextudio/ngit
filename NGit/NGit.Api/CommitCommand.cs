@@ -41,7 +41,6 @@ using PreCommitHook = NGit.Hooks.PreCommitHook;
 using PrepareCommitMsgHook = NGit.Hooks.PrepareCommitMsgHook;
 using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
-using Repository = NGit.Repository;
 using RepositoryState = NGit.RepositoryState;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
@@ -133,7 +132,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal CommitCommand(Repository repo) : base(repo) {
+	protected internal CommitCommand(global::NGit.Repository repo) : base(repo) {
 		this.credentialsProvider = CredentialsProvider.GetDefault();
 	}
 
@@ -155,7 +154,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 		try {
 			using (RevWalk rw = new RevWalk(repo))
 			{
-				RepositoryState state = repo.GetRepositoryState();
+				RepositoryState state = repo.RepositoryState;
 				if (!state.CanCommit()) {
 					throw new WrongRepositoryStateException(MessageFormat.Format(JGitText.Get().cannotCommitOnARepoWithState, state.Name()));
 				}
@@ -163,7 +162,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 					Hooks.PreCommit(repo, hookOutRedirect.Get(PreCommitHook.NAME), hookErrRedirect.Get(PreCommitHook.NAME)).Call();
 				}
 				PrepareCommitMsgHook.MessageSource messageSource = ProcessOptions(state, rw);
-				if (all && !repo.IsBare()) {
+				if (all && !repo.IsBare) {
 					try {
 						using (Git git = new Git(repo))
 						{
@@ -188,11 +187,11 @@ public class CommitCommand : GitCommand<RevCommit> {
 				if (headId != null) {
 					if (amend) {
 						RevCommit previousCommit = rw.ParseCommit(headId);
-						foreach (RevCommit p in previousCommit.GetParents()) {
-							parents.Add(p.GetId());
+						foreach (RevCommit p in previousCommit.Parents) {
+							parents.Add(p.Id);
 						}
 						if (author == null) {
-							author = previousCommit.GetAuthorIdent();
+							author = previousCommit.AuthorIdent;
 						}
 					}
 					else {
@@ -224,7 +223,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 						if (config == null) {
 							config = repo.GetConfig().Get<CommitConfig>(CommitConfig.KEY);
 						}
-						if (config.IsAutoCommentChar()) {
+						if (config.IsAutoCommentChar) {
 							// We're supposed to pick a character that isn't used,
 							// but then cleaning up won't remove any lines. So don't
 							// bother.
@@ -232,7 +231,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 							cleanupMode = CommitConfig.CleanupMode.WHITESPACE;
 						}
 						else {
-							comments = config.GetCommentChar();
+							comments = config.CommentChar;
 						}
 					}
 					else {
@@ -264,9 +263,9 @@ public class CommitCommand : GitCommand<RevCommit> {
 						CheckIfEmpty(rw, headId, indexTreeId);
 						// Create a Commit object, populate it and write it
 						CommitBuilder commit = new CommitBuilder();
-						commit.SetCommitter(committer);
-						commit.SetAuthor(author);
-						commit.SetMessage(message);
+						commit.Committer = committer;
+						commit.Author = author;
+						commit.Message = message;
 						commit.SetParentIds(parents);
 						commit.SetTreeId(indexTreeId);
 						if (signCommit.BooleanValue()) {
@@ -301,8 +300,8 @@ public class CommitCommand : GitCommand<RevCommit> {
 	private void CheckIfEmpty(RevWalk rw, ObjectId headId, ObjectId indexTreeId) {
 		if (headId != null && !allowEmpty.BooleanValue()) {
 			RevCommit headCommit = rw.ParseCommit(headId);
-			headCommit.GetTree();
-			if (indexTreeId.Equals(headCommit.GetTree())) {
+			_ = headCommit.Tree;
+			if (indexTreeId.Equals(headCommit.Tree)) {
 				throw new EmptyCommitException(JGitText.Get().emptyCommit);
 			}
 		}
@@ -310,13 +309,13 @@ public class CommitCommand : GitCommand<RevCommit> {
 
 	private void Sign(CommitBuilder commit) {
 		if (signer == null) {
-			signer = Signers.Get(gpgConfig.GetKeyFormat());
+			signer = Signers.Get(gpgConfig.KeyFormat);
 			if (signer == null) {
-				throw new UnsupportedSigningFormatException(MessageFormat.Format(JGitText.Get().signatureTypeUnknown, gpgConfig.GetKeyFormat().ToConfigValue()));
+				throw new UnsupportedSigningFormatException(MessageFormat.Format(JGitText.Get().signatureTypeUnknown, gpgConfig.KeyFormat.ToConfigValue()));
 			}
 		}
 		if (signingKey == null) {
-			signingKey = gpgConfig.GetSigningKey();
+			signingKey = gpgConfig.SigningKey;
 		}
 		signer.SignObject(repo, gpgConfig, commit, committer, signingKey, credentialsProvider);
 	}
@@ -330,7 +329,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 		else {
 			string prefix = amend ? "commit (amend): " : parents.IsEmpty() ? "commit (initial): " : "commit: ";
 			//$NON-NLS-1$
-			ru.SetRefLogMessage(prefix + revCommit.GetShortMessage(), false);
+			ru.SetRefLogMessage(prefix + revCommit.ShortMessage, false);
 		}
 		if (headId != null) {
 			ru.SetExpectedOldObjectId(headId);
@@ -368,7 +367,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 			}
 		case 6 /* REJECTED */:
 		case 1 /* LOCK_FAILURE */:
-			throw new ConcurrentRefUpdateException(JGitText.Get().couldNotLockHEAD, ru.GetRef(), rc);
+			throw new ConcurrentRefUpdateException(JGitText.Get().couldNotLockHEAD, ru.Ref, rc);
 		default:
 			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().updatingRefFailed, Constants.HEAD, commitId.ToString(), rc));
 		}
@@ -408,10 +407,10 @@ public class CommitCommand : GitCommand<RevCommit> {
 			if (headId != null) {
 				hIdx = treeWalk.AddTree(rw.ParseTree(headId));
 			}
-			treeWalk.SetRecursive(true);
+			treeWalk.IsRecursive = true;
 			string lastAddedFile = null;
 			while (treeWalk.Next()) {
-				string path = treeWalk.GetPathString();
+				string path = treeWalk.PathString;
 				// check if current entry's path matches a specified path
 				int pos = LookupOnly(path);
 				CanonicalTreeParser hTree = null;
@@ -437,16 +436,16 @@ public class CommitCommand : GitCommand<RevCommit> {
 						// create a new DirCacheEntry with data retrieved from
 						// disk
 						DirCacheEntry dcEntry = new DirCacheEntry(path);
-						long entryLength = fTree.GetEntryLength();
+						long entryLength = fTree.EntryLength;
 						dcEntry.SetLength(entryLength);
-						dcEntry.SetLastModified(fTree.GetEntryLastModifiedInstant());
-						dcEntry.SetFileMode(fTree.GetIndexFileMode(dcTree));
+						dcEntry.SetLastModified(fTree.EntryLastModifiedInstant);
+						dcEntry.FileMode = fTree.GetIndexFileMode(dcTree);
 						bool objectExists = (dcTree != null && fTree.IdEqual(dcTree)) || (hTree != null && fTree.IdEqual(hTree));
 						if (objectExists) {
 							dcEntry.SetObjectId(fTree.GetEntryObjectId());
 						}
 						else {
-							if (FileMode.GITLINK.Equals(dcEntry.GetFileMode())) {
+							if (FileMode.GITLINK.Equals(dcEntry.FileMode)) {
 								dcEntry.SetObjectId(fTree.GetEntryObjectId());
 							}
 							else {
@@ -465,7 +464,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 						existingBuilder.Add(dcEntry);
 						// add to temporary in-core index
 						tempBuilder.Add(dcEntry);
-						if (emptyCommit && (hTree == null || !hTree.IdEqual(fTree) || hTree.GetEntryRawMode() != fTree.GetEntryRawMode())) {
+						if (emptyCommit && (hTree == null || !hTree.IdEqual(fTree) || hTree.EntryRawMode != fTree.EntryRawMode)) {
 							emptyCommit = false;
 						}
 					}
@@ -486,13 +485,13 @@ public class CommitCommand : GitCommand<RevCommit> {
 						// HEAD
 						DirCacheEntry dcEntry = new DirCacheEntry(path);
 						dcEntry.SetObjectId(hTree.GetEntryObjectId());
-						dcEntry.SetFileMode(hTree.GetEntryFileMode());
+						dcEntry.FileMode = hTree.EntryFileMode;
 						// add to temporary in-core index
 						tempBuilder.Add(dcEntry);
 					}
 					// preserve existing entry in index
 					if (dcTree != null) {
-						existingBuilder.Add(dcTree.GetDirCacheEntry());
+						existingBuilder.Add(dcTree.DirCacheEntry);
 					}
 				}
 			}
@@ -613,7 +612,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 			gpgConfig = new GpgConfig(repo.GetConfig());
 		}
 		if (signCommit == null) {
-			signCommit = gpgConfig.IsSignCommits() ? Boolean.TRUE : Boolean.FALSE;
+			signCommit = gpgConfig.IsSignCommits ? Boolean.TRUE : Boolean.FALSE;
 		}
 		return messageSource;
 	}
@@ -723,9 +722,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 	 *
 	 * @return the commit message used for the <code>commit</code>
 	 */
-	public virtual string GetMessage() {
-		return message;
-	}
+	public virtual string Message => message;
 
 	/*
 	 * Sets the committer for this {@code commit}. If no committer is explicitly
@@ -767,9 +764,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 	 *         {@link org.eclipse.jgit.lib.PersonIdent} of this repo is used
 	 *         during execution of the command
 	 */
-	public virtual PersonIdent GetCommitter() {
-		return committer;
-	}
+	public virtual PersonIdent Committer => committer;
 
 	/*
 	 * Sets the author for this {@code commit}. If no author is explicitly
@@ -811,9 +806,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 	 *         {@link org.eclipse.jgit.lib.PersonIdent} of this repo is used
 	 *         during execution of the command
 	 */
-	public virtual PersonIdent GetAuthor() {
-		return author;
-	}
+	public virtual PersonIdent Author => author;
 
 	/*
 	 * If set to true the Commit command automatically stages files that have

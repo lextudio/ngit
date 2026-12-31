@@ -57,9 +57,9 @@ public class DiffTools {
 	private DiffTools(Repository repo, StoredConfig config) {
 		this.repo = repo;
 		this.config = config.Get<DiffToolConfig>(DiffToolConfig.KEY);
-		this.gitDir = repo == null ? null : repo.GetDirectory();
-		this.fs = repo == null ? FS.DETECTED : repo.GetFS();
-		this.workTree = repo == null ? null : repo.GetWorkTree();
+		this.gitDir = repo == null ? null : repo.Directory;
+		this.fs = repo == null ? FS.DETECTED : repo.FS;
+		this.workTree = repo == null ? null : repo.WorkTree;
 		predefinedTools = SetupPredefinedTools();
 		userDefinedTools = SetupUserDefinedTools(predefinedTools);
 	}
@@ -111,7 +111,7 @@ public class DiffTools {
 			doPrompt = prompt == BooleanTriState.TRUE;
 		}
 		else {
-			doPrompt = IsInteractive();
+			doPrompt = IsInteractive;
 		}
 		if (doPrompt) {
 			if (!promptHandler.Prompt(toolNameToUse)) {
@@ -123,7 +123,7 @@ public class DiffTools {
 			trust = trustExitCode == BooleanTriState.TRUE;
 		}
 		else {
-			trust = config.IsTrustExitCode();
+			trust = config.IsTrustExitCode;
 		}
 		ExternalDiffTool tool = GetTool(toolNameToUse);
 		if (tool == null) {
@@ -154,7 +154,7 @@ public class DiffTools {
 				throw new ToolException(JGitText.Get().diffToolNotSpecifiedInGitAttributesError);
 			}
 			// prepare the command (replace the file paths)
-			string command = ExternalToolUtils.PrepareCommand(tool.GetCommand(), localFile, remoteFile, null, null);
+			string command = ExternalToolUtils.PrepareCommand(tool.Command, localFile, remoteFile, null, null);
 			// prepare the environment
 			Map<string, string> env = ExternalToolUtils.PrepareEnvironment(gitDir, localFile, remoteFile, null, null);
 			// execute the tool
@@ -178,18 +178,14 @@ public class DiffTools {
 	 *
 	 * @return the user defined tool names
 	 */
-	public virtual Set<string> GetUserDefinedToolNames() {
-		return userDefinedTools.KeySet();
-	}
+	public virtual Set<string> UserDefinedToolNames => userDefinedTools.KeySet();
 
 	/*
 	 * Get predefined tool names.
 	 *
 	 * @return the predefined tool names
 	 */
-	public virtual Set<string> GetPredefinedToolNames() {
-		return predefinedTools.KeySet();
-	}
+	public virtual Set<string> PredefinedToolNames => predefinedTools.KeySet();
 
 	/*
 	 * Get all tool names.
@@ -197,12 +193,14 @@ public class DiffTools {
 	 * @return the all tool names (default or available tool name is the first
 	 *         in the set)
 	 */
-	public virtual Set<string> GetAllToolNames() {
-		string defaultName = GetDefaultToolName(false);
-		if (defaultName == null) {
-			defaultName = GetFirstAvailableTool();
+	public virtual Set<string> AllToolNames {
+		get {
+			string defaultName = GetDefaultToolName(false);
+			if (defaultName == null) {
+				defaultName = FirstAvailableTool;
+			}
+			return ExternalToolUtils.CreateSortedToolSet(defaultName, UserDefinedToolNames, PredefinedToolNames);
 		}
-		return ExternalToolUtils.CreateSortedToolSet(defaultName, GetUserDefinedToolNames(), GetPredefinedToolNames());
 	}
 
 	/*
@@ -229,15 +227,17 @@ public class DiffTools {
 	 *
 	 * @return set of predefined available tools
 	 */
-	public virtual Set<string> GetPredefinedAvailableTools() {
-		Map<string, ExternalDiffTool> defTools = GetPredefinedTools(true);
-		Set<string> availableTools = new LinkedHashSet<string>();
-		foreach (Map.Entry<string, ExternalDiffTool> elem in defTools.EntrySet()) {
-			if (elem.GetValue().IsAvailable()) {
-				availableTools.Add(elem.GetKey());
+	public virtual Set<string> PredefinedAvailableTools {
+		get {
+			Map<string, ExternalDiffTool> defTools = GetPredefinedTools(true);
+			Set<string> availableTools = new LinkedHashSet<string>();
+			foreach (Map.Entry<string, ExternalDiffTool> elem in defTools.EntrySet()) {
+				if (elem.GetValue().IsAvailable) {
+					availableTools.Add(elem.GetKey());
+				}
 			}
+			return availableTools;
 		}
-		return availableTools;
 	}
 
 	/*
@@ -245,9 +245,7 @@ public class DiffTools {
 	 *
 	 * @return the user defined tools
 	 */
-	public virtual Map<string, ExternalDiffTool> GetUserDefinedTools() {
-		return Collections.UnmodifiableMap<string, ExternalDiffTool>(userDefinedTools);
-	}
+	public virtual Map<string, ExternalDiffTool> UserDefinedTools => Collections.UnmodifiableMap<string, ExternalDiffTool>(userDefinedTools);
 
 	/*
 	 * Get predefined tools map.
@@ -264,7 +262,7 @@ public class DiffTools {
 		if (checkAvailability) {
 			foreach (ExternalDiffTool tool in predefinedTools.Values()) {
 				PreDefinedDiffTool predefTool = (PreDefinedDiffTool)tool;
-				predefTool.SetAvailable(ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, predefTool.GetPath()));
+				predefTool.SetAvailable(ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, predefTool.Path));
 			}
 		}
 		return Collections.UnmodifiableMap<string, ExternalDiffTool>(predefinedTools);
@@ -275,13 +273,15 @@ public class DiffTools {
 	 *
 	 * @return the name of first available predefined tool or null
 	 */
-	public virtual string GetFirstAvailableTool() {
-		foreach (ExternalDiffTool tool in predefinedTools.Values()) {
-			if (ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, tool.GetPath())) {
-				return tool.GetName();
+	public virtual string FirstAvailableTool {
+		get {
+			foreach (ExternalDiffTool tool in predefinedTools.Values()) {
+				if (ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, tool.Path)) {
+					return tool.Name;
+				}
 			}
+			return null;
 		}
-		return null;
 	}
 
 	/*
@@ -294,12 +294,12 @@ public class DiffTools {
 	public virtual string GetDefaultToolName(bool gui) {
 		string guiToolName;
 		if (gui) {
-			guiToolName = config.GetDefaultGuiToolName();
+			guiToolName = config.DefaultGuiToolName;
 			if (guiToolName != null) {
 				return guiToolName;
 			}
 		}
-		return config.GetDefaultToolName();
+		return config.DefaultToolName;
 	}
 
 	/*
@@ -307,9 +307,7 @@ public class DiffTools {
 	 *
 	 * @return is interactive (config prompt enabled) ?
 	 */
-	public virtual bool IsInteractive() {
-		return config.IsPrompt();
-	}
+	public virtual bool IsInteractive => config.IsPrompt;
 
 	private ExternalDiffTool GetTool(string name) {
 		ExternalDiffTool tool = userDefinedTools.Get(name);
@@ -329,19 +327,19 @@ public class DiffTools {
 
 	private Map<string, ExternalDiffTool> SetupUserDefinedTools(Map<string, ExternalDiffTool> predefTools) {
 		Map<string, ExternalDiffTool> tools = new TreeMap<string, ExternalDiffTool>();
-		Map<string, ExternalDiffTool> userTools = config.GetTools();
+		Map<string, ExternalDiffTool> userTools = config.Tools;
 		foreach (string name in userTools.KeySet()) {
 			ExternalDiffTool userTool = userTools.Get(name);
 			// if difftool.<name>.cmd is defined we have user defined tool
-			if (userTool.GetCommand() != null) {
+			if (userTool.Command != null) {
 				tools.Put(name, userTool);
 			}
-			else if (userTool.GetPath() != null) {
+			else if (userTool.Path != null) {
 				// if difftool.<name>.path is defined we just overload the path
 				// of predefined tool
 				PreDefinedDiffTool predefTool = (PreDefinedDiffTool)predefTools.Get(name);
 				if (predefTool != null) {
-					predefTool.SetPath(userTool.GetPath());
+					predefTool.SetPath(userTool.Path);
 				}
 			}
 		}

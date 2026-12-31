@@ -49,9 +49,7 @@ public class DfsReaderOptions {
 	 *
 	 * @return maximum number of bytes to hold in per-reader DeltaBaseCache.
 	 */
-	public virtual int GetDeltaBaseCacheLimit() {
-		return deltaBaseCacheLimit;
-	}
+	public virtual int DeltaBaseCacheLimit => deltaBaseCacheLimit;
 
 	/*
 	 * Set the maximum number of bytes in the DeltaBaseCache.
@@ -70,9 +68,7 @@ public class DfsReaderOptions {
 	 *
 	 * @return the size threshold beyond which objects must be streamed.
 	 */
-	public virtual int GetStreamFileThreshold() {
-		return streamFileThreshold;
-	}
+	public virtual int StreamFileThreshold => streamFileThreshold;
 
 	/*
 	 * Set new byte limit for objects that must be streamed.
@@ -96,9 +92,7 @@ public class DfsReaderOptions {
 	 * @return number of bytes to use for buffering when streaming a pack file
 	 *         during copying. If 0 the block size of the pack is used.
 	 */
-	public virtual int GetStreamPackBufferSize() {
-		return streamPackBufferSize;
-	}
+	public virtual int StreamPackBufferSize => streamPackBufferSize;
 
 	/*
 	 * Set new buffer size in bytes for buffers used when streaming pack files
@@ -191,15 +185,15 @@ public class DfsReaderOptions {
 	 * @return {@code this}
 	 */
 	public virtual DfsReaderOptions FromConfig(Config rc) {
-		SetDeltaBaseCacheLimit(rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, ConfigConstants.CONFIG_KEY_DELTA_BASE_CACHE_LIMIT, GetDeltaBaseCacheLimit()));
+		SetDeltaBaseCacheLimit(rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, ConfigConstants.CONFIG_KEY_DELTA_BASE_CACHE_LIMIT, DeltaBaseCacheLimit));
 		long maxMem = Runtime.GetRuntime().MaxMemory();
-		long sft = rc.GetLong(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, ConfigConstants.CONFIG_KEY_STREAM_FILE_THRESHOLD, GetStreamFileThreshold());
+		long sft = rc.GetLong(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, ConfigConstants.CONFIG_KEY_STREAM_FILE_THRESHOLD, StreamFileThreshold);
 		sft = JavaMath.Min(sft, maxMem / 4);
 		// don't use more than 1/4 of the heap
 		sft = JavaMath.Min(sft, Integer.MAX_VALUE);
 		// cannot exceed array length
 		SetStreamFileThreshold((int)sft);
-		SetStreamPackBufferSize(rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, ConfigConstants.CONFIG_KEY_STREAM_BUFFER, GetStreamPackBufferSize()));
+		SetStreamPackBufferSize(rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, ConfigConstants.CONFIG_KEY_STREAM_BUFFER, StreamPackBufferSize));
 		SetUseObjectSizeIndex(rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, ConfigConstants.CONFIG_KEY_USE_OBJECT_SIZE_INDEX, false));
 		SetLoadRevIndexInParallel(rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, ConfigConstants.CONFIG_KEY_LOAD_REV_INDEX_IN_PARALLEL, false));
 		return this;

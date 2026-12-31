@@ -20,7 +20,7 @@ using Sharpen;
  * @param <T>
  *            type of identifier supplied to the call that made the queue.
  */
-public interface AsyncObjectLoaderQueue<out T> : AsyncOperation where T : ObjectId {
+public interface AsyncObjectLoaderQueue<out T> : AsyncOperation where T : global::NGit.ObjectId {
 	/*
 	 * Position this queue onto the next available result.
 	 *
@@ -49,14 +49,14 @@ public interface AsyncObjectLoaderQueue<out T> : AsyncOperation where T : Object
 	 *         Implementations may for performance reasons discard the caller's
 	 *         ObjectId and provider their own through {@link #getObjectId()}.
 	 */
-	T GetCurrent();
+	T Current { get; }
 
 	/*
 	 * Get the ObjectId of the current object. Never null.
 	 *
 	 * @return the ObjectId of the current object. Never null.
 	 */
-	ObjectId GetObjectId();
+	global::NGit.ObjectId ObjectId { get; }
 
 	/*
 	 * Obtain a loader to read the object.

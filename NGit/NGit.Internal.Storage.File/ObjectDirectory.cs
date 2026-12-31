@@ -12,11 +12,8 @@ namespace NGit.Internal.Storage.File;
 using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
-using CommitGraph = NGit.Internal.Storage.Commitgraph.CommitGraph;
-using Config = NGit.Config;
 using Constants = NGit.Constants;
 using CoreConfig = NGit.CoreConfig;
-using FS = NGit.Util.FS;
 using FileUtils = NGit.Util.FileUtils;
 using IO = NGit.Internal.Util.IO;
 using JGitText = NGit.Internal.JGitText;
@@ -62,7 +59,7 @@ public class ObjectDirectory : FileObjectDatabase {
 
 	private ObjectDirectory.AlternateHandle handle;
 
-	private readonly Config config;
+	private readonly global::NGit.Config config;
 
 	private readonly File objects;
 
@@ -70,15 +67,15 @@ public class ObjectDirectory : FileObjectDatabase {
 
 	private readonly LooseObjects loose;
 
-	private readonly PackDirectory packed;
+	private readonly global::NGit.Internal.Storage.File.PackDirectory packed;
 
-	private readonly PackDirectory preserved;
+	private readonly global::NGit.Internal.Storage.File.PackDirectory preserved;
 
 	private readonly File alternatesFile;
 
 	private readonly FileCommitGraph fileCommitGraph;
 
-	private readonly FS fs;
+	private readonly global::NGit.Util.FS fs;
 
 	private readonly AtomicReference<ObjectDirectory.AlternateHandle[]> alternates;
 
@@ -112,7 +109,7 @@ public class ObjectDirectory : FileObjectDatabase {
 	 * @throws java.io.IOException
 	 *             an alternate object cannot be opened.
 	 */
-	public ObjectDirectory(Config cfg, File dir, File[] alternatePaths, FS fs, File shallowFile) {
+	public ObjectDirectory(global::NGit.Config cfg, File dir, File[] alternatePaths, global::NGit.Util.FS fs, File shallowFile) {
 		Init_();
 		config = cfg;
 		objects = dir;
@@ -124,8 +121,8 @@ public class ObjectDirectory : FileObjectDatabase {
 		//$NON-NLS-1$
 		alternatesFile = new File(objects, Constants.INFO_ALTERNATES);
 		loose = new LooseObjects(config, objects);
-		packed = new PackDirectory(config, packDirectory);
-		preserved = new PackDirectory(config, preservedDirectory);
+		packed = new global::NGit.Internal.Storage.File.PackDirectory(config, packDirectory);
+		preserved = new global::NGit.Internal.Storage.File.PackDirectory(config, preservedDirectory);
 		fileCommitGraph = new FileCommitGraph(objects);
 		this.fs = fs;
 		this.shallowFile = shallowFile;
@@ -143,27 +140,21 @@ public class ObjectDirectory : FileObjectDatabase {
 		}
 	}
 
-	public sealed override File GetDirectory() {
-		return loose.GetDirectory();
-	}
+	public sealed override File Directory => loose.Directory;
 
 	/*
 	 * <p>Getter for the field <code>packDirectory</code>.</p>
 	 *
 	 * @return the location of the <code>pack</code> directory.
 	 */
-	public File GetPackDirectory() {
-		return packed.GetDirectory();
-	}
+	public File PackDirectory => packed.Directory;
 
 	/*
 	 * <p>Getter for the field <code>preservedDirectory</code>.</p>
 	 *
 	 * @return the location of the <code>preserved</code> directory.
 	 */
-	public File GetPreservedDirectory() {
-		return preserved.GetDirectory();
-	}
+	public File PreservedDirectory => preserved.Directory;
 
 	public override bool Exists() {
 		return fs.Exists(objects);
@@ -202,28 +193,30 @@ public class ObjectDirectory : FileObjectDatabase {
 		}
 	}
 
-	public override Collection<Pack> GetPacks() {
-		return packed.GetPacks();
+	public override Collection<Pack> Packs => packed.Packs;
+
+	public override long ApproximateObjectCount {
+		get {
+			long count = 0;
+			foreach (Pack p in Packs) {
+				try {
+					count += p.Index.GetObjectCount();
+				}
+				catch (System.IO.IOException e) {
+					return -1;
+				}
+			}
+			return count;
+		}
 	}
 
-	public override long GetApproximateObjectCount() {
-		long count = 0;
-		foreach (Pack p in GetPacks()) {
-			try {
-				count += p.GetIndex().GetObjectCount();
+	public override Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph {
+		get {
+			if (config.Get<CoreConfig>(CoreConfig.KEY).EnableCommitGraph()) {
+				return Optional.OfNullable<global::NGit.Internal.Storage.Commitgraph.CommitGraph>(fileCommitGraph.Get());
 			}
-			catch (System.IO.IOException e) {
-				return -1;
-			}
+			return Optional.Empty<global::NGit.Internal.Storage.Commitgraph.CommitGraph>();
 		}
-		return count;
-	}
-
-	public override Optional<CommitGraph> GetCommitGraph() {
-		if (config.Get<CoreConfig>(CoreConfig.KEY).EnableCommitGraph()) {
-			return Optional.OfNullable<CommitGraph>(fileCommitGraph.Get());
-		}
-		return Optional.Empty<CommitGraph>();
 	}
 
 	/*
@@ -240,7 +233,7 @@ public class ObjectDirectory : FileObjectDatabase {
 		}
 		string p = pf.GetName();
 		// TODO(nasserg): See if PackFile can do these checks instead
-		if (p.Length != 50 || !p.StartsWithOrdinal("pack-") || !pf.GetPackExt().Equals(PackExt.PACK)) {
+		if (p.Length != 50 || !p.StartsWithOrdinal("pack-") || !pf.PackExt.Equals(PackExt.PACK)) {
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().notAValidPack, pack));
 		}
 		PackFile bitmapIdx = pf.Create(PackExt.BITMAP_INDEX);
@@ -250,7 +243,7 @@ public class ObjectDirectory : FileObjectDatabase {
 	}
 
 	public override string ToString() {
-		return "ObjectDirectory[" + GetDirectory() + "]";
+		return "ObjectDirectory[" + Directory + "]";
 		//$NON-NLS-1$ //$NON-NLS-2$
 	}
 
@@ -499,7 +492,7 @@ public class ObjectDirectory : FileObjectDatabase {
 		if (preservedPack == null) {
 			return false;
 		}
-		PackFile preservedFile = new PackFile(preservedPack.GetPackFile());
+		PackFile preservedFile = new PackFile(preservedPack.PackFile);
 		// Restore the index last since the set will be considered for use once
 		// the index appears.
 		foreach (PackExt ext in PackExt.Values()) {
@@ -512,7 +505,7 @@ public class ObjectDirectory : FileObjectDatabase {
 	}
 
 	private bool Restore(PackFile preservedPack) {
-		PackFile restored = preservedPack.CreateForDirectory(packed.GetDirectory());
+		PackFile restored = preservedPack.CreateForDirectory(packed.Directory);
 		try {
 			Files.CreateLink(restored.ToPath(), preservedPack.ToPath());
 		}
@@ -536,84 +529,81 @@ public class ObjectDirectory : FileObjectDatabase {
 		return loose.Insert(tmp, id);
 	}
 
-	internal override Config GetConfig() {
-		return config;
-	}
+	internal override global::NGit.Config Config => config;
 
-	internal override FS GetFS() {
-		return fs;
-	}
+	internal override global::NGit.Util.FS FS => fs;
 
-	public override Set<ObjectId> GetShallowCommits() {
-		if (shallowFile == null || !shallowFile.IsFile()) {
-			return Collections.EmptySet<ObjectId>();
-		}
-		if (shallowFileSnapshot == null || shallowFileSnapshot.IsModified(shallowFile)) {
-			try {
-				shallowCommitsIds = FileUtils.ReadWithRetries<HashSet<ObjectId>>(shallowFile, new FileUtils.IOFunctionLambda<File, HashSet<ObjectId>>((f) => {
-					FileSnapshot newSnapshot = FileSnapshot.Save(f);
-					HashSet<ObjectId> result = new HashSet<ObjectId>();
-					using (BufferedReader reader = Open(f))
-					{
-						string line;
-						while ((line = reader.ReadLine()) != null) {
-							if (!ObjectId.IsId(line)) {
-								throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().badShallowLine, f.GetAbsolutePath(), line));
+	public override Set<ObjectId> ShallowCommits {
+		get {
+			if (shallowFile == null || !shallowFile.IsFile()) {
+				return Collections.EmptySet<ObjectId>();
+			}
+			if (shallowFileSnapshot == null || shallowFileSnapshot.IsModified(shallowFile)) {
+				try {
+					shallowCommitsIds = FileUtils.ReadWithRetries<HashSet<ObjectId>>(shallowFile, new FileUtils.IOFunctionLambda<File, HashSet<ObjectId>>((f) => {
+						FileSnapshot newSnapshot = FileSnapshot.Save(f);
+						HashSet<ObjectId> result = new HashSet<ObjectId>();
+						using (BufferedReader reader = Open(f))
+						{
+							string line;
+							while ((line = reader.ReadLine()) != null) {
+								if (!ObjectId.IsId(line)) {
+									throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().badShallowLine, f.GetAbsolutePath(), line));
+								}
+								result.Add(ObjectId.FromString(line));
 							}
-							result.Add(ObjectId.FromString(line));
+						}
+						shallowFileSnapshot = newSnapshot;
+						return result;
+					}));
+				}
+				catch (System.IO.IOException e) {
+					throw e;
+				}
+				catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+					throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().readShallowFailed, shallowFile.GetAbsolutePath()), e);
+				}
+			}
+			return shallowCommitsIds;
+		}
+		set {
+			this.shallowCommitsIds = value;
+			LockFile @lock = new LockFile(shallowFile);
+			if (!@lock.Lock()) {
+				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().lockError, shallowFile.GetAbsolutePath()));
+			}
+			try {
+				if (value.IsEmpty()) {
+					if (shallowFile.IsFile()) {
+						shallowFile.Delete();
+					}
+				}
+				else {
+					try {
+						using (OutputStream @out = @lock.GetOutputStream())
+						{
+							foreach (ObjectId shallowCommit in value) {
+								byte[] buf = new byte[Constants.OBJECT_ID_STRING_LENGTH + 1];
+								shallowCommit.CopyTo(buf, 0);
+								buf[Constants.OBJECT_ID_STRING_LENGTH] = unchecked((byte)('\n'));
+								@out.Write(buf);
+							}
 						}
 					}
-					shallowFileSnapshot = newSnapshot;
-					return result;
-				}));
-			}
-			catch (System.IO.IOException e) {
-				throw e;
-			}
-			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().readShallowFailed, shallowFile.GetAbsolutePath()), e);
-			}
-		}
-		return shallowCommitsIds;
-	}
-
-	public override void SetShallowCommits(Set<ObjectId> shallowCommits) {
-		this.shallowCommitsIds = shallowCommits;
-		LockFile @lock = new LockFile(shallowFile);
-		if (!@lock.Lock()) {
-			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().lockError, shallowFile.GetAbsolutePath()));
-		}
-		try {
-			if (shallowCommits.IsEmpty()) {
-				if (shallowFile.IsFile()) {
-					shallowFile.Delete();
+					finally {
+						@lock.Commit();
+					}
 				}
+			}
+			finally {
+				@lock.Unlock();
+			}
+			if (value.IsEmpty()) {
+				shallowFileSnapshot = FileSnapshot.DIRTY;
 			}
 			else {
-				try {
-					using (OutputStream @out = @lock.GetOutputStream())
-					{
-						foreach (ObjectId shallowCommit in shallowCommits) {
-							byte[] buf = new byte[Constants.OBJECT_ID_STRING_LENGTH + 1];
-							shallowCommit.CopyTo(buf, 0);
-							buf[Constants.OBJECT_ID_STRING_LENGTH] = unchecked((byte)('\n'));
-							@out.Write(buf);
-						}
-					}
-				}
-				finally {
-					@lock.Commit();
-				}
+				shallowFileSnapshot = FileSnapshot.Save(shallowFile);
 			}
-		}
-		finally {
-			@lock.Unlock();
-		}
-		if (shallowCommits.IsEmpty()) {
-			shallowFileSnapshot = FileSnapshot.DIRTY;
-		}
-		else {
-			shallowFileSnapshot = FileSnapshot.Save(shallowFile);
 		}
 	}
 
@@ -623,8 +613,8 @@ public class ObjectDirectory : FileObjectDatabase {
 		// PackConfig) then make sure we get rid of all handles on the file.
 		// Windows will not allow for rename otherwise.
 		if (packFile.Exists()) {
-			foreach (Pack p in packed.GetPacks()) {
-				if (packFile.GetPath().Equals(p.GetPackFile().GetPath())) {
+			foreach (Pack p in packed.Packs) {
+				if (packFile.GetPath().Equals(p.PackFile.GetPath())) {
 					p.Close();
 					break;
 				}
@@ -791,7 +781,7 @@ public class ObjectDirectory : FileObjectDatabase {
 	internal class AlternateRepository : ObjectDirectory.AlternateHandle {
 		internal readonly FileRepository repository;
 
-		internal AlternateRepository(FileRepository r) : base(r.GetObjectDatabase()) {
+		internal AlternateRepository(FileRepository r) : base(r.ObjectDatabase) {
 			repository = r;
 		}
 
@@ -808,13 +798,9 @@ public class ObjectDirectory : FileObjectDatabase {
 		return new CachedObjectDirectory(this);
 	}
 
-	internal virtual ObjectDirectory.AlternateHandle.Id GetAlternateId() {
-		return handle.GetId();
-	}
+	internal virtual ObjectDirectory.AlternateHandle.Id AlternateId => handle.GetId();
 
-	internal virtual File GetInfoDirectory() {
-		return infoDirectory;
-	}
+	internal virtual File InfoDirectory => infoDirectory;
 
 	private void Init_() {
 		handle = new ObjectDirectory.AlternateHandle(this);

@@ -20,7 +20,6 @@ using PersonIdent = NGit.PersonIdent;
 using ProgressMonitor = NGit.ProgressMonitor;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
 using Ref = NGit.Ref;
-using RefDatabase = NGit.RefDatabase;
 using ReflogEntry = NGit.ReflogEntry;
 using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
@@ -82,12 +81,12 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 	}
 
 	public override void Execute(RevWalk walk, ProgressMonitor monitor, List<string> options) {
-		if (!IsAtomic()) {
+		if (!IsAtomic) {
 			// Use default one-by-one implementation.
 			base.Execute(walk, monitor, options);
 			return;
 		}
-		List<ReceiveCommand> pending = ReceiveCommand.Filter(GetCommands(), ReceiveCommand.Result.NOT_ATTEMPTED);
+		List<ReceiveCommand> pending = ReceiveCommand.Filter(Commands, ReceiveCommand.Result.NOT_ATTEMPTED);
 		if (pending.IsEmpty()) {
 			return;
 		}
@@ -133,7 +132,7 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 						// refs/x might be deleted and refs/x/y created in this batch. This
 						// check could be improved to be more precise, if it becomes desirable
 						// to skip this also for deletes which don't meet the condition above.
-						refdb.Pack(pending.Stream().Map<string>(new FunctionLambda<ReceiveCommand, string>((a0_) => a0_.GetRefName())).Collect<List<string>, object>(Collectors.ToList<string>()));
+						refdb.Pack(pending.Stream().Map<string>(new FunctionLambda<ReceiveCommand, string>((a0_) => a0_.RefName)).Collect<List<string>, object>(Collectors.ToList<string>()));
 					}
 					if (shouldLockLooseRefs) {
 						locks = LockLooseRefs(pending);
@@ -177,7 +176,7 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 
 	private static bool ContainsSymrefs(List<ReceiveCommand> commands) {
 		foreach (ReceiveCommand cmd in commands) {
-			if (cmd.GetOldSymref() != null || cmd.GetNewSymref() != null) {
+			if (cmd.OldSymref != null || cmd.NewSymref != null) {
 				return true;
 			}
 		}
@@ -190,14 +189,14 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 		Set<string> deletes = new HashSet<string>();
 		foreach (ReceiveCommand cmd in commands) {
 			if (cmd.GetType() != ReceiveCommand.Type.DELETE) {
-				takenNames.Add(cmd.GetRefName());
-				BatchRefUpdate.AddPrefixesTo(cmd.GetRefName(), takenPrefixes);
+				takenNames.Add(cmd.RefName);
+				BatchRefUpdate.AddPrefixesTo(cmd.RefName, takenPrefixes);
 			}
 			else {
-				deletes.Add(cmd.GetRefName());
+				deletes.Add(cmd.RefName);
 			}
 		}
-		Set<string> initialRefs = refdb.GetRefs(RefDatabase.ALL).KeySet();
+		Set<string> initialRefs = refdb.GetRefs(global::NGit.RefDatabase.ALL).KeySet();
 		foreach (string name in initialRefs) {
 			if (!deletes.Contains(name)) {
 				takenNames.Add(name);
@@ -205,14 +204,14 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 			}
 		}
 		foreach (ReceiveCommand cmd in commands) {
-			if (cmd.GetType() != ReceiveCommand.Type.DELETE && takenPrefixes.Contains(cmd.GetRefName())) {
+			if (cmd.GetType() != ReceiveCommand.Type.DELETE && takenPrefixes.Contains(cmd.RefName)) {
 				// This ref is a prefix of some other ref. This check doesn't apply when
 				// this command is a delete, because if the ref is deleted nobody will
 				// ever be creating a loose ref with that name.
 				LockFailure(cmd, commands);
 				return false;
 			}
-			foreach (string prefix in BatchRefUpdate.GetPrefixes(cmd.GetRefName())) {
+			foreach (string prefix in BatchRefUpdate.GetPrefixes(cmd.RefName)) {
 				if (takenNames.Contains(prefix)) {
 					// A prefix of this ref is already a refname. This check does apply
 					// when this command is a delete, because we would need to create the
@@ -229,8 +228,8 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 	private bool CheckObjectExistence(RevWalk walk, List<ReceiveCommand> commands) {
 		foreach (ReceiveCommand cmd in commands) {
 			try {
-				if (!cmd.GetNewId().Equals(ObjectId.ZeroId())) {
-					walk.ParseAny(cmd.GetNewId());
+				if (!cmd.NewId.Equals(ObjectId.ZeroId())) {
+					walk.ParseAny(cmd.NewId);
 				}
 			}
 			catch (MissingObjectException e) {
@@ -246,7 +245,7 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 	}
 
 	private bool CheckNonFastForwards(RevWalk walk, List<ReceiveCommand> commands) {
-		if (IsAllowNonFastForwards()) {
+		if (IsAllowNonFastForwards) {
 			return true;
 		}
 		foreach (ReceiveCommand cmd in commands) {
@@ -277,14 +276,14 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 		ReceiveCommand failed = null;
 		Map<string, LockFile> locks = new HashMap<string, LockFile>();
 		try {
-			foreach (int ms in refdb.GetRetrySleepMs()) {
+			foreach (int ms in refdb.RetrySleepMs) {
 				failed = null;
 				// Release all locks before trying again, to prevent deadlock.
 				UnlockAll(locks);
 				locks.Clear();
 				RefDirectory.Sleep(ms);
 				foreach (ReceiveCommand c in commands) {
-					string name = c.GetRefName();
+					string name = c.RefName;
 					LockFile @lock = new LockFile(refdb.FileFor(name));
 					if (locks.Put(name, @lock) != null) {
 						throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().duplicateRef, name));
@@ -310,7 +309,7 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 	private static global::NGit.Util.RefList<Ref> ApplyUpdates(RevWalk walk, global::NGit.Util.RefList<Ref> refs, List<ReceiveCommand> commands) {
 		// Construct a new RefList by merging the old list with the updates.
 		// This assumes that each ref occurs at most once as a ReceiveCommand.
-		Collections.Sort<ReceiveCommand>(commands, Comparator.Comparing<ReceiveCommand, string>(new FunctionLambda<ReceiveCommand, string>((a0_) => a0_.GetRefName())));
+		Collections.Sort<ReceiveCommand>(commands, Comparator.Comparing<ReceiveCommand, string>(new FunctionLambda<ReceiveCommand, string>((a0_) => a0_.RefName)));
 		int delta = 0;
 		foreach (ReceiveCommand c in commands) {
 			switch (c.GetType().Ordinal()) {
@@ -332,7 +331,7 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 			ReceiveCommand cmd = (cmdIdx < commands.Size()) ? commands.Get(cmdIdx) : null;
 			int cmp = 0;
 			if (@ref != null && cmd != null) {
-				cmp = @ref.GetName().CompareToOrdinal(cmd.GetRefName());
+				cmp = @ref.Name.CompareToOrdinal(cmd.RefName);
 			}
 			else if (@ref == null) {
 				cmp = 1;
@@ -356,7 +355,7 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 			else {
 				System.Diagnostics.Debug.Assert(cmd != null);
 				System.Diagnostics.Debug.Assert(@ref != null);
-				if (!cmd.GetOldId().Equals(@ref.GetObjectId())) {
+				if (!cmd.OldId.Equals(@ref.ObjectId)) {
 					LockFailure(cmd, commands);
 					return null;
 				}
@@ -371,16 +370,16 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 	}
 
 	private void WriteReflog(List<ReceiveCommand> commands) {
-		PersonIdent ident = GetRefLogIdent();
+		PersonIdent ident = RefLogIdent;
 		if (ident == null) {
-			ident = new PersonIdent(refdb.GetRepository());
+			ident = new PersonIdent(refdb.Repository);
 		}
 		foreach (ReceiveCommand cmd in commands) {
 			// Assume any pending commands have already been executed atomically.
 			if (cmd.GetResult() != ReceiveCommand.Result.OK) {
 				continue;
 			}
-			string name = cmd.GetRefName();
+			string name = cmd.RefName;
 			if (cmd.GetType() == ReceiveCommand.Type.DELETE) {
 				try {
 					RefDirectory.Delete(refdb.LogFor(name), RefDirectory.LevelsIn(name));
@@ -402,7 +401,7 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 				}
 			}
 			try {
-				(new ReflogWriter(refdb, IsForceRefLog(cmd))).Log(name, cmd.GetOldId(), cmd.GetNewId(), ident, msg);
+				(new ReflogWriter(refdb, IsForceRefLog(cmd))).Log(name, cmd.OldId, cmd.NewId, ident, msg);
 			}
 			catch (System.IO.IOException e) {
 				// Ignore failures, but continue attempting to write more reflogs.
@@ -434,7 +433,7 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 			// Similarly, this class bypasses the isMergedInto checks when the force
 			// bit is set, meaning we can't actually distinguish between UPDATE and
 			// UPDATE_NONFASTFORWARD when isAllowNonFastForwards() returns true.
-			return IsAllowNonFastForwards() ? ReflogEntry.PREFIX_FORCED_UPDATE : ReflogEntry.PREFIX_FAST_FORWARD;
+			return IsAllowNonFastForwards ? ReflogEntry.PREFIX_FORCED_UPDATE : ReflogEntry.PREFIX_FAST_FORWARD;
 		case 2 /* UPDATE_NONFASTFORWARD */:
 			return ReflogEntry.PREFIX_FORCED_UPDATE;
 		default:
@@ -443,12 +442,12 @@ public class PackedBatchRefUpdate : BatchRefUpdate {
 	}
 
 	private static Ref PeeledRef(RevWalk walk, ReceiveCommand cmd) {
-		ObjectId newId = cmd.GetNewId().Copy();
+		ObjectId newId = cmd.NewId.Copy();
 		RevObject obj = walk.ParseAny(newId);
 		if (obj is RevTag) {
-			return new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, cmd.GetRefName(), newId, walk.Peel(obj).Copy());
+			return new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, cmd.RefName, newId, walk.Peel(obj).Copy());
 		}
-		return new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, cmd.GetRefName(), newId);
+		return new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, cmd.RefName, newId);
 	}
 
 	private void UnlockAll(Map<string, LockFile> locks) {

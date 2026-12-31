@@ -128,9 +128,7 @@ public class CherryPickResult {
 	 *
 	 * @return the status this cherry-pick resulted in
 	 */
-	public virtual CherryPickResult.CherryPickStatus GetStatus() {
-		return status;
-	}
+	public virtual CherryPickResult.CherryPickStatus Status => status;
 
 	/*
 	 * Get the new head after this cherry-pick
@@ -139,9 +137,7 @@ public class CherryPickResult {
 	 *         <code>null</code> if {@link #getStatus} is not
 	 *         {@link org.eclipse.jgit.api.CherryPickResult.CherryPickStatus#OK}
 	 */
-	public virtual RevCommit GetNewHead() {
-		return newHead;
-	}
+	public virtual RevCommit NewHead => newHead;
 
 	/*
 	 * Get the cherry-picked {@code Ref}s
@@ -150,9 +146,7 @@ public class CherryPickResult {
 	 *         <code>null</code> if {@link #getStatus} is not
 	 *         {@link org.eclipse.jgit.api.CherryPickResult.CherryPickStatus#OK}
 	 */
-	public virtual List<Ref> GetCherryPickedRefs() {
-		return cherryPickedRefs;
-	}
+	public virtual List<Ref> CherryPickedRefs => cherryPickedRefs;
 
 	/*
 	 * Get the list of paths causing this cherry-pick to fail
@@ -162,7 +156,5 @@ public class CherryPickResult {
 	 *         for details), <code>null</code> if {@link #getStatus} is not
 	 *         {@link org.eclipse.jgit.api.CherryPickResult.CherryPickStatus#FAILED}
 	 */
-	public virtual Map<string, ResolveMerger.MergeFailureReason> GetFailingPaths() {
-		return failingPaths;
-	}
+	public virtual Map<string, ResolveMerger.MergeFailureReason> FailingPaths => failingPaths;
 }

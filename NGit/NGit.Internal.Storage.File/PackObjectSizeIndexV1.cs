@@ -94,7 +94,7 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 
 	public virtual long GetSize(int idxOffset) {
 		int pos = -1;
-		if (!positions24.IsEmpty() && idxOffset <= positions24.GetLastValue()) {
+		if (!positions24.IsEmpty && idxOffset <= positions24.LastValue) {
 			pos = positions24.BinarySearch(idxOffset);
 		}
 		else if (!positions32.Empty() && idxOffset >= positions32.Get(0)) {
@@ -114,13 +114,9 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 		return objSize;
 	}
 
-	public virtual long GetObjectCount() {
-		return (long)positions24.Size() + positions32.Size();
-	}
+	public virtual long ObjectCount => (long)positions24.Size() + positions32.Size();
 
-	public virtual int GetThreshold() {
-		return threshold;
-	}
+	public virtual int Threshold => threshold;
 
 	/*
 	 * A byte[] that should be interpreted as an int[]
@@ -258,12 +254,8 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 			return -1;
 		}
 
-		public virtual long GetObjectCount() {
-			return 0;
-		}
+		public virtual long ObjectCount => 0;
 
-		public virtual int GetThreshold() {
-			return threshold;
-		}
+		public virtual int Threshold => threshold;
 	}
 }

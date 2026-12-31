@@ -64,7 +64,7 @@ public abstract class SHA1 {
 
 	private static SHA1.Sha1Implementation FromConfig() {
 		try {
-			return SystemReader.GetInstance().GetUserConfig().GetEnum<SHA1.Sha1Implementation>(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.SHA1_IMPLEMENTATION, SHA1.Sha1Implementation.JAVA);
+			return SystemReader.GetInstance().UserConfig.GetEnum<SHA1.Sha1Implementation>(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.SHA1_IMPLEMENTATION, SHA1.Sha1Implementation.JAVA);
 		}
 		catch (ConfigInvalidException e) {
 			return SHA1.Sha1Implementation.JAVA;

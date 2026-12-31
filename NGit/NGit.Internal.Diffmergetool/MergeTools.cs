@@ -57,9 +57,9 @@ public class MergeTools {
 	private MergeTools(Repository repo, StoredConfig config) {
 		this.repo = repo;
 		this.config = config.Get<MergeToolConfig>(MergeToolConfig.KEY);
-		this.gitDir = repo == null ? null : repo.GetDirectory();
-		this.fs = repo == null ? FS.DETECTED : repo.GetFS();
-		this.workTree = repo == null ? null : repo.GetWorkTree();
+		this.gitDir = repo == null ? null : repo.Directory;
+		this.fs = repo == null ? FS.DETECTED : repo.FS;
+		this.workTree = repo == null ? null : repo.WorkTree;
 		predefinedTools = SetupPredefinedTools();
 		userDefinedTools = SetupUserDefinedTools(predefinedTools);
 	}
@@ -107,7 +107,7 @@ public class MergeTools {
 			toolNameToUse = GetDefaultToolName(gui);
 			if (StringUtils.IsEmptyOrNull(toolNameToUse)) {
 				noToolHandler.Inform(new ArrayList<string>(predefinedTools.KeySet()));
-				toolNameToUse = GetFirstAvailableTool();
+				toolNameToUse = FirstAvailableTool;
 			}
 		}
 		if (StringUtils.IsEmptyOrNull(toolNameToUse)) {
@@ -118,7 +118,7 @@ public class MergeTools {
 			doPrompt = prompt == BooleanTriState.TRUE;
 		}
 		else {
-			doPrompt = IsInteractive();
+			doPrompt = IsInteractive;
 		}
 		if (doPrompt) {
 			if (!promptHandler.Prompt(toolNameToUse)) {
@@ -163,13 +163,13 @@ public class MergeTools {
 			string command = ExternalToolUtils.PrepareCommand(tool.GetCommand(baseFile != null), localFile, remoteFile, mergedFile, baseFile);
 			// prepare the environment
 			Map<string, string> env = ExternalToolUtils.PrepareEnvironment(gitDir, localFile, remoteFile, mergedFile, baseFile);
-			bool trust = tool.GetTrustExitCode() == BooleanTriState.TRUE;
+			bool trust = tool.TrustExitCode == BooleanTriState.TRUE;
 			// execute the tool
 			CommandExecutor cmdExec = new CommandExecutor(fs, trust);
 			result = cmdExec.Run(command, workTree, env);
 			// keep backup as .orig file
 			if (backup != null) {
-				KeepBackupFile(mergedFile.GetPath(), backup);
+				KeepBackupFile(mergedFile.Path, backup);
 			}
 			return result;
 		}
@@ -187,7 +187,7 @@ public class MergeTools {
 			}
 			// if the tool returns an error and keepTemporaries is set to true,
 			// then these temporary files will be preserved
-			if (!((result == null) && config.IsKeepTemporaries())) {
+			if (!((result == null) && config.IsKeepTemporaries)) {
 				// delete the files
 				localFile.CleanTemporaries();
 				remoteFile.CleanTemporaries();
@@ -195,7 +195,7 @@ public class MergeTools {
 					baseFile.CleanTemporaries();
 				}
 				// delete temporary directory if needed
-				if (config.IsWriteToTemp() && (tempDir != null) && tempDir.Exists()) {
+				if (config.IsWriteToTemp && (tempDir != null) && tempDir.Exists()) {
 					tempDir.Delete();
 				}
 			}
@@ -204,9 +204,9 @@ public class MergeTools {
 
 	private FileElement CreateBackupFile(FileElement from, File toParentDir) {
 		FileElement backup = null;
-		Path path = Paths.Get(from.GetPath());
+		Path path = Paths.Get(from.Path);
 		if (Files.Exists(path)) {
-			backup = new FileElement(from.GetPath(), FileElement.Type.BACKUP);
+			backup = new FileElement(from.Path, FileElement.Type.BACKUP);
 			Files.Copy(path, backup.CreateTempFile(toParentDir).ToPath(), StandardCopyOption.REPLACE_EXISTING);
 		}
 		return backup;
@@ -221,7 +221,7 @@ public class MergeTools {
 	 *             if an IO error occurred
 	 */
 	public virtual File CreateTempDirectory() {
-		return config.IsWriteToTemp() ? Files.CreateTempDirectory("jgit-mergetool-").ToFile() : null;
+		return config.IsWriteToTemp ? Files.CreateTempDirectory("jgit-mergetool-").ToFile() : null;
 	}
 
 	/*
@@ -229,18 +229,14 @@ public class MergeTools {
 	 *
 	 * @return the user defined tool names
 	 */
-	public virtual Set<string> GetUserDefinedToolNames() {
-		return userDefinedTools.KeySet();
-	}
+	public virtual Set<string> UserDefinedToolNames => userDefinedTools.KeySet();
 
 	/*
 	 * Get predefined tool names
 	 *
 	 * @return the predefined tool names
 	 */
-	public virtual Set<string> GetPredefinedToolNames() {
-		return predefinedTools.KeySet();
-	}
+	public virtual Set<string> PredefinedToolNames => predefinedTools.KeySet();
 
 	/*
 	 * Get all tool names.
@@ -248,12 +244,14 @@ public class MergeTools {
 	 * @return the all tool names (default or available tool name is the first
 	 *         in the set)
 	 */
-	public virtual Set<string> GetAllToolNames() {
-		string defaultName = GetDefaultToolName(false);
-		if (defaultName == null) {
-			defaultName = GetFirstAvailableTool();
+	public virtual Set<string> AllToolNames {
+		get {
+			string defaultName = GetDefaultToolName(false);
+			if (defaultName == null) {
+				defaultName = FirstAvailableTool;
+			}
+			return ExternalToolUtils.CreateSortedToolSet(defaultName, UserDefinedToolNames, PredefinedToolNames);
 		}
-		return ExternalToolUtils.CreateSortedToolSet(defaultName, GetUserDefinedToolNames(), GetPredefinedToolNames());
 	}
 
 	/*
@@ -280,15 +278,17 @@ public class MergeTools {
 	 *
 	 * @return set of predefined available tools
 	 */
-	public virtual Set<string> GetPredefinedAvailableTools() {
-		Map<string, ExternalMergeTool> defTools = GetPredefinedTools(true);
-		Set<string> availableTools = new LinkedHashSet<string>();
-		foreach (Map.Entry<string, ExternalMergeTool> elem in defTools.EntrySet()) {
-			if (elem.GetValue().IsAvailable()) {
-				availableTools.Add(elem.GetKey());
+	public virtual Set<string> PredefinedAvailableTools {
+		get {
+			Map<string, ExternalMergeTool> defTools = GetPredefinedTools(true);
+			Set<string> availableTools = new LinkedHashSet<string>();
+			foreach (Map.Entry<string, ExternalMergeTool> elem in defTools.EntrySet()) {
+				if (elem.GetValue().IsAvailable) {
+					availableTools.Add(elem.GetKey());
+				}
 			}
+			return availableTools;
 		}
-		return availableTools;
 	}
 
 	/*
@@ -296,9 +296,7 @@ public class MergeTools {
 	 *
 	 * @return the user defined tools
 	 */
-	public virtual Map<string, ExternalMergeTool> GetUserDefinedTools() {
-		return Collections.UnmodifiableMap<string, ExternalMergeTool>(userDefinedTools);
-	}
+	public virtual Map<string, ExternalMergeTool> UserDefinedTools => Collections.UnmodifiableMap<string, ExternalMergeTool>(userDefinedTools);
 
 	/*
 	 * Get predefined tools map.
@@ -315,7 +313,7 @@ public class MergeTools {
 		if (checkAvailability) {
 			foreach (ExternalMergeTool tool in predefinedTools.Values()) {
 				PreDefinedMergeTool predefTool = (PreDefinedMergeTool)tool;
-				predefTool.SetAvailable(ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, predefTool.GetPath()));
+				predefTool.SetAvailable(ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, predefTool.Path));
 			}
 		}
 		return Collections.UnmodifiableMap<string, ExternalMergeTool>(predefinedTools);
@@ -326,15 +324,17 @@ public class MergeTools {
 	 *
 	 * @return the name of first available predefined tool or null
 	 */
-	public virtual string GetFirstAvailableTool() {
-		string name = null;
-		foreach (ExternalMergeTool tool in predefinedTools.Values()) {
-			if (ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, tool.GetPath())) {
-				name = tool.GetName();
-				break;
+	public virtual string FirstAvailableTool {
+		get {
+			string name = null;
+			foreach (ExternalMergeTool tool in predefinedTools.Values()) {
+				if (ExternalToolUtils.IsToolAvailable(fs, gitDir, workTree, tool.Path)) {
+					name = tool.Name;
+					break;
+				}
 			}
+			return name;
 		}
-		return name;
 	}
 
 	/*
@@ -342,9 +342,7 @@ public class MergeTools {
 	 *
 	 * @return is interactive (config prompt enabled) ?
 	 */
-	public virtual bool IsInteractive() {
-		return config.IsPrompt();
-	}
+	public virtual bool IsInteractive => config.IsPrompt;
 
 	/*
 	 * Get the default (gui-)tool name.
@@ -354,7 +352,7 @@ public class MergeTools {
 	 * @return the default tool name
 	 */
 	public virtual string GetDefaultToolName(bool gui) {
-		return gui ? config.GetDefaultGuiToolName() : config.GetDefaultToolName();
+		return gui ? config.DefaultGuiToolName : config.DefaultToolName;
 	}
 
 	private ExternalMergeTool GetTool(string name) {
@@ -366,8 +364,8 @@ public class MergeTools {
 	}
 
 	private void KeepBackupFile(string mergedFilePath, FileElement backup) {
-		if (config.IsKeepBackup()) {
-			Path backupPath = backup.GetFile().ToPath();
+		if (config.IsKeepBackup) {
+			Path backupPath = backup.File.ToPath();
 			Files.Move(backupPath, backupPath.ResolveSibling(Paths.Get(mergedFilePath).GetFileName() + ".orig"), StandardCopyOption.REPLACE_EXISTING);
 		}
 	}
@@ -382,21 +380,21 @@ public class MergeTools {
 
 	private Map<string, ExternalMergeTool> SetupUserDefinedTools(Map<string, ExternalMergeTool> predefTools) {
 		Map<string, ExternalMergeTool> tools = new TreeMap<string, ExternalMergeTool>();
-		Map<string, ExternalMergeTool> userTools = config.GetTools();
+		Map<string, ExternalMergeTool> userTools = config.Tools;
 		foreach (string name in userTools.KeySet()) {
 			ExternalMergeTool userTool = userTools.Get(name);
 			// if mergetool.<name>.cmd is defined we have user defined tool
-			if (userTool.GetCommand() != null) {
+			if (userTool.Command != null) {
 				tools.Put(name, userTool);
 			}
-			else if (userTool.GetPath() != null) {
+			else if (userTool.Path != null) {
 				// if mergetool.<name>.path is defined we just overload the path
 				// of predefined tool
 				PreDefinedMergeTool predefTool = (PreDefinedMergeTool)predefTools.Get(name);
 				if (predefTool != null) {
-					predefTool.SetPath(userTool.GetPath());
-					if (userTool.GetTrustExitCode() != BooleanTriState.UNSET) {
-						predefTool.SetTrustExitCode(userTool.GetTrustExitCode());
+					predefTool.SetPath(userTool.Path);
+					if (userTool.TrustExitCode != BooleanTriState.UNSET) {
+						predefTool.SetTrustExitCode(userTool.TrustExitCode);
 					}
 				}
 			}

@@ -16,12 +16,10 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
-using FileMode = NGit.FileMode;
 using IO = NGit.Util.IO;
 using JGitText = NGit.Internal.JGitText;
 using MutableInteger = NGit.Util.MutableInteger;
 using NB = NGit.Util.NB;
-using ObjectId = NGit.ObjectId;
 using SystemReader = NGit.Util.SystemReader;
 
 /*
@@ -103,11 +101,11 @@ public class DirCacheEntry {
 		infoOffset = infoAt.value;
 		IO.ReadFully(@in, info, infoOffset, INFO_LEN);
 		int len;
-		if (IsExtended()) {
+		if (IsExtended) {
 			len = INFO_LEN_EXTENDED;
 			IO.ReadFully(@in, info, infoOffset + INFO_LEN, INFO_LEN_EXTENDED - INFO_LEN);
-			if ((GetExtendedFlags() & ~EXTENDED_FLAGS) != 0) {
-				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().DIRCUnrecognizedExtendedFlags, Strings.ValueOf(GetExtendedFlags())));
+			if ((ExtendedFlags & ~EXTENDED_FLAGS) != 0) {
+				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().DIRCUnrecognizedExtendedFlags, Strings.ValueOf(ExtendedFlags)));
 			}
 		}
 		else {
@@ -131,7 +129,7 @@ public class DirCacheEntry {
 				if (previous == null) {
 					throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().DIRCCorruptLengthFirst, Integer.ValueOf(toRemove)));
 				}
-				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().DIRCCorruptLength, Integer.ValueOf(toRemove), previous.GetPathString()));
+				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().DIRCCorruptLength, Integer.ValueOf(toRemove), previous.PathString));
 			}
 		}
 		int pathLen = NB.DecodeUInt16(info, infoOffset + P_FLAGS) & NAME_MASK;
@@ -321,7 +319,7 @@ public class DirCacheEntry {
 	}
 
 	internal virtual void Write(OutputStream os, DirCache.DirCacheVersion version, DirCacheEntry previous) {
-		int len = IsExtended() ? INFO_LEN_EXTENDED : INFO_LEN;
+		int len = IsExtended ? INFO_LEN_EXTENDED : INFO_LEN;
 		if (version != DirCache.DirCacheVersion.DIRC_VERSION_PATHCOMPRESS) {
 			os.Write(info, infoOffset, len);
 			os.Write(path, 0, path.Length);
@@ -375,7 +373,7 @@ public class DirCacheEntry {
 		info[P_FLAGS] |= unchecked((byte)EXTENDED);
 		NB.EncodeInt16(info, P_FLAGS2, INTENT_TO_ADD >>> 16);
 		DirCacheEntry result = new DirCacheEntry(entry.path, info);
-		result.SetFileMode(FileMode.REGULAR_FILE);
+		result.FileMode = global::NGit.FileMode.REGULAR_FILE;
 		result.SetObjectId(Constants.EMPTY_BLOB_ID);
 		return result;
 	}
@@ -448,7 +446,7 @@ public class DirCacheEntry {
 	 */
 	public bool IsSmudged() {
 		int @base = infoOffset + P_OBJECTID;
-		return (GetLength() == 0) && !FileMode.GITLINK.Equals(GetFileMode()) && (Constants.EMPTY_BLOB_ID.CompareTo(info, @base) != 0);
+		return (Length == 0) && !global::NGit.FileMode.GITLINK.Equals(FileMode) && (Constants.EMPTY_BLOB_ID.CompareTo(info, @base) != 0);
 	}
 
 	internal byte[] IdBuffer() {
@@ -468,23 +466,24 @@ public class DirCacheEntry {
 	 *
 	 * @return true if we must assume the entry is unmodified.
 	 */
-	public virtual bool IsAssumeValid() {
-		return (info[infoOffset + P_FLAGS] & ASSUME_VALID) != 0;
-	}
-
-	/*
-	 * Set the assume valid flag for this entry,
-	 *
-	 * @param assume
-	 *            true to ignore apparent modifications; false to look at last
-	 *            modified to detect file modifications.
-	 */
-	public virtual void SetAssumeValid(bool assume) {
-		if (assume) {
-			info[infoOffset + P_FLAGS] |= unchecked((byte)ASSUME_VALID);
+	public virtual bool IsAssumeValid {
+		get {
+			return (info[infoOffset + P_FLAGS] & ASSUME_VALID) != 0;
 		}
-		else {
-			info[infoOffset + P_FLAGS] &= unchecked((byte)(~ASSUME_VALID));
+		/*
+		 * Set the assume valid flag for this entry,
+		 *
+		 * @param assume
+		 *            true to ignore apparent modifications; false to look at last
+		 *            modified to detect file modifications.
+		 */
+		set {
+			if (value) {
+				info[infoOffset + P_FLAGS] |= unchecked((byte)ASSUME_VALID);
+			}
+			else {
+				info[infoOffset + P_FLAGS] &= unchecked((byte)(~ASSUME_VALID));
+			}
 		}
 	}
 
@@ -493,22 +492,23 @@ public class DirCacheEntry {
 	 *
 	 * @return {@code true} if this entry should be checked for changes
 	 */
-	public virtual bool IsUpdateNeeded() {
-		return (inCoreFlags & UPDATE_NEEDED) != 0;
-	}
-
-	/*
-	 * Set whether this entry must be checked for changes
-	 *
-	 * @param updateNeeded
-	 *            whether this entry must be checked for changes
-	 */
-	public virtual void SetUpdateNeeded(bool updateNeeded) {
-		if (updateNeeded) {
-			inCoreFlags |= unchecked((byte)UPDATE_NEEDED);
+	public virtual bool UpdateNeeded {
+		get {
+			return (inCoreFlags & UPDATE_NEEDED) != 0;
 		}
-		else {
-			inCoreFlags &= unchecked((byte)(~UPDATE_NEEDED));
+		/*
+		 * Set whether this entry must be checked for changes
+		 *
+		 * @param updateNeeded
+		 *            whether this entry must be checked for changes
+		 */
+		set {
+			if (value) {
+				inCoreFlags |= unchecked((byte)UPDATE_NEEDED);
+			}
+			else {
+				inCoreFlags &= unchecked((byte)(~UPDATE_NEEDED));
+			}
 		}
 	}
 
@@ -519,26 +519,27 @@ public class DirCacheEntry {
 	 *
 	 * @return the stage of this entry.
 	 */
-	public virtual int GetStage() {
-		return ((sbyte)info[infoOffset + P_FLAGS] >>> 4) & 0x3;
-	}
-
-	/*
-	 * Sets the stage of an entry.
-	 *
-	 * @param stage
-	 *            to set, in the range [0..3]
-	 * @throws IllegalArgumentException
-	 *             if the stage is outside the range [0..3]
-	 * @since 5.10
-	 */
-	public virtual void SetStage(int stage) {
-		if ((stage & ~0x3) != 0) {
-			throw new System.ArgumentException("Invalid stage, must be in range [0..3]");
-			//$NON-NLS-1$
+	public virtual int Stage {
+		get {
+			return ((sbyte)info[infoOffset + P_FLAGS] >>> 4) & 0x3;
 		}
-		byte flags = info[infoOffset + P_FLAGS];
-		info[infoOffset + P_FLAGS] = (byte)((flags & 0xCF) | (stage << 4));
+		/*
+		 * Sets the stage of an entry.
+		 *
+		 * @param stage
+		 *            to set, in the range [0..3]
+		 * @throws IllegalArgumentException
+		 *             if the stage is outside the range [0..3]
+		 * @since 5.10
+		 */
+		set {
+			if ((value & ~0x3) != 0) {
+				throw new System.ArgumentException("Invalid stage, must be in range [0..3]");
+				//$NON-NLS-1$
+			}
+			byte flags = info[infoOffset + P_FLAGS];
+			info[infoOffset + P_FLAGS] = (byte)((flags & 0xCF) | (value << 4));
+		}
 	}
 
 	/*
@@ -546,18 +547,14 @@ public class DirCacheEntry {
 	 *
 	 * @return true if this entry should be skipepd.
 	 */
-	public virtual bool IsSkipWorkTree() {
-		return (GetExtendedFlags() & SKIP_WORKTREE) != 0;
-	}
+	public virtual bool IsSkipWorkTree => (ExtendedFlags & SKIP_WORKTREE) != 0;
 
 	/*
 	 * Returns whether this entry is intent to be added to the Index.
 	 *
 	 * @return true if this entry is intent to add.
 	 */
-	public virtual bool IsIntentToAdd() {
-		return (GetExtendedFlags() & INTENT_TO_ADD) != 0;
-	}
+	public virtual bool IsIntentToAdd => (ExtendedFlags & INTENT_TO_ADD) != 0;
 
 	/*
 	 * Returns whether this entry is in the fully-merged stage (0).
@@ -565,9 +562,7 @@ public class DirCacheEntry {
 	 * @return true if this entry is merged
 	 * @since 2.2
 	 */
-	public virtual bool IsMerged() {
-		return GetStage() == STAGE_0;
-	}
+	public virtual bool IsMerged => Stage == STAGE_0;
 
 	/*
 	 * Obtain the raw {@link org.eclipse.jgit.lib.FileMode} bits for this entry.
@@ -575,37 +570,36 @@ public class DirCacheEntry {
 	 * @return mode bits for the entry.
 	 * @see FileMode#fromBits(int)
 	 */
-	public virtual int GetRawMode() {
-		return NB.DecodeInt32(info, infoOffset + P_MODE);
-	}
+	public virtual int RawMode => NB.DecodeInt32(info, infoOffset + P_MODE);
 
 	/*
 	 * Obtain the {@link org.eclipse.jgit.lib.FileMode} for this entry.
 	 *
 	 * @return the file mode singleton for this entry.
 	 */
-	public virtual FileMode GetFileMode() {
-		return FileMode.FromBits(GetRawMode());
-	}
-
-	/*
-	 * Set the file mode for this entry.
-	 *
-	 * @param mode
-	 *            the new mode constant.
-	 * @throws java.lang.IllegalArgumentException
-	 *             If {@code mode} is
-	 *             {@link org.eclipse.jgit.lib.FileMode#MISSING},
-	 *             {@link org.eclipse.jgit.lib.FileMode#TREE}, or any other type
-	 *             code not permitted in a tree object.
-	 */
-	public virtual void SetFileMode(FileMode mode) {
-		switch (mode.GetBits() & FileMode.TYPE_MASK) {
-		case FileMode.TYPE_MISSING:
-		case FileMode.TYPE_TREE:
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidModeForPath, mode, GetPathString()));
+	public virtual global::NGit.FileMode FileMode {
+		get {
+			return global::NGit.FileMode.FromBits(RawMode);
 		}
-		NB.EncodeInt32(info, infoOffset + P_MODE, mode.GetBits());
+		/*
+		 * Set the file mode for this entry.
+		 *
+		 * @param mode
+		 *            the new mode constant.
+		 * @throws java.lang.IllegalArgumentException
+		 *             If {@code mode} is
+		 *             {@link org.eclipse.jgit.lib.FileMode#MISSING},
+		 *             {@link org.eclipse.jgit.lib.FileMode#TREE}, or any other type
+		 *             code not permitted in a tree object.
+		 */
+		set {
+			switch (value.Bits & global::NGit.FileMode.TYPE_MASK) {
+			case global::NGit.FileMode.TYPE_MISSING:
+			case global::NGit.FileMode.TYPE_TREE:
+				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidModeForPath, value, PathString));
+			}
+			NB.EncodeInt32(info, infoOffset + P_MODE, value.Bits);
+		}
 	}
 
 	internal virtual void SetFileMode(int mode) {
@@ -618,18 +612,19 @@ public class DirCacheEntry {
 	 * @return cached creation time of this file, in milliseconds since the
 	 *         Java epoch (midnight Jan 1, 1970 UTC).
 	 */
-	public virtual long GetCreationTime() {
-		return DecodeTS(P_CTIME);
-	}
-
-	/*
-	 * Set the cached creation time of this file, using milliseconds.
-	 *
-	 * @param when
-	 *            new cached creation time of the file, in milliseconds.
-	 */
-	public virtual void SetCreationTime(long when) {
-		EncodeTS(P_CTIME, when);
+	public virtual long CreationTime {
+		get {
+			return DecodeTS(P_CTIME);
+		}
+		/*
+		 * Set the cached creation time of this file, using milliseconds.
+		 *
+		 * @param when
+		 *            new cached creation time of the file, in milliseconds.
+		 */
+		set {
+			EncodeTS(P_CTIME, value);
+		}
 	}
 
 	/*
@@ -642,9 +637,7 @@ public class DirCacheEntry {
 	 * @return last modification time of this file.
 	 * @since 5.1.9
 	 */
-	public virtual Instant GetLastModifiedInstant() {
-		return DecodeTSInstant(P_MTIME);
-	}
+	public virtual Instant LastModifiedInstant => DecodeTSInstant(P_MTIME);
 
 	/*
 	 * Set the cached last modification date of this file.
@@ -674,19 +667,20 @@ public class DirCacheEntry {
 	 *
 	 * @return cached size of the working directory file, in bytes.
 	 */
-	public virtual int GetLength() {
-		return NB.DecodeInt32(info, infoOffset + P_SIZE);
-	}
-
-	/*
-	 * Set the cached size (in bytes) of this file.
-	 *
-	 * @param sz
-	 *            new cached size of the file, as bytes. If the file is larger
-	 *            than 2G, cast it to (int) before calling this method.
-	 */
-	public virtual void SetLength(int sz) {
-		NB.EncodeInt32(info, infoOffset + P_SIZE, sz);
+	public virtual int Length {
+		get {
+			return NB.DecodeInt32(info, infoOffset + P_SIZE);
+		}
+		/*
+		 * Set the cached size (in bytes) of this file.
+		 *
+		 * @param sz
+		 *            new cached size of the file, as bytes. If the file is larger
+		 *            than 2G, cast it to (int) before calling this method.
+		 */
+		set {
+			NB.EncodeInt32(info, infoOffset + P_SIZE, value);
+		}
 	}
 
 	/*
@@ -696,7 +690,7 @@ public class DirCacheEntry {
 	 *            new cached size of the file, as bytes.
 	 */
 	public virtual void SetLength(long sz) {
-		SetLength((int)sz);
+		Length = (int)sz;
 	}
 
 	/*
@@ -707,9 +701,7 @@ public class DirCacheEntry {
 	 *
 	 * @return object identifier for the entry.
 	 */
-	public virtual ObjectId GetObjectId() {
-		return ObjectId.FromRaw(IdBuffer(), IdOffset());
-	}
+	public virtual global::NGit.ObjectId ObjectId => global::NGit.ObjectId.FromRaw(IdBuffer(), IdOffset());
 
 	/*
 	 * Set the ObjectId for the entry.
@@ -749,9 +741,7 @@ public class DirCacheEntry {
 	 *         the entry is in a subtree there will be at least one '/' in the
 	 *         returned string.
 	 */
-	public virtual string GetPathString() {
-		return ToString(path);
-	}
+	public virtual string PathString => ToString(path);
 
 	/*
 	 * Get a copy of the entry's raw path bytes.
@@ -759,9 +749,7 @@ public class DirCacheEntry {
 	 * @return raw path bytes.
 	 * @since 3.4
 	 */
-	public virtual byte[] GetRawPath() {
-		return ((byte[])path.Clone());
-	}
+	public virtual byte[] RawPath => ((byte[])path.Clone());
 
 	/*
 	 * {@inheritDoc}
@@ -769,7 +757,7 @@ public class DirCacheEntry {
 	 * Use for debugging only !
 	 */
 	public override string ToString() {
-		return GetFileMode() + " " + GetLength() + " " + GetLastModifiedInstant() + " " + GetObjectId() + " " + GetStage() + " " + GetPathString() + "\n";
+		return FileMode + " " + Length + " " + LastModifiedInstant + " " + ObjectId + " " + Stage + " " + PathString + "\n";
 	}
 
 	/*
@@ -817,9 +805,7 @@ public class DirCacheEntry {
 	 *
 	 * @return true if the entry contains extended flags.
 	 */
-	internal virtual bool IsExtended() {
-		return (info[infoOffset + P_FLAGS] & EXTENDED) != 0;
-	}
+	internal virtual bool IsExtended => (info[infoOffset + P_FLAGS] & EXTENDED) != 0;
 
 	private long DecodeTS(int pIdx) {
 		int @base = infoOffset + pIdx;
@@ -847,11 +833,13 @@ public class DirCacheEntry {
 		NB.EncodeInt32(info, @base + 4, when.GetNano());
 	}
 
-	private int GetExtendedFlags() {
-		if (IsExtended()) {
-			return NB.DecodeUInt16(info, infoOffset + P_FLAGS2) << 16;
+	private int ExtendedFlags {
+		get {
+			if (IsExtended) {
+				return NB.DecodeUInt16(info, infoOffset + P_FLAGS2) << 16;
+			}
+			return 0;
 		}
-		return 0;
 	}
 
 	private static void CheckPath(byte[] path) {

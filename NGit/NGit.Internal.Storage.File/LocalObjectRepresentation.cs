@@ -18,9 +18,7 @@ internal class LocalObjectRepresentation : StoredObjectRepresentation {
 		internal LocalObjectRepresentation_1() {
 		}
 
-		public override int GetFormat() {
-			return StoredObjectRepresentation.PACK_WHOLE;
-		}
+		public override int Format => StoredObjectRepresentation.PACK_WHOLE;
 
 		public override bool WasDeltaAttempted() {
 			return true;
@@ -63,26 +61,24 @@ internal class LocalObjectRepresentation : StoredObjectRepresentation {
 
 	private ObjectId baseId;
 
-	public override int GetWeight() {
-		return (int)JavaMath.Min(length, Integer.MAX_VALUE);
-	}
+	public override int Weight => (int)JavaMath.Min(length, Integer.MAX_VALUE);
 
-	public override ObjectId GetDeltaBase() {
-		if (baseId == null && GetFormat() == StoredObjectRepresentation.PACK_DELTA) {
-			try {
-				baseId = pack.FindObjectForOffset(baseOffset);
+	public override ObjectId DeltaBase {
+		get {
+			if (baseId == null && Format == StoredObjectRepresentation.PACK_DELTA) {
+				try {
+					baseId = pack.FindObjectForOffset(baseOffset);
+				}
+				catch (System.IO.IOException error) {
+					return null;
+				}
 			}
-			catch (System.IO.IOException error) {
-				return null;
-			}
+			return baseId;
 		}
-		return baseId;
 	}
 
 	internal sealed class Delta : LocalObjectRepresentation {
-		public override int GetFormat() {
-			return StoredObjectRepresentation.PACK_DELTA;
-		}
+		public override int Format => StoredObjectRepresentation.PACK_DELTA;
 
 		public override bool WasDeltaAttempted() {
 			return true;

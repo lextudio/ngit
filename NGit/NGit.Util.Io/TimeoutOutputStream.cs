@@ -41,22 +41,23 @@ public class TimeoutOutputStream : OutputStream {
 	 *
 	 * @return number of milliseconds before aborting a write.
 	 */
-	public virtual int GetTimeout() {
-		return timeout;
-	}
-
-	/*
-	 * Set number of milliseconds before aborting a write.
-	 *
-	 * @param millis
-	 *            number of milliseconds before aborting a write. Must be &gt;
-	 *            0.
-	 */
-	public virtual void SetTimeout(int millis) {
-		if (millis < 0) {
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidTimeout, Integer.ValueOf(millis)));
+	public virtual int Timeout {
+		get {
+			return timeout;
 		}
-		timeout = millis;
+		/*
+		 * Set number of milliseconds before aborting a write.
+		 *
+		 * @param millis
+		 *            number of milliseconds before aborting a write. Must be &gt;
+		 *            0.
+		 */
+		set {
+			if (value < 0) {
+				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidTimeout, Integer.ValueOf(value)));
+			}
+			timeout = value;
+		}
 	}
 
 	public override void Write(int b) {

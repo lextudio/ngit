@@ -146,7 +146,7 @@ public class PackIndexMerger {
 		 */
 		public virtual PackIndexMerger.Builder AddMidx(MultiPackIndex.MidxIterator midx) {
 			packIndexes.Add(midx);
-			for (int i = 0; i < midx.GetPackNames().Size(); i++) {
+			for (int i = 0; i < midx.PackNames.Size(); i++) {
 				objectTypeLookups.Add(null);
 			}
 			return this;
@@ -199,7 +199,7 @@ public class PackIndexMerger {
 	 */
 	private PackIndexMerger(MultiPackIndex.MidxIterator midxIterator, List<PackIndexMerger.ObjectTypeLookup> objectTypeLookups, ProgressMonitor pm) {
 		this.midxIterator = midxIterator;
-		this.packnames = midxIterator.GetPackNames();
+		this.packnames = midxIterator.PackNames;
 		this.objectTypeLookups = objectTypeLookups;
 		objectsPerPack = new int[packnames.Size()];
 		maxOffsetPerPack = new long[packnames.Size()];
@@ -215,20 +215,20 @@ public class PackIndexMerger {
 			// If there is at least one offset value larger than 2^32-1, then
 			// the large offset chunk must exist, and offsets larger than
 			// 2^31-1 must be stored in it instead
-			if (entry.GetOffset() > LIMIT_32_BITS) {
+			if (entry.Offset > LIMIT_32_BITS) {
 				hasLargeOffsets = true;
 			}
-			if (entry.GetOffset() > LIMIT_31_BITS) {
+			if (entry.Offset > LIMIT_31_BITS) {
 				over31bits++;
 			}
 			lastSeen.FromObjectId(entry.oid);
 			objectCount++;
 			// TODO(ifrade): we can calculate the fanout table already here.
 			// It saves an iteration over all objects for only 1Kb of memory
-			int packId = entry.GetPackId();
+			int packId = entry.PackId;
 			objectsPerPack[packId]++;
-			if (entry.GetOffset() > maxOffsetPerPack[packId]) {
-				maxOffsetPerPack[packId] = entry.GetOffset();
+			if (entry.Offset > maxOffsetPerPack[packId]) {
+				maxOffsetPerPack[packId] = entry.Offset;
 			}
 			pm.Update(1);
 		}
@@ -243,9 +243,7 @@ public class PackIndexMerger {
 	 *
 	 * @return object count of the merged index
 	 */
-	public virtual int GetUniqueObjectCount() {
-		return uniqueObjectCount;
-	}
+	public virtual int UniqueObjectCount => uniqueObjectCount;
 
 	/*
 	 * If any object in any of the indexes has an offset over 2^32-1
@@ -264,9 +262,7 @@ public class PackIndexMerger {
 	 *
 	 * @return number of objects with offsets over 2^31-1
 	 */
-	internal virtual int GetOffsetsOver31BitsCount() {
-		return offsetsOver31BitsCount;
-	}
+	internal virtual int OffsetsOver31BitsCount => offsetsOver31BitsCount;
 
 	/*
 	 * Number of objects selected for the midx per pack id
@@ -274,9 +270,7 @@ public class PackIndexMerger {
 	 * @return array where position n contains the amount of objects selected
 	 *         for pack id n
 	 */
-	internal virtual int[] GetObjectsPerPack() {
-		return objectsPerPack;
-	}
+	internal virtual int[] ObjectsPerPack => objectsPerPack;
 
 	/*
 	 * List of pack names in alphabetical order.
@@ -287,9 +281,7 @@ public class PackIndexMerger {
 	 *
 	 * @return List of pack names, in the order used by the merge.
 	 */
-	internal virtual List<string> GetPackNames() {
-		return packnames;
-	}
+	internal virtual List<string> PackNames => packnames;
 
 	/*
 	 * How many packs are being merged
@@ -336,18 +328,18 @@ public class PackIndexMerger {
 		for (int i = 1; i < packnames.Size(); i++) {
 			accPackSize[i] = accPackSize[i - 1] + maxOffsetPerPack[i - 1] + 1;
 		}
-		pm.BeginTask("Converting midx to ObjectsToPack", GetUniqueObjectCount());
-		List<ObjectToPack> result = new ArrayList<ObjectToPack>(GetUniqueObjectCount());
+		pm.BeginTask("Converting midx to ObjectsToPack", UniqueObjectCount);
+		List<ObjectToPack> result = new ArrayList<ObjectToPack>(UniqueObjectCount);
 		MultiPackIndex.MidxIterator it = BySha1Iterator();
 		while (it.HasNext()) {
 			MultiPackIndex.MutableEntry entry = it.Next();
-			PackIndexMerger.ObjectTypeLookup lookup = objectTypeLookups.Get(entry.GetPackId());
+			PackIndexMerger.ObjectTypeLookup lookup = objectTypeLookups.Get(entry.PackId);
 			if (lookup == null) {
-				throw new System.InvalidOperationException("No ObjectTypeLookup provided for pack " + packnames.Get(entry.GetPackId()));
+				throw new System.InvalidOperationException("No ObjectTypeLookup provided for pack " + packnames.Get(entry.PackId));
 			}
-			int objectType = lookup.GetObjectType(entry.GetOffset());
-			ObjectToPack o = new ObjectToPack(entry.GetObjectId().ToObjectId(), objectType);
-			o.SetOffset(accPackSize[entry.GetPackId()] + entry.GetOffset());
+			int objectType = lookup.GetObjectType(entry.Offset);
+			ObjectToPack o = new ObjectToPack(entry.ObjectId.ToObjectId(), objectType);
+			o.Offset = accPackSize[entry.PackId] + entry.Offset;
 			result.Add(o);
 			byId.Add<ObjectToPack>(o);
 			pm.Update(1);
@@ -375,9 +367,9 @@ public class PackIndexMerger {
 			for (int i = 0; i < size; i++) {
 				int idx = (cursor + i) % size;
 				PackedObjectInfo obj = objects.Get(idx);
-				if (obj.GetOffset() == offset) {
+				if (obj.Offset == offset) {
 					cursor = (idx + 1) % size;
-					return obj.GetType();
+					return obj.Type;
 				}
 			}
 			throw new System.ArgumentException("No object found at offset " + offset);

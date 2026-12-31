@@ -24,7 +24,7 @@ public class PatchIdDiffFormatter : DiffFormatter {
 	 * Initialize a formatter to compute a patch id.
 	 */
 	public PatchIdDiffFormatter() : base(new DigestOutputStream(NullOutputStream.INSTANCE, Constants.NewMessageDigest())) {
-		digest = ((DigestOutputStream)GetOutputStream()).GetMessageDigest();
+		digest = ((DigestOutputStream)OutputStream).GetMessageDigest();
 	}
 
 	/*
@@ -32,15 +32,13 @@ public class PatchIdDiffFormatter : DiffFormatter {
 	 *
 	 * @return the patch id calculated for the provided diff.
 	 */
-	public virtual ObjectId GetCalulatedPatchId() {
-		return ObjectId.FromRaw(digest.Digest());
-	}
+	public virtual ObjectId CalulatedPatchId => ObjectId.FromRaw(digest.Digest());
 
 	protected internal override void WriteHunkHeader(int aStartLine, int aEndLine, int bStartLine, int bEndLine, string funcName) {
 		// The hunk header is not taken into account for patch id calculation
 	}
 
-	protected internal override void FormatIndexLine(OutputStream o, DiffEntry ent) {
+	protected internal override void FormatIndexLine(global::Sharpen.OutputStream o, DiffEntry ent) {
 		// The index line is not taken into account for patch id calculation
 	}
 }

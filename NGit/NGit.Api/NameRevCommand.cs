@@ -17,7 +17,6 @@ using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
 using Ref = NGit.Ref;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
@@ -85,7 +84,7 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal NameRevCommand(Repository repo) : base(repo) {
+	protected internal NameRevCommand(global::NGit.Repository repo) : base(repo) {
 		mergeCost = MERGE_COST;
 		prefixes = new ArrayList<string>(2);
 		revs = new ArrayList<ObjectId>(2);
@@ -108,10 +107,10 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 				if (c == null) {
 					break;
 				}
-				if (c.GetCommitTime() < cutoff) {
+				if (c.CommitTime < cutoff) {
 					continue;
 				}
-				for (int i = 0; i < c.GetParentCount(); i++) {
+				for (int i = 0; i < c.ParentCount; i++) {
 					NameRevCommand.NameRevCommit p = (NameRevCommand.NameRevCommit)walk.ParseCommit(c.GetParent(i));
 					long cost = c.cost + (i > 0 ? mergeCost : 1);
 					if (p.tip == null || Compare(c.tip, cost, p.tip, p.cost) < 0) {
@@ -241,8 +240,8 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 			refs = new ArrayList<Ref>();
 		}
 		try {
-			foreach (Ref @ref in repo.GetRefDatabase().GetRefsByPrefix(Constants.R_TAGS)) {
-				ObjectId id = @ref.GetObjectId();
+			foreach (Ref @ref in repo.RefDatabase.GetRefsByPrefix(Constants.R_TAGS)) {
+				ObjectId id = @ref.ObjectId;
 				if (id != null && (walk.ParseAny(id) is RevTag)) {
 					AddRef(@ref);
 				}
@@ -291,31 +290,31 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 	}
 
 	private void AddPrefix(string prefix, Map<ObjectId, string> nonCommits, FIFORevQueue pending) {
-		foreach (Ref @ref in repo.GetRefDatabase().GetRefsByPrefix(prefix)) {
+		foreach (Ref @ref in repo.RefDatabase.GetRefsByPrefix(prefix)) {
 			AddRef(@ref, nonCommits, pending);
 		}
 	}
 
 	private void AddRef(Ref @ref, Map<ObjectId, string> nonCommits, FIFORevQueue pending) {
-		if (@ref.GetObjectId() == null) {
+		if (@ref.ObjectId == null) {
 			return;
 		}
-		RevObject o = walk.ParseAny(@ref.GetObjectId());
+		RevObject o = walk.ParseAny(@ref.ObjectId);
 		while (o is RevTag) {
 			RevTag t = (RevTag)o;
-			nonCommits.Put(o, @ref.GetName());
-			o = t.GetObject();
+			nonCommits.Put(o, @ref.Name);
+			o = t.Object;
 			walk.ParseHeaders(o);
 		}
 		if (o is NameRevCommand.NameRevCommit) {
 			NameRevCommand.NameRevCommit c = (NameRevCommand.NameRevCommit)o;
 			if (c.tip == null) {
-				c.tip = @ref.GetName();
+				c.tip = @ref.Name;
 			}
 			pending.Add(c);
 		}
 		else if (!nonCommits.ContainsKey(o)) {
-			nonCommits.Put(o, @ref.GetName());
+			nonCommits.Put(o, @ref.Name);
 		}
 	}
 
@@ -324,13 +323,13 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 		foreach (ObjectId id in revs) {
 			RevObject o = walk.ParseAny(id);
 			while (o is RevTag) {
-				o = ((RevTag)o).GetObject();
+				o = ((RevTag)o).Object;
 				walk.ParseHeaders(o);
 			}
 			if (o is RevCommit) {
 				RevCommit c = (RevCommit)o;
-				if (c.GetCommitTime() < min) {
-					min = c.GetCommitTime();
+				if (c.CommitTime < min) {
+					min = c.CommitTime;
 				}
 			}
 		}
@@ -372,7 +371,7 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 	}
 
 	internal sealed class RevWalk_1 : RevWalk {
-		internal RevWalk_1(NameRevCommand outer_, Repository base0_) : base(base0_) {
+		internal RevWalk_1(NameRevCommand outer_, global::NGit.Repository base0_) : base(base0_) {
 			this.outer_ = outer_;
 		}
 

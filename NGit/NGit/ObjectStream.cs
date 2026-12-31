@@ -20,14 +20,14 @@ public abstract class ObjectStream : InputStream {
 	 *
 	 * @return Git object type, see {@link Constants}.
 	 */
-	public abstract int GetType();
+	public abstract int Type { get; }
 
 	/*
 	 * Get total size of object in bytes
 	 *
 	 * @return total size of object in bytes
 	 */
-	public abstract long GetSize();
+	public abstract long Size { get; }
 
 	/*
 	 * Simple stream around the cached byte array created by a loader.
@@ -51,7 +51,7 @@ public abstract class ObjectStream : InputStream {
 		 * @param loader
 		 *            the loader.
 		 */
-		public SmallStream(ObjectLoader loader) : this(loader.GetType(), loader.GetCachedBytes()) {
+		public SmallStream(ObjectLoader loader) : this(loader.Type, loader.CachedBytes) {
 		}
 
 		/*
@@ -67,13 +67,9 @@ public abstract class ObjectStream : InputStream {
 			this.data = data;
 		}
 
-		public override int GetType() {
-			return type;
-		}
+		public override int Type => type;
 
-		public override long GetSize() {
-			return data.Length;
-		}
+		public override long Size => data.Length;
 
 		public override int Available() {
 			return data.Length - ptr;
@@ -146,13 +142,9 @@ public abstract class ObjectStream : InputStream {
 			this.@in = @in;
 		}
 
-		public override int GetType() {
-			return type;
-		}
+		public override int Type => type;
 
-		public override long GetSize() {
-			return size;
-		}
+		public override long Size => size;
 
 		public override int Available() {
 			return @in.Available();

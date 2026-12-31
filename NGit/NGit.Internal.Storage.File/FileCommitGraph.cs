@@ -56,14 +56,14 @@ public class FileCommitGraph {
 					// Another thread did the scan for us, while we
 					// were blocked on the monitor above.
 					//
-					return o.GetCommitGraph();
+					return o.CommitGraph;
 				}
 				n = o.Refresh();
 				if (n == o) {
-					return n.GetCommitGraph();
+					return n.CommitGraph;
 				}
 			} while (!baseGraph.CompareAndSet(o, n));
-			return n.GetCommitGraph();
+			return n.CommitGraph;
 		}
 	}
 
@@ -72,20 +72,18 @@ public class FileCommitGraph {
 
 		internal readonly FileSnapshot snapshot;
 
-		internal readonly CommitGraph graph;
+		internal readonly global::NGit.Internal.Storage.Commitgraph.CommitGraph graph;
 
 		internal GraphSnapshot(File file) : this(file, null, null) {
 		}
 
-		internal GraphSnapshot(File file, FileSnapshot snapshot, CommitGraph graph) {
+		internal GraphSnapshot(File file, FileSnapshot snapshot, global::NGit.Internal.Storage.Commitgraph.CommitGraph graph) {
 			this.file = file;
 			this.snapshot = snapshot;
 			this.graph = graph;
 		}
 
-		internal CommitGraph GetCommitGraph() {
-			return graph;
-		}
+		internal global::NGit.Internal.Storage.Commitgraph.CommitGraph CommitGraph => graph;
 
 		internal FileCommitGraph.GraphSnapshot Refresh() {
 			if (graph == null && !file.Exists()) {
@@ -99,7 +97,7 @@ public class FileCommitGraph {
 			return new FileCommitGraph.GraphSnapshot(file, FileSnapshot.Save(file), Open(file));
 		}
 
-		internal static CommitGraph Open(File file) {
+		internal static global::NGit.Internal.Storage.Commitgraph.CommitGraph Open(File file) {
 			try {
 				return CommitGraphLoader.Open(file);
 			}

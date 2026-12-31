@@ -224,10 +224,10 @@ public class CommandLineDiffTool : Sharpen.Enum {
 		this.parameters = parameters;
 	}
 
-	internal CommandLineDiffTool(CommandLineDiffTool from) : this(from.GetPath(), from.GetParameters()) {
+	internal CommandLineDiffTool(CommandLineDiffTool from) : this(from.Path, from.Parameters) {
 	}
 
-	internal CommandLineDiffTool(string path, CommandLineDiffTool from) : this(path, from.GetParameters()) {
+	internal CommandLineDiffTool(string path, CommandLineDiffTool from) : this(path, from.Parameters) {
 	}
 
 	private readonly string path;
@@ -239,16 +239,12 @@ public class CommandLineDiffTool : Sharpen.Enum {
 	 *
 	 * @return path
 	 */
-	public virtual string GetPath() {
-		return path;
-	}
+	public virtual string Path => path;
 
 	/*
 	 * Get parameters
 	 *
 	 * @return parameters as one string
 	 */
-	public virtual string GetParameters() {
-		return parameters;
-	}
+	public virtual string Parameters => parameters;
 }

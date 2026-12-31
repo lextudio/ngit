@@ -75,13 +75,13 @@ public class FilteredRenameDetector {
 		}
 		Set<string> paths = new HashSet<string>(pathFilters.Size());
 		foreach (PathFilter pathFilter in pathFilters) {
-			paths.Add(pathFilter.GetPath());
+			paths.Add(pathFilter.Path);
 		}
 		List<DiffEntry> filtered = new ArrayList<DiffEntry>();
 		// For new path: skip ADD's that don't match given paths
 		foreach (DiffEntry diff in changes) {
 			DiffEntry.ChangeType changeType = diff.GetChangeType();
-			if (changeType != DiffEntry.ChangeType.ADD || paths.Contains(diff.GetNewPath())) {
+			if (changeType != DiffEntry.ChangeType.ADD || paths.Contains(diff.NewPath)) {
 				filtered.Add(diff);
 			}
 		}
@@ -92,7 +92,7 @@ public class FilteredRenameDetector {
 		// For old path: skip DELETE's that don't match given paths
 		foreach (DiffEntry diff in changes) {
 			DiffEntry.ChangeType changeType = diff.GetChangeType();
-			if (changeType != DiffEntry.ChangeType.DELETE || paths.Contains(diff.GetOldPath())) {
+			if (changeType != DiffEntry.ChangeType.DELETE || paths.Contains(diff.OldPath)) {
 				filtered.Add(diff);
 			}
 		}
@@ -101,12 +101,12 @@ public class FilteredRenameDetector {
 		List<DiffEntry> targetChanges = renameDetector.Compute();
 		List<DiffEntry> result = new ArrayList<DiffEntry>();
 		foreach (DiffEntry sourceChange in sourceChanges) {
-			if (paths.Contains(sourceChange.GetNewPath())) {
+			if (paths.Contains(sourceChange.NewPath)) {
 				result.Add(sourceChange);
 			}
 		}
 		foreach (DiffEntry targetChange in targetChanges) {
-			if (paths.Contains(targetChange.GetOldPath())) {
+			if (paths.Contains(targetChange.OldPath)) {
 				result.Add(targetChange);
 			}
 		}

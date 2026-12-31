@@ -35,9 +35,7 @@ public class BuiltinLFS : LfsFactory {
 		LfsFactory.SetInstance(new BuiltinLFS());
 	}
 
-	public override bool IsAvailable() {
-		return true;
-	}
+	public override bool IsAvailable => true;
 
 	public override ObjectLoader ApplySmudgeFilter(Repository db, ObjectLoader loader, Attribute attribute) {
 		if (IsEnabled(db) && (attribute == null || IsEnabled(db, attribute))) {
@@ -91,10 +89,8 @@ public class BuiltinLFS : LfsFactory {
 		if (attribute == null) {
 			return false;
 		}
-		return IsEnabled(db) && ConfigConstants.CONFIG_SECTION_LFS.Equals(attribute.GetValue());
+		return IsEnabled(db) && ConfigConstants.CONFIG_SECTION_LFS.Equals(attribute.Value);
 	}
 
-	public override LfsFactory.LfsInstallCommand GetInstallCommand() {
-		return new InstallBuiltinLfsCommand();
-	}
+	public override LfsFactory.LfsInstallCommand InstallCommand => new InstallBuiltinLfsCommand();
 }

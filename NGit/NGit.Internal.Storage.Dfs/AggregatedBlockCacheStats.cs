@@ -29,67 +29,77 @@ internal class AggregatedBlockCacheStats : DfsBlockCacheTable.BlockCacheStats {
 		this.blockCacheStats = blockCacheStats;
 	}
 
-	public virtual string GetName() {
-		return (typeof(AggregatedBlockCacheStats)).GetName();
-	}
+	public virtual string Name => (typeof(AggregatedBlockCacheStats)).GetName();
 
-	public virtual long[] GetCurrentSize() {
-		long[] sums = EmptyPackStats();
-		foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
-			sums = Add(sums, blockCacheStatsEntry.GetCurrentSize());
-		}
-		return sums;
-	}
-
-	public virtual long[] GetHitCount() {
-		long[] sums = EmptyPackStats();
-		foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
-			sums = Add(sums, blockCacheStatsEntry.GetHitCount());
-		}
-		return sums;
-	}
-
-	public virtual long[] GetMissCount() {
-		long[] sums = EmptyPackStats();
-		foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
-			sums = Add(sums, blockCacheStatsEntry.GetMissCount());
-		}
-		return sums;
-	}
-
-	public virtual long[] GetTotalRequestCount() {
-		long[] sums = EmptyPackStats();
-		foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
-			sums = Add(sums, blockCacheStatsEntry.GetTotalRequestCount());
-		}
-		return sums;
-	}
-
-	public virtual long[] GetHitRatio() {
-		long[] hit = GetHitCount();
-		long[] miss = GetMissCount();
-		long[] ratio = new long[JavaMath.Max(hit.Length, miss.Length)];
-		for (int i = 0; i < ratio.Length; i++) {
-			if (i >= hit.Length) {
-				ratio[i] = 0;
+	public virtual long[] CurrentSize {
+		get {
+			long[] sums = EmptyPackStats();
+			foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
+				sums = Add(sums, blockCacheStatsEntry.CurrentSize);
 			}
-			else if (i >= miss.Length) {
-				ratio[i] = 100;
-			}
-			else {
-				long total = hit[i] + miss[i];
-				ratio[i] = total == 0 ? 0 : hit[i] * 100 / total;
-			}
+			return sums;
 		}
-		return ratio;
 	}
 
-	public virtual long[] GetEvictions() {
-		long[] sums = EmptyPackStats();
-		foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
-			sums = Add(sums, blockCacheStatsEntry.GetEvictions());
+	public virtual long[] HitCount {
+		get {
+			long[] sums = EmptyPackStats();
+			foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
+				sums = Add(sums, blockCacheStatsEntry.HitCount);
+			}
+			return sums;
 		}
-		return sums;
+	}
+
+	public virtual long[] MissCount {
+		get {
+			long[] sums = EmptyPackStats();
+			foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
+				sums = Add(sums, blockCacheStatsEntry.MissCount);
+			}
+			return sums;
+		}
+	}
+
+	public virtual long[] TotalRequestCount {
+		get {
+			long[] sums = EmptyPackStats();
+			foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
+				sums = Add(sums, blockCacheStatsEntry.TotalRequestCount);
+			}
+			return sums;
+		}
+	}
+
+	public virtual long[] HitRatio {
+		get {
+			long[] hit = HitCount;
+			long[] miss = MissCount;
+			long[] ratio = new long[JavaMath.Max(hit.Length, miss.Length)];
+			for (int i = 0; i < ratio.Length; i++) {
+				if (i >= hit.Length) {
+					ratio[i] = 0;
+				}
+				else if (i >= miss.Length) {
+					ratio[i] = 100;
+				}
+				else {
+					long total = hit[i] + miss[i];
+					ratio[i] = total == 0 ? 0 : hit[i] * 100 / total;
+				}
+			}
+			return ratio;
+		}
+	}
+
+	public virtual long[] Evictions {
+		get {
+			long[] sums = EmptyPackStats();
+			foreach (DfsBlockCacheTable.BlockCacheStats blockCacheStatsEntry in blockCacheStats) {
+				sums = Add(sums, blockCacheStatsEntry.Evictions);
+			}
+			return sums;
+		}
 	}
 
 	private static long[] EmptyPackStats() {

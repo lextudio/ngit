@@ -44,7 +44,7 @@ internal class TopoSortGenerator : Generator {
 			if (c == null) {
 				break;
 			}
-			foreach (RevCommit p in c.GetParents()) {
+			foreach (RevCommit p in c.Parents) {
 				if (!p.Has(RevFlag.UNSHALLOW)) {
 					p.inDegree++;
 				}
@@ -80,7 +80,7 @@ internal class TopoSortGenerator : Generator {
 			// All of our children have already produced,
 			// so it is OK for us to produce now as well.
 			//
-			foreach (RevCommit p in c.GetParents()) {
+			foreach (RevCommit p in c.Parents) {
 				if (--p.inDegree == 0 && (p.flags & TOPO_DELAY) != 0) {
 					// This parent tried to come before us, but we are
 					// his last child. unpop the parent so it goes right

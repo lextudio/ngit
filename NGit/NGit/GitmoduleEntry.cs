@@ -42,16 +42,12 @@ public sealed class GitmoduleEntry {
 	 *
 	 * @return Id of a .gitmodules file found in the pack
 	 */
-	public AnyObjectId GetBlobId() {
-		return blobId;
-	}
+	public AnyObjectId BlobId => blobId;
 
 	/*
 	 * Get Id of a tree object where the .gitmodules file was found
 	 *
 	 * @return Id of a tree object where the .gitmodules file was found
 	 */
-	public AnyObjectId GetTreeId() {
-		return treeId;
-	}
+	public AnyObjectId TreeId => treeId;
 }

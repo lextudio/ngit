@@ -55,14 +55,14 @@ using RevWalk = NGit.Revwalk.RevWalk;
  */
 public abstract class AbstractAdvertiseRefsHook : AdvertiseRefsHook {
 	public virtual void AdvertiseRefs(UploadPack uploadPack) {
-		uploadPack.SetAdvertisedRefs(GetAdvertisedRefs(uploadPack.GetRepository(), uploadPack.GetRevWalk()));
+		uploadPack.SetAdvertisedRefs(GetAdvertisedRefs(uploadPack.Repository, uploadPack.RevWalk));
 	}
 
 	/*
 	 */
 	public virtual void AdvertiseRefs(ReceivePack receivePack) {
-		Map<string, Ref> refs = GetAdvertisedRefs(receivePack.GetRepository(), receivePack.GetRevWalk());
-		Set<ObjectId> haves = GetAdvertisedHaves(receivePack.GetRepository(), receivePack.GetRevWalk());
+		Map<string, Ref> refs = GetAdvertisedRefs(receivePack.Repository, receivePack.RevWalk);
+		Set<ObjectId> haves = GetAdvertisedHaves(receivePack.Repository, receivePack.RevWalk);
 		receivePack.SetAdvertisedRefs(refs, haves);
 	}
 

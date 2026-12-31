@@ -50,7 +50,5 @@ public class InvalidPatternException : System.Exception {
 	 *
 	 * @return the invalid pattern.
 	 */
-	public virtual string GetPattern() {
-		return pattern;
-	}
+	public virtual string Pattern => pattern;
 }

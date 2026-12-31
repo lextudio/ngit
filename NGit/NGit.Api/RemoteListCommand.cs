@@ -12,7 +12,6 @@ namespace NGit.Api;
 using Sharpen;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using RemoteConfig = NGit.Transport.RemoteConfig;
-using Repository = NGit.Repository;
 
 /*
  * Used to obtain the list of remotes.
@@ -34,7 +33,7 @@ public class RemoteListCommand : GitCommand<List<RemoteConfig>> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal RemoteListCommand(Repository repo) : base(repo) {
+	protected internal RemoteListCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*

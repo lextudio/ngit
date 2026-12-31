@@ -131,9 +131,7 @@ public class AttributesRule {
 	 * @return {@code true} if the pattern should match directories only
 	 * @since 4.3
 	 */
-	public virtual bool IsDirOnly() {
-		return dirOnly;
-	}
+	public virtual bool IsDirOnly => dirOnly;
 
 	/*
 	 * Return the attributes.
@@ -141,9 +139,7 @@ public class AttributesRule {
 	 * @return an unmodifiable list of attributes (never returns
 	 *         <code>null</code>)
 	 */
-	public virtual List<Attribute> GetAttributes() {
-		return Collections.UnmodifiableList<Attribute>(attributes);
-	}
+	public virtual List<Attribute> Attributes => Collections.UnmodifiableList<Attribute>(attributes);
 
 	/*
 	 * Whether the pattern is only a file name and not a path
@@ -151,9 +147,7 @@ public class AttributesRule {
 	 * @return <code>true</code> if the pattern is just a file name and not a
 	 *         path
 	 */
-	public virtual bool IsNameOnly() {
-		return nameOnly;
-	}
+	public virtual bool IsNameOnly => nameOnly;
 
 	/*
 	 * Get the pattern
@@ -161,9 +155,7 @@ public class AttributesRule {
 	 * @return The blob pattern to be used as a matcher (never returns
 	 *         <code>null</code>)
 	 */
-	public virtual string GetPattern() {
-		return pattern;
-	}
+	public virtual string Pattern => pattern;
 
 	/*
 	 * Returns <code>true</code> if a match was made.

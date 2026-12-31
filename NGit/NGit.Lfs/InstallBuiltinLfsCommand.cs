@@ -50,7 +50,7 @@ public class InstallBuiltinLfsCommand : LfsFactory.LfsInstallCommand {
 		StoredConfig cfg = null;
 		if (repository == null) {
 			try {
-				cfg = SystemReader.GetInstance().GetUserConfig();
+				cfg = SystemReader.GetInstance().UserConfig;
 			}
 			catch (ConfigInvalidException e) {
 				throw new InvalidConfigurationException(e.Message, e);
@@ -66,7 +66,7 @@ public class InstallBuiltinLfsCommand : LfsFactory.LfsInstallCommand {
 		// and/or works here (yet).
 		ProcessBuilder builder = FS.DETECTED.RunInShell("git", repository == null ? ARGS_USER : ARGS_LOCAL);
 		if (repository != null) {
-			builder.Directory(repository.IsBare() ? repository.GetDirectory() : repository.GetWorkTree());
+			builder.Directory(repository.IsBare ? repository.Directory : repository.WorkTree);
 		}
 		FS.DETECTED.RunProcess(builder, null, null, (string)(null));
 		return null;

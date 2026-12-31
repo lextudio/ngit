@@ -30,7 +30,7 @@ public class TranslationBundleLoadingException : TranslationBundleException {
 	 *            {@link java.util.ResourceBundle#getBundle(String, Locale)}
 	 *            method.
 	 */
-	public TranslationBundleLoadingException(System.Type bundleClass, Locale locale, System.Exception cause) : base("Loading of translation bundle failed for [" + bundleClass.GetName() + ", " + locale.ToString() + "]", bundleClass, locale, cause) {
+	public TranslationBundleLoadingException(System.Type bundleClass, global::Sharpen.Locale locale, System.Exception cause) : base("Loading of translation bundle failed for [" + bundleClass.GetName() + ", " + locale.ToString() + "]", bundleClass, locale, cause) {
 		//$NON-NLS-1$
 		//$NON-NLS-1$ //$NON-NLS-2$
 	}

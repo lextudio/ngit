@@ -58,14 +58,14 @@ public class PathSuffixFilter : TreeFilter {
 	}
 
 	public override bool Include(TreeWalk walker) {
-		if (walker.IsSubtree()) {
+		if (walker.IsSubtree) {
 			return true;
 		}
 		return walker.IsPathSuffix(pathRaw, pathRaw.Length);
 	}
 
 	public override int MatchFilter(TreeWalk walker) {
-		if (walker.IsSubtree()) {
+		if (walker.IsSubtree) {
 			return -1;
 		}
 		return base.MatchFilter(walker);

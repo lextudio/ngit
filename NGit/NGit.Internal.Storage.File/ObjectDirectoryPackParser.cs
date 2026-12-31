@@ -84,16 +84,16 @@ public class ObjectDirectoryPackParser : PackParser {
 	private Deflater def;
 
 	/* The pack that was created, if parsing was successful. */
-	private Pack newPack;
+	private global::NGit.Internal.Storage.File.Pack newPack;
 
 	private PackConfig pconfig;
 
 	internal ObjectDirectoryPackParser(FileObjectDatabase odb, InputStream src) : base(odb, src) {
 		this.db = odb;
-		this.pconfig = new PackConfig(odb.GetConfig());
+		this.pconfig = new PackConfig(odb.Config);
 		this.crc = new CRC32();
 		this.tailDigest = Constants.NewMessageDigest();
-		indexVersion = db.GetConfig().Get<CoreConfig>(CoreConfig.KEY).GetPackIndexVersion();
+		indexVersion = db.Config.Get<CoreConfig>(CoreConfig.KEY).PackIndexVersion;
 	}
 
 	/*
@@ -130,30 +130,30 @@ public class ObjectDirectoryPackParser : PackParser {
 	 *
 	 * @return the imported PackFile, if parsing was successful.
 	 */
-	public virtual Pack GetPack() {
-		return newPack;
-	}
+	public virtual global::NGit.Internal.Storage.File.Pack Pack => newPack;
 
-	public override long GetPackSize() {
-		if (newPack == null) {
-			return base.GetPackSize();
+	public override long PackSize {
+		get {
+			if (newPack == null) {
+				return base.PackSize;
+			}
+			File pack = newPack.PackFile;
+			long size = pack.Length();
+			string p = pack.GetAbsolutePath();
+			string i = p.SubstringTo(0, p.Length - ".pack".Length) + ".idx";
+			//$NON-NLS-1$ //$NON-NLS-2$
+			File idx = new File(i);
+			if (idx.IsFile()) {
+				size += idx.Length();
+			}
+			return size;
 		}
-		File pack = newPack.GetPackFile();
-		long size = pack.Length();
-		string p = pack.GetAbsolutePath();
-		string i = p.SubstringTo(0, p.Length - ".pack".Length) + ".idx";
-		//$NON-NLS-1$ //$NON-NLS-2$
-		File idx = new File(i);
-		if (idx.IsFile()) {
-			size += idx.Length();
-		}
-		return size;
 	}
 
 	public override PackLock Parse(ProgressMonitor receiving, ProgressMonitor resolving) {
-		tmpPack = File.CreateTempFile("incoming_", ".pack", db.GetDirectory());
+		tmpPack = File.CreateTempFile("incoming_", ".pack", db.Directory);
 		//$NON-NLS-1$ //$NON-NLS-2$
-		tmpIdx = new File(db.GetDirectory(), BaseName(tmpPack) + ".idx");
+		tmpIdx = new File(db.Directory, BaseName(tmpPack) + ".idx");
 		//$NON-NLS-1$
 		try {
 			@out = new RandomAccessFile(tmpPack, "rw");
@@ -166,12 +166,12 @@ public class ObjectDirectoryPackParser : PackParser {
 			WriteIdx();
 			tmpPack.SetReadOnly();
 			tmpIdx.SetReadOnly();
-			if (pconfig.IsWriteObjSizeIndex()) {
-				tmpObjectSizeIndex = new File(db.GetDirectory(), BaseName(tmpPack) + PackExt.OBJECT_SIZE_INDEX.GetExtension());
-				WriteObjectSizeIndex(pconfig.GetMinBytesForObjSizeIndex());
+			if (pconfig.IsWriteObjSizeIndex) {
+				tmpObjectSizeIndex = new File(db.Directory, BaseName(tmpPack) + PackExt.OBJECT_SIZE_INDEX.Extension);
+				WriteObjectSizeIndex(pconfig.MinBytesForObjSizeIndex);
 				tmpObjectSizeIndex.SetReadOnly();
 			}
-			return RenameAndOpenPack(GetLockMessage());
+			return RenameAndOpenPack(LockMessage);
 		}
 		finally {
 			if (def != null) {
@@ -198,7 +198,7 @@ public class ObjectDirectoryPackParser : PackParser {
 	}
 
 	protected internal override void OnEndWholeObject(PackedObjectInfo info) {
-		info.SetCRC((int)crc.GetValue());
+		info.CRC = (int)crc.GetValue();
 	}
 
 	protected internal override void OnBeginOfsDelta(long streamPosition, long baseStreamPosition, long inflatedSize) {
@@ -211,7 +211,7 @@ public class ObjectDirectoryPackParser : PackParser {
 
 	protected internal override PackParser.UnresolvedDelta OnEndDelta() {
 		PackParser.UnresolvedDelta delta = new PackParser.UnresolvedDelta();
-		delta.SetCRC((int)crc.GetValue());
+		delta.CRC = (int)crc.GetValue();
 		return delta;
 	}
 
@@ -239,13 +239,13 @@ public class ObjectDirectoryPackParser : PackParser {
 	}
 
 	protected internal override PackParser.ObjectTypeAndSize SeekDatabase(PackParser.UnresolvedDelta delta, PackParser.ObjectTypeAndSize info) {
-		@out.Seek(delta.GetOffset());
+		@out.Seek(delta.Offset);
 		crc.Reset();
 		return ReadObjectHeader(info);
 	}
 
 	protected internal override PackParser.ObjectTypeAndSize SeekDatabase(PackedObjectInfo obj, PackParser.ObjectTypeAndSize info) {
-		@out.Seek(obj.GetOffset());
+		@out.Seek(obj.Offset);
 		crc.Reset();
 		return ReadObjectHeader(info);
 	}
@@ -276,7 +276,7 @@ public class ObjectDirectoryPackParser : PackParser {
 	}
 
 	protected internal override bool OnAppendBase(int typeCode, byte[] data, PackedObjectInfo info) {
-		info.SetOffset(packEnd);
+		info.Offset = packEnd;
 		byte[] buf = Buffer();
 		int sz = data.Length;
 		int len = 0;
@@ -308,7 +308,7 @@ public class ObjectDirectoryPackParser : PackParser {
 			@out.Write(buf, 0, len);
 			packEnd += len;
 		}
-		info.SetCRC((int)crc.GetValue());
+		info.CRC = (int)crc.GetValue();
 		return true;
 	}
 
@@ -322,7 +322,7 @@ public class ObjectDirectoryPackParser : PackParser {
 		@out.ReadFully(buf, 0, 12);
 		origDigest.Update(buf, 0, 12);
 		origRemaining -= 12;
-		NB.EncodeInt32(buf, 8, GetObjectCount());
+		NB.EncodeInt32(buf, 8, ObjectCount);
 		@out.Seek(0);
 		@out.Write(buf, 0, 12);
 		packDigest.Update(buf, 0, 12);
@@ -376,23 +376,23 @@ public class ObjectDirectoryPackParser : PackParser {
 	}
 
 	private PackLock RenameAndOpenPack(string lockMessage) {
-		if (!keepEmpty && GetObjectCount() == 0) {
+		if (!keepEmpty && ObjectCount == 0) {
 			CleanupTemporaryFiles();
 			return null;
 		}
 		MessageDigest d = Constants.NewMessageDigest();
 		byte[] oeBytes = new byte[Constants.OBJECT_ID_LENGTH];
-		for (int i = 0; i < GetObjectCount(); i++) {
+		for (int i = 0; i < ObjectCount; i++) {
 			PackedObjectInfo oe = GetObject(i);
 			oe.CopyRawTo(oeBytes, 0);
 			d.Update(oeBytes);
 		}
 		ObjectId id = ObjectId.FromRaw(d.Digest());
-		File packDir = new File(db.GetDirectory(), "pack");
+		File packDir = new File(db.Directory, "pack");
 		//$NON-NLS-1$
 		PackFile finalPack = new PackFile(packDir, id, PackExt.PACK);
 		PackFile finalIdx = finalPack.Create(PackExt.INDEX);
-		PackLockImpl keep = new PackLockImpl(finalPack, db.GetFS());
+		PackLockImpl keep = new PackLockImpl(finalPack, db.FS);
 		if (!packDir.Exists() && !packDir.Mkdir() && !packDir.Exists()) {
 			// The objects/pack directory isn't present, and we are unable
 			// to create it. There is no way to move this pack in.
@@ -439,7 +439,7 @@ public class ObjectDirectoryPackParser : PackParser {
 			}
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotMoveIndexTo, finalIdx), e);
 		}
-		if (pconfig.IsWriteObjSizeIndex() && tmpObjectSizeIndex != null) {
+		if (pconfig.IsWriteObjSizeIndex && tmpObjectSizeIndex != null) {
 			PackFile finalObjectSizeIndex = finalPack.Create(PackExt.OBJECT_SIZE_INDEX);
 			try {
 				FileUtils.Rename(tmpObjectSizeIndex, finalObjectSizeIndex, StandardCopyOption.ATOMIC_MOVE);

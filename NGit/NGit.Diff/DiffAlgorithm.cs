@@ -95,7 +95,7 @@ public abstract class DiffAlgorithm {
 			return EditList.Singleton(region);
 		case 2 /* REPLACE */:
 			{
-				if (region.GetLengthA() == 1 && region.GetLengthB() == 1) {
+				if (region.LengthA == 1 && region.LengthB == 1) {
 					return EditList.Singleton(region);
 				}
 				SubsequenceComparator<S> cs = new SubsequenceComparator<S>(cmp);

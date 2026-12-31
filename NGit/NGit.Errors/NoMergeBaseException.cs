@@ -87,7 +87,5 @@ public class NoMergeBaseException : System.IO.IOException {
 	 *
 	 * @return the reason why no merge base could be found
 	 */
-	public virtual NoMergeBaseException.MergeBaseFailureReason GetReason() {
-		return reason;
-	}
+	public virtual NoMergeBaseException.MergeBaseFailureReason Reason => reason;
 }

@@ -146,9 +146,9 @@ internal class BundleFetchConnection : BaseFetchConnection {
 			using (ObjectInserter ins = transport.local.NewObjectInserter())
 			{
 				PackParser parser = ins.NewPackParser(bin);
-				parser.SetAllowThin(true);
-				parser.SetObjectChecker(transport.GetObjectChecker());
-				parser.SetLockMessage(lockMessage);
+				parser.AllowThin = true;
+				parser.SetObjectChecker(transport.ObjectChecker);
+				parser.LockMessage = lockMessage;
 				packLock = parser.Parse(NullProgressMonitor.INSTANCE);
 				ins.Flush();
 			}
@@ -167,11 +167,13 @@ internal class BundleFetchConnection : BaseFetchConnection {
 		lockMessage = message;
 	}
 
-	public override Collection<PackLock> GetPackLocks() {
-		if (packLock != null) {
-			return Collections.Singleton<PackLock>(packLock);
+	public override Collection<PackLock> PackLocks {
+		get {
+			if (packLock != null) {
+				return Collections.Singleton<PackLock>(packLock);
+			}
+			return Collections.EmptyList<PackLock>();
 		}
-		return Collections.EmptyList<PackLock>();
 	}
 
 	private void VerifyPrerequisites() {
@@ -207,14 +209,14 @@ internal class BundleFetchConnection : BaseFetchConnection {
 			}
 			List<Ref> localRefs;
 			try {
-				localRefs = transport.local.GetRefDatabase().GetRefs();
+				localRefs = transport.local.RefDatabase.GetRefs();
 			}
 			catch (System.IO.IOException e) {
 				throw new TransportException(transport.uri, e.Message, e);
 			}
 			foreach (Ref r in localRefs) {
 				try {
-					rw.MarkStart(rw.ParseCommit(r.GetObjectId()));
+					rw.MarkStart(rw.ParseCommit(r.ObjectId));
 				}
 				catch (System.IO.IOException readError) {
 					// If we cannot read the value of the ref skip it.

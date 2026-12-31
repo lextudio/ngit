@@ -10,7 +10,6 @@
 namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
-using ReflogEntry = NGit.ReflogEntry;
 
 /*
  * Iterator over logs inside a
@@ -31,21 +30,21 @@ public abstract class LogCursor : AutoCloseable {
 	 *
 	 * @return name of the current reference.
 	 */
-	public abstract string GetRefName();
+	public abstract string RefName { get; }
 
 	/*
 	 * Get identifier of the transaction that created the log record.
 	 *
 	 * @return identifier of the transaction that created the log record.
 	 */
-	public abstract long GetUpdateIndex();
+	public abstract long UpdateIndex { get; }
 
 	/*
 	 * Get current log entry.
 	 *
 	 * @return current log entry. Maybe null if we are producing deletions.
 	 */
-	public abstract ReflogEntry GetReflogEntry();
+	public abstract global::NGit.ReflogEntry ReflogEntry { get; }
 
 	public abstract void Close();
 }

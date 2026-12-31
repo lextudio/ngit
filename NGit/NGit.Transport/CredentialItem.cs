@@ -58,18 +58,14 @@ public abstract class CredentialItem {
 	 *
 	 * @return prompt to display to the user.
 	 */
-	public virtual string GetPromptText() {
-		return promptText;
-	}
+	public virtual string PromptText => promptText;
 
 	/*
 	 * Whether the value should be masked when entered.
 	 *
 	 * @return true if the value should be masked when entered.
 	 */
-	public virtual bool IsValueSecure() {
-		return valueSecure;
-	}
+	public virtual bool IsValueSecure => valueSecure;
 
 	/*
 	 * Clear the stored value, destroying it as much as possible.
@@ -110,9 +106,7 @@ public abstract class CredentialItem {
 		 *
 		 * @return the current value
 		 */
-		public virtual string GetValue() {
-			return value;
-		}
+		public virtual string Value => value;
 
 		/*
 		 * Set value
@@ -162,9 +156,7 @@ public abstract class CredentialItem {
 		 * @return the current value array. The actual internal array is
 		 *         returned, reducing the number of copies present in memory.
 		 */
-		public virtual char[] GetValue() {
-			return value;
-		}
+		public virtual char[] Value => value;
 
 		/*
 		 * Set the new value, clearing the old value array.
@@ -216,9 +208,7 @@ public abstract class CredentialItem {
 		 *
 		 * @return the current value
 		 */
-		public virtual bool GetValue() {
-			return value;
-		}
+		public virtual bool Value => value;
 
 		/*
 		 * Set the new value.

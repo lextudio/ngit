@@ -193,8 +193,8 @@ public class PushCertificateParser {
 	 */
 	public PushCertificateParser(Repository into, SignedPushConfig cfg) {
 		if (cfg != null) {
-			nonceSlopLimit = cfg.GetCertNonceSlopLimit();
-			nonceGenerator = cfg.GetNonceGenerator();
+			nonceSlopLimit = cfg.CertNonceSlopLimit;
+			nonceGenerator = cfg.NonceGenerator;
 		}
 		else {
 			nonceSlopLimit = 0;
@@ -286,12 +286,14 @@ public class PushCertificateParser {
 	 *         advertisement, or null if push certificates are disabled.
 	 * @since 4.0
 	 */
-	public virtual string GetAdvertiseNonce() {
-		string nonce = SentNonce();
-		if (nonce == null) {
-			return null;
+	public virtual string AdvertiseNonce {
+		get {
+			string nonce = SentNonce();
+			if (nonce == null) {
+				return null;
+			}
+			return GitProtocolConstants.CAPABILITY_PUSH_CERT + '=' + nonce;
 		}
-		return GitProtocolConstants.CAPABILITY_PUSH_CERT + '=' + nonce;
 	}
 
 	private string SentNonce() {

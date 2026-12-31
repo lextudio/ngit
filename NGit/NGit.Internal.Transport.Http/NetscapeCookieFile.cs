@@ -66,7 +66,7 @@ public sealed class NetscapeCookieFile {
 	 */
 	private const int LOCK_ACQUIRE_RETRY_SLEEP = 500;
 
-	private readonly Path path;
+	private readonly global::Sharpen.Path path;
 
 	private FileSnapshot snapshot;
 
@@ -82,10 +82,10 @@ public sealed class NetscapeCookieFile {
 	 * @param path
 	 *            where to find the cookie file
 	 */
-	public NetscapeCookieFile(Path path) : this(path, Instant.Now()) {
+	public NetscapeCookieFile(global::Sharpen.Path path) : this(path, Instant.Now()) {
 	}
 
-	internal NetscapeCookieFile(Path path, Instant createdAt) {
+	internal NetscapeCookieFile(global::Sharpen.Path path, Instant createdAt) {
 		this.path = path;
 		this.snapshot = FileSnapshot.DIRTY;
 		this.createdAt = createdAt;
@@ -96,9 +96,7 @@ public sealed class NetscapeCookieFile {
 	 *
 	 * @return the path
 	 */
-	public Path GetPath() {
-		return path;
-	}
+	public global::Sharpen.Path Path => path;
 
 	/*
 	 * Return all cookies from the underlying cookie file.
@@ -119,7 +117,7 @@ public sealed class NetscapeCookieFile {
 	public Set<HttpCookie> GetCookies(bool refresh) {
 		if (cookies == null || refresh) {
 			try {
-				byte[] @in = GetFileContentIfModified();
+				byte[] @in = FileContentIfModified;
 				Set<HttpCookie> newCookies = ParseCookieFile(@in, createdAt);
 				if (cookies != null) {
 					cookies = MergeCookies(newCookies, cookies);
@@ -236,46 +234,48 @@ public sealed class NetscapeCookieFile {
 	 * @throws IOException
 	 *             if the file is not found or cannot be read
 	 */
-	private byte[] GetFileContentIfModified() {
-		int maxStaleRetries = 5;
-		int retries = 0;
-		File file = GetPath().ToFile();
-		if (!file.Exists()) {
-			LOG.Warn(MessageFormat.Format(JGitText.Get().missingCookieFile, file.GetAbsolutePath()));
-			return new byte[0];
-		}
-		while (true) {
-			FileSnapshot oldSnapshot = snapshot;
-			FileSnapshot newSnapshot = FileSnapshot.Save(file);
-			try {
-				byte[] @in = IO.ReadFully(file);
-				byte[] newHash = Hash(@in);
-				if (Arrays.Equals(hash, newHash)) {
-					if (oldSnapshot.Equals(newSnapshot)) {
-						oldSnapshot.SetClean(newSnapshot);
+	private byte[] FileContentIfModified {
+		get {
+			int maxStaleRetries = 5;
+			int retries = 0;
+			File file = Path.ToFile();
+			if (!file.Exists()) {
+				LOG.Warn(MessageFormat.Format(JGitText.Get().missingCookieFile, file.GetAbsolutePath()));
+				return new byte[0];
+			}
+			while (true) {
+				FileSnapshot oldSnapshot = snapshot;
+				FileSnapshot newSnapshot = FileSnapshot.Save(file);
+				try {
+					byte[] @in = IO.ReadFully(file);
+					byte[] newHash = Hash(@in);
+					if (Arrays.Equals(hash, newHash)) {
+						if (oldSnapshot.Equals(newSnapshot)) {
+							oldSnapshot.SetClean(newSnapshot);
+						}
+						else {
+							snapshot = newSnapshot;
+						}
 					}
 					else {
 						snapshot = newSnapshot;
+						hash = newHash;
 					}
+					return @in;
 				}
-				else {
-					snapshot = newSnapshot;
-					hash = newHash;
+				catch (System.IO.FileNotFoundException e) {
+					throw e;
 				}
-				return @in;
-			}
-			catch (System.IO.FileNotFoundException e) {
-				throw e;
-			}
-			catch (System.IO.IOException e) {
-				if (FileUtils.IsStaleFileHandle(e) && retries < maxStaleRetries) {
-					if (LOG.IsDebugEnabled()) {
-						LOG.Debug(MessageFormat.Format(JGitText.Get().configHandleIsStale, Integer.ValueOf(retries)), e);
+				catch (System.IO.IOException e) {
+					if (FileUtils.IsStaleFileHandle(e) && retries < maxStaleRetries) {
+						if (LOG.IsDebugEnabled()) {
+							LOG.Debug(MessageFormat.Format(JGitText.Get().configHandleIsStale, Integer.ValueOf(retries)), e);
+						}
+						retries++;
+						continue;
 					}
-					retries++;
-					continue;
+					throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotReadFile, Path), e);
 				}
-				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotReadFile, GetPath()), e);
 			}
 		}
 	}
@@ -301,7 +301,7 @@ public sealed class NetscapeCookieFile {
 	 */
 	public void Write(URL url) {
 		try {
-			byte[] cookieFileContent = GetFileContentIfModified();
+			byte[] cookieFileContent = FileContentIfModified;
 			if (cookieFileContent != null) {
 				LOG.Debug("Reading the underlying cookie file '{}' " + "as it has been modified since " + "the last access", path);
 				// reread new changes if necessary

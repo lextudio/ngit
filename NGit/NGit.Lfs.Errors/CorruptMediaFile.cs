@@ -42,25 +42,19 @@ public class CorruptMediaFile : System.IO.IOException {
 	 *
 	 * @return the media file which seems to be corrupt
 	 */
-	public virtual Path GetMediaFile() {
-		return mediaFile;
-	}
+	public virtual Path MediaFile => mediaFile;
 
 	/*
 	 * Get the <code>expectedSize</code>.
 	 *
 	 * @return the expected size of the media file
 	 */
-	public virtual long GetExpectedSize() {
-		return expectedSize;
-	}
+	public virtual long ExpectedSize => expectedSize;
 
 	/*
 	 * Get the <code>size</code>.
 	 *
 	 * @return the actual size of the media file in the file system
 	 */
-	public virtual long GetSize() {
-		return size;
-	}
+	public virtual long Size => size;
 }

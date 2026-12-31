@@ -24,7 +24,7 @@ using Sequence = NGit.Diff.Sequence;
 public sealed class MergeAlgorithm {
 	private readonly DiffAlgorithm diffAlg;
 
-	private ContentMergeStrategy strategy = ContentMergeStrategy.CONFLICT;
+	private global::NGit.Merge.ContentMergeStrategy strategy = global::NGit.Merge.ContentMergeStrategy.CONFLICT;
 
 	/*
 	 * Creates a new MergeAlgorithm which uses
@@ -49,20 +49,21 @@ public sealed class MergeAlgorithm {
 	 * @return the {@link ContentMergeStrategy} in effect
 	 * @since 5.12
 	 */
-	public ContentMergeStrategy GetContentMergeStrategy() {
-		return strategy;
-	}
-
-	/*
-	 * Sets the {@link ContentMergeStrategy}.
-	 *
-	 * @param strategy
-	 *            {@link ContentMergeStrategy} to set; if {@code null}, set
-	 *            {@link ContentMergeStrategy#CONFLICT}
-	 * @since 5.12
-	 */
-	public void SetContentMergeStrategy(ContentMergeStrategy strategy) {
-		this.strategy = strategy == null ? ContentMergeStrategy.CONFLICT : strategy;
+	public global::NGit.Merge.ContentMergeStrategy ContentMergeStrategy {
+		get {
+			return strategy;
+		}
+		/*
+		 * Sets the {@link ContentMergeStrategy}.
+		 *
+		 * @param strategy
+		 *            {@link ContentMergeStrategy} to set; if {@code null}, set
+		 *            {@link ContentMergeStrategy#CONFLICT}
+		 * @since 5.12
+		 */
+		set {
+			this.strategy = value == null ? global::NGit.Merge.ContentMergeStrategy.CONFLICT : value;
+		}
 	}
 
 	// An special edit which acts as a sentinel value by marking the end the
@@ -165,48 +166,48 @@ public sealed class MergeAlgorithm {
 		// leave the loop when there are no edits more for ours or for theirs
 		// (or both)
 		while (!IsEndEdit(theirsEdit) || !IsEndEdit(oursEdit)) {
-			if (oursEdit.GetEndA() < theirsEdit.GetBeginA()) {
+			if (oursEdit.EndA < theirsEdit.BeginA) {
 				// something was changed in ours not overlapping with any change
 				// from theirs. First add the common part in front of the edit
 				// then the edit.
-				if (current != oursEdit.GetBeginA()) {
-					result.Add(0, current, oursEdit.GetBeginA(), MergeChunk.ConflictState.NO_CONFLICT);
+				if (current != oursEdit.BeginA) {
+					result.Add(0, current, oursEdit.BeginA, MergeChunk.ConflictState.NO_CONFLICT);
 				}
-				result.Add(1, oursEdit.GetBeginB(), oursEdit.GetEndB(), MergeChunk.ConflictState.NO_CONFLICT);
-				current = oursEdit.GetEndA();
+				result.Add(1, oursEdit.BeginB, oursEdit.EndB, MergeChunk.ConflictState.NO_CONFLICT);
+				current = oursEdit.EndA;
 				oursEdit = NextEdit(baseToOurs);
 			}
-			else if (theirsEdit.GetEndA() < oursEdit.GetBeginA()) {
+			else if (theirsEdit.EndA < oursEdit.BeginA) {
 				// something was changed in theirs not overlapping with any
 				// from ours. First add the common part in front of the edit
 				// then the edit.
-				if (current != theirsEdit.GetBeginA()) {
-					result.Add(0, current, theirsEdit.GetBeginA(), MergeChunk.ConflictState.NO_CONFLICT);
+				if (current != theirsEdit.BeginA) {
+					result.Add(0, current, theirsEdit.BeginA, MergeChunk.ConflictState.NO_CONFLICT);
 				}
-				result.Add(2, theirsEdit.GetBeginB(), theirsEdit.GetEndB(), MergeChunk.ConflictState.NO_CONFLICT);
-				current = theirsEdit.GetEndA();
+				result.Add(2, theirsEdit.BeginB, theirsEdit.EndB, MergeChunk.ConflictState.NO_CONFLICT);
+				current = theirsEdit.EndA;
 				theirsEdit = NextEdit(baseToTheirs);
 			}
 			else {
 				// here we found a real overlapping modification
 				// if there is a common part in front of the conflict add it
-				if (oursEdit.GetBeginA() != current && theirsEdit.GetBeginA() != current) {
-					result.Add(0, current, JavaMath.Min(oursEdit.GetBeginA(), theirsEdit.GetBeginA()), MergeChunk.ConflictState.NO_CONFLICT);
+				if (oursEdit.BeginA != current && theirsEdit.BeginA != current) {
+					result.Add(0, current, JavaMath.Min(oursEdit.BeginA, theirsEdit.BeginA), MergeChunk.ConflictState.NO_CONFLICT);
 				}
 				// set some initial values for the ranges in A and B which we
 				// want to handle
-				int oursBeginA = oursEdit.GetBeginA();
-				int theirsBeginA = theirsEdit.GetBeginA();
-				int oursBeginB = oursEdit.GetBeginB();
-				int theirsBeginB = theirsEdit.GetBeginB();
+				int oursBeginA = oursEdit.BeginA;
+				int theirsBeginA = theirsEdit.BeginA;
+				int oursBeginB = oursEdit.BeginB;
+				int theirsBeginB = theirsEdit.BeginB;
 				// harmonize the start of the ranges in A and B
-				if (oursEdit.GetBeginA() < theirsEdit.GetBeginA()) {
-					theirsBeginA -= theirsEdit.GetBeginA() - oursEdit.GetBeginA();
-					theirsBeginB -= theirsEdit.GetBeginA() - oursEdit.GetBeginA();
+				if (oursEdit.BeginA < theirsEdit.BeginA) {
+					theirsBeginA -= theirsEdit.BeginA - oursEdit.BeginA;
+					theirsBeginB -= theirsEdit.BeginA - oursEdit.BeginA;
 				}
 				else {
-					oursBeginA -= oursEdit.GetBeginA() - theirsEdit.GetBeginA();
-					oursBeginB -= oursEdit.GetBeginA() - theirsEdit.GetBeginA();
+					oursBeginA -= oursEdit.BeginA - theirsEdit.BeginA;
+					oursBeginB -= oursEdit.BeginA - theirsEdit.BeginA;
 				}
 				// combine edits:
 				// Maybe an Edit on one side corresponds to multiple Edits on
@@ -238,11 +239,11 @@ public sealed class MergeAlgorithm {
 				Edit nextOursEdit = NextEdit(baseToOurs);
 				Edit nextTheirsEdit = NextEdit(baseToTheirs);
 				for (; ; ) {
-					if (oursEdit.GetEndA() >= nextTheirsEdit.GetBeginA()) {
+					if (oursEdit.EndA >= nextTheirsEdit.BeginA) {
 						theirsEdit = nextTheirsEdit;
 						nextTheirsEdit = NextEdit(baseToTheirs);
 					}
-					else if (theirsEdit.GetEndA() >= nextOursEdit.GetBeginA()) {
+					else if (theirsEdit.EndA >= nextOursEdit.BeginA) {
 						oursEdit = nextOursEdit;
 						nextOursEdit = NextEdit(baseToOurs);
 					}
@@ -251,17 +252,17 @@ public sealed class MergeAlgorithm {
 					}
 				}
 				// harmonize the end of the ranges in A and B
-				int oursEndA = oursEdit.GetEndA();
-				int theirsEndA = theirsEdit.GetEndA();
-				int oursEndB = oursEdit.GetEndB();
-				int theirsEndB = theirsEdit.GetEndB();
-				if (oursEdit.GetEndA() < theirsEdit.GetEndA()) {
-					oursEndA += theirsEdit.GetEndA() - oursEdit.GetEndA();
-					oursEndB += theirsEdit.GetEndA() - oursEdit.GetEndA();
+				int oursEndA = oursEdit.EndA;
+				int theirsEndA = theirsEdit.EndA;
+				int oursEndB = oursEdit.EndB;
+				int theirsEndB = theirsEdit.EndB;
+				if (oursEdit.EndA < theirsEdit.EndA) {
+					oursEndA += theirsEdit.EndA - oursEdit.EndA;
+					oursEndB += theirsEdit.EndA - oursEdit.EndA;
 				}
 				else {
-					theirsEndA += oursEdit.GetEndA() - theirsEdit.GetEndA();
-					theirsEndB += oursEdit.GetEndA() - theirsEdit.GetEndA();
+					theirsEndA += oursEdit.EndA - theirsEdit.EndA;
+					theirsEndB += oursEdit.EndA - theirsEdit.EndA;
 				}
 				// A conflicting region is found. Strip off common lines in
 				// in the beginning and the end of the conflicting region
@@ -317,7 +318,7 @@ public sealed class MergeAlgorithm {
 				if (commonSuffix > 0) {
 					result.Add(1, oursEndB - commonSuffix, oursEndB, MergeChunk.ConflictState.NO_CONFLICT);
 				}
-				current = JavaMath.Max(oursEdit.GetEndA(), theirsEdit.GetEndA());
+				current = JavaMath.Max(oursEdit.EndA, theirsEdit.EndA);
 				oursEdit = nextOursEdit;
 				theirsEdit = nextTheirsEdit;
 			}

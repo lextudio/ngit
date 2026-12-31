@@ -67,9 +67,7 @@ public class UserConfig {
 	 *         configurations. If no name could be found, try to use the system
 	 *         user name instead.
 	 */
-	public virtual string GetAuthorName() {
-		return authorName;
-	}
+	public virtual string AuthorName => authorName;
 
 	/*
 	 * Get the committer name as defined in the git variables and
@@ -79,9 +77,7 @@ public class UserConfig {
 	 *         configurations. If no name could be found, try to use the system
 	 *         user name instead.
 	 */
-	public virtual string GetCommitterName() {
-		return committerName;
-	}
+	public virtual string CommitterName => committerName;
 
 	/*
 	 * Get the author email as defined in git variables and configurations.
@@ -90,9 +86,7 @@ public class UserConfig {
 	 *         If no email could be found, try to propose one default with the
 	 *         user name and the host name.
 	 */
-	public virtual string GetAuthorEmail() {
-		return authorEmail;
-	}
+	public virtual string AuthorEmail => authorEmail;
 
 	/*
 	 * Get the committer email as defined in git variables and configurations.
@@ -101,9 +95,7 @@ public class UserConfig {
 	 *         configurations. If no email could be found, try to propose one
 	 *         default with the user name and the host name.
 	 */
-	public virtual string GetCommitterEmail() {
-		return committerEmail;
-	}
+	public virtual string CommitterEmail => committerEmail;
 
 	/*
 	 * Whether the author name was not explicitly configured but constructed
@@ -113,9 +105,7 @@ public class UserConfig {
 	 *         constructed from information the system has about the logged on
 	 *         user
 	 */
-	public virtual bool IsAuthorNameImplicit() {
-		return isAuthorNameImplicit;
-	}
+	public virtual bool IsAuthorNameImplicit => isAuthorNameImplicit;
 
 	/*
 	 * Whether the author email was not explicitly configured but constructed
@@ -125,9 +115,7 @@ public class UserConfig {
 	 *         constructed from information the system has about the logged on
 	 *         user
 	 */
-	public virtual bool IsAuthorEmailImplicit() {
-		return isAuthorEmailImplicit;
-	}
+	public virtual bool IsAuthorEmailImplicit => isAuthorEmailImplicit;
 
 	/*
 	 * Whether the committer name was not explicitly configured but constructed
@@ -137,9 +125,7 @@ public class UserConfig {
 	 *         constructed from information the system has about the logged on
 	 *         user
 	 */
-	public virtual bool IsCommitterNameImplicit() {
-		return isCommitterNameImplicit;
-	}
+	public virtual bool IsCommitterNameImplicit => isCommitterNameImplicit;
 
 	/*
 	 * Whether the author email was not explicitly configured but constructed
@@ -149,9 +135,7 @@ public class UserConfig {
 	 *         constructed from information the system has about the logged on
 	 *         user
 	 */
-	public virtual bool IsCommitterEmailImplicit() {
-		return isCommitterEmailImplicit;
-	}
+	public virtual bool IsCommitterEmailImplicit => isCommitterEmailImplicit;
 
 	private static string GetNameInternal(Config rc, string envKey) {
 		// try to get the user name for the system property GIT_XXX_NAME
@@ -201,7 +185,7 @@ public class UserConfig {
 	private static string GetDefaultEmail() {
 		// try to construct an email
 		string username = GetDefaultUserName();
-		return username + "@" + System().GetHostname();
+		return username + "@" + System().Hostname;
 		//$NON-NLS-1$
 	}
 

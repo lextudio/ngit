@@ -104,9 +104,7 @@ public abstract class ContentSource {
 	 * @return true if working tree source and false otherwise (loader must be
 	 *         used)
 	 */
-	public virtual bool IsWorkingTreeSource() {
-		return false;
-	}
+	public virtual bool IsWorkingTreeSource => false;
 
 	internal class ObjectReaderSource : ContentSource {
 		internal readonly ObjectReader reader;
@@ -132,9 +130,7 @@ public abstract class ContentSource {
 			reader.Close();
 		}
 
-		public override bool IsWorkingTreeSource() {
-			return false;
-		}
+		public override bool IsWorkingTreeSource => false;
 	}
 
 	internal class WorkingTreeSource : ContentSource {
@@ -147,14 +143,14 @@ public abstract class ContentSource {
 		internal WorkingTreeIterator ptr;
 
 		internal WorkingTreeSource(WorkingTreeIterator iterator) {
-			this.tw = new TreeWalk(iterator.GetRepository(), (ObjectReader)(null));
-			this.tw.SetRecursive(true);
+			this.tw = new TreeWalk(iterator.Repository, (ObjectReader)(null));
+			this.tw.IsRecursive = true;
 			this.iterator = iterator;
 		}
 
 		public override long Size(string path, ObjectId id) {
 			Seek(path);
-			return ptr.GetEntryLength();
+			return ptr.EntryLength;
 		}
 
 		internal sealed class ObjectLoader_1 : ObjectLoader {
@@ -163,27 +159,23 @@ public abstract class ContentSource {
 				this.val_entrySize = val_entrySize;
 			}
 
-			public override long GetSize() {
-				return val_entrySize;
-			}
+			public override long Size => val_entrySize;
 
-			public override int GetType() {
-				return outer_.ptr.GetEntryFileMode().GetObjectType();
-			}
+			public override int Type => outer_.ptr.EntryFileMode.ObjectType;
 
 			public override ObjectStream OpenStream() {
 				long contentLength = val_entrySize;
 				InputStream @in = outer_.ptr.OpenEntryStream();
 				@in = new BufferedInputStream(@in);
-				return new ObjectStream.Filter(GetType(), contentLength, @in);
+				return new ObjectStream.Filter(Type, contentLength, @in);
 			}
 
-			public override bool IsLarge() {
-				return true;
-			}
+			public override bool IsLarge => true;
 
-			public override byte[] GetCachedBytes() {
-				throw new LargeObjectException();
+			public override byte[] CachedBytes {
+				get {
+					throw new LargeObjectException();
+				}
 			}
 
 			internal readonly long val_entrySize;
@@ -211,7 +203,7 @@ public abstract class ContentSource {
 				iterator.SetDirCacheIterator(null, -1);
 				tw.Reset();
 				tw.AddTree(iterator);
-				tw.SetFilter(PathFilter.Create(path));
+				tw.Filter = PathFilter.Create(path);
 				current = path;
 				if (!tw.Next()) {
 					throw new System.IO.FileNotFoundException(path);
@@ -227,9 +219,7 @@ public abstract class ContentSource {
 			tw.Close();
 		}
 
-		public override bool IsWorkingTreeSource() {
-			return true;
-		}
+		public override bool IsWorkingTreeSource => true;
 	}
 
 	/* A pair of sources to access the old and new sides of a DiffEntry. */
@@ -320,9 +310,9 @@ public abstract class ContentSource {
 		public bool IsWorkingTreeSource(DiffEntry.Side side) {
 			switch (side.Ordinal()) {
 			case 0 /* OLD */:
-				return oldSource.IsWorkingTreeSource();
+				return oldSource.IsWorkingTreeSource;
 			case 1 /* NEW */:
-				return newSource.IsWorkingTreeSource();
+				return newSource.IsWorkingTreeSource;
 			default:
 				throw new System.ArgumentException();
 			}

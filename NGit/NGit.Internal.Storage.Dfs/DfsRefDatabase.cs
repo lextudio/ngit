@@ -45,9 +45,7 @@ public abstract class DfsRefDatabase : RefDatabase {
 	 *
 	 * @return the repository the database holds the references of.
 	 */
-	protected internal virtual DfsRepository GetRepository() {
-		return repository;
-	}
+	protected internal virtual DfsRepository Repository => repository;
 
 	internal virtual bool Exists() {
 		return 0 < Read().Size();
@@ -70,9 +68,9 @@ public abstract class DfsRefDatabase : RefDatabase {
 		global::NGit.Util.RefList.Builder<Ref> sym = new global::NGit.Util.RefList.Builder<Ref>(curr.sym.Size());
 		for (int idx = 0; idx < curr.sym.Size(); idx++) {
 			Ref @ref = curr.sym.Get(idx);
-			string name = @ref.GetName();
+			string name = @ref.Name;
 			@ref = Resolve(@ref, 0, loose);
-			if (@ref != null && @ref.GetObjectId() != null) {
+			if (@ref != null && @ref.ObjectId != null) {
 				sym.Add(@ref);
 			}
 			else {
@@ -89,15 +87,15 @@ public abstract class DfsRefDatabase : RefDatabase {
 	}
 
 	private Ref Resolve(Ref @ref, int depth, global::NGit.Util.RefList<Ref> loose) {
-		if (!@ref.IsSymbolic()) {
+		if (!@ref.IsSymbolic) {
 			return @ref;
 		}
-		Ref dst = @ref.GetTarget();
+		Ref dst = @ref.Target;
 		if (RefDatabase.MAX_SYMBOLIC_REF_DEPTH <= depth) {
 			return null;
 		}
 		// claim it doesn't exist
-		dst = loose.Get(dst.GetName());
+		dst = loose.Get(dst.Name);
 		if (dst == null) {
 			return @ref;
 		}
@@ -105,17 +103,17 @@ public abstract class DfsRefDatabase : RefDatabase {
 		if (dst == null) {
 			return null;
 		}
-		return new SymbolicRef(@ref.GetName(), dst);
+		return new SymbolicRef(@ref.Name, dst);
 	}
 
 	public override Ref Peel(Ref @ref) {
-		Ref oldLeaf = @ref.GetLeaf();
-		if (oldLeaf.IsPeeled() || oldLeaf.GetObjectId() == null) {
+		Ref oldLeaf = @ref.Leaf;
+		if (oldLeaf.IsPeeled || oldLeaf.ObjectId == null) {
 			return @ref;
 		}
 		Ref newLeaf = DoPeel(oldLeaf);
 		DfsRefDatabase.RefCache cur = Read();
-		int idx = cur.ids.Find(oldLeaf.GetName());
+		int idx = cur.ids.Find(oldLeaf.Name);
 		if (0 <= idx && cur.ids.Get(idx) == oldLeaf) {
 			global::NGit.Util.RefList<Ref> newList = cur.ids.Set(idx, newLeaf);
 			cache.CompareAndSet(cur, new DfsRefDatabase.RefCache(newList, cur));
@@ -127,18 +125,18 @@ public abstract class DfsRefDatabase : RefDatabase {
 	internal virtual Ref DoPeel(Ref leaf) {
 		using (RevWalk rw = new RevWalk(repository))
 		{
-			RevObject obj = rw.ParseAny(leaf.GetObjectId());
+			RevObject obj = rw.ParseAny(leaf.ObjectId);
 			if (obj is RevTag) {
-				return new ObjectIdRef.PeeledTag(leaf.GetStorage(), leaf.GetName(), leaf.GetObjectId(), rw.Peel(obj).Copy(), HasVersioning() ? leaf.GetUpdateIndex() : Ref.UNDEFINED_UPDATE_INDEX);
+				return new ObjectIdRef.PeeledTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, rw.Peel(obj).Copy(), HasVersioning() ? leaf.UpdateIndex : Ref.UNDEFINED_UPDATE_INDEX);
 			}
-			return new ObjectIdRef.PeeledNonTag(leaf.GetStorage(), leaf.GetName(), leaf.GetObjectId(), HasVersioning() ? leaf.GetUpdateIndex() : Ref.UNDEFINED_UPDATE_INDEX);
+			return new ObjectIdRef.PeeledNonTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, HasVersioning() ? leaf.UpdateIndex : Ref.UNDEFINED_UPDATE_INDEX);
 		}
 	}
 
 	internal static Ref Recreate(Ref old, Ref leaf, bool hasVersioning) {
-		if (old.IsSymbolic()) {
-			Ref dst = Recreate(old.GetTarget(), leaf, hasVersioning);
-			return new SymbolicRef(old.GetName(), dst, hasVersioning ? old.GetUpdateIndex() : Ref.UNDEFINED_UPDATE_INDEX);
+		if (old.IsSymbolic) {
+			Ref dst = Recreate(old.Target, leaf, hasVersioning);
+			return new SymbolicRef(old.Name, dst, hasVersioning ? old.UpdateIndex : Ref.UNDEFINED_UPDATE_INDEX);
 		}
 		return leaf;
 	}
@@ -150,7 +148,7 @@ public abstract class DfsRefDatabase : RefDatabase {
 			@ref = new ObjectIdRef.Unpeeled(Ref.Storage.NEW, refName, null);
 		}
 		else {
-			detachingSymbolicRef = detach && @ref.IsSymbolic();
+			detachingSymbolicRef = detach && @ref.IsSymbolic;
 		}
 		DfsRefUpdate update = new DfsRefUpdate(this, @ref);
 		if (detachingSymbolicRef) {
@@ -179,7 +177,7 @@ public abstract class DfsRefDatabase : RefDatabase {
 		// Cannot be the container of an existing reference.
 		string prefix = refName + '/';
 		int idx = -(all.Find(prefix) + 1);
-		if (idx < all.Size() && all.Get(idx).GetName().StartsWithOrdinal(prefix)) {
+		if (idx < all.Size() && all.Get(idx).Name.StartsWithOrdinal(prefix)) {
 			return true;
 		}
 		return false;
@@ -359,11 +357,11 @@ public abstract class DfsRefDatabase : RefDatabase {
 		public virtual DfsRefDatabase.RefCache Put(Ref @ref) {
 			global::NGit.Util.RefList<Ref> newIds = this.ids.Put(@ref);
 			global::NGit.Util.RefList<Ref> newSym = this.sym;
-			if (@ref.IsSymbolic()) {
+			if (@ref.IsSymbolic) {
 				newSym = newSym.Put(@ref);
 			}
 			else {
-				int p = newSym.Find(@ref.GetName());
+				int p = newSym.Find(@ref.Name);
 				if (0 <= p) {
 					newSym = newSym.Remove(p);
 				}

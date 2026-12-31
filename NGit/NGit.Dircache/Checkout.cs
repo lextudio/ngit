@@ -25,7 +25,6 @@ using ObjectReader = NGit.ObjectReader;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using Repository = NGit.Repository;
 using SystemReader = NGit.Util.SystemReader;
-using WorkingTreeOptions = NGit.Treewalk.WorkingTreeOptions;
 
 /*
  * An object that can be used to check out many files.
@@ -35,7 +34,7 @@ using WorkingTreeOptions = NGit.Treewalk.WorkingTreeOptions;
 public class Checkout {
 	private readonly FileModeCache cache;
 
-	private readonly WorkingTreeOptions options;
+	private readonly global::NGit.Treewalk.WorkingTreeOptions options;
 
 	private readonly CheckoutLimiter limiter;
 
@@ -62,7 +61,7 @@ public class Checkout {
 	 *            read from the {@code repo} config when this object is
 	 *            created
 	 */
-	public Checkout(Repository repo, WorkingTreeOptions options) : this(repo, options, repo.GetCheckoutLimits()) {
+	public Checkout(Repository repo, global::NGit.Treewalk.WorkingTreeOptions options) : this(repo, options, repo.CheckoutLimits) {
 	}
 
 	/*
@@ -78,9 +77,9 @@ public class Checkout {
 	 *            explicit per-operation checkout limits
 	 * @since 8.1
 	 */
-	public Checkout(Repository repo, WorkingTreeOptions options, CheckoutLimits limits) {
+	public Checkout(Repository repo, global::NGit.Treewalk.WorkingTreeOptions options, CheckoutLimits limits) {
 		this.cache = new FileModeCache(repo);
-		this.options = options != null ? options : repo.GetConfig().Get<WorkingTreeOptions>(WorkingTreeOptions.KEY);
+		this.options = options != null ? options : repo.GetConfig().Get<global::NGit.Treewalk.WorkingTreeOptions>(global::NGit.Treewalk.WorkingTreeOptions.KEY);
 		this.limiter = CheckoutLimiter.Create(Objects.RequireNonNull<CheckoutLimits>(limits));
 	}
 
@@ -90,9 +89,7 @@ public class Checkout {
 	 *
 	 * @return the {@link WorkingTreeOptions}
 	 */
-	public virtual WorkingTreeOptions GetWorkingTreeOptions() {
-		return options;
-	}
+	public virtual global::NGit.Treewalk.WorkingTreeOptions WorkingTreeOptions => options;
 
 	/*
 	 * Defines whether directories that are in the way of the file to be checked
@@ -139,9 +136,9 @@ public class Checkout {
 	 */
 	public virtual void CheckoutGitlink(DirCacheEntry entry, string gitPath) {
 		limiter.RecordFile();
-		FS fs = cache.GetRepository().GetFS();
-		File workingTree = cache.GetRepository().GetWorkTree();
-		string path = gitPath != null ? gitPath : entry.GetPathString();
+		FS fs = cache.Repository.FS;
+		File workingTree = cache.Repository.WorkTree;
+		string path = gitPath != null ? gitPath : entry.PathString;
 		File gitlinkDir = new File(workingTree, path);
 		File parentDir = gitlinkDir.GetParentFile();
 		FileModeCache.CacheItem cachedParent = cache.SafeCreateDirectory(path, parentDir, false);
@@ -171,34 +168,34 @@ public class Checkout {
 		if (metadata == null) {
 			metadata = DirCacheCheckout.CheckoutMetadata.EMPTY;
 		}
-		FS fs = cache.GetRepository().GetFS();
-		string path = gitPath != null ? gitPath : entry.GetPathString();
-		File f = new File(cache.GetRepository().GetWorkTree(), path);
+		FS fs = cache.Repository.FS;
+		string path = gitPath != null ? gitPath : entry.PathString;
+		File f = new File(cache.Repository.WorkTree, path);
 		File parentDir = f.GetParentFile();
-		bool isSymlink = Objects.Equals(entry.GetFileMode(), FileMode.SYMLINK) && options.GetSymLinks() == CoreConfig.SymLinks.TRUE;
+		bool isSymlink = Objects.Equals(entry.FileMode, FileMode.SYMLINK) && options.SymLinks == CoreConfig.SymLinks.TRUE;
 		if (isSymlink) {
 			if (limiter.HasByteLimit()) {
 				// Charge exact symlink target size before loading into memory.
-				limiter.RecordBytes(GetBlobSize(reader, entry.GetObjectId()));
+				limiter.RecordBytes(GetBlobSize(reader, entry.ObjectId));
 			}
-			ObjectLoader ol = reader.Open(entry.GetObjectId());
+			ObjectLoader ol = reader.Open(entry.ObjectId);
 			FileModeCache.CacheItem cachedParent = cache.SafeCreateDirectory(path, parentDir, true);
-			byte[] bytes = ol.GetBytes();
+			byte[] bytes = ol.Bytes;
 			string target = RawParseUtils.Decode(bytes);
 			if (recursiveDelete && Files.IsDirectory(f.ToPath(), LinkOption.NOFOLLOW_LINKS)) {
 				FileUtils.Delete(f, FileUtils.RECURSIVE);
 			}
 			fs.CreateSymLink(f, target);
 			cachedParent.Insert(f.GetName(), FileMode.SYMLINK);
-			entry.SetLength(bytes.Length);
+			entry.Length = bytes.Length;
 			entry.SetLastModified(fs.LastModifiedInstant(f));
 			return;
 		}
 		if (limiter.HasByteLimit() && !MayShrinkDuringCheckout(metadata)) {
 			// Pre-check only; actual written bytes are debited by wrapOutputStream below.
-			limiter.CheckBytes(GetBlobSize(reader, entry.GetObjectId()));
+			limiter.CheckBytes(GetBlobSize(reader, entry.ObjectId));
 		}
-		ObjectLoader ol_1 = reader.Open(entry.GetObjectId());
+		ObjectLoader ol_1 = reader.Open(entry.ObjectId);
 		FileModeCache.CacheItem cachedParent_1 = cache.SafeCreateDirectory(path, parentDir, true);
 		File tmpFile = WriteTempFile(f, parentDir, path, metadata, new DirCacheCheckout.StreamSupplierLambda(() => ol_1.OpenStream()));
 		// The entry needs to correspond to the on-disk file size. If the
@@ -206,13 +203,13 @@ public class Checkout {
 		// filters) ask the file system again for the length. Otherwise the
 		// object loader knows the size
 		if (metadata.eolStreamType == CoreConfig.EolStreamType.DIRECT && metadata.smudgeFilterCommand == null) {
-			entry.SetLength(ol_1.GetSize());
+			entry.SetLength(ol_1.Size);
 		}
 		else {
 			entry.SetLength(tmpFile.Length());
 		}
-		if (options.IsFileMode() && fs.SupportsExecute()) {
-			if (FileMode.EXECUTABLE_FILE.Equals(entry.GetRawMode())) {
+		if (options.IsFileMode && fs.SupportsExecute()) {
+			if (FileMode.EXECUTABLE_FILE.Equals(entry.RawMode)) {
 				if (!fs.CanExecute(tmpFile)) {
 					fs.SetExecute(tmpFile, true);
 				}
@@ -247,13 +244,13 @@ public class Checkout {
 		Objects.RequireNonNull<DirCacheCheckout.StreamSupplier>(inputStream);
 		Objects.RequireNonNull<string>(gitPath);
 		SystemReader.GetInstance().CheckPath(gitPath);
-		File f = new File(cache.GetRepository().GetWorkTree(), gitPath);
+		File f = new File(cache.Repository.WorkTree, gitPath);
 		File parentDir = f.GetParentFile();
 		limiter.RecordFile();
 		if (metadata == null) {
 			metadata = DirCacheCheckout.CheckoutMetadata.EMPTY;
 		}
-		FS fs = cache.GetRepository().GetFS();
+		FS fs = cache.Repository.FS;
 		FileModeCache.CacheItem cachedParent = cache.SafeCreateDirectory(gitPath, parentDir, false);
 		bool preserveExecute = fs.SupportsExecute() && Files.IsRegularFile(f.ToPath(), LinkOption.NOFOLLOW_LINKS) && fs.CanExecute(f);
 		File tmpFile = WriteTempFile(f, parentDir, gitPath, metadata, inputStream);
@@ -268,7 +265,7 @@ public class Checkout {
 		try {
 			using (OutputStream @out = limiter.WrapOutputStream(new FileOutputStream(tmpFile)))
 			{
-				DirCacheCheckout.GetContent(cache.GetRepository(), gitPath, metadata, inputStream, options, @out);
+				DirCacheCheckout.GetContent(cache.Repository, gitPath, metadata, inputStream, options, @out);
 			}
 		}
 		catch (System.Exception t) {
@@ -289,7 +286,7 @@ public class Checkout {
 			if (recursiveDelete && isDir) {
 				FileUtils.Delete(f, FileUtils.RECURSIVE);
 			}
-			if (cache.GetRepository().IsWorkTreeCaseInsensitive() && !isDir) {
+			if (cache.Repository.IsWorkTreeCaseInsensitive && !isDir) {
 				// We cannot rely on rename via Files.move() to work correctly
 				// if the target exists in a case variant. For instance with JDK
 				// 17 on Mac OS, the existing case-variant name is kept. On

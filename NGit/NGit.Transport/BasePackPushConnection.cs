@@ -109,10 +109,10 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 	 *            the transport.
 	 */
 	public BasePackPushConnection(PackTransport packTransport) : base(packTransport) {
-		thinPack = transport.IsPushThin();
-		atomic = transport.IsPushAtomic();
-		pushOptions = transport.GetPushOptions();
-		useBitmaps = transport.IsPushUseBitmaps();
+		thinPack = transport.IsPushThin;
+		atomic = transport.IsPushAtomic;
+		pushOptions = transport.PushOptions;
+		useBitmaps = transport.IsPushUseBitmaps;
 	}
 
 	public virtual void Push(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates) {
@@ -232,35 +232,35 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 			throw new TransportException(uri, MessageFormat.Format(JGitText.Get().pushOptionsNotSupported, pushOptions.ToString()));
 		}
 		foreach (RemoteRefUpdate rru in refUpdates) {
-			if (!capableDeleteRefs && rru.IsDelete()) {
+			if (!capableDeleteRefs && rru.IsDelete) {
 				rru.SetStatus(RemoteRefUpdate.Status.REJECTED_NODELETE);
 				continue;
 			}
 			StringBuilder sb = new StringBuilder();
-			ObjectId oldId = rru.GetExpectedOldObjectId();
+			ObjectId oldId = rru.ExpectedOldObjectId;
 			if (oldId == null) {
-				Ref advertised = GetRef(rru.GetRemoteName());
-				oldId = advertised != null ? advertised.GetObjectId() : null;
+				Ref advertised = GetRef(rru.RemoteName);
+				oldId = advertised != null ? advertised.ObjectId : null;
 				if (oldId == null) {
 					oldId = ObjectId.ZeroId();
 				}
 			}
 			sb.Append(oldId.Name());
 			sb.Append(' ');
-			sb.Append(rru.GetNewObjectId().Name());
+			sb.Append(rru.NewObjectId.Name());
 			sb.Append(' ');
-			sb.Append(rru.GetRemoteName());
+			sb.Append(rru.RemoteName);
 			if (!sentCommand) {
 				sentCommand = true;
 				sb.Append(capabilities);
 			}
 			pckOut.WriteString(sb.ToString());
 			rru.SetStatus(RemoteRefUpdate.Status.AWAITING_REPORT);
-			if (!rru.IsDelete()) {
+			if (!rru.IsDelete) {
 				writePack = true;
 			}
 		}
-		if (monitor.IsCancelled()) {
+		if (monitor.IsCancelled) {
 			throw new TransportException(uri, JGitText.Get().pushCancelled);
 		}
 		pckOut.End();
@@ -287,7 +287,7 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 		}
 		capableSideBand = WantCapability(line, CAPABILITY_SIDE_BAND_64K);
 		if (capableSideBand) {
-			@in = new SideBandInputStream(@in, monitor, GetMessageWriter(), outputStream);
+			@in = new SideBandInputStream(@in, monitor, MessageWriter, outputStream);
 			pckIn = new PacketLineIn(@in);
 		}
 		AddUserAgentCapability(line);
@@ -300,30 +300,30 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 	private void WritePack(Map<string, RemoteRefUpdate> refUpdates, ProgressMonitor monitor) {
 		Set<ObjectId> remoteObjects = new HashSet<ObjectId>();
 		Set<ObjectId> newObjects = new HashSet<ObjectId>();
-		using (PackWriter writer = new PackWriter(transport.GetPackConfig(), local.NewObjectReader()))
+		using (PackWriter writer = new PackWriter(transport.PackConfig, local.NewObjectReader()))
 		{
-			foreach (Ref r in GetRefs()) {
+			foreach (Ref r in Refs) {
 				// only add objects that we actually have
-				ObjectId oid = r.GetObjectId();
-				if (local.GetObjectDatabase().Has(oid)) {
+				ObjectId oid = r.ObjectId;
+				if (local.ObjectDatabase.Has(oid)) {
 					remoteObjects.Add(oid);
 				}
 			}
 			remoteObjects.AddAll(additionalHaves);
 			foreach (RemoteRefUpdate r in refUpdates.Values()) {
-				if (!ObjectId.ZeroId().Equals(r.GetNewObjectId())) {
-					newObjects.Add(r.GetNewObjectId());
+				if (!ObjectId.ZeroId().Equals(r.NewObjectId)) {
+					newObjects.Add(r.NewObjectId);
 				}
 			}
 			writer.SetIndexDisabled(true);
-			writer.SetUseCachedPacks(true);
-			writer.SetUseBitmaps(useBitmaps);
-			writer.SetThin(thinPack);
-			writer.SetReuseValidatingObjects(false);
-			writer.SetDeltaBaseAsOffset(capableOfsDelta);
+			writer.UseCachedPacks = true;
+			writer.UseBitmaps = useBitmaps;
+			writer.IsThin = thinPack;
+			writer.IsReuseValidatingObjects = false;
+			writer.IsDeltaBaseAsOffset = capableOfsDelta;
 			writer.PreparePack(monitor, newObjects, remoteObjects);
 			writer.WritePack(monitor, monitor, @out);
-			packTransferTime = writer.GetStatistics().GetTimeWriting();
+			packTransferTime = writer.Statistics.TimeWriting;
 		}
 	}
 
@@ -380,7 +380,7 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 		}
 		foreach (RemoteRefUpdate rru in refUpdates.Values()) {
 			if (rru.GetStatus() == RemoteRefUpdate.Status.AWAITING_REPORT) {
-				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedReportForRefNotReceived, uri, rru.GetRemoteName()));
+				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedReportForRefNotReceived, uri, rru.RemoteName));
 			}
 		}
 	}
@@ -397,15 +397,15 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 		// gives the other side some reasonable window to process the data,
 		// but this is just a wild guess.
 		//
-		int oldTimeout = timeoutIn.GetTimeout();
+		int oldTimeout = timeoutIn.Timeout;
 		int sendTime = (int)JavaMath.Min(packTransferTime, 28800000L);
 		try {
 			int timeout = 10 * JavaMath.Max(sendTime, oldTimeout);
-			timeoutIn.SetTimeout((timeout < 0) ? Integer.MAX_VALUE : timeout);
+			timeoutIn.Timeout = (timeout < 0) ? Integer.MAX_VALUE : timeout;
 			return pckIn.ReadString();
 		}
 		finally {
-			timeoutIn.SetTimeout(oldTimeout);
+			timeoutIn.Timeout = oldTimeout;
 		}
 	}
 
@@ -415,9 +415,7 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 	 * @return pushOptions
 	 * @since 4.5
 	 */
-	public virtual List<string> GetPushOptions() {
-		return pushOptions;
-	}
+	public virtual List<string> PushOptions => pushOptions;
 
 	/*
 	 * Whether to use bitmaps for push.
@@ -425,7 +423,5 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 	 * @return true if push use bitmaps.
 	 * @since 6.4
 	 */
-	public virtual bool IsUseBitmaps() {
-		return useBitmaps;
-	}
+	public virtual bool IsUseBitmaps => useBitmaps;
 }

@@ -11,7 +11,6 @@
 namespace NGit.Events;
 
 using Sharpen;
-using Repository = NGit.Repository;
 
 /*
  * Describes a modification made to a repository.
@@ -20,31 +19,32 @@ using Repository = NGit.Repository;
  *            type of listener this event dispatches to.
  */
 public abstract class RepositoryEvent<T> where T : RepositoryListener {
-	internal Repository repository;
-
-	/*
-	 * Set the repository this event occurred on.
-	 * <p>
-	 * This method should only be invoked once on each event object, and is
-	 * automatically set by
-	 * {@link org.eclipse.jgit.lib.Repository#fireEvent(RepositoryEvent)}.
-	 *
-	 * @param r
-	 *            the repository.
-	 */
-	public virtual void SetRepository(Repository r) {
-		if (repository == null) {
-			repository = r;
-		}
-	}
+	internal global::NGit.Repository repository;
 
 	/*
 	 * Get the repository that was changed
 	 *
 	 * @return the repository that was changed
 	 */
-	public virtual Repository GetRepository() {
-		return repository;
+	public virtual global::NGit.Repository Repository {
+		get {
+			return repository;
+		}
+		/*
+		 * Set the repository this event occurred on.
+		 * <p>
+		 * This method should only be invoked once on each event object, and is
+		 * automatically set by
+		 * {@link org.eclipse.jgit.lib.Repository#fireEvent(RepositoryEvent)}.
+		 *
+		 * @param r
+		 *            the repository.
+		 */
+		set {
+			if (repository == null) {
+				repository = value;
+			}
+		}
 	}
 
 	/*
@@ -52,7 +52,7 @@ public abstract class RepositoryEvent<T> where T : RepositoryListener {
 	 *
 	 * @return type of listener this event dispatches to
 	 */
-	public abstract System.Type GetListenerType();
+	public abstract System.Type ListenerType { get; }
 
 	/*
 	 * Dispatch this event to the given listener.

@@ -28,14 +28,14 @@ public abstract class ObjectLoader {
 	 * @return Git in pack object type, see
 	 *         {@link org.eclipse.jgit.lib.Constants}.
 	 */
-	public abstract int GetType();
+	public abstract int Type { get; }
 
 	/*
 	 * Get size of object in bytes
 	 *
 	 * @return size of object in bytes
 	 */
-	public abstract long GetSize();
+	public abstract long Size { get; }
 
 	/*
 	 * Whether this object is too large to obtain as a byte array.
@@ -44,13 +44,15 @@ public abstract class ObjectLoader {
 	 *         Objects over a certain threshold should be accessed only by their
 	 *         {@link #openStream()} to prevent overflowing the JVM heap.
 	 */
-	public virtual bool IsLarge() {
-		try {
-			GetCachedBytes();
-			return false;
-		}
-		catch (LargeObjectException tooBig) {
-			return true;
+	public virtual bool IsLarge {
+		get {
+			try {
+				_ = CachedBytes;
+				return false;
+			}
+			catch (LargeObjectException tooBig) {
+				return true;
+			}
 		}
 	}
 
@@ -66,9 +68,7 @@ public abstract class ObjectLoader {
 	 *             {@link #isLarge()} returns true. Callers should use
 	 *             {@link #openStream()} instead to access the contents.
 	 */
-	public byte[] GetBytes() {
-		return CloneArray(GetCachedBytes());
-	}
+	public byte[] Bytes => CloneArray(CachedBytes);
 
 	/*
 	 * Obtain a copy of the bytes of this object.
@@ -121,7 +121,7 @@ public abstract class ObjectLoader {
 	 *             {@link #isLarge()} returns true. Callers should use
 	 *             {@link #openStream()} instead to access the contents.
 	 */
-	public abstract byte[] GetCachedBytes();
+	public abstract byte[] CachedBytes { get; }
 
 	/*
 	 * Obtain a reference to the (possibly cached) bytes of this object.
@@ -153,12 +153,12 @@ public abstract class ObjectLoader {
 	 *             the object store cannot be accessed.
 	 */
 	public virtual byte[] GetCachedBytes(int sizeLimit) {
-		if (!IsLarge()) {
-			return GetCachedBytes();
+		if (!IsLarge) {
+			return CachedBytes;
 		}
 		using (ObjectStream @in = OpenStream())
 		{
-			long sz = @in.GetSize();
+			long sz = @in.Size;
 			if (sizeLimit < sz) {
 				throw new LargeObjectException.ExceedsLimit(sizeLimit, sz);
 			}
@@ -212,10 +212,10 @@ public abstract class ObjectLoader {
 	 *             written to.
 	 */
 	public virtual void CopyTo(OutputStream @out) {
-		if (IsLarge()) {
+		if (IsLarge) {
 			using (ObjectStream @in = OpenStream())
 			{
-				long sz = @in.GetSize();
+				long sz = @in.Size;
 				byte[] tmp = new byte[8192];
 				long copied = 0;
 				while (copied < sz) {
@@ -232,7 +232,7 @@ public abstract class ObjectLoader {
 			}
 		}
 		else {
-			@out.Write(GetCachedBytes());
+			@out.Write(CachedBytes);
 		}
 	}
 
@@ -267,21 +267,13 @@ public abstract class ObjectLoader {
 			this.data = data;
 		}
 
-		public override int GetType() {
-			return type;
-		}
+		public override int Type => type;
 
-		public override long GetSize() {
-			return GetCachedBytes().Length;
-		}
+		public override long Size => CachedBytes.Length;
 
-		public override bool IsLarge() {
-			return false;
-		}
+		public override bool IsLarge => false;
 
-		public override byte[] GetCachedBytes() {
-			return data;
-		}
+		public override byte[] CachedBytes => data;
 
 		public override ObjectStream OpenStream() {
 			return new ObjectStream.SmallStream(this);
@@ -302,21 +294,13 @@ public abstract class ObjectLoader {
 		 */
 		protected internal abstract ObjectLoader Delegate();
 
-		public override int GetType() {
-			return Delegate().GetType();
-		}
+		public override int Type => Delegate().Type;
 
-		public override long GetSize() {
-			return Delegate().GetSize();
-		}
+		public override long Size => Delegate().Size;
 
-		public override bool IsLarge() {
-			return Delegate().IsLarge();
-		}
+		public override bool IsLarge => Delegate().IsLarge;
 
-		public override byte[] GetCachedBytes() {
-			return Delegate().GetCachedBytes();
-		}
+		public override byte[] CachedBytes => Delegate().CachedBytes;
 
 		public override ObjectStream OpenStream() {
 			return Delegate().OpenStream();

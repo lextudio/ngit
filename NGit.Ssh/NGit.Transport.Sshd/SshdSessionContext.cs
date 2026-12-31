@@ -72,9 +72,7 @@ public sealed class SshdSessionContext {
 	 * @return the original requested {@link SocketAddress}, or {@code null} if
 	 *         not available
 	 */
-	public SocketAddress GetConnectAddress() {
-		return connectAddress;
-	}
+	public SocketAddress ConnectAddress => connectAddress;
 
 	/*
 	 * Returns the socket address of the local machine associated with this
@@ -82,9 +80,7 @@ public sealed class SshdSessionContext {
 	 *
 	 * @return the local {@link SocketAddress}, or {@code null} if not available
 	 */
-	public SocketAddress GetLocalAddress() {
-		return localAddress;
-	}
+	public SocketAddress LocalAddress => localAddress;
 
 	/*
 	 * Returns the socket address of the remote peer. For {@code ProxyJump}
@@ -92,9 +88,7 @@ public sealed class SshdSessionContext {
 	 *
 	 * @return the peer {@link SocketAddress}, or {@code null} if not available
 	 */
-	public SocketAddress GetRemoteAddress() {
-		return remoteAddress;
-	}
+	public SocketAddress RemoteAddress => remoteAddress;
 
 	/*
 	 * Returns the attached SSH username.
@@ -102,9 +96,7 @@ public sealed class SshdSessionContext {
 	 * @return the attached username - may be {@code null}/empty if not yet
 	 *         initialized
 	 */
-	public string GetUsername() {
-		return username;
-	}
+	public string Username => username;
 
 	/*
 	 * Returns the client SSH identification version for this session.
@@ -112,9 +104,7 @@ public sealed class SshdSessionContext {
 	 * @return the client version - may be {@code null}/empty if versions are
 	 *         not yet exchanged
 	 */
-	public string GetClientVersion() {
-		return clientVersion;
-	}
+	public string ClientVersion => clientVersion;
 
 	/*
 	 * Returns the server SSH identification version for this session.
@@ -122,9 +112,7 @@ public sealed class SshdSessionContext {
 	 * @return the server version - may be {@code null}/empty if versions are
 	 *         not yet exchanged
 	 */
-	public string GetServerVersion() {
-		return serverVersion;
-	}
+	public string ServerVersion => serverVersion;
 
 	/*
 	 * Returns a clone of the established session identifier.
@@ -132,9 +120,7 @@ public sealed class SshdSessionContext {
 	 * @return a clone of the established session identifier - {@code null} if
 	 *         not yet established
 	 */
-	public byte[] GetSessionId() {
-		return sessionId != null ? ((byte[])sessionId.Clone()) : null;
-	}
+	public byte[] SessionId => sessionId != null ? ((byte[])sessionId.Clone()) : null;
 
 	/*
 	 * Returns an unmodifiable map of the negotiated key-exchange parameters.
@@ -142,9 +128,7 @@ public sealed class SshdSessionContext {
 	 * @return unmodifiable map of negotiated key-exchange parameters (empty if
 	 *         key exchange has not yet completed)
 	 */
-	public Map<KexProposalOption, string> GetKexNegotiationResult() {
-		return kexNegotiationResult;
-	}
+	public Map<KexProposalOption, string> KexNegotiationResult => kexNegotiationResult;
 
 	/*
 	 * Retrieves one of the negotiated values from the KEX stage.
@@ -156,7 +140,7 @@ public sealed class SshdSessionContext {
 	 *         parameter or no negotiated value
 	 */
 	public string GetNegotiatedKexParameter(KexProposalOption paramType) {
-		return paramType != null ? GetKexNegotiationResult().Get(paramType) : null;
+		return paramType != null ? KexNegotiationResult.Get(paramType) : null;
 	}
 
 	/*
@@ -165,9 +149,7 @@ public sealed class SshdSessionContext {
 	 *
 	 * @return {@code true} if authenticated
 	 */
-	public bool IsAuthenticated() {
-		return authenticated;
-	}
+	public bool IsAuthenticated => authenticated;
 
 	/*
 	 * Returns whether the underlying session was open when this snapshot was
@@ -175,9 +157,7 @@ public sealed class SshdSessionContext {
 	 *
 	 * @return {@code true} if open
 	 */
-	public bool IsOpen() {
-		return open;
-	}
+	public bool IsOpen => open;
 
 	/*
 	 * Builder for {@link SshdSessionContext}.

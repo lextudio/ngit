@@ -35,13 +35,9 @@ public class IndexChangedEvent : RepositoryEvent<IndexChangedListener> {
 	 * @return {@code true} if the index was changed by the same JGit process
 	 * @since 5.0
 	 */
-	public virtual bool IsInternal() {
-		return @internal;
-	}
+	public virtual bool IsInternal => @internal;
 
-	public override System.Type GetListenerType() {
-		return typeof(IndexChangedListener);
-	}
+	public override System.Type ListenerType => typeof(IndexChangedListener);
 
 	public override void Dispatch(IndexChangedListener listener) {
 		listener.OnIndexChanged(this);

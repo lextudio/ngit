@@ -22,8 +22,8 @@ internal class DeltaCache {
 	private long used;
 
 	internal DeltaCache(PackConfig pc) {
-		size = pc.GetDeltaCacheSize();
-		entryLimit = pc.GetDeltaCacheLimit();
+		size = pc.DeltaCacheSize;
+		entryLimit = pc.DeltaCacheLimit;
 		queue = new ReferenceQueue<byte[]>();
 	}
 
@@ -44,7 +44,7 @@ internal class DeltaCache {
 		// is on the order of a kilobyte or two, this was likely costly to
 		// construct. Cache it anyway, even though its over the limit.
 		//
-		if (length >> 10 < (src.GetWeight() >> 20) + (res.GetWeight() >> 21)) {
+		if (length >> 10 < (src.Weight >> 20) + (res.Weight >> 21)) {
 			used += length;
 			return true;
 		}

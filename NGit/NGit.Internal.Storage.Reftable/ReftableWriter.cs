@@ -147,12 +147,12 @@ public class ReftableWriter {
 			throw new System.InvalidOperationException("begin() called twice.");
 			//$NON-NLS-1$
 		}
-		refBlockSize = config.GetRefBlockSize();
-		logBlockSize = config.GetLogBlockSize();
-		restartInterval = config.GetRestartInterval();
-		maxIndexLevels = config.GetMaxIndexLevels();
-		alignBlocks = config.IsAlignBlocks();
-		indexObjects = config.IsIndexObjects();
+		refBlockSize = config.RefBlockSize;
+		logBlockSize = config.LogBlockSize;
+		restartInterval = config.RestartInterval;
+		maxIndexLevels = config.MaxIndexLevels;
+		alignBlocks = config.IsAlignBlocks;
+		indexObjects = config.IsIndexObjects;
 		if (refBlockSize <= 0) {
 			refBlockSize = 4 << 10;
 		}
@@ -245,9 +245,9 @@ public class ReftableWriter {
 	}
 
 	private void IndexRef(Ref @ref, long blockPos) {
-		if (indexObjects && !@ref.IsSymbolic()) {
-			IndexId(@ref.GetObjectId(), blockPos);
-			IndexId(@ref.GetPeeledObjectId(), blockPos);
+		if (indexObjects && !@ref.IsSymbolic) {
+			IndexId(@ref.ObjectId, blockPos);
+			IndexId(@ref.PeeledObjectId, blockPos);
 		}
 	}
 
@@ -396,7 +396,7 @@ public class ReftableWriter {
 	private void FinishRefAndObjSections() {
 		if (cur != null && cur.BlockType() == ReftableConstants.REF_BLOCK_TYPE) {
 			refs.FinishSectionMaybeWriteIndex();
-			if (indexObjects && !obj2ref.IsEmpty() && refs.idx.bytes > 0) {
+			if (indexObjects && !obj2ref.IsEmpty && refs.idx.bytes > 0) {
 				WriteObjBlocks();
 			}
 			obj2ref = null;

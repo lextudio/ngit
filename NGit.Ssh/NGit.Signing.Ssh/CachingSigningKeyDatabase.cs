@@ -30,18 +30,19 @@ public interface CachingSigningKeyDatabase : SigningKeyDatabase {
 	 *
 	 * @return the cache size, or -1 if this database has no cache.
 	 */
-	int GetCacheSize();
-
-	/*
-	 * Sets the cache size to use.
-	 *
-	 * @param size
-	 *            the cache size, ignored if this database does not have a
-	 *            cache.
-	 * @throws IllegalArgumentException
-	 *             if {@code size < 0}
-	 */
-	void SetCacheSize(int size);
+	int CacheSize {
+		get;
+		/*
+		 * Sets the cache size to use.
+		 *
+		 * @param size
+		 *            the cache size, ignored if this database does not have a
+		 *            cache.
+		 * @throws IllegalArgumentException
+		 *             if {@code size < 0}
+		 */
+		set;
+	}
 
 	/*
 	 * Discards any cached data. A no-op if the database has no cache.

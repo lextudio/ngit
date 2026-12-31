@@ -45,9 +45,7 @@ public class UsernamePasswordCredentialsProvider : CredentialsProvider {
 		this.password = password;
 	}
 
-	public override bool IsInteractive() {
-		return false;
-	}
+	public override bool IsInteractive => false;
 
 	public override bool Supports(params CredentialItem[] items) {
 		foreach (CredentialItem i in items) {
@@ -61,7 +59,7 @@ public class UsernamePasswordCredentialsProvider : CredentialsProvider {
 				continue;
 			}
 			if (i is CredentialItem.StringType) {
-				if (i.GetPromptText().Equals("Password: ")) {
+				if (i.PromptText.Equals("Password: ")) {
 					//$NON-NLS-1$
 					continue;
 				}
@@ -85,13 +83,13 @@ public class UsernamePasswordCredentialsProvider : CredentialsProvider {
 				continue;
 			}
 			if (i is CredentialItem.StringType) {
-				if (i.GetPromptText().Equals("Password: ")) {
+				if (i.PromptText.Equals("Password: ")) {
 					//$NON-NLS-1$
 					((CredentialItem.StringType)i).SetValue(Strings.New(password));
 					continue;
 				}
 			}
-			throw new UnsupportedCredentialItem(uri, i.GetType().GetName() + ":" + i.GetPromptText());
+			throw new UnsupportedCredentialItem(uri, i.GetType().GetName() + ":" + i.PromptText);
 			//$NON-NLS-1$
 		}
 		return true;

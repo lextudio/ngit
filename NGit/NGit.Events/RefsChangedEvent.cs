@@ -15,9 +15,7 @@ using Sharpen;
  * Describes a change to one or more references of a repository.
  */
 public class RefsChangedEvent : RepositoryEvent<RefsChangedListener> {
-	public override System.Type GetListenerType() {
-		return typeof(RefsChangedListener);
-	}
+	public override System.Type ListenerType => typeof(RefsChangedListener);
 
 	public override void Dispatch(RefsChangedListener listener) {
 		listener.OnRefsChanged(this);

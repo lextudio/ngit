@@ -254,7 +254,7 @@ public class CommandLineMergeTool : Sharpen.Enum {
 		this.exitCodeTrustable = exitCodeTrustable;
 	}
 
-	internal CommandLineMergeTool(string path, CommandLineMergeTool from) : this(path, from.GetParameters(true), from.GetParameters(false), from.IsExitCodeTrustable()) {
+	internal CommandLineMergeTool(string path, CommandLineMergeTool from) : this(path, from.GetParameters(true), from.GetParameters(false), from.IsExitCodeTrustable) {
 	}
 
 	private readonly string path;
@@ -270,9 +270,7 @@ public class CommandLineMergeTool : Sharpen.Enum {
 	 *
 	 * @return path
 	 */
-	public virtual string GetPath() {
-		return path;
-	}
+	public virtual string Path => path;
 
 	/*
 	 * Get parameters
@@ -293,9 +291,7 @@ public class CommandLineMergeTool : Sharpen.Enum {
 	 *
 	 * @return parameters
 	 */
-	public virtual bool IsExitCodeTrustable() {
-		return exitCodeTrustable;
-	}
+	public virtual bool IsExitCodeTrustable => exitCodeTrustable;
 
 	/*
 	 * Whether command with with base present is valid

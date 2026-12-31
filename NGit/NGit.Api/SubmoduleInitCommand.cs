@@ -14,7 +14,6 @@ using ConfigConstants = NGit.ConfigConstants;
 using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
-using Repository = NGit.Repository;
 using StoredConfig = NGit.StoredConfig;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 
@@ -38,7 +37,7 @@ public class SubmoduleInitCommand : GitCommand<Collection<string>> {
 	 * @param repo
 	 *            a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	public SubmoduleInitCommand(Repository repo) : base(repo) {
+	public SubmoduleInitCommand(global::NGit.Repository repo) : base(repo) {
 		paths = new ArrayList<string>();
 	}
 
@@ -69,7 +68,7 @@ public class SubmoduleInitCommand : GitCommand<Collection<string>> {
 					if (generator.GetConfigUrl() != null) {
 						continue;
 					}
-					string path = generator.GetPath();
+					string path = generator.Path;
 					string name = generator.GetModuleName();
 					// Copy 'url' and 'update' fields from .gitmodules to config
 					// file

@@ -22,7 +22,7 @@ internal sealed class DfsRefRename : RefRename {
 		// TODO Correctly handle renaming foo/bar to foo.
 		// TODO Batch these together into one log update.
 		destination.SetExpectedOldObjectId(ObjectId.ZeroId());
-		destination.SetNewObjectId(source.GetRef().GetObjectId());
+		destination.SetNewObjectId(source.Ref.ObjectId);
 		switch (destination.Update().Ordinal()) {
 		case 3 /* NEW */:
 			source.Delete();

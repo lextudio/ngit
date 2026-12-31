@@ -33,7 +33,7 @@ public class TranslationStringMissingException : TranslationBundleException {
 	 *            the original exception thrown from the
 	 *            {@link java.util.ResourceBundle#getString(String)} method.
 	 */
-	public TranslationStringMissingException(System.Type bundleClass, Locale locale, string key, System.Exception cause) : base("Translation missing for [" + bundleClass.GetName() + ", " + locale.ToString() + ", " + key + "]", bundleClass, locale, cause) {
+	public TranslationStringMissingException(System.Type bundleClass, global::Sharpen.Locale locale, string key, System.Exception cause) : base("Translation missing for [" + bundleClass.GetName() + ", " + locale.ToString() + ", " + key + "]", bundleClass, locale, cause) {
 		//$NON-NLS-1$ //$NON-NLS-2$
 		//$NON-NLS-1$ //$NON-NLS-2$
 		this.key = key;
@@ -44,7 +44,5 @@ public class TranslationStringMissingException : TranslationBundleException {
 	 *
 	 * @return the key of the missing translation string
 	 */
-	public virtual string GetKey() {
-		return key;
-	}
+	public virtual string Key => key;
 }

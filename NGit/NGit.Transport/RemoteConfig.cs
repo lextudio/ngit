@@ -100,7 +100,7 @@ public class RemoteConfig {
 
 	private string receivepack;
 
-	private TagOpt tagopt;
+	private global::NGit.Transport.TagOpt tagopt;
 
 	private bool mirror;
 
@@ -162,11 +162,11 @@ public class RemoteConfig {
 		receivepack = val;
 		try {
 			val = rc.GetString(SECTION, name, KEY_TAGOPT);
-			tagopt = TagOpt.FromOption(val);
+			tagopt = global::NGit.Transport.TagOpt.FromOption(val);
 		}
 		catch (System.ArgumentException e) {
 			// C git silently ignores invalid tagopt values.
-			tagopt = TagOpt.AUTO_FOLLOW;
+			tagopt = global::NGit.Transport.TagOpt.AUTO_FOLLOW;
 		}
 		mirror = rc.GetBoolean(SECTION, name, KEY_MIRROR, DEFAULT_MIRROR);
 		timeout = rc.GetInt(SECTION, name, KEY_TIMEOUT, 0);
@@ -181,28 +181,28 @@ public class RemoteConfig {
 	public virtual void Update(Config rc) {
 		List<string> vlst = new ArrayList<string>();
 		vlst.Clear();
-		foreach (URIish u in GetURIs()) {
+		foreach (URIish u in URIs) {
 			vlst.Add(u.ToPrivateString());
 		}
-		rc.SetStringList(SECTION, GetName(), KEY_URL, vlst);
+		rc.SetStringList(SECTION, Name, KEY_URL, vlst);
 		vlst.Clear();
-		foreach (URIish u in GetPushURIs()) {
+		foreach (URIish u in PushURIs) {
 			vlst.Add(u.ToPrivateString());
 		}
-		rc.SetStringList(SECTION, GetName(), KEY_PUSHURL, vlst);
+		rc.SetStringList(SECTION, Name, KEY_PUSHURL, vlst);
 		vlst.Clear();
-		foreach (RefSpec u in GetFetchRefSpecs()) {
+		foreach (RefSpec u in FetchRefSpecs) {
 			vlst.Add(u.ToString());
 		}
-		rc.SetStringList(SECTION, GetName(), KEY_FETCH, vlst);
+		rc.SetStringList(SECTION, Name, KEY_FETCH, vlst);
 		vlst.Clear();
-		foreach (RefSpec u in GetPushRefSpecs()) {
+		foreach (RefSpec u in PushRefSpecs) {
 			vlst.Add(u.ToString());
 		}
-		rc.SetStringList(SECTION, GetName(), KEY_PUSH, vlst);
-		Set(rc, KEY_UPLOADPACK, GetUploadPack(), DEFAULT_UPLOAD_PACK);
-		Set(rc, KEY_RECEIVEPACK, GetReceivePack(), DEFAULT_RECEIVE_PACK);
-		Set(rc, KEY_TAGOPT, GetTagOpt().Option(), TagOpt.AUTO_FOLLOW.Option());
+		rc.SetStringList(SECTION, Name, KEY_PUSH, vlst);
+		Set(rc, KEY_UPLOADPACK, UploadPack, DEFAULT_UPLOAD_PACK);
+		Set(rc, KEY_RECEIVEPACK, ReceivePack, DEFAULT_RECEIVE_PACK);
+		Set(rc, KEY_TAGOPT, TagOpt.Option(), global::NGit.Transport.TagOpt.AUTO_FOLLOW.Option());
 		Set(rc, KEY_MIRROR, mirror, DEFAULT_MIRROR);
 		Set(rc, KEY_TIMEOUT, timeout, 0);
 	}
@@ -212,7 +212,7 @@ public class RemoteConfig {
 			Unset(rc, key);
 		}
 		else {
-			rc.SetString(SECTION, GetName(), key, currentValue);
+			rc.SetString(SECTION, Name, key, currentValue);
 		}
 	}
 
@@ -221,7 +221,7 @@ public class RemoteConfig {
 			Unset(rc, key);
 		}
 		else {
-			rc.SetBoolean(SECTION, GetName(), key, currentValue);
+			rc.SetBoolean(SECTION, Name, key, currentValue);
 		}
 	}
 
@@ -230,12 +230,12 @@ public class RemoteConfig {
 			Unset(rc, key);
 		}
 		else {
-			rc.SetInt(SECTION, GetName(), key, currentValue);
+			rc.SetInt(SECTION, Name, key, currentValue);
 		}
 	}
 
 	private void Unset(Config rc, string key) {
-		rc.Unset(SECTION, GetName(), key);
+		rc.Unset(SECTION, Name, key);
 	}
 
 	/*
@@ -243,18 +243,14 @@ public class RemoteConfig {
 	 *
 	 * @return name assigned by the user to this configuration block.
 	 */
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	/*
 	 * Get all configured URIs under this remote.
 	 *
 	 * @return the set of URIs known to this remote.
 	 */
-	public virtual List<URIish> GetURIs() {
-		return Collections.UnmodifiableList<URIish>(uris);
-	}
+	public virtual List<URIish> URIs => Collections.UnmodifiableList<URIish>(uris);
 
 	/*
 	 * Add a new URI to the end of the list of URIs.
@@ -286,9 +282,7 @@ public class RemoteConfig {
 	 *
 	 * @return the set of URIs known to this remote.
 	 */
-	public virtual List<URIish> GetPushURIs() {
-		return Collections.UnmodifiableList<URIish>(pushURIs);
-	}
+	public virtual List<URIish> PushURIs => Collections.UnmodifiableList<URIish>(pushURIs);
 
 	/*
 	 * Add a new push-only URI to the end of the list of URIs.
@@ -320,8 +314,21 @@ public class RemoteConfig {
 	 *
 	 * @return set of specs used by default when fetching.
 	 */
-	public virtual List<RefSpec> GetFetchRefSpecs() {
-		return Collections.UnmodifiableList<RefSpec>(fetch);
+	public virtual List<RefSpec> FetchRefSpecs {
+		get {
+			return Collections.UnmodifiableList<RefSpec>(fetch);
+		}
+		/*
+		 * Override existing fetch specifications with new ones.
+		 *
+		 * @param specs
+		 *            list of fetch specifications to set. List is copied, it can be
+		 *            modified after this call.
+		 */
+		set {
+			fetch.Clear();
+			fetch.AddAll(value);
+		}
 	}
 
 	/*
@@ -339,27 +346,25 @@ public class RemoteConfig {
 	}
 
 	/*
-	 * Override existing fetch specifications with new ones.
+	 * Remembered specifications for pushing to a repository.
 	 *
-	 * @param specs
-	 *            list of fetch specifications to set. List is copied, it can be
-	 *            modified after this call.
+	 * @return set of specs used by default when pushing.
 	 */
-	public virtual void SetFetchRefSpecs(List<RefSpec> specs) {
-		fetch.Clear();
-		fetch.AddAll(specs);
-	}
-
-	/*
-	 * Override existing push specifications with new ones.
-	 *
-	 * @param specs
-	 *            list of push specifications to set. List is copied, it can be
-	 *            modified after this call.
-	 */
-	public virtual void SetPushRefSpecs(List<RefSpec> specs) {
-		push.Clear();
-		push.AddAll(specs);
+	public virtual List<RefSpec> PushRefSpecs {
+		get {
+			return Collections.UnmodifiableList<RefSpec>(push);
+		}
+		/*
+		 * Override existing push specifications with new ones.
+		 *
+		 * @param specs
+		 *            list of push specifications to set. List is copied, it can be
+		 *            modified after this call.
+		 */
+		set {
+			push.Clear();
+			push.AddAll(value);
+		}
 	}
 
 	/*
@@ -371,15 +376,6 @@ public class RemoteConfig {
 	 */
 	public virtual bool RemoveFetchRefSpec(RefSpec s) {
 		return fetch.Remove(s);
-	}
-
-	/*
-	 * Remembered specifications for pushing to a repository.
-	 *
-	 * @return set of specs used by default when pushing.
-	 */
-	public virtual List<RefSpec> GetPushRefSpecs() {
-		return Collections.UnmodifiableList<RefSpec>(push);
 	}
 
 	/*
@@ -418,9 +414,7 @@ public class RemoteConfig {
 	 *         location has been configured the default of 'git-upload-pack' is
 	 *         returned instead.
 	 */
-	public virtual string GetUploadPack() {
-		return uploadpack;
-	}
+	public virtual string UploadPack => uploadpack;
 
 	/*
 	 * Override for the location of 'git-receive-pack' on the remote system.
@@ -433,27 +427,26 @@ public class RemoteConfig {
 	 *         location has been configured the default of 'git-receive-pack' is
 	 *         returned instead.
 	 */
-	public virtual string GetReceivePack() {
-		return receivepack;
-	}
+	public virtual string ReceivePack => receivepack;
 
 	/*
 	 * Get the description of how annotated tags should be treated during fetch.
 	 *
 	 * @return option indicating the behavior of annotated tags in fetch.
 	 */
-	public virtual TagOpt GetTagOpt() {
-		return tagopt;
-	}
-
-	/*
-	 * Set the description of how annotated tags should be treated on fetch.
-	 *
-	 * @param option
-	 *            method to use when handling annotated tags.
-	 */
-	public virtual void SetTagOpt(TagOpt option) {
-		tagopt = option != null ? option : TagOpt.AUTO_FOLLOW;
+	public virtual global::NGit.Transport.TagOpt TagOpt {
+		get {
+			return tagopt;
+		}
+		/*
+		 * Set the description of how annotated tags should be treated on fetch.
+		 *
+		 * @param option
+		 *            method to use when handling annotated tags.
+		 */
+		set {
+			tagopt = value != null ? value : global::NGit.Transport.TagOpt.AUTO_FOLLOW;
+		}
 	}
 
 	/*
@@ -463,18 +456,19 @@ public class RemoteConfig {
 	 * @return true if pushing to the remote automatically deletes remote refs
 	 *         which don't exist on the source side.
 	 */
-	public virtual bool IsMirror() {
-		return mirror;
-	}
-
-	/*
-	 * Set the mirror flag to automatically delete remote refs.
-	 *
-	 * @param m
-	 *            true to automatically delete remote refs during push.
-	 */
-	public virtual void SetMirror(bool m) {
-		mirror = m;
+	public virtual bool IsMirror {
+		get {
+			return mirror;
+		}
+		/*
+		 * Set the mirror flag to automatically delete remote refs.
+		 *
+		 * @param m
+		 *            true to automatically delete remote refs during push.
+		 */
+		set {
+			mirror = value;
+		}
 	}
 
 	/*
@@ -482,19 +476,20 @@ public class RemoteConfig {
 	 *
 	 * @return timeout (in seconds) before aborting an IO operation.
 	 */
-	public virtual int GetTimeout() {
-		return timeout;
-	}
-
-	/*
-	 * Set the timeout before willing to abort an IO call.
-	 *
-	 * @param seconds
-	 *            number of seconds to wait (with no data transfer occurring)
-	 *            before aborting an IO read or write operation with this
-	 *            remote.  A timeout of 0 will block indefinitely.
-	 */
-	public virtual void SetTimeout(int seconds) {
-		timeout = seconds;
+	public virtual int Timeout {
+		get {
+			return timeout;
+		}
+		/*
+		 * Set the timeout before willing to abort an IO call.
+		 *
+		 * @param seconds
+		 *            number of seconds to wait (with no data transfer occurring)
+		 *            before aborting an IO read or write operation with this
+		 *            remote.  A timeout of 0 will block indefinitely.
+		 */
+		set {
+			timeout = value;
+		}
 	}
 }

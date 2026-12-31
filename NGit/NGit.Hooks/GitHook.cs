@@ -14,7 +14,6 @@ using AbortedByHookException = NGit.Api.Errors.AbortedByHookException;
 using Constants = NGit.Constants;
 using FS = NGit.Util.FS;
 using ProcessResult = NGit.Util.ProcessResult;
-using Repository = NGit.Repository;
 using SystemReader = NGit.Util.SystemReader;
 using TeeOutputStream = NGit.Util.Io.TeeOutputStream;
 
@@ -33,17 +32,17 @@ using TeeOutputStream = NGit.Util.Io.TeeOutputStream;
  * @since 5.11
  */
 public abstract class GitHook<T> : Callable<T> {
-	internal readonly Repository repo;
+	internal readonly global::NGit.Repository repo;
 
 	/*
 	 * The output stream to be used by the hook.
 	 */
-	internal readonly OutputStream outputStream;
+	internal readonly global::Sharpen.OutputStream outputStream;
 
 	/*
 	 * The error stream to be used by the hook.
 	 */
-	internal readonly OutputStream errorStream;
+	internal readonly global::Sharpen.OutputStream errorStream;
 
 	/*
 	 * Constructor for GitHook.
@@ -57,7 +56,7 @@ public abstract class GitHook<T> : Callable<T> {
 	 *            The output stream the hook must use. {@code null} is allowed,
 	 *            in which case the hook will use {@code System.out}.
 	 */
-	protected internal GitHook(Repository repo, OutputStream outputStream) : this(repo, outputStream, null) {
+	protected internal GitHook(global::NGit.Repository repo, global::Sharpen.OutputStream outputStream) : this(repo, outputStream, null) {
 	}
 
 	/*
@@ -72,7 +71,7 @@ public abstract class GitHook<T> : Callable<T> {
 	 *            The error stream the hook must use. {@code null} is allowed,
 	 *            in which case the hook will use {@code System.err}.
 	 */
-	protected internal GitHook(Repository repo, OutputStream outputStream, OutputStream errorStream) {
+	protected internal GitHook(global::NGit.Repository repo, global::Sharpen.OutputStream outputStream, global::Sharpen.OutputStream errorStream) {
 		this.repo = repo;
 		this.outputStream = outputStream;
 		this.errorStream = errorStream;
@@ -90,16 +89,14 @@ public abstract class GitHook<T> : Callable<T> {
 	 *
 	 * @return The name of the hook, which must not be {@code null}.
 	 */
-	public abstract string GetHookName();
+	public abstract string HookName { get; }
 
 	/*
 	 * Get the repository
 	 *
 	 * @return The repository.
 	 */
-	protected internal virtual Repository GetRepository() {
-		return repo;
-	}
+	protected internal virtual global::NGit.Repository Repository => repo;
 
 	/*
 	 * Override this method when needed to provide relevant parameters to the
@@ -108,9 +105,7 @@ public abstract class GitHook<T> : Callable<T> {
 	 *
 	 * @return The parameters the hook receives.
 	 */
-	protected internal virtual string[] GetParameters() {
-		return new string[0];
-	}
+	protected internal virtual string[] Parameters => new string[0];
 
 	/*
 	 * Override to provide relevant arguments via stdin to the underlying hook
@@ -118,9 +113,7 @@ public abstract class GitHook<T> : Callable<T> {
 	 *
 	 * @return The parameters the hook receives.
 	 */
-	protected internal virtual string GetStdinArgs() {
-		return null;
-	}
+	protected internal virtual string StdinArgs => null;
 
 	/*
 	 * Get output stream
@@ -128,9 +121,7 @@ public abstract class GitHook<T> : Callable<T> {
 	 * @return The output stream the hook must use. Never {@code null},
 	 *         {@code System.out} is returned by default.
 	 */
-	protected internal virtual OutputStream GetOutputStream() {
-		return outputStream == null ? JavaSystem.@out : outputStream;
-	}
+	protected internal virtual global::Sharpen.OutputStream OutputStream => outputStream == null ? JavaSystem.@out : outputStream;
 
 	/*
 	 * Get error stream
@@ -138,9 +129,7 @@ public abstract class GitHook<T> : Callable<T> {
 	 * @return The error stream the hook must use. Never {@code null},
 	 *         {@code System.err} is returned by default.
 	 */
-	protected internal virtual OutputStream GetErrorStream() {
-		return errorStream == null ? JavaSystem.err : errorStream;
-	}
+	protected internal virtual global::Sharpen.OutputStream ErrorStream => errorStream == null ? JavaSystem.err : errorStream;
 
 	/*
 	 * Runs the hook, without performing any validity checks.
@@ -152,15 +141,15 @@ public abstract class GitHook<T> : Callable<T> {
 	 */
 	protected internal virtual void DoRun() {
 		ByteArrayOutputStream errorByteArray = new ByteArrayOutputStream();
-		TeeOutputStream stderrStream = new TeeOutputStream(errorByteArray, GetErrorStream());
-		Repository repository = GetRepository();
-		FS fs = repository.GetFS();
+		TeeOutputStream stderrStream = new TeeOutputStream(errorByteArray, ErrorStream);
+		global::NGit.Repository repository = Repository;
+		FS fs = repository.FS;
 		if (fs == null) {
 			fs = FS.DETECTED;
 		}
-		ProcessResult result = fs.RunHookIfPresent(repository, GetHookName(), GetParameters(), GetOutputStream(), stderrStream, GetStdinArgs());
-		if (result.IsExecutedWithError()) {
-			HandleError(Strings.New(errorByteArray.ToByteArray(), SystemReader.GetInstance().GetDefaultCharset()), result);
+		ProcessResult result = fs.RunHookIfPresent(repository, HookName, Parameters, OutputStream, stderrStream, StdinArgs);
+		if (result.IsExecutedWithError) {
+			HandleError(Strings.New(errorByteArray.ToByteArray(), SystemReader.GetInstance().DefaultCharset), result);
 		}
 	}
 
@@ -178,7 +167,7 @@ public abstract class GitHook<T> : Callable<T> {
 	 * @since 5.11
 	 */
 	protected internal virtual void HandleError(string message, ProcessResult result) {
-		throw new AbortedByHookException(message, GetHookName(), result.GetExitCode());
+		throw new AbortedByHookException(message, HookName, result.ExitCode);
 	}
 
 	/*
@@ -188,12 +177,14 @@ public abstract class GitHook<T> : Callable<T> {
 	 * @return whether a native hook script is installed in the repository.
 	 * @since 4.11
 	 */
-	public virtual bool IsNativeHookPresent() {
-		FS fs = GetRepository().GetFS();
-		if (fs == null) {
-			fs = FS.DETECTED;
+	public virtual bool IsNativeHookPresent {
+		get {
+			FS fs = Repository.FS;
+			if (fs == null) {
+				fs = FS.DETECTED;
+			}
+			return fs.FindHook(Repository, HookName) != null;
 		}
-		return fs.FindHook(GetRepository(), GetHookName()) != null;
 	}
 }
 
@@ -209,13 +200,13 @@ public static class GitHook {
 	 * @return the path, using '/' as separator, or {@code null} if the
 	 *         repository has no git directory or is bare
 	 */
-	internal static string GetCommitEditMessageFilePath(Repository repository) {
-		File gitDir = repository.GetCommonDirectory();
-		if (gitDir == null || repository.IsBare()) {
+	internal static string GetCommitEditMessageFilePath(global::NGit.Repository repository) {
+		File gitDir = repository.CommonDirectory;
+		if (gitDir == null || repository.IsBare) {
 			return null;
 		}
 		File file = new File(gitDir, Constants.COMMIT_EDITMSG);
-		string path = Repository.StripWorkDir(repository.GetWorkTree(), file);
+		string path = global::NGit.Repository.StripWorkDir(repository.WorkTree, file);
 		if (path.IsEmpty()) {
 			path = file.GetAbsolutePath().Replace(File.separatorChar, '/');
 		}

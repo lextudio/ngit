@@ -85,7 +85,7 @@ internal class ReftableOutputStream : OutputStream {
 	 * @return bytes flushed; excludes {@link #bytesWrittenInBlock()}.
 	 */
 	internal virtual long Size() {
-		return @out.GetCount();
+		return @out.Count;
 	}
 
 	internal static int ComputeVarintSize(long val) {
@@ -140,7 +140,7 @@ internal class ReftableOutputStream : OutputStream {
 	}
 
 	internal virtual void FlushFileHeader() {
-		if (cur == ReftableConstants.FILE_HEADER_LEN && @out.GetCount() == 0) {
+		if (cur == ReftableConstants.FILE_HEADER_LEN && @out.Count == 0) {
 			@out.Write(blockBuf, 0, cur);
 			cur = 0;
 		}

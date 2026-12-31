@@ -41,6 +41,6 @@ public class NonNoteEntry : ObjectId {
 	}
 
 	internal virtual int PathCompare(byte[] bBuf, int bPos, int bLen, FileMode bMode) {
-		return Paths.Compare(name, 0, name.Length, mode.GetBits(), bBuf, bPos, bLen, bMode.GetBits());
+		return Paths.Compare(name, 0, name.Length, mode.Bits, bBuf, bPos, bLen, bMode.Bits);
 	}
 }

@@ -17,14 +17,12 @@ using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using LockFailedException = NGit.Errors.LockFailedException;
 using ObjectId = NGit.ObjectId;
-using Ref = NGit.Ref;
 using RefDirectory = NGit.Internal.Storage.File.RefDirectory;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using RefUpdate = NGit.RefUpdate;
 using ReflogEntry = NGit.ReflogEntry;
 using ReflogReader = NGit.ReflogReader;
 using ReflogWriter = NGit.Internal.Storage.File.ReflogWriter;
-using Repository = NGit.Repository;
 
 /*
  * Command class to delete a stashed commit reference
@@ -47,8 +45,8 @@ public class StashDropCommand : GitCommand<ObjectId> {
 	 * @param repo
 	 *            a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	public StashDropCommand(Repository repo) : base(repo) {
-		if (!(repo.GetRefDatabase() is RefDirectory)) {
+	public StashDropCommand(global::NGit.Repository repo) : base(repo) {
+		if (!(repo.RefDatabase is RefDirectory)) {
 			throw new System.NotSupportedException(JGitText.Get().stashDropNotSupported);
 		}
 	}
@@ -85,24 +83,26 @@ public class StashDropCommand : GitCommand<ObjectId> {
 		return this;
 	}
 
-	private Ref GetRef() {
-		try {
-			return repo.ExactRef(Constants.R_STASH);
-		}
-		catch (System.IO.IOException e) {
-			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().cannotRead, Constants.R_STASH), e);
+	private global::NGit.Ref Ref {
+		get {
+			try {
+				return repo.ExactRef(Constants.R_STASH);
+			}
+			catch (System.IO.IOException e) {
+				throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().cannotRead, Constants.R_STASH), e);
+			}
 		}
 	}
 
-	private RefUpdate CreateRefUpdate(Ref stashRef) {
+	private RefUpdate CreateRefUpdate(global::NGit.Ref stashRef) {
 		RefUpdate update = repo.UpdateRef(Constants.R_STASH);
 		update.DisableRefLog();
-		update.SetExpectedOldObjectId(stashRef.GetObjectId());
-		update.SetForceUpdate(true);
+		update.SetExpectedOldObjectId(stashRef.ObjectId);
+		update.IsForceUpdate = true;
 		return update;
 	}
 
-	private void DeleteRef(Ref stashRef) {
+	private void DeleteRef(global::NGit.Ref stashRef) {
 		try {
 			RefUpdate.Result result = CreateRefUpdate(stashRef).Delete();
 			if (RefUpdate.Result.FORCED != result) {
@@ -114,7 +114,7 @@ public class StashDropCommand : GitCommand<ObjectId> {
 		}
 	}
 
-	private void UpdateRef(Ref stashRef, ObjectId newId) {
+	private void UpdateRef(global::NGit.Ref stashRef, ObjectId newId) {
 		try {
 			RefUpdate update = CreateRefUpdate(stashRef);
 			update.SetNewObjectId(newId);
@@ -141,7 +141,7 @@ public class StashDropCommand : GitCommand<ObjectId> {
 	 */
 	public override ObjectId Call() {
 		CheckCallable();
-		Ref stashRef = GetRef();
+		global::NGit.Ref stashRef = Ref;
 		if (stashRef == null) {
 			return null;
 		}
@@ -151,7 +151,7 @@ public class StashDropCommand : GitCommand<ObjectId> {
 		}
 		List<ReflogEntry> entries;
 		try {
-			ReflogReader reader = repo.GetRefDatabase().GetReflogReader(Constants.R_STASH);
+			ReflogReader reader = repo.RefDatabase.GetReflogReader(Constants.R_STASH);
 			if (reader == null) {
 				throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, stashRef));
 			}
@@ -167,7 +167,7 @@ public class StashDropCommand : GitCommand<ObjectId> {
 			DeleteRef(stashRef);
 			return null;
 		}
-		RefDirectory refdb = (RefDirectory)repo.GetRefDatabase();
+		RefDirectory refdb = (RefDirectory)repo.RefDatabase;
 		ReflogWriter writer = new ReflogWriter(refdb, true);
 		string stashLockRef = ReflogWriter.RefLockFor(Constants.R_STASH);
 		File stashLockFile = refdb.LogFor(stashLockRef);
@@ -180,8 +180,8 @@ public class StashDropCommand : GitCommand<ObjectId> {
 		try {
 			for (int i = entries.Size() - 1; i >= 0; i--) {
 				ReflogEntry entry = entries.Get(i);
-				writer.Log(stashLockRef, entryId, entry.GetNewId(), entry.GetWho(), entry.GetComment());
-				entryId = entry.GetNewId();
+				writer.Log(stashLockRef, entryId, entry.NewId, entry.Who, entry.Comment);
+				entryId = entry.NewId;
 			}
 			try {
 				FileUtils.Rename(stashLockFile, stashFile, StandardCopyOption.ATOMIC_MOVE);
@@ -195,8 +195,8 @@ public class StashDropCommand : GitCommand<ObjectId> {
 		}
 		UpdateRef(stashRef, entryId);
 		try {
-			Ref newStashRef = repo.ExactRef(Constants.R_STASH);
-			return newStashRef != null ? newStashRef.GetObjectId() : null;
+			global::NGit.Ref newStashRef = repo.ExactRef(Constants.R_STASH);
+			return newStashRef != null ? newStashRef.ObjectId : null;
 		}
 		catch (System.IO.IOException e) {
 			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().cannotRead, Constants.R_STASH), e);

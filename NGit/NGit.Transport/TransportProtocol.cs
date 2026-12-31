@@ -84,43 +84,35 @@ public abstract class TransportProtocol {
 	 *
 	 * @return text name of the protocol suitable for display to a user.
 	 */
-	public abstract string GetName();
+	public abstract string Name { get; }
 
 	/*
 	 * Get immutable set of schemes supported by this protocol.
 	 *
 	 * @return immutable set of schemes supported by this protocol.
 	 */
-	public virtual Set<string> GetSchemes() {
-		return Collections.EmptySet<string>();
-	}
+	public virtual Set<string> Schemes => Collections.EmptySet<string>();
 
 	/*
 	 * Get immutable set of URIishFields that must be filled in.
 	 *
 	 * @return immutable set of URIishFields that must be filled in.
 	 */
-	public virtual Set<TransportProtocol.URIishField> GetRequiredFields() {
-		return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.PATH));
-	}
+	public virtual Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.PATH));
 
 	/*
 	 * Get immutable set of URIishFields that may be filled in.
 	 *
 	 * @return immutable set of URIishFields that may be filled in.
 	 */
-	public virtual Set<TransportProtocol.URIishField> GetOptionalFields() {
-		return Collections.EmptySet<TransportProtocol.URIishField>();
-	}
+	public virtual Set<TransportProtocol.URIishField> OptionalFields => Collections.EmptySet<TransportProtocol.URIishField>();
 
 	/*
 	 * Get the default port if the protocol supports a port, else -1.
 	 *
 	 * @return the default port if the protocol supports a port, else -1.
 	 */
-	public virtual int GetDefaultPort() {
-		return -1;
-	}
+	public virtual int DefaultPort => -1;
 
 	/*
 	 * Determine if this protocol can handle a particular URI.
@@ -170,33 +162,33 @@ public abstract class TransportProtocol {
 	 * @return true if this protocol can handle this URI; false otherwise.
 	 */
 	public virtual bool CanHandle(URIish uri, Repository local, string remoteName) {
-		if (!GetSchemes().IsEmpty() && !GetSchemes().Contains(uri.GetScheme())) {
+		if (!Schemes.IsEmpty() && !Schemes.Contains(uri.Scheme)) {
 			return false;
 		}
-		foreach (TransportProtocol.URIishField field in GetRequiredFields()) {
+		foreach (TransportProtocol.URIishField field in RequiredFields) {
 			switch (field.Ordinal()) {
 			case 0 /* USER */:
-				if (uri.GetUser() == null || uri.GetUser().Length == 0) {
+				if (uri.User == null || uri.User.Length == 0) {
 					return false;
 				}
 				break;
 			case 1 /* PASS */:
-				if (uri.GetPass() == null || uri.GetPass().Length == 0) {
+				if (uri.Pass == null || uri.Pass.Length == 0) {
 					return false;
 				}
 				break;
 			case 2 /* HOST */:
-				if (uri.GetHost() == null || uri.GetHost().Length == 0) {
+				if (uri.Host == null || uri.Host.Length == 0) {
 					return false;
 				}
 				break;
 			case 3 /* PORT */:
-				if (uri.GetPort() <= 0) {
+				if (uri.Port <= 0) {
 					return false;
 				}
 				break;
 			case 4 /* PATH */:
-				if (uri.GetPath() == null || uri.GetPath().Length == 0) {
+				if (uri.Path == null || uri.Path.Length == 0) {
 					return false;
 				}
 				break;
@@ -204,21 +196,21 @@ public abstract class TransportProtocol {
 				return false;
 			}
 		}
-		Set<TransportProtocol.URIishField> canHave = EnumSet.CopyOf<TransportProtocol.URIishField>(GetRequiredFields());
-		canHave.AddAll(GetOptionalFields());
-		if (uri.GetUser() != null && !canHave.Contains(TransportProtocol.URIishField.USER)) {
+		Set<TransportProtocol.URIishField> canHave = EnumSet.CopyOf<TransportProtocol.URIishField>(RequiredFields);
+		canHave.AddAll(OptionalFields);
+		if (uri.User != null && !canHave.Contains(TransportProtocol.URIishField.USER)) {
 			return false;
 		}
-		if (uri.GetPass() != null && !canHave.Contains(TransportProtocol.URIishField.PASS)) {
+		if (uri.Pass != null && !canHave.Contains(TransportProtocol.URIishField.PASS)) {
 			return false;
 		}
-		if (uri.GetHost() != null && !canHave.Contains(TransportProtocol.URIishField.HOST)) {
+		if (uri.Host != null && !canHave.Contains(TransportProtocol.URIishField.HOST)) {
 			return false;
 		}
-		if (uri.GetPort() > 0 && !canHave.Contains(TransportProtocol.URIishField.PORT)) {
+		if (uri.Port > 0 && !canHave.Contains(TransportProtocol.URIishField.PORT)) {
 			return false;
 		}
-		if (uri.GetPath() != null && !canHave.Contains(TransportProtocol.URIishField.PATH)) {
+		if (uri.Path != null && !canHave.Contains(TransportProtocol.URIishField.PATH)) {
 			return false;
 		}
 		return true;

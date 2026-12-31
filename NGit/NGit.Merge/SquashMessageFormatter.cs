@@ -49,10 +49,10 @@ public class SquashMessageFormatter {
 			sb.Append(c.GetName());
 			sb.Append("\n");
 			//$NON-NLS-1$
-			sb.Append(ToString(c.GetAuthorIdent()));
+			sb.Append(ToString(c.AuthorIdent));
 			sb.Append("\n\t");
 			//$NON-NLS-1$
-			sb.Append(c.GetShortMessage());
+			sb.Append(c.ShortMessage);
 			sb.Append("\n");
 			//$NON-NLS-1$
 		}
@@ -63,10 +63,10 @@ public class SquashMessageFormatter {
 		StringBuilder a = new StringBuilder();
 		a.Append("Author: ");
 		//$NON-NLS-1$
-		a.Append(author.GetName());
+		a.Append(author.Name);
 		a.Append(" <");
 		//$NON-NLS-1$
-		a.Append(author.GetEmailAddress());
+		a.Append(author.EmailAddress);
 		a.Append(">\n");
 		//$NON-NLS-1$
 		a.Append("Date:   ");

@@ -65,7 +65,7 @@ internal class PendingGenerator : Generator {
 
 	private readonly bool canDispose;
 
-	internal PendingGenerator(RevWalk w, DateRevQueue p, RevFilter f, int @out, bool canDispose) : base(w.IsFirstParent()) {
+	internal PendingGenerator(RevWalk w, DateRevQueue p, RevFilter f, int @out, bool canDispose) : base(w.IsFirstParent) {
 		this.walker = w;
 		this.pending = p;
 		this.filter = f;
@@ -85,7 +85,7 @@ internal class PendingGenerator : Generator {
 					return null;
 				}
 				bool produce;
-				bool hadBody = c.GetRawBuffer() != null;
+				bool hadBody = c.RawBuffer != null;
 				if ((c.flags & UNINTERESTING) != 0) {
 					produce = false;
 				}
@@ -95,7 +95,7 @@ internal class PendingGenerator : Generator {
 					}
 					produce = filter.Include(walker, c);
 				}
-				int parentCount = c.GetParentCount();
+				int parentCount = c.ParentCount;
 				for (int i = 0; i < parentCount; i++) {
 					RevCommit p = c.GetParent(i);
 					// If the commit is uninteresting, don't try to prune

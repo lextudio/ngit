@@ -108,9 +108,7 @@ public class DfsBlockCacheConfig {
 	 *
 	 * @return the name for the block cache configured by this cache config.
 	 */
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	/*
 	 * Set the name for the block cache configured by this cache config.
@@ -133,9 +131,7 @@ public class DfsBlockCacheConfig {
 	 * @return maximum number bytes of heap memory to dedicate to caching pack
 	 *         file data. <b>Default is 32 MB.</b>
 	 */
-	public virtual long GetBlockLimit() {
-		return blockLimit;
-	}
+	public virtual long BlockLimit => blockLimit;
 
 	/*
 	 * Set maximum number bytes of heap memory to dedicate to caching pack file
@@ -166,9 +162,7 @@ public class DfsBlockCacheConfig {
 	 * @return size in bytes of a single window mapped or read in from the pack
 	 *         file. <b>Default is 64 KB.</b>
 	 */
-	public virtual int GetBlockSize() {
-		return blockSize;
-	}
+	public virtual int BlockSize => blockSize;
 
 	/*
 	 * Set size in bytes of a single window read in from the pack file.
@@ -193,9 +187,7 @@ public class DfsBlockCacheConfig {
 	 * @return the estimated number of threads concurrently accessing the cache.
 	 *         <b>Default is 32.</b>
 	 */
-	public virtual int GetConcurrencyLevel() {
-		return concurrencyLevel;
-	}
+	public virtual int ConcurrencyLevel => concurrencyLevel;
 
 	/*
 	 * Set the estimated number of threads concurrently accessing the cache.
@@ -218,9 +210,7 @@ public class DfsBlockCacheConfig {
 	 *         occupy while being copied by the pack reuse strategy. <b>Default
 	 *         is 0.30, or 30%</b>.
 	 */
-	public virtual double GetStreamRatio() {
-		return streamRatio;
-	}
+	public virtual double StreamRatio => streamRatio;
 
 	/*
 	 * Set percentage of cache to occupy with a copied pack.
@@ -239,9 +229,7 @@ public class DfsBlockCacheConfig {
 	 *
 	 * @return consumer of wait time in milliseconds.
 	 */
-	public virtual Consumer<long?> GetRefLockWaitTimeConsumer() {
-		return refLock;
-	}
+	public virtual Consumer<long?> RefLockWaitTimeConsumer => refLock;
 
 	/*
 	 * Set the consumer for lock wait time.
@@ -260,9 +248,7 @@ public class DfsBlockCacheConfig {
 	 *
 	 * @return map of hot count per pack extension for {@code DfsBlockCache}.
 	 */
-	public virtual Map<PackExt, int?> GetCacheHotMap() {
-		return cacheHotMap;
-	}
+	public virtual Map<PackExt, int?> CacheHotMap => cacheHotMap;
 
 	/*
 	 * Set the map of hot count per pack extension for {@code DfsBlockCache}.
@@ -313,9 +299,7 @@ public class DfsBlockCacheConfig {
 	 *
 	 * @return the list of pack ext cache configs.
 	 */
-	internal virtual List<DfsBlockCacheConfig.DfsBlockCachePackExtConfig> GetPackExtCacheConfigurations() {
-		return packExtCacheConfigurations;
-	}
+	internal virtual List<DfsBlockCacheConfig.DfsBlockCachePackExtConfig> PackExtCacheConfigurations => packExtCacheConfigurations;
 
 	/*
 	 * Set the list of pack ext cache configs.
@@ -351,8 +335,8 @@ public class DfsBlockCacheConfig {
 	}
 
 	private void FromConfig(string section, string subSection, Config rc) {
-		long cfgBlockLimit = rc.GetLong(section, subSection, ConfigConstants.CONFIG_KEY_BLOCK_LIMIT, GetBlockLimit());
-		int cfgBlockSize = rc.GetInt(section, subSection, ConfigConstants.CONFIG_KEY_BLOCK_SIZE, GetBlockSize());
+		long cfgBlockLimit = rc.GetLong(section, subSection, ConfigConstants.CONFIG_KEY_BLOCK_LIMIT, BlockLimit);
+		int cfgBlockSize = rc.GetInt(section, subSection, ConfigConstants.CONFIG_KEY_BLOCK_SIZE, BlockSize);
 		if (cfgBlockLimit % cfgBlockSize != 0) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().blockLimitNotMultipleOfBlockSize, Long.ValueOf(cfgBlockLimit), Long.ValueOf(cfgBlockSize)));
 		}
@@ -363,7 +347,7 @@ public class DfsBlockCacheConfig {
 		}
 		SetBlockLimit(cfgBlockLimit);
 		SetBlockSize(cfgBlockSize);
-		SetConcurrencyLevel(rc.GetInt(section, subSection, ConfigConstants.CONFIG_KEY_CONCURRENCY_LEVEL, GetConcurrencyLevel()));
+		SetConcurrencyLevel(rc.GetInt(section, subSection, ConfigConstants.CONFIG_KEY_CONCURRENCY_LEVEL, ConcurrencyLevel));
 		string v = rc.GetString(section, subSection, ConfigConstants.CONFIG_KEY_STREAM_RATIO);
 		if (v != null) {
 			try {
@@ -508,13 +492,9 @@ public class DfsBlockCacheConfig {
 			this.packExtCacheConfiguration = packExtCacheConfiguration;
 		}
 
-		internal virtual Set<PackExt> GetPackExts() {
-			return packExts;
-		}
+		internal virtual Set<PackExt> PackExts => packExts;
 
-		internal virtual DfsBlockCacheConfig GetPackExtCacheConfiguration() {
-			return packExtCacheConfiguration;
-		}
+		internal virtual DfsBlockCacheConfig PackExtCacheConfiguration => packExtCacheConfiguration;
 
 		internal virtual void SetCacheHotMap(Map<PackExt, int?> cacheHotMap) {
 			Map<PackExt, int?> packExtHotMap = ((Collection<PackExt>)packExts).Stream().Filter(new PredicateLambda<PackExt>((arg0) => cacheHotMap.ContainsKey(arg0))).Collect<Map<PackExt, int?>, object>(Collectors.ToUnmodifiableMap<PackExt, PackExt, int?>(Function.Identity<PackExt>(), new FunctionLambda<PackExt, int?>((arg0) => cacheHotMap.Get(arg0))));

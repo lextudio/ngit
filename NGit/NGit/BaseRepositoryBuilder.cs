@@ -11,7 +11,6 @@ namespace NGit;
 
 using Sharpen;
 using ConfigInvalidException = NGit.Errors.ConfigInvalidException;
-using FS = NGit.Util.FS;
 using FileBasedConfig = NGit.Storage.File.FileBasedConfig;
 using FileRepository = NGit.Internal.Storage.File.FileRepository;
 using IO = NGit.Util.IO;
@@ -57,14 +56,14 @@ public class BaseRepositoryBuilder {
 	 *             the dotGit file is invalid reference
 	 * @since 7.0
 	 */
-	internal static File GetSymRef(File workTree, File dotGit, FS fs) {
+	internal static File GetSymRef(File workTree, File dotGit, global::NGit.Util.FS fs) {
 		byte[] content = IO.ReadFully(dotGit);
 		if (!IsSymRef(content)) {
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().invalidGitdirRef, dotGit.GetAbsolutePath()));
 		}
 		int pathStart = 8;
 		int lineEnd = RawParseUtils.NextLF(content, pathStart);
-		while (content[lineEnd - 1] == '\n' || (content[lineEnd - 1] == '\r' && SystemReader.GetInstance().IsWindows())) {
+		while (content[lineEnd - 1] == '\n' || (content[lineEnd - 1] == '\r' && SystemReader.GetInstance().IsWindows)) {
 			lineEnd--;
 		}
 		if (lineEnd == pathStart) {
@@ -78,7 +77,7 @@ public class BaseRepositoryBuilder {
 		return (new File(workTree, gitdirPath)).GetCanonicalFile();
 	}
 
-	private FS fs;
+	private global::NGit.Util.FS fs;
 
 	private File gitDir;
 
@@ -107,7 +106,7 @@ public class BaseRepositoryBuilder {
 	private bool mustExist;
 
 	/* Configuration file of target repository, lazily loaded if required. */
-	private Config config;
+	private global::NGit.Config config;
 
 	/*
 	 * Set the file system abstraction needed by this repository.
@@ -116,7 +115,7 @@ public class BaseRepositoryBuilder {
 	 *            the abstraction.
 	 * @return {@code this} (for chaining calls).
 	 */
-	public virtual BaseRepositoryBuilder SetFS(FS fs) {
+	public virtual BaseRepositoryBuilder SetFS(global::NGit.Util.FS fs) {
 		this.fs = fs;
 		return Self();
 	}
@@ -126,9 +125,7 @@ public class BaseRepositoryBuilder {
 	 *
 	 * @return the file system abstraction, or null if not set.
 	 */
-	public virtual FS GetFS() {
-		return fs;
-	}
+	public virtual global::NGit.Util.FS FS => fs;
 
 	/*
 	 * Set the Git directory storing the repository metadata.
@@ -152,9 +149,7 @@ public class BaseRepositoryBuilder {
 	 *
 	 * @return the meta data directory; null if not set.
 	 */
-	public virtual File GetGitDir() {
-		return gitDir;
-	}
+	public virtual File GitDir => gitDir;
 
 	/*
 	 * Set common dir.
@@ -176,9 +171,7 @@ public class BaseRepositoryBuilder {
 	 * @return common dir; null if not set.
 	 * @since 7.0
 	 */
-	public virtual File GetGitCommonDir() {
-		return gitCommonDir;
-	}
+	public virtual File GitCommonDir => gitCommonDir;
 
 	/*
 	 * Set the directory storing the repository's objects.
@@ -198,9 +191,7 @@ public class BaseRepositoryBuilder {
 	 *
 	 * @return the object directory; null if not set.
 	 */
-	public virtual File GetObjectDirectory() {
-		return objectDirectory;
-	}
+	public virtual File ObjectDirectory => objectDirectory;
 
 	/*
 	 * Add an alternate object directory to the search list.
@@ -267,12 +258,14 @@ public class BaseRepositoryBuilder {
 	 *
 	 * @return ordered array of alternate directories; null if non were set.
 	 */
-	public virtual File[] GetAlternateObjectDirectories() {
-		List<File> alts = alternateObjectDirectories;
-		if (alts == null) {
-			return null;
+	public virtual File[] AlternateObjectDirectories {
+		get {
+			List<File> alts = alternateObjectDirectories;
+			if (alts == null) {
+				return null;
+			}
+			return alts.ToArray<File>(new File[0]);
 		}
-		return alts.ToArray<File>(new File[0]);
 	}
 
 	/*
@@ -295,9 +288,7 @@ public class BaseRepositoryBuilder {
 	 *
 	 * @return true if this repository was forced bare by {@link #setBare()}.
 	 */
-	public virtual bool IsBare() {
-		return bare;
-	}
+	public virtual bool IsBare => bare;
 
 	/*
 	 * Require the repository to exist before it can be opened.
@@ -317,9 +308,7 @@ public class BaseRepositoryBuilder {
 	 *
 	 * @return true if the repository must exist before being opened.
 	 */
-	public virtual bool IsMustExist() {
-		return mustExist;
-	}
+	public virtual bool IsMustExist => mustExist;
 
 	/*
 	 * Set the top level directory of the working files.
@@ -338,9 +327,7 @@ public class BaseRepositoryBuilder {
 	 *
 	 * @return the work tree directory, or null if not set.
 	 */
-	public virtual File GetWorkTree() {
-		return workTree;
-	}
+	public virtual File WorkTree => workTree;
 
 	/*
 	 * Set the local index file that is caching checked out file status.
@@ -363,9 +350,7 @@ public class BaseRepositoryBuilder {
 	 *
 	 * @return the index file location, or null if not set.
 	 */
-	public virtual File GetIndexFile() {
-		return indexFile;
-	}
+	public virtual File IndexFile => indexFile;
 
 	/*
 	 * Set the initial branch of the new repository. If not specified
@@ -400,9 +385,7 @@ public class BaseRepositoryBuilder {
 	 * @return the initial branch of the new repository.
 	 * @since 5.11
 	 */
-	public virtual string GetInitialBranch() {
-		return initialBranch;
-	}
+	public virtual string InitialBranch => initialBranch;
 
 	/*
 	 * Set the ref storage format for a repository being created.
@@ -433,7 +416,7 @@ public class BaseRepositoryBuilder {
 	 * @return {@code this} (for chaining calls).
 	 * @since 8.0
 	 */
-	public virtual BaseRepositoryBuilder SetRefStorageFormat(RefStorageFormat format) {
+	public virtual BaseRepositoryBuilder SetRefStorageFormat(global::NGit.RefStorageFormat format) {
 		return SetRefStorageFormat(format != null ? format.ToConfigValue() : null);
 	}
 
@@ -443,9 +426,7 @@ public class BaseRepositoryBuilder {
 	 * @return the requested ref storage format, or {@code null} if none.
 	 * @since 8.0
 	 */
-	public virtual string GetRefStorageFormat() {
-		return refStorageFormat;
-	}
+	public virtual string RefStorageFormat => refStorageFormat;
 
 	/*
 	 * Read standard Git environment variables and configure from those.
@@ -474,25 +455,25 @@ public class BaseRepositoryBuilder {
 	 * @return {@code this} (for chaining calls).
 	 */
 	public virtual BaseRepositoryBuilder ReadEnvironment(SystemReader sr) {
-		if (GetGitDir() == null) {
+		if (GitDir == null) {
 			string val = sr.Getenv(Constants.GIT_DIR_KEY);
 			if (val != null) {
 				SetGitDir(new File(val));
 			}
 		}
-		if (GetGitCommonDir() == null) {
+		if (GitCommonDir == null) {
 			string val = sr.Getenv(Constants.GIT_COMMON_DIR_KEY);
 			if (val != null) {
 				SetGitCommonDir(new File(val));
 			}
 		}
-		if (GetObjectDirectory() == null) {
+		if (ObjectDirectory == null) {
 			string val = sr.Getenv(Constants.GIT_OBJECT_DIRECTORY_KEY);
 			if (val != null) {
 				SetObjectDirectory(new File(val));
 			}
 		}
-		if (GetAlternateObjectDirectories() == null) {
+		if (AlternateObjectDirectories == null) {
 			string val = sr.Getenv(Constants.GIT_ALTERNATE_OBJECT_DIRECTORIES_KEY);
 			if (val != null) {
 				foreach (string path in val.SplitRegex(File.pathSeparator, -1)) {
@@ -500,13 +481,13 @@ public class BaseRepositoryBuilder {
 				}
 			}
 		}
-		if (GetWorkTree() == null) {
+		if (WorkTree == null) {
 			string val = sr.Getenv(Constants.GIT_WORK_TREE_KEY);
 			if (val != null) {
 				SetWorkTree(new File(val));
 			}
 		}
-		if (GetIndexFile() == null) {
+		if (IndexFile == null) {
 			string val = sr.Getenv(Constants.GIT_INDEX_FILE_KEY);
 			if (val != null) {
 				SetIndexFile(new File(val));
@@ -597,7 +578,7 @@ public class BaseRepositoryBuilder {
 	 * @return {@code this} (for chaining calls).
 	 */
 	public virtual BaseRepositoryBuilder FindGitDir() {
-		if (GetGitDir() == null) {
+		if (GitDir == null) {
 			FindGitDir((new File("")).GetAbsoluteFile());
 		}
 		//$NON-NLS-1$
@@ -620,8 +601,8 @@ public class BaseRepositoryBuilder {
 	 * @return {@code this} (for chaining calls).
 	 */
 	public virtual BaseRepositoryBuilder FindGitDir(File current) {
-		if (GetGitDir() == null) {
-			FS tryFS = SafeFS();
+		if (GitDir == null) {
+			global::NGit.Util.FS tryFS = SafeFS();
 			while (current != null) {
 				File dir = new File(current, Constants.DOT_GIT);
 				if (RepositoryCache.FileKey.IsGitRepository(dir, tryFS)) {
@@ -692,8 +673,8 @@ public class BaseRepositoryBuilder {
 	 */
 	public virtual Repository Build() {
 		Repository repo = new FileRepository(Setup());
-		if (IsMustExist() && !repo.GetObjectDatabase().Exists()) {
-			throw new RepositoryNotFoundException(GetGitDir());
+		if (IsMustExist && !repo.ObjectDatabase.Exists()) {
+			throw new RepositoryNotFoundException(GitDir);
 		}
 		return repo;
 	}
@@ -702,7 +683,7 @@ public class BaseRepositoryBuilder {
 	 * Require either {@code gitDir} or {@code workTree} to be set.
 	 */
 	protected internal virtual void RequireGitDirOrWorkTree() {
-		if (GetGitDir() == null && GetWorkTree() == null) {
+		if (GitDir == null && WorkTree == null) {
 			throw new System.ArgumentException(JGitText.Get().eitherGitDirOrWorkTreeRequired);
 		}
 	}
@@ -716,13 +697,13 @@ public class BaseRepositoryBuilder {
 	protected internal virtual void SetupGitDir() {
 		// No gitDir? Try to assume its under the workTree or a ref to another
 		// location
-		if (GetGitDir() == null && GetWorkTree() != null) {
-			File dotGit = new File(GetWorkTree(), Constants.DOT_GIT);
+		if (GitDir == null && WorkTree != null) {
+			File dotGit = new File(WorkTree, Constants.DOT_GIT);
 			if (!dotGit.IsFile()) {
 				SetGitDir(dotGit);
 			}
 			else {
-				SetGitDir(GetSymRef(GetWorkTree(), dotGit, SafeFS()));
+				SetGitDir(GetSymRef(WorkTree, dotGit, SafeFS()));
 			}
 		}
 	}
@@ -736,8 +717,8 @@ public class BaseRepositoryBuilder {
 	 */
 	protected internal virtual void SetupCommonDir() {
 		// no gitCommonDir? Try to get it from gitDir
-		if (GetGitCommonDir() == null) {
-			SetGitCommonDir(SafeFS().GetCommonDir(GetGitDir()));
+		if (GitCommonDir == null) {
+			SetGitCommonDir(SafeFS().GetCommonDir(GitDir));
 		}
 	}
 
@@ -752,24 +733,24 @@ public class BaseRepositoryBuilder {
 	 *             the repository configuration could not be read.
 	 */
 	protected internal virtual void SetupWorkTree() {
-		if (GetFS() == null) {
-			SetFS(FS.DETECTED);
+		if (FS == null) {
+			SetFS(global::NGit.Util.FS.DETECTED);
 		}
 		// If we aren't bare, we should have a work tree.
 		//
-		if (!IsBare() && GetWorkTree() == null) {
+		if (!IsBare && WorkTree == null) {
 			SetWorkTree(GuessWorkTreeOrFail());
 		}
-		if (!IsBare()) {
+		if (!IsBare) {
 			// If after guessing we're still not bare, we must have
 			// a metadata directory to hold the repository. Assume
 			// its at the work tree.
 			//
-			if (GetGitDir() == null) {
-				SetGitDir(GetWorkTree().GetParentFile());
+			if (GitDir == null) {
+				SetGitDir(WorkTree.GetParentFile());
 			}
-			if (GetIndexFile() == null) {
-				SetIndexFile(new File(GetGitDir(), "index"));
+			if (IndexFile == null) {
+				SetIndexFile(new File(GitDir, "index"));
 			}
 			//$NON-NLS-1$
 		}
@@ -782,8 +763,8 @@ public class BaseRepositoryBuilder {
 	 *             the repository could not be accessed
 	 */
 	protected internal virtual void SetupInternals() {
-		if (GetObjectDirectory() == null) {
-			File commonDir = GetGitCommonDir();
+		if (ObjectDirectory == null) {
+			File commonDir = GitCommonDir;
 			if (commonDir != null) {
 				SetObjectDirectory(SafeFS().Resolve(commonDir, Constants.OBJECTS));
 			}
@@ -797,11 +778,13 @@ public class BaseRepositoryBuilder {
 	 * @throws java.io.IOException
 	 *             the configuration is not available, or is badly formed.
 	 */
-	protected internal virtual Config GetConfig() {
-		if (config == null) {
-			config = LoadConfig();
+	protected internal virtual global::NGit.Config Config {
+		get {
+			if (config == null) {
+				config = LoadConfig();
+			}
+			return config;
 		}
-		return config;
 	}
 
 	/*
@@ -814,8 +797,8 @@ public class BaseRepositoryBuilder {
 	 * @throws java.io.IOException
 	 *             the configuration is not available.
 	 */
-	protected internal virtual Config LoadConfig() {
-		File commonDir = GetGitCommonDir();
+	protected internal virtual global::NGit.Config LoadConfig() {
+		File commonDir = GitCommonDir;
 		if (commonDir != null) {
 			// We only want the repository's configuration file, and not
 			// the user file, as these parameters must be unique to this
@@ -831,16 +814,16 @@ public class BaseRepositoryBuilder {
 			}
 			return cfg;
 		}
-		return new Config();
+		return new global::NGit.Config();
 	}
 
 	private File GuessWorkTreeOrFail() {
-		Config cfg = GetConfig();
+		global::NGit.Config cfg = Config;
 		// If set, core.worktree wins.
 		//
 		string path = cfg.GetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_WORKTREE);
 		if (path != null) {
-			return SafeFS().Resolve(GetGitDir(), path).GetCanonicalFile();
+			return SafeFS().Resolve(GitDir, path).GetCanonicalFile();
 		}
 		/*
 		 * We are in worktree's $GIT_DIR folder
@@ -849,12 +832,12 @@ public class BaseRepositoryBuilder {
 		 * "gitdir" showing to the ".git" file located in the working tree read
 		 * it and convert it to absolute path if it's relative
 		 */
-		File gitDirFile = new File(GetGitDir(), Constants.GITDIR_FILE);
+		File gitDirFile = new File(GitDir, Constants.GITDIR_FILE);
 		if (gitDirFile.IsFile()) {
 			string workDirPath = (Strings.New(IO.ReadFully(gitDirFile))).TrimAscii();
 			File workTreeDotGitFile = new File(workDirPath);
 			if (!workTreeDotGitFile.IsAbsolute()) {
-				workTreeDotGitFile = (new File(GetGitDir(), workDirPath)).GetCanonicalFile();
+				workTreeDotGitFile = (new File(GitDir, workDirPath)).GetCanonicalFile();
 			}
 			if (workTreeDotGitFile != null) {
 				return workTreeDotGitFile.GetParentFile();
@@ -868,13 +851,13 @@ public class BaseRepositoryBuilder {
 				SetBare();
 				return null;
 			}
-			return GetGitDir().GetParentFile();
+			return GitDir.GetParentFile();
 		}
-		if (GetGitDir().GetName().Equals(Constants.DOT_GIT)) {
+		if (GitDir.GetName().Equals(Constants.DOT_GIT)) {
 			// No value for the "bare" flag, but gitDir is named ".git",
 			// use the parent of the directory
 			//
-			return GetGitDir().GetParentFile();
+			return GitDir.GetParentFile();
 		}
 		// We have to assume we are bare.
 		//
@@ -887,8 +870,8 @@ public class BaseRepositoryBuilder {
 	 *
 	 * @return the configured FS, or {@link FS#DETECTED}.
 	 */
-	protected internal virtual FS SafeFS() {
-		return GetFS() != null ? GetFS() : FS.DETECTED;
+	protected internal virtual global::NGit.Util.FS SafeFS() {
+		return FS != null ? FS : global::NGit.Util.FS.DETECTED;
 	}
 
 	/*

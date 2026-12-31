@@ -79,7 +79,7 @@ public class UnpackedObject {
 					e.SetObjectId(id);
 					throw e;
 				}
-				if (size < wc.GetStreamFileThreshold() || path == null) {
+				if (size < wc.StreamFileThreshold || path == null) {
 					byte[] data = new byte[(int)size];
 					int n = avail - p.value;
 					if (n > 0) {
@@ -118,7 +118,7 @@ public class UnpackedObject {
 				e.SetObjectId(id);
 				throw e;
 			}
-			if (size_1 < wc.GetStreamFileThreshold() || path == null) {
+			if (size_1 < wc.StreamFileThreshold || path == null) {
 				@in.Reset();
 				IO.SkipFully(@in, p_1);
 				Inflater inf = wc.Inflater();
@@ -332,20 +332,16 @@ public class UnpackedObject {
 			this.source = db;
 		}
 
-		public override int GetType() {
-			return type;
-		}
+		public override int Type => type;
 
-		public override long GetSize() {
-			return size;
-		}
+		public override long Size => size;
 
-		public override bool IsLarge() {
-			return true;
-		}
+		public override bool IsLarge => true;
 
-		public override byte[] GetCachedBytes() {
-			throw new LargeObjectException(id);
+		public override byte[] CachedBytes {
+			get {
+				throw new LargeObjectException(id);
+			}
 		}
 
 		public override ObjectStream OpenStream() {

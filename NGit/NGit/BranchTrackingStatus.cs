@@ -36,7 +36,7 @@ public class BranchTrackingStatus {
 		string shortBranchName = Repository.ShortenRefName(branchName);
 		string fullBranchName = Constants.R_HEADS + shortBranchName;
 		BranchConfig branchConfig = new BranchConfig(repository.GetConfig(), shortBranchName);
-		string trackingBranch = branchConfig.GetTrackingBranch();
+		string trackingBranch = branchConfig.TrackingBranch;
 		if (trackingBranch == null) {
 			return null;
 		}
@@ -50,14 +50,14 @@ public class BranchTrackingStatus {
 		}
 		using (RevWalk walk = new RevWalk(repository))
 		{
-			RevCommit localCommit = walk.ParseCommit(local.GetObjectId());
-			RevCommit trackingCommit = walk.ParseCommit(tracking.GetObjectId());
-			walk.SetRevFilter(RevFilter.MERGE_BASE);
+			RevCommit localCommit = walk.ParseCommit(local.ObjectId);
+			RevCommit trackingCommit = walk.ParseCommit(tracking.ObjectId);
+			walk.RevFilter = RevFilter.MERGE_BASE;
 			walk.MarkStart(localCommit);
 			walk.MarkStart(trackingCommit);
 			RevCommit mergeBase = walk.Next();
 			walk.Reset();
-			walk.SetRevFilter(RevFilter.ALL);
+			walk.RevFilter = RevFilter.ALL;
 			int aheadCount = RevWalkUtils.Count(walk, localCommit, mergeBase);
 			int behindCount = RevWalkUtils.Count(walk, trackingCommit, mergeBase);
 			return new BranchTrackingStatus(trackingBranch, aheadCount, behindCount);
@@ -81,9 +81,7 @@ public class BranchTrackingStatus {
 	 *
 	 * @return full remote-tracking branch name
 	 */
-	public virtual string GetRemoteTrackingBranch() {
-		return remoteTrackingBranch;
-	}
+	public virtual string RemoteTrackingBranch => remoteTrackingBranch;
 
 	/*
 	 * Get number of commits that the local branch is ahead of the
@@ -92,9 +90,7 @@ public class BranchTrackingStatus {
 	 * @return number of commits that the local branch is ahead of the
 	 *         remote-tracking branch
 	 */
-	public virtual int GetAheadCount() {
-		return aheadCount;
-	}
+	public virtual int AheadCount => aheadCount;
 
 	/*
 	 * Get number of commits that the local branch is behind of the
@@ -103,7 +99,5 @@ public class BranchTrackingStatus {
 	 * @return number of commits that the local branch is behind of the
 	 *         remote-tracking branch
 	 */
-	public virtual int GetBehindCount() {
-		return behindCount;
-	}
+	public virtual int BehindCount => behindCount;
 }

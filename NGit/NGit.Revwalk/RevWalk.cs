@@ -22,15 +22,12 @@ using MutableObjectId = NGit.MutableObjectId;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
-using ObjectReader = NGit.ObjectReader;
 using ProgressMonitor = NGit.ProgressMonitor;
 using Ref = NGit.Ref;
 using References = NGit.Util.References;
 using Repository = NGit.Repository;
-using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using RevWalkException = NGit.Errors.RevWalkException;
 using SystemReader = NGit.Util.SystemReader;
-using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 
 /*
  * Walks a commit graph and produces the matching commits in order.
@@ -161,7 +158,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 
 	internal const int APP_FLAGS = -1 & ~((1 << RESERVED_FLAGS) - 1);
 
-	internal readonly ObjectReader reader;
+	internal readonly global::NGit.ObjectReader reader;
 
 	private readonly bool closeReader;
 
@@ -183,11 +180,11 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 
 	internal Generator pending;
 
-	private readonly EnumSet<RevSort> sorting;
+	private readonly EnumSet<global::NGit.Revwalk.RevSort> sorting;
 
-	private RevFilter filter;
+	private global::NGit.Revwalk.Filter.RevFilter filter;
 
-	private TreeFilter treeFilter;
+	private global::NGit.Treewalk.Filter.TreeFilter treeFilter;
 
 	private global::NGit.Internal.Storage.Commitgraph.CommitGraph commitGraph;
 
@@ -240,19 +237,19 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	 *            closed when the walker is closed (but is closed by
 	 *            {@link #dispose()}.
 	 */
-	public RevWalk(ObjectReader or) : this(or, false) {
+	public RevWalk(global::NGit.ObjectReader or) : this(or, false) {
 	}
 
-	internal RevWalk(ObjectReader or, bool closeReader) {
+	internal RevWalk(global::NGit.ObjectReader or, bool closeReader) {
 		reader = or;
 		idBuffer = new MutableObjectId();
 		objects = new global::NGit.ObjectIdOwnerMap<RevObject>();
 		roots = new ArrayList<RevCommit>();
 		queue = NewDateRevQueue(false);
 		pending = new StartGenerator(this);
-		sorting = EnumSet.Of<RevSort>(RevSort.NONE);
-		filter = RevFilter.ALL;
-		treeFilter = TreeFilter.ALL;
+		sorting = EnumSet.Of<global::NGit.Revwalk.RevSort>(global::NGit.Revwalk.RevSort.NONE);
+		filter = global::NGit.Revwalk.Filter.RevFilter.ALL;
+		treeFilter = global::NGit.Treewalk.Filter.TreeFilter.ALL;
 		this.closeReader = closeReader;
 		commitGraph = null;
 		revFilterStats = new RevWalk.RevFilterStats();
@@ -282,9 +279,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	 *
 	 * @return the reader this walker is using to load objects.
 	 */
-	public virtual ObjectReader GetObjectReader() {
-		return reader;
-	}
+	public virtual global::NGit.ObjectReader ObjectReader => reader;
 
 	/*
 	 * {@inheritDoc}
@@ -438,13 +433,13 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	 *             a pack file or loose object could not be read.
 	 */
 	public virtual bool IsMergedInto(RevCommit @base, RevCommit tip) {
-		RevFilter oldRF = filter;
-		TreeFilter oldTF = treeFilter;
+		global::NGit.Revwalk.Filter.RevFilter oldRF = filter;
+		global::NGit.Treewalk.Filter.TreeFilter oldTF = treeFilter;
 		try {
 			FinishDelayedFreeFlags();
 			Reset(~freeFlags & APP_FLAGS);
-			filter = RevFilter.MERGE_BASE;
-			treeFilter = TreeFilter.ALL;
+			filter = global::NGit.Revwalk.Filter.RevFilter.MERGE_BASE;
+			treeFilter = global::NGit.Treewalk.Filter.TreeFilter.ALL;
 			MarkStart(tip);
 			MarkStart(@base);
 			RevCommit mergeBase;
@@ -560,7 +555,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	private List<Ref> GetMergedInto(RevCommit needle, Collection<Ref> haystacks, Sharpen.Enum returnStrategy, ProgressMonitor monitor) {
 		Map<RevCommit, List<Ref>> refsByCommit = new HashMap<RevCommit, List<Ref>>();
 		foreach (Ref r in haystacks) {
-			RevObject o = Peel(ParseAny(r.GetObjectId()));
+			RevObject o = Peel(ParseAny(r.ObjectId));
 			if (!(o is RevCommit)) {
 				continue;
 			}
@@ -578,20 +573,20 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		Set<RevCommit> result = new HashSet<RevCommit>();
 		List<RevCommit> uninteresting = new ArrayList<RevCommit>();
 		List<RevCommit> marked = new ArrayList<RevCommit>();
-		RevFilter oldRF = filter;
-		TreeFilter oldTF = treeFilter;
+		global::NGit.Revwalk.Filter.RevFilter oldRF = filter;
+		global::NGit.Treewalk.Filter.TreeFilter oldTF = treeFilter;
 		try {
 			FinishDelayedFreeFlags();
 			Reset(~freeFlags & APP_FLAGS);
-			filter = RevFilter.ALL;
-			treeFilter = TreeFilter.ALL;
+			filter = global::NGit.Revwalk.Filter.RevFilter.ALL;
+			treeFilter = global::NGit.Treewalk.Filter.TreeFilter.ALL;
 			// Make sure commit is parsed from commit-graph
 			if ((needle.flags & PARSED) == 0) {
 				needle.ParseHeaders(this);
 			}
-			int cutoff = needle.GetGeneration();
+			int cutoff = needle.Generation;
 			foreach (RevCommit c in haystacks) {
-				if (monitor.IsCancelled()) {
+				if (monitor.IsCancelled) {
 					return result;
 				}
 				monitor.Update(1);
@@ -599,8 +594,8 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 				MarkStart(c);
 				bool commitFound = false;
 				RevCommit next;
-				while ((next = Next()) != null && !monitor.IsCancelled()) {
-					if (next.GetGeneration() < cutoff) {
+				while ((next = Next()) != null && !monitor.IsCancelled) {
+					if (next.Generation < cutoff) {
 						MarkUninteresting(next);
 						uninteresting.Add(next);
 					}
@@ -679,7 +674,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	 *             cancellation, or if the current thread was interrupted.
 	 */
 	internal virtual void CheckCancelled() {
-		if (monitor.IsCancelled() || Thread.CurrentThread().IsInterrupted()) {
+		if (monitor.IsCancelled || Thread.CurrentThread().IsInterrupted()) {
 			throw new CancelledException(JGitText.Get().operationCanceled);
 		}
 	}
@@ -691,9 +686,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	 *         used, but that strategy may be
 	 *         {@link org.eclipse.jgit.revwalk.RevSort#NONE}.
 	 */
-	public virtual EnumSet<RevSort> GetRevSort() {
-		return sorting.Clone();
-	}
+	public virtual EnumSet<global::NGit.Revwalk.RevSort> RevSort => sorting.Clone();
 
 	/*
 	 * Check whether the provided sorting strategy is enabled.
@@ -702,7 +695,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	 *            a sorting strategy to look for.
 	 * @return true if this strategy is enabled, false otherwise
 	 */
-	public virtual bool HasRevSort(RevSort sort) {
+	public virtual bool HasRevSort(global::NGit.Revwalk.RevSort sort) {
 		return sorting.Contains(sort);
 	}
 
@@ -715,7 +708,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	 * @param s
 	 *            a sorting strategy to enable.
 	 */
-	public virtual void Sort(RevSort s) {
+	public virtual void Sort(global::NGit.Revwalk.RevSort s) {
 		AssertNotStarted();
 		sorting.Clear();
 		sorting.Add(s);
@@ -736,7 +729,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	 *            true if this strategy should be used, false if it should be
 	 *            removed.
 	 */
-	public virtual void Sort(RevSort s, bool use) {
+	public virtual void Sort(global::NGit.Revwalk.RevSort s, bool use) {
 		AssertNotStarted();
 		if (use) {
 			sorting.Add(s);
@@ -745,10 +738,10 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 			sorting.Remove(s);
 		}
 		if (sorting.Size() > 1) {
-			sorting.Remove(RevSort.NONE);
+			sorting.Remove(global::NGit.Revwalk.RevSort.NONE);
 		}
 		else if (sorting.IsEmpty()) {
-			sorting.Add(RevSort.NONE);
+			sorting.Add(global::NGit.Revwalk.RevSort.NONE);
 		}
 	}
 
@@ -757,35 +750,36 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	 *
 	 * @return the current filter. Never null as a filter is always needed.
 	 */
-	public virtual RevFilter GetRevFilter() {
-		return filter;
-	}
-
-	/*
-	 * Set the commit filter for this walker.
-	 * <p>
-	 * Multiple filters may be combined by constructing an arbitrary tree of
-	 * <code>AndRevFilter</code> or <code>OrRevFilter</code> instances to
-	 * describe the boolean expression required by the application. Custom
-	 * filter implementations may also be constructed by applications.
-	 * <p>
-	 * Note that filters are not thread-safe and may not be shared by concurrent
-	 * RevWalk instances. Every RevWalk must be supplied its own unique filter,
-	 * unless the filter implementation specifically states it is (and always
-	 * will be) thread-safe. Callers may use
-	 * {@link org.eclipse.jgit.revwalk.filter.RevFilter#clone()} to create a
-	 * unique filter tree for this RevWalk instance.
-	 *
-	 * @param newFilter
-	 *            the new filter. If null the special
-	 *            {@link org.eclipse.jgit.revwalk.filter.RevFilter#ALL} filter
-	 *            will be used instead, as it matches every commit.
-	 * @see org.eclipse.jgit.revwalk.filter.AndRevFilter
-	 * @see org.eclipse.jgit.revwalk.filter.OrRevFilter
-	 */
-	public virtual void SetRevFilter(RevFilter newFilter) {
-		AssertNotStarted();
-		filter = newFilter != null ? newFilter : RevFilter.ALL;
+	public virtual global::NGit.Revwalk.Filter.RevFilter RevFilter {
+		get {
+			return filter;
+		}
+		/*
+		 * Set the commit filter for this walker.
+		 * <p>
+		 * Multiple filters may be combined by constructing an arbitrary tree of
+		 * <code>AndRevFilter</code> or <code>OrRevFilter</code> instances to
+		 * describe the boolean expression required by the application. Custom
+		 * filter implementations may also be constructed by applications.
+		 * <p>
+		 * Note that filters are not thread-safe and may not be shared by concurrent
+		 * RevWalk instances. Every RevWalk must be supplied its own unique filter,
+		 * unless the filter implementation specifically states it is (and always
+		 * will be) thread-safe. Callers may use
+		 * {@link org.eclipse.jgit.revwalk.filter.RevFilter#clone()} to create a
+		 * unique filter tree for this RevWalk instance.
+		 *
+		 * @param newFilter
+		 *            the new filter. If null the special
+		 *            {@link org.eclipse.jgit.revwalk.filter.RevFilter#ALL} filter
+		 *            will be used instead, as it matches every commit.
+		 * @see org.eclipse.jgit.revwalk.filter.AndRevFilter
+		 * @see org.eclipse.jgit.revwalk.filter.OrRevFilter
+		 */
+		set {
+			AssertNotStarted();
+			filter = value != null ? value : global::NGit.Revwalk.Filter.RevFilter.ALL;
+		}
 	}
 
 	/*
@@ -796,36 +790,37 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	 *         {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ALL} is
 	 *         returned.
 	 */
-	public virtual TreeFilter GetTreeFilter() {
-		return treeFilter;
-	}
-
-	/*
-	 * Set the tree filter used to simplify commits by modified paths.
-	 * <p>
-	 * If null or {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ALL} the
-	 * path limiter is removed. Commits will not be simplified.
-	 * <p>
-	 * If non-null and not
-	 * {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ALL} then the tree
-	 * filter will be installed. Commits will have their ancestry simplified to
-	 * hide commits that do not contain tree entries matched by the filter,
-	 * unless {@code setRewriteParents(false)} is called.
-	 * <p>
-	 * Usually callers should be inserting a filter graph including
-	 * {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ANY_DIFF} along with
-	 * one or more {@link org.eclipse.jgit.treewalk.filter.PathFilter}
-	 * instances.
-	 *
-	 * @param newFilter
-	 *            new filter. If null the special
-	 *            {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ALL} filter
-	 *            will be used instead, as it matches everything.
-	 * @see org.eclipse.jgit.treewalk.filter.PathFilter
-	 */
-	public virtual void SetTreeFilter(TreeFilter newFilter) {
-		AssertNotStarted();
-		treeFilter = newFilter != null ? newFilter : TreeFilter.ALL;
+	public virtual global::NGit.Treewalk.Filter.TreeFilter TreeFilter {
+		get {
+			return treeFilter;
+		}
+		/*
+		 * Set the tree filter used to simplify commits by modified paths.
+		 * <p>
+		 * If null or {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ALL} the
+		 * path limiter is removed. Commits will not be simplified.
+		 * <p>
+		 * If non-null and not
+		 * {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ALL} then the tree
+		 * filter will be installed. Commits will have their ancestry simplified to
+		 * hide commits that do not contain tree entries matched by the filter,
+		 * unless {@code setRewriteParents(false)} is called.
+		 * <p>
+		 * Usually callers should be inserting a filter graph including
+		 * {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ANY_DIFF} along with
+		 * one or more {@link org.eclipse.jgit.treewalk.filter.PathFilter}
+		 * instances.
+		 *
+		 * @param newFilter
+		 *            new filter. If null the special
+		 *            {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ALL} filter
+		 *            will be used instead, as it matches everything.
+		 * @see org.eclipse.jgit.treewalk.filter.PathFilter
+		 */
+		set {
+			AssertNotStarted();
+			treeFilter = value != null ? value : global::NGit.Treewalk.Filter.TreeFilter.ALL;
+		}
 	}
 
 	/*
@@ -846,9 +841,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		rewriteParents = rewrite;
 	}
 
-	internal virtual bool GetRewriteParents() {
-		return rewriteParents;
-	}
+	internal virtual bool RewriteParents => rewriteParents;
 
 	/*
 	 * Get stats recorded within the RevFilter used in the RevWalk.
@@ -873,25 +866,26 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	 *
 	 * @return true if the body should be retained; false it is discarded.
 	 */
-	public virtual bool IsRetainBody() {
-		return retainBody;
-	}
-
-	/*
-	 * Set whether or not the body of a commit or tag is retained.
-	 * <p>
-	 * If a body of a commit or tag is not retained, the application must call
-	 * {@link #parseBody(RevObject)} before the body can be safely accessed
-	 * through the type specific access methods.
-	 * <p>
-	 * True by default on {@link org.eclipse.jgit.revwalk.RevWalk} and false by
-	 * default for {@link org.eclipse.jgit.revwalk.ObjectWalk}.
-	 *
-	 * @param retain
-	 *            true to retain bodies; false to discard them early.
-	 */
-	public virtual void SetRetainBody(bool retain) {
-		retainBody = retain;
+	public virtual bool RetainBody {
+		get {
+			return retainBody;
+		}
+		/*
+		 * Set whether or not the body of a commit or tag is retained.
+		 * <p>
+		 * If a body of a commit or tag is not retained, the application must call
+		 * {@link #parseBody(RevObject)} before the body can be safely accessed
+		 * through the type specific access methods.
+		 * <p>
+		 * True by default on {@link org.eclipse.jgit.revwalk.RevWalk} and false by
+		 * default for {@link org.eclipse.jgit.revwalk.ObjectWalk}.
+		 *
+		 * @param retain
+		 *            true to retain bodies; false to discard them early.
+		 */
+		set {
+			retainBody = value;
+		}
 	}
 
 	/*
@@ -901,28 +895,29 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	 *
 	 * @since 5.5
 	 */
-	public virtual bool IsFirstParent() {
-		return firstParent;
-	}
-
-	/*
-	 * Set whether or not only first parent links should be followed.
-	 * <p>
-	 * If set, second- and higher-parent links are not traversed at all.
-	 * <p>
-	 * This must be called prior to {@link #markStart(RevCommit)}.
-	 *
-	 * @param enable
-	 *            true to walk only first-parent links.
-	 *
-	 * @since 5.5
-	 */
-	public virtual void SetFirstParent(bool enable) {
-		AssertNotStarted();
-		AssertNoCommitsMarkedStart();
-		firstParent = enable;
-		queue = NewDateRevQueue(firstParent);
-		pending = new StartGenerator(this);
+	public virtual bool IsFirstParent {
+		get {
+			return firstParent;
+		}
+		/*
+		 * Set whether or not only first parent links should be followed.
+		 * <p>
+		 * If set, second- and higher-parent links are not traversed at all.
+		 * <p>
+		 * This must be called prior to {@link #markStart(RevCommit)}.
+		 *
+		 * @param enable
+		 *            true to walk only first-parent links.
+		 *
+		 * @since 5.5
+		 */
+		set {
+			AssertNotStarted();
+			AssertNoCommitsMarkedStart();
+			firstParent = value;
+			queue = NewDateRevQueue(firstParent);
+			pending = new StartGenerator(this);
+		}
 	}
 
 	/*
@@ -1120,7 +1115,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		RevObject c = Peel(ParseAny(id));
 		RevTree t;
 		if (c is RevCommit) {
-			t = ((RevCommit)c).GetTree();
+			t = ((RevCommit)c).Tree;
 		}
 		else if (!(c is RevTree)) {
 			throw new IncorrectObjectTypeException(id.ToObjectId(), Constants.TYPE_TREE);
@@ -1196,7 +1191,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 
 	private RevObject ParseNew(AnyObjectId id, ObjectLoader ldr) {
 		RevObject r;
-		int type = ldr.GetType();
+		int type = ldr.Type;
 		switch (type) {
 		case Constants.OBJ_COMMIT:
 			{
@@ -1232,7 +1227,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	}
 
 	internal virtual byte[] GetCachedBytes(RevObject obj) {
-		return GetCachedBytes(obj, reader.Open(obj, obj.GetType()));
+		return GetCachedBytes(obj, reader.Open(obj, obj.Type));
 	}
 
 	internal virtual byte[] GetCachedBytes(RevObject obj, ObjectLoader ldr) {
@@ -1254,7 +1249,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	internal virtual global::NGit.Internal.Storage.Commitgraph.CommitGraph CommitGraph() {
 		if (commitGraph == null) {
 			try {
-				commitGraph = reader != null ? reader.GetCommitGraph().OrElse(global::NGit.Internal.Storage.Commitgraph.CommitGraph.EMPTY) : global::NGit.Internal.Storage.Commitgraph.CommitGraph.EMPTY;
+				commitGraph = reader != null ? reader.CommitGraph.OrElse(global::NGit.Internal.Storage.Commitgraph.CommitGraph.EMPTY) : global::NGit.Internal.Storage.Commitgraph.CommitGraph.EMPTY;
 			}
 			catch (System.IO.IOException e) {
 				commitGraph = global::NGit.Internal.Storage.Commitgraph.CommitGraph.EMPTY;
@@ -1300,18 +1295,18 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 			if (!val_lItr.Next()) {
 				return null;
 			}
-			ObjectId id = val_lItr.GetObjectId();
+			ObjectId id = val_lItr.ObjectId;
 			ObjectLoader ldr = val_lItr.Open();
 			RevObject r = outer_.objects.Get(id);
 			if (r == null) {
 				r = outer_.ParseNew(id, ldr);
 			}
 			else if (r is RevCommit) {
-				byte[] raw = ldr.GetCachedBytes();
+				byte[] raw = ldr.CachedBytes;
 				((RevCommit)r).ParseCanonical(this.outer_, raw);
 			}
 			else if (r is RevTag) {
-				byte[] raw = ldr.GetCachedBytes();
+				byte[] raw = ldr.CachedBytes;
 				((RevTag)r).ParseCanonical(this.outer_, raw);
 			}
 			else {
@@ -1356,7 +1351,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		List<T> have = new ArrayList<T>();
 		foreach (T id in objectIds) {
 			RevObject r = objects.Get(id);
-			if ((r != null && (r.flags & PARSED) != 0) || (!IsRetainBody() && CommitGraph().FindGraphPosition(id) >= 0)) {
+			if ((r != null && (r.flags & PARSED) != 0) || (!RetainBody && CommitGraph().FindGraphPosition(id) >= 0)) {
 				have.Add(id);
 			}
 			else {
@@ -1423,7 +1418,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	public virtual RevObject Peel(RevObject obj) {
 		while (obj is RevTag) {
 			ParseHeaders(obj);
-			obj = ((RevTag)obj).GetObject();
+			obj = ((RevTag)obj).Object;
 		}
 		ParseHeaders(obj);
 		return obj;
@@ -1553,7 +1548,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 
 	internal virtual void FreeFlag(int mask) {
 		retainOnReset &= ~mask;
-		if (IsNotStarted()) {
+		if (IsNotStarted) {
 			freeFlags |= mask;
 			carryFlags &= ~mask;
 		}
@@ -1674,10 +1669,10 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 			if (c == null) {
 				break;
 			}
-			if (c.GetParents() == null) {
+			if (c.Parents == null) {
 				continue;
 			}
-			foreach (RevCommit p in c.GetParents()) {
+			foreach (RevCommit p in c.Parents) {
 				if ((p.flags & clearFlags) == 0) {
 					continue;
 				}
@@ -1789,7 +1784,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	 * Throws an exception if we have started producing output.
 	 */
 	protected internal virtual void AssertNotStarted() {
-		if (IsNotStarted()) {
+		if (IsNotStarted) {
 			return;
 		}
 		throw new System.InvalidOperationException(JGitText.Get().outputHasAlreadyBeenStarted);
@@ -1810,9 +1805,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		throw new System.InvalidOperationException(JGitText.Get().commitsHaveAlreadyBeenMarkedAsStart);
 	}
 
-	private bool IsNotStarted() {
-		return pending is StartGenerator;
-	}
+	private bool IsNotStarted => pending is StartGenerator;
 
 	/*
 	 * Create and return an {@link org.eclipse.jgit.revwalk.ObjectWalk} using
@@ -1916,8 +1909,8 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		if (reader == null) {
 			return;
 		}
-		foreach (ObjectId id in reader.GetShallowCommits()) {
-			if (id.Equals(rc.GetId())) {
+		foreach (ObjectId id in reader.ShallowCommits) {
+			if (id.Equals(rc.Id)) {
 				rc.parents = RevCommit.NO_PARENTS;
 			}
 			else {
@@ -2025,9 +2018,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		 *
 		 * @return count
 		 */
-		public long GetNumMergeCommitsUsedBaseParentAsRedirect() {
-			return numMergeCommitsUsedBaseParentAsRedirect;
-		}
+		public long NumMergeCommitsUsedBaseParentAsRedirect => numMergeCommitsUsedBaseParentAsRedirect;
 
 		/*
 		 * Return the number of merge commits used a pull request parent to
@@ -2035,18 +2026,14 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		 *
 		 * @return count
 		 */
-		public long GetNumMergeCommitsUsedPullRequestParentAsRedirect() {
-			return numMergeCommitsUsedPullRequestParentAsRedirect;
-		}
+		public long NumMergeCommitsUsedPullRequestParentAsRedirect => numMergeCommitsUsedPullRequestParentAsRedirect;
 
 		/*
 		 * Return the number of merge commits did not need be redirected
 		 *
 		 * @return count
 		 */
-		public long GetNumMergeCommitsHadNoRedirect() {
-			return numMergeCommitsHadNoRedirect;
-		}
+		public long NumMergeCommitsHadNoRedirect => numMergeCommitsHadNoRedirect;
 
 		/*
 		 * Return the number of merge commits had no diff and had no interesting
@@ -2054,9 +2041,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		 *
 		 * @return count
 		 */
-		public long GetNumMergeCommitsHadNoDiffWithAnyInterestingParent() {
-			return numMergeCommitsHadNoDiffWithAnyInterestingParent;
-		}
+		public long NumMergeCommitsHadNoDiffWithAnyInterestingParent => numMergeCommitsHadNoDiffWithAnyInterestingParent;
 
 		/*
 		 * Return how many times a changed path filter correctly predicted that
@@ -2064,9 +2049,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		 *
 		 * @return count of true positives
 		 */
-		public long GetChangedPathFilterTruePositive() {
-			return changedPathFilterTruePositive;
-		}
+		public long ChangedPathFilterTruePositive => changedPathFilterTruePositive;
 
 		/*
 		 * Return how many times a changed path filter wrongly predicted that a
@@ -2074,9 +2057,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		 *
 		 * @return count of false positives
 		 */
-		public long GetChangedPathFilterFalsePositive() {
-			return changedPathFilterFalsePositive;
-		}
+		public long ChangedPathFilterFalsePositive => changedPathFilterFalsePositive;
 
 		/*
 		 * Return how many times a changed path filter predicted that a path was
@@ -2085,26 +2066,20 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		 *
 		 * @return count of negatives
 		 */
-		public long GetChangedPathFilterNegative() {
-			return changedPathFilterNegative;
-		}
+		public long ChangedPathFilterNegative => changedPathFilterNegative;
 
 		/*
 		 * Return how many times a commit was evaluated by treeRevFilter
 		 *
 		 * @return count of treeRevFilter include calls
 		 */
-		public long GetNumCommitsThroughTreeRevFilter() {
-			return numCommitsThroughTreeRevFilter;
-		}
+		public long NumCommitsThroughTreeRevFilter => numCommitsThroughTreeRevFilter;
 
 		/*
 		 * Return how many times a tree was parsed within TreeRevFilter
 		 *
 		 * @return count of trees parsed within TreeRevFilter
 		 */
-		public long GetNumTreesParsedInTreeRevFilter() {
-			return numTreesParsedInTreeRevFilter;
-		}
+		public long NumTreesParsedInTreeRevFilter => numTreesParsedInTreeRevFilter;
 	}
 }

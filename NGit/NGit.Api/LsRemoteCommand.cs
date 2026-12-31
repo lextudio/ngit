@@ -19,7 +19,6 @@ using JGitText = NGit.Internal.JGitText;
 using NotSupportedException = NGit.Errors.NotSupportedException;
 using Ref = NGit.Ref;
 using RefSpec = NGit.Transport.RefSpec;
-using Repository = NGit.Repository;
 using SystemReader = NGit.Util.SystemReader;
 using Transport = NGit.Transport.Transport;
 using TransportException = NGit.Api.Errors.TransportException;
@@ -49,7 +48,7 @@ public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<Ref>
 	 *            local repository or null for operation without local
 	 *            repository
 	 */
-	public LsRemoteCommand(Repository repo) : base(repo) {
+	public LsRemoteCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -138,7 +137,7 @@ public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<Ref>
 		try {
 			using (Transport transport = repo != null ? Transport.Open(repo, remote) : Transport.Open(new URIish(Translate(remote))))
 			{
-				transport.SetOptionUploadPack(uploadPack);
+				transport.OptionUploadPack = uploadPack;
 				Configure(transport);
 				Collection<RefSpec> refSpecs = new ArrayList<RefSpec>(1);
 				if (tags) {
@@ -153,17 +152,17 @@ public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<Ref>
 				Map<string, Ref> refmap = new HashMap<string, Ref>();
 				using (FetchConnection fc = transport.OpenFetch(refSpecs))
 				{
-					refs = fc.GetRefs();
+					refs = fc.Refs;
 					if (refSpecs.IsEmpty()) {
 						foreach (Ref r in refs) {
-							refmap.Put(r.GetName(), r);
+							refmap.Put(r.Name, r);
 						}
 					}
 					else {
 						foreach (Ref r in refs) {
 							foreach (RefSpec rs in refSpecs) {
 								if (rs.MatchSource(r)) {
-									refmap.Put(r.GetName(), r);
+									refmap.Put(r.Name, r);
 									break;
 								}
 							}
@@ -188,7 +187,7 @@ public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<Ref>
 	}
 
 	private string Translate(string uri) {
-		UrlConfig urls = new UrlConfig(SystemReader.GetInstance().GetUserConfig());
+		UrlConfig urls = new UrlConfig(SystemReader.GetInstance().UserConfig);
 		return urls.Replace(uri);
 	}
 }

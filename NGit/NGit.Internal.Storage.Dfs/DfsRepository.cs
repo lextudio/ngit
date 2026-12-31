@@ -36,19 +36,17 @@ public abstract class DfsRepository : Repository {
 	 */
 	protected internal DfsRepository(DfsRepositoryBuilder builder) : base(builder) {
 		this.config = new DfsConfig();
-		this.description = builder.GetRepositoryDescription();
+		this.description = builder.RepositoryDescription;
 	}
 
-	public abstract override DfsObjDatabase GetObjectDatabase();
+	public abstract override DfsObjDatabase ObjectDatabase { get; }
 
 	/*
 	 * Get the description of this repository.
 	 *
 	 * @return the description of this repository.
 	 */
-	public virtual DfsRepositoryDescription GetDescription() {
-		return description;
-	}
+	public virtual DfsRepositoryDescription Description => description;
 
 	/*
 	 * Check if the repository already exists.
@@ -58,8 +56,8 @@ public abstract class DfsRepository : Repository {
 	 *             the repository cannot be checked.
 	 */
 	public virtual bool Exists() {
-		if (GetRefDatabase() is DfsRefDatabase) {
-			return ((DfsRefDatabase)GetRefDatabase()).Exists();
+		if (RefDatabase is DfsRefDatabase) {
+			return ((DfsRefDatabase)RefDatabase).Exists();
 		}
 		return true;
 	}
@@ -80,13 +78,11 @@ public abstract class DfsRepository : Repository {
 		return config;
 	}
 
-	public override string GetIdentifier() {
-		return GetDescription().GetRepositoryName();
-	}
+	public override string Identifier => Description.RepositoryName;
 
 	public override void ScanForRepoChanges() {
-		GetRefDatabase().Refresh();
-		GetObjectDatabase().ClearCache();
+		RefDatabase.Refresh();
+		ObjectDatabase.ClearCache();
 	}
 
 	public override void NotifyIndexChanged(bool @internal) {
@@ -107,13 +103,9 @@ public abstract class DfsRepository : Repository {
 	internal class EmptyAttributesNodeProvider : AttributesNodeProvider {
 		internal DfsRepository.EmptyAttributesNodeProvider.EmptyAttributesNode emptyAttributesNode = new DfsRepository.EmptyAttributesNodeProvider.EmptyAttributesNode();
 
-		public virtual AttributesNode GetInfoAttributesNode() {
-			return emptyAttributesNode;
-		}
+		public virtual AttributesNode InfoAttributesNode => emptyAttributesNode;
 
-		public virtual AttributesNode GetGlobalAttributesNode() {
-			return emptyAttributesNode;
-		}
+		public virtual AttributesNode GlobalAttributesNode => emptyAttributesNode;
 
 		internal class EmptyAttributesNode : AttributesNode {
 			public EmptyAttributesNode() : base(Collections.EmptyList<AttributesRule>()) {

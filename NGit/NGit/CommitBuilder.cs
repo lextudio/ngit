@@ -61,9 +61,7 @@ public class CommitBuilder : ObjectBuilder {
 	 *
 	 * @return id of the root tree listing this commit's snapshot.
 	 */
-	public virtual ObjectId GetTreeId() {
-		return treeId;
-	}
+	public virtual ObjectId TreeId => treeId;
 
 	/*
 	 * Set the tree id for this commit object.
@@ -80,18 +78,19 @@ public class CommitBuilder : ObjectBuilder {
 	 *
 	 * @return the author of this commit (who wrote it).
 	 */
-	public override PersonIdent GetAuthor() {
-		return base.GetAuthor();
-	}
-
-	/*
-	 * Set the author (name, email address, and date) of who wrote the commit.
-	 *
-	 * @param newAuthor
-	 *            the new author. Should not be null.
-	 */
-	public override void SetAuthor(PersonIdent newAuthor) {
-		base.SetAuthor(newAuthor);
+	public override PersonIdent Author {
+		get {
+			return base.Author;
+		}
+		/*
+		 * Set the author (name, email address, and date) of who wrote the commit.
+		 *
+		 * @param newAuthor
+		 *            the new author. Should not be null.
+		 */
+		set {
+			base.Author = value;
+		}
 	}
 
 	/*
@@ -99,18 +98,19 @@ public class CommitBuilder : ObjectBuilder {
 	 *
 	 * @return the committer and commit time for this object.
 	 */
-	public virtual PersonIdent GetCommitter() {
-		return committer;
-	}
-
-	/*
-	 * Set the committer and commit time for this object.
-	 *
-	 * @param newCommitter
-	 *            the committer information. Should not be null.
-	 */
-	public virtual void SetCommitter(PersonIdent newCommitter) {
-		committer = newCommitter;
+	public virtual PersonIdent Committer {
+		get {
+			return committer;
+		}
+		/*
+		 * Set the committer and commit time for this object.
+		 *
+		 * @param newCommitter
+		 *            the committer information. Should not be null.
+		 */
+		set {
+			committer = value;
+		}
 	}
 
 	/*
@@ -118,9 +118,7 @@ public class CommitBuilder : ObjectBuilder {
 	 *
 	 * @return the ancestors of this commit. Never null.
 	 */
-	public virtual ObjectId[] GetParentIds() {
-		return parentIds;
-	}
+	public virtual ObjectId[] ParentIds => parentIds;
 
 	/*
 	 * Set the parent of this commit.
@@ -193,13 +191,13 @@ public class CommitBuilder : ObjectBuilder {
 
 	public override byte[] Build() {
 		ByteArrayOutputStream os = new ByteArrayOutputStream();
-		OutputStreamWriter w = new OutputStreamWriter(os, GetEncoding());
+		OutputStreamWriter w = new OutputStreamWriter(os, Encoding);
 		try {
 			os.Write(htree);
 			os.Write(' ');
-			GetTreeId().CopyTo(os);
+			TreeId.CopyTo(os);
 			os.Write('\n');
-			foreach (ObjectId p in GetParentIds()) {
+			foreach (ObjectId p in ParentIds) {
 				os.Write(hparent);
 				os.Write(' ');
 				p.CopyTo(os);
@@ -207,25 +205,25 @@ public class CommitBuilder : ObjectBuilder {
 			}
 			os.Write(hauthor);
 			os.Write(' ');
-			w.Write(GetAuthor().ToExternalString());
+			w.Write(Author.ToExternalString());
 			w.Flush();
 			os.Write('\n');
 			os.Write(hcommitter);
 			os.Write(' ');
-			w.Write(GetCommitter().ToExternalString());
+			w.Write(Committer.ToExternalString());
 			w.Flush();
 			os.Write('\n');
-			GpgSignature signature = GetGpgSignature();
+			global::NGit.GpgSignature signature = GpgSignature;
 			if (signature != null) {
 				os.Write(hgpgsig);
 				os.Write(' ');
 				ObjectBuilder.WriteMultiLineHeader(signature.ToExternalString(), os, true);
 				os.Write('\n');
 			}
-			ObjectBuilder.WriteEncoding(GetEncoding(), os);
+			ObjectBuilder.WriteEncoding(Encoding, os);
 			os.Write('\n');
-			if (GetMessage() != null) {
-				w.Write(GetMessage());
+			if (Message != null) {
+				w.Write(Message);
 				w.Flush();
 			}
 		}
@@ -264,23 +262,23 @@ public class CommitBuilder : ObjectBuilder {
 			r.Append("\n");
 		}
 		r.Append("author ");
-		r.Append(GetAuthor() != null ? GetAuthor().ToString() : "NOT_SET");
+		r.Append(Author != null ? Author.ToString() : "NOT_SET");
 		r.Append("\n");
 		r.Append("committer ");
 		r.Append(committer != null ? committer.ToString() : "NOT_SET");
 		r.Append("\n");
 		r.Append("gpgSignature ");
-		GpgSignature signature = GetGpgSignature();
+		global::NGit.GpgSignature signature = GpgSignature;
 		r.Append(signature != null ? signature.ToString() : "NOT_SET");
 		r.Append("\n");
-		Charset encoding = GetEncoding();
+		Charset encoding = Encoding;
 		if (!References.IsSameObject<Charset>(encoding, StandardCharsets.UTF_8)) {
 			r.Append("encoding ");
 			r.Append(encoding.Name());
 			r.Append("\n");
 		}
 		r.Append("\n");
-		r.Append(GetMessage() != null ? GetMessage() : "");
+		r.Append(Message != null ? Message : "");
 		r.Append("}");
 		return r.ToString();
 	}

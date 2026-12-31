@@ -45,27 +45,21 @@ public class FsckError {
 		 *
 		 * @return identifier of the object.
 		 */
-		public virtual ObjectId GetId() {
-			return id;
-		}
+		public virtual ObjectId Id => id;
 
 		/*
 		 * Get type
 		 *
 		 * @return type of the object.
 		 */
-		public virtual int GetType() {
-			return type;
-		}
+		public virtual int Type => type;
 
 		/*
 		 * Get error type
 		 *
 		 * @return error type of the corruption.
 		 */
-		public virtual ObjectChecker.ErrorType GetErrorType() {
-			return errorType;
-		}
+		public virtual ObjectChecker.ErrorType ErrorType => errorType;
 	}
 
 	/* Represents a corrupt pack index file. */
@@ -91,18 +85,14 @@ public class FsckError {
 		 *
 		 * @return the file name of the index file.
 		 */
-		public virtual string GetFileName() {
-			return fileName;
-		}
+		public virtual string FileName => fileName;
 
 		/*
 		 * Get error type
 		 *
 		 * @return the error type of the corruption.
 		 */
-		public virtual CorruptPackIndexException.ErrorType GetErrorType() {
-			return errorType;
-		}
+		public virtual CorruptPackIndexException.ErrorType ErrorType => errorType;
 	}
 
 	private readonly Set<FsckError.CorruptObject> corruptObjects = new HashSet<FsckError.CorruptObject>();
@@ -118,34 +108,26 @@ public class FsckError {
 	 *
 	 * @return corrupt objects from all pack files
 	 */
-	public virtual Set<FsckError.CorruptObject> GetCorruptObjects() {
-		return corruptObjects;
-	}
+	public virtual Set<FsckError.CorruptObject> CorruptObjects => corruptObjects;
 
 	/*
 	 * Get missing objects that should present in pack files
 	 *
 	 * @return missing objects that should present in pack files
 	 */
-	public virtual Set<ObjectId> GetMissingObjects() {
-		return missingObjects;
-	}
+	public virtual Set<ObjectId> MissingObjects => missingObjects;
 
 	/*
 	 * Get corrupt index files associated with the packs
 	 *
 	 * @return corrupt index files associated with the packs
 	 */
-	public virtual Set<FsckError.CorruptIndex> GetCorruptIndices() {
-		return corruptIndices;
-	}
+	public virtual Set<FsckError.CorruptIndex> CorruptIndices => corruptIndices;
 
 	/*
 	 * Get refs/heads/* which point to non-commit object
 	 *
 	 * @return refs/heads/* which point to non-commit object
 	 */
-	public virtual Set<string> GetNonCommitHeads() {
-		return nonCommitHeads;
-	}
+	public virtual Set<string> NonCommitHeads => nonCommitHeads;
 }

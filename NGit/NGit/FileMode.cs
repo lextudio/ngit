@@ -249,9 +249,7 @@ public abstract class FileMode {
 	 *
 	 * @return one of the well known object type constants.
 	 */
-	public virtual int GetObjectType() {
-		return objectType;
-	}
+	public virtual int ObjectType => objectType;
 
 	/*
 	 * {@inheritDoc}
@@ -267,7 +265,5 @@ public abstract class FileMode {
 	 *
 	 * @return The mode bits as an integer.
 	 */
-	public virtual int GetBits() {
-		return modeBits;
-	}
+	public virtual int Bits => modeBits;
 }

@@ -36,9 +36,7 @@ public class NullProgressMonitor : ProgressMonitor {
 		// Do not report.
 	}
 
-	public virtual bool IsCancelled() {
-		return false;
-	}
+	public virtual bool IsCancelled => false;
 
 	public virtual void EndTask() {
 		// Do not report.

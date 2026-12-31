@@ -59,9 +59,7 @@ public class ReceivedPackStatistics {
 	 *
 	 * @return number of bytes read from the input stream
 	 */
-	public virtual long GetNumBytesRead() {
-		return numBytesRead;
-	}
+	public virtual long NumBytesRead => numBytesRead;
 
 	/*
 	 * Get number of bytes of objects already in the local database
@@ -70,63 +68,49 @@ public class ReceivedPackStatistics {
 	 *         client and the local database
 	 * @since 5.10
 	 */
-	public virtual long GetNumBytesDuplicated() {
-		return numBytesDuplicated;
-	}
+	public virtual long NumBytesDuplicated => numBytesDuplicated;
 
 	/*
 	 * Get number of whole commit objects in the pack
 	 *
 	 * @return number of whole commit objects in the pack
 	 */
-	public virtual long GetNumWholeCommit() {
-		return numWholeCommit;
-	}
+	public virtual long NumWholeCommit => numWholeCommit;
 
 	/*
 	 * Get number of whole tree objects in the pack
 	 *
 	 * @return number of whole tree objects in the pack
 	 */
-	public virtual long GetNumWholeTree() {
-		return numWholeTree;
-	}
+	public virtual long NumWholeTree => numWholeTree;
 
 	/*
 	 * Get number of whole blob objects in the pack
 	 *
 	 * @return number of whole blob objects in the pack
 	 */
-	public virtual long GetNumWholeBlob() {
-		return numWholeBlob;
-	}
+	public virtual long NumWholeBlob => numWholeBlob;
 
 	/*
 	 * Get number of whole tag objects in the pack
 	 *
 	 * @return number of whole tag objects in the pack
 	 */
-	public virtual long GetNumWholeTag() {
-		return numWholeTag;
-	}
+	public virtual long NumWholeTag => numWholeTag;
 
 	/*
 	 * Get number of offset delta objects in the pack
 	 *
 	 * @return number of offset delta objects in the pack
 	 */
-	public virtual long GetNumOfsDelta() {
-		return numOfsDelta;
-	}
+	public virtual long NumOfsDelta => numOfsDelta;
 
 	/*
 	 * Get number of ref delta objects in the pack
 	 *
 	 * @return number of ref delta objects in the pack
 	 */
-	public virtual long GetNumRefDelta() {
-		return numRefDelta;
-	}
+	public virtual long NumRefDelta => numRefDelta;
 
 	/*
 	 * Get number of objects already in the local database
@@ -135,45 +119,35 @@ public class ReceivedPackStatistics {
 	 *         and the local database
 	 * @since 5.10
 	 */
-	public virtual long GetNumObjectsDuplicated() {
-		return numObjectsDuplicated;
-	}
+	public virtual long NumObjectsDuplicated => numObjectsDuplicated;
 
 	/*
 	 * Get number of delta commit objects in the pack
 	 *
 	 * @return number of delta commit objects in the pack
 	 */
-	public virtual long GetNumDeltaCommit() {
-		return numDeltaCommit;
-	}
+	public virtual long NumDeltaCommit => numDeltaCommit;
 
 	/*
 	 * Get number of delta tree objects in the pack
 	 *
 	 * @return number of delta tree objects in the pack
 	 */
-	public virtual long GetNumDeltaTree() {
-		return numDeltaTree;
-	}
+	public virtual long NumDeltaTree => numDeltaTree;
 
 	/*
 	 * Get number of delta blob objects in the pack
 	 *
 	 * @return number of delta blob objects in the pack
 	 */
-	public virtual long GetNumDeltaBlob() {
-		return numDeltaBlob;
-	}
+	public virtual long NumDeltaBlob => numDeltaBlob;
 
 	/*
 	 * Get number of delta tag objects in the pack
 	 *
 	 * @return number of delta tag objects in the pack
 	 */
-	public virtual long GetNumDeltaTag() {
-		return numDeltaTag;
-	}
+	public virtual long NumDeltaTag => numDeltaTag;
 
 	/*
 	 * Get time in milliseconds spent in the negotiation phase
@@ -181,9 +155,7 @@ public class ReceivedPackStatistics {
 	 * @return time in milliseconds spent in the negotiation phase
 	 * @since 7.7
 	 */
-	public virtual long GetTimeNegotiating() {
-		return timeNegotiating;
-	}
+	public virtual long TimeNegotiating => timeNegotiating;
 
 	/*
 	 * Get time in milliseconds spent receiving the pack
@@ -191,9 +163,7 @@ public class ReceivedPackStatistics {
 	 * @return time in milliseconds spent receiving the pack
 	 * @since 7.7
 	 */
-	public virtual long GetTimeReceiving() {
-		return timeReceiving;
-	}
+	public virtual long TimeReceiving => timeReceiving;
 
 	/*
 	 * Get time in milliseconds spent checking the connectivity of the received
@@ -203,9 +173,7 @@ public class ReceivedPackStatistics {
 	 *         received pack
 	 * @since 7.7
 	 */
-	public virtual long GetTimeCheckingConnectivity() {
-		return timeCheckingConnectivity;
-	}
+	public virtual long TimeCheckingConnectivity => timeCheckingConnectivity;
 
 	/*
 	 * Get time in milliseconds spent in pre-receive hooks
@@ -213,9 +181,7 @@ public class ReceivedPackStatistics {
 	 * @return time in milliseconds spent in pre-receive hooks
 	 * @since 7.7
 	 */
-	public virtual long GetTimePreReceiveHooks() {
-		return timePreReceiveHooks;
-	}
+	public virtual long TimePreReceiveHooks => timePreReceiveHooks;
 
 	/*
 	 * Get time in milliseconds spent processing commands (validation
@@ -224,9 +190,7 @@ public class ReceivedPackStatistics {
 	 * @return time in milliseconds spent processing commands
 	 * @since 7.7
 	 */
-	public virtual long GetTimeProcessingCommands() {
-		return timeProcessingCommands;
-	}
+	public virtual long TimeProcessingCommands => timeProcessingCommands;
 
 	/* A builder for {@link ReceivedPackStatistics}. */
 	public class Builder {
@@ -276,22 +240,22 @@ public class ReceivedPackStatistics {
 		 */
 		public static ReceivedPackStatistics.Builder ToBuilder(ReceivedPackStatistics s) {
 			ReceivedPackStatistics.Builder b = new ReceivedPackStatistics.Builder();
-			b.numBytesRead = s.GetNumBytesRead();
-			b.numWholeCommit = s.GetNumWholeCommit();
-			b.numWholeTree = s.GetNumWholeTree();
-			b.numWholeBlob = s.GetNumWholeBlob();
-			b.numWholeTag = s.GetNumWholeTag();
-			b.numOfsDelta = s.GetNumOfsDelta();
-			b.numRefDelta = s.GetNumRefDelta();
-			b.numDeltaCommit = s.GetNumDeltaCommit();
-			b.numDeltaTree = s.GetNumDeltaTree();
-			b.numDeltaBlob = s.GetNumDeltaBlob();
-			b.numDeltaTag = s.GetNumDeltaTag();
-			b.timeNegotiating = s.GetTimeNegotiating();
-			b.timeReceiving = s.GetTimeReceiving();
-			b.timeCheckingConnectivity = s.GetTimeCheckingConnectivity();
-			b.timePreReceiveHooks = s.GetTimePreReceiveHooks();
-			b.timeProcessingCommands = s.GetTimeProcessingCommands();
+			b.numBytesRead = s.NumBytesRead;
+			b.numWholeCommit = s.NumWholeCommit;
+			b.numWholeTree = s.NumWholeTree;
+			b.numWholeBlob = s.NumWholeBlob;
+			b.numWholeTag = s.NumWholeTag;
+			b.numOfsDelta = s.NumOfsDelta;
+			b.numRefDelta = s.NumRefDelta;
+			b.numDeltaCommit = s.NumDeltaCommit;
+			b.numDeltaTree = s.NumDeltaTree;
+			b.numDeltaBlob = s.NumDeltaBlob;
+			b.numDeltaTag = s.NumDeltaTag;
+			b.timeNegotiating = s.TimeNegotiating;
+			b.timeReceiving = s.TimeReceiving;
+			b.timeCheckingConnectivity = s.TimeCheckingConnectivity;
+			b.timePreReceiveHooks = s.TimePreReceiveHooks;
+			b.timeProcessingCommands = s.TimeProcessingCommands;
 			return b;
 		}
 

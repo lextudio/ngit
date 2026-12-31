@@ -65,9 +65,7 @@ public class AtomicObjectOutputStream : OutputStream {
 	 *         stream. May return {@code null} if called before closing this
 	 *         stream.
 	 */
-	public virtual AnyLongObjectId GetId() {
-		return id;
-	}
+	public virtual AnyLongObjectId Id => id;
 
 	public override void Write(int b) {
 		@out.Write(b);

@@ -13,9 +13,7 @@ namespace NGit.Internal.Storage.File;
 using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
-using BitmapIndex = NGit.BitmapIndex;
 using CachedPack = NGit.Internal.Storage.Pack.CachedPack;
-using CommitGraph = NGit.Internal.Storage.Commitgraph.CommitGraph;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
 using IO = NGit.Internal.Util.IO;
@@ -44,7 +42,7 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 
 	private ByteWindow window;
 
-	private DeltaBaseCache baseCache;
+	private global::NGit.Internal.Storage.File.DeltaBaseCache baseCache;
 
 	private Pack lastPack;
 
@@ -56,44 +54,46 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 		this.db = db;
 		this.createdFromInserter = null;
 		this.streamFileThreshold = WindowCache.GetStreamFileThreshold();
-		this.useObjectSizeIndex = db == null ? false : db.GetConfig().GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_USE_OBJECT_SIZE_INDEX, false);
+		this.useObjectSizeIndex = db == null ? false : db.Config.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_USE_OBJECT_SIZE_INDEX, false);
 	}
 
 	internal WindowCursor(FileObjectDatabase db, ObjectDirectoryInserter createdFromInserter) {
 		this.db = db;
 		this.createdFromInserter = createdFromInserter;
 		this.streamFileThreshold = WindowCache.GetStreamFileThreshold();
-		this.useObjectSizeIndex = db == null ? false : db.GetConfig().GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_USE_OBJECT_SIZE_INDEX, false);
+		this.useObjectSizeIndex = db == null ? false : db.Config.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_USE_OBJECT_SIZE_INDEX, false);
 	}
 
-	internal DeltaBaseCache GetDeltaBaseCache() {
-		if (baseCache == null) {
-			baseCache = new DeltaBaseCache();
+	internal global::NGit.Internal.Storage.File.DeltaBaseCache DeltaBaseCache {
+		get {
+			if (baseCache == null) {
+				baseCache = new global::NGit.Internal.Storage.File.DeltaBaseCache();
+			}
+			return baseCache;
 		}
-		return baseCache;
 	}
 
 	public override ObjectReader NewReader() {
 		return new WindowCursor(db);
 	}
 
-	public override BitmapIndex GetBitmapIndex() {
-		foreach (Pack pack in db.GetPacks()) {
-			PackBitmapIndex index = pack.GetBitmapIndex();
-			if (index != null) {
-				return new BitmapIndexImpl(index);
+	public override global::NGit.BitmapIndex BitmapIndex {
+		get {
+			foreach (Pack pack in db.Packs) {
+				PackBitmapIndex index = pack.BitmapIndex;
+				if (index != null) {
+					return new BitmapIndexImpl(index);
+				}
 			}
+			return null;
 		}
-		return null;
 	}
 
-	public override Optional<CommitGraph> GetCommitGraph() {
-		return db.GetCommitGraph();
-	}
+	public override Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph => db.CommitGraph;
 
-	public Collection<CachedPack> GetCachedPacksAndUpdate(BitmapIndex.BitmapBuilder needBitmap) {
+	public Collection<CachedPack> GetCachedPacksAndUpdate(global::NGit.BitmapIndex.BitmapBuilder needBitmap) {
 		List<CachedPack> toUseAsIs = new ArrayList<CachedPack>();
-		foreach (Pack pack in db.GetPacks()) {
+		foreach (Pack pack in db.Packs) {
 			List<Pack> packs = pack.FullyIncludedIn(needBitmap);
 			if (packs.IsEmpty()) {
 				continue;
@@ -104,7 +104,7 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 	}
 
 	public override Collection<ObjectId> Resolve(AbbreviatedObjectId id) {
-		if (id.IsComplete()) {
+		if (id.IsComplete) {
 			return Collections.Singleton<ObjectId>(id.ToObjectId());
 		}
 		HashSet<ObjectId> matches = new HashSet<ObjectId>(4);
@@ -124,15 +124,13 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 			}
 			throw new MissingObjectException(objectId.Copy(), typeHint);
 		}
-		if (typeHint != ObjectReader.OBJ_ANY && ldr.GetType() != typeHint) {
+		if (typeHint != ObjectReader.OBJ_ANY && ldr.Type != typeHint) {
 			throw new IncorrectObjectTypeException(objectId.Copy(), typeHint);
 		}
 		return ldr;
 	}
 
-	public override Set<ObjectId> GetShallowCommits() {
-		return db.GetShallowCommits();
-	}
+	public override Set<ObjectId> ShallowCommits => db.ShallowCommits;
 
 	private long GetObjectSizeStorage(AnyObjectId objectId, int typeHint) {
 		long sz = db.GetObjectSize(this, objectId);
@@ -180,7 +178,7 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 		if (lastPack != null && lastPack.HasObject(objectId)) {
 			return lastPack;
 		}
-		foreach (Pack p in db.GetPacks()) {
+		foreach (Pack p in db.Packs) {
 			if (p.HasObject(objectId)) {
 				lastPack = p;
 				return p;
@@ -340,9 +338,7 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 		}
 	}
 
-	public override ObjectInserter GetCreatedFromInserter() {
-		return createdFromInserter;
-	}
+	public override ObjectInserter CreatedFromInserter => createdFromInserter;
 
 	/*
 	 * {@inheritDoc}

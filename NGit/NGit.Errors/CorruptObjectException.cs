@@ -35,7 +35,7 @@ public class CorruptObjectException : System.IO.IOException {
 	 *            description of the error.
 	 * @since 4.2
 	 */
-	public CorruptObjectException(ObjectChecker.ErrorType type, AnyObjectId id, string why) : base(MessageFormat.Format(JGitText.Get().objectIsCorrupt3, type.GetMessageId(), id.Name(), why)) {
+	public CorruptObjectException(ObjectChecker.ErrorType type, AnyObjectId id, string why) : base(MessageFormat.Format(JGitText.Get().objectIsCorrupt3, type.MessageId, id.Name(), why)) {
 		this.errorType = type;
 	}
 
@@ -94,7 +94,5 @@ public class CorruptObjectException : System.IO.IOException {
 	 * @return error condition or null.
 	 * @since 4.2
 	 */
-	public virtual ObjectChecker.ErrorType GetErrorType() {
-		return errorType;
-	}
+	public virtual ObjectChecker.ErrorType ErrorType => errorType;
 }

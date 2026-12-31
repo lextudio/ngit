@@ -77,7 +77,5 @@ public class GcConfig {
 	 *
 	 * @return the pack refs mode configuring which refs to pack during gc.
 	 */
-	public virtual GcConfig.PackRefsMode GetPackRefs() {
-		return packRefs;
-	}
+	public virtual GcConfig.PackRefsMode PackRefs => packRefs;
 }

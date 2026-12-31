@@ -31,7 +31,7 @@ using RevWalk = NGit.Revwalk.RevWalk;
 public class RefDirectoryRename : RefRename {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(RefDirectoryRename));
 
-	private readonly RefDirectory refdb;
+	private readonly global::NGit.Internal.Storage.File.RefDirectory refdb;
 
 	/*
 	 * The value of the source reference at the start of the rename.
@@ -46,7 +46,7 @@ public class RefDirectoryRename : RefRename {
 	private RefDirectoryUpdate tmp;
 
 	internal RefDirectoryRename(RefDirectoryUpdate src, RefDirectoryUpdate dst) : base(src, dst) {
-		refdb = src.GetRefDatabase();
+		refdb = src.RefDatabase;
 	}
 
 	/*
@@ -54,24 +54,22 @@ public class RefDirectoryRename : RefRename {
 	 *
 	 * @return the ref directory.
 	 */
-	public virtual RefDirectory GetRefDirectory() {
-		return refdb;
-	}
+	public virtual global::NGit.Internal.Storage.File.RefDirectory RefDirectory => refdb;
 
 	protected internal override RefUpdate.Result DoRename() {
-		if (source.GetRef().IsSymbolic()) {
+		if (source.Ref.IsSymbolic) {
 			return RefUpdate.Result.IO_FAILURE;
 		}
 		// not supported
-		objId = source.GetOldObjectId();
+		objId = source.OldObjectId;
 		bool updateHEAD = NeedToUpdateHEAD();
 		tmp = refdb.NewTemporaryUpdate();
 		try {
-			using (RevWalk rw = new RevWalk(refdb.GetRepository()))
+			using (RevWalk rw = new RevWalk(refdb.Repository))
 			{
 				// First backup the source so its never unreachable.
 				tmp.SetNewObjectId(objId);
-				tmp.SetForceUpdate(true);
+				tmp.IsForceUpdate = true;
 				tmp.DisableRefLog();
 				switch (tmp.Update(rw).Ordinal()) {
 				case 3 /* NEW */:
@@ -97,12 +95,12 @@ public class RefDirectoryRename : RefRename {
 					}
 					// Replace the update operation so HEAD will log the rename.
 					dst = refdb.NewUpdate(Constants.HEAD, false);
-					dst.SetRefLogIdent(destination.GetRefLogIdent());
-					dst.SetRefLogMessage(destination.GetRefLogMessage(), false);
+					dst.SetRefLogIdent(destination.RefLogIdent);
+					dst.SetRefLogMessage(destination.RefLogMessage, false);
 				}
 				// Delete the source name so its path is free for replacement.
 				source.SetExpectedOldObjectId(objId);
-				source.SetForceUpdate(true);
+				source.IsForceUpdate = true;
 				source.DisableRefLog();
 				if (source.Delete(rw) != RefUpdate.Result.FORCED) {
 					RenameLog(tmp, source);
@@ -148,14 +146,14 @@ public class RefDirectoryRename : RefRename {
 				refdb.Delete(tmp);
 			}
 			catch (System.IO.IOException err) {
-				FileUtils.Delete(refdb.FileFor(tmp.GetName()));
+				FileUtils.Delete(refdb.FileFor(tmp.Name));
 			}
 		}
 	}
 
 	private bool RenameLog(RefUpdate src, RefUpdate dst) {
-		File srcLog = refdb.LogFor(src.GetName());
-		File dstLog = refdb.LogFor(dst.GetName());
+		File srcLog = refdb.LogFor(src.Name);
+		File dstLog = refdb.LogFor(dst.Name);
 		if (!srcLog.Exists()) {
 			return true;
 		}
@@ -163,8 +161,8 @@ public class RefDirectoryRename : RefRename {
 			return false;
 		}
 		try {
-			int levels = RefDirectory.LevelsIn(src.GetName()) - 2;
-			RefDirectory.Delete(srcLog, levels);
+			int levels = global::NGit.Internal.Storage.File.RefDirectory.LevelsIn(src.Name) - 2;
+			global::NGit.Internal.Storage.File.RefDirectory.Delete(srcLog, levels);
 			return true;
 		}
 		catch (System.IO.IOException e) {
@@ -202,7 +200,7 @@ public class RefDirectoryRename : RefRename {
 		try {
 			RefUpdate u = refdb.NewUpdate(Constants.HEAD, false);
 			u.DisableRefLog();
-			switch (u.Link(target.GetName()).Ordinal()) {
+			switch (u.Link(target.Name).Ordinal()) {
 			case 3 /* NEW */:
 			case 4 /* FORCED */:
 			case 2 /* NO_CHANGE */:

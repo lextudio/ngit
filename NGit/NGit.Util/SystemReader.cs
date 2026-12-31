@@ -80,9 +80,11 @@ public abstract class SystemReader {
 				// empty, do not load
 			}
 
-			public override bool IsOutdated() {
-				// regular class would bomb here
-				return false;
+			public override bool IsOutdated {
+				get {
+					// regular class would bomb here
+					return false;
+				}
 			}
 
 			internal readonly SystemReader.Default outer_;
@@ -90,7 +92,7 @@ public abstract class SystemReader {
 
 		public override FileBasedConfig OpenSystemConfig(Config parent, FS fs) {
 			if (StringUtils.IsEmptyOrNull(Getenv(Constants.GIT_CONFIG_NOSYSTEM_KEY))) {
-				File configFile = fs.GetGitSystemConfig();
+				File configFile = fs.GitSystemConfig;
 				if (configFile != null) {
 					return new FileBasedConfig(parent, configFile, fs);
 				}
@@ -119,32 +121,32 @@ public abstract class SystemReader {
 			//$NON-NLS-1$
 		}
 
-		public override string GetHostname() {
-			if (hostname == null) {
-				try {
-					InetAddress localMachine = InetAddress.GetLocalHost();
-					hostname = localMachine.GetCanonicalHostName();
+		public override string Hostname {
+			get {
+				if (hostname == null) {
+					try {
+						InetAddress localMachine = InetAddress.GetLocalHost();
+						hostname = localMachine.GetCanonicalHostName();
+					}
+					catch (UnknownHostException e) {
+						// we do nothing
+						hostname = "localhost";
+						//$NON-NLS-1$
+					}
+					System.Diagnostics.Debug.Assert(hostname != null);
 				}
-				catch (UnknownHostException e) {
-					// we do nothing
-					hostname = "localhost";
-					//$NON-NLS-1$
-				}
-				System.Diagnostics.Debug.Assert(hostname != null);
+				return hostname;
 			}
-			return hostname;
 		}
 
-		public override long GetCurrentTime() {
-			return JavaSystem.CurrentTimeMillis();
-		}
+		public override long CurrentTime => JavaSystem.CurrentTimeMillis();
 
 		public override Instant Now() {
 			return Instant.Now();
 		}
 
 		public override int GetTimezone(long when) {
-			return GetTimeZone().GetOffset(when) / (60 * 1000);
+			return TimeZone.GetOffset(when) / (60 * 1000);
 		}
 	}
 
@@ -167,9 +169,7 @@ public abstract class SystemReader {
 			this.@delegate = @delegate;
 		}
 
-		public override string GetHostname() {
-			return @delegate.GetHostname();
-		}
+		public override string Hostname => @delegate.Hostname;
 
 		public override string Getenv(string variable) {
 			return @delegate.Getenv(variable);
@@ -191,9 +191,7 @@ public abstract class SystemReader {
 			return @delegate.OpenJGitConfig(parent, fs);
 		}
 
-		public override long GetCurrentTime() {
-			return @delegate.GetCurrentTime();
-		}
+		public override long CurrentTime => @delegate.CurrentTime;
 
 		public override Instant Now() {
 			return @delegate.Now();
@@ -263,7 +261,7 @@ public abstract class SystemReader {
 	 * @since 3.6
 	 */
 	protected internal void SetPlatformChecker() {
-		platformChecker = (new ObjectChecker()).SetSafeForWindows(IsWindows()).SetSafeForMacOS(IsMacOS());
+		platformChecker = (new ObjectChecker()).SetSafeForWindows(IsWindows).SetSafeForMacOS(IsMacOS);
 	}
 
 	/*
@@ -272,7 +270,7 @@ public abstract class SystemReader {
 	 *
 	 * @return the canonical hostname
 	 */
-	public abstract string GetHostname();
+	public abstract string Hostname { get; }
 
 	/*
 	 * Get value of the system variable
@@ -353,16 +351,18 @@ public abstract class SystemReader {
 	 *             if something went wrong when reading files
 	 * @since 5.1.9
 	 */
-	public virtual StoredConfig GetUserConfig() {
-		FileBasedConfig c = userConfig.Get();
-		if (c == null) {
-			userConfig.CompareAndSet(null, OpenUserConfig(GetSystemConfig(), FS.DETECTED));
-			c = userConfig.Get();
+	public virtual StoredConfig UserConfig {
+		get {
+			FileBasedConfig c = userConfig.Get();
+			if (c == null) {
+				userConfig.CompareAndSet(null, OpenUserConfig(SystemConfig, FS.DETECTED));
+				c = userConfig.Get();
+			}
+			// on the very first call this will check a second time if the system
+			// config is outdated
+			UpdateAll(c);
+			return c;
 		}
-		// on the very first call this will check a second time if the system
-		// config is outdated
-		UpdateAll(c);
-		return c;
 	}
 
 	/*
@@ -378,14 +378,16 @@ public abstract class SystemReader {
 	 *             if something went wrong when reading files
 	 * @since 5.5.2
 	 */
-	public virtual StoredConfig GetJGitConfig() {
-		FileBasedConfig c = jgitConfig.Get();
-		if (c == null) {
-			jgitConfig.CompareAndSet(null, OpenJGitConfig(null, FS.DETECTED));
-			c = jgitConfig.Get();
+	public virtual StoredConfig JGitConfig {
+		get {
+			FileBasedConfig c = jgitConfig.Get();
+			if (c == null) {
+				jgitConfig.CompareAndSet(null, OpenJGitConfig(null, FS.DETECTED));
+				c = jgitConfig.Get();
+			}
+			UpdateAll(c);
+			return c;
 		}
-		UpdateAll(c);
-		return c;
 	}
 
 	/*
@@ -401,14 +403,16 @@ public abstract class SystemReader {
 	 *             if something went wrong when reading files
 	 * @since 5.1.9
 	 */
-	public virtual StoredConfig GetSystemConfig() {
-		FileBasedConfig c = systemConfig.Get();
-		if (c == null) {
-			systemConfig.CompareAndSet(null, OpenSystemConfig(GetJGitConfig(), FS.DETECTED));
-			c = systemConfig.Get();
+	public virtual StoredConfig SystemConfig {
+		get {
+			FileBasedConfig c = systemConfig.Get();
+			if (c == null) {
+				systemConfig.CompareAndSet(null, OpenSystemConfig(JGitConfig, FS.DETECTED));
+				c = systemConfig.Get();
+			}
+			UpdateAll(c);
+			return c;
 		}
-		UpdateAll(c);
-		return c;
 	}
 
 	/*
@@ -487,10 +491,10 @@ public abstract class SystemReader {
 		if (config == null) {
 			return;
 		}
-		UpdateAll(config.GetBaseConfig());
+		UpdateAll(config.BaseConfig);
 		if (config is FileBasedConfig) {
 			FileBasedConfig cfg = (FileBasedConfig)config;
-			if (cfg.IsOutdated()) {
+			if (cfg.IsOutdated) {
 				LOG.Debug("loading config {}", cfg);
 				//$NON-NLS-1$
 				cfg.Load();
@@ -505,7 +509,7 @@ public abstract class SystemReader {
 	 *
 	 * @deprecated Use {@link #now()}
 	 */
-	public abstract long GetCurrentTime();
+	public abstract long CurrentTime { get; }
 
 	/*
 	 * Get the current system time
@@ -517,7 +521,7 @@ public abstract class SystemReader {
 	public virtual Instant Now() {
 		// Subclasses overriding getCurrentTime should keep working
 		// TODO(ifrade): Once we remove getCurrentTime, use Instant.now()
-		return Instant.OfEpochMilli(GetCurrentTime());
+		return Instant.OfEpochMilli(CurrentTime);
 	}
 
 	/*
@@ -528,7 +532,7 @@ public abstract class SystemReader {
 	 * @since 7.1
 	 */
 	public virtual LocalDateTime CivilNow() {
-		return LocalDateTime.OfInstant(Now(), GetTimeZoneId());
+		return LocalDateTime.OfInstant(Now(), TimeZoneId);
 	}
 
 	/*
@@ -537,9 +541,7 @@ public abstract class SystemReader {
 	 * @return clock instance preferred by this system.
 	 * @since 4.6
 	 */
-	public virtual MonotonicClock GetClock() {
-		return new MonotonicSystemClock();
-	}
+	public virtual MonotonicClock Clock => new MonotonicSystemClock();
 
 	/*
 	 * Get the local time zone
@@ -561,7 +563,7 @@ public abstract class SystemReader {
 	 * @since 7.1
 	 */
 	public virtual ZoneOffset GetTimeZoneAt(Instant when) {
-		return GetTimeZoneId().GetRules().GetOffset(when);
+		return TimeZoneId.GetRules().GetOffset(when);
 	}
 
 	/*
@@ -572,9 +574,7 @@ public abstract class SystemReader {
 	 *
 	 * @deprecated Use {@link #getTimeZoneId()}
 	 */
-	public virtual TimeZone GetTimeZone() {
-		return TimeZone.GetDefault();
-	}
+	public virtual global::Sharpen.TimeZone TimeZone => global::Sharpen.TimeZone.GetDefault();
 
 	/*
 	 * Get system time zone, possibly mocked for testing
@@ -582,9 +582,7 @@ public abstract class SystemReader {
 	 * @return system time zone, possibly mocked for testing
 	 * @since 7.1
 	 */
-	public virtual ZoneId GetTimeZoneId() {
-		return ZoneId.SystemDefault();
-	}
+	public virtual ZoneId TimeZoneId => ZoneId.SystemDefault();
 
 	/*
 	 * Get the locale to use
@@ -592,9 +590,7 @@ public abstract class SystemReader {
 	 * @return the locale to use
 	 * @since 1.2
 	 */
-	public virtual Locale GetLocale() {
-		return Locale.GetDefault();
-	}
+	public virtual global::Sharpen.Locale Locale => global::Sharpen.Locale.GetDefault();
 
 	/*
 	 * Retrieves the default {@link Charset} depending on the system locale.
@@ -603,30 +599,32 @@ public abstract class SystemReader {
 	 * @since 6.0
 	 * @see <a href="https://openjdk.java.net/jeps/400">JEP 400</a>
 	 */
-	public virtual Charset GetDefaultCharset() {
-		Charset result = defaultCharset;
-		if (result == null) {
-			// JEP 400: Java 18 populates this system property.
-			string encoding = GetProperty("native.encoding");
-			//$NON-NLS-1$
-			try {
-				if (!StringUtils.IsEmptyOrNull(encoding)) {
-					result = Charset.ForName(encoding);
-				}
-			}
-			catch (IllegalCharsetNameException e) {
-				LOG.Error(JGitText.Get().logInvalidDefaultCharset, encoding);
-			}
-			catch (UnsupportedCharsetException e) {
-				LOG.Error(JGitText.Get().logInvalidDefaultCharset, encoding);
-			}
+	public virtual Charset DefaultCharset {
+		get {
+			Charset result = defaultCharset;
 			if (result == null) {
-				// This is always UTF-8 on Java >= 18.
-				result = Charset.DefaultCharset();
+				// JEP 400: Java 18 populates this system property.
+				string encoding = GetProperty("native.encoding");
+				//$NON-NLS-1$
+				try {
+					if (!StringUtils.IsEmptyOrNull(encoding)) {
+						result = Charset.ForName(encoding);
+					}
+				}
+				catch (IllegalCharsetNameException e) {
+					LOG.Error(JGitText.Get().logInvalidDefaultCharset, encoding);
+				}
+				catch (UnsupportedCharsetException e) {
+					LOG.Error(JGitText.Get().logInvalidDefaultCharset, encoding);
+				}
+				if (result == null) {
+					// This is always UTF-8 on Java >= 18.
+					result = Charset.DefaultCharset();
+				}
+				defaultCharset = result;
 			}
-			defaultCharset = result;
+			return result;
 		}
-		return result;
 	}
 
 	/*
@@ -653,7 +651,7 @@ public abstract class SystemReader {
 	 * @return the simple date format
 	 * @since 3.2
 	 */
-	public virtual SimpleDateFormat GetSimpleDateFormat(string pattern, Locale locale) {
+	public virtual SimpleDateFormat GetSimpleDateFormat(string pattern, global::Sharpen.Locale locale) {
 		return new SimpleDateFormat(pattern, locale);
 	}
 
@@ -678,13 +676,15 @@ public abstract class SystemReader {
 	 *
 	 * @return true if we are running on Windows.
 	 */
-	public virtual bool IsWindows() {
-		if (isWindows == null) {
-			string osDotName = GetOsName();
-			isWindows = Boolean.ValueOf(osDotName.StartsWithOrdinal("Windows"));
-			//$NON-NLS-1$
+	public virtual bool IsWindows {
+		get {
+			if (isWindows == null) {
+				string osDotName = OsName;
+				isWindows = Boolean.ValueOf(osDotName.StartsWithOrdinal("Windows"));
+				//$NON-NLS-1$
+			}
+			return isWindows.BooleanValue();
 		}
-		return isWindows.BooleanValue();
 	}
 
 	/*
@@ -692,13 +692,15 @@ public abstract class SystemReader {
 	 *
 	 * @return true if we are running on Mac OS X
 	 */
-	public virtual bool IsMacOS() {
-		if (isMacOS == null) {
-			string osDotName = GetOsName();
-			isMacOS = Boolean.ValueOf("Mac OS X".Equals(osDotName) || "Darwin".Equals(osDotName));
-			//$NON-NLS-1$ //$NON-NLS-2$
+	public virtual bool IsMacOS {
+		get {
+			if (isMacOS == null) {
+				string osDotName = OsName;
+				isMacOS = Boolean.ValueOf("Mac OS X".Equals(osDotName) || "Darwin".Equals(osDotName));
+				//$NON-NLS-1$ //$NON-NLS-2$
+			}
+			return isMacOS.BooleanValue();
 		}
-		return isMacOS.BooleanValue();
 	}
 
 	/*
@@ -707,13 +709,15 @@ public abstract class SystemReader {
 	 * @return true if we are running on Linux.
 	 * @since 6.3
 	 */
-	public virtual bool IsLinux() {
-		if (isLinux == null) {
-			string osname = GetOsName();
-			isLinux = Boolean.ValueOf(osname.ToLowerCase().StartsWithOrdinal("linux"));
-			//$NON-NLS-1$
+	public virtual bool IsLinux {
+		get {
+			if (isLinux == null) {
+				string osname = OsName;
+				isLinux = Boolean.ValueOf(osname.ToLowerCase().StartsWithOrdinal("linux"));
+				//$NON-NLS-1$
+			}
+			return isLinux.BooleanValue();
 		}
-		return isLinux.BooleanValue();
 	}
 
 	/*
@@ -722,19 +726,21 @@ public abstract class SystemReader {
 	 * @return true if we are running on Android.
 	 * @since 7.7
 	 */
-	public virtual bool IsAndroid() {
-		if (isAndroid == null) {
-			string vendor = GetProperty("java.vendor");
-			//$NON-NLS-1$
-			if (vendor == null) {
-				isAndroid = Boolean.FALSE;
-			}
-			else {
-				isAndroid = Boolean.ValueOf(vendor.ToLowerCase().Contains("android"));
+	public virtual bool IsAndroid {
+		get {
+			if (isAndroid == null) {
+				string vendor = GetProperty("java.vendor");
 				//$NON-NLS-1$
+				if (vendor == null) {
+					isAndroid = Boolean.FALSE;
+				}
+				else {
+					isAndroid = Boolean.ValueOf(vendor.ToLowerCase().Contains("android"));
+					//$NON-NLS-1$
+				}
 			}
+			return isAndroid.BooleanValue();
 		}
-		return isAndroid.BooleanValue();
 	}
 
 	/*
@@ -743,13 +749,13 @@ public abstract class SystemReader {
 	 * @return whether performance trace is enabled
 	 * @since 6.5
 	 */
-	public virtual bool IsPerformanceTraceEnabled() {
-		return performanceTrace;
-	}
+	public virtual bool IsPerformanceTraceEnabled => performanceTrace;
 
-	private string GetOsName() {
-		return GetProperty("os.name");
-		//$NON-NLS-1$
+	private string OsName {
+		get {
+			return GetProperty("os.name");
+			//$NON-NLS-1$
+		}
 	}
 
 	/*

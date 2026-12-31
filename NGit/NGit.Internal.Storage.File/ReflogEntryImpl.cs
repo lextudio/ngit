@@ -54,28 +54,20 @@ public class ReflogEntryImpl : ReflogEntry {
 		}
 	}
 
-	public virtual ObjectId GetOldId() {
-		return oldId;
-	}
+	public virtual ObjectId OldId => oldId;
 
-	public virtual ObjectId GetNewId() {
-		return newId;
-	}
+	public virtual ObjectId NewId => newId;
 
-	public virtual PersonIdent GetWho() {
-		return who;
-	}
+	public virtual PersonIdent Who => who;
 
-	public virtual string GetComment() {
-		return comment;
-	}
+	public virtual string Comment => comment;
 
 	public override string ToString() {
-		return "Entry[" + oldId.Name() + ", " + newId.Name() + ", " + GetWho() + ", " + GetComment() + "]";
+		return "Entry[" + oldId.Name() + ", " + newId.Name() + ", " + Who + ", " + Comment + "]";
 	}
 
 	public virtual CheckoutEntry ParseCheckout() {
-		if (GetComment().StartsWithOrdinal(CheckoutEntryImpl.CHECKOUT_MOVING_FROM)) {
+		if (Comment.StartsWithOrdinal(CheckoutEntryImpl.CHECKOUT_MOVING_FROM)) {
 			return new CheckoutEntryImpl(this);
 		}
 		return null;

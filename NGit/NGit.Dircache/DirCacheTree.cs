@@ -14,7 +14,6 @@ using Sharpen;
 using Constants = NGit.Constants;
 using FileMode = NGit.FileMode;
 using MutableInteger = NGit.Util.MutableInteger;
-using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using TreeFormatter = NGit.TreeFormatter;
@@ -70,7 +69,7 @@ public class DirCacheTree {
 	private int entrySpan;
 
 	/* Unique SHA-1 of this tree; null if invalid. */
-	private ObjectId id;
+	private global::NGit.ObjectId id;
 
 	/* Child trees, if any, sorted by {@link #encodedName}. */
 	private DirCacheTree[] children;
@@ -112,7 +111,7 @@ public class DirCacheTree {
 			// Valid trees have a positive entry count and an id of a
 			// tree object that should exist in the object database.
 			//
-			id = ObjectId.FromRaw(@in, off.value);
+			id = global::NGit.ObjectId.FromRaw(@in, off.value);
 			off.value += Constants.OBJECT_ID_LENGTH;
 		}
 		if (subcnt > 0) {
@@ -146,11 +145,11 @@ public class DirCacheTree {
 		tmp[--ptr] = unchecked((byte)('\n'));
 		ptr = RawParseUtils.FormatBase10(tmp, ptr, childCnt);
 		tmp[--ptr] = unchecked((byte)(' '));
-		ptr = RawParseUtils.FormatBase10(tmp, ptr, IsValid() ? entrySpan : -1);
+		ptr = RawParseUtils.FormatBase10(tmp, ptr, IsValid ? entrySpan : -1);
 		tmp[--ptr] = 0;
 		os.Write(encodedName);
 		os.Write(tmp, ptr, tmp.Length - ptr);
-		if (IsValid()) {
+		if (IsValid) {
 			id.CopyRawTo(tmp, 0);
 			os.Write(tmp, 0, Constants.OBJECT_ID_LENGTH);
 		}
@@ -171,9 +170,7 @@ public class DirCacheTree {
 	 * @return true if this tree is knows key details about itself; false if the
 	 *         tree needs to be regenerated.
 	 */
-	public virtual bool IsValid() {
-		return id != null;
-	}
+	public virtual bool IsValid => id != null;
 
 	/*
 	 * Get the number of entries this tree spans within the DirCache.
@@ -184,18 +181,14 @@ public class DirCacheTree {
 	 *
 	 * @return total number of entries (recursively) contained within this tree.
 	 */
-	public virtual int GetEntrySpan() {
-		return entrySpan;
-	}
+	public virtual int EntrySpan => entrySpan;
 
 	/*
 	 * Get the number of cached subtrees contained within this tree.
 	 *
 	 * @return number of child trees available through this tree.
 	 */
-	public virtual int GetChildCount() {
-		return childCnt;
-	}
+	public virtual int ChildCount => childCnt;
 
 	/*
 	 * Get the i-th child cache tree.
@@ -216,9 +209,7 @@ public class DirCacheTree {
 	 * @return ObjectId of this tree or null.
 	 * @since 4.3
 	 */
-	public virtual ObjectId GetObjectId() {
-		return id;
-	}
+	public virtual global::NGit.ObjectId ObjectId => id;
 
 	/*
 	 * Get the tree's name within its parent.
@@ -230,9 +221,11 @@ public class DirCacheTree {
 	 *
 	 * @return name of the tree. This does not contain any '/' characters.
 	 */
-	public virtual string GetNameString() {
-		ByteBuffer bb = ByteBuffer.Wrap(encodedName);
-		return StandardCharsets.UTF_8.Decode(bb).ToString();
+	public virtual string NameString {
+		get {
+			ByteBuffer bb = ByteBuffer.Wrap(encodedName);
+			return StandardCharsets.UTF_8.Decode(bb).ToString();
+		}
 	}
 
 	/*
@@ -247,10 +240,12 @@ public class DirCacheTree {
 	 *         the root tree the path ends with '/'. The root tree's path string
 	 *         is the empty string ("").
 	 */
-	public virtual string GetPathString() {
-		StringBuilder r = new StringBuilder();
-		AppendName(r);
-		return r.ToString();
+	public virtual string PathString {
+		get {
+			StringBuilder r = new StringBuilder();
+			AppendName(r);
+			return r.ToString();
+		}
 	}
 
 	/*
@@ -277,7 +272,7 @@ public class DirCacheTree {
 	 * @throws IOException
 	 *             an unexpected error occurred writing to the object store.
 	 */
-	internal virtual ObjectId WriteTree(DirCacheEntry[] cache, int cIdx, int pathOffset, ObjectInserter ow) {
+	internal virtual global::NGit.ObjectId WriteTree(DirCacheEntry[] cache, int cIdx, int pathOffset, ObjectInserter ow) {
 		if (id == null) {
 			int endIdx = cIdx + entrySpan;
 			TreeFormatter fmt = new TreeFormatter(ComputeSize(cache, cIdx, pathOffset, ow));
@@ -295,7 +290,7 @@ public class DirCacheTree {
 						continue;
 					}
 				}
-				fmt.Append(ep, pathOffset, ep.Length - pathOffset, e.GetFileMode(), e.IdBuffer(), e.IdOffset());
+				fmt.Append(ep, pathOffset, ep.Length - pathOffset, e.FileMode, e.IdBuffer(), e.IdOffset());
 				entryIdx++;
 			}
 			id = ow.Insert(fmt);
@@ -310,7 +305,7 @@ public class DirCacheTree {
 		int size = 0;
 		while (entryIdx < endIdx) {
 			DirCacheEntry e = cache[entryIdx];
-			if (e.GetStage() != 0) {
+			if (e.Stage != 0) {
 				throw new UnmergedPathException(e);
 			}
 			byte[] ep = e.path;
@@ -325,7 +320,7 @@ public class DirCacheTree {
 					continue;
 				}
 			}
-			size += TreeFormatter.EntrySize(e.GetFileMode(), ep.Length - pathOffset);
+			size += TreeFormatter.EntrySize(e.FileMode, ep.Length - pathOffset);
 			entryIdx++;
 		}
 		return size;
@@ -334,11 +329,11 @@ public class DirCacheTree {
 	private void AppendName(StringBuilder r) {
 		if (parent != null) {
 			parent.AppendName(r);
-			r.Append(GetNameString());
+			r.Append(NameString);
 			r.Append('/');
 		}
 		else if (NameLength() > 0) {
-			r.Append(GetNameString());
+			r.Append(NameString);
 			r.Append('/');
 		}
 	}
@@ -516,6 +511,6 @@ public class DirCacheTree {
 	}
 
 	public override string ToString() {
-		return GetNameString();
+		return NameString;
 	}
 }

@@ -53,7 +53,7 @@ internal class LooseObjects {
 	internal LooseObjects(Config config, File dir) {
 		directory = dir;
 		unpackedObjectCache = new global::NGit.Internal.Storage.File.UnpackedObjectCache();
-		trustLooseObjectStat = config.Get<CoreConfig>(CoreConfig.KEY).GetTrustLooseObjectStat();
+		trustLooseObjectStat = config.Get<CoreConfig>(CoreConfig.KEY).TrustLooseObjectStat;
 	}
 
 	/*
@@ -61,9 +61,7 @@ internal class LooseObjects {
 	 *
 	 * @return the location of the <code>objects</code> directory.
 	 */
-	internal virtual File GetDirectory() {
-		return directory;
-	}
+	internal virtual File Directory => directory;
 
 	internal virtual void Create() {
 		FileUtils.Mkdirs(directory);
@@ -360,6 +358,6 @@ internal class LooseObjects {
 		string n = objectId.Name();
 		string d = n.SubstringTo(0, 2);
 		string f = n.Substring(2);
-		return new File(new File(GetDirectory(), d), f);
+		return new File(new File(Directory, d), f);
 	}
 }

@@ -92,9 +92,7 @@ public class ObjectToPack : PackedObjectInfo {
 	 *         representation; null otherwise - if going to be packed as a whole
 	 *         object.
 	 */
-	public ObjectId GetDeltaBaseId() {
-		return deltaBase;
-	}
+	public ObjectId DeltaBaseId => deltaBase;
 
 	/*
 	 * Get delta base object to pack if object is going to be packed in delta
@@ -105,11 +103,13 @@ public class ObjectToPack : PackedObjectInfo {
 	 *         null otherwise - if going to be packed as a whole object or delta
 	 *         base is specified only as id.
 	 */
-	public ObjectToPack GetDeltaBase() {
-		if (deltaBase is ObjectToPack) {
-			return (ObjectToPack)deltaBase;
+	public ObjectToPack DeltaBase {
+		get {
+			if (deltaBase is ObjectToPack) {
+				return (ObjectToPack)deltaBase;
+			}
+			return null;
 		}
-		return null;
 	}
 
 	/*
@@ -152,9 +152,7 @@ public class ObjectToPack : PackedObjectInfo {
 	 *
 	 * @return true if object is going to be written as delta; false otherwise.
 	 */
-	public bool IsDeltaRepresentation() {
-		return deltaBase != null;
-	}
+	public bool IsDeltaRepresentation => deltaBase != null;
 
 	/*
 	 * Check if object is already written in a pack. This information is
@@ -162,29 +160,31 @@ public class ObjectToPack : PackedObjectInfo {
 	 *
 	 * @return true if object is already written; false otherwise.
 	 */
-	public bool IsWritten() {
-		return 1 < GetOffset();
-		// markWantWrite sets 1.
+	public bool IsWritten {
+		get {
+			return 1 < Offset;
+			// markWantWrite sets 1.
+		}
 	}
 
-	public sealed override int GetType() {
-		return (flags >> TYPE_SHIFT) & 0x7;
+	public sealed override int Type => (flags >> TYPE_SHIFT) & 0x7;
+
+	internal int DeltaDepth {
+		get {
+			return flags >>> DELTA_SHIFT;
+		}
+		set {
+			flags = (value << DELTA_SHIFT) | (flags & NON_DELTA_MASK);
+		}
 	}
 
-	internal int GetDeltaDepth() {
-		return flags >>> DELTA_SHIFT;
-	}
-
-	internal void SetDeltaDepth(int d) {
-		flags = (d << DELTA_SHIFT) | (flags & NON_DELTA_MASK);
-	}
-
-	internal int GetChainLength() {
-		return GetDeltaDepth();
-	}
-
-	internal void SetChainLength(int len) {
-		SetDeltaDepth(len);
+	internal int ChainLength {
+		get {
+			return DeltaDepth;
+		}
+		set {
+			DeltaDepth = value;
+		}
 	}
 
 	internal void ClearChainLength() {
@@ -192,11 +192,11 @@ public class ObjectToPack : PackedObjectInfo {
 	}
 
 	internal bool WantWrite() {
-		return GetOffset() == 1;
+		return Offset == 1;
 	}
 
 	internal void MarkWantWrite() {
-		SetOffset(1);
+		Offset = 1;
 	}
 
 	/*
@@ -206,9 +206,7 @@ public class ObjectToPack : PackedObjectInfo {
 	 * @return true if an existing representation was selected to be reused
 	 *         as-is into the pack stream.
 	 */
-	public bool IsReuseAsIs() {
-		return (flags & REUSE_AS_IS) != 0;
-	}
+	public bool IsReuseAsIs => (flags & REUSE_AS_IS) != 0;
 
 	internal void SetReuseAsIs() {
 		flags |= REUSE_AS_IS;
@@ -225,17 +223,13 @@ public class ObjectToPack : PackedObjectInfo {
 		flags &= ~REUSE_AS_IS;
 	}
 
-	internal bool IsDoNotDelta() {
-		return (flags & DO_NOT_DELTA) != 0;
-	}
+	internal bool IsDoNotDelta => (flags & DO_NOT_DELTA) != 0;
 
 	internal void SetDoNotDelta() {
 		flags |= DO_NOT_DELTA;
 	}
 
-	internal bool IsEdge() {
-		return (flags & EDGE) != 0;
-	}
+	internal bool IsEdge => (flags & EDGE) != 0;
 
 	internal void SetEdge() {
 		flags |= EDGE;
@@ -260,8 +254,23 @@ public class ObjectToPack : PackedObjectInfo {
 	 *
 	 * @return the extended flags on this object, in the range [0x0, 0xf].
 	 */
-	protected internal int GetExtendedFlags() {
-		return (flags >>> EXT_SHIFT) & EXT_MASK;
+	protected internal int ExtendedFlags {
+		get {
+			return (flags >>> EXT_SHIFT) & EXT_MASK;
+		}
+		/*
+		 * Set the extended flags used by the subclass.
+		 *
+		 * Subclass implementations may store up to 4 bits of information inside of
+		 * the internal flags field already used by the base ObjectToPack instance.
+		 *
+		 * @param extFlags
+		 *            additional flag bits to store in the flags field. Due to space
+		 *            constraints only values [0x0, 0xf] are permitted.
+		 */
+		set {
+			flags = ((value & EXT_MASK) << EXT_SHIFT) | (flags & NON_EXT_MASK);
+		}
 	}
 
 	/*
@@ -304,53 +313,44 @@ public class ObjectToPack : PackedObjectInfo {
 		flags &= ~((flag & EXT_MASK) << EXT_SHIFT);
 	}
 
-	/*
-	 * Set the extended flags used by the subclass.
-	 *
-	 * Subclass implementations may store up to 4 bits of information inside of
-	 * the internal flags field already used by the base ObjectToPack instance.
-	 *
-	 * @param extFlags
-	 *            additional flag bits to store in the flags field. Due to space
-	 *            constraints only values [0x0, 0xf] are permitted.
-	 */
-	protected internal void SetExtendedFlags(int extFlags) {
-		flags = ((extFlags & EXT_MASK) << EXT_SHIFT) | (flags & NON_EXT_MASK);
-	}
-
-	internal int GetFormat() {
-		if (IsReuseAsIs()) {
-			if (IsDeltaRepresentation()) {
-				return StoredObjectRepresentation.PACK_DELTA;
+	internal int Format {
+		get {
+			if (IsReuseAsIs) {
+				if (IsDeltaRepresentation) {
+					return StoredObjectRepresentation.PACK_DELTA;
+				}
+				return StoredObjectRepresentation.PACK_WHOLE;
 			}
-			return StoredObjectRepresentation.PACK_WHOLE;
+			return StoredObjectRepresentation.FORMAT_OTHER;
 		}
-		return StoredObjectRepresentation.FORMAT_OTHER;
 	}
 
 	// Overload weight into CRC since we don't need them at the same time.
-	internal int GetWeight() {
-		return GetCRC();
+	internal int Weight {
+		get {
+			return CRC;
+		}
+		set {
+			CRC = value;
+		}
 	}
 
-	internal void SetWeight(int weight) {
-		SetCRC(weight);
+	internal int PathHash {
+		get {
+			return pathHash;
+		}
+		set {
+			pathHash = value;
+		}
 	}
 
-	internal int GetPathHash() {
-		return pathHash;
-	}
-
-	internal void SetPathHash(int hc) {
-		pathHash = hc;
-	}
-
-	internal int GetCachedSize() {
-		return pathHash;
-	}
-
-	internal void SetCachedSize(int sz) {
-		pathHash = sz;
+	internal int CachedSize {
+		get {
+			return pathHash;
+		}
+		set {
+			pathHash = value;
+		}
 	}
 
 	/*
@@ -372,34 +372,34 @@ public class ObjectToPack : PackedObjectInfo {
 	public override string ToString() {
 		StringBuilder buf = new StringBuilder();
 		buf.Append("ObjectToPack[");
-		buf.Append(Constants.TypeString(GetType()));
+		buf.Append(Constants.TypeString(Type));
 		buf.Append(" ");
 		buf.Append(Name());
 		if (WantWrite()) {
 			buf.Append(" wantWrite");
 		}
-		if (IsReuseAsIs()) {
+		if (IsReuseAsIs) {
 			buf.Append(" reuseAsIs");
 		}
-		if (IsDoNotDelta()) {
+		if (IsDoNotDelta) {
 			buf.Append(" doNotDelta");
 		}
-		if (IsEdge()) {
+		if (IsEdge) {
 			buf.Append(" edge");
 		}
-		if (GetDeltaDepth() > 0) {
-			buf.Append(" depth=").Append(GetDeltaDepth());
+		if (DeltaDepth > 0) {
+			buf.Append(" depth=").Append(DeltaDepth);
 		}
-		if (IsDeltaRepresentation()) {
-			if (GetDeltaBase() != null) {
-				buf.Append(" base=inpack:").Append(GetDeltaBase().Name());
+		if (IsDeltaRepresentation) {
+			if (DeltaBase != null) {
+				buf.Append(" base=inpack:").Append(DeltaBase.Name());
 			}
 			else {
-				buf.Append(" base=edge:").Append(GetDeltaBaseId().Name());
+				buf.Append(" base=edge:").Append(DeltaBaseId.Name());
 			}
 		}
-		if (IsWritten()) {
-			buf.Append(" offset=").Append(GetOffset());
+		if (IsWritten) {
+			buf.Append(" offset=").Append(Offset);
 		}
 		buf.Append("]");
 		return buf.ToString();

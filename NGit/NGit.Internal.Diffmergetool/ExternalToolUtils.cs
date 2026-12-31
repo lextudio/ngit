@@ -213,16 +213,16 @@ public class ExternalToolUtils {
 			using (TreeWalk walk = new TreeWalk(repository))
 			{
 				walk.AddTree(treeIterator);
-				walk.SetFilter(new NotIgnoredFilter(0));
+				walk.Filter = new NotIgnoredFilter(0);
 				while (walk.Next()) {
-					string treePath = walk.GetPathString();
+					string treePath = walk.PathString;
 					if (treePath.Equals(path)) {
-						Attributes attrs = walk.GetAttributes();
+						Attributes attrs = walk.Attributes;
 						if (attrs.ContainsKey(toolKey)) {
 							return Optional.Of<string>(attrs.GetValue(toolKey));
 						}
 					}
-					if (walk.IsSubtree()) {
+					if (walk.IsSubtree) {
 						walk.EnterSubtree();
 					}
 				}

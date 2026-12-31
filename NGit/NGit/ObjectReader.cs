@@ -12,7 +12,6 @@ namespace NGit;
 using Sharpen;
 using BitmappedObjectReachabilityChecker = NGit.Internal.Revwalk.BitmappedObjectReachabilityChecker;
 using BitmappedReachabilityChecker = NGit.Internal.Revwalk.BitmappedReachabilityChecker;
-using CommitGraph = NGit.Internal.Storage.Commitgraph.CommitGraph;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectReachabilityChecker = NGit.Revwalk.ObjectReachabilityChecker;
 using ObjectWalk = NGit.Revwalk.ObjectWalk;
@@ -232,9 +231,9 @@ public abstract class ObjectReader : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             if an error occurred
 	 */
-	public abstract Set<ObjectId> GetShallowCommits();
+	public abstract Set<ObjectId> ShallowCommits { get; }
 
-	internal sealed class AsyncObjectLoaderQueue_1<T> : AsyncObjectLoaderQueue<T> where T : ObjectId {
+	internal sealed class AsyncObjectLoaderQueue_1<T> : AsyncObjectLoaderQueue<T> where T : global::NGit.ObjectId {
 		internal AsyncObjectLoaderQueue_1(ObjectReader outer_, Iterator<T> val_idItr) {
 			this.outer_ = outer_;
 			this.val_idItr = val_idItr;
@@ -250,13 +249,9 @@ public abstract class ObjectReader : AutoCloseable {
 			return false;
 		}
 
-		public T GetCurrent() {
-			return cur;
-		}
+		public T Current => cur;
 
-		public ObjectId GetObjectId() {
-			return cur;
-		}
+		public global::NGit.ObjectId ObjectId => cur;
 
 		public ObjectLoader Open() {
 			return this.outer_.Open(cur, OBJ_ANY);
@@ -321,7 +316,7 @@ public abstract class ObjectReader : AutoCloseable {
 	 *             the object store cannot be accessed.
 	 */
 	public virtual long GetObjectSize(AnyObjectId objectId, int typeHint) {
-		return Open(objectId, typeHint).GetSize();
+		return Open(objectId, typeHint).Size;
 	}
 
 	/*
@@ -352,10 +347,10 @@ public abstract class ObjectReader : AutoCloseable {
 	 * @since 6.4
 	 */
 	public virtual bool IsNotLargerThan(AnyObjectId objectId, int typeHint, long size) {
-		return Open(objectId, typeHint).GetSize() <= size;
+		return Open(objectId, typeHint).Size <= size;
 	}
 
-	internal sealed class AsyncObjectSizeQueue_2<T> : AsyncObjectSizeQueue<T> where T : ObjectId {
+	internal sealed class AsyncObjectSizeQueue_2<T> : AsyncObjectSizeQueue<T> where T : global::NGit.ObjectId {
 		internal AsyncObjectSizeQueue_2(ObjectReader outer_, Iterator<T> val_idItr) {
 			this.outer_ = outer_;
 			this.val_idItr = val_idItr;
@@ -374,17 +369,11 @@ public abstract class ObjectReader : AutoCloseable {
 			return false;
 		}
 
-		public T GetCurrent() {
-			return cur;
-		}
+		public T Current => cur;
 
-		public ObjectId GetObjectId() {
-			return cur;
-		}
+		public global::NGit.ObjectId ObjectId => cur;
 
-		public long GetSize() {
-			return sz;
-		}
+		public long Size => sz;
 
 		public bool Cancel(bool mayInterruptIfRunning) {
 			return true;
@@ -443,9 +432,7 @@ public abstract class ObjectReader : AutoCloseable {
 	 *             when the index fails to load
 	 * @since 3.0
 	 */
-	public virtual BitmapIndex GetBitmapIndex() {
-		return null;
-	}
+	public virtual global::NGit.BitmapIndex BitmapIndex => null;
 
 	/*
 	 * Create a reachability checker that will use bitmaps if possible.
@@ -459,7 +446,7 @@ public abstract class ObjectReader : AutoCloseable {
 	 * @since 5.11
 	 */
 	public virtual ReachabilityChecker CreateReachabilityChecker(RevWalk rw) {
-		if (GetBitmapIndex() != null) {
+		if (BitmapIndex != null) {
 			return new BitmappedReachabilityChecker(rw);
 		}
 		return new PedestrianReachabilityChecker(true, rw);
@@ -483,7 +470,7 @@ public abstract class ObjectReader : AutoCloseable {
 	 * @since 5.11
 	 */
 	public virtual ObjectReachabilityChecker CreateObjectReachabilityChecker(ObjectWalk ow) {
-		if (GetBitmapIndex() != null) {
+		if (BitmapIndex != null) {
 			return new BitmappedObjectReachabilityChecker(ow);
 		}
 		return new PedestrianObjectReachabilityChecker(ow);
@@ -505,9 +492,7 @@ public abstract class ObjectReader : AutoCloseable {
 	 *
 	 * @since 6.5
 	 */
-	public virtual Optional<CommitGraph> GetCommitGraph() {
-		return Optional.Empty<CommitGraph>();
-	}
+	public virtual Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph => Optional.Empty<global::NGit.Internal.Storage.Commitgraph.CommitGraph>();
 
 	/*
 	 * Get the {@link org.eclipse.jgit.lib.ObjectInserter} from which this
@@ -518,9 +503,7 @@ public abstract class ObjectReader : AutoCloseable {
 	 *         this reader was not created from an inserter.
 	 * @since 4.4
 	 */
-	public virtual ObjectInserter GetCreatedFromInserter() {
-		return null;
-	}
+	public virtual ObjectInserter CreatedFromInserter => null;
 
 	/*
 	 * {@inheritDoc}
@@ -535,26 +518,27 @@ public abstract class ObjectReader : AutoCloseable {
 	public abstract void Close();
 
 	/*
-	 * Sets the threshold at which a file will be streamed rather than loaded
-	 * entirely into memory
-	 *
-	 * @param threshold
-	 *            the new threshold
-	 * @since 4.6
-	 */
-	public virtual void SetStreamFileThreshold(int threshold) {
-		streamFileThreshold = threshold;
-	}
-
-	/*
 	 * Returns the threshold at which a file will be streamed rather than loaded
 	 * entirely into memory
 	 *
 	 * @return the threshold in bytes
 	 * @since 4.6
 	 */
-	public virtual int GetStreamFileThreshold() {
-		return streamFileThreshold;
+	public virtual int StreamFileThreshold {
+		get {
+			return streamFileThreshold;
+		}
+		/*
+		 * Sets the threshold at which a file will be streamed rather than loaded
+		 * entirely into memory
+		 *
+		 * @param threshold
+		 *            the new threshold
+		 * @since 4.6
+		 */
+		set {
+			streamFileThreshold = value;
+		}
 	}
 
 	/*
@@ -603,9 +587,7 @@ public abstract class ObjectReader : AutoCloseable {
 			return Delegate().Open(objectId, typeHint);
 		}
 
-		public override Set<ObjectId> GetShallowCommits() {
-			return Delegate().GetShallowCommits();
-		}
+		public override Set<ObjectId> ShallowCommits => Delegate().ShallowCommits;
 
 		public override AsyncObjectLoaderQueue<T> Open<T>(Iterable<T> objectIds, bool reportMissing) {
 			return Delegate().Open<T>(objectIds, reportMissing);
@@ -623,17 +605,11 @@ public abstract class ObjectReader : AutoCloseable {
 			Delegate().SetAvoidUnreachableObjects(avoid);
 		}
 
-		public override BitmapIndex GetBitmapIndex() {
-			return Delegate().GetBitmapIndex();
-		}
+		public override global::NGit.BitmapIndex BitmapIndex => Delegate().BitmapIndex;
 
-		public override Optional<CommitGraph> GetCommitGraph() {
-			return Delegate().GetCommitGraph();
-		}
+		public override Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph => Delegate().CommitGraph;
 
-		public override ObjectInserter GetCreatedFromInserter() {
-			return Delegate().GetCreatedFromInserter();
-		}
+		public override ObjectInserter CreatedFromInserter => Delegate().CreatedFromInserter;
 
 		public override void Close() {
 			Delegate().Close();

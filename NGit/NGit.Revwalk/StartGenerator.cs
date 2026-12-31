@@ -28,7 +28,7 @@ using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 internal class StartGenerator : Generator {
 	private readonly RevWalk walker;
 
-	internal StartGenerator(RevWalk w) : base(w.IsFirstParent()) {
+	internal StartGenerator(RevWalk w) : base(w.IsFirstParent) {
 		walker = w;
 	}
 
@@ -39,8 +39,8 @@ internal class StartGenerator : Generator {
 	public override RevCommit Next() {
 		Generator g;
 		RevWalk w = walker;
-		RevFilter rf = w.GetRevFilter();
-		TreeFilter tf = w.GetTreeFilter();
+		RevFilter rf = w.RevFilter;
+		TreeFilter tf = w.TreeFilter;
 		AbstractRevQueue q = walker.queue;
 		if (rf == RevFilter.MERGE_BASE) {
 			// Computing for merge bases is a special case and does not
@@ -49,7 +49,7 @@ internal class StartGenerator : Generator {
 			if (tf != TreeFilter.ALL) {
 				throw new System.InvalidOperationException(MessageFormat.Format(JGitText.Get().cannotCombineTreeFilterWithRevFilter, tf, rf));
 			}
-			if (w.IsFirstParent()) {
+			if (w.IsFirstParent) {
 				throw new System.InvalidOperationException(JGitText.Get().cannotFindMergeBaseUsingFirstParent);
 			}
 			MergeBaseGenerator mbg = new MergeBaseGenerator(w);
@@ -84,7 +84,7 @@ internal class StartGenerator : Generator {
 		}
 		if (tf != TreeFilter.ALL) {
 			int rewriteFlag;
-			if (w.GetRewriteParents()) {
+			if (w.RewriteParents) {
 				pendingOutputType |= Generator.HAS_REWRITE | Generator.NEEDS_REWRITE;
 				rewriteFlag = RevWalk.REWRITE;
 			}

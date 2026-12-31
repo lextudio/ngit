@@ -83,23 +83,24 @@ public class PacketLineOut {
 	 * @see #setUsingSideband
 	 * @since 5.5
 	 */
-	public virtual bool IsUsingSideband() {
-		return usingSideband;
-	}
-
-	/*
-	 * Set whether to use sideband
-	 *
-	 * @param value
-	 *            If true, when writing packet lines, add, as the first byte, a
-	 *            sideband designator to each non-flush and non-delim packet.
-	 *            See pack-protocol.txt and protocol-v2.txt from the Git project
-	 *            for more information, specifically the "side-band" and
-	 *            "sideband-all" sections.
-	 * @since 5.5
-	 */
-	public virtual void SetUsingSideband(bool value) {
-		this.usingSideband = value;
+	public virtual bool IsUsingSideband {
+		get {
+			return usingSideband;
+		}
+		/*
+		 * Set whether to use sideband
+		 *
+		 * @param value
+		 *            If true, when writing packet lines, add, as the first byte, a
+		 *            sideband designator to each non-flush and non-delim packet.
+		 *            See pack-protocol.txt and protocol-v2.txt from the Git project
+		 *            for more information, specifically the "side-band" and
+		 *            "sideband-all" sections.
+		 * @since 5.5
+		 */
+		set {
+			this.usingSideband = value;
+		}
 	}
 
 	/*

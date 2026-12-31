@@ -32,10 +32,8 @@ using PackProtocolException = NGit.Errors.PackProtocolException;
 using PersonIdent = NGit.PersonIdent;
 using ProgressMonitor = NGit.ProgressMonitor;
 using Ref = NGit.Ref;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
-using RevWalk = NGit.Revwalk.RevWalk;
 using SubmoduleValidator = NGit.Internal.Submodule.SubmoduleValidator;
 using TimeoutInputStream = NGit.Util.Io.TimeoutInputStream;
 using TimeoutOutputStream = NGit.Util.Io.TimeoutOutputStream;
@@ -47,10 +45,10 @@ using UnpackException = NGit.Errors.UnpackException;
  */
 public class ReceivePack {
 	/* Database we write the stored objects into. */
-	private readonly Repository db;
+	private readonly global::NGit.Repository db;
 
 	/* Revision traversal support over {@link #db}. */
-	private readonly RevWalk walk;
+	private readonly global::NGit.Revwalk.RevWalk walk;
 
 	/*
 	 * Is the client connection a bi-directional socket or pipe?
@@ -102,10 +100,10 @@ public class ReceivePack {
 	private PersonIdent refLogIdent;
 
 	/* Hook used while advertising the refs to the client. */
-	private AdvertiseRefsHook advertiseRefsHook;
+	private global::NGit.Transport.AdvertiseRefsHook advertiseRefsHook;
 
 	/* Filter used while advertising the refs to the client. */
-	private RefFilter refFilter;
+	private global::NGit.Transport.RefFilter refFilter;
 
 	/* Timeout in seconds to wait for client interaction. */
 	private int timeout;
@@ -187,13 +185,13 @@ public class ReceivePack {
 	/* The size of the received pack, including index size */
 	private long? packSize;
 
-	private PushCertificateParser pushCertificateParser;
+	private global::NGit.Transport.PushCertificateParser pushCertificateParser;
 
 	private SignedPushConfig signedPushConfig;
 
-	private PushCertificate pushCert;
+	private global::NGit.Transport.PushCertificate pushCert;
 
-	private ReceivedPackStatistics stats;
+	private global::NGit.Transport.ReceivedPackStatistics stats;
 
 	private long timeReceiving;
 
@@ -206,7 +204,7 @@ public class ReceivePack {
 	protected internal ConnectivityChecker connectivityChecker = new FullConnectivityChecker();
 
 	/* Hook to validate the update commands before execution. */
-	private PreReceiveHook preReceive;
+	private global::NGit.Transport.PreReceiveHook preReceive;
 
 	internal sealed class ReceiveCommandErrorHandler_1 : ReceiveCommandErrorHandler {
 		internal ReceiveCommandErrorHandler_1(ReceivePack outer_) {
@@ -218,10 +216,10 @@ public class ReceivePack {
 
 	private ReceiveCommandErrorHandler receiveCommandErrorHandler;
 
-	private UnpackErrorHandler unpackErrorHandler;
+	private global::NGit.Transport.UnpackErrorHandler unpackErrorHandler;
 
 	/* Hook to report on the commands after execution. */
-	private PostReceiveHook postReceive;
+	private global::NGit.Transport.PostReceiveHook postReceive;
 
 	/* If {@link BasePackPushConnection#CAPABILITY_REPORT_STATUS} is enabled. */
 	private bool reportStatus;
@@ -237,14 +235,14 @@ public class ReceivePack {
 	 * @param into
 	 *            the destination repository.
 	 */
-	public ReceivePack(Repository into) {
+	public ReceivePack(global::NGit.Repository into) {
 		Init_();
 		db = into;
-		walk = new RevWalk(db);
-		walk.SetRetainBody(false);
+		walk = new global::NGit.Revwalk.RevWalk(db);
+		walk.RetainBody = false;
 		TransferConfig tc = db.GetConfig().Get<TransferConfig>(TransferConfig.KEY);
 		objectChecker = tc.NewReceiveObjectChecker();
-		allowReceiveClientSID = tc.IsAllowReceiveClientSID();
+		allowReceiveClientSID = tc.IsAllowReceiveClientSID;
 		ReceivePack.ReceiveConfig rc = db.GetConfig().Get<ReceivePack.ReceiveConfig>(new Config.SectionParserLambda<ReceivePack.ReceiveConfig>((a0_) => new ReceivePack.ReceiveConfig(a0_)));
 		allowCreates = rc.allowCreates;
 		allowAnyDeletes = true;
@@ -254,13 +252,13 @@ public class ReceivePack {
 		allowPushOptions = rc.allowPushOptions;
 		maxCommandBytes = rc.maxCommandBytes;
 		maxDiscardBytes = rc.maxDiscardBytes;
-		advertiseRefsHook = AdvertiseRefsHook.DEFAULT;
-		refFilter = RefFilter.DEFAULT;
+		advertiseRefsHook = global::NGit.Transport.AdvertiseRefsHook.DEFAULT;
+		refFilter = global::NGit.Transport.RefFilter.DEFAULT;
 		advertisedHaves = new HashSet<ObjectId>();
 		clientShallowCommits = new HashSet<ObjectId>();
 		signedPushConfig = rc.signedPush;
-		preReceive = PreReceiveHook.NULL;
-		postReceive = PostReceiveHook.NULL;
+		preReceive = global::NGit.Transport.PreReceiveHook.NULL;
+		postReceive = global::NGit.Transport.PostReceiveHook.NULL;
 	}
 
 	/* Configuration for receive operations. */
@@ -351,18 +349,14 @@ public class ReceivePack {
 	 *
 	 * @return the repository this receive completes into.
 	 */
-	public virtual Repository GetRepository() {
-		return db;
-	}
+	public virtual global::NGit.Repository Repository => db;
 
 	/*
 	 * Get the RevWalk instance used by this connection.
 	 *
 	 * @return the RevWalk instance used by this connection.
 	 */
-	public virtual RevWalk GetRevWalk() {
-		return walk;
-	}
+	public virtual global::NGit.Revwalk.RevWalk RevWalk => walk;
 
 	/*
 	 * Get refs which were advertised to the client.
@@ -370,9 +364,7 @@ public class ReceivePack {
 	 * @return all refs which were advertised to the client, or null if
 	 *         {@link #setAdvertisedRefs(Map, Set)} has not been called yet.
 	 */
-	public virtual Map<string, Ref> GetAdvertisedRefs() {
-		return refs;
-	}
+	public virtual Map<string, Ref> AdvertisedRefs => refs;
 
 	/*
 	 * Set the refs advertised by this ReceivePack.
@@ -394,16 +386,16 @@ public class ReceivePack {
 	 *             if an IO error occurred
 	 */
 	public virtual void SetAdvertisedRefs(Map<string, Ref> allRefs, Set<ObjectId> additionalHaves) {
-		refs = allRefs != null ? allRefs : GetAllRefs();
+		refs = allRefs != null ? allRefs : AllRefs;
 		refs = refFilter.Filter(refs);
 		advertisedHaves.Clear();
 		Ref head = refs.Get(Constants.HEAD);
-		if (head != null && head.IsSymbolic()) {
+		if (head != null && head.IsSymbolic) {
 			refs.Remove(Constants.HEAD);
 		}
 		foreach (Ref @ref in refs.Values()) {
-			if (@ref.GetObjectId() != null) {
-				advertisedHaves.Add(@ref.GetObjectId());
+			if (@ref.ObjectId != null) {
+				advertisedHaves.Add(@ref.ObjectId);
 			}
 		}
 		if (additionalHaves != null) {
@@ -421,9 +413,7 @@ public class ReceivePack {
 	 *         repository, or null if {@link #setAdvertisedRefs(Map, Set)} has
 	 *         not been called yet.
 	 */
-	public Set<ObjectId> GetAdvertisedObjects() {
-		return advertisedHaves;
-	}
+	public Set<ObjectId> AdvertisedObjects => advertisedHaves;
 
 	/*
 	 * Whether this instance will validate all referenced, but not supplied by
@@ -433,33 +423,34 @@ public class ReceivePack {
 	 *         supplied by the client, objects are reachable from another
 	 *         reference.
 	 */
-	public virtual bool IsCheckReferencedObjectsAreReachable() {
-		return checkReferencedAreReachable;
-	}
-
-	/*
-	 * Validate all referenced but not supplied objects are reachable.
-	 * <p>
-	 * If enabled, this instance will verify that references to objects not
-	 * contained within the received pack are already reachable through at least
-	 * one other reference displayed as part of {@link #getAdvertisedRefs()}.
-	 * <p>
-	 * This feature is useful when the application doesn't trust the client to
-	 * not provide a forged SHA-1 reference to an object, in an attempt to
-	 * access parts of the DAG that they aren't allowed to see and which have
-	 * been hidden from them via the configured
-	 * {@link org.eclipse.jgit.transport.AdvertiseRefsHook} or
-	 * {@link org.eclipse.jgit.transport.RefFilter}.
-	 * <p>
-	 * Enabling this feature may imply at least some, if not all, of the same
-	 * functionality performed by {@link #setCheckReceivedObjects(boolean)}.
-	 * Applications are encouraged to enable both features, if desired.
-	 *
-	 * @param b
-	 *            {@code true} to enable the additional check.
-	 */
-	public virtual void SetCheckReferencedObjectsAreReachable(bool b) {
-		this.checkReferencedAreReachable = b;
+	public virtual bool CheckReferencedObjectsAreReachable {
+		get {
+			return checkReferencedAreReachable;
+		}
+		/*
+		 * Validate all referenced but not supplied objects are reachable.
+		 * <p>
+		 * If enabled, this instance will verify that references to objects not
+		 * contained within the received pack are already reachable through at least
+		 * one other reference displayed as part of {@link #getAdvertisedRefs()}.
+		 * <p>
+		 * This feature is useful when the application doesn't trust the client to
+		 * not provide a forged SHA-1 reference to an object, in an attempt to
+		 * access parts of the DAG that they aren't allowed to see and which have
+		 * been hidden from them via the configured
+		 * {@link org.eclipse.jgit.transport.AdvertiseRefsHook} or
+		 * {@link org.eclipse.jgit.transport.RefFilter}.
+		 * <p>
+		 * Enabling this feature may imply at least some, if not all, of the same
+		 * functionality performed by {@link #setCheckReceivedObjects(boolean)}.
+		 * Applications are encouraged to enable both features, if desired.
+		 *
+		 * @param b
+		 *            {@code true} to enable the additional check.
+		 */
+		set {
+			this.checkReferencedAreReachable = value;
+		}
 	}
 
 	/*
@@ -468,19 +459,20 @@ public class ReceivePack {
 	 * @return {@code true} if the parsed object IDs should be retained.
 	 * @since 7.7
 	 */
-	public virtual bool IsRetainParsedObjectIDs() {
-		return retainParsedObjectIDs;
-	}
-
-	/*
-	 * Set whether the {@code PackParser} should retain object IDs.
-	 *
-	 * @param retain
-	 *            {@code true} to retain the parsed object IDs.
-	 * @since 7.7
-	 */
-	public virtual void SetRetainParsedObjectIDs(bool retain) {
-		this.retainParsedObjectIDs = retain;
+	public virtual bool RetainParsedObjectIDs {
+		get {
+			return retainParsedObjectIDs;
+		}
+		/*
+		 * Set whether the {@code PackParser} should retain object IDs.
+		 *
+		 * @param retain
+		 *            {@code true} to retain the parsed object IDs.
+		 * @since 7.7
+		 */
+		set {
+			this.retainParsedObjectIDs = value;
+		}
 	}
 
 	/*
@@ -490,25 +482,26 @@ public class ReceivePack {
 	 * @return true if this class expects a bi-directional pipe opened between
 	 *         the client and itself. The default is true.
 	 */
-	public virtual bool IsBiDirectionalPipe() {
-		return biDirectionalPipe;
-	}
-
-	/*
-	 * Whether this class will assume the socket is a fully bidirectional pipe
-	 * between the two peers and takes advantage of that by first transmitting
-	 * the known refs, then waiting to read commands.
-	 *
-	 * @param twoWay
-	 *            if true, this class will assume the socket is a fully
-	 *            bidirectional pipe between the two peers and takes advantage
-	 *            of that by first transmitting the known refs, then waiting to
-	 *            read commands. If false, this class assumes it must read the
-	 *            commands before writing output and does not perform the
-	 *            initial advertising.
-	 */
-	public virtual void SetBiDirectionalPipe(bool twoWay) {
-		biDirectionalPipe = twoWay;
+	public virtual bool IsBiDirectionalPipe {
+		get {
+			return biDirectionalPipe;
+		}
+		/*
+		 * Whether this class will assume the socket is a fully bidirectional pipe
+		 * between the two peers and takes advantage of that by first transmitting
+		 * the known refs, then waiting to read commands.
+		 *
+		 * @param twoWay
+		 *            if true, this class will assume the socket is a fully
+		 *            bidirectional pipe between the two peers and takes advantage
+		 *            of that by first transmitting the known refs, then waiting to
+		 *            read commands. If false, this class assumes it must read the
+		 *            commands before writing output and does not perform the
+		 *            initial advertising.
+		 */
+		set {
+			biDirectionalPipe = value;
+		}
 	}
 
 	/*
@@ -516,19 +509,20 @@ public class ReceivePack {
 	 *
 	 * @return {@code true} if there is data expected after the pack footer.
 	 */
-	public virtual bool IsExpectDataAfterPackFooter() {
-		return expectDataAfterPackFooter;
-	}
-
-	/*
-	 * Whether there is additional data in InputStream after pack.
-	 *
-	 * @param e
-	 *            {@code true} if there is additional data in InputStream after
-	 *            pack.
-	 */
-	public virtual void SetExpectDataAfterPackFooter(bool e) {
-		expectDataAfterPackFooter = e;
+	public virtual bool ExpectDataAfterPackFooter {
+		get {
+			return expectDataAfterPackFooter;
+		}
+		/*
+		 * Whether there is additional data in InputStream after pack.
+		 *
+		 * @param e
+		 *            {@code true} if there is additional data in InputStream after
+		 *            pack.
+		 */
+		set {
+			expectDataAfterPackFooter = value;
+		}
 	}
 
 	/*
@@ -539,24 +533,25 @@ public class ReceivePack {
 	 *         formatted correctly. Validating objects requires more CPU time on
 	 *         this side of the connection.
 	 */
-	public virtual bool IsCheckReceivedObjects() {
-		return objectChecker != null;
-	}
-
-	/*
-	 * Whether to enable checking received objects
-	 *
-	 * @param check
-	 *            {@code true} to enable checking received objects; false to
-	 *            assume all received objects are valid.
-	 * @see #setObjectChecker(ObjectChecker)
-	 */
-	public virtual void SetCheckReceivedObjects(bool check) {
-		if (check && objectChecker == null) {
-			SetObjectChecker(new ObjectChecker());
+	public virtual bool CheckReceivedObjects {
+		get {
+			return objectChecker != null;
 		}
-		else if (!check && objectChecker != null) {
-			SetObjectChecker(null);
+		/*
+		 * Whether to enable checking received objects
+		 *
+		 * @param check
+		 *            {@code true} to enable checking received objects; false to
+		 *            assume all received objects are valid.
+		 * @see #setObjectChecker(ObjectChecker)
+		 */
+		set {
+			if (value && objectChecker == null) {
+				SetObjectChecker(new ObjectChecker());
+			}
+			else if (!value && objectChecker != null) {
+				SetObjectChecker(null);
+			}
 		}
 	}
 
@@ -577,18 +572,19 @@ public class ReceivePack {
 	 *
 	 * @return {@code true} if the client can request refs to be created.
 	 */
-	public virtual bool IsAllowCreates() {
-		return allowCreates;
-	}
-
-	/*
-	 * Whether to permit create ref commands to be processed.
-	 *
-	 * @param canCreate
-	 *            {@code true} to permit create ref commands to be processed.
-	 */
-	public virtual void SetAllowCreates(bool canCreate) {
-		allowCreates = canCreate;
+	public virtual bool AllowCreates {
+		get {
+			return allowCreates;
+		}
+		/*
+		 * Whether to permit create ref commands to be processed.
+		 *
+		 * @param canCreate
+		 *            {@code true} to permit create ref commands to be processed.
+		 */
+		set {
+			allowCreates = value;
+		}
 	}
 
 	/*
@@ -596,18 +592,19 @@ public class ReceivePack {
 	 *
 	 * @return {@code true} if the client can request refs to be deleted.
 	 */
-	public virtual bool IsAllowDeletes() {
-		return allowAnyDeletes;
-	}
-
-	/*
-	 * Whether to permit delete ref commands to be processed.
-	 *
-	 * @param canDelete
-	 *            {@code true} to permit delete ref commands to be processed.
-	 */
-	public virtual void SetAllowDeletes(bool canDelete) {
-		allowAnyDeletes = canDelete;
+	public virtual bool AllowDeletes {
+		get {
+			return allowAnyDeletes;
+		}
+		/*
+		 * Whether to permit delete ref commands to be processed.
+		 *
+		 * @param canDelete
+		 *            {@code true} to permit delete ref commands to be processed.
+		 */
+		set {
+			allowAnyDeletes = value;
+		}
 	}
 
 	/*
@@ -616,21 +613,22 @@ public class ReceivePack {
 	 * @return {@code true} if the client can delete from {@code refs/heads/}.
 	 * @since 3.6
 	 */
-	public virtual bool IsAllowBranchDeletes() {
-		return allowBranchDeletes;
-	}
-
-	/*
-	 * Configure whether to permit deletion of branches from the
-	 * {@code refs/heads/} namespace.
-	 *
-	 * @param canDelete
-	 *            {@code true} to permit deletion of branches from the
-	 *            {@code refs/heads/} namespace.
-	 * @since 3.6
-	 */
-	public virtual void SetAllowBranchDeletes(bool canDelete) {
-		allowBranchDeletes = canDelete;
+	public virtual bool AllowBranchDeletes {
+		get {
+			return allowBranchDeletes;
+		}
+		/*
+		 * Configure whether to permit deletion of branches from the
+		 * {@code refs/heads/} namespace.
+		 *
+		 * @param canDelete
+		 *            {@code true} to permit deletion of branches from the
+		 *            {@code refs/heads/} namespace.
+		 * @since 3.6
+		 */
+		set {
+			allowBranchDeletes = value;
+		}
 	}
 
 	/*
@@ -640,20 +638,21 @@ public class ReceivePack {
 	 * @return {@code true} if the client can request non-fast-forward updates
 	 *         of a ref, possibly making objects unreachable.
 	 */
-	public virtual bool IsAllowNonFastForwards() {
-		return allowNonFastForwards;
-	}
-
-	/*
-	 * Configure whether to permit the client to ask for non-fast-forward
-	 * updates of an existing ref.
-	 *
-	 * @param canRewind
-	 *            {@code true} to permit the client to ask for non-fast-forward
-	 *            updates of an existing ref.
-	 */
-	public virtual void SetAllowNonFastForwards(bool canRewind) {
-		allowNonFastForwards = canRewind;
+	public virtual bool AllowNonFastForwards {
+		get {
+			return allowNonFastForwards;
+		}
+		/*
+		 * Configure whether to permit the client to ask for non-fast-forward
+		 * updates of an existing ref.
+		 *
+		 * @param canRewind
+		 *            {@code true} to permit the client to ask for non-fast-forward
+		 *            updates of an existing ref.
+		 */
+		set {
+			allowNonFastForwards = value;
+		}
 	}
 
 	/*
@@ -664,21 +663,22 @@ public class ReceivePack {
 	 *         single atomic transaction.
 	 * @since 4.4
 	 */
-	public virtual bool IsAtomic() {
-		return atomic;
-	}
-
-	/*
-	 * Configure whether to perform the client's commands as a single atomic
-	 * transaction.
-	 *
-	 * @param atomic
-	 *            {@code true} to perform the client's commands as a single
-	 *            atomic transaction.
-	 * @since 4.4
-	 */
-	public virtual void SetAtomic(bool atomic) {
-		this.atomic = atomic;
+	public virtual bool IsAtomic {
+		get {
+			return atomic;
+		}
+		/*
+		 * Configure whether to perform the client's commands as a single atomic
+		 * transaction.
+		 *
+		 * @param atomic
+		 *            {@code true} to perform the client's commands as a single
+		 *            atomic transaction.
+		 * @since 4.4
+		 */
+		set {
+			this.atomic = value;
+		}
 	}
 
 	/*
@@ -686,24 +686,25 @@ public class ReceivePack {
 	 *
 	 * @return identity of the user making the changes in the reflog.
 	 */
-	public virtual PersonIdent GetRefLogIdent() {
-		return refLogIdent;
-	}
-
-	/*
-	 * Set the identity of the user appearing in the affected reflogs.
-	 * <p>
-	 * The timestamp portion of the identity is ignored. A new identity with the
-	 * current timestamp will be created automatically when the updates occur
-	 * and the log records are written.
-	 *
-	 * @param pi
-	 *            identity of the user. If null the identity will be
-	 *            automatically determined based on the repository
-	 *            configuration.
-	 */
-	public virtual void SetRefLogIdent(PersonIdent pi) {
-		refLogIdent = pi;
+	public virtual PersonIdent RefLogIdent {
+		get {
+			return refLogIdent;
+		}
+		/*
+		 * Set the identity of the user appearing in the affected reflogs.
+		 * <p>
+		 * The timestamp portion of the identity is ignored. A new identity with the
+		 * current timestamp will be created automatically when the updates occur
+		 * and the log records are written.
+		 *
+		 * @param pi
+		 *            identity of the user. If null the identity will be
+		 *            automatically determined based on the repository
+		 *            configuration.
+		 */
+		set {
+			refLogIdent = value;
+		}
 	}
 
 	/*
@@ -711,8 +712,33 @@ public class ReceivePack {
 	 *
 	 * @return the hook used while advertising the refs to the client
 	 */
-	public virtual AdvertiseRefsHook GetAdvertiseRefsHook() {
-		return advertiseRefsHook;
+	public virtual global::NGit.Transport.AdvertiseRefsHook AdvertiseRefsHook {
+		get {
+			return advertiseRefsHook;
+		}
+		/*
+		 * Set the hook used while advertising the refs to the client.
+		 * <p>
+		 * If the {@link org.eclipse.jgit.transport.AdvertiseRefsHook} chooses to
+		 * call {@link #setAdvertisedRefs(Map,Set)}, only refs set by this hook
+		 * <em>and</em> selected by the {@link org.eclipse.jgit.transport.RefFilter}
+		 * will be shown to the client. Clients may still attempt to create or
+		 * update a reference not advertised by the configured
+		 * {@link org.eclipse.jgit.transport.AdvertiseRefsHook}. These attempts
+		 * should be rejected by a matching
+		 * {@link org.eclipse.jgit.transport.PreReceiveHook}.
+		 *
+		 * @param advertiseRefsHook
+		 *            the hook; may be null to show all refs.
+		 */
+		set {
+			if (value != null) {
+				this.advertiseRefsHook = value;
+			}
+			else {
+				this.advertiseRefsHook = global::NGit.Transport.AdvertiseRefsHook.DEFAULT;
+			}
+		}
 	}
 
 	/*
@@ -720,46 +746,23 @@ public class ReceivePack {
 	 *
 	 * @return the filter used while advertising the refs to the client
 	 */
-	public virtual RefFilter GetRefFilter() {
-		return refFilter;
-	}
-
-	/*
-	 * Set the hook used while advertising the refs to the client.
-	 * <p>
-	 * If the {@link org.eclipse.jgit.transport.AdvertiseRefsHook} chooses to
-	 * call {@link #setAdvertisedRefs(Map,Set)}, only refs set by this hook
-	 * <em>and</em> selected by the {@link org.eclipse.jgit.transport.RefFilter}
-	 * will be shown to the client. Clients may still attempt to create or
-	 * update a reference not advertised by the configured
-	 * {@link org.eclipse.jgit.transport.AdvertiseRefsHook}. These attempts
-	 * should be rejected by a matching
-	 * {@link org.eclipse.jgit.transport.PreReceiveHook}.
-	 *
-	 * @param advertiseRefsHook
-	 *            the hook; may be null to show all refs.
-	 */
-	public virtual void SetAdvertiseRefsHook(AdvertiseRefsHook advertiseRefsHook) {
-		if (advertiseRefsHook != null) {
-			this.advertiseRefsHook = advertiseRefsHook;
+	public virtual global::NGit.Transport.RefFilter RefFilter {
+		get {
+			return refFilter;
 		}
-		else {
-			this.advertiseRefsHook = AdvertiseRefsHook.DEFAULT;
+		/*
+		 * Set the filter used while advertising the refs to the client.
+		 * <p>
+		 * Only refs allowed by this filter will be shown to the client. The filter
+		 * is run against the refs specified by the
+		 * {@link org.eclipse.jgit.transport.AdvertiseRefsHook} (if applicable).
+		 *
+		 * @param refFilter
+		 *            the filter; may be null to show all refs.
+		 */
+		set {
+			this.refFilter = value != null ? value : global::NGit.Transport.RefFilter.DEFAULT;
 		}
-	}
-
-	/*
-	 * Set the filter used while advertising the refs to the client.
-	 * <p>
-	 * Only refs allowed by this filter will be shown to the client. The filter
-	 * is run against the refs specified by the
-	 * {@link org.eclipse.jgit.transport.AdvertiseRefsHook} (if applicable).
-	 *
-	 * @param refFilter
-	 *            the filter; may be null to show all refs.
-	 */
-	public virtual void SetRefFilter(RefFilter refFilter) {
-		this.refFilter = refFilter != null ? refFilter : RefFilter.DEFAULT;
 	}
 
 	/*
@@ -767,20 +770,21 @@ public class ReceivePack {
 	 *
 	 * @return timeout (in seconds) before aborting an IO operation.
 	 */
-	public virtual int GetTimeout() {
-		return timeout;
-	}
-
-	/*
-	 * Set the timeout before willing to abort an IO call.
-	 *
-	 * @param seconds
-	 *            number of seconds to wait (with no data transfer occurring)
-	 *            before aborting an IO read or write operation with the
-	 *            connected client.
-	 */
-	public virtual void SetTimeout(int seconds) {
-		timeout = seconds;
+	public virtual int Timeout {
+		get {
+			return timeout;
+		}
+		/*
+		 * Set the timeout before willing to abort an IO call.
+		 *
+		 * @param seconds
+		 *            number of seconds to wait (with no data transfer occurring)
+		 *            before aborting an IO read or write operation with the
+		 *            connected client.
+		 */
+		set {
+			timeout = value;
+		}
 	}
 
 	/*
@@ -855,9 +859,11 @@ public class ReceivePack {
 	 *             client may have already written the request, it just has not
 	 *             been read.
 	 */
-	public virtual bool IsSideBand() {
-		CheckRequestWasRead();
-		return enabledCapabilities.ContainsKey(GitProtocolConstants.CAPABILITY_SIDE_BAND_64K);
+	public virtual bool IsSideBand {
+		get {
+			CheckRequestWasRead();
+			return enabledCapabilities.ContainsKey(GitProtocolConstants.CAPABILITY_SIDE_BAND_64K);
+		}
 	}
 
 	/*
@@ -866,22 +872,23 @@ public class ReceivePack {
 	 * @return true if clients may request avoiding noisy progress messages.
 	 * @since 4.0
 	 */
-	public virtual bool IsAllowQuiet() {
-		return allowQuiet;
-	}
-
-	/*
-	 * Configure if clients may request the server skip noisy messages.
-	 *
-	 * @param allow
-	 *            true to allow clients to request quiet behavior; false to
-	 *            refuse quiet behavior and send messages anyway. This may be
-	 *            necessary if processing is slow and the client-server network
-	 *            connection can timeout.
-	 * @since 4.0
-	 */
-	public virtual void SetAllowQuiet(bool allow) {
-		allowQuiet = allow;
+	public virtual bool AllowQuiet {
+		get {
+			return allowQuiet;
+		}
+		/*
+		 * Configure if clients may request the server skip noisy messages.
+		 *
+		 * @param allow
+		 *            true to allow clients to request quiet behavior; false to
+		 *            refuse quiet behavior and send messages anyway. This may be
+		 *            necessary if processing is slow and the client-server network
+		 *            connection can timeout.
+		 * @since 4.0
+		 */
+		set {
+			allowQuiet = value;
+		}
 	}
 
 	/*
@@ -890,19 +897,20 @@ public class ReceivePack {
 	 * @return true if the server supports receiving push options.
 	 * @since 4.5
 	 */
-	public virtual bool IsAllowPushOptions() {
-		return allowPushOptions;
-	}
-
-	/*
-	 * Configure if the server supports receiving push options.
-	 *
-	 * @param allow
-	 *            true to optionally accept option strings from the client.
-	 * @since 4.5
-	 */
-	public virtual void SetAllowPushOptions(bool allow) {
-		allowPushOptions = allow;
+	public virtual bool AllowPushOptions {
+		get {
+			return allowPushOptions;
+		}
+		/*
+		 * Configure if the server supports receiving push options.
+		 *
+		 * @param allow
+		 *            true to optionally accept option strings from the client.
+		 * @since 4.5
+		 */
+		set {
+			allowPushOptions = value;
+		}
 	}
 
 	/*
@@ -916,9 +924,11 @@ public class ReceivePack {
 	 *             been read.
 	 * @since 4.0
 	 */
-	public virtual bool IsQuiet() {
-		CheckRequestWasRead();
-		return quiet;
+	public virtual bool IsQuiet {
+		get {
+			CheckRequestWasRead();
+			return quiet;
+		}
 	}
 
 	/*
@@ -934,11 +944,13 @@ public class ReceivePack {
 		signedPushConfig = cfg;
 	}
 
-	private PushCertificateParser GetPushCertificateParser() {
-		if (pushCertificateParser == null) {
-			pushCertificateParser = new PushCertificateParser(db, signedPushConfig);
+	private global::NGit.Transport.PushCertificateParser PushCertificateParser {
+		get {
+			if (pushCertificateParser == null) {
+				pushCertificateParser = new global::NGit.Transport.PushCertificateParser(db, signedPushConfig);
+			}
+			return pushCertificateParser;
 		}
-		return pushCertificateParser;
 	}
 
 	/*
@@ -968,9 +980,7 @@ public class ReceivePack {
 	 *
 	 * @return all of the command received by the current request.
 	 */
-	public virtual List<ReceiveCommand> GetAllCommands() {
-		return Collections.UnmodifiableList<ReceiveCommand>(commands);
-	}
+	public virtual List<ReceiveCommand> AllCommands => Collections.UnmodifiableList<ReceiveCommand>(commands);
 
 	/*
 	 * Set an error handler for {@link ReceiveCommand}.
@@ -1056,9 +1066,7 @@ public class ReceivePack {
 	 *
 	 * @return an underlying stream for sending messages to the client.
 	 */
-	public virtual OutputStream GetMessageOutputStream() {
-		return msgOutWrapper;
-	}
+	public virtual OutputStream MessageOutputStream => msgOutWrapper;
 
 	/*
 	 * Get whether or not a pack has been received.
@@ -1084,11 +1092,13 @@ public class ReceivePack {
 	 *             if called before the pack has been received
 	 * @since 3.3
 	 */
-	public virtual long GetPackSize() {
-		if (packSize != null) {
-			return packSize.LongValue();
+	public virtual long PackSize {
+		get {
+			if (packSize != null) {
+				return packSize.LongValue();
+			}
+			throw new System.InvalidOperationException(JGitText.Get().packSizeNotSetYet);
 		}
-		throw new System.InvalidOperationException(JGitText.Get().packSizeNotSetYet);
 	}
 
 	/*
@@ -1099,9 +1109,7 @@ public class ReceivePack {
 	 *         client is earlier than Git 1.9, or is a full clone.
 	 * @since 7.7
 	 */
-	protected internal virtual Set<ObjectId> GetClientShallowCommits() {
-		return clientShallowCommits;
-	}
+	protected internal virtual Set<ObjectId> ClientShallowCommits => clientShallowCommits;
 
 	/*
 	 * Whether any commands to be executed have been read.
@@ -1152,8 +1160,8 @@ public class ReceivePack {
 			//$NON-NLS-1$
 			timeoutIn = new TimeoutInputStream(rawIn, timer);
 			TimeoutOutputStream o = new TimeoutOutputStream(rawOut, timer);
-			timeoutIn.SetTimeout(timeout * 1000);
-			o.SetTimeout(timeout * 1000);
+			timeoutIn.Timeout = timeout * 1000;
+			o.Timeout = timeout * 1000;
 			rawIn = timeoutIn;
 			rawOut = o;
 		}
@@ -1253,11 +1261,11 @@ public class ReceivePack {
 		if (allowQuiet) {
 			adv.AdvertiseCapability(GitProtocolConstants.CAPABILITY_QUIET);
 		}
-		string nonce = GetPushCertificateParser().GetAdvertiseNonce();
+		string nonce = PushCertificateParser.AdvertiseNonce;
 		if (nonce != null) {
 			adv.AdvertiseCapability(nonce);
 		}
-		if (db.GetRefDatabase().PerformsAtomicTransactions()) {
+		if (db.RefDatabase.PerformsAtomicTransactions()) {
 			adv.AdvertiseCapability(GitProtocolConstants.CAPABILITY_ATOMIC);
 		}
 		if (allowOfsDelta) {
@@ -1271,7 +1279,7 @@ public class ReceivePack {
 		foreach (ObjectId obj in advertisedHaves) {
 			adv.AdvertiseHave(obj);
 		}
-		if (adv.IsEmpty()) {
+		if (adv.IsEmpty) {
 			adv.AdvertiseId(ObjectId.ZeroId(), "capabilities^{}");
 			//$NON-NLS-1$
 		}
@@ -1285,21 +1293,21 @@ public class ReceivePack {
 	 * @return ReceivedPackStatistics
 	 * @since 4.6
 	 */
-	public virtual ReceivedPackStatistics GetReceivedPackStatistics() {
-		return stats;
-	}
+	public virtual global::NGit.Transport.ReceivedPackStatistics ReceivedPackStatistics => stats;
 
 	/*
 	 * Extract the full list of refs from the ref-db.
 	 *
 	 * @return Map of all refname/ref
 	 */
-	private Map<string, Ref> GetAllRefs() {
-		try {
-			return db.GetRefDatabase().GetRefs().Stream().Collect<Map<string, Ref>, object>(Collectors.ToMap<Ref, string, Ref>(new FunctionLambda<Ref, string>((a0_) => a0_.GetName()), Function.Identity<Ref>()));
-		}
-		catch (System.IO.IOException e) {
-			throw new UncheckedIOException(e);
+	private Map<string, Ref> AllRefs {
+		get {
+			try {
+				return db.RefDatabase.GetRefs().Stream().Collect<Map<string, Ref>, object>(Collectors.ToMap<Ref, string, Ref>(new FunctionLambda<Ref, string>((a0_) => a0_.Name), Function.Identity<Ref>()));
+			}
+			catch (System.IO.IOException e) {
+				throw new UncheckedIOException(e);
+			}
 		}
 	}
 
@@ -1311,7 +1319,7 @@ public class ReceivePack {
 	 */
 	private void RecvCommands() {
 		PacketLineIn pck = maxCommandBytes > 0 ? new PacketLineIn(rawIn, maxCommandBytes) : pckIn;
-		PushCertificateParser certParser = GetPushCertificateParser();
+		global::NGit.Transport.PushCertificateParser certParser = PushCertificateParser;
 		bool firstPkt = true;
 		try {
 			for (; ; ) {
@@ -1336,24 +1344,24 @@ public class ReceivePack {
 				if (firstPkt) {
 					firstPkt = false;
 					FirstCommand firstLine = FirstCommand.FromLine(line);
-					enabledCapabilities = firstLine.GetCapabilities();
-					line = firstLine.GetLine();
+					enabledCapabilities = firstLine.Capabilities;
+					line = firstLine.Line;
 					EnableCapabilities();
 					if (line.Equals(GitProtocolConstants.OPTION_PUSH_CERT)) {
-						certParser.ReceiveHeader(pck, !IsBiDirectionalPipe());
+						certParser.ReceiveHeader(pck, !IsBiDirectionalPipe);
 						continue;
 					}
 				}
-				if (line.Equals(PushCertificateParser.BEGIN_SIGNATURE)) {
+				if (line.Equals(global::NGit.Transport.PushCertificateParser.BEGIN_SIGNATURE)) {
 					certParser.ReceiveSignature(pck);
 					continue;
 				}
 				ReceiveCommand cmd = ParseCommand(line);
-				if (cmd.GetRefName().Equals(Constants.HEAD)) {
+				if (cmd.RefName.Equals(Constants.HEAD)) {
 					cmd.SetResult(ReceiveCommand.Result.REJECTED_CURRENT_BRANCH);
 				}
 				else {
-					cmd.SetRef(refs.Get(cmd.GetRefName()));
+					cmd.SetRef(refs.Get(cmd.RefName));
 				}
 				commands.Add(cmd);
 				if (certParser.Enabled()) {
@@ -1366,7 +1374,7 @@ public class ReceivePack {
 			}
 			// Verify that push options in the certificate match the post-command ones.
 			if (pushCert != null) {
-				ValidateCertificatePushOptions(pushCert.GetPushOptions(), pushOptions, commands);
+				ValidateCertificatePushOptions(pushCert.PushOptions, pushOptions, commands);
 			}
 		}
 		catch (System.Exception t) {
@@ -1507,7 +1515,7 @@ public class ReceivePack {
 		// abort while the client is computing.
 		//
 		if (timeoutIn != null) {
-			timeoutIn.SetTimeout(10 * timeout * 1000);
+			timeoutIn.Timeout = 10 * timeout * 1000;
 		}
 		ProgressMonitor receiving = NullProgressMonitor.INSTANCE;
 		ProgressMonitor resolving = NullProgressMonitor.INSTANCE;
@@ -1518,26 +1526,26 @@ public class ReceivePack {
 		{
 			string lockMsg = "jgit receive-pack";
 			//$NON-NLS-1$
-			if (GetRefLogIdent() != null) {
-				lockMsg += " from " + GetRefLogIdent().ToExternalString();
+			if (RefLogIdent != null) {
+				lockMsg += " from " + RefLogIdent.ToExternalString();
 			}
 			//$NON-NLS-1$
 			parser = ins.NewPackParser(PackInputStream());
-			parser.SetAllowThin(true);
+			parser.AllowThin = true;
 			parser.SetNeedNewObjectIds(checkReferencedAreReachable || retainParsedObjectIDs);
 			parser.SetNeedBaseObjectIds(checkReferencedAreReachable);
-			parser.SetCheckEofAfterPackFooter(!biDirectionalPipe && !IsExpectDataAfterPackFooter());
-			parser.SetExpectDataAfterPackFooter(IsExpectDataAfterPackFooter());
+			parser.CheckEofAfterPackFooter = !biDirectionalPipe && !ExpectDataAfterPackFooter;
+			parser.ExpectDataAfterPackFooter = ExpectDataAfterPackFooter;
 			parser.SetObjectChecker(objectChecker);
-			parser.SetLockMessage(lockMsg);
+			parser.LockMessage = lockMsg;
 			parser.SetMaxObjectSizeLimit(maxObjectSizeLimit);
 			packLock = parser.Parse(receiving, resolving);
-			packSize = Long.ValueOf(parser.GetPackSize());
-			stats = parser.GetReceivedPackStatistics();
+			packSize = Long.ValueOf(parser.PackSize);
+			stats = parser.ReceivedPackStatistics;
 			ins.Flush();
 		}
 		if (timeoutIn != null) {
-			timeoutIn.SetTimeout(timeout * 1000);
+			timeoutIn.Timeout = timeout * 1000;
 		}
 	}
 
@@ -1562,18 +1570,18 @@ public class ReceivePack {
 	}
 
 	private bool NeedCheckConnectivity() {
-		return IsCheckReceivedObjects() || IsCheckReferencedObjectsAreReachable() || !GetClientShallowCommits().IsEmpty();
+		return CheckReceivedObjects || CheckReferencedObjectsAreReachable || !ClientShallowCommits.IsEmpty();
 	}
 
 	private void CheckSubmodules() {
-		ObjectDatabase odb = db.GetObjectDatabase();
+		ObjectDatabase odb = db.ObjectDatabase;
 		if (objectChecker == null) {
 			return;
 		}
-		foreach (GitmoduleEntry entry in objectChecker.GetGitsubmodules()) {
-			AnyObjectId blobId = entry.GetBlobId();
+		foreach (GitmoduleEntry entry in objectChecker.Gitsubmodules) {
+			AnyObjectId blobId = entry.BlobId;
 			ObjectLoader blob = odb.Open(blobId, Constants.OBJ_BLOB);
-			SubmoduleValidator.AssertValidGitModulesFile(Strings.New(blob.GetBytes(), StandardCharsets.UTF_8));
+			SubmoduleValidator.AssertValidGitModulesFile(Strings.New(blob.Bytes, StandardCharsets.UTF_8));
 		}
 	}
 
@@ -1589,11 +1597,11 @@ public class ReceivePack {
 
 	private ConnectivityChecker.ConnectivityCheckInfo CreateConnectivityCheckInfo() {
 		ConnectivityChecker.ConnectivityCheckInfo info = new ConnectivityChecker.ConnectivityCheckInfo();
-		info.SetCheckObjects(checkReferencedAreReachable);
-		info.SetCommands(GetAllCommands());
-		info.SetRepository(db);
-		info.SetParser(parser);
-		info.SetWalk(walk);
+		info.CheckObjects = checkReferencedAreReachable;
+		info.Commands = AllCommands;
+		info.Repository = db;
+		info.Parser = parser;
+		info.Walk = walk;
 		return info;
 	}
 
@@ -1602,35 +1610,35 @@ public class ReceivePack {
 	 */
 	private void ValidateCommands() {
 		foreach (ReceiveCommand cmd in commands) {
-			Ref @ref = cmd.GetRef();
+			Ref @ref = cmd.Ref;
 			if (cmd.GetResult() != ReceiveCommand.Result.NOT_ATTEMPTED) {
 				continue;
 			}
 			if (cmd.GetType() == ReceiveCommand.Type.DELETE) {
-				if (!IsAllowDeletes()) {
+				if (!AllowDeletes) {
 					// Deletes are not supported on this repository.
 					cmd.SetResult(ReceiveCommand.Result.REJECTED_NODELETE);
 					continue;
 				}
-				if (!IsAllowBranchDeletes() && @ref.GetName().StartsWithOrdinal(Constants.R_HEADS)) {
+				if (!AllowBranchDeletes && @ref.Name.StartsWithOrdinal(Constants.R_HEADS)) {
 					// Branches cannot be deleted, but other refs can.
 					cmd.SetResult(ReceiveCommand.Result.REJECTED_NODELETE);
 					continue;
 				}
 			}
 			if (cmd.GetType() == ReceiveCommand.Type.CREATE) {
-				if (!IsAllowCreates()) {
+				if (!AllowCreates) {
 					cmd.SetResult(ReceiveCommand.Result.REJECTED_NOCREATE);
 					continue;
 				}
-				if (@ref != null && !IsAllowNonFastForwards()) {
+				if (@ref != null && !AllowNonFastForwards) {
 					// Creation over an existing ref is certainly not going
 					// to be a fast-forward update. We can reject it early.
 					//
 					cmd.SetResult(ReceiveCommand.Result.REJECTED_NONFASTFORWARD);
 					continue;
 				}
-				if (cmd.GetRefName().StartsWithOrdinal(Constants.R_REFS) && !Repository.IsValidRefName(cmd.GetRefName().Substring(Constants.R_REFS.Length))) {
+				if (cmd.RefName.StartsWithOrdinal(Constants.R_REFS) && !global::NGit.Repository.IsValidRefName(cmd.RefName.Substring(Constants.R_REFS.Length))) {
 					// Reject the creation of one level references such as
 					// refs/master to match cgit implementation.
 					cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().funnyRefname);
@@ -1645,11 +1653,11 @@ public class ReceivePack {
 				}
 			}
 			if (cmd.GetType() == ReceiveCommand.Type.DELETE && @ref != null) {
-				ObjectId id = @ref.GetObjectId();
+				ObjectId id = @ref.ObjectId;
 				if (id == null) {
 					id = ObjectId.ZeroId();
 				}
-				if (!ObjectId.ZeroId().Equals(cmd.GetOldId()) && !id.Equals(cmd.GetOldId())) {
+				if (!ObjectId.ZeroId().Equals(cmd.OldId) && !id.Equals(cmd.OldId)) {
 					// Delete commands can be sent with the old id matching our
 					// advertised value, *OR* with the old id being 0{40}. Any
 					// other requested old id is invalid.
@@ -1665,13 +1673,13 @@ public class ReceivePack {
 					cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().noSuchRef);
 					continue;
 				}
-				ObjectId id = @ref.GetObjectId();
+				ObjectId id = @ref.ObjectId;
 				if (id == null) {
 					// We cannot update unborn branch
 					cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().cannotUpdateUnbornBranch);
 					continue;
 				}
-				if (!id.Equals(cmd.GetOldId())) {
+				if (!id.Equals(cmd.OldId)) {
 					// A properly functioning client will send the same
 					// object id we advertised.
 					//
@@ -1683,14 +1691,14 @@ public class ReceivePack {
 				RevObject oldObj;
 				RevObject newObj;
 				try {
-					oldObj = walk.ParseAny(cmd.GetOldId());
+					oldObj = walk.ParseAny(cmd.OldId);
 				}
 				catch (System.IO.IOException e) {
 					receiveCommandErrorHandler.HandleOldIdValidationException(cmd, e);
 					continue;
 				}
 				try {
-					newObj = walk.ParseAny(cmd.GetNewId());
+					newObj = walk.ParseAny(cmd.NewId);
 				}
 				catch (System.IO.IOException e) {
 					receiveCommandErrorHandler.HandleNewIdValidationException(cmd, e);
@@ -1712,15 +1720,15 @@ public class ReceivePack {
 				else {
 					cmd.SetType(ReceiveCommand.Type.UPDATE_NONFASTFORWARD);
 				}
-				if (cmd.GetType() == ReceiveCommand.Type.UPDATE_NONFASTFORWARD && !IsAllowNonFastForwards()) {
+				if (cmd.GetType() == ReceiveCommand.Type.UPDATE_NONFASTFORWARD && !AllowNonFastForwards) {
 					cmd.SetResult(ReceiveCommand.Result.REJECTED_NONFASTFORWARD);
 					continue;
 				}
 			}
-			if (!cmd.GetRefName().StartsWithOrdinal(Constants.R_REFS)) {
+			if (!cmd.RefName.StartsWithOrdinal(Constants.R_REFS)) {
 				cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().funnyRefname);
 			}
-			if (!Repository.IsValidRefName(cmd.GetRefName()) && !(cmd.GetType() == ReceiveCommand.Type.DELETE && Repository.IsValidRefName(cmd.GetRefName().Substring(Constants.R_REFS.Length)))) {
+			if (!global::NGit.Repository.IsValidRefName(cmd.RefName) && !(cmd.GetType() == ReceiveCommand.Type.DELETE && global::NGit.Repository.IsValidRefName(cmd.RefName.Substring(Constants.R_REFS.Length)))) {
 				cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().funnyRefname);
 			}
 		}
@@ -1776,15 +1784,15 @@ public class ReceivePack {
 			pm.SetDelayStart(250, TimeUnit.MILLISECONDS);
 			updating = pm;
 		}
-		BatchRefUpdate batch = db.GetRefDatabase().NewBatchUpdate();
-		batch.SetAllowNonFastForwards(IsAllowNonFastForwards());
-		batch.SetAtomic(IsAtomic());
-		batch.SetRefLogIdent(GetRefLogIdent());
+		BatchRefUpdate batch = db.RefDatabase.NewBatchUpdate();
+		batch.SetAllowNonFastForwards(AllowNonFastForwards);
+		batch.SetAtomic(IsAtomic);
+		batch.SetRefLogIdent(RefLogIdent);
 		batch.SetRefLogMessage("push", true);
 		//$NON-NLS-1$
 		batch.AddCommand(toApply);
 		try {
-			batch.SetPushCertificate(GetPushCertificate());
+			batch.SetPushCertificate(PushCertificate);
 			batch.Execute(walk, updating);
 		}
 		catch (System.IO.IOException e) {
@@ -1826,7 +1834,7 @@ public class ReceivePack {
 				//$NON-NLS-1$
 				if (reportStatus) {
 					foreach (ReceiveCommand cmd in commands) {
-						@out.SendString("ng " + cmd.GetRefName() + " n/a (unpacker error)");
+						@out.SendString("ng " + cmd.RefName + " n/a (unpacker error)");
 						//$NON-NLS-1$
 					}
 				}
@@ -1839,39 +1847,39 @@ public class ReceivePack {
 			foreach (ReceiveCommand cmd in commands) {
 				if (cmd.GetResult() == ReceiveCommand.Result.OK) {
 					if (reportStatus) {
-						@out.SendString("ok " + cmd.GetRefName());
+						@out.SendString("ok " + cmd.RefName);
 						//$NON-NLS-1$
 					}
 					continue;
 				}
 				StringBuilder r = new StringBuilder();
 				if (reportStatus) {
-					r.Append("ng ").Append(cmd.GetRefName()).Append(" ");
+					r.Append("ng ").Append(cmd.RefName).Append(" ");
 					//$NON-NLS-1$ //$NON-NLS-2$
 				}
 				else {
-					r.Append(" ! [rejected] ").Append(cmd.GetRefName()).Append(" (");
+					r.Append(" ! [rejected] ").Append(cmd.RefName).Append(" (");
 					//$NON-NLS-1$
 				}
 				if (cmd.GetResult() == ReceiveCommand.Result.REJECTED_MISSING_OBJECT) {
-					if (cmd.GetMessage() == null) {
+					if (cmd.Message == null) {
 						r.Append("missing object(s)");
 					}
-					else if (cmd.GetMessage().Length == Constants.OBJECT_ID_STRING_LENGTH) {
+					else if (cmd.Message.Length == Constants.OBJECT_ID_STRING_LENGTH) {
 						// TODO: Using get/setMessage to store an OID is a
 						// misuse. The caller should set a full error message.
 						r.Append("object ");
 						//$NON-NLS-1$
-						r.Append(cmd.GetMessage());
+						r.Append(cmd.Message);
 						r.Append(" missing");
 						//$NON-NLS-1$
 					}
 					else {
-						r.Append(cmd.GetMessage());
+						r.Append(cmd.Message);
 					}
 				}
-				else if (cmd.GetMessage() != null) {
-					r.Append(cmd.GetMessage());
+				else if (cmd.Message != null) {
+					r.Append(cmd.Message);
 				}
 				else {
 					switch (cmd.GetResult().Ordinal()) {
@@ -2000,22 +2008,23 @@ public class ReceivePack {
 	 *         or no cert was presented by the client.
 	 * @since 4.1
 	 */
-	public virtual PushCertificate GetPushCertificate() {
-		return pushCert;
-	}
-
-	/*
-	 * Set the push certificate used to verify the pusher's identity.
-	 * <p>
-	 * Should only be called if reconstructing an instance without going through
-	 * the normal {@link #recvCommands()} flow.
-	 *
-	 * @param cert
-	 *            the push certificate to set.
-	 * @since 4.1
-	 */
-	public virtual void SetPushCertificate(PushCertificate cert) {
-		pushCert = cert;
+	public virtual global::NGit.Transport.PushCertificate PushCertificate {
+		get {
+			return pushCert;
+		}
+		/*
+		 * Set the push certificate used to verify the pusher's identity.
+		 * <p>
+		 * Should only be called if reconstructing an instance without going through
+		 * the normal {@link #recvCommands()} flow.
+		 *
+		 * @param cert
+		 *            the push certificate to set.
+		 * @since 4.1
+		 */
+		set {
+			pushCert = value;
+		}
 	}
 
 	/*
@@ -2024,32 +2033,33 @@ public class ReceivePack {
 	 * @return an unmodifiable view of pushOptions, or null (if pushOptions is).
 	 * @since 4.5
 	 */
-	public virtual List<string> GetPushOptions() {
-		if (IsAllowPushOptions() && usePushOptions) {
-			return Collections.UnmodifiableList<string>(pushOptions);
+	public virtual List<string> PushOptions {
+		get {
+			if (AllowPushOptions && usePushOptions) {
+				return Collections.UnmodifiableList<string>(pushOptions);
+			}
+			// The client doesn't support push options. Return null to
+			// distinguish this from the case where the client declared support
+			// for push options and sent an empty list of them.
+			return null;
 		}
-		// The client doesn't support push options. Return null to
-		// distinguish this from the case where the client declared support
-		// for push options and sent an empty list of them.
-		return null;
-	}
-
-	/*
-	 * Set the push options supplied by the client.
-	 * <p>
-	 * Should only be called if reconstructing an instance without going through
-	 * the normal {@link #recvCommands()} flow.
-	 *
-	 * @param options
-	 *            the list of options supplied by the client. The
-	 *            {@code ReceivePack} instance takes ownership of this list.
-	 *            Callers are encouraged to first create a copy if the list may
-	 *            be modified later.
-	 * @since 4.5
-	 */
-	public virtual void SetPushOptions(List<string> options) {
-		usePushOptions = options != null;
-		pushOptions = options;
+		/*
+		 * Set the push options supplied by the client.
+		 * <p>
+		 * Should only be called if reconstructing an instance without going through
+		 * the normal {@link #recvCommands()} flow.
+		 *
+		 * @param options
+		 *            the list of options supplied by the client. The
+		 *            {@code ReceivePack} instance takes ownership of this list.
+		 *            Callers are encouraged to first create a copy if the list may
+		 *            be modified later.
+		 * @since 4.5
+		 */
+		set {
+			usePushOptions = value != null;
+			pushOptions = value;
+		}
 	}
 
 	/*
@@ -2057,27 +2067,28 @@ public class ReceivePack {
 	 *
 	 * @return the hook invoked before updates occur.
 	 */
-	public virtual PreReceiveHook GetPreReceiveHook() {
-		return preReceive;
-	}
-
-	/*
-	 * Set the hook which is invoked prior to commands being executed.
-	 * <p>
-	 * Only valid commands (those which have no obvious errors according to the
-	 * received input and this instance's configuration) are passed into the
-	 * hook. The hook may mark a command with a result of any value other than
-	 * {@link org.eclipse.jgit.transport.ReceiveCommand.Result#NOT_ATTEMPTED} to
-	 * block its execution.
-	 * <p>
-	 * The hook may be called with an empty command collection if the current
-	 * set is completely invalid.
-	 *
-	 * @param h
-	 *            the hook instance; may be null to disable the hook.
-	 */
-	public virtual void SetPreReceiveHook(PreReceiveHook h) {
-		preReceive = h != null ? h : PreReceiveHook.NULL;
+	public virtual global::NGit.Transport.PreReceiveHook PreReceiveHook {
+		get {
+			return preReceive;
+		}
+		/*
+		 * Set the hook which is invoked prior to commands being executed.
+		 * <p>
+		 * Only valid commands (those which have no obvious errors according to the
+		 * received input and this instance's configuration) are passed into the
+		 * hook. The hook may mark a command with a result of any value other than
+		 * {@link org.eclipse.jgit.transport.ReceiveCommand.Result#NOT_ATTEMPTED} to
+		 * block its execution.
+		 * <p>
+		 * The hook may be called with an empty command collection if the current
+		 * set is completely invalid.
+		 *
+		 * @param h
+		 *            the hook instance; may be null to disable the hook.
+		 */
+		set {
+			preReceive = value != null ? value : global::NGit.Transport.PreReceiveHook.NULL;
+		}
 	}
 
 	/*
@@ -2085,23 +2096,24 @@ public class ReceivePack {
 	 *
 	 * @return the hook invoked after updates occur.
 	 */
-	public virtual PostReceiveHook GetPostReceiveHook() {
-		return postReceive;
-	}
-
-	/*
-	 * Set the hook which is invoked after commands are executed.
-	 * <p>
-	 * Only successful commands (type is
-	 * {@link org.eclipse.jgit.transport.ReceiveCommand.Result#OK}) are passed
-	 * into the hook. The hook may be called with an empty command collection if
-	 * the current set all resulted in an error.
-	 *
-	 * @param h
-	 *            the hook instance; may be null to disable the hook.
-	 */
-	public virtual void SetPostReceiveHook(PostReceiveHook h) {
-		postReceive = h != null ? h : PostReceiveHook.NULL;
+	public virtual global::NGit.Transport.PostReceiveHook PostReceiveHook {
+		get {
+			return postReceive;
+		}
+		/*
+		 * Set the hook which is invoked after commands are executed.
+		 * <p>
+		 * Only successful commands (type is
+		 * {@link org.eclipse.jgit.transport.ReceiveCommand.Result#OK}) are passed
+		 * into the hook. The hook may be called with an empty command collection if
+		 * the current set all resulted in an error.
+		 *
+		 * @param h
+		 *            the hook instance; may be null to disable the hook.
+		 */
+		set {
+			postReceive = value != null ? value : global::NGit.Transport.PostReceiveHook.NULL;
+		}
 	}
 
 	/*
@@ -2110,19 +2122,20 @@ public class ReceivePack {
 	 * @return the current unpack error handler.
 	 * @since 5.8
 	 */
-	public virtual UnpackErrorHandler GetUnpackErrorHandler() {
-		return unpackErrorHandler;
-	}
-
-	/*
-	 * Set the unpackErrorHandler
-	 *
-	 * @param unpackErrorHandler
-	 *            the unpackErrorHandler
-	 * @since 5.7
-	 */
-	public virtual void SetUnpackErrorHandler(UnpackErrorHandler unpackErrorHandler) {
-		this.unpackErrorHandler = unpackErrorHandler;
+	public virtual global::NGit.Transport.UnpackErrorHandler UnpackErrorHandler {
+		get {
+			return unpackErrorHandler;
+		}
+		/*
+		 * Set the unpackErrorHandler
+		 *
+		 * @param unpackErrorHandler
+		 *            the unpackErrorHandler
+		 * @since 5.7
+		 */
+		set {
+			this.unpackErrorHandler = value;
+		}
 	}
 
 	/*
@@ -2131,9 +2144,7 @@ public class ReceivePack {
 	 * @return The client session-id.
 	 * @since 6.4
 	 */
-	public virtual string GetClientSID() {
-		return clientSID;
-	}
+	public virtual string ClientSID => clientSID;
 
 	/*
 	 * Execute the receive task on the socket.
@@ -2219,7 +2230,7 @@ public class ReceivePack {
 
 	private void Service() {
 		Instant startNegotiating = Instant.Now();
-		if (IsBiDirectionalPipe()) {
+		if (IsBiDirectionalPipe) {
 			SendAdvertisedRefs(new RefAdvertiser.PacketLineOutRefAdvertiser(pckOut));
 			pckOut.Flush();
 		}
@@ -2262,7 +2273,7 @@ public class ReceivePack {
 				Instant startProcessing = Instant.Now();
 				long timePreReceiveHooks = 0;
 				try {
-					SetAtomic(IsCapabilityEnabled(GitProtocolConstants.CAPABILITY_ATOMIC));
+					IsAtomic = IsCapabilityEnabled(GitProtocolConstants.CAPABILITY_ATOMIC);
 					ValidateCommands();
 					if (atomic && AnyRejects()) {
 						FailPendingCommands();
@@ -2279,7 +2290,7 @@ public class ReceivePack {
 					UnlockPack();
 				}
 				long timeProcessingCommands = Duration.Between(startProcessing, Instant.Now()).ToMillis() - timePreReceiveHooks;
-				ReceivedPackStatistics.Builder statsBuilder = stats != null ? ReceivedPackStatistics.Builder.ToBuilder(stats) : new ReceivedPackStatistics.Builder();
+				global::NGit.Transport.ReceivedPackStatistics.Builder statsBuilder = stats != null ? global::NGit.Transport.ReceivedPackStatistics.Builder.ToBuilder(stats) : new global::NGit.Transport.ReceivedPackStatistics.Builder();
 				stats = statsBuilder.SetTimeNegotiating(timeNegotiating).SetTimeReceiving(timeReceiving).SetTimeCheckingConnectivity(timeCheckingConnectivity).SetTimePreReceiveHooks(timePreReceiveHooks).SetTimeProcessingCommands(timeProcessingCommands).Build();
 				SendStatusReport(null);
 			}
@@ -2288,7 +2299,7 @@ public class ReceivePack {
 	}
 
 	private void AutoGc() {
-		Repository repo = GetRepository();
+		global::NGit.Repository repo = Repository;
 		if (!repo.GetConfig().GetBoolean(ConfigConstants.CONFIG_RECEIVE_SECTION, ConfigConstants.CONFIG_KEY_AUTOGC, true)) {
 			return;
 		}
@@ -2311,7 +2322,7 @@ public class ReceivePack {
 			throw new PackProtocolException(JGitText.Get().errorInvalidProtocolWantedOldNewRef, e);
 		}
 		string name = line.Substring(82);
-		if (!Repository.IsValidRefName(name)) {
+		if (!global::NGit.Repository.IsValidRefName(name)) {
 			throw new PackProtocolException(JGitText.Get().errorInvalidProtocolWantedOldNewRef);
 		}
 		return new ReceiveCommand(oldId, newId, name);
@@ -2329,7 +2340,7 @@ public class ReceivePack {
 		internal readonly ReceivePack outer_;
 	}
 
-	internal class DefaultUnpackErrorHandler : UnpackErrorHandler {
+	internal class DefaultUnpackErrorHandler : global::NGit.Transport.UnpackErrorHandler {
 		public virtual void HandleUnpackException(System.Exception t) {
 			outer_.SendStatusReport(t);
 		}

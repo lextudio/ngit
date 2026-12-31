@@ -61,7 +61,7 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 		blobs = new EWAHCompressedBitmap(sizeInWords);
 		tags = new EWAHCompressedBitmap(sizeInWords);
 		for (int i = 0; i < objects.Size(); i++) {
-			int type = objects.Get(i).GetType();
+			int type = objects.Get(i).Type;
 			switch (type) {
 			case Constants.OBJ_COMMIT:
 				commits.Set(i);
@@ -89,7 +89,7 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 		for (int i = 0; i < entries.Size(); i++) {
 			positionEntries.Add<PackBitmapIndexBuilder.PositionEntry>(new PackBitmapIndexBuilder.PositionEntry(entries.Get(i), i));
 		}
-		Collections.Sort<ObjectToPack>(entries, new ComparatorLambda<ObjectToPack>((a, b) => Long.Signum(a.GetOffset() - b.GetOffset())));
+		Collections.Sort<ObjectToPack>(entries, new ComparatorLambda<ObjectToPack>((a, b) => Long.Signum(a.Offset - b.Offset)));
 		for (int i = 0; i < entries.Size(); i++) {
 			PackBitmapIndexBuilder.PositionEntry e = positionEntries.Get(entries.Get(i));
 			e.ridxPosition = i;
@@ -110,12 +110,14 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 	 *
 	 * @return set of objects included in the pack.
 	 */
-	public virtual global::NGit.ObjectIdOwnerMap<global::NGit.ObjectIdOwnerMap.Entry> GetObjectSet() {
-		global::NGit.ObjectIdOwnerMap<global::NGit.ObjectIdOwnerMap.Entry> r = new global::NGit.ObjectIdOwnerMap<global::NGit.ObjectIdOwnerMap.Entry>();
-		foreach (PackBitmapIndexBuilder.PositionEntry e in byOffset) {
-			r.Add<global::NGit.ObjectIdOwnerMap.Entry>(new Entry_1(this, e));
+	public virtual global::NGit.ObjectIdOwnerMap<global::NGit.ObjectIdOwnerMap.Entry> ObjectSet {
+		get {
+			global::NGit.ObjectIdOwnerMap<global::NGit.ObjectIdOwnerMap.Entry> r = new global::NGit.ObjectIdOwnerMap<global::NGit.ObjectIdOwnerMap.Entry>();
+			foreach (PackBitmapIndexBuilder.PositionEntry e in byOffset) {
+				r.Add<global::NGit.ObjectIdOwnerMap.Entry>(new Entry_1(this, e));
+			}
+			return r;
 		}
-		return r;
 	}
 
 	/*
@@ -151,7 +153,7 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 		if (bitmapsToWriteXorBuffer.Size() > MAX_XOR_OFFSET_SEARCH) {
 			bitmapsToWrite.Add(GenerateStoredEntry(bitmapsToWriteXorBuffer.PollFirst()));
 		}
-		if (c.IsAddToIndex()) {
+		if (c.IsAddToIndex) {
 			// The Bitmap map in the base class is used to make revwalks
 			// efficient, so only add bitmaps that keep it efficient without
 			// bloating memory.
@@ -161,10 +163,10 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 
 	private PackBitmapIndexBuilder.StoredEntry GenerateStoredEntry(BasePackBitmapIndex.StoredBitmap bitmapToWrite) {
 		int bestXorOffset = 0;
-		EWAHCompressedBitmap bestBitmap = bitmapToWrite.GetBitmap();
+		EWAHCompressedBitmap bestBitmap = bitmapToWrite.Bitmap;
 		int offset = 1;
 		foreach (BasePackBitmapIndex.StoredBitmap curr in bitmapsToWriteXorBuffer) {
-			EWAHCompressedBitmap bitmap = curr.GetBitmap().Xor(bitmapToWrite.GetBitmap());
+			EWAHCompressedBitmap bitmap = curr.Bitmap.Xor(bitmapToWrite.Bitmap);
 			if (bitmap.SizeInBytes() < bestBitmap.SizeInBytes()) {
 				bestBitmap = bitmap;
 				bestXorOffset = offset;
@@ -176,7 +178,7 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 			throw new System.InvalidOperationException();
 		}
 		bestBitmap.Trim();
-		PackBitmapIndexBuilder.StoredEntry result = new PackBitmapIndexBuilder.StoredEntry(entry, entry.idxPosition, bestBitmap, bestXorOffset, bitmapToWrite.GetFlags());
+		PackBitmapIndexBuilder.StoredEntry result = new PackBitmapIndexBuilder.StoredEntry(entry, entry.idxPosition, bestBitmap, bestXorOffset, bitmapToWrite.Flags);
 		return result;
 	}
 
@@ -193,19 +195,19 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 	public virtual void AddBitmap(AnyObjectId objectId, EWAHCompressedBitmap bitmap, int flags) {
 		bitmap.Trim();
 		BasePackBitmapIndex.StoredBitmap result = new BasePackBitmapIndex.StoredBitmap(objectId, bitmap, null, flags);
-		GetBitmaps().Add<BasePackBitmapIndex.StoredBitmap>(result);
+		Bitmaps.Add<BasePackBitmapIndex.StoredBitmap>(result);
 	}
 
 	public override EWAHCompressedBitmap OfObjectType(EWAHCompressedBitmap bitmap, int type) {
 		switch (type) {
 		case Constants.OBJ_BLOB:
-			return GetBlobs().And(bitmap);
+			return Blobs.And(bitmap);
 		case Constants.OBJ_TREE:
-			return GetTrees().And(bitmap);
+			return Trees.And(bitmap);
 		case Constants.OBJ_COMMIT:
-			return GetCommits().And(bitmap);
+			return Commits.And(bitmap);
 		case Constants.OBJ_TAG:
-			return GetTags().And(bitmap);
+			return Tags.And(bitmap);
 		}
 		throw new System.ArgumentException();
 	}
@@ -231,45 +233,35 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 	 *
 	 * @return the commit object bitmap.
 	 */
-	public virtual EWAHCompressedBitmap GetCommits() {
-		return commits;
-	}
+	public virtual EWAHCompressedBitmap Commits => commits;
 
 	/*
 	 * Get the tree object bitmap.
 	 *
 	 * @return the tree object bitmap.
 	 */
-	public virtual EWAHCompressedBitmap GetTrees() {
-		return trees;
-	}
+	public virtual EWAHCompressedBitmap Trees => trees;
 
 	/*
 	 * Get the blob object bitmap.
 	 *
 	 * @return the blob object bitmap.
 	 */
-	public virtual EWAHCompressedBitmap GetBlobs() {
-		return blobs;
-	}
+	public virtual EWAHCompressedBitmap Blobs => blobs;
 
 	/*
 	 * Get the tag object bitmap.
 	 *
 	 * @return the tag object bitmap.
 	 */
-	public virtual EWAHCompressedBitmap GetTags() {
-		return tags;
-	}
+	public virtual EWAHCompressedBitmap Tags => tags;
 
 	/*
 	 * Get the index storage options.
 	 *
 	 * @return the index storage options.
 	 */
-	public virtual int GetOptions() {
-		return PackBitmapIndexV1.OPT_FULL;
-	}
+	public virtual int Options => PackBitmapIndexV1.OPT_FULL;
 
 	public override int GetBitmapCount() {
 		return bitmapsToWriteXorBuffer.Size() + bitmapsToWrite.Size();
@@ -282,7 +274,7 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 	 *            the expected number of bitmap entries to be written.
 	 */
 	public virtual void ResetBitmaps(int size) {
-		GetBitmaps().Clear();
+		Bitmaps.Clear();
 		bitmapsToWrite = new ArrayList<PackBitmapIndexBuilder.StoredEntry>(size);
 	}
 
@@ -306,7 +298,7 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 
 	/* Data object for the on disk representation of a bitmap entry. */
 	public sealed class StoredEntry {
-		internal readonly ObjectId objectId;
+		internal readonly global::NGit.ObjectId objectId;
 
 		internal readonly long idxPosition;
 
@@ -333,7 +325,7 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 		 * @param flags
 		 *            flags for this bitmap
 		 */
-		public StoredEntry(ObjectId objectId, long idxPosition, EWAHCompressedBitmap bitmap, int xorOffset, int flags) {
+		public StoredEntry(global::NGit.ObjectId objectId, long idxPosition, EWAHCompressedBitmap bitmap, int xorOffset, int flags) {
 			this.objectId = objectId;
 			this.idxPosition = idxPosition;
 			this.bitmap = bitmap;
@@ -346,42 +338,32 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 		 *
 		 * @return the bitmap
 		 */
-		public EWAHCompressedBitmap GetBitmap() {
-			return bitmap;
-		}
+		public EWAHCompressedBitmap Bitmap => bitmap;
 
 		/*
 		 * Get the xorOffset
 		 *
 		 * @return the xorOffset
 		 */
-		public int GetXorOffset() {
-			return xorOffset;
-		}
+		public int XorOffset => xorOffset;
 
 		/*
 		 * Get the flags
 		 *
 		 * @return the flags
 		 */
-		public int GetFlags() {
-			return flags;
-		}
+		public int Flags => flags;
 
 		/*
 		 * @return the position of the object with this bitmap in the primary
 		 *         index (i.e. ordered by sha1)
 		 */
-		public long GetIdxPosition() {
-			return idxPosition;
-		}
+		public long IdxPosition => idxPosition;
 
 		/*
 		 * @return the objectId of the object associated with this bitmap
 		 */
-		public ObjectId GetObjectId() {
-			return objectId;
-		}
+		public global::NGit.ObjectId ObjectId => objectId;
 	}
 
 	internal sealed class PositionEntry : global::NGit.ObjectIdOwnerMap.Entry {

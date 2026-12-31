@@ -12,7 +12,6 @@ namespace NGit.Api;
 using Sharpen;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using RemoteConfig = NGit.Transport.RemoteConfig;
-using Repository = NGit.Repository;
 using StoredConfig = NGit.StoredConfig;
 using URIish = NGit.Transport.URIish;
 
@@ -69,7 +68,7 @@ public class RemoteSetUrlCommand : GitCommand<RemoteConfig> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal RemoteSetUrlCommand(Repository repo) : base(repo) {
+	protected internal RemoteSetUrlCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -123,7 +122,7 @@ public class RemoteSetUrlCommand : GitCommand<RemoteConfig> {
 			StoredConfig config = repo.GetConfig();
 			RemoteConfig remote = new RemoteConfig(config, remoteName);
 			if (type == RemoteSetUrlCommand.UriType.PUSH) {
-				List<URIish> uris = remote.GetPushURIs();
+				List<URIish> uris = remote.PushURIs;
 				if (uris.Size() > 1) {
 					throw new JGitInternalException("remote.newtest.pushurl has multiple values");
 					//$NON-NLS-1$
@@ -134,7 +133,7 @@ public class RemoteSetUrlCommand : GitCommand<RemoteConfig> {
 				remote.AddPushURI(remoteUri);
 			}
 			else {
-				List<URIish> uris = remote.GetURIs();
+				List<URIish> uris = remote.URIs;
 				if (uris.Size() > 1) {
 					throw new JGitInternalException("remote.newtest.url has multiple values");
 					//$NON-NLS-1$

@@ -81,9 +81,7 @@ public class ProcessResult {
 	 *
 	 * @return The exit code of the process.
 	 */
-	public virtual int GetExitCode() {
-		return exitCode;
-	}
+	public virtual int ExitCode => exitCode;
 
 	/*
 	 * Get the status of the process' execution.
@@ -101,7 +99,5 @@ public class ProcessResult {
 	 *         return code different from 0, <code>false</code> otherwise.
 	 * @since 4.0
 	 */
-	public virtual bool IsExecutedWithError() {
-		return GetStatus() == ProcessResult.Status.OK && GetExitCode() != 0;
-	}
+	public virtual bool IsExecutedWithError => GetStatus() == ProcessResult.Status.OK && ExitCode != 0;
 }

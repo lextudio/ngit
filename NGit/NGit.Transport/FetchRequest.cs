@@ -22,7 +22,7 @@ public abstract class FetchRequest {
 
 	internal readonly Set<ObjectId> clientShallowCommits;
 
-	internal readonly FilterSpec filterSpec;
+	internal readonly global::NGit.Transport.FilterSpec filterSpec;
 
 	internal readonly Set<string> clientCapabilities;
 
@@ -58,11 +58,11 @@ public abstract class FetchRequest {
 	 * @param clientSID
 	 *            agent as reported by the client in the request body
 	 */
-	internal FetchRequest(Set<ObjectId> wantIds, int depth, Set<ObjectId> clientShallowCommits, FilterSpec filterSpec, Set<string> clientCapabilities, int deepenSince, List<string> deepenNots, string agent, string clientSID) {
+	internal FetchRequest(Set<ObjectId> wantIds, int depth, Set<ObjectId> clientShallowCommits, global::NGit.Transport.FilterSpec filterSpec, Set<string> clientCapabilities, int deepenSince, List<string> deepenNots, string agent, string clientSID) {
 		this.wantIds = Objects.RequireNonNull<Set<ObjectId>>(wantIds);
 		this.depth = depth;
 		this.clientShallowCommits = Objects.RequireNonNull<Set<ObjectId>>(clientShallowCommits);
-		this.filterSpec = Objects.RequireNonNull<FilterSpec>(filterSpec);
+		this.filterSpec = Objects.RequireNonNull<global::NGit.Transport.FilterSpec>(filterSpec);
 		this.clientCapabilities = Objects.RequireNonNull<Set<string>>(clientCapabilities);
 		this.deepenSince = deepenSince;
 		this.deepenNots = Objects.RequireNonNull<List<string>>(deepenNots);
@@ -75,18 +75,14 @@ public abstract class FetchRequest {
 	 *
 	 * @return object ids in the "want" (and "want-ref") lines of the request
 	 */
-	internal virtual Set<ObjectId> GetWantIds() {
-		return wantIds;
-	}
+	internal virtual Set<ObjectId> WantIds => wantIds;
 
 	/*
 	 * Get the depth set in a "deepen" line
 	 *
 	 * @return the depth set in a "deepen" line. 0 by default.
 	 */
-	internal virtual int GetDepth() {
-		return depth;
-	}
+	internal virtual int Depth => depth;
 
 	/*
 	 * Shallow commits the client already has.
@@ -95,18 +91,14 @@ public abstract class FetchRequest {
 	 *
 	 * @return set of commits the client has declared as shallow.
 	 */
-	internal virtual Set<ObjectId> GetClientShallowCommits() {
-		return clientShallowCommits;
-	}
+	internal virtual Set<ObjectId> ClientShallowCommits => clientShallowCommits;
 
 	/*
 	 * Get the filter spec given in a "filter" line
 	 *
 	 * @return the filter spec given in a "filter" line
 	 */
-	internal virtual FilterSpec GetFilterSpec() {
-		return filterSpec;
-	}
+	internal virtual global::NGit.Transport.FilterSpec FilterSpec => filterSpec;
 
 	/*
 	 * Capabilities that the client wants enabled from the server.
@@ -124,9 +116,7 @@ public abstract class FetchRequest {
 	 * @return capabilities sent by the client (excluding the "agent"
 	 *         capability)
 	 */
-	internal virtual Set<string> GetClientCapabilities() {
-		return clientCapabilities;
-	}
+	internal virtual Set<string> ClientCapabilities => clientCapabilities;
 
 	/*
 	 * The value in a "deepen-since" line in the request, indicating the
@@ -135,18 +125,14 @@ public abstract class FetchRequest {
 	 * @return timestamp in seconds since the epoch, where to stop the shallow
 	 *         fetch/clone. Defaults to 0 if not set in the request.
 	 */
-	internal virtual int GetDeepenSince() {
-		return deepenSince;
-	}
+	internal virtual int DeepenSince => deepenSince;
 
 	/*
 	 * Get refs received in "deepen-not" lines
 	 *
 	 * @return refs received in "deepen-not" lines.
 	 */
-	internal virtual List<string> GetDeepenNots() {
-		return deepenNots;
-	}
+	internal virtual List<string> DeepenNots => deepenNots;
 
 	/*
 	 * Get string identifying the agent
@@ -154,9 +140,7 @@ public abstract class FetchRequest {
 	 * @return string identifying the agent (as sent in the request body by the
 	 *         client)
 	 */
-	internal virtual string GetAgent() {
-		return agent;
-	}
+	internal virtual string Agent => agent;
 
 	/*
 	 * Get string identifying the client session ID
@@ -164,7 +148,5 @@ public abstract class FetchRequest {
 	 * @return string identifying the client session ID (as sent in the request
 	 *         body by the client)
 	 */
-	internal virtual string GetClientSID() {
-		return clientSID;
-	}
+	internal virtual string ClientSID => clientSID;
 }

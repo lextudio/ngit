@@ -108,9 +108,7 @@ public abstract class ObjectInserter : AutoCloseable {
 				return val_dr;
 			}
 
-			public override ObjectInserter GetCreatedFromInserter() {
-				return this.outer_;
-			}
+			public override ObjectInserter CreatedFromInserter => this.outer_;
 
 			internal readonly ObjectReader val_dr;
 

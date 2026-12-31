@@ -25,51 +25,57 @@ public abstract class BasePackBitmapIndex : PackBitmapIndex {
 
 	public virtual EWAHCompressedBitmap GetBitmap(AnyObjectId objectId) {
 		BasePackBitmapIndex.StoredBitmap sb = bitmaps.Get(objectId);
-		return sb != null ? sb.GetBitmap() : null;
+		return sb != null ? sb.Bitmap : null;
 	}
 
-	internal virtual global::NGit.ObjectIdOwnerMap<BasePackBitmapIndex.StoredBitmap> GetBitmaps() {
-		return bitmaps;
-	}
+	internal virtual global::NGit.ObjectIdOwnerMap<BasePackBitmapIndex.StoredBitmap> Bitmaps => bitmaps;
 
-	public virtual int GetBaseBitmapCount() {
-		int bases = 0;
-		foreach (BasePackBitmapIndex.StoredBitmap sb in GetBitmaps()) {
-			if (sb.IsBase()) {
-				bases += 1;
+	public virtual int BaseBitmapCount {
+		get {
+			int bases = 0;
+			foreach (BasePackBitmapIndex.StoredBitmap sb in Bitmaps) {
+				if (sb.IsBase) {
+					bases += 1;
+				}
 			}
+			return bases;
 		}
-		return bases;
 	}
 
-	public virtual long GetBaseBitmapSizeInBytes() {
-		long baseSize = 0;
-		foreach (BasePackBitmapIndex.StoredBitmap sb in GetBitmaps()) {
-			if (sb.IsBase()) {
-				baseSize += sb.GetCurrentSizeInBytes();
+	public virtual long BaseBitmapSizeInBytes {
+		get {
+			long baseSize = 0;
+			foreach (BasePackBitmapIndex.StoredBitmap sb in Bitmaps) {
+				if (sb.IsBase) {
+					baseSize += sb.CurrentSizeInBytes;
+				}
 			}
+			return baseSize;
 		}
-		return baseSize;
 	}
 
-	public virtual int GetXorBitmapCount() {
-		int xored = 0;
-		foreach (BasePackBitmapIndex.StoredBitmap sb in GetBitmaps()) {
-			if (!sb.IsBase()) {
-				xored += 1;
+	public virtual int XorBitmapCount {
+		get {
+			int xored = 0;
+			foreach (BasePackBitmapIndex.StoredBitmap sb in Bitmaps) {
+				if (!sb.IsBase) {
+					xored += 1;
+				}
 			}
+			return xored;
 		}
-		return xored;
 	}
 
-	public virtual long GetXorBitmapSizeInBytes() {
-		long xorSize = 0;
-		foreach (BasePackBitmapIndex.StoredBitmap sb in GetBitmaps()) {
-			if (!sb.IsBase()) {
-				xorSize += sb.GetCurrentSizeInBytes();
+	public virtual long XorBitmapSizeInBytes {
+		get {
+			long xorSize = 0;
+			foreach (BasePackBitmapIndex.StoredBitmap sb in Bitmaps) {
+				if (!sb.IsBase) {
+					xorSize += sb.CurrentSizeInBytes;
+				}
 			}
+			return xorSize;
 		}
-		return xorSize;
 	}
 
 	/*
@@ -91,11 +97,13 @@ public abstract class BasePackBitmapIndex : PackBitmapIndex {
 		 *
 		 * @return the full bitmap
 		 */
-		internal EWAHCompressedBitmap GetBitmap() {
-			EWAHCompressedBitmap bitmap = GetBitmapWithoutCaching();
-			// Cache the result.
-			bitmapContainer = bitmap;
-			return bitmap;
+		internal EWAHCompressedBitmap Bitmap {
+			get {
+				EWAHCompressedBitmap bitmap = BitmapWithoutCaching;
+				// Cache the result.
+				bitmapContainer = bitmap;
+				return bitmap;
+			}
 		}
 
 		/*
@@ -105,24 +113,26 @@ public abstract class BasePackBitmapIndex : PackBitmapIndex {
 		 *
 		 * @return the full bitmap
 		 */
-		internal EWAHCompressedBitmap GetBitmapWithoutCaching() {
-			// Fast path to immediately return the expanded result.
-			object r = bitmapContainer;
-			if (r is EWAHCompressedBitmap) {
-				return (EWAHCompressedBitmap)r;
-			}
-			// Expand the bitmap but not cache the result.
-			BasePackBitmapIndex.XorCompressedBitmap xb = (BasePackBitmapIndex.XorCompressedBitmap)r;
-			EWAHCompressedBitmap @out = xb.bitmap;
-			for (; ; ) {
-				r = xb.xorBitmap.bitmapContainer;
+		internal EWAHCompressedBitmap BitmapWithoutCaching {
+			get {
+				// Fast path to immediately return the expanded result.
+				object r = bitmapContainer;
 				if (r is EWAHCompressedBitmap) {
-					@out = @out.Xor((EWAHCompressedBitmap)r);
-					@out.Trim();
-					return @out;
+					return (EWAHCompressedBitmap)r;
 				}
-				xb = (BasePackBitmapIndex.XorCompressedBitmap)r;
-				@out = @out.Xor(xb.bitmap);
+				// Expand the bitmap but not cache the result.
+				BasePackBitmapIndex.XorCompressedBitmap xb = (BasePackBitmapIndex.XorCompressedBitmap)r;
+				EWAHCompressedBitmap @out = xb.bitmap;
+				for (; ; ) {
+					r = xb.xorBitmap.bitmapContainer;
+					if (r is EWAHCompressedBitmap) {
+						@out = @out.Xor((EWAHCompressedBitmap)r);
+						@out.Trim();
+						return @out;
+					}
+					xb = (BasePackBitmapIndex.XorCompressedBitmap)r;
+					@out = @out.Xor(xb.bitmap);
+				}
 			}
 		}
 
@@ -131,18 +141,14 @@ public abstract class BasePackBitmapIndex : PackBitmapIndex {
 		 *
 		 * @return the flags associated with the bitmap
 		 */
-		internal int GetFlags() {
-			return flags;
-		}
+		internal int Flags => flags;
 
 		/*
 		 * This bitmap is (currently) a base or a XOR mask
 		 *
 		 * @return true if this bitmap is a base (a ready map).
 		 */
-		internal bool IsBase() {
-			return bitmapContainer is EWAHCompressedBitmap;
-		}
+		internal bool IsBase => bitmapContainer is EWAHCompressedBitmap;
 
 		/*
 		 * Size in bytes of this bitmap in its current representation
@@ -153,13 +159,15 @@ public abstract class BasePackBitmapIndex : PackBitmapIndex {
 		 *
 		 * @return size in bytes of the bitmap in its current representation
 		 */
-		internal long GetCurrentSizeInBytes() {
-			object r = bitmapContainer;
-			if (r is EWAHCompressedBitmap) {
-				return ((EWAHCompressedBitmap)r).SizeInBytes();
+		internal long CurrentSizeInBytes {
+			get {
+				object r = bitmapContainer;
+				if (r is EWAHCompressedBitmap) {
+					return ((EWAHCompressedBitmap)r).SizeInBytes();
+				}
+				BasePackBitmapIndex.XorCompressedBitmap xor = ((BasePackBitmapIndex.XorCompressedBitmap)r);
+				return xor.bitmap.SizeInBytes();
 			}
-			BasePackBitmapIndex.XorCompressedBitmap xor = ((BasePackBitmapIndex.XorCompressedBitmap)r);
-			return xor.bitmap.SizeInBytes();
 		}
 	}
 

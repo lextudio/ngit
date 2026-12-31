@@ -120,20 +120,12 @@ internal class GraphCommitData {
 			this.generation = generation;
 		}
 
-		public virtual ObjectId GetTree() {
-			return tree;
-		}
+		public virtual ObjectId Tree => tree;
 
-		public virtual int[] GetParents() {
-			return parents;
-		}
+		public virtual int[] Parents => parents;
 
-		public virtual long GetCommitTime() {
-			return commitTime;
-		}
+		public virtual long CommitTime => commitTime;
 
-		public virtual int GetGeneration() {
-			return generation;
-		}
+		public virtual int Generation => generation;
 	}
 }

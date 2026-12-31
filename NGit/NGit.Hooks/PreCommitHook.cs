@@ -10,7 +10,6 @@
 namespace NGit.Hooks;
 
 using Sharpen;
-using Repository = NGit.Repository;
 
 /*
  * The <code>pre-commit</code> hook implementation. This hook is run before the
@@ -35,7 +34,7 @@ public class PreCommitHook : GitHook<object> {
 	 *            The output stream the hook must use. {@code null} is allowed,
 	 *            in which case the hook will use {@code System.out}.
 	 */
-	protected internal PreCommitHook(Repository repo, PrintStream outputStream) : base(repo, outputStream) {
+	protected internal PreCommitHook(global::NGit.Repository repo, PrintStream outputStream) : base(repo, outputStream) {
 	}
 
 	/*
@@ -51,7 +50,7 @@ public class PreCommitHook : GitHook<object> {
 	 *            in which case the hook will use {@code System.err}.
 	 * @since 5.6
 	 */
-	protected internal PreCommitHook(Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
+	protected internal PreCommitHook(global::NGit.Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
 	}
 
 	public override object Call() {
@@ -59,7 +58,5 @@ public class PreCommitHook : GitHook<object> {
 		return null;
 	}
 
-	public override string GetHookName() {
-		return NAME;
-	}
+	public override string HookName => NAME;
 }

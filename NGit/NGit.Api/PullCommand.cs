@@ -33,7 +33,6 @@ using Ref = NGit.Ref;
 using RefNotAdvertisedException = NGit.Api.Errors.RefNotAdvertisedException;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using RefUpdate = NGit.RefUpdate;
-using Repository = NGit.Repository;
 using RepositoryState = NGit.RepositoryState;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -77,7 +76,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal PullCommand(Repository repo) : base(repo) {
+	protected internal PullCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -175,7 +174,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 		Config repoConfig = repo.GetConfig();
 		string branchName = null;
 		try {
-			string fullBranch = repo.GetFullBranch();
+			string fullBranch = repo.FullBranch;
 			if (fullBranch != null && fullBranch.StartsWithOrdinal(Constants.R_HEADS)) {
 				branchName = fullBranch.Substring(Constants.R_HEADS.Length);
 			}
@@ -194,8 +193,8 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 		if (remoteBranchName == null) {
 			throw new NoHeadException(JGitText.Get().cannotCheckoutFromUnbornBranch);
 		}
-		if (!repo.GetRepositoryState().Equals(RepositoryState.SAFE)) {
-			throw new WrongRepositoryStateException(MessageFormat.Format(JGitText.Get().cannotPullOnARepoWithState, repo.GetRepositoryState().Name()));
+		if (!repo.RepositoryState.Equals(RepositoryState.SAFE)) {
+			throw new WrongRepositoryStateException(MessageFormat.Format(JGitText.Get().cannotPullOnARepoWithState, repo.RepositoryState.Name()));
 		}
 		if (remote == null && branchName != null) {
 			// get the configured remote for the currently checked out branch
@@ -220,7 +219,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 				string missingKey = ConfigConstants.CONFIG_REMOTE_SECTION + DOT + remote + DOT + ConfigConstants.CONFIG_KEY_URL;
 				throw new InvalidConfigurationException(MessageFormat.Format(JGitText.Get().missingConfigurationForKey, missingKey));
 			}
-			if (monitor.IsCancelled()) {
+			if (monitor.IsCancelled) {
 				throw new CanceledException(MessageFormat.Format(JGitText.Get().operationCanceled, JGitText.Get().pullTaskName));
 			}
 			FetchCommand fetch = (new FetchCommand(repo)).SetRemote(remote).SetProgressMonitor(monitor).SetTagOpt(tagOption).SetRecurseSubmodules(submoduleRecurseMode);
@@ -233,7 +232,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 			fetchRes = null;
 		}
 		monitor.Update(1);
-		if (monitor.IsCancelled()) {
+		if (monitor.IsCancelled) {
 			throw new CanceledException(MessageFormat.Format(JGitText.Get().operationCanceled, JGitText.Get().pullTaskName));
 		}
 		// we check the updates to see which of the updated branches
@@ -250,7 +249,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 			if (r == null) {
 				throw new RefNotAdvertisedException(MessageFormat.Format(JGitText.Get().couldNotGetAdvertisedRef, remote, remoteBranchName));
 			}
-			commitToMerge = r.GetObjectId();
+			commitToMerge = r.ObjectId;
 		}
 		else {
 			try {
@@ -263,7 +262,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 				throw new JGitInternalException(JGitText.Get().exceptionCaughtDuringExecutionOfPullCommand, e);
 			}
 		}
-		string upstreamName = MessageFormat.Format(JGitText.Get().upstreamBranchName, Repository.ShortenRefName(remoteBranchName), remoteUri);
+		string upstreamName = MessageFormat.Format(JGitText.Get().upstreamBranchName, global::NGit.Repository.ShortenRefName(remoteBranchName), remoteUri);
 		PullResult result;
 		if (pullRebaseMode != BranchConfig.BranchRebaseMode.NONE) {
 			try {
@@ -271,17 +270,17 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 				if (head == null) {
 					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}
-				ObjectId headId = head.GetObjectId();
+				ObjectId headId = head.ObjectId;
 				if (headId == null) {
 					// Pull on an unborn branch: checkout
 					using (RevWalk revWalk = new RevWalk(repo))
 					{
 						RevCommit srcCommit = revWalk.ParseCommit(commitToMerge);
-						DirCacheCheckout dco = new DirCacheCheckout(repo, repo.LockDirCache(), srcCommit.GetTree());
+						DirCacheCheckout dco = new DirCacheCheckout(repo, repo.LockDirCache(), srcCommit.Tree);
 						dco.SetFailOnConflict(true);
 						dco.SetProgressMonitor(monitor);
 						dco.Checkout();
-						RefUpdate refUpdate = repo.UpdateRef(head.GetTarget().GetName());
+						RefUpdate refUpdate = repo.UpdateRef(head.Target.Name);
 						refUpdate.SetNewObjectId(commitToMerge);
 						refUpdate.SetExpectedOldObjectId(null);
 						refUpdate.SetRefLogMessage("initial pull", false);
@@ -355,9 +354,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 	 * @return the remote used for the pull operation if it was set explicitly
 	 * @since 3.3
 	 */
-	public virtual string GetRemote() {
-		return remote;
-	}
+	public virtual string Remote => remote;
 
 	/*
 	 * Get the remote branch name for the pull operation
@@ -366,9 +363,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 	 *         explicitly
 	 * @since 3.3
 	 */
-	public virtual string GetRemoteBranchName() {
-		return remoteBranchName;
-	}
+	public virtual string RemoteBranchName => remoteBranchName;
 
 	/*
 	 * Set the @{code MergeStrategy}

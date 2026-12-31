@@ -102,9 +102,7 @@ public class ServiceMayNotContinueException : System.IO.IOException {
 	 *
 	 * @return {@code true} if the message was already output to the client.
 	 */
-	public virtual bool IsOutput() {
-		return output;
-	}
+	public virtual bool IsOutput => output;
 
 	/*
 	 * Mark this message has being sent to the client.
@@ -119,7 +117,5 @@ public class ServiceMayNotContinueException : System.IO.IOException {
 	 * @return true if the message was already output to the client.
 	 * @since 4.5
 	 */
-	public virtual int GetStatusCode() {
-		return statusCode;
-	}
+	public virtual int StatusCode => statusCode;
 }

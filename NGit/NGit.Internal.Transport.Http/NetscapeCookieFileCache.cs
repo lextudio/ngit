@@ -31,7 +31,7 @@ public class NetscapeCookieFileCache {
 	private static NetscapeCookieFileCache instance;
 
 	private NetscapeCookieFileCache(HttpConfig config) {
-		cookieFileMap = new global::NGit.Util.LRUMap<Path, NetscapeCookieFile>(config.GetCookieFileCacheLimit(), config.GetCookieFileCacheLimit());
+		cookieFileMap = new global::NGit.Util.LRUMap<Path, NetscapeCookieFile>(config.CookieFileCacheLimit, config.CookieFileCacheLimit);
 	}
 
 	/*

@@ -49,7 +49,7 @@ internal class DateRevPriorityQueue : DateRevQueue {
 
 	private void InitPriorityQueue() {
 		sequence.Set(1);
-		queue = new PriorityQueue<DateRevPriorityQueue.RevCommitEntry>(Comparator.ComparingInt<DateRevPriorityQueue.RevCommitEntry>(new ToIntFunctionLambda<DateRevPriorityQueue.RevCommitEntry>((ent) => ent.GetEntry().GetCommitTime())).Reversed().ThenComparingInt(new ToIntFunctionLambda<DateRevPriorityQueue.RevCommitEntry>((a0_) => a0_.GetInsertSequenceNumber())));
+		queue = new PriorityQueue<DateRevPriorityQueue.RevCommitEntry>(Comparator.ComparingInt<DateRevPriorityQueue.RevCommitEntry>(new ToIntFunctionLambda<DateRevPriorityQueue.RevCommitEntry>((ent) => ent.Entry.CommitTime)).Reversed().ThenComparingInt(new ToIntFunctionLambda<DateRevPriorityQueue.RevCommitEntry>((a0_) => a0_.InsertSequenceNumber)));
 	}
 
 	public override void Add(RevCommit c) {
@@ -63,7 +63,7 @@ internal class DateRevPriorityQueue : DateRevQueue {
 
 	public override RevCommit Next() {
 		DateRevPriorityQueue.RevCommitEntry entry = queue.Poll();
-		return entry == null ? null : entry.GetEntry();
+		return entry == null ? null : entry.Entry;
 	}
 
 	/*
@@ -73,7 +73,7 @@ internal class DateRevPriorityQueue : DateRevQueue {
 	 */
 	public override RevCommit Peek() {
 		DateRevPriorityQueue.RevCommitEntry entry = queue.Peek();
-		return entry == null ? null : entry.GetEntry();
+		return entry == null ? null : entry.Entry;
 	}
 
 	/*
@@ -85,11 +85,11 @@ internal class DateRevPriorityQueue : DateRevQueue {
 	}
 
 	internal override bool EverbodyHasFlag(int f) {
-		return ((Collection<DateRevPriorityQueue.RevCommitEntry>)queue).Stream().Map<RevCommit>(new FunctionLambda<DateRevPriorityQueue.RevCommitEntry, RevCommit>((a0_) => a0_.GetEntry())).NoneMatch(new PredicateLambda<RevCommit>((c) => (c.flags & f) == 0));
+		return ((Collection<DateRevPriorityQueue.RevCommitEntry>)queue).Stream().Map<RevCommit>(new FunctionLambda<DateRevPriorityQueue.RevCommitEntry, RevCommit>((a0_) => a0_.Entry)).NoneMatch(new PredicateLambda<RevCommit>((c) => (c.flags & f) == 0));
 	}
 
 	internal override bool AnybodyHasFlag(int f) {
-		return ((Collection<DateRevPriorityQueue.RevCommitEntry>)queue).Stream().Map<RevCommit>(new FunctionLambda<DateRevPriorityQueue.RevCommitEntry, RevCommit>((a0_) => a0_.GetEntry())).AnyMatch(new PredicateLambda<RevCommit>((c) => (c.flags & f) != 0));
+		return ((Collection<DateRevPriorityQueue.RevCommitEntry>)queue).Stream().Map<RevCommit>(new FunctionLambda<DateRevPriorityQueue.RevCommitEntry, RevCommit>((a0_) => a0_.Entry)).AnyMatch(new PredicateLambda<RevCommit>((c) => (c.flags & f) != 0));
 	}
 
 	internal override int OutputType() {
@@ -99,7 +99,7 @@ internal class DateRevPriorityQueue : DateRevQueue {
 	public override string ToString() {
 		StringBuilder s = new StringBuilder();
 		foreach (DateRevPriorityQueue.RevCommitEntry e in queue) {
-			AbstractRevQueue.Describe(s, e.GetEntry());
+			AbstractRevQueue.Describe(s, e.Entry);
 		}
 		return s.ToString();
 	}
@@ -114,12 +114,8 @@ internal class DateRevPriorityQueue : DateRevQueue {
 			this.entry = entry;
 		}
 
-		public virtual int GetInsertSequenceNumber() {
-			return insertSequenceNumber;
-		}
+		public virtual int InsertSequenceNumber => insertSequenceNumber;
 
-		public virtual RevCommit GetEntry() {
-			return entry;
-		}
+		public virtual RevCommit Entry => entry;
 	}
 }

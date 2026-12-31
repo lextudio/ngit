@@ -76,10 +76,10 @@ internal sealed class NoteParser : CanonicalTreeParser {
 
 	private InMemoryNoteBucket ParseTree() {
 		for (; !Eof(); Next(1)) {
-			if (pathLen == pathPadding + Constants.OBJECT_ID_STRING_LENGTH && IsHex()) {
+			if (pathLen == pathPadding + Constants.OBJECT_ID_STRING_LENGTH && IsHex) {
 				return ParseLeafTree();
 			}
-			else if (GetNameLength() == 2 && IsHex() && IsTree()) {
+			else if (NameLength == 2 && IsHex && IsTree) {
 				return ParseFanoutTree();
 			}
 			else {
@@ -132,7 +132,7 @@ internal sealed class NoteParser : CanonicalTreeParser {
 	}
 
 	private int ParseFanoutCell() {
-		if (GetNameLength() == 2 && IsTree()) {
+		if (NameLength == 2 && IsTree) {
 			try {
 				return (RawParseUtils.ParseHexInt4(path[pathOffset + 0]) << 4) | RawParseUtils.ParseHexInt4(path[pathOffset + 1]);
 			}
@@ -145,8 +145,8 @@ internal sealed class NoteParser : CanonicalTreeParser {
 
 	private void StoreNonNote() {
 		ObjectId id = GetEntryObjectId();
-		FileMode fileMode = GetEntryFileMode();
-		byte[] name = new byte[GetNameLength()];
+		FileMode fileMode = EntryFileMode;
+		byte[] name = new byte[NameLength];
 		GetName(name, 0);
 		NonNoteEntry ent = new NonNoteEntry(name, fileMode, id);
 		if (firstNonNote == null) {
@@ -158,19 +158,19 @@ internal sealed class NoteParser : CanonicalTreeParser {
 		lastNonNote = ent;
 	}
 
-	private bool IsTree() {
-		return FileMode.TREE.Equals(mode);
-	}
+	private bool IsTree => FileMode.TREE.Equals(mode);
 
-	private bool IsHex() {
-		try {
-			for (int i = pathOffset; i < pathLen; i++) {
-				RawParseUtils.ParseHexInt4(path[i]);
+	private bool IsHex {
+		get {
+			try {
+				for (int i = pathOffset; i < pathLen; i++) {
+					RawParseUtils.ParseHexInt4(path[i]);
+				}
+				return true;
 			}
-			return true;
-		}
-		catch (System.IndexOutOfRangeException fail) {
-			return false;
+			catch (System.IndexOutOfRangeException fail) {
+				return false;
+			}
 		}
 	}
 }

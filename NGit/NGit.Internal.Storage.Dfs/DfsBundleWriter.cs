@@ -34,9 +34,9 @@ public class DfsBundleWriter {
 	 */
 	public static void WriteEntireRepositoryAsBundle(ProgressMonitor pm, OutputStream os, DfsRepository db) {
 		BundleWriter bw = new BundleWriter(db);
-		db.GetRefDatabase().GetRefs().ForEach(new ConsumerLambda<Ref>((arg0) => bw.Include(arg0)));
+		db.RefDatabase.GetRefs().ForEach(new ConsumerLambda<Ref>((arg0) => bw.Include(arg0)));
 		List<CachedPack> packs = new ArrayList<CachedPack>();
-		foreach (DfsPackFile p in db.GetObjectDatabase().GetPacks()) {
+		foreach (DfsPackFile p in db.ObjectDatabase.Packs) {
 			packs.Add(new DfsCachedPack(p));
 		}
 		bw.AddObjectsAsIs(packs);

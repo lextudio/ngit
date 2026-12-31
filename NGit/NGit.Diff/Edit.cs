@@ -119,63 +119,49 @@ public class Edit {
 	 * @return {@code true} if the edit is empty (lengths of both a and b is
 	 *         zero)
 	 */
-	public bool IsEmpty() {
-		return beginA == endA && beginB == endB;
-	}
+	public bool IsEmpty => beginA == endA && beginB == endB;
 
 	/*
 	 * Get start point in sequence A
 	 *
 	 * @return start point in sequence A
 	 */
-	public int GetBeginA() {
-		return beginA;
-	}
+	public int BeginA => beginA;
 
 	/*
 	 * Get end point in sequence A
 	 *
 	 * @return end point in sequence A
 	 */
-	public int GetEndA() {
-		return endA;
-	}
+	public int EndA => endA;
 
 	/*
 	 * Get start point in sequence B
 	 *
 	 * @return start point in sequence B
 	 */
-	public int GetBeginB() {
-		return beginB;
-	}
+	public int BeginB => beginB;
 
 	/*
 	 * Get end point in sequence B
 	 *
 	 * @return end point in sequence B
 	 */
-	public int GetEndB() {
-		return endB;
-	}
+	public int EndB => endB;
 
 	/*
 	 * Get length of the region in A
 	 *
 	 * @return length of the region in A
 	 */
-	public int GetLengthA() {
-		return endA - beginA;
-	}
+	public int LengthA => endA - beginA;
 
 	/*
 	 * Get length of the region in B
 	 *
 	 * @return return length of the region in B
 	 */
-	public int GetLengthB() {
-		return endB - beginB;
-	}
+	public int LengthB => endB - beginB;
 
 	/*
 	 * Move the edit region by the specified amount.

@@ -31,9 +31,7 @@ internal sealed class UInt24Array {
 		this.size = data.Length / ENTRY_SZ;
 	}
 
-	internal bool IsEmpty() {
-		return size == 0;
-	}
+	internal bool IsEmpty => size == 0;
 
 	internal int Size() {
 		return size;
@@ -92,7 +90,5 @@ internal sealed class UInt24Array {
 		return -1;
 	}
 
-	internal int GetLastValue() {
-		return Get(size - 1);
-	}
+	internal int LastValue => Get(size - 1);
 }

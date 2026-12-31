@@ -102,9 +102,7 @@ public class RefList<T> : Iterable<Ref> where T : Ref {
 	 *
 	 * @return true if the size of this list is 0.
 	 */
-	public bool IsEmpty() {
-		return cnt == 0;
-	}
+	public bool IsEmpty => cnt == 0;
 
 	/*
 	 * Locate an entry by name.
@@ -271,7 +269,7 @@ public class RefList<T> : Iterable<Ref> where T : Ref {
 	 * @return copy of this list, after performing the addition or replacement.
 	 */
 	public RefList<T> Put(T @ref) {
-		int idx = Find(@ref.GetName());
+		int idx = Find(@ref.Name);
 		if (0 <= idx) {
 			return Set(idx, @ref);
 		}

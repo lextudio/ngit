@@ -217,19 +217,21 @@ public class ObjectChecker {
 		 *
 		 * @return camelCaseVersion of the name.
 		 */
-		public virtual string GetMessageId() {
-			string n = Name();
-			StringBuilder r = new StringBuilder(n.Length);
-			for (int i = 0; i < n.Length; i++) {
-				char c = n[i];
-				if (c != '_') {
-					r.Append(StringUtils.ToLowerCase(c));
+		public virtual string MessageId {
+			get {
+				string n = Name();
+				StringBuilder r = new StringBuilder(n.Length);
+				for (int i = 0; i < n.Length; i++) {
+					char c = n[i];
+					if (c != '_') {
+						r.Append(StringUtils.ToLowerCase(c));
+					}
+					else {
+						r.Append(n[++i]);
+					}
 				}
-				else {
-					r.Append(n[++i]);
-				}
+				return r.ToString();
 			}
-			return r.ToString();
 		}
 	}
 
@@ -671,7 +673,7 @@ public class ObjectChecker {
 				thisMode <<= 3;
 				thisMode += (sbyte)c - '0';
 			}
-			if (FileMode.FromBits(thisMode).GetObjectType() == Constants.OBJ_BAD) {
+			if (FileMode.FromBits(thisMode).ObjectType == Constants.OBJ_BAD) {
 				throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().corruptObjectInvalidMode2, Integer.ValueOf(thisMode)));
 			}
 			int thisNameB = ptr;
@@ -1237,9 +1239,7 @@ public class ObjectChecker {
 	 *
 	 * @since 4.7.5
 	 */
-	public virtual List<GitmoduleEntry> GetGitsubmodules() {
-		return gitsubmodules;
-	}
+	public virtual List<GitmoduleEntry> Gitsubmodules => gitsubmodules;
 
 	/*
 	 * Reset the invocation-specific state from this instance. Specifically this

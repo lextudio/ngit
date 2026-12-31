@@ -45,7 +45,7 @@ public class BitmappedObjectReachabilityChecker : ObjectReachabilityChecker {
 	public virtual Optional<RevObject> AreAllReachable(Collection<RevObject> targets, Stream<RevObject> starters) {
 		try {
 			List<RevObject> remainingTargets = new ArrayList<RevObject>(targets);
-			BitmapWalker bitmapWalker = new BitmapWalker(walk, walk.GetObjectReader().GetBitmapIndex(), null);
+			BitmapWalker bitmapWalker = new BitmapWalker(walk, walk.ObjectReader.BitmapIndex, null);
 			Iterator<RevObject> starterIt = starters.Iterator();
 			BitmapIndex.BitmapBuilder seen = null;
 			while (starterIt.HasNext()) {

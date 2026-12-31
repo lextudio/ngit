@@ -97,7 +97,7 @@ public class ReflogWriter {
 	 *             if an IO error occurred
 	 */
 	public virtual ReflogWriter Log(string refName, ReflogEntry entry) {
-		return Log(refName, entry.GetOldId(), entry.GetNewId(), entry.GetWho(), entry.GetComment());
+		return Log(refName, entry.OldId, entry.NewId, entry.Who, entry.Comment);
 	}
 
 	/*
@@ -136,23 +136,23 @@ public class ReflogWriter {
 	 *             if an IO error occurred
 	 */
 	public virtual ReflogWriter Log(RefUpdate update, string msg, bool deref) {
-		ObjectId oldId = update.GetOldObjectId();
-		ObjectId newId = update.GetNewObjectId();
-		Ref @ref = update.GetRef();
-		PersonIdent ident = update.GetRefLogIdent();
+		ObjectId oldId = update.OldObjectId;
+		ObjectId newId = update.NewObjectId;
+		Ref @ref = update.Ref;
+		PersonIdent ident = update.RefLogIdent;
 		if (ident == null) {
-			ident = new PersonIdent(refdb.GetRepository());
+			ident = new PersonIdent(refdb.Repository);
 		}
 		else {
 			ident = new PersonIdent(ident);
 		}
 		byte[] rec = Encode(oldId, newId, ident, msg);
-		if (deref && @ref.IsSymbolic()) {
-			Log(@ref.GetName(), rec);
-			Log(@ref.GetLeaf().GetName(), rec);
+		if (deref && @ref.IsSymbolic) {
+			Log(@ref.Name, rec);
+			Log(@ref.Leaf.Name, rec);
 		}
 		else {
-			Log(@ref.GetName(), rec);
+			Log(@ref.Name, rec);
 		}
 		return this;
 	}
@@ -221,10 +221,10 @@ public class ReflogWriter {
 		if (!write) {
 			return this;
 		}
-		WriteConfig wc = refdb.GetRepository().GetConfig().Get<WriteConfig>(WriteConfig.KEY);
+		WriteConfig wc = refdb.Repository.GetConfig().Get<WriteConfig>(WriteConfig.KEY);
 		using (FileOutputStream @out = GetFileOutputStream(log))
 		{
-			if (wc.GetFSyncRefFiles()) {
+			if (wc.FSyncRefFiles) {
 				FileChannel fc = @out.GetChannel();
 				ByteBuffer buf = ByteBuffer.Wrap(rec);
 				while (0 < buf.Remaining()) {
@@ -240,8 +240,8 @@ public class ReflogWriter {
 	}
 
 	private bool ShouldAutoCreateLog(string refName) {
-		Repository repo = refdb.GetRepository();
-		CoreConfig.LogRefUpdates value = repo.IsBare() ? CoreConfig.LogRefUpdates.FALSE : CoreConfig.LogRefUpdates.TRUE;
+		Repository repo = refdb.Repository;
+		CoreConfig.LogRefUpdates value = repo.IsBare ? CoreConfig.LogRefUpdates.FALSE : CoreConfig.LogRefUpdates.TRUE;
 		value = repo.GetConfig().GetEnum<CoreConfig.LogRefUpdates>(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_LOGALLREFUPDATES, value);
 		if (value != null) {
 			switch (value.Ordinal()) {

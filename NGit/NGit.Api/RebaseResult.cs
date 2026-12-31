@@ -25,9 +25,7 @@ public class RebaseResult {
 			internal Status_1() {
 			}
 
-			public override bool IsSuccessful() {
-				return true;
-			}
+			public override bool IsSuccessful => true;
 		}
 
 		/*
@@ -39,9 +37,7 @@ public class RebaseResult {
 			internal Status_2() {
 			}
 
-			public override bool IsSuccessful() {
-				return false;
-			}
+			public override bool IsSuccessful => false;
 		}
 
 		/*
@@ -53,9 +49,7 @@ public class RebaseResult {
 			internal Status_3() {
 			}
 
-			public override bool IsSuccessful() {
-				return false;
-			}
+			public override bool IsSuccessful => false;
 		}
 
 		/*
@@ -67,9 +61,7 @@ public class RebaseResult {
 			internal Status_4() {
 			}
 
-			public override bool IsSuccessful() {
-				return false;
-			}
+			public override bool IsSuccessful => false;
 		}
 
 		/*
@@ -83,9 +75,7 @@ public class RebaseResult {
 			internal Status_5() {
 			}
 
-			public override bool IsSuccessful() {
-				return false;
-			}
+			public override bool IsSuccessful => false;
 		}
 
 		/*
@@ -97,9 +87,7 @@ public class RebaseResult {
 			internal Status_6() {
 			}
 
-			public override bool IsSuccessful() {
-				return false;
-			}
+			public override bool IsSuccessful => false;
 		}
 
 		/*
@@ -114,9 +102,7 @@ public class RebaseResult {
 			internal Status_7() {
 			}
 
-			public override bool IsSuccessful() {
-				return false;
-			}
+			public override bool IsSuccessful => false;
 		}
 
 		/*
@@ -128,9 +114,7 @@ public class RebaseResult {
 			internal Status_8() {
 			}
 
-			public override bool IsSuccessful() {
-				return true;
-			}
+			public override bool IsSuccessful => true;
 		}
 
 		/*
@@ -142,9 +126,7 @@ public class RebaseResult {
 			internal Status_9() {
 			}
 
-			public override bool IsSuccessful() {
-				return true;
-			}
+			public override bool IsSuccessful => true;
 		}
 
 		/*
@@ -156,9 +138,7 @@ public class RebaseResult {
 			internal Status_10() {
 			}
 
-			public override bool IsSuccessful() {
-				return false;
-			}
+			public override bool IsSuccessful => false;
 		}
 
 		/*
@@ -172,9 +152,7 @@ public class RebaseResult {
 			internal Status_11() {
 			}
 
-			public override bool IsSuccessful() {
-				return false;
-			}
+			public override bool IsSuccessful => false;
 		}
 
 		/*
@@ -187,9 +165,7 @@ public class RebaseResult {
 			internal Status_12() {
 			}
 
-			public override bool IsSuccessful() {
-				return true;
-			}
+			public override bool IsSuccessful => true;
 		}
 
 		/*
@@ -214,7 +190,7 @@ public class RebaseResult {
 		 *
 		 * @return whether the status indicates a successful result
 		 */
-		public abstract bool IsSuccessful();
+		public abstract bool IsSuccessful { get; }
 	}
 
 	internal static readonly RebaseResult OK_RESULT = new RebaseResult(RebaseResult.Status.OK);
@@ -322,9 +298,7 @@ public class RebaseResult {
 	 *         {@link org.eclipse.jgit.api.RebaseResult.Status#STOPPED},
 	 *         otherwise <code>null</code>
 	 */
-	public virtual RevCommit GetCurrentCommit() {
-		return currentCommit;
-	}
+	public virtual RevCommit CurrentCommit => currentCommit;
 
 	/*
 	 * Get the list of paths causing this rebase to fail
@@ -335,9 +309,7 @@ public class RebaseResult {
 	 *         {@link org.eclipse.jgit.api.RebaseResult.Status#FAILED},
 	 *         otherwise <code>null</code>
 	 */
-	public virtual Map<string, ResolveMerger.MergeFailureReason> GetFailingPaths() {
-		return failingPaths;
-	}
+	public virtual Map<string, ResolveMerger.MergeFailureReason> FailingPaths => failingPaths;
 
 	/*
 	 * Get the list of conflicts

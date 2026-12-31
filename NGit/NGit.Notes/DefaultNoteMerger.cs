@@ -38,14 +38,14 @@ public class DefaultNoteMerger : NoteMerger {
 		if (theirs == null) {
 			return ours;
 		}
-		if (ours.GetData().Equals(theirs.GetData())) {
+		if (ours.Data.Equals(theirs.Data)) {
 			return ours;
 		}
-		ObjectLoader lo = reader.Open(ours.GetData());
-		ObjectLoader lt = reader.Open(theirs.GetData());
+		ObjectLoader lo = reader.Open(ours.Data);
+		ObjectLoader lt = reader.Open(theirs.Data);
 		using (UnionInputStream union = new UnionInputStream(lo.OpenStream(), lt.OpenStream()))
 		{
-			ObjectId noteData = inserter.Insert(Constants.OBJ_BLOB, lo.GetSize() + lt.GetSize(), union);
+			ObjectId noteData = inserter.Insert(Constants.OBJ_BLOB, lo.Size + lt.Size, union);
 			return new Note(ours, noteData);
 		}
 	}

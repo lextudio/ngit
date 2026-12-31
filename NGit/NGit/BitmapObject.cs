@@ -22,12 +22,12 @@ public abstract class BitmapObject {
 	 *
 	 * @return object type
 	 */
-	public abstract int GetType();
+	public abstract int Type { get; }
 
 	/*
 	 * Get the name of this object.
 	 *
 	 * @return unique hash of this object.
 	 */
-	public abstract ObjectId GetObjectId();
+	public abstract global::NGit.ObjectId ObjectId { get; }
 }

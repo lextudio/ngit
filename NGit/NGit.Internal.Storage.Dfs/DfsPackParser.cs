@@ -158,9 +158,7 @@ public class DfsPackParser : PackParser {
 	 *
 	 * @return description of the imported pack, if one was made.
 	 */
-	public virtual DfsPackDescription GetPackDescription() {
-		return packDsc;
-	}
+	public virtual DfsPackDescription PackDescription => packDsc;
 
 	protected internal override void OnPackHeader(long objectCount) {
 		if (objectCount == 0) {
@@ -173,10 +171,10 @@ public class DfsPackParser : PackParser {
 		packKey = packDsc.GetStreamKey(PackExt.PACK);
 		int size = @out.BlockSize();
 		if (size <= 0) {
-			size = blockCache.GetBlockSize();
+			size = blockCache.BlockSize;
 		}
-		else if (size < blockCache.GetBlockSize()) {
-			size = (blockCache.GetBlockSize() / size) * size;
+		else if (size < blockCache.BlockSize) {
+			size = (blockCache.BlockSize / size) * size;
 		}
 		blockSize = size;
 		currBuf = new byte[blockSize];
@@ -187,7 +185,7 @@ public class DfsPackParser : PackParser {
 	}
 
 	protected internal override void OnEndWholeObject(PackedObjectInfo info) {
-		info.SetCRC((int)crc.GetValue());
+		info.CRC = (int)crc.GetValue();
 	}
 
 	protected internal override void OnBeginOfsDelta(long streamPosition, long baseStreamPosition, long inflatedSize) {
@@ -200,7 +198,7 @@ public class DfsPackParser : PackParser {
 
 	protected internal override PackParser.UnresolvedDelta OnEndDelta() {
 		PackParser.UnresolvedDelta delta = new PackParser.UnresolvedDelta();
-		delta.SetCRC((int)crc.GetValue());
+		delta.CRC = (int)crc.GetValue();
 		return delta;
 	}
 
@@ -267,13 +265,13 @@ public class DfsPackParser : PackParser {
 	}
 
 	protected internal override PackParser.ObjectTypeAndSize SeekDatabase(PackedObjectInfo obj, PackParser.ObjectTypeAndSize info) {
-		readPos = obj.GetOffset();
+		readPos = obj.Offset;
 		crc.Reset();
 		return ReadObjectHeader(info);
 	}
 
 	protected internal override PackParser.ObjectTypeAndSize SeekDatabase(PackParser.UnresolvedDelta delta, PackParser.ObjectTypeAndSize info) {
-		readPos = delta.GetOffset();
+		readPos = delta.Offset;
 		crc.Reset();
 		return ReadObjectHeader(info);
 	}
@@ -338,7 +336,7 @@ public class DfsPackParser : PackParser {
 	}
 
 	protected internal override bool OnAppendBase(int typeCode, byte[] data, PackedObjectInfo info) {
-		info.SetOffset(packEnd);
+		info.Offset = packEnd;
 		byte[] buf = Buffer();
 		int sz = data.Length;
 		int len = 0;
@@ -367,7 +365,7 @@ public class DfsPackParser : PackParser {
 			crc.Update(buf, 0, len);
 			Buffer(buf, 0, len);
 		}
-		info.SetCRC((int)crc.GetValue());
+		info.CRC = (int)crc.GetValue();
 		return true;
 	}
 

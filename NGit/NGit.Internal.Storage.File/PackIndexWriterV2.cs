@@ -45,7 +45,7 @@ internal class PackIndexWriterV2 : BasePackIndexWriter {
 
 	private void WriteCRCs() {
 		foreach (PackedObjectInfo oe in entries) {
-			NB.EncodeInt32(tmp, 0, oe.GetCRC());
+			NB.EncodeInt32(tmp, 0, oe.CRC);
 			@out.Write(tmp, 0, 4);
 		}
 	}
@@ -53,7 +53,7 @@ internal class PackIndexWriterV2 : BasePackIndexWriter {
 	private void WriteOffset32() {
 		int o64 = 0;
 		foreach (PackedObjectInfo oe in entries) {
-			long o = oe.GetOffset();
+			long o = oe.Offset;
 			if (o <= MAX_OFFSET_32) {
 				NB.EncodeInt32(tmp, 0, (int)o);
 			}
@@ -66,7 +66,7 @@ internal class PackIndexWriterV2 : BasePackIndexWriter {
 
 	private void WriteOffset64() {
 		foreach (PackedObjectInfo oe in entries) {
-			long o = oe.GetOffset();
+			long o = oe.Offset;
 			if (MAX_OFFSET_32 < o) {
 				NB.EncodeInt64(tmp, 0, o);
 				@out.Write(tmp, 0, 8);

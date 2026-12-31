@@ -44,7 +44,7 @@ public class OpenSshSigningKeyDatabase : CachingSigningKeyDatabase {
 	private HashMap<Path, OpenSshKrl> revocations;
 
 	public virtual bool IsRevoked(Repository repository, GpgConfig config, PublicKey key) {
-		string fileName = config.GetSshRevocationFile();
+		string fileName = config.SshRevocationFile;
 		if (StringUtils.IsEmptyOrNull(fileName)) {
 			return false;
 		}
@@ -57,7 +57,7 @@ public class OpenSshSigningKeyDatabase : CachingSigningKeyDatabase {
 	}
 
 	public virtual string IsAllowed(Repository repository, GpgConfig config, PublicKey key, string @namespace, PersonIdent ident) {
-		string fileName = config.GetSshAllowedSignersFile();
+		string fileName = config.SshAllowedSignersFile;
 		if (StringUtils.IsEmptyOrNull(fileName)) {
 			// No file configured. Git would error out.
 			return null;
@@ -69,7 +69,7 @@ public class OpenSshSigningKeyDatabase : CachingSigningKeyDatabase {
 		}
 		Instant gitTime = null;
 		if (ident != null) {
-			gitTime = ident.GetWhenAsInstant();
+			gitTime = ident.WhenAsInstant;
 		}
 		return allowed.IsAllowed(key, @namespace, null, gitTime);
 	}
@@ -82,20 +82,21 @@ public class OpenSshSigningKeyDatabase : CachingSigningKeyDatabase {
 		else {
 			file = new File(fileName);
 			if (!file.IsAbsolute()) {
-				file = new File(repository.GetWorkTree(), fileName);
+				file = new File(repository.WorkTree, fileName);
 			}
 		}
 		return file.GetCanonicalFile();
 	}
 
-	public virtual int GetCacheSize() {
-		return cacheSize.Get();
-	}
-
-	public virtual void SetCacheSize(int size) {
-		if (size > 0) {
-			cacheSize.Set(size);
-			PruneCache(size);
+	public virtual int CacheSize {
+		get {
+			return cacheSize.Get();
+		}
+		set {
+			if (value > 0) {
+				cacheSize.Set(value);
+				PruneCache(value);
+			}
 		}
 	}
 

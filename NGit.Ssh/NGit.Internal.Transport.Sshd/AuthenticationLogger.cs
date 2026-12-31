@@ -141,9 +141,7 @@ public class AuthenticationLogger {
 	 *
 	 * @return the messages as an unmodifiable list
 	 */
-	public virtual List<string> GetLog() {
-		return Collections.UnmodifiableList<string>(messages);
-	}
+	public virtual List<string> Log => Collections.UnmodifiableList<string>(messages);
 
 	/*
 	 * Drops all previously recorded log messages.

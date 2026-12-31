@@ -41,9 +41,7 @@ public class RefLeaseSpec {
 	 *
 	 * @return name of ref to check.
 	 */
-	public virtual string GetRef() {
-		return @ref;
-	}
+	public virtual string Ref => @ref;
 
 	/*
 	 * Get the expected value of the ref, in the form
@@ -51,15 +49,13 @@ public class RefLeaseSpec {
 	 *
 	 * @return expected ref value.
 	 */
-	public virtual string GetExpected() {
-		return expected;
-	}
+	public virtual string Expected => expected;
 
 	public override string ToString() {
 		StringBuilder r = new StringBuilder();
-		r.Append(GetRef());
+		r.Append(Ref);
 		r.Append(':');
-		r.Append(GetExpected());
+		r.Append(Expected);
 		return r.ToString();
 	}
 }

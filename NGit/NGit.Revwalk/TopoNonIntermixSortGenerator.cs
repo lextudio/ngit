@@ -45,7 +45,7 @@ internal class TopoNonIntermixSortGenerator : Generator {
 				break;
 			}
 			if ((c.flags & TOPO_QUEUED) == 0) {
-				foreach (RevCommit p in c.GetParents()) {
+				foreach (RevCommit p in c.Parents) {
 					p.inDegree++;
 					if (firstParent) {
 						break;
@@ -83,7 +83,7 @@ internal class TopoNonIntermixSortGenerator : Generator {
 				//
 				continue;
 			}
-			foreach (RevCommit p in c.GetParents()) {
+			foreach (RevCommit p in c.Parents) {
 				if (--p.inDegree == 0 && (p.flags & TOPO_QUEUED) != 0) {
 					// The parent has no unproduced interesting children. unpop
 					// the parent so it goes right behind this child. This means

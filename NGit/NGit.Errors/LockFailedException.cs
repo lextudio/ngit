@@ -16,7 +16,7 @@ using JGitText = NGit.Internal.JGitText;
  * An exception occurring when a file cannot be locked
  */
 public class LockFailedException : System.IO.IOException {
-	private File file;
+	private global::Sharpen.File file;
 
 	/*
 	 * Constructor for LockFailedException
@@ -30,7 +30,7 @@ public class LockFailedException : System.IO.IOException {
 	 *            {@link java.lang.Throwable#getCause()}
 	 * @since 4.1
 	 */
-	public LockFailedException(File file, string message, System.Exception cause) : base(message, cause) {
+	public LockFailedException(global::Sharpen.File file, string message, System.Exception cause) : base(message, cause) {
 		this.file = file;
 	}
 
@@ -42,7 +42,7 @@ public class LockFailedException : System.IO.IOException {
 	 * @param message
 	 *            exception message
 	 */
-	public LockFailedException(File file, string message) : base(message) {
+	public LockFailedException(global::Sharpen.File file, string message) : base(message) {
 		this.file = file;
 	}
 
@@ -52,7 +52,7 @@ public class LockFailedException : System.IO.IOException {
 	 * @param file
 	 *            file that could not be locked
 	 */
-	public LockFailedException(File file) : this(file, MessageFormat.Format(JGitText.Get().cannotLock, file)) {
+	public LockFailedException(global::Sharpen.File file) : this(file, MessageFormat.Format(JGitText.Get().cannotLock, file)) {
 	}
 
 	/*
@@ -60,7 +60,5 @@ public class LockFailedException : System.IO.IOException {
 	 *
 	 * @return file
 	 */
-	public virtual File GetFile() {
-		return file;
-	}
+	public virtual global::Sharpen.File File => file;
 }

@@ -102,13 +102,13 @@ public class PlotCommit : RevCommit {
 			children = new PlotCommit[] { c };
 			break;
 		case 1:
-			if (!c.GetId().Equals(children[0].GetId())) {
+			if (!c.Id.Equals(children[0].Id)) {
 				children = new PlotCommit[] { children[0], c };
 			}
 			break;
 		default:
 			foreach (PlotCommit pc in children) {
-				if (c.GetId().Equals(pc.GetId())) {
+				if (c.Id.Equals(pc.Id)) {
 					return;
 				}
 			}
@@ -125,9 +125,7 @@ public class PlotCommit : RevCommit {
 	 *
 	 * @return number of children; always a positive value but can be 0.
 	 */
-	public int GetChildCount() {
-		return children.Length;
-	}
+	public int ChildCount => children.Length;
 
 	/*
 	 * Get the nth child from this commit's child list.
@@ -164,9 +162,7 @@ public class PlotCommit : RevCommit {
 	 *
 	 * @return number of refs; always a positive value but can be 0.
 	 */
-	public int GetRefCount() {
-		return refs.Length;
-	}
+	public int RefCount => refs.Length;
 
 	/*
 	 * Get the nth Ref from this commit's ref list.
@@ -187,9 +183,7 @@ public class PlotCommit : RevCommit {
 	 *
 	 * @return the assigned lane for this commit.
 	 */
-	public PlotLane GetLane() {
-		return lane;
-	}
+	public PlotLane Lane => lane;
 
 	public override void Reset() {
 		forkingOffLanes = NO_LANES;

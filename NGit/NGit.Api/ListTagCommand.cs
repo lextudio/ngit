@@ -14,7 +14,6 @@ using AnyObjectId = NGit.AnyObjectId;
 using Constants = NGit.Constants;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using Ref = NGit.Ref;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
@@ -35,7 +34,7 @@ public class ListTagCommand : GitCommand<List<Ref>> {
 	 * @param repo
 	 *            a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	protected internal ListTagCommand(Repository repo) : base(repo) {
+	protected internal ListTagCommand(global::NGit.Repository repo) : base(repo) {
 		rw = new RevWalk(repo);
 	}
 
@@ -64,11 +63,11 @@ public class ListTagCommand : GitCommand<List<Ref>> {
 		CheckCallable();
 		List<Ref> tags;
 		try {
-			List<Ref> refList = repo.GetRefDatabase().GetRefsByPrefix(Constants.R_TAGS);
+			List<Ref> refList = repo.RefDatabase.GetRefsByPrefix(Constants.R_TAGS);
 			if (commit != null) {
 				// if body is retained #getMergedInto needs to access data not
 				// available in commit graph which is slower
-				rw.SetRetainBody(false);
+				rw.RetainBody = false;
 				tags = rw.GetMergedInto(commit, refList);
 			}
 			else {
@@ -81,7 +80,7 @@ public class ListTagCommand : GitCommand<List<Ref>> {
 		finally {
 			rw.Close();
 		}
-		Collections.Sort<Ref>(tags, new ComparatorLambda<Ref>((o1, o2) => o1.GetName().CompareToOrdinal(o2.GetName())));
+		Collections.Sort<Ref>(tags, new ComparatorLambda<Ref>((o1, o2) => o1.Name.CompareToOrdinal(o2.Name)));
 		SetCallable(false);
 		return tags;
 	}

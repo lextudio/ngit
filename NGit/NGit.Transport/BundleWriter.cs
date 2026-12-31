@@ -132,12 +132,12 @@ public class BundleWriter {
 	 *            the ref to include.
 	 */
 	public virtual void Include(Ref r) {
-		Include(r.GetName(), r.GetObjectId());
-		if (r.GetPeeledObjectId() != null) {
-			tagTargets.Add(r.GetPeeledObjectId());
+		Include(r.Name, r.ObjectId);
+		if (r.PeeledObjectId != null) {
+			tagTargets.Add(r.PeeledObjectId);
 		}
-		else if (r.GetObjectId() != null && r.GetName().StartsWithOrdinal(Constants.R_HEADS)) {
-			tagTargets.Add(r.GetObjectId());
+		else if (r.ObjectId != null && r.Name.StartsWithOrdinal(Constants.R_HEADS)) {
+			tagTargets.Add(r.ObjectId);
 		}
 	}
 
@@ -200,19 +200,19 @@ public class BundleWriter {
 		{
 			packWriter.SetObjectCountCallback(callback);
 			packWriter.SetIndexDisabled(true);
-			packWriter.SetDeltaBaseAsOffset(true);
-			packWriter.SetReuseValidatingObjects(false);
+			packWriter.IsDeltaBaseAsOffset = true;
+			packWriter.IsReuseValidatingObjects = false;
 			if (cachedPacks.IsEmpty()) {
 				HashSet<ObjectId> inc = new HashSet<ObjectId>();
 				HashSet<ObjectId> exc = new HashSet<ObjectId>();
 				inc.AddAll(include.Values());
 				foreach (RevCommit r in assume) {
-					exc.Add(r.GetId());
+					exc.Add(r.Id);
 				}
 				if (exc.IsEmpty()) {
 					packWriter.SetTagTargets(tagTargets);
 				}
-				packWriter.SetThin(!exc.IsEmpty());
+				packWriter.IsThin = !exc.IsEmpty();
 				packWriter.PreparePack(monitor, inc, exc);
 			}
 			else {
@@ -225,9 +225,9 @@ public class BundleWriter {
 			foreach (RevCommit a in assume) {
 				w.Write('-');
 				a.CopyTo(tmp, w);
-				if (a.GetRawBuffer() != null) {
+				if (a.RawBuffer != null) {
 					w.Write(' ');
-					w.Write(a.GetShortMessage());
+					w.Write(a.ShortMessage);
 				}
 				w.Write('\n');
 			}

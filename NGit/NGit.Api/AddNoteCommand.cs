@@ -20,7 +20,6 @@ using ObjectInserter = NGit.ObjectInserter;
 using PersonIdent = NGit.PersonIdent;
 using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -44,7 +43,7 @@ public class AddNoteCommand : GitCommand<Note> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal AddNoteCommand(Repository repo) : base(repo) {
+	protected internal AddNoteCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	public override Note Call() {
@@ -58,8 +57,8 @@ public class AddNoteCommand : GitCommand<Note> {
 				Ref @ref = repo.FindRef(notesRef);
 				// if we have a notes ref, use it
 				if (@ref != null) {
-					notesCommit = walk.ParseCommit(@ref.GetObjectId());
-					map = NoteMap.Read(walk.GetObjectReader(), notesCommit);
+					notesCommit = walk.ParseCommit(@ref.ObjectId);
+					map = NoteMap.Read(walk.ObjectReader, notesCommit);
 				}
 				map.Set(id, message, inserter);
 				CommitNoteMap(repo, notesRef, walk, map, notesCommit, inserter, "Notes added by 'git notes add'");
@@ -99,13 +98,13 @@ public class AddNoteCommand : GitCommand<Note> {
 		return this;
 	}
 
-	internal static void CommitNoteMap(Repository r, string @ref, RevWalk walk, NoteMap map, RevCommit notesCommit, ObjectInserter inserter, string msg) {
+	internal static void CommitNoteMap(global::NGit.Repository r, string @ref, RevWalk walk, NoteMap map, RevCommit notesCommit, ObjectInserter inserter, string msg) {
 		// commit the note
 		CommitBuilder builder = new CommitBuilder();
 		builder.SetTreeId(map.WriteTree(inserter));
-		builder.SetAuthor(new PersonIdent(r));
-		builder.SetCommitter(builder.GetAuthor());
-		builder.SetMessage(msg);
+		builder.Author = new PersonIdent(r);
+		builder.Committer = builder.Author;
+		builder.Message = msg;
 		if (notesCommit != null) {
 			builder.SetParentIds(notesCommit);
 		}

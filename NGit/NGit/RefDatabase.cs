@@ -426,7 +426,7 @@ public abstract class RefDatabase {
 	public virtual List<Ref> GetRefsByPrefixWithExclusions(string include, Set<string> excludes) {
 		Stream<Ref> refs = GetRefs(include).Values().Stream();
 		foreach (string exclude in excludes) {
-			refs = refs.Filter(new PredicateLambda<Ref>((r) => !r.GetName().StartsWithOrdinal(exclude)));
+			refs = refs.Filter(new PredicateLambda<Ref>((r) => !r.Name.StartsWithOrdinal(exclude)));
 		}
 		return Collections.UnmodifiableList<Ref>(refs.Collect<List<Ref>, object>(Collectors.ToList<Ref>()));
 	}
@@ -474,7 +474,7 @@ public abstract class RefDatabase {
 	 * @since 5.4
 	 */
 	public virtual Set<Ref> GetTipsWithSha1(ObjectId id) {
-		return GetRefs().Stream().Filter(new PredicateLambda<Ref>((r) => id.Equals(r.GetObjectId()) || id.Equals(r.GetPeeledObjectId()))).Collect<Set<Ref>, object>(Collectors.ToSet<Ref>());
+		return GetRefs().Stream().Filter(new PredicateLambda<Ref>((r) => id.Equals(r.ObjectId) || id.Equals(r.PeeledObjectId))).Collect<Set<Ref>, object>(Collectors.ToSet<Ref>());
 	}
 
 	/*

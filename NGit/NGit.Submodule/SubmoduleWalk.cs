@@ -24,10 +24,8 @@ using FS = NGit.Util.FS;
 using FileBasedConfig = NGit.Storage.File.FileBasedConfig;
 using FileMode = NGit.FileMode;
 using JGitText = NGit.Internal.JGitText;
-using ObjectId = NGit.ObjectId;
 using PathFilter = NGit.Treewalk.Filter.PathFilter;
 using Ref = NGit.Ref;
-using Repository = NGit.Repository;
 using RepositoryBuilder = NGit.RepositoryBuilder;
 using RepositoryBuilderFactory = NGit.RepositoryBuilderFactory;
 using RepositoryNotFoundException = NGit.Errors.RepositoryNotFoundException;
@@ -89,7 +87,7 @@ public class SubmoduleWalk : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public static SubmoduleWalk ForIndex(Repository repository) {
+	public static SubmoduleWalk ForIndex(global::NGit.Repository repository) {
 		SubmoduleWalk generator = new SubmoduleWalk(repository);
 		try {
 			DirCache index = repository.ReadDirCache();
@@ -118,7 +116,7 @@ public class SubmoduleWalk : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public static SubmoduleWalk ForPath(Repository repository, AnyObjectId treeId, string path) {
+	public static SubmoduleWalk ForPath(global::NGit.Repository repository, AnyObjectId treeId, string path) {
 		SubmoduleWalk generator = new SubmoduleWalk(repository);
 		try {
 			generator.SetTree(treeId);
@@ -155,7 +153,7 @@ public class SubmoduleWalk : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public static SubmoduleWalk ForPath(Repository repository, AbstractTreeIterator iterator, string path) {
+	public static SubmoduleWalk ForPath(global::NGit.Repository repository, AbstractTreeIterator iterator, string path) {
 		SubmoduleWalk generator = new SubmoduleWalk(repository);
 		try {
 			generator.SetTree(iterator);
@@ -185,8 +183,8 @@ public class SubmoduleWalk : AutoCloseable {
 	 *            submodule path
 	 * @return directory
 	 */
-	public static File GetSubmoduleDirectory(Repository parent, string path) {
-		return new File(parent.GetWorkTree(), path);
+	public static File GetSubmoduleDirectory(global::NGit.Repository parent, string path) {
+		return new File(parent.WorkTree, path);
 	}
 
 	/*
@@ -200,8 +198,8 @@ public class SubmoduleWalk : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public static Repository GetSubmoduleRepository(Repository parent, string path) {
-		return GetSubmoduleRepository(parent.GetWorkTree(), path, parent.GetFS());
+	public static global::NGit.Repository GetSubmoduleRepository(global::NGit.Repository parent, string path) {
+		return GetSubmoduleRepository(parent.WorkTree, path, parent.FS);
 	}
 
 	/*
@@ -215,7 +213,7 @@ public class SubmoduleWalk : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public static Repository GetSubmoduleRepository(File parent, string path) {
+	public static global::NGit.Repository GetSubmoduleRepository(File parent, string path) {
 		return GetSubmoduleRepository(parent, path, FS.DETECTED);
 	}
 
@@ -234,7 +232,7 @@ public class SubmoduleWalk : AutoCloseable {
 	 *             if an IO error occurred
 	 * @since 4.10
 	 */
-	public static Repository GetSubmoduleRepository(File parent, string path, FS fs) {
+	public static global::NGit.Repository GetSubmoduleRepository(File parent, string path, FS fs) {
 		return GetSubmoduleRepository(parent, path, fs, new RepositoryBuilder());
 	}
 
@@ -257,7 +255,7 @@ public class SubmoduleWalk : AutoCloseable {
 	 *             if an IO error occurred
 	 * @since 5.6
 	 */
-	public static Repository GetSubmoduleRepository(File parent, string path, FS fs, BaseRepositoryBuilder builder) {
+	public static global::NGit.Repository GetSubmoduleRepository(File parent, string path, FS fs, BaseRepositoryBuilder builder) {
 		File subWorkTree = new File(parent, path);
 		if (!subWorkTree.IsDirectory()) {
 			return null;
@@ -288,7 +286,7 @@ public class SubmoduleWalk : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public static string GetSubmoduleRemoteUrl(Repository parent, string url) {
+	public static string GetSubmoduleRemoteUrl(global::NGit.Repository parent, string url) {
 		if (!url.StartsWithOrdinal("./") && !url.StartsWithOrdinal("../")) {
 			return url;
 		}
@@ -296,10 +294,10 @@ public class SubmoduleWalk : AutoCloseable {
 		// Look up remote URL associated wit HEAD ref
 		Ref @ref = parent.ExactRef(Constants.HEAD);
 		if (@ref != null) {
-			if (@ref.IsSymbolic()) {
-				@ref = @ref.GetLeaf();
+			if (@ref.IsSymbolic) {
+				@ref = @ref.Leaf;
 			}
-			remoteName = parent.GetConfig().GetString(ConfigConstants.CONFIG_BRANCH_SECTION, Repository.ShortenRefName(@ref.GetName()), ConfigConstants.CONFIG_KEY_REMOTE);
+			remoteName = parent.GetConfig().GetString(ConfigConstants.CONFIG_BRANCH_SECTION, global::NGit.Repository.ShortenRefName(@ref.Name), ConfigConstants.CONFIG_KEY_REMOTE);
 		}
 		// Fall back to 'origin' if current HEAD ref has no remote URL
 		if (remoteName == null) {
@@ -308,7 +306,7 @@ public class SubmoduleWalk : AutoCloseable {
 		string remoteUrl = parent.GetConfig().GetString(ConfigConstants.CONFIG_REMOTE_SECTION, remoteName, ConfigConstants.CONFIG_KEY_URL);
 		// Fall back to parent repository's working directory if no remote URL
 		if (remoteUrl == null) {
-			remoteUrl = parent.GetWorkTree().GetAbsolutePath();
+			remoteUrl = parent.WorkTree.GetAbsolutePath();
 			// Normalize slashes to '/'
 			if ('\\' == File.separatorChar) {
 				remoteUrl = remoteUrl.Replace('\\', '/');
@@ -344,7 +342,7 @@ public class SubmoduleWalk : AutoCloseable {
 		return remoteUrl + separator + submoduleUrl;
 	}
 
-	private readonly Repository repository;
+	private readonly global::NGit.Repository repository;
 
 	private readonly TreeWalk walk;
 
@@ -368,11 +366,11 @@ public class SubmoduleWalk : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public SubmoduleWalk(Repository repository) {
+	public SubmoduleWalk(global::NGit.Repository repository) {
 		this.repository = repository;
 		repoConfig = repository.GetConfig();
 		walk = new TreeWalk(repository);
-		walk.SetRecursive(true);
+		walk.IsRecursive = true;
 	}
 
 	/*
@@ -428,7 +426,7 @@ public class SubmoduleWalk : AutoCloseable {
 	 */
 	public virtual SubmoduleWalk SetRootTree(AnyObjectId id) {
 		CanonicalTreeParser p = new CanonicalTreeParser();
-		p.Reset(walk.GetObjectReader(), id);
+		p.Reset(walk.ObjectReader, id);
 		rootTree = p;
 		modulesConfig = null;
 		pathToName = null;
@@ -451,8 +449,8 @@ public class SubmoduleWalk : AutoCloseable {
 	 */
 	public virtual SubmoduleWalk LoadModulesConfig() {
 		if (rootTree == null) {
-			File modulesFile = new File(repository.GetWorkTree(), Constants.DOT_GIT_MODULES);
-			FileBasedConfig config = new FileBasedConfig(modulesFile, repository.GetFS());
+			File modulesFile = new File(repository.WorkTree, Constants.DOT_GIT_MODULES);
+			FileBasedConfig config = new FileBasedConfig(modulesFile, repository.FS);
 			config.Load();
 			modulesConfig = config;
 			LoadPathNames();
@@ -468,9 +466,9 @@ public class SubmoduleWalk : AutoCloseable {
 					rootTree.Back(1);
 				}
 				try {
-					configWalk.SetRecursive(false);
+					configWalk.IsRecursive = false;
 					PathFilter filter = PathFilter.Create(Constants.DOT_GIT_MODULES);
-					configWalk.SetFilter(filter);
+					configWalk.Filter = filter;
 					while (configWalk.Next()) {
 						if (filter.IsDone(configWalk)) {
 							modulesConfig = new BlobBasedConfig(null, repository, configWalk.GetObjectId(0));
@@ -517,11 +515,11 @@ public class SubmoduleWalk : AutoCloseable {
 	 *             if a corrupt object was found
 	 * @since 3.6
 	 */
-	public static bool ContainsGitModulesFile(Repository repository) {
-		if (repository.IsBare()) {
+	public static bool ContainsGitModulesFile(global::NGit.Repository repository) {
+		if (repository.IsBare) {
 			return false;
 		}
-		File modulesFile = new File(repository.GetWorkTree(), Constants.DOT_GIT_MODULES);
+		File modulesFile = new File(repository.WorkTree, Constants.DOT_GIT_MODULES);
 		return modulesFile.Exists();
 	}
 
@@ -544,7 +542,7 @@ public class SubmoduleWalk : AutoCloseable {
 	 * @return this generator
 	 */
 	public virtual SubmoduleWalk SetFilter(TreeFilter filter) {
-		walk.SetFilter(filter);
+		walk.Filter = filter;
 		return this;
 	}
 
@@ -599,9 +597,7 @@ public class SubmoduleWalk : AutoCloseable {
 	 *
 	 * @return submodule repository directory
 	 */
-	public virtual File GetDirectory() {
-		return GetSubmoduleDirectory(repository, path);
-	}
+	public virtual File Directory => GetSubmoduleDirectory(repository, path);
 
 	/*
 	 * Advance to next submodule in the index tree.
@@ -618,7 +614,7 @@ public class SubmoduleWalk : AutoCloseable {
 			if (FileMode.GITLINK != walk.GetFileMode(0)) {
 				continue;
 			}
-			path = walk.GetPathString();
+			path = walk.PathString;
 			return true;
 		}
 		path = null;
@@ -630,9 +626,7 @@ public class SubmoduleWalk : AutoCloseable {
 	 *
 	 * @return path
 	 */
-	public virtual string GetPath() {
-		return path;
-	}
+	public virtual string Path => path;
 
 	/*
 	 * Sets the {@link RepositoryBuilderFactory} to use for creating submodule
@@ -646,9 +640,7 @@ public class SubmoduleWalk : AutoCloseable {
 		this.factory = factory;
 	}
 
-	private BaseRepositoryBuilder GetBuilder() {
-		return factory != null ? factory.Get() : new RepositoryBuilder();
-	}
+	private BaseRepositoryBuilder Builder => factory != null ? factory.Get() : new RepositoryBuilder();
 
 	/*
 	 * The module name for the current submodule entry (used for the section
@@ -671,9 +663,7 @@ public class SubmoduleWalk : AutoCloseable {
 	 *
 	 * @return object id
 	 */
-	public virtual ObjectId GetObjectId() {
-		return walk.GetObjectId(0);
-	}
+	public virtual global::NGit.ObjectId ObjectId => walk.GetObjectId(0);
 
 	/*
 	 * Get the configured path for current entry. This will be the value from
@@ -775,9 +765,7 @@ public class SubmoduleWalk : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public virtual Repository GetRepository() {
-		return GetSubmoduleRepository(repository.GetWorkTree(), path, repository.GetFS(), GetBuilder());
-	}
+	public virtual global::NGit.Repository Repository => GetSubmoduleRepository(repository.WorkTree, path, repository.FS, Builder);
 
 	/*
 	 * Get commit id that HEAD points to in the current submodule's repository
@@ -786,13 +774,15 @@ public class SubmoduleWalk : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public virtual ObjectId GetHead() {
-		using (Repository subRepo = GetRepository())
-		{
-			if (subRepo == null) {
-				return null;
+	public virtual global::NGit.ObjectId Head {
+		get {
+			using (global::NGit.Repository subRepo = Repository)
+			{
+				if (subRepo == null) {
+					return null;
+				}
+				return subRepo.Resolve(Constants.HEAD);
 			}
-			return subRepo.Resolve(Constants.HEAD);
 		}
 	}
 
@@ -803,14 +793,16 @@ public class SubmoduleWalk : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public virtual string GetHeadRef() {
-		using (Repository subRepo = GetRepository())
-		{
-			if (subRepo == null) {
-				return null;
+	public virtual string HeadRef {
+		get {
+			using (global::NGit.Repository subRepo = Repository)
+			{
+				if (subRepo == null) {
+					return null;
+				}
+				Ref head = subRepo.ExactRef(Constants.HEAD);
+				return head != null ? head.Leaf.Name : null;
 			}
-			Ref head = subRepo.ExactRef(Constants.HEAD);
-			return head != null ? head.GetLeaf().GetName() : null;
 		}
 	}
 

@@ -59,7 +59,7 @@ public abstract class MergeStrategy {
 	 *             a strategy by the same name has already been registered.
 	 */
 	public static void Register(MergeStrategy imp) {
-		Register(imp.GetName(), imp);
+		Register(imp.Name, imp);
 	}
 
 	/*
@@ -114,7 +114,7 @@ public abstract class MergeStrategy {
 	 *
 	 * @return default name of this strategy implementation.
 	 */
-	public abstract string GetName();
+	public abstract string Name { get; }
 
 	/*
 	 * Create a new merge instance.

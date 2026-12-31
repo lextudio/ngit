@@ -217,9 +217,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	 *
 	 * @return configured reader options, such as read-ahead.
 	 */
-	public virtual DfsReaderOptions GetReaderOptions() {
-		return readerOptions;
-	}
+	public virtual DfsReaderOptions ReaderOptions => readerOptions;
 
 	/*
 	 * Set the comparator used when searching for objects across packs.
@@ -274,9 +272,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	 * @throws java.io.IOException
 	 *             the pack list cannot be initialized.
 	 */
-	public virtual DfsPackFile[] GetPacks() {
-		return GetPackList().packs;
-	}
+	public virtual DfsPackFile[] Packs => GetPackList().packs;
 
 	/*
 	 * Scan and list all available reftable files in the repository.
@@ -286,9 +282,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	 * @throws java.io.IOException
 	 *             the pack list cannot be initialized.
 	 */
-	public virtual DfsReftable[] GetReftables() {
-		return GetPackList().reftables;
-	}
+	public virtual DfsReftable[] Reftables => GetPackList().reftables;
 
 	/*
 	 * Scan and list all available pack files in the repository.
@@ -308,9 +302,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	 *
 	 * @return repository owning this object database.
 	 */
-	protected internal virtual DfsRepository GetRepository() {
-		return repository;
-	}
+	protected internal virtual DfsRepository Repository => repository;
 
 	/*
 	 * List currently known pack files in the repository, without scanning.
@@ -318,9 +310,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	 * @return list of available packs. The returned array is shared with the
 	 *         implementation and must not be modified by the caller.
 	 */
-	public virtual DfsPackFile[] GetCurrentPacks() {
-		return GetCurrentPackList().packs;
-	}
+	public virtual DfsPackFile[] CurrentPacks => CurrentPackList.packs;
 
 	/*
 	 * List currently known reftable files in the repository, without scanning.
@@ -328,9 +318,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	 * @return list of available reftables. The returned array is shared with
 	 *         the implementation and must not be modified by the caller.
 	 */
-	public virtual DfsReftable[] GetCurrentReftables() {
-		return GetCurrentPackList().reftables;
-	}
+	public virtual DfsReftable[] CurrentReftables => CurrentPackList.reftables;
 
 	/*
 	 * List currently known pack files in the repository, without scanning.
@@ -339,9 +327,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	 *         returned array is shared with the implementation and must not be
 	 *         modified by the caller.
 	 */
-	public virtual DfsObjDatabase.PackList GetCurrentPackList() {
-		return packList.Get();
-	}
+	public virtual DfsObjDatabase.PackList CurrentPackList => packList.Get();
 
 	/*
 	 * Does the requested object exist in this database?
@@ -430,7 +416,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	 */
 	protected internal virtual void CommitPack(Collection<DfsPackDescription> desc, Collection<DfsPackDescription> replaces) {
 		CommitPackImpl(desc, replaces);
-		GetRepository().FireEvent<DfsPacksChangedListener>(new DfsPacksChangedEvent());
+		Repository.FireEvent<DfsPacksChangedListener>(new DfsPacksChangedEvent());
 	}
 
 	/*
@@ -573,14 +559,14 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 			if (o == NO_PACKS) {
 				o = ScanPacks(o);
 				foreach (DfsReftable t in o.reftables) {
-					if (t.GetPackDescription().Equals(add)) {
+					if (t.PackDescription.Equals(add)) {
 						return;
 					}
 				}
 			}
 			List<DfsReftable> tables = new ArrayList<DfsReftable>(1 + o.reftables.Length);
 			foreach (DfsReftable t in o.reftables) {
-				if (!remove.Contains(t.GetPackDescription())) {
+				if (!remove.Contains(t.PackDescription)) {
 					tables.Add(t);
 				}
 			}
@@ -607,7 +593,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 				}
 			} while (!packList.CompareAndSet(o, n));
 		}
-		GetRepository().FireEvent<DfsPacksChangedListener>(new DfsPacksChangedEvent());
+		Repository.FireEvent<DfsPacksChangedListener>(new DfsPacksChangedEvent());
 		return n;
 	}
 
@@ -705,15 +691,15 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	 */
 	protected internal virtual DfsPackFileMidx CreateDfsPackFileMidx(DfsBlockCache cache, DfsPackDescription dsc, List<DfsPackDescription> containsReftables) {
 		DfsPackFileMidx @base = null;
-		if (dsc.GetMultiPackIndexBase() != null) {
+		if (dsc.MultiPackIndexBase != null) {
 			// The base is always a multipack index
-			@base = CreateDfsPackFileMidx(cache, dsc.GetMultiPackIndexBase(), containsReftables);
+			@base = CreateDfsPackFileMidx(cache, dsc.MultiPackIndexBase, containsReftables);
 		}
 		// A pack shouldn't be in the pack list and inside a multipack index
 		// at the same time. In that case, we will have it under two
 		// different DfsPackFile instances.
-		List<DfsPackFile> coveredPacks = dsc.GetCoveredPacks().Stream().Map<DfsPackFile>(new FunctionLambda<DfsPackDescription, DfsPackFile>((desc) => CreateDfsPackFile(cache, desc))).Collect<List<DfsPackFile>, object>(Collectors.ToUnmodifiableList<DfsPackFile>());
-		dsc.GetCoveredPacks().Stream().Filter(new PredicateLambda<DfsPackDescription>((d) => d.HasFileExt(PackExt.REFTABLE))).ForEach(new ConsumerLambda<DfsPackDescription>((arg0) => containsReftables.Add(arg0)));
+		List<DfsPackFile> coveredPacks = dsc.CoveredPacks.Stream().Map<DfsPackFile>(new FunctionLambda<DfsPackDescription, DfsPackFile>((desc) => CreateDfsPackFile(cache, desc))).Collect<List<DfsPackFile>, object>(Collectors.ToUnmodifiableList<DfsPackFile>());
+		dsc.CoveredPacks.Stream().Filter(new PredicateLambda<DfsPackDescription>((d) => d.HasFileExt(PackExt.REFTABLE))).ForEach(new ConsumerLambda<DfsPackDescription>((arg0) => containsReftables.Add(arg0)));
 		return DfsPackFileMidx.Create(cache, dsc, coveredPacks, @base);
 	}
 
@@ -743,7 +729,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	 * @return comparator to sort {@link DfsReftable} by priority.
 	 */
 	protected internal virtual Comparator<DfsReftable> ReftableComparator() {
-		return Comparator.Comparing<DfsReftable, DfsPackDescription>(new FunctionLambda<DfsReftable, DfsPackDescription>((a0_) => a0_.GetPackDescription()), DfsPackDescription.ReftableComparator());
+		return Comparator.Comparing<DfsReftable, DfsPackDescription>(new FunctionLambda<DfsReftable, DfsPackDescription>((a0_) => a0_.PackDescription), DfsPackDescription.ReftableComparator());
 	}
 
 	/*
@@ -777,15 +763,17 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		 *
 		 * @return last modified time of all packs, in milliseconds.
 		 */
-		public virtual long GetLastModified() {
-			if (lastModified < 0) {
-				long max = 0;
-				foreach (DfsPackFile pack in packs) {
-					max = JavaMath.Max(max, pack.GetPackDescription().GetLastModified());
+		public virtual long LastModified {
+			get {
+				if (lastModified < 0) {
+					long max = 0;
+					foreach (DfsPackFile pack in packs) {
+						max = JavaMath.Max(max, pack.PackDescription.LastModified);
+					}
+					lastModified = max;
 				}
-				lastModified = max;
+				return lastModified;
 			}
-			return lastModified;
 		}
 
 		internal virtual bool Dirty() {
@@ -811,7 +799,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 				PackBitmapIndexWriterV1 iw = new PackBitmapIndexWriterV1(cnt);
 				iw.Write(bitmaps, packDataChecksum);
 				pack.AddFileExt(PackExt.BITMAP_INDEX);
-				pack.SetFileSize(PackExt.BITMAP_INDEX, cnt.GetCount());
+				pack.SetFileSize(PackExt.BITMAP_INDEX, cnt.Count);
 				pack.SetBlockSize(PackExt.BITMAP_INDEX, @out.BlockSize());
 			}
 		});
@@ -837,7 +825,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 				PackIndexWriter iw = BasePackIndexWriter.CreateVersion(cnt, indexVersion);
 				iw.Write(objectsToStore, packDataChecksum);
 				pack.AddFileExt(PackExt.INDEX);
-				pack.SetFileSize(PackExt.INDEX, cnt.GetCount());
+				pack.SetFileSize(PackExt.INDEX, cnt.Count);
 				pack.SetBlockSize(PackExt.INDEX, @out.BlockSize());
 				pack.SetIndexVersion(indexVersion);
 			}

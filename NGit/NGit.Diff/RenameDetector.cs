@@ -126,7 +126,7 @@ public class RenameDetector {
 	 */
 	public RenameDetector(ObjectReader reader, DiffConfig cfg) {
 		objectReader = reader.NewReader();
-		renameLimit = cfg.GetRenameLimit();
+		renameLimit = cfg.RenameLimit;
 		Reset();
 	}
 
@@ -136,28 +136,29 @@ public class RenameDetector {
 	 * @return minimum score required to pair an add/delete as a rename. The
 	 *         score ranges are within the bounds of (0, 100).
 	 */
-	public virtual int GetRenameScore() {
-		return renameScore;
-	}
-
-	/*
-	 * Set the minimum score required to pair an add/delete as a rename.
-	 * <p>
-	 * When comparing two files together their score must be greater than or
-	 * equal to the rename score for them to be considered a rename match. The
-	 * score is computed based on content similarity, so a score of 60 implies
-	 * that approximately 60% of the bytes in the files are identical.
-	 *
-	 * @param score
-	 *            new rename score, must be within [0, 100].
-	 * @throws java.lang.IllegalArgumentException
-	 *             the score was not within [0, 100].
-	 */
-	public virtual void SetRenameScore(int score) {
-		if (score < 0 || score > 100) {
-			throw new System.ArgumentException(JGitText.Get().similarityScoreMustBeWithinBounds);
+	public virtual int RenameScore {
+		get {
+			return renameScore;
 		}
-		renameScore = score;
+		/*
+		 * Set the minimum score required to pair an add/delete as a rename.
+		 * <p>
+		 * When comparing two files together their score must be greater than or
+		 * equal to the rename score for them to be considered a rename match. The
+		 * score is computed based on content similarity, so a score of 60 implies
+		 * that approximately 60% of the bytes in the files are identical.
+		 *
+		 * @param score
+		 *            new rename score, must be within [0, 100].
+		 * @throws java.lang.IllegalArgumentException
+		 *             the score was not within [0, 100].
+		 */
+		set {
+			if (value < 0 || value > 100) {
+				throw new System.ArgumentException(JGitText.Get().similarityScoreMustBeWithinBounds);
+			}
+			renameScore = value;
+		}
 	}
 
 	/*
@@ -169,22 +170,23 @@ public class RenameDetector {
 	 *         zero indicate that no modifies will be broken apart. Values over
 	 *         100 cause all modify pairs to be broken.
 	 */
-	public virtual int GetBreakScore() {
-		return breakScore;
-	}
-
-	/*
-	 * Set break score
-	 *
-	 * @param breakScore
-	 *            the similarity score required to keep modified file pairs
-	 *            together. Any modify pairs that score below this will be
-	 *            broken apart into separate add/deletes. Values less than or
-	 *            equal to zero indicate that no modifies will be broken apart.
-	 *            Values over 100 cause all modify pairs to be broken.
-	 */
-	public virtual void SetBreakScore(int breakScore) {
-		this.breakScore = breakScore;
+	public virtual int BreakScore {
+		get {
+			return breakScore;
+		}
+		/*
+		 * Set break score
+		 *
+		 * @param breakScore
+		 *            the similarity score required to keep modified file pairs
+		 *            together. Any modify pairs that score below this will be
+		 *            broken apart into separate add/deletes. Values less than or
+		 *            equal to zero indicate that no modifies will be broken apart.
+		 *            Values over 100 cause all modify pairs to be broken.
+		 */
+		set {
+			this.breakScore = value;
+		}
 	}
 
 	/*
@@ -192,25 +194,26 @@ public class RenameDetector {
 	 *
 	 * @return limit on number of paths to perform inexact rename detection
 	 */
-	public virtual int GetRenameLimit() {
-		return renameLimit;
-	}
-
-	/*
-	 * Set the limit on the number of files to perform inexact rename detection.
-	 * <p>
-	 * The rename detector has to build a square matrix of the rename limit on
-	 * each side, then perform that many file compares to determine similarity.
-	 * If 1000 files are added, and 1000 files are deleted, a 1000*1000 matrix
-	 * must be allocated, and 1,000,000 file compares may need to be performed.
-	 *
-	 * @param limit
-	 *            new file limit. 0 means no limit; a negative number means no
-	 *            inexact rename detection will be performed, only exact rename
-	 *            detection.
-	 */
-	public virtual void SetRenameLimit(int limit) {
-		renameLimit = limit;
+	public virtual int RenameLimit {
+		get {
+			return renameLimit;
+		}
+		/*
+		 * Set the limit on the number of files to perform inexact rename detection.
+		 * <p>
+		 * The rename detector has to build a square matrix of the rename limit on
+		 * each side, then perform that many file compares to determine similarity.
+		 * If 1000 files are added, and 1000 files are deleted, a 1000*1000 matrix
+		 * must be allocated, and 1,000,000 file compares may need to be performed.
+		 *
+		 * @param limit
+		 *            new file limit. 0 means no limit; a negative number means no
+		 *            inexact rename detection will be performed, only exact rename
+		 *            detection.
+		 */
+		set {
+			renameLimit = value;
+		}
 	}
 
 	/*
@@ -220,19 +223,20 @@ public class RenameDetector {
 	 * @return threshold in bytes of the file size.
 	 * @since 5.12
 	 */
-	public virtual int GetBigFileThreshold() {
-		return bigFileThreshold;
-	}
-
-	/*
-	 * Set the file size threshold for detecting renames. Files larger than this
-	 * threshold will be skipped during rename detection computation.
-	 *
-	 * @param threshold file size threshold in bytes.
-	 * @since 5.12
-	 */
-	public virtual void SetBigFileThreshold(int threshold) {
-		this.bigFileThreshold = threshold;
+	public virtual int BigFileThreshold {
+		get {
+			return bigFileThreshold;
+		}
+		/*
+		 * Set the file size threshold for detecting renames. Files larger than this
+		 * threshold will be skipped during rename detection computation.
+		 *
+		 * @param threshold file size threshold in bytes.
+		 * @since 5.12
+		 */
+		set {
+			this.bigFileThreshold = value;
+		}
 	}
 
 	/*
@@ -241,18 +245,19 @@ public class RenameDetector {
 	 * @return true if content renames should be skipped for binary files, false otherwise.
 	 * @since 5.12
 	 */
-	public virtual bool GetSkipContentRenamesForBinaryFiles() {
-		return skipContentRenamesForBinaryFiles;
-	}
-
-	/*
-	 * Sets skipping detecting content renames for binary files.
-	 *
-	 * @param value true if content renames should be skipped for binary files, false otherwise.
-	 * @since 5.12
-	 */
-	public virtual void SetSkipContentRenamesForBinaryFiles(bool value) {
-		this.skipContentRenamesForBinaryFiles = value;
+	public virtual bool SkipContentRenamesForBinaryFiles {
+		get {
+			return skipContentRenamesForBinaryFiles;
+		}
+		/*
+		 * Sets skipping detecting content renames for binary files.
+		 *
+		 * @param value true if content renames should be skipped for binary files, false otherwise.
+		 * @since 5.12
+		 */
+		set {
+			this.skipContentRenamesForBinaryFiles = value;
+		}
 	}
 
 	/*
@@ -270,7 +275,7 @@ public class RenameDetector {
 			return overRenameLimit;
 		}
 		int cnt = JavaMath.Max(added.Size(), deleted.Size());
-		return GetRenameLimit() != 0 && GetRenameLimit() < cnt;
+		return RenameLimit != 0 && RenameLimit < cnt;
 	}
 
 	/*
@@ -294,7 +299,7 @@ public class RenameDetector {
 				deleted.Add(entry);
 				break;
 			case 1 /* MODIFY */:
-				if (SameType(entry.GetOldMode(), entry.GetNewMode())) {
+				if (SameType(entry.OldMode, entry.NewMode)) {
 					entries.Add(entry);
 				}
 				else {
@@ -440,7 +445,7 @@ public class RenameDetector {
 	}
 
 	private void AdvanceOrCancel(ProgressMonitor pm) {
-		if (pm.IsCancelled()) {
+		if (pm.IsCancelled) {
 			throw new CanceledException(JGitText.Get().renameCancelled);
 		}
 		pm.Update(1);
@@ -522,17 +527,17 @@ public class RenameDetector {
 
 	private void FindContentRenames(ContentSource.Pair reader, ProgressMonitor pm) {
 		int cnt = JavaMath.Max(added.Size(), deleted.Size());
-		if (GetRenameLimit() == 0 || cnt <= GetRenameLimit()) {
+		if (RenameLimit == 0 || cnt <= RenameLimit) {
 			SimilarityRenameDetector d;
 			d = new SimilarityRenameDetector(reader, deleted, added);
-			d.SetRenameScore(GetRenameScore());
-			d.SetBigFileThreshold(GetBigFileThreshold());
-			d.SetSkipBinaryFiles(GetSkipContentRenamesForBinaryFiles());
+			d.SetRenameScore(RenameScore);
+			d.SetBigFileThreshold(BigFileThreshold);
+			d.SetSkipBinaryFiles(SkipContentRenamesForBinaryFiles);
 			d.Compute(pm);
-			overRenameLimit |= d.IsTableOverflow();
-			deleted = d.GetLeftOverSources();
-			added = d.GetLeftOverDestinations();
-			entries.AddAll(d.GetMatches());
+			overRenameLimit |= d.IsTableOverflow;
+			deleted = d.LeftOverSources;
+			added = d.LeftOverDestinations;
+			entries.AddAll(d.Matches);
 		}
 		else {
 			overRenameLimit = true;
@@ -626,7 +631,7 @@ public class RenameDetector {
 						int score = SimilarityRenameDetector.NameScore(addedName, deletedName);
 						matrix[mNext] = SimilarityRenameDetector.Encode(score, delIdx, addIdx);
 						mNext++;
-						if (pm.IsCancelled()) {
+						if (pm.IsCancelled) {
 							throw new CanceledException(JGitText.Get().renameCancelled);
 						}
 					}
@@ -752,8 +757,8 @@ public class RenameDetector {
 		// We would never want to rename a file to a gitlink, or a
 		// symlink to a file.
 		//
-		int aType = a.GetBits() & FileMode.TYPE_MASK;
-		int bType = b.GetBits() & FileMode.TYPE_MASK;
+		int aType = a.Bits & FileMode.TYPE_MASK;
+		int bType = b.Bits & FileMode.TYPE_MASK;
 		return aType == bType;
 	}
 

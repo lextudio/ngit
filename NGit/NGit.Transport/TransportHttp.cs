@@ -18,7 +18,6 @@ using Constants = NGit.Constants;
 using DisabledOutputStream = NGit.Util.Io.DisabledOutputStream;
 using FS = NGit.Util.FS;
 using HttpConnection = NGit.Transport.Http.HttpConnection;
-using HttpConnectionFactory = NGit.Transport.Http.HttpConnectionFactory;
 using HttpConnectionFactory2 = NGit.Transport.Http.HttpConnectionFactory2;
 using HttpSupport = NGit.Util.HttpSupport;
 using IO = NGit.Util.IO;
@@ -110,25 +109,15 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		//$NON-NLS-1$ //$NON-NLS-2$
 		internal Set<string> schemeSet;
 
-		public override string GetName() {
-			return JGitText.Get().transportProtoHTTP;
-		}
+		public override string Name => JGitText.Get().transportProtoHTTP;
 
-		public override Set<string> GetSchemes() {
-			return schemeSet;
-		}
+		public override Set<string> Schemes => schemeSet;
 
-		public override Set<TransportProtocol.URIishField> GetRequiredFields() {
-			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
-		}
+		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
 
-		public override Set<TransportProtocol.URIishField> GetOptionalFields() {
-			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
-		}
+		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
 
-		public override int GetDefaultPort() {
-			return 80;
-		}
+		public override int DefaultPort => 80;
 
 		public override Transport Open(URIish uri, Repository local, string remoteName) {
 			return new TransportHttp(local, uri);
@@ -149,26 +138,20 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		internal TransportProtocol_2() {
 		}
 
-		public override string GetName() {
-			return JGitText.Get().transportProtoFTP;
+		public override string Name => JGitText.Get().transportProtoFTP;
+
+		public override Set<string> Schemes {
+			get {
+				return Collections.Singleton<string>("ftp");
+				//$NON-NLS-1$
+			}
 		}
 
-		public override Set<string> GetSchemes() {
-			return Collections.Singleton<string>("ftp");
-			//$NON-NLS-1$
-		}
+		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
 
-		public override Set<TransportProtocol.URIishField> GetRequiredFields() {
-			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
-		}
+		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
 
-		public override Set<TransportProtocol.URIishField> GetOptionalFields() {
-			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
-		}
-
-		public override int GetDefaultPort() {
-			return 21;
-		}
+		public override int DefaultPort => 21;
 
 		public override Transport Open(URIish uri, Repository local, string remoteName) {
 			return new TransportHttp(local, uri);
@@ -202,7 +185,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 
 	private bool sslFailure = false;
 
-	private HttpConnectionFactory factory;
+	private global::NGit.Transport.Http.HttpConnectionFactory factory;
 
 	private HttpConnectionFactory2.GitSession gitSession;
 
@@ -225,7 +208,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		SetURI(uri);
 		http = new HttpConfig(local.GetConfig(), uri);
 		proxySelector = ProxySelector.GetDefault();
-		sslVerify = http.IsSslVerify();
+		sslVerify = http.IsSslVerify;
 		cookieFile = GetCookieFileFromConfig(http);
 		relevantCookies = FilterCookies(cookieFile, baseUrl);
 		factory = HttpTransport.GetConnectionFactory();
@@ -243,7 +226,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		SetURI(uri);
 		http = new HttpConfig(uri);
 		proxySelector = ProxySelector.GetDefault();
-		sslVerify = http.IsSslVerify();
+		sslVerify = http.IsSslVerify;
 		cookieFile = GetCookieFileFromConfig(http);
 		relevantCookies = FilterCookies(cookieFile, baseUrl);
 		factory = HttpTransport.GetConnectionFactory();
@@ -311,37 +294,38 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	}
 
 	/*
-	 * Sets the {@link HttpConnectionFactory} to be used by this
-	 * {@link TransportHttp} instance.
-	 * <p>
-	 * If no factory is set explicitly, the {@link TransportHttp} instance uses
-	 * the {@link HttpTransport#getConnectionFactory() globally defined
-	 * factory}.
-	 * </p>
-	 *
-	 * @param customFactory
-	 *            the {@link HttpConnectionFactory} to use
-	 * @throws IllegalStateException
-	 *             if an HTTP/HTTPS connection has already been opened on this
-	 *             {@link TransportHttp} instance
-	 * @since 5.11
-	 */
-	public virtual void SetHttpConnectionFactory(HttpConnectionFactory customFactory) {
-		if (factoryUsed) {
-			throw new System.InvalidOperationException(JGitText.Get().httpFactoryInUse);
-		}
-		factory = customFactory;
-	}
-
-	/*
 	 * Retrieves the {@link HttpConnectionFactory} used by this
 	 * {@link TransportHttp} instance.
 	 *
 	 * @return the {@link HttpConnectionFactory}
 	 * @since 5.11
 	 */
-	public virtual HttpConnectionFactory GetHttpConnectionFactory() {
-		return factory;
+	public virtual global::NGit.Transport.Http.HttpConnectionFactory HttpConnectionFactory {
+		get {
+			return factory;
+		}
+		/*
+		 * Sets the {@link HttpConnectionFactory} to be used by this
+		 * {@link TransportHttp} instance.
+		 * <p>
+		 * If no factory is set explicitly, the {@link TransportHttp} instance uses
+		 * the {@link HttpTransport#getConnectionFactory() globally defined
+		 * factory}.
+		 * </p>
+		 *
+		 * @param customFactory
+		 *            the {@link HttpConnectionFactory} to use
+		 * @throws IllegalStateException
+		 *             if an HTTP/HTTPS connection has already been opened on this
+		 *             {@link TransportHttp} instance
+		 * @since 5.11
+		 */
+		set {
+			if (factoryUsed) {
+				throw new System.InvalidOperationException(JGitText.Get().httpFactoryInUse);
+			}
+			factory = value;
+		}
 	}
 
 	/*
@@ -433,11 +417,11 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 								r = new ObjectIdRef.Unpeeled(Ref.Storage.NEW, target, null);
 							}
 							r = new SymbolicRef(Constants.HEAD, r);
-							refs.Put(r.GetName(), r);
+							refs.Put(r.Name, r);
 						}
 						else if (line != null && ObjectId.IsId(line)) {
 							Ref r = new ObjectIdRef.Unpeeled(Ref.Storage.NETWORK, Constants.HEAD, ObjectId.FromString(line));
-							refs.Put(r.GetName(), r);
+							refs.Put(r.Name, r);
 						}
 					}
 					break;
@@ -445,7 +429,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 			case HttpConnection.HTTP_NOT_FOUND:
 				break;
 			default:
-				throw new TransportException(uri, MessageFormat.Format(JGitText.Get().cannotReadHEAD, Integer.ValueOf(status), conn.GetResponseMessage()));
+				throw new TransportException(uri, MessageFormat.Format(JGitText.Get().cannotReadHEAD, Integer.ValueOf(status), conn.ResponseMessage));
 			}
 		}
 		WalkFetchConnection wfc = new WalkFetchConnection(this, d);
@@ -503,26 +487,27 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	}
 
 	/*
-	 * Set additional headers on the HTTP connection
-	 *
-	 * @param headers
-	 *            a map of name:values that are to be set as headers on the HTTP
-	 *            connection
-	 * @since 3.4
-	 */
-	public virtual void SetAdditionalHeaders(Map<string, string> headers) {
-		this.headers = headers;
-	}
-
-	/*
 	 * Get additional headers on the HTTP connection
 	 *
 	 * @return unmodifiable map of additional name:values that are set as
 	 *         headers on the HTTP connection
 	 * @since 6.6
 	 */
-	public virtual Map<string, string> GetAdditionalHeaders() {
-		return Collections.UnmodifiableMap<string, string>(headers);
+	public virtual Map<string, string> AdditionalHeaders {
+		get {
+			return Collections.UnmodifiableMap<string, string>(headers);
+		}
+		/*
+		 * Set additional headers on the HTTP connection
+		 *
+		 * @param headers
+		 *            a map of name:values that are to be set as headers on the HTTP
+		 *            connection
+		 * @since 3.4
+		 */
+		set {
+			this.headers = value;
+		}
 	}
 
 	private NoRemoteRepositoryException CreateNotFoundException(URIish u, URL url, string msg) {
@@ -537,8 +522,8 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	}
 
 	private HttpAuthMethod AuthFromUri(URIish u) {
-		string user = u.GetUser();
-		string pass = u.GetPass();
+		string user = u.User;
+		string pass = u.Pass;
 		if (user != null && pass != null) {
 			try {
 				// User/password are _not_ application/x-www-form-urlencoded. In
@@ -597,13 +582,13 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 					}
 					return conn;
 				case HttpConnection.HTTP_NOT_FOUND:
-					throw CreateNotFoundException(uri, u, conn.GetResponseMessage());
+					throw CreateNotFoundException(uri, u, conn.ResponseMessage);
 				case HttpConnection.HTTP_UNAUTHORIZED:
 					authMethod = HttpAuthMethod.ScanResponse(conn, ignoreTypes);
 					if (authMethod.GetType() == HttpAuthMethod.Type.NONE) {
 						throw new TransportException(uri, MessageFormat.Format(JGitText.Get().authenticationNotSupported, uri));
 					}
-					CredentialsProvider credentialsProvider = GetCredentialsProvider();
+					global::NGit.Transport.CredentialsProvider credentialsProvider = CredentialsProvider;
 					if (credentialsProvider == null) {
 						throw new TransportException(uri, JGitText.Get().noCredentialsProvider);
 					}
@@ -625,7 +610,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 					// SEE_OTHER should actually never be sent by a git server,
 					// and in general should occur only on POST requests. But it
 					// doesn't hurt to accept it here as a redirect.
-					if (http.GetFollowRedirects() == HttpConfig.HttpRedirectMode.FALSE) {
+					if (http.FollowRedirects == HttpConfig.HttpRedirectMode.FALSE) {
 						throw new TransportException(uri, MessageFormat.Format(JGitText.Get().redirectsOff, Integer.ValueOf(status)));
 					}
 					URIish newUri = Redirect(u, conn.GetHeaderField(HttpSupport.HDR_LOCATION), Constants.INFO_REFS, redirects++);
@@ -634,7 +619,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 					authAttempts = 1;
 					break;
 				default:
-					string err = status + " " + conn.GetResponseMessage();
+					string err = status + " " + conn.ResponseMessage;
 					//$NON-NLS-1$
 					throw new TransportException(uri, err);
 				}
@@ -675,7 +660,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	}
 
 	internal virtual void ProcessResponseCookies(HttpConnection conn) {
-		if (cookieFile != null && http.GetSaveCookies()) {
+		if (cookieFile != null && http.SaveCookies) {
 			List<HttpCookie> foundCookies = new ArrayList<HttpCookie>();
 			List<string> cookieHeaderValues = conn.GetHeaderFields(HttpSupport.HDR_SET_COOKIE);
 			if (!cookieHeaderValues.IsEmpty()) {
@@ -694,13 +679,13 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 					relevantCookies.AddAll(foundCookies);
 				}
 				catch (System.IO.IOException e) {
-					LOG.Warn(MessageFormat.Format(JGitText.Get().couldNotPersistCookies, cookieFile.GetPath()), e);
+					LOG.Warn(MessageFormat.Format(JGitText.Get().couldNotPersistCookies, cookieFile.Path), e);
 				}
 				catch (System.ArgumentException e) {
-					LOG.Warn(MessageFormat.Format(JGitText.Get().couldNotPersistCookies, cookieFile.GetPath()), e);
+					LOG.Warn(MessageFormat.Format(JGitText.Get().couldNotPersistCookies, cookieFile.Path), e);
 				}
 				catch (System.Threading.ThreadInterruptedException e) {
-					LOG.Warn(MessageFormat.Format(JGitText.Get().couldNotPersistCookies, cookieFile.GetPath()), e);
+					LOG.Warn(MessageFormat.Format(JGitText.Get().couldNotPersistCookies, cookieFile.Path), e);
 				}
 			}
 		}
@@ -759,7 +744,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		if (cause is CertificateException || cause is CertPathBuilderException || cause is CertPathValidatorException) {
 			// Certificate expired or revoked, PKIX path building not
 			// possible, self-signed certificate, host does not match ...
-			CredentialsProvider provider = GetCredentialsProvider();
+			global::NGit.Transport.CredentialsProvider provider = CredentialsProvider;
 			if (provider != null) {
 				TransportHttp.CredentialItems trust = ConstructSslTrustItems(cause);
 				CredentialItem[] items = trust.Items();
@@ -767,9 +752,9 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 					bool answered = provider.Get(uri, items);
 					if (answered) {
 						// Not canceled
-						bool trustNow = trust.now.GetValue();
-						bool trustLocal = trust.forRepo != null && trust.forRepo.GetValue();
-						bool trustAlways = trust.always.GetValue();
+						bool trustNow = trust.now.Value;
+						bool trustLocal = trust.forRepo != null && trust.forRepo.Value;
+						bool trustAlways = trust.always.Value;
 						if (trustNow || trustLocal || trustAlways) {
 							sslVerify = false;
 							if (trustAlways) {
@@ -798,7 +783,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		items.message = new CredentialItem.InformationalMessage(info + '\n' + sslMessage + '\n' + JGitText.Get().sslFailureTrustExplanation);
 		items.now = new CredentialItem.YesNoType(JGitText.Get().sslTrustNow);
 		if (local != null) {
-			items.forRepo = new CredentialItem.YesNoType(MessageFormat.Format(JGitText.Get().sslTrustForRepo, local.GetDirectory()));
+			items.forRepo = new CredentialItem.YesNoType(MessageFormat.Format(JGitText.Get().sslTrustForRepo, local.Directory));
 		}
 		items.always = new CredentialItem.YesNoType(JGitText.Get().sslTrustAlways);
 		return items;
@@ -808,9 +793,9 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		// Since git uses the original URI for matching, we must also use the
 		// original URI and cannot use the current URI (which might be different
 		// after redirects).
-		string uriPattern = uri.GetScheme() + "://" + uri.GetHost();
+		string uriPattern = uri.Scheme + "://" + uri.Host;
 		//$NON-NLS-1$
-		int port = uri.GetPort();
+		int port = uri.Port;
 		if (port > 0) {
 			uriPattern += ":" + port;
 			//$NON-NLS-1$
@@ -827,7 +812,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	private void UpdateSslVerifyUser(bool value) {
 		StoredConfig userConfig = null;
 		try {
-			userConfig = SystemReader.GetInstance().GetUserConfig();
+			userConfig = SystemReader.GetInstance().UserConfig;
 			UpdateSslVerify(userConfig, value);
 		}
 		catch (System.IO.IOException e) {
@@ -844,11 +829,11 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		if (location == null || location.IsEmpty()) {
 			throw new TransportException(uri, MessageFormat.Format(JGitText.Get().redirectLocationMissing, baseUrl));
 		}
-		if (redirects >= http.GetMaxRedirects()) {
-			throw new TransportException(uri, MessageFormat.Format(JGitText.Get().redirectLimitExceeded, Integer.ValueOf(http.GetMaxRedirects()), baseUrl, location));
+		if (redirects >= http.MaxRedirects) {
+			throw new TransportException(uri, MessageFormat.Format(JGitText.Get().redirectLimitExceeded, Integer.ValueOf(http.MaxRedirects), baseUrl, location));
 		}
 		try {
-			URI redirectTo = new URI(location);
+			global::Sharpen.URI redirectTo = new global::Sharpen.URI(location);
 			// Reset authentication if the redirect has user/password info or
 			// if the host is different.
 			bool resetAuth = !StringUtils.IsEmptyOrNull(redirectTo.GetUserInfo());
@@ -963,26 +948,26 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		// We must do our own redirect handling to implement git rules and to
 		// handle http->https redirects
 		conn.SetInstanceFollowRedirects(false);
-		conn.SetRequestMethod(method);
+		conn.RequestMethod = method;
 		conn.SetUseCaches(false);
 		if (acceptEncoding == TransportHttp.AcceptEncoding.GZIP) {
 			conn.SetRequestProperty(HttpSupport.HDR_ACCEPT_ENCODING, HttpSupport.ENCODING_GZIP);
 		}
 		conn.SetRequestProperty(HttpSupport.HDR_PRAGMA, "no-cache");
 		//$NON-NLS-1$
-		if (http.GetUserAgent() != null) {
-			conn.SetRequestProperty(HttpSupport.HDR_USER_AGENT, http.GetUserAgent());
+		if (http.UserAgent != null) {
+			conn.SetRequestProperty(HttpSupport.HDR_USER_AGENT, http.UserAgent);
 		}
 		else if (UserAgent.Get() != null) {
 			conn.SetRequestProperty(HttpSupport.HDR_USER_AGENT, UserAgent.Get());
 		}
-		int timeOut = GetTimeout();
+		int timeOut = Timeout;
 		if (timeOut != -1) {
 			int effTimeOut = timeOut * 1000;
 			conn.SetConnectTimeout(effTimeOut);
 			conn.SetReadTimeout(effTimeOut);
 		}
-		AddHeaders(conn, http.GetExtraHeaders());
+		AddHeaders(conn, http.ExtraHeaders);
 		// set cookie header if necessary
 		if (!relevantCookies.IsEmpty()) {
 			SetCookieHeader(conn);
@@ -1050,7 +1035,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	}
 
 	internal InputStream OpenInputStream(HttpConnection conn) {
-		InputStream input = conn.GetInputStream();
+		InputStream input = conn.InputStream;
 		if (IsGzipContent(conn)) {
 			input = new GZIPInputStream(input);
 		}
@@ -1063,10 +1048,10 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	}
 
 	private NetscapeCookieFile GetCookieFileFromConfig(HttpConfig config) {
-		string path = config.GetCookieFile();
+		string path = config.CookieFile;
 		if (!StringUtils.IsEmptyOrNull(path)) {
 			try {
-				FS fs = local != null ? local.GetFS() : FS.DETECTED;
+				FS fs = local != null ? local.FS : FS.DETECTED;
 				File f;
 				if (path.StartsWithOrdinal("~/")) {
 					//$NON-NLS-1$
@@ -1218,7 +1203,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	private bool IsSmartHttp(HttpConnection c, string service) {
 		string expType = "application/x-" + service + "-advertisement";
 		//$NON-NLS-1$ //$NON-NLS-2$
-		string actType = c.GetContentType();
+		string actType = c.ContentType;
 		return expType.Equals(actType);
 	}
 
@@ -1274,9 +1259,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 			httpObjectsUrl = b;
 		}
 
-		internal override URIish GetURI() {
-			return new URIish(httpObjectsUrl);
-		}
+		internal override URIish URI => new URIish(httpObjectsUrl);
 
 		internal override Collection<WalkRemoteObjectDatabase> GetAlternates() {
 			try {
@@ -1343,14 +1326,14 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 				// length in the header is the zipped content length, not the
 				// actual content length.
 				if (!outer_.IsGzipContent(c)) {
-					int len = c.GetContentLength();
+					int len = c.ContentLength;
 					return new WalkRemoteObjectDatabase.FileStream(@in, len);
 				}
 				return new WalkRemoteObjectDatabase.FileStream(@in);
 			case HttpConnection.HTTP_NOT_FOUND:
 				throw new System.IO.FileNotFoundException(u.ToString());
 			default:
-				throw new System.IO.IOException(u.ToString() + ": " + HttpSupport.Response(c) + " " + c.GetResponseMessage());
+				throw new System.IO.IOException(u.ToString() + ": " + HttpSupport.Response(c) + " " + c.ResponseMessage);
 			}
 		}
 
@@ -1376,11 +1359,11 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 					if (prior == null) {
 						throw OutOfOrderAdvertisement(name);
 					}
-					if (prior.GetPeeledObjectId() != null) {
+					if (prior.PeeledObjectId != null) {
 						throw DuplicateAdvertisement(name + "^{}");
 					}
 					//$NON-NLS-1$
-					avail.Put(name, new ObjectIdRef.PeeledTag(Ref.Storage.NETWORK, name, prior.GetObjectId(), id));
+					avail.Put(name, new ObjectIdRef.PeeledTag(Ref.Storage.NETWORK, name, prior.ObjectId, id));
 				}
 				else {
 					Ref prior = avail.Put(name, new ObjectIdRef.PeeledNonTag(Ref.Storage.NETWORK, name, id));
@@ -1424,17 +1407,17 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 			outNeedsEnd = false;
 			if (!ReadAdvertisedRefs()) {
 				// Must be protocol V2
-				TransportHttp.LongPollService service = new TransportHttp.LongPollService(this.outer_, SVC_UPLOAD_PACK, GetProtocolVersion());
-				Init(service.GetInputStream(), service.GetOutputStream());
+				TransportHttp.LongPollService service = new TransportHttp.LongPollService(this.outer_, SVC_UPLOAD_PACK, ProtocolVersion);
+				Init(service.InputStream, service.OutputStream);
 				LsRefs(refSpecs, additionalPatterns);
 			}
 		}
 
 		protected internal override void DoFetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have, OutputStream outputStream) {
-			svc = new TransportHttp.MultiRequestService(this.outer_, SVC_UPLOAD_PACK, GetProtocolVersion());
+			svc = new TransportHttp.MultiRequestService(this.outer_, SVC_UPLOAD_PACK, ProtocolVersion);
 			try {
-				using (InputStream svcIn = new SilentInputStream(svc.GetInputStream()))
-				using (OutputStream svcOut = svc.GetOutputStream())
+				using (InputStream svcIn = new SilentInputStream(svc.InputStream))
+				using (OutputStream svcOut = svc.OutputStream)
 				{
 					Init(svcIn, svcOut);
 					base.DoFetch(monitor, want, have, outputStream);
@@ -1468,10 +1451,10 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 
 		protected internal override void DoPush(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates, OutputStream outputStream) {
-			TransportHttp.Service svc = new TransportHttp.MultiRequestService(this.outer_, SVC_RECEIVE_PACK, GetProtocolVersion());
+			TransportHttp.Service svc = new TransportHttp.MultiRequestService(this.outer_, SVC_RECEIVE_PACK, ProtocolVersion);
 			try {
-				using (InputStream svcIn = svc.GetInputStream())
-				using (OutputStream svcOut = svc.GetOutputStream())
+				using (InputStream svcIn = svc.InputStream)
+				using (OutputStream svcOut = svc.OutputStream)
 				{
 					Init(svcIn, svcOut);
 					base.DoPush(monitor, refUpdates, outputStream);
@@ -1532,7 +1515,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 
 		internal virtual void SendRequest() {
 			// Try to compress the content, but only if that is smaller.
-			TemporaryBuffer buf = new TemporaryBuffer.Heap(outer_.http.GetPostBuffer());
+			TemporaryBuffer buf = new TemporaryBuffer.Heap(outer_.http.PostBuffer);
 			try {
 				using (GZIPOutputStream gzip = new GZIPOutputStream(buf))
 				{
@@ -1565,7 +1548,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 						conn.SetRequestProperty(HttpSupport.HDR_CONTENT_ENCODING, HttpSupport.ENCODING_GZIP);
 					}
 					conn.SetFixedLengthStreamingMode((int)buf.Length());
-					using (OutputStream httpOut = conn.GetOutputStream())
+					using (global::Sharpen.OutputStream httpOut = conn.OutputStream)
 					{
 						buf.WriteTo(httpOut, null);
 					}
@@ -1575,7 +1558,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 						// We're done.
 						return;
 					case HttpConnection.HTTP_NOT_FOUND:
-						throw outer_.CreateNotFoundException(outer_.uri, conn.GetURL(), conn.GetResponseMessage());
+						throw outer_.CreateNotFoundException(outer_.uri, conn.URL, conn.ResponseMessage);
 					case HttpConnection.HTTP_FORBIDDEN:
 						throw new TransportException(outer_.uri, MessageFormat.Format(JGitText.Get().serviceNotPermitted, outer_.baseUrl, serviceName));
 					case HttpConnection.HTTP_MOVED_PERM:
@@ -1585,11 +1568,11 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 						// SEE_OTHER after a POST doesn't make sense for a git
 						// server, so we don't handle it here and thus we'll
 						// report an error in openResponse() later on.
-						if (outer_.http.GetFollowRedirects() != HttpConfig.HttpRedirectMode.TRUE) {
+						if (outer_.http.FollowRedirects != HttpConfig.HttpRedirectMode.TRUE) {
 							// Let openResponse() issue an error
 							return;
 						}
-						outer_.currentUri = outer_.Redirect(conn.GetURL(), conn.GetHeaderField(HttpSupport.HDR_LOCATION), '/' + serviceName, redirects++);
+						outer_.currentUri = outer_.Redirect(conn.URL, conn.GetHeaderField(HttpSupport.HDR_LOCATION), '/' + serviceName, redirects++);
 						try {
 							outer_.baseUrl = outer_.ToURL(outer_.currentUri);
 						}
@@ -1601,7 +1584,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 						HttpAuthMethod nextMethod = HttpAuthMethod.ScanResponse(conn, ignoreTypes);
 						switch (nextMethod.GetType().Ordinal()) {
 						case 0 /* NONE */:
-							throw new TransportException(outer_.uri, MessageFormat.Format(JGitText.Get().authenticationNotSupported, conn.GetURL()));
+							throw new TransportException(outer_.uri, MessageFormat.Format(JGitText.Get().authenticationNotSupported, conn.URL));
 						case 3 /* NEGOTIATE */:
 							// RFC 4559 states "When using the SPNEGO [...] with
 							// [...] POST, the authentication should be complete
@@ -1633,7 +1616,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 						}
 						outer_.authMethod = nextMethod;
 						authenticator = nextMethod;
-						CredentialsProvider credentialsProvider = outer_.GetCredentialsProvider();
+						global::NGit.Transport.CredentialsProvider credentialsProvider = outer_.CredentialsProvider;
 						if (credentialsProvider == null) {
 							throw new TransportException(outer_.uri, JGitText.Get().noCredentialsProvider);
 						}
@@ -1693,26 +1676,22 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		internal virtual void OpenResponse() {
 			int status = HttpSupport.Response(conn);
 			if (status != HttpConnection.HTTP_OK) {
-				throw new TransportException(outer_.uri, status + " " + conn.GetResponseMessage());
+				throw new TransportException(outer_.uri, status + " " + conn.ResponseMessage);
 			}
-			string contentType = conn.GetContentType();
+			string contentType = conn.ContentType;
 			if (!responseType.Equals(contentType)) {
-				conn.GetInputStream().Close();
+				conn.InputStream.Close();
 				throw outer_.WrongContentType(responseType, contentType);
 			}
 		}
 
-		internal virtual TransportHttp.Service.HttpOutputStream GetOutputStream() {
-			return @out;
-		}
+		internal virtual TransportHttp.Service.HttpOutputStream OutputStream => @out;
 
-		internal virtual InputStream GetInputStream() {
-			return @in;
-		}
+		internal virtual global::Sharpen.InputStream InputStream => @in;
 
 		internal abstract void Execute();
 
-		internal class HttpExecuteStream : InputStream {
+		internal class HttpExecuteStream : global::Sharpen.InputStream {
 			public override int Read() {
 				outer_.Execute();
 				return -1;
@@ -1736,14 +1715,14 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 
 		internal class HttpOutputStream : TemporaryBuffer {
-			internal HttpOutputStream(TransportHttp.Service outer_) : base(outer_.outer_.http.GetPostBuffer()) {
+			internal HttpOutputStream(TransportHttp.Service outer_) : base(outer_.outer_.http.PostBuffer) {
 				this.outer_ = outer_;
 			}
 
-			protected internal override OutputStream Overflow() {
+			protected internal override global::Sharpen.OutputStream Overflow() {
 				outer_.OpenStream();
 				outer_.conn.SetChunkedStreamingMode(0);
-				return outer_.conn.GetOutputStream();
+				return outer_.conn.OutputStream;
 			}
 
 			internal readonly TransportHttp.Service outer_;

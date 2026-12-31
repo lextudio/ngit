@@ -21,7 +21,7 @@ public interface ExternalMergeTool : ExternalDiffTool {
 	 *
 	 * @return the tool "trust exit code" option
 	 */
-	BooleanTriState GetTrustExitCode();
+	BooleanTriState TrustExitCode { get; }
 
 	/*
 	 * Get tool command

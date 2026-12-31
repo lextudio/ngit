@@ -88,14 +88,14 @@ public abstract class PackedRefsWriter {
 		StringWriter w = new StringWriter();
 		char[] tmp = new char[Constants.OBJECT_ID_STRING_LENGTH];
 		foreach (Ref r in refs) {
-			if (Constants.HEAD.Equals(r.GetName())) {
+			if (Constants.HEAD.Equals(r.Name)) {
 				// Historically HEAD has never been published through
 				// the INFO_REFS file. This is a mistake, but its the
 				// way things are.
 				//
 				continue;
 			}
-			ObjectId objectId = r.GetObjectId();
+			ObjectId objectId = r.ObjectId;
 			if (objectId == null) {
 				// Symrefs to unborn branches aren't advertised in the info/refs
 				// file.
@@ -103,13 +103,13 @@ public abstract class PackedRefsWriter {
 			}
 			objectId.CopyTo(tmp, w);
 			w.Write('\t');
-			w.Write(r.GetName());
+			w.Write(r.Name);
 			w.Write('\n');
-			ObjectId peeledObjectId = r.GetPeeledObjectId();
+			ObjectId peeledObjectId = r.PeeledObjectId;
 			if (peeledObjectId != null) {
 				peeledObjectId.CopyTo(tmp, w);
 				w.Write('\t');
-				w.Write(r.GetName());
+				w.Write(r.Name);
 				w.Write("^{}\n");
 				//$NON-NLS-1$
 			}
@@ -141,7 +141,7 @@ public abstract class PackedRefsWriter {
 			if (r.GetStorage() != Ref.Storage.PACKED) {
 				continue;
 			}
-			ObjectId objectId = r.GetObjectId();
+			ObjectId objectId = r.ObjectId;
 			if (objectId == null) {
 				// A packed ref cannot be a symref, let alone a symref
 				// to an unborn branch.
@@ -149,9 +149,9 @@ public abstract class PackedRefsWriter {
 			}
 			objectId.CopyTo(tmp, w);
 			w.Write(' ');
-			w.Write(r.GetName());
+			w.Write(r.Name);
 			w.Write('\n');
-			ObjectId peeledObjectId = r.GetPeeledObjectId();
+			ObjectId peeledObjectId = r.PeeledObjectId;
 			if (peeledObjectId != null) {
 				w.Write('^');
 				peeledObjectId.CopyTo(tmp, w);
@@ -199,7 +199,7 @@ public abstract class PackedRefsWriter {
 		}
 		Collection<Ref> peeledRefs = new ArrayList<Ref>();
 		foreach (Ref @ref in refs) {
-			if (@ref.IsPeeled() || (traits.Contains(PackedRefsTrait.PEELED) && @ref.GetName().StartsWithOrdinal(Constants.R_TAGS))) {
+			if (@ref.IsPeeled || (traits.Contains(PackedRefsTrait.PEELED) && @ref.Name.StartsWithOrdinal(Constants.R_TAGS))) {
 				// trust refs/tags/... when caller provides peeled trait.
 				peeledRefs.Add(@ref);
 			}

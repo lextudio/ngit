@@ -173,7 +173,7 @@ public sealed class EolStreamTypeUtil {
 			//$NON-NLS-1$
 			return CoreConfig.EolStreamType.TEXT_LF;
 		}
-		switch (options.GetAutoCRLF().Ordinal()) {
+		switch (options.AutoCRLF.Ordinal()) {
 		case 1 /* TRUE */:
 		case 2 /* INPUT */:
 			return CoreConfig.EolStreamType.AUTO_LF;
@@ -184,7 +184,7 @@ public sealed class EolStreamTypeUtil {
 	}
 
 	private static CoreConfig.EolStreamType GetOutputFormat(WorkingTreeOptions options) {
-		switch (options.GetAutoCRLF().Ordinal()) {
+		switch (options.AutoCRLF.Ordinal()) {
 		case 1 /* TRUE */:
 			return CoreConfig.EolStreamType.TEXT_CRLF;
 		case 2 /* INPUT */:
@@ -193,11 +193,11 @@ public sealed class EolStreamTypeUtil {
 			break;
 			// no decision
 		}
-		switch (options.GetEOL().Ordinal()) {
+		switch (options.EOL.Ordinal()) {
 		case 0 /* CRLF */:
 			return CoreConfig.EolStreamType.TEXT_CRLF;
 		case 2 /* NATIVE */:
-			if (SystemReader.GetInstance().IsWindows()) {
+			if (SystemReader.GetInstance().IsWindows) {
 				return CoreConfig.EolStreamType.TEXT_CRLF;
 			}
 			return CoreConfig.EolStreamType.TEXT_LF;
@@ -263,7 +263,7 @@ public sealed class EolStreamTypeUtil {
 				return basic;
 			}
 		}
-		switch (options.GetAutoCRLF().Ordinal()) {
+		switch (options.AutoCRLF.Ordinal()) {
 		case 1 /* TRUE */:
 			return CoreConfig.EolStreamType.AUTO_CRLF;
 		default:

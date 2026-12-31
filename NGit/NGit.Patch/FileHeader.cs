@@ -138,18 +138,14 @@ public class FileHeader : DiffEntry {
 		patchType = FileHeader.PatchType.UNIFIED;
 	}
 
-	public virtual int GetParentCount() {
-		return 1;
-	}
+	public virtual int ParentCount => 1;
 
 	/*
 	 * Get the byte array holding this file's patch script.
 	 *
 	 * @return the byte array holding this file's patch script.
 	 */
-	public virtual byte[] GetBuffer() {
-		return buf;
-	}
+	public virtual byte[] Buffer => buf;
 
 	/*
 	 * Get offset of the start of this file's script in {@link #getBuffer()}.
@@ -157,18 +153,14 @@ public class FileHeader : DiffEntry {
 	 * @return offset of the start of this file's script in
 	 *         {@link #getBuffer()}.
 	 */
-	public virtual int GetStartOffset() {
-		return startOffset;
-	}
+	public virtual int StartOffset => startOffset;
 
 	/*
 	 * Get offset one past the end of the file script.
 	 *
 	 * @return offset one past the end of the file script.
 	 */
-	public virtual int GetEndOffset() {
-		return endOffset;
-	}
+	public virtual int EndOffset => endOffset;
 
 	/*
 	 * Convert the patch script for this file into a string.
@@ -179,9 +171,7 @@ public class FileHeader : DiffEntry {
 	 *
 	 * @return the patch script, as a Unicode string.
 	 */
-	public virtual string GetScriptText() {
-		return GetScriptText(null, null);
-	}
+	public virtual string ScriptText => GetScriptText(null, null);
 
 	/*
 	 * Convert the patch script for this file into a string.
@@ -204,7 +194,7 @@ public class FileHeader : DiffEntry {
 	 * @return the patch script, as a Unicode string.
 	 */
 	public virtual string GetScriptText(Charset[] charsetGuess) {
-		if (GetHunks().IsEmpty()) {
+		if (Hunks.IsEmpty()) {
 			// If we have no hunks then we can safely assume the entire
 			// patch is a binary style patch, or a meta-data only style
 			// patch. Either way the encoding of the headers should be
@@ -215,8 +205,8 @@ public class FileHeader : DiffEntry {
 			//
 			return RawParseUtils.ExtractBinaryString(buf, startOffset, endOffset);
 		}
-		if (charsetGuess != null && charsetGuess.Length != GetParentCount() + 1) {
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().expectedCharacterEncodingGuesses, Integer.ValueOf(GetParentCount() + 1)));
+		if (charsetGuess != null && charsetGuess.Length != ParentCount + 1) {
+			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().expectedCharacterEncodingGuesses, Integer.ValueOf(ParentCount + 1)));
 		}
 		if (TrySimpleConversion(charsetGuess)) {
 			Charset cs = charsetGuess != null ? charsetGuess[0] : null;
@@ -235,7 +225,7 @@ public class FileHeader : DiffEntry {
 		// Always treat the headers as US-ASCII; Git file names are encoded
 		// in a C style escape if any character has the high-bit set.
 		//
-		int hdrEnd = GetHunks().Get(0).GetStartOffset();
+		int hdrEnd = Hunks.Get(0).StartOffset;
 		for (int ptr = startOffset; ptr < hdrEnd; ) {
 			int eol = JavaMath.Min(hdrEnd, RawParseUtils.NextLF(buf, ptr));
 			r.Append(RawParseUtils.ExtractBinaryString(buf, ptr, eol));
@@ -243,7 +233,7 @@ public class FileHeader : DiffEntry {
 		}
 		string[] files = ExtractFileLines(charsetGuess);
 		int[] offsets = new int[files.Length];
-		foreach (HunkHeader h in GetHunks()) {
+		foreach (HunkHeader h in Hunks) {
 			h.ExtractFileLines(r, files, offsets);
 		}
 		return r.ToString();
@@ -262,12 +252,12 @@ public class FileHeader : DiffEntry {
 	}
 
 	private string[] ExtractFileLines(Charset[] csGuess) {
-		TemporaryBuffer[] tmp = new TemporaryBuffer[GetParentCount() + 1];
+		TemporaryBuffer[] tmp = new TemporaryBuffer[ParentCount + 1];
 		try {
 			for (int i = 0; i < tmp.Length; i++) {
 				tmp[i] = new TemporaryBuffer.Heap(Integer.MAX_VALUE);
 			}
-			foreach (HunkHeader h in GetHunks()) {
+			foreach (HunkHeader h in Hunks) {
 				h.ExtractFileLines(tmp);
 			}
 			string[] r = new string[tmp.Length];
@@ -308,15 +298,17 @@ public class FileHeader : DiffEntry {
 	 *
 	 * @return hunks altering this file; in order of appearance in patch.
 	 */
-	public virtual List<HunkHeader> GetHunks() {
-		if (hunks == null) {
-			return Collections.EmptyList<HunkHeader>();
+	public virtual List<HunkHeader> Hunks {
+		get {
+			if (hunks == null) {
+				return Collections.EmptyList<HunkHeader>();
+			}
+			return hunks;
 		}
-		return hunks;
 	}
 
 	internal virtual void AddHunk(HunkHeader h) {
-		if (h.GetFileHeader() != this) {
+		if (h.FileHeader != this) {
 			throw new System.ArgumentException(JGitText.Get().hunkBelongsToAnotherFile);
 		}
 		if (hunks == null) {
@@ -336,9 +328,7 @@ public class FileHeader : DiffEntry {
 	 * @return the new-image delta/literal if this is a
 	 *         {@link PatchType#GIT_BINARY}.
 	 */
-	public virtual BinaryHunk GetForwardBinaryHunk() {
-		return forwardBinaryHunk;
-	}
+	public virtual BinaryHunk ForwardBinaryHunk => forwardBinaryHunk;
 
 	/*
 	 * Get the old-image delta/literal if this is a
@@ -347,9 +337,7 @@ public class FileHeader : DiffEntry {
 	 * @return the old-image delta/literal if this is a
 	 *         {@link PatchType#GIT_BINARY}.
 	 */
-	public virtual BinaryHunk GetReverseBinaryHunk() {
-		return reverseBinaryHunk;
-	}
+	public virtual BinaryHunk ReverseBinaryHunk => reverseBinaryHunk;
 
 	/*
 	 * Convert to a list describing the content edits performed on this file.

@@ -48,16 +48,12 @@ public class VerificationException : System.Exception {
 	 * @return {@code true} if the check failed because the public key was
 	 *         expired, {@code false} otherwise
 	 */
-	public virtual bool IsExpired() {
-		return expired;
-	}
+	public virtual bool IsExpired => expired;
 
 	/*
 	 * Retrieves the check failure reason.
 	 *
 	 * @return the reason description
 	 */
-	public virtual string GetReason() {
-		return reason;
-	}
+	public virtual string Reason => reason;
 }

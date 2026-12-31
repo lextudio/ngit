@@ -27,7 +27,7 @@ public interface ReceiveCommandErrorHandler {
 	 *            exception thrown
 	 */
 	void HandleNewIdValidationException(ReceiveCommand cmd, System.IO.IOException e) {
-		cmd.SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT, cmd.GetNewId().Name());
+		cmd.SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT, cmd.NewId.Name());
 	}
 
 	/*
@@ -39,7 +39,7 @@ public interface ReceiveCommandErrorHandler {
 	 *            exception thrown
 	 */
 	void HandleOldIdValidationException(ReceiveCommand cmd, System.IO.IOException e) {
-		cmd.SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT, cmd.GetOldId().Name());
+		cmd.SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT, cmd.OldId.Name());
 	}
 
 	/*

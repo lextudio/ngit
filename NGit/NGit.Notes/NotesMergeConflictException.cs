@@ -58,7 +58,7 @@ public class NotesMergeConflictException : System.IO.IOException {
 
 	private static string NoteData(Note n) {
 		if (n != null) {
-			return n.GetData().Name();
+			return n.Data.Name();
 		}
 		return "";
 		//$NON-NLS-1$

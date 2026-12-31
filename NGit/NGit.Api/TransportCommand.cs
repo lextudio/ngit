@@ -11,7 +11,6 @@ namespace NGit.Api;
 
 using Sharpen;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
-using Repository = NGit.Repository;
 using Transport = NGit.Transport.Transport;
 
 /*
@@ -48,7 +47,7 @@ public abstract class TransportCommand<C, T> : GitCommand<T> where C : GitComman
 	 *
 	 * @param repo a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	protected internal TransportCommand(Repository repo) : base(repo) {
+	protected internal TransportCommand(global::NGit.Repository repo) : base(repo) {
 		SetCredentialsProvider(CredentialsProvider.GetDefault());
 	}
 
@@ -113,9 +112,9 @@ public abstract class TransportCommand<C, T> : GitCommand<T> where C : GitComman
 	 */
 	protected internal virtual C Configure(Transport transport) {
 		if (credentialsProvider != null) {
-			transport.SetCredentialsProvider(credentialsProvider);
+			transport.CredentialsProvider = credentialsProvider;
 		}
-		transport.SetTimeout(timeout);
+		transport.Timeout = timeout;
 		if (transportConfigCallback != null) {
 			transportConfigCallback.Configure(transport);
 		}

@@ -65,8 +65,8 @@ internal class FetchProcess {
 
 	internal FetchProcess(Transport t, Collection<RefSpec> refSpecs) {
 		transport = t;
-		toFetch = refSpecs.Stream().Filter(new PredicateLambda<RefSpec>((refSpec) => !refSpec.IsNegative())).Collect<List<RefSpec>, object>(Collectors.ToList<RefSpec>());
-		negativeRefSpecs = refSpecs.Stream().Filter(new PredicateLambda<RefSpec>((a0_) => a0_.IsNegative())).Collect<List<RefSpec>, object>(Collectors.ToList<RefSpec>());
+		toFetch = refSpecs.Stream().Filter(new PredicateLambda<RefSpec>((refSpec) => !refSpec.IsNegative)).Collect<List<RefSpec>, object>(Collectors.ToList<RefSpec>());
+		negativeRefSpecs = refSpecs.Stream().Filter(new PredicateLambda<RefSpec>((a0_) => a0_.IsNegative)).Collect<List<RefSpec>, object>(Collectors.ToList<RefSpec>());
 	}
 
 	internal virtual void Execute(ProgressMonitor monitor, FetchResult result, string initialBranch) {
@@ -113,7 +113,7 @@ internal class FetchProcess {
 	}
 
 	private void ExecuteImp(ProgressMonitor monitor, FetchResult result, string initialBranch) {
-		TagOpt tagopt = transport.GetTagOpt();
+		TagOpt tagopt = transport.TagOpt;
 		string getTags = (tagopt == TagOpt.NO_TAGS) ? null : Constants.R_TAGS;
 		string getHead = null;
 		// Snapshot local refs before opening the fetch connection when the
@@ -131,7 +131,7 @@ internal class FetchProcess {
 			// If we don't have a HEAD yet, we're cloning and need to get the
 			// upstream HEAD, too.
 			Ref head = transport.local.ExactRef(Constants.HEAD);
-			ObjectId id = head != null ? head.GetObjectId() : null;
+			ObjectId id = head != null ? head.ObjectId : null;
 			if (id == null || id.Equals(ObjectId.ZeroId())) {
 				getHead = Constants.HEAD;
 			}
@@ -141,15 +141,15 @@ internal class FetchProcess {
 		}
 		conn = transport.OpenFetch(toFetch, getTags, getHead);
 		try {
-			Map<string, Ref> refsMap = conn.GetRefsMap();
+			Map<string, Ref> refsMap = conn.RefsMap;
 			if (IsInitialBranchMissing(refsMap, initialBranch)) {
 				throw new TransportException(MessageFormat.Format(JGitText.Get().remoteBranchNotFound, initialBranch));
 			}
-			result.SetAdvertisedRefs(transport.GetURI(), refsMap);
-			result.peerUserAgent = conn.GetPeerUserAgent();
+			result.SetAdvertisedRefs(transport.URI, refsMap);
+			result.peerUserAgent = conn.PeerUserAgent;
 			Set<Ref> matched = new HashSet<Ref>();
 			foreach (RefSpec spec in toFetch) {
-				if (spec.GetSource() == null) {
+				if (spec.Source == null) {
 					throw new TransportException(MessageFormat.Format(JGitText.Get().sourceRefNotSpecifiedForRefspec, spec));
 				}
 				if (spec.IsWildcard()) {
@@ -185,9 +185,9 @@ internal class FetchProcess {
 				have.AddAll(askFor.KeySet());
 				askFor.Clear();
 				foreach (Ref r in additionalTags) {
-					ObjectId id = r.GetPeeledObjectId();
+					ObjectId id = r.PeeledObjectId;
 					if (id == null) {
-						id = r.GetObjectId();
+						id = r.ObjectId;
 					}
 					if (LocalHasObject(id)) {
 						WantTag(r);
@@ -204,7 +204,7 @@ internal class FetchProcess {
 		finally {
 			CloseConnection(result);
 		}
-		BatchRefUpdate batch = transport.local.GetRefDatabase().NewBatchUpdate().SetAllowNonFastForwards(true);
+		BatchRefUpdate batch = transport.local.RefDatabase.NewBatchUpdate().SetAllowNonFastForwards(true);
 		// Generate reflog only when fetching updates and not at the first clone
 		if (initialBranch == null) {
 			batch.SetRefLogMessage("fetch", true);
@@ -213,33 +213,33 @@ internal class FetchProcess {
 		try {
 			using (RevWalk walk = new RevWalk(transport.local))
 			{
-				walk.SetRetainBody(false);
+				walk.RetainBody = false;
 				if (monitor is BatchingProgressMonitor) {
 					((BatchingProgressMonitor)monitor).SetDelayStart(250, TimeUnit.MILLISECONDS);
 				}
-				if (transport.IsRemoveDeletedRefs()) {
+				if (transport.RemoveDeletedRefs) {
 					DeleteStaleTrackingRefs(result, batch);
 				}
 				AddUpdateBatchCommands(result, batch);
-				foreach (ReceiveCommand cmd in batch.GetCommands()) {
+				foreach (ReceiveCommand cmd in batch.Commands) {
 					cmd.UpdateType(walk);
 					if (!(cmd is TrackingRefUpdate.Command) || ((TrackingRefUpdate.Command)cmd).CanForceUpdate()) {
 						continue;
 					}
-					ObjectId currentId = CurrentObjectId(cmd.GetRefName());
+					ObjectId currentId = CurrentObjectId(cmd.RefName);
 					// The initial type check used the ref value snapshotted when
 					// the fetch started. If the local ref moved since then,
 					// re-check the non-fast-forward against the current ref before
 					// executing the batch so non-forced rejects remain REJECTED
 					// instead of surfacing as LOCK_FAILURE.
-					ReceiveCommand refreshedCmd = new ReceiveCommand(currentId, cmd.GetNewId(), cmd.GetRefName());
+					ReceiveCommand refreshedCmd = new ReceiveCommand(currentId, cmd.NewId, cmd.RefName);
 					refreshedCmd.UpdateType(walk);
 					if (refreshedCmd.GetType() == ReceiveCommand.Type.UPDATE_NONFASTFORWARD) {
 						cmd.SetResult(ReceiveCommand.Result.REJECTED_NONFASTFORWARD);
 					}
 				}
-				if (transport.IsDryRun()) {
-					foreach (ReceiveCommand cmd in batch.GetCommands()) {
+				if (transport.IsDryRun) {
+					foreach (ReceiveCommand cmd in batch.Commands) {
 						if (cmd.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
 							cmd.SetResult(ReceiveCommand.Result.OK);
 						}
@@ -270,14 +270,14 @@ internal class FetchProcess {
 		Map<string, ObjectId> refs = new HashMap<string, ObjectId>();
 		foreach (TrackingRefUpdate u in localUpdates) {
 			// Try to skip duplicates if they'd update to the same object ID
-			ObjectId existing = refs.Get(u.GetLocalName());
+			ObjectId existing = refs.Get(u.LocalName);
 			if (existing == null) {
-				refs.Put(u.GetLocalName(), u.GetNewObjectId());
+				refs.Put(u.LocalName, u.NewObjectId);
 				result.Add(u);
 				batch.AddCommand(u.AsReceiveCommand());
 			}
-			else if (!existing.Equals(u.GetNewObjectId())) {
-				throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRef, u.GetLocalName()));
+			else if (!existing.Equals(u.NewObjectId)) {
+				throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRef, u.LocalName));
 			}
 		}
 	}
@@ -289,10 +289,10 @@ internal class FetchProcess {
 			conn.Fetch(monitor, askFor.Values(), have);
 		}
 		finally {
-			packLocks.AddAll(conn.GetPackLocks());
+			packLocks.AddAll(conn.PackLocks);
 		}
-		if (transport.IsCheckFetchedObjects() && !conn.DidFetchTestConnectivity() && !AskForIsComplete()) {
-			throw new TransportException(transport.GetURI(), JGitText.Get().peerDidNotSupplyACompleteObjectGraph);
+		if (transport.CheckFetchedObjects && !conn.DidFetchTestConnectivity() && !AskForIsComplete()) {
+			throw new TransportException(transport.URI, JGitText.Get().peerDidNotSupplyACompleteObjectGraph);
 		}
 	}
 
@@ -311,7 +311,7 @@ internal class FetchProcess {
 		// Build prefixes
 		Set<string> prefixes = new HashSet<string>();
 		foreach (Ref toGet in askFor.Values()) {
-			string src = toGet.GetName();
+			string src = toGet.Name;
 			prefixes.Add(src);
 			prefixes.Add(Constants.R_REFS + src);
 			prefixes.Add(Constants.R_HEADS + src);
@@ -327,19 +327,19 @@ internal class FetchProcess {
 		// new connection has offered to us.
 		//
 		HashMap<ObjectId, Ref> avail = new HashMap<ObjectId, Ref>();
-		foreach (Ref r in conn.GetRefs()) {
-			avail.Put(r.GetObjectId(), r);
+		foreach (Ref r in conn.Refs) {
+			avail.Put(r.ObjectId, r);
 		}
 		Collection<Ref> wants = new ArrayList<Ref>(askFor.Values());
 		askFor.Clear();
 		foreach (Ref want in wants) {
-			Ref newRef = avail.Get(want.GetObjectId());
+			Ref newRef = avail.Get(want.ObjectId);
 			if (newRef != null) {
-				askFor.Put(newRef.GetObjectId(), newRef);
+				askFor.Put(newRef.ObjectId, newRef);
 			}
 			else {
-				RemoveFetchHeadRecord(want.GetObjectId());
-				RemoveTrackingRefUpdate(want.GetObjectId());
+				RemoveFetchHeadRecord(want.ObjectId);
+				RemoveTrackingRefUpdate(want.ObjectId);
 			}
 		}
 	}
@@ -348,7 +348,7 @@ internal class FetchProcess {
 		Iterator<TrackingRefUpdate> i = localUpdates.Iterator();
 		while (i.HasNext()) {
 			TrackingRefUpdate u = i.Next();
-			if (u.GetNewObjectId().Equals(want)) {
+			if (u.NewObjectId.Equals(want)) {
 				i.Remove();
 			}
 		}
@@ -365,7 +365,7 @@ internal class FetchProcess {
 	}
 
 	private void UpdateFETCH_HEAD(FetchResult result) {
-		File meta = transport.local.GetDirectory();
+		File meta = transport.local.Directory;
 		if (meta == null) {
 			return;
 		}
@@ -418,17 +418,17 @@ internal class FetchProcess {
 				foreach (ObjectId want in askFor.KeySet()) {
 					RevObject obj = ow.ParseAny(want);
 					ow.MarkStart(obj);
-					hasCommitObject |= obj.GetType() == Constants.OBJ_COMMIT;
+					hasCommitObject |= obj.Type == Constants.OBJ_COMMIT;
 				}
 				// Checking connectivity makes sense on commits only
 				if (hasCommitObject) {
 					foreach (Ref @ref in LocalRefs().Values()) {
-						ow.MarkUninteresting(ow.ParseAny(@ref.GetObjectId()));
+						ow.MarkUninteresting(ow.ParseAny(@ref.ObjectId));
 					}
 					ow.CheckConnectivity();
 				}
 			}
-			return transport.GetDepth() == null;
+			return transport.Depth == null;
 			// if depth is set we need to request objects that are already available
 		}
 		catch (MissingObjectException e) {
@@ -440,10 +440,10 @@ internal class FetchProcess {
 	}
 
 	private void ExpandWildcard(RefSpec spec, Set<Ref> matched) {
-		foreach (Ref src in conn.GetRefs()) {
+		foreach (Ref src in conn.Refs) {
 			if (spec.MatchSource(src)) {
 				RefSpec expandedRefSpec = spec.ExpandFromSource(src);
-				string dst = expandedRefSpec.GetDestination();
+				string dst = expandedRefSpec.Destination;
 				if (dst != null && !IsValidFetchDestination(dst)) {
 					// A wildcard copies part of the remote-advertised name
 					// into the destination. Drop an invalid one and warn,
@@ -459,7 +459,7 @@ internal class FetchProcess {
 	}
 
 	private void ExpandSingle(RefSpec spec, Set<Ref> matched) {
-		string want = spec.GetSource();
+		string want = spec.Source;
 		if (ObjectId.IsId(want)) {
 			Want(ObjectId.FromString(want));
 			return;
@@ -475,10 +475,10 @@ internal class FetchProcess {
 
 	private bool MatchNegativeRefSpec(RefSpec spec) {
 		foreach (RefSpec negativeRefSpec in negativeRefSpecs) {
-			if (negativeRefSpec.GetSource() != null && spec.GetSource() != null && negativeRefSpec.MatchSource(spec.GetSource())) {
+			if (negativeRefSpec.Source != null && spec.Source != null && negativeRefSpec.MatchSource(spec.Source)) {
 				return true;
 			}
-			if (negativeRefSpec.GetDestination() != null && spec.GetDestination() != null && negativeRefSpec.MatchDestination(spec.GetDestination())) {
+			if (negativeRefSpec.Destination != null && spec.Destination != null && negativeRefSpec.MatchDestination(spec.Destination)) {
 				return true;
 			}
 		}
@@ -487,7 +487,7 @@ internal class FetchProcess {
 
 	private bool LocalHasObject(ObjectId id) {
 		try {
-			return transport.local.GetObjectDatabase().Has(id);
+			return transport.local.ObjectDatabase.Has(id);
 		}
 		catch (System.IO.IOException err) {
 			throw new TransportException(MessageFormat.Format(JGitText.Get().readingObjectsFromLocalRepositoryFailed, err.Message), err);
@@ -497,17 +497,17 @@ internal class FetchProcess {
 	private Collection<Ref> ExpandAutoFollowTags() {
 		Collection<Ref> additionalTags = new ArrayList<Ref>();
 		Map<string, Ref> haveRefs = LocalRefs();
-		foreach (Ref r in conn.GetRefs()) {
+		foreach (Ref r in conn.Refs) {
 			if (!IsTag(r)) {
 				continue;
 			}
-			Ref local = haveRefs.Get(r.GetName());
+			Ref local = haveRefs.Get(r.Name);
 			if (local != null) {
 				continue;
 			}
-			ObjectId obj = r.GetPeeledObjectId();
+			ObjectId obj = r.PeeledObjectId;
 			if (obj == null) {
-				obj = r.GetObjectId();
+				obj = r.ObjectId;
 			}
 			if (askFor.ContainsKey(obj) || LocalHasObject(obj)) {
 				WantTag(r);
@@ -521,23 +521,23 @@ internal class FetchProcess {
 
 	private void ExpandFetchTags() {
 		Map<string, Ref> haveRefs = LocalRefs();
-		foreach (Ref r in conn.GetRefs()) {
+		foreach (Ref r in conn.Refs) {
 			if (!IsTag(r)) {
 				continue;
 			}
-			ObjectId id = r.GetObjectId();
+			ObjectId id = r.ObjectId;
 			if (id == null) {
 				continue;
 			}
-			Ref local = haveRefs.Get(r.GetName());
-			if (local == null || !id.Equals(local.GetObjectId())) {
+			Ref local = haveRefs.Get(r.Name);
+			if (local == null || !id.Equals(local.ObjectId)) {
 				WantTag(r);
 			}
 		}
 	}
 
 	private void WantTag(Ref r) {
-		string name = r.GetName();
+		string name = r.Name;
 		if (!IsValidFetchDestination(name)) {
 			// A --tags or auto-followed destination is the advertised tag
 			// name used verbatim. Drop a funny/traversal one and warn, like
@@ -549,14 +549,14 @@ internal class FetchProcess {
 	}
 
 	private void Want(Ref src, RefSpec spec) {
-		ObjectId newId = src.GetObjectId();
+		ObjectId newId = src.ObjectId;
 		if (newId == null) {
-			throw new System.NullReferenceException(MessageFormat.Format(JGitText.Get().transportProvidedRefWithNoObjectId, src.GetName()));
+			throw new System.NullReferenceException(MessageFormat.Format(JGitText.Get().transportProvidedRefWithNoObjectId, src.Name));
 		}
-		if (spec.GetDestination() != null) {
+		if (spec.Destination != null) {
 			TrackingRefUpdate tru = CreateUpdate(spec, newId);
 			// if depth is set we need to update the ref
-			if (newId.Equals(tru.GetOldObjectId()) && transport.GetDepth() == null) {
+			if (newId.Equals(tru.OldObjectId) && transport.Depth == null) {
 				return;
 			}
 			localUpdates.Add(tru);
@@ -564,9 +564,9 @@ internal class FetchProcess {
 		askFor.Put(newId, src);
 		FetchHeadRecord fhr = new FetchHeadRecord();
 		fhr.newValue = newId;
-		fhr.notForMerge = spec.GetDestination() != null;
-		fhr.sourceName = src.GetName();
-		fhr.sourceURI = transport.GetURI();
+		fhr.notForMerge = spec.Destination != null;
+		fhr.sourceName = src.Name;
+		fhr.sourceURI = transport.URI;
 		fetchHeadUpdates.Add(fhr);
 	}
 
@@ -590,15 +590,15 @@ internal class FetchProcess {
 	}
 
 	private TrackingRefUpdate CreateUpdate(RefSpec spec, ObjectId newId) {
-		Ref @ref = LocalRefs().Get(spec.GetDestination());
-		ObjectId oldId = @ref != null && @ref.GetObjectId() != null ? @ref.GetObjectId() : ObjectId.ZeroId();
-		return new TrackingRefUpdate(spec.IsForceUpdate(), spec.GetSource(), spec.GetDestination(), oldId, newId);
+		Ref @ref = LocalRefs().Get(spec.Destination);
+		ObjectId oldId = @ref != null && @ref.ObjectId != null ? @ref.ObjectId : ObjectId.ZeroId();
+		return new TrackingRefUpdate(spec.IsForceUpdate, spec.Source, spec.Destination, oldId, newId);
 	}
 
 	private Map<string, Ref> LocalRefs() {
 		if (localRefs == null) {
 			try {
-				localRefs = transport.local.GetRefDatabase().GetRefs(RefDatabase.ALL);
+				localRefs = transport.local.RefDatabase.GetRefs(RefDatabase.ALL);
 			}
 			catch (System.IO.IOException err) {
 				throw new TransportException(JGitText.Get().cannotListRefs, err);
@@ -612,20 +612,20 @@ internal class FetchProcess {
 		if (current == null) {
 			return ObjectId.ZeroId();
 		}
-		return current.GetObjectId();
+		return current.ObjectId;
 	}
 
 	private void DeleteStaleTrackingRefs(FetchResult result, BatchRefUpdate batch) {
 		Set<Ref> processed = new HashSet<Ref>();
 		foreach (Ref @ref in LocalRefs().Values()) {
-			if (@ref.IsSymbolic()) {
+			if (@ref.IsSymbolic) {
 				continue;
 			}
-			string refname = @ref.GetName();
+			string refname = @ref.Name;
 			foreach (RefSpec spec in toFetch) {
 				if (spec.MatchDestination(refname)) {
 					RefSpec s = spec.ExpandFromDestination(refname);
-					if (result.GetAdvertisedRef(s.GetSource()) == null && processed.Add(@ref)) {
+					if (result.GetAdvertisedRef(s.Source) == null && processed.Add(@ref)) {
 						DeleteTrackingRef(result, batch, s, @ref);
 					}
 				}
@@ -634,16 +634,16 @@ internal class FetchProcess {
 	}
 
 	private void DeleteTrackingRef(FetchResult result, BatchRefUpdate batch, RefSpec spec, Ref localRef) {
-		if (localRef.GetObjectId() == null) {
+		if (localRef.ObjectId == null) {
 			return;
 		}
-		TrackingRefUpdate update = new TrackingRefUpdate(true, spec.GetSource(), localRef.GetName(), localRef.GetObjectId(), ObjectId.ZeroId());
+		TrackingRefUpdate update = new TrackingRefUpdate(true, spec.Source, localRef.Name, localRef.ObjectId, ObjectId.ZeroId());
 		result.Add(update);
 		batch.AddCommand(update.AsReceiveCommand());
 	}
 
 	private static bool IsTag(Ref r) {
-		return IsTag(r.GetName());
+		return IsTag(r.Name);
 	}
 
 	private static bool IsTag(string name) {
@@ -651,9 +651,9 @@ internal class FetchProcess {
 	}
 
 	private static string GetFirstFailedRefName(BatchRefUpdate batch) {
-		foreach (ReceiveCommand cmd in batch.GetCommands()) {
+		foreach (ReceiveCommand cmd in batch.Commands) {
 			if (cmd.GetResult() != ReceiveCommand.Result.OK) {
-				return cmd.GetRefName();
+				return cmd.RefName;
 			}
 		}
 		return "";

@@ -39,16 +39,12 @@ public class DirCacheNameConflictException : System.InvalidOperationException {
 	 *
 	 * @return one of the paths that has a conflict
 	 */
-	public virtual string GetPath1() {
-		return path1;
-	}
+	public virtual string Path1 => path1;
 
 	/*
 	 * Get another path that has a conflict
 	 *
 	 * @return another path that has a conflict
 	 */
-	public virtual string GetPath2() {
-		return path2;
-	}
+	public virtual string Path2 => path2;
 }

@@ -57,13 +57,13 @@ internal class PackExtBlockCacheTable : DfsBlockCacheTable {
 	internal static PackExtBlockCacheTable FromBlockCacheConfigs(DfsBlockCacheConfig cacheConfig) {
 		DfsBlockCacheTable defaultTable = new ClockBlockCacheTable(cacheConfig);
 		Map<PackExt, DfsBlockCacheTable> packExtBlockCacheTables = new HashMap<PackExt, DfsBlockCacheTable>();
-		List<DfsBlockCacheConfig.DfsBlockCachePackExtConfig> packExtConfigs = cacheConfig.GetPackExtCacheConfigurations();
+		List<DfsBlockCacheConfig.DfsBlockCachePackExtConfig> packExtConfigs = cacheConfig.PackExtCacheConfigurations;
 		if (packExtConfigs == null || packExtConfigs.Size() == 0) {
 			throw new System.ArgumentException(JGitText.Get().noPackExtConfigurationGiven);
 		}
 		foreach (DfsBlockCacheConfig.DfsBlockCachePackExtConfig packExtCacheConfig in packExtConfigs) {
-			DfsBlockCacheTable table = new ClockBlockCacheTable(packExtCacheConfig.GetPackExtCacheConfiguration());
-			foreach (PackExt packExt in packExtCacheConfig.GetPackExts()) {
+			DfsBlockCacheTable table = new ClockBlockCacheTable(packExtCacheConfig.PackExtCacheConfiguration);
+			foreach (PackExt packExt in packExtCacheConfig.PackExts) {
 				if (packExtBlockCacheTables.ContainsKey(packExt)) {
 					throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().duplicatePackExtensionsForCacheTables, packExt));
 				}
@@ -104,7 +104,7 @@ internal class PackExtBlockCacheTable : DfsBlockCacheTable {
 		Set<DfsBlockCacheTable> blockCacheTables = new HashSet<DfsBlockCacheTable>();
 		blockCacheTables.Add(defaultBlockCacheTable);
 		blockCacheTables.AddAll(packExtBlockCacheTables.Values());
-		string name = defaultBlockCacheTable.GetName() + "," + packExtBlockCacheTables.Values().Stream().Map<string>(new FunctionLambda<DfsBlockCacheTable, string>((a0_) => a0_.GetName())).Sorted().Collect<string, object>(Collectors.Joining(Strings.Chars(",")));
+		string name = defaultBlockCacheTable.Name + "," + packExtBlockCacheTables.Values().Stream().Map<string>(new FunctionLambda<DfsBlockCacheTable, string>((a0_) => a0_.Name)).Sorted().Collect<string, object>(Collectors.Joining(Strings.Chars(",")));
 		//$NON-NLS-1$
 		return new PackExtBlockCacheTable(name, defaultBlockCacheTable, List.CopyOf<DfsBlockCacheTable>(blockCacheTables), packExtBlockCacheTables);
 	}
@@ -152,9 +152,7 @@ internal class PackExtBlockCacheTable : DfsBlockCacheTable {
 		return blockCacheTableList.Stream().FlatMap<DfsBlockCacheTable.BlockCacheStats>(new FunctionLambda<DfsBlockCacheTable, Stream<DfsBlockCacheTable.BlockCacheStats>>((cacheTable) => cacheTable.GetBlockCacheStats().Stream())).Collect<List<DfsBlockCacheTable.BlockCacheStats>, object>(Collectors.ToList<DfsBlockCacheTable.BlockCacheStats>());
 	}
 
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	private DfsBlockCacheTable GetTable(PackExt packExt) {
 		return extBlockCacheTables.GetOrDefault(packExt, defaultBlockCacheTable);

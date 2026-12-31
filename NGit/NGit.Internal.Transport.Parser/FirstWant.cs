@@ -98,9 +98,7 @@ public class FirstWant {
 	 *
 	 * @return non-capabilities part of the line.
 	 */
-	public virtual string GetLine() {
-		return line;
-	}
+	public virtual string Line => line;
 
 	/*
 	 * Get capabilities
@@ -108,25 +106,19 @@ public class FirstWant {
 	 * @return capabilities parsed from the line as an immutable set (excluding
 	 *         agent and session-id).
 	 */
-	public virtual Set<string> GetCapabilities() {
-		return capabilities;
-	}
+	public virtual Set<string> Capabilities => capabilities;
 
 	/*
 	 * Get agent
 	 *
 	 * @return client user agent parsed from the line.
 	 */
-	public virtual string GetAgent() {
-		return agent;
-	}
+	public virtual string Agent => agent;
 
 	/*
 	 * Get client session-id
 	 *
 	 * @return client session-id parsed from the line.
 	 */
-	public virtual string GetClientSID() {
-		return clientSID;
-	}
+	public virtual string ClientSID => clientSID;
 }

@@ -219,16 +219,18 @@ internal class FanoutBucket : InMemoryNoteBucket {
 		return inserter.Insert(Build(true, inserter));
 	}
 
-	internal override ObjectId GetTreeId() {
-		try {
-			using (ObjectInserter.Formatter f = new ObjectInserter.Formatter())
-			{
-				return f.IdFor(Build(false, null));
+	internal override ObjectId TreeId {
+		get {
+			try {
+				using (ObjectInserter.Formatter f = new ObjectInserter.Formatter())
+				{
+					return f.IdFor(Build(false, null));
+				}
 			}
-		}
-		catch (System.IO.IOException e) {
-			// should never happen as we are not inserting
-			throw new Sharpen.RuntimeException(Throwables.TextOf(e), e);
+			catch (System.IO.IOException e) {
+				// should never happen as we are not inserting
+				throw new Sharpen.RuntimeException(Throwables.TextOf(e), e);
+			}
 		}
 	}
 
@@ -252,7 +254,7 @@ internal class FanoutBucket : InMemoryNoteBucket {
 				id = b.WriteTree(inserter);
 			}
 			else {
-				id = b.GetTreeId();
+				id = b.TreeId;
 			}
 			fmt.Append(nameBuf, 0, 2, FileMode.TREE, id);
 		}
@@ -319,9 +321,7 @@ internal class FanoutBucket : InMemoryNoteBucket {
 			return treeId;
 		}
 
-		internal override ObjectId GetTreeId() {
-			return treeId;
-		}
+		internal override ObjectId TreeId => treeId;
 
 		internal InMemoryNoteBucket Load(AnyObjectId prefix, ObjectReader or) {
 			AbbreviatedObjectId p = prefix.Abbreviate(outer_.prefixLen + 2);

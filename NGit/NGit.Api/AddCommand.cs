@@ -29,7 +29,6 @@ using NoFilepatternException = NGit.Api.Errors.NoFilepatternException;
 using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
-using Repository = NGit.Repository;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
@@ -67,7 +66,7 @@ public class AddCommand : GitCommand<DirCache> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	public AddCommand(Repository repo) : base(repo) {
+	public AddCommand(global::NGit.Repository repo) : base(repo) {
 		filepatterns = new ArrayList<string>();
 	}
 
@@ -201,14 +200,14 @@ public class AddCommand : GitCommand<DirCache> {
 				}
 				if (!renormalize) {
 					if (pathFilter == null) {
-						tw.SetFilter(new IndexDiffFilter(0, 1));
+						tw.Filter = new IndexDiffFilter(0, 1);
 					}
 					else {
-						tw.SetFilter(AndTreeFilter.Create(new IndexDiffFilter(0, 1), pathFilter));
+						tw.Filter = AndTreeFilter.Create(new IndexDiffFilter(0, 1), pathFilter);
 					}
 				}
 				else if (pathFilter != null) {
-					tw.SetFilter(pathFilter);
+					tw.Filter = pathFilter;
 				}
 				byte[] lastAdded = null;
 				while (tw.Next()) {
@@ -222,48 +221,48 @@ public class AddCommand : GitCommand<DirCache> {
 						// Only update of existing entries was requested.
 						continue;
 					}
-					DirCacheEntry entry = c != null ? c.GetDirCacheEntry() : null;
-					if (entry != null && entry.GetStage() > 0 && lastAdded != null && lastAdded.Length == tw.GetPathLength() && tw.IsPathPrefix(lastAdded, lastAdded.Length) == 0) {
+					DirCacheEntry entry = c != null ? c.DirCacheEntry : null;
+					if (entry != null && entry.Stage > 0 && lastAdded != null && lastAdded.Length == tw.PathLength && tw.IsPathPrefix(lastAdded, lastAdded.Length) == 0) {
 						// In case of an existing merge conflict the
 						// DirCacheBuildIterator iterates over all stages of
 						// this path, we however want to add only one
 						// new DirCacheEntry per path.
 						continue;
 					}
-					if (tw.IsSubtree() && !tw.IsDirectoryFileConflict()) {
+					if (tw.IsSubtree && !tw.IsDirectoryFileConflict) {
 						tw.EnterSubtree();
 						continue;
 					}
 					if (f == null) {
 						// working tree file does not exist
-						if (entry != null && (!stageDeletions || FileMode.GITLINK == entry.GetFileMode())) {
+						if (entry != null && (!stageDeletions || FileMode.GITLINK == entry.FileMode)) {
 							builder.Add(entry);
 						}
 						continue;
 					}
-					if (entry != null && entry.IsAssumeValid()) {
+					if (entry != null && entry.IsAssumeValid) {
 						// Index entry is marked assume valid. Even though
 						// the user specified the file to be added JGit does
 						// not consider the file for addition.
 						builder.Add(entry);
 						continue;
 					}
-					if ((f.GetEntryRawMode() == FileMode.TYPE_TREE && f.GetIndexFileMode(c) != FileMode.GITLINK) || (f.GetEntryRawMode() == FileMode.TYPE_GITLINK && f.GetIndexFileMode(c) == FileMode.TREE)) {
+					if ((f.EntryRawMode == FileMode.TYPE_TREE && f.GetIndexFileMode(c) != FileMode.GITLINK) || (f.EntryRawMode == FileMode.TYPE_GITLINK && f.GetIndexFileMode(c) == FileMode.TREE)) {
 						// Index entry exists and is symlink, gitlink or file,
 						// otherwise the tree would have been entered above.
 						// Replace the index entry by diving into tree of files.
 						tw.EnterSubtree();
 						continue;
 					}
-					byte[] path = tw.GetRawPath();
-					if (entry == null || entry.GetStage() > 0) {
+					byte[] path = tw.RawPath;
+					if (entry == null || entry.Stage > 0) {
 						entry = new DirCacheEntry(path);
 					}
 					FileMode mode = f.GetIndexFileMode(c);
-					entry.SetFileMode(mode);
+					entry.FileMode = mode;
 					if (FileMode.GITLINK != mode) {
-						entry.SetLength(f.GetEntryLength());
-						entry.SetLastModified(f.GetEntryLastModifiedInstant());
+						entry.SetLength(f.EntryLength);
+						entry.SetLastModified(f.EntryLastModifiedInstant);
 						long len = f.GetEntryContentLength();
 						// We read and filter the content multiple times.
 						// f.getEntryContentLength() reads and filters the input and
@@ -277,7 +276,7 @@ public class AddCommand : GitCommand<DirCache> {
 						}
 					}
 					else {
-						entry.SetLength(0);
+						entry.Length = 0;
 						entry.SetLastModified(Instant.OfEpochSecond(0));
 						entry.SetObjectId(f.GetEntryObjectId());
 					}
@@ -330,9 +329,7 @@ public class AddCommand : GitCommand<DirCache> {
 	 *
 	 * @return whether to only match against already tracked files
 	 */
-	public virtual bool IsUpdate() {
-		return update;
-	}
+	public virtual bool IsUpdate => update;
 
 	/*
 	 * Defines whether the command will renormalize by re-applying the "clean"
@@ -365,9 +362,7 @@ public class AddCommand : GitCommand<DirCache> {
 	 * @return whether files will be renormalized
 	 * @since 6.6
 	 */
-	public virtual bool IsRenormalize() {
-		return renormalize;
-	}
+	public virtual bool IsRenormalize => renormalize;
 
 	/*
 	 * Defines whether the command will use '--all' mode: update existing index
@@ -393,7 +388,5 @@ public class AddCommand : GitCommand<DirCache> {
 	 * @return {@code true} if it was set; {@code false} otherwise
 	 * @since 7.2
 	 */
-	public virtual bool IsAll() {
-		return all != null && all.BooleanValue();
-	}
+	public virtual bool IsAll => all != null && all.BooleanValue();
 }

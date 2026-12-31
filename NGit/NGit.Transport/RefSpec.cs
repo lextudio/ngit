@@ -220,7 +220,7 @@ public class RefSpec {
 			srcName = CheckValid(s);
 		}
 		// Negative refspecs must only have dstName or srcName.
-		if (IsNegative()) {
+		if (IsNegative) {
 			if (IsNullOrEmpty(srcName) && IsNullOrEmpty(dstName)) {
 				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidRefSpec, spec));
 			}
@@ -260,11 +260,11 @@ public class RefSpec {
 
 	private RefSpec(RefSpec p) {
 		matching = false;
-		force = p.IsForceUpdate();
+		force = p.IsForceUpdate;
 		wildcard = p.IsWildcard();
-		negative = p.IsNegative();
-		srcName = p.GetSource();
-		dstName = p.GetDestination();
+		negative = p.IsNegative;
+		srcName = p.Source;
+		dstName = p.Destination;
 		allowMismatchedWildcards = p.allowMismatchedWildcards;
 	}
 
@@ -275,18 +275,14 @@ public class RefSpec {
 	 * @return whether this is a "matching" RefSpec
 	 * @since 6.1
 	 */
-	public virtual bool IsMatching() {
-		return matching;
-	}
+	public virtual bool IsMatching => matching;
 
 	/*
 	 * Check if this specification wants to forcefully update the destination.
 	 *
 	 * @return true if this specification asks for updates without merge tests.
 	 */
-	public virtual bool IsForceUpdate() {
-		return force;
-	}
+	public virtual bool IsForceUpdate => force;
 
 	/*
 	 * Create a new RefSpec with a different force update setting.
@@ -297,7 +293,7 @@ public class RefSpec {
 	 */
 	public virtual RefSpec SetForceUpdate(bool forceUpdate) {
 		RefSpec r = new RefSpec(this);
-		if (forceUpdate && IsNegative()) {
+		if (forceUpdate && IsNegative) {
 			throw new System.ArgumentException(JGitText.Get().invalidNegativeAndForce);
 		}
 		r.matching = matching;
@@ -324,9 +320,7 @@ public class RefSpec {
 	 * @return true if this specification is negative.
 	 * @since 6.2
 	 */
-	public virtual bool IsNegative() {
-		return negative;
-	}
+	public virtual bool IsNegative => negative;
 
 	/*
 	 * Get the source ref description.
@@ -337,9 +331,7 @@ public class RefSpec {
 	 *
 	 * @return name (or wildcard pattern) to match the source ref.
 	 */
-	public virtual string GetSource() {
-		return srcName;
-	}
+	public virtual string Source => srcName;
 
 	/*
 	 * Create a new RefSpec with a different source name setting.
@@ -378,9 +370,7 @@ public class RefSpec {
 	 *
 	 * @return name (or wildcard) pattern to match the destination ref.
 	 */
-	public virtual string GetDestination() {
-		return dstName;
-	}
+	public virtual string Destination => dstName;
 
 	/*
 	 * Create a new RefSpec with a different destination name setting.
@@ -436,7 +426,7 @@ public class RefSpec {
 	 * @return true if the names match; false otherwise.
 	 */
 	public virtual bool MatchSource(string r) {
-		return Match(r, GetSource());
+		return Match(r, Source);
 	}
 
 	/*
@@ -447,7 +437,7 @@ public class RefSpec {
 	 * @return true if the names match; false otherwise.
 	 */
 	public virtual bool MatchSource(Ref r) {
-		return Match(r.GetName(), GetSource());
+		return Match(r.Name, Source);
 	}
 
 	/*
@@ -458,7 +448,7 @@ public class RefSpec {
 	 * @return true if the names match; false otherwise.
 	 */
 	public virtual bool MatchDestination(string r) {
-		return Match(r, GetDestination());
+		return Match(r, Destination);
 	}
 
 	/*
@@ -469,7 +459,7 @@ public class RefSpec {
 	 * @return true if the names match; false otherwise.
 	 */
 	public virtual bool MatchDestination(Ref r) {
-		return Match(r.GetName(), GetDestination());
+		return Match(r.Name, Destination);
 	}
 
 	/*
@@ -525,7 +515,7 @@ public class RefSpec {
 	 *             doesn't require matching wildcards.
 	 */
 	public virtual RefSpec ExpandFromSource(Ref r) {
-		return ExpandFromSource(r.GetName());
+		return ExpandFromSource(r.Name);
 	}
 
 	/*
@@ -576,7 +566,7 @@ public class RefSpec {
 	 *             doesn't require matching wildcards.
 	 */
 	public virtual RefSpec ExpandFromDestination(Ref r) {
-		return ExpandFromDestination(r.GetName());
+		return ExpandFromDestination(r.Name);
 	}
 
 	private bool Match(string name, string s) {
@@ -628,11 +618,11 @@ public class RefSpec {
 
 	public override int GetHashCode() {
 		int hc = 0;
-		if (GetSource() != null) {
-			hc = hc * 31 + GetSource().GetHashCode();
+		if (Source != null) {
+			hc = hc * 31 + Source.GetHashCode();
 		}
-		if (GetDestination() != null) {
-			hc = hc * 31 + GetDestination().GetHashCode();
+		if (Destination != null) {
+			hc = hc * 31 + Destination.GetHashCode();
 		}
 		return hc;
 	}
@@ -642,39 +632,39 @@ public class RefSpec {
 			return false;
 		}
 		RefSpec b = (RefSpec)obj;
-		if (IsForceUpdate() != b.IsForceUpdate()) {
+		if (IsForceUpdate != b.IsForceUpdate) {
 			return false;
 		}
-		if (IsNegative() != b.IsNegative()) {
+		if (IsNegative != b.IsNegative) {
 			return false;
 		}
-		if (IsMatching()) {
-			return b.IsMatching();
+		if (IsMatching) {
+			return b.IsMatching;
 		}
-		else if (b.IsMatching()) {
+		else if (b.IsMatching) {
 			return false;
 		}
-		return IsWildcard() == b.IsWildcard() && Objects.Equals(GetSource(), b.GetSource()) && Objects.Equals(GetDestination(), b.GetDestination());
+		return IsWildcard() == b.IsWildcard() && Objects.Equals(Source, b.Source) && Objects.Equals(Destination, b.Destination);
 	}
 
 	public override string ToString() {
 		StringBuilder r = new StringBuilder();
-		if (IsForceUpdate()) {
+		if (IsForceUpdate) {
 			r.Append('+');
 		}
-		if (IsNegative()) {
+		if (IsNegative) {
 			r.Append('^');
 		}
-		if (IsMatching()) {
+		if (IsMatching) {
 			r.Append(':');
 		}
 		else {
-			if (GetSource() != null) {
-				r.Append(GetSource());
+			if (Source != null) {
+				r.Append(Source);
 			}
-			if (GetDestination() != null) {
+			if (Destination != null) {
 				r.Append(':');
-				r.Append(GetDestination());
+				r.Append(Destination);
 			}
 		}
 		return r.ToString();

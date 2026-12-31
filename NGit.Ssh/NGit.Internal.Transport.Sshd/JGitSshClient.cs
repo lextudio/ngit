@@ -16,7 +16,6 @@ using ClientSessionCreator = SshdSharp.Client.Session.ClientSessionCreator;
 using ClientSessionImpl = SshdSharp.Client.Session.ClientSessionImpl;
 using ConnectFuture = SshdSharp.Client.Future.ConnectFuture;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using DefaultConnectFuture = SshdSharp.Client.Future.DefaultConnectFuture;
 using FactoryManager = SshdSharp.Common.FactoryManager;
 using FilePasswordProviderManager = SshdSharp.Common.Config.Keys.FilePasswordProviderManager;
@@ -75,7 +74,7 @@ public class JGitSshClient : SshClient {
 
 	private KeyCache keyCache;
 
-	private CredentialsProvider credentialsProvider;
+	private global::NGit.Transport.CredentialsProvider credentialsProvider;
 
 	private Supplier<KeyPasswordProvider> keyPasswordProviderFactory;
 
@@ -150,12 +149,12 @@ public class JGitSshClient : SshClient {
 	}
 
 	private ProxyData GetProxyData(InetSocketAddress remoteAddress) {
-		ProxyDataFactory factory = GetProxyDatabase();
+		ProxyDataFactory factory = ProxyDatabase;
 		return factory == null ? null : factory.Get(remoteAddress);
 	}
 
 	private InetSocketAddress ConfigureProxy(ProxyData proxyData, InetSocketAddress remoteAddress) {
-		global::Sharpen.Proxy proxy = proxyData.GetProxy();
+		global::Sharpen.Proxy proxy = proxyData.Proxy;
 		if (proxy.Type() == ProxyType.DIRECT || !(proxy.Address() is InetSocketAddress)) {
 			return remoteAddress;
 		}
@@ -165,10 +164,10 @@ public class JGitSshClient : SshClient {
 		}
 		switch (proxy.Type().Ordinal()) {
 		case 1 /* HTTP */:
-			ClientProxyConnector = new HttpClientConnector(address, remoteAddress, proxyData.GetUser(), proxyData.GetPassword());
+			ClientProxyConnector = new HttpClientConnector(address, remoteAddress, proxyData.User, proxyData.Password);
 			return address;
 		case 2 /* SOCKS */:
-			ClientProxyConnector = new Socks5ClientConnector(address, remoteAddress, proxyData.GetUser(), proxyData.GetPassword());
+			ClientProxyConnector = new Socks5ClientConnector(address, remoteAddress, proxyData.User, proxyData.Password);
 			return address;
 		default:
 			log.Warn(MessageFormat.Format(SshdText.Get().unknownProxyProtocol, proxy.Type().Name()));
@@ -233,13 +232,13 @@ public class JGitSshClient : SshClient {
 		JGitClientSession session = (JGitClientSession)rawSession;
 		session.SetUsername(username);
 		session.SetConnectAddress(address);
-		session.SetHostConfigEntry(hostConfig);
-		if (session.GetCredentialsProvider() == null) {
-			session.SetCredentialsProvider(GetCredentialsProvider());
+		session.HostConfigEntry = hostConfig;
+		if (session.CredentialsProvider == null) {
+			session.CredentialsProvider = CredentialsProvider;
 		}
 		int numberOfPasswordPrompts = GetNumberOfPasswordPrompts(hostConfig);
 		CoreModuleProperties.PASSWORD_PROMPTS.Set(session, Integer.ValueOf(numberOfPasswordPrompts));
-		session.SetAttribute<Supplier<KeyPasswordProvider>>(JGitClientSession.KEY_PASSWORD_PROVIDER_FACTORY, GetKeyPasswordProviderFactory());
+		session.SetAttribute<Supplier<KeyPasswordProvider>>(JGitClientSession.KEY_PASSWORD_PROVIDER_FACTORY, KeyPasswordProviderFactory);
 		List<Path> identities = hostConfig.Identities.Stream().Map<Path>(new FunctionLambda<string, Path>((s) => {
 			try {
 				return Paths.Get(s);
@@ -307,37 +306,26 @@ public class JGitSshClient : SshClient {
 	 *
 	 * @return the factory, or {@code null} if none is set
 	 */
-	protected internal virtual ProxyDataFactory GetProxyDatabase() {
-		return proxyDatabase;
-	}
-
-	/*
-	 * Sets the {@link CredentialsProvider} for this client.
-	 *
-	 * @param provider
-	 *            to set
-	 */
-	public virtual void SetCredentialsProvider(CredentialsProvider provider) {
-		credentialsProvider = provider;
-	}
+	protected internal virtual ProxyDataFactory ProxyDatabase => proxyDatabase;
 
 	/*
 	 * Retrieves the {@link CredentialsProvider} set for this client.
 	 *
 	 * @return the provider, or {@code null} if none is set.
 	 */
-	public virtual CredentialsProvider GetCredentialsProvider() {
-		return credentialsProvider;
-	}
-
-	/*
-	 * Sets a supplier for a {@link KeyPasswordProvider} for this client.
-	 *
-	 * @param factory
-	 *            to set
-	 */
-	public virtual void SetKeyPasswordProviderFactory(Supplier<KeyPasswordProvider> factory) {
-		keyPasswordProviderFactory = factory;
+	public virtual global::NGit.Transport.CredentialsProvider CredentialsProvider {
+		get {
+			return credentialsProvider;
+		}
+		/*
+		 * Sets the {@link CredentialsProvider} for this client.
+		 *
+		 * @param provider
+		 *            to set
+		 */
+		set {
+			credentialsProvider = value;
+		}
 	}
 
 	/*
@@ -345,8 +333,19 @@ public class JGitSshClient : SshClient {
 	 *
 	 * @return a factory to create {@link KeyPasswordProvider}s
 	 */
-	public virtual Supplier<KeyPasswordProvider> GetKeyPasswordProviderFactory() {
-		return keyPasswordProviderFactory;
+	public virtual Supplier<KeyPasswordProvider> KeyPasswordProviderFactory {
+		get {
+			return keyPasswordProviderFactory;
+		}
+		/*
+		 * Sets a supplier for a {@link KeyPasswordProvider} for this client.
+		 *
+		 * @param factory
+		 *            to set
+		 */
+		set {
+			keyPasswordProviderFactory = value;
+		}
 	}
 
 	/*

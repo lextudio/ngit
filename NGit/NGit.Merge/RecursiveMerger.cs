@@ -24,9 +24,7 @@ using EmptyTreeIterator = NGit.Treewalk.EmptyTreeIterator;
 using JGitText = NGit.Internal.JGitText;
 using NoMergeBaseException = NGit.Errors.NoMergeBaseException;
 using ObjectId = NGit.ObjectId;
-using ObjectInserter = NGit.ObjectInserter;
 using PersonIdent = NGit.PersonIdent;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
@@ -61,7 +59,7 @@ public class RecursiveMerger : ResolveMerger {
 	 * @param inCore
 	 *            a boolean.
 	 */
-	protected internal RecursiveMerger(Repository local, bool inCore) : base(local, inCore) {
+	protected internal RecursiveMerger(global::NGit.Repository local, bool inCore) : base(local, inCore) {
 	}
 
 	/*
@@ -69,7 +67,7 @@ public class RecursiveMerger : ResolveMerger {
 	 *
 	 * @param local a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	protected internal RecursiveMerger(Repository local) : this(local, false) {
+	protected internal RecursiveMerger(global::NGit.Repository local) : this(local, false) {
 	}
 
 	/*
@@ -81,7 +79,7 @@ public class RecursiveMerger : ResolveMerger {
 	 *            the repository configuration
 	 * @since 4.8
 	 */
-	protected internal RecursiveMerger(ObjectInserter inserter, Config config) : base(inserter, config) {
+	protected internal RecursiveMerger(global::NGit.ObjectInserter inserter, Config config) : base(inserter, config) {
 	}
 
 	/*
@@ -120,7 +118,7 @@ public class RecursiveMerger : ResolveMerger {
 	protected internal virtual RevCommit GetBaseCommit(RevCommit a, RevCommit b, int callDepth) {
 		ArrayList<RevCommit> baseCommits = new ArrayList<RevCommit>();
 		walk.Reset();
-		walk.SetRevFilter(RevFilter.MERGE_BASE);
+		walk.RevFilter = RevFilter.MERGE_BASE;
 		walk.MarkStart(a);
 		walk.MarkStart(b);
 		RevCommit c;
@@ -148,7 +146,7 @@ public class RecursiveMerger : ResolveMerger {
 		WorkingTreeIterator oldWTreeIt = workingTreeIterator;
 		workingTreeIterator = null;
 		try {
-			dircache = DirCache.Read(reader, currentBase.GetTree());
+			dircache = DirCache.Read(reader, currentBase.Tree);
 			inCore = true;
 			List<RevCommit> parents = new ArrayList<RevCommit>();
 			parents.Add(currentBase);
@@ -159,8 +157,8 @@ public class RecursiveMerger : ResolveMerger {
 				}
 				parents.Add(nextBase);
 				RevCommit bc = GetBaseCommit(currentBase, nextBase, callDepth + 1);
-				AbstractTreeIterator bcTree = (bc == null) ? new EmptyTreeIterator() : OpenTree(bc.GetTree());
-				if (MergeTrees(bcTree, currentBase.GetTree(), nextBase.GetTree(), true)) {
+				AbstractTreeIterator bcTree = (bc == null) ? new EmptyTreeIterator() : OpenTree(bc.Tree);
+				if (MergeTrees(bcTree, currentBase.Tree, nextBase.Tree, true)) {
 					currentBase = CreateCommitForTree(resultTree, parents);
 				}
 				else {
@@ -197,8 +195,8 @@ public class RecursiveMerger : ResolveMerger {
 		CommitBuilder c = new CommitBuilder();
 		c.SetTreeId(tree);
 		c.SetParentIds(parents);
-		c.SetAuthor(MockAuthor(parents));
-		c.SetCommitter(c.GetAuthor());
+		c.Author = MockAuthor(parents);
+		c.Committer = c.Author;
 		return RevCommit.Parse(walk, c.Build());
 	}
 
@@ -206,7 +204,7 @@ public class RecursiveMerger : ResolveMerger {
 		string name = (typeof(RecursiveMerger)).GetSimpleName();
 		int time = 0;
 		foreach (RevCommit p in parents) {
-			time = JavaMath.Max(time, p.GetCommitTime());
+			time = JavaMath.Max(time, p.CommitTime);
 		}
 		return new PersonIdent(name, name + "@JGit", Instant.OfEpochSecond(time + 1), ZoneOffset.UTC);
 	}

@@ -13,7 +13,6 @@ namespace NGit.Revwalk;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using ObjectId = NGit.ObjectId;
-using ObjectReader = NGit.ObjectReader;
 using Repository = NGit.Repository;
 
 /*
@@ -25,7 +24,7 @@ public interface DepthWalk {
 	 *
 	 * @return Depth to filter to.
 	 */
-	int GetDepth();
+	int Depth { get; }
 
 	/*
 	 * Get deepen-since value
@@ -34,9 +33,7 @@ public interface DepthWalk {
 	 *         whose commit time is at or after this limit
 	 * @since 5.2
 	 */
-	int GetDeepenSince() {
-		return 0;
-	}
+	int DeepenSince => 0;
 
 	/*
 	 * Get deepen-not values
@@ -44,9 +41,7 @@ public interface DepthWalk {
 	 * @return the objects specified by the client using --shallow-exclude
 	 * @since 5.2
 	 */
-	List<ObjectId> GetDeepenNots() {
-		return Collections.EmptyList<ObjectId>();
-	}
+	List<ObjectId> DeepenNots => Collections.EmptyList<ObjectId>();
 
 	/*
 	 * Get unshallow flag
@@ -59,14 +54,14 @@ public interface DepthWalk {
 	 * @return flag marking commits that should become unshallow.
 	 * @deprecated use {@link RevFlag#UNSHALLOW} instead
 	 */
-	RevFlag GetUnshallowFlag();
+	RevFlag UnshallowFlag { get; }
 
 	/*
 	 * Get flag marking commits that are interesting again.
 	 *
 	 * @return flag marking commits that are interesting again.
 	 */
-	RevFlag GetReinterestingFlag();
+	RevFlag ReinterestingFlag { get; }
 
 	/*
 	 * Get deepen-not flag
@@ -75,7 +70,7 @@ public interface DepthWalk {
 	 *         --shallow-exclude
 	 * @since 5.2
 	 */
-	RevFlag GetDeepenNotFlag();
+	RevFlag DeepenNotFlag { get; }
 
 	/* RevCommit with a depth (in commits) from a root. */
 	public class Commit : RevCommit {
@@ -95,9 +90,7 @@ public interface DepthWalk {
 		 *
 		 * @return depth of this commit, as found by the shortest path.
 		 */
-		public virtual int GetDepth() {
-			return depth;
-		}
+		public virtual int Depth => depth;
 
 		/*
 		 * Whether at least one commit was excluded due to shallow fetch
@@ -106,9 +99,7 @@ public interface DepthWalk {
 		 *         due to a shallow fetch setting, false otherwise
 		 * @since 5.2
 		 */
-		public virtual bool IsBoundary() {
-			return isBoundary;
-		}
+		public virtual bool IsBoundary => isBoundary;
 
 		/*
 		 * Initialize a new commit.
@@ -170,7 +161,7 @@ public interface DepthWalk {
 		 * @param depth
 		 *            Maximum depth to return
 		 */
-		public RevWalk(ObjectReader or, int depth) : base(or) {
+		public RevWalk(global::NGit.ObjectReader or, int depth) : base(or) {
 			this.depth = depth;
 			this.deepenNots = Collections.EmptyList<ObjectId>();
 			this.REINTERESTING = NewFlag("REINTERESTING");
@@ -202,13 +193,9 @@ public interface DepthWalk {
 			return new DepthWalk.Commit(id, graphPos);
 		}
 
-		public virtual int GetDepth() {
-			return depth;
-		}
+		public virtual int Depth => depth;
 
-		public virtual int GetDeepenSince() {
-			return deepenSince;
-		}
+		public virtual int DeepenSince => deepenSince;
 
 		/*
 		 * Sets the deepen-since value.
@@ -221,9 +208,7 @@ public interface DepthWalk {
 			deepenSince = limit;
 		}
 
-		public virtual List<ObjectId> GetDeepenNots() {
-			return deepenNots;
-		}
+		public virtual List<ObjectId> DeepenNots => deepenNots;
 
 		/*
 		 * Mark objects that the client specified using
@@ -240,17 +225,11 @@ public interface DepthWalk {
 		/*
 		 * @deprecated use {@link RevFlag#UNSHALLOW} instead
 		 */
-		public virtual RevFlag GetUnshallowFlag() {
-			return RevFlag.UNSHALLOW;
-		}
+		public virtual RevFlag UnshallowFlag => RevFlag.UNSHALLOW;
 
-		public virtual RevFlag GetReinterestingFlag() {
-			return REINTERESTING;
-		}
+		public virtual RevFlag ReinterestingFlag => REINTERESTING;
 
-		public virtual RevFlag GetDeepenNotFlag() {
-			return DEEPEN_NOT;
-		}
+		public virtual RevFlag DeepenNotFlag => DEEPEN_NOT;
 
 		/*
 		 * Convert to ObjectWalk with same objects
@@ -304,7 +283,7 @@ public interface DepthWalk {
 		 * @param depth
 		 *            Maximum depth to return
 		 */
-		public ObjectWalk(ObjectReader or, int depth) : base(or) {
+		public ObjectWalk(global::NGit.ObjectReader or, int depth) : base(or) {
 			this.depth = depth;
 			this.deepenNots = Collections.EmptyList<ObjectId>();
 			this.REINTERESTING = NewFlag("REINTERESTING");
@@ -328,7 +307,7 @@ public interface DepthWalk {
 		public virtual void MarkRoot(RevObject o) {
 			RevObject c = o;
 			while (c is RevTag) {
-				c = ((RevTag)c).GetObject();
+				c = ((RevTag)c).Object;
 				ParseHeaders(c);
 			}
 			if (c is DepthWalk.Commit) {
@@ -363,31 +342,19 @@ public interface DepthWalk {
 			return new DepthWalk.Commit(id, graphPos);
 		}
 
-		public virtual int GetDepth() {
-			return depth;
-		}
+		public virtual int Depth => depth;
 
-		public virtual int GetDeepenSince() {
-			return deepenSince;
-		}
+		public virtual int DeepenSince => deepenSince;
 
-		public virtual List<ObjectId> GetDeepenNots() {
-			return deepenNots;
-		}
+		public virtual List<ObjectId> DeepenNots => deepenNots;
 
 		/*
 		 * @deprecated use {@link RevFlag#UNSHALLOW} instead
 		 */
-		public virtual RevFlag GetUnshallowFlag() {
-			return RevFlag.UNSHALLOW;
-		}
+		public virtual RevFlag UnshallowFlag => RevFlag.UNSHALLOW;
 
-		public virtual RevFlag GetReinterestingFlag() {
-			return REINTERESTING;
-		}
+		public virtual RevFlag ReinterestingFlag => REINTERESTING;
 
-		public virtual RevFlag GetDeepenNotFlag() {
-			return DEEPEN_NOT;
-		}
+		public virtual RevFlag DeepenNotFlag => DEEPEN_NOT;
 	}
 }

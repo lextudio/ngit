@@ -61,12 +61,12 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 			throw new System.InvalidOperationException("Wrong session type: " + rawSession.GetType().GetCanonicalName());
 		}
 		JGitClientSession session = (JGitClientSession)rawSession;
-		hostConfig = session.GetHostConfigEntry();
+		hostConfig = session.HostConfigEntry;
 		// Set signature algorithms for public key authentication
 		string pubkeyAlgos = hostConfig.GetProperty(SshConstants.PUBKEY_ACCEPTED_ALGORITHMS);
 		if (!StringUtils.IsEmptyOrNull(pubkeyAlgos)) {
 			List<string> signatures = ((SignatureFactoriesHolder)session).SignatureFactoriesNames;
-			signatures = session.ModifyAlgorithmList(signatures, session.GetAllAvailableSignatureAlgorithms(), pubkeyAlgos, SshConstants.PUBKEY_ACCEPTED_ALGORITHMS);
+			signatures = session.ModifyAlgorithmList(signatures, session.AllAvailableSignatureAlgorithms, pubkeyAlgos, SshConstants.PUBKEY_ACCEPTED_ALGORITHMS);
 			if (!signatures.IsEmpty()) {
 				if (log.IsDebugEnabled()) {
 					log.Debug(SshConstants.PUBKEY_ACCEPTED_ALGORITHMS + ' ' + signatures);
@@ -117,10 +117,10 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 						return id;
 					}
 					if (askBeforeAdding && (session is JGitClientSession)) {
-						CredentialsProvider provider = ((JGitClientSession)session).GetCredentialsProvider();
+						CredentialsProvider provider = ((JGitClientSession)session).CredentialsProvider;
 						CredentialItem.YesNoType question = new CredentialItem.YesNoType(MessageFormat.Format(SshdText.Get().pubkeyAuthAddKeyToAgentQuestion, keyType, fingerprint));
-						bool result = provider != null && provider.Supports(question) && provider.Get(GetUri(), question);
-						if (!result || !question.GetValue()) {
+						bool result = provider != null && provider.Supports(question) && provider.Get(Uri, question);
+						if (!result || !question.Value) {
 							// Don't add the key.
 							return id;
 						}
@@ -167,26 +167,28 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		return false;
 	}
 
-	private URIish GetUri() {
-		string uri = SshConstants.SSH_SCHEME + "://";
-		//$NON-NLS-1$
-		string userName = hostConfig.Username;
-		if (!StringUtils.IsEmptyOrNull(userName)) {
-			uri += userName + '@';
-		}
-		uri += hostConfig.Host;
-		int port = hostConfig.Port;
-		if (port > 0 && port != SshConstants.SSH_DEFAULT_PORT) {
-			uri += ":" + port;
+	private URIish Uri {
+		get {
+			string uri = SshConstants.SSH_SCHEME + "://";
 			//$NON-NLS-1$
+			string userName = hostConfig.Username;
+			if (!StringUtils.IsEmptyOrNull(userName)) {
+				uri += userName + '@';
+			}
+			uri += hostConfig.Host;
+			int port = hostConfig.Port;
+			if (port > 0 && port != SshConstants.SSH_DEFAULT_PORT) {
+				uri += ":" + port;
+				//$NON-NLS-1$
+			}
+			try {
+				return new URIish(uri);
+			}
+			catch (URISyntaxException e) {
+				log.Error(e.Message, e);
+			}
+			return new URIish();
 		}
-		try {
-			return new URIish(uri);
-		}
-		catch (URISyntaxException e) {
-			log.Error(e.Message, e);
-		}
-		return new URIish();
 	}
 
 	private SshAgent GetAgent(global::SshdSharp.Client.Session.ClientSession session) {
@@ -447,7 +449,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		}
 
 		internal Iterable<KeyAgentIdentity> GetAgentIdentities() {
-			Iterable<KeyAgentIdentity> pkcs11Keys = GetPkcs11Keys();
+			Iterable<KeyAgentIdentity> pkcs11Keys = Pkcs11Keys;
 			if (outer_.agent == null) {
 				return pkcs11Keys;
 			}
@@ -462,12 +464,14 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 			return new IterableLambda<KeyAgentIdentity>(() => new Iterator_2(this, pkcs11Keys, fromAgent));
 		}
 
-		internal Iterable<KeyAgentIdentity> GetPkcs11Keys() {
-			string value = outer_.hostConfig.GetProperty(SshConstants.PKCS11_PROVIDER);
-			if (StringUtils.IsEmptyOrNull(value) || SshConstants.NONE.Equals(value)) {
-				return null;
+		internal Iterable<KeyAgentIdentity> Pkcs11Keys {
+			get {
+				string value = outer_.hostConfig.GetProperty(SshConstants.PKCS11_PROVIDER);
+				if (StringUtils.IsEmptyOrNull(value) || SshConstants.NONE.Equals(value)) {
+					return null;
+				}
+				throw new System.NotSupportedException(MessageFormat.Format(SshdText.Get().pkcs11Unsupported, outer_.hostConfig.Host, outer_.hostConfig.HostName, SshConstants.PKCS11_PROVIDER, value));
 			}
-			throw new System.NotSupportedException(MessageFormat.Format(SshdText.Get().pkcs11Unsupported, outer_.hostConfig.Host, outer_.hostConfig.HostName, SshConstants.PKCS11_PROVIDER, value));
 		}
 
 		internal void CheckCancellation(System.Exception e) {

@@ -25,7 +25,7 @@ public abstract class ObjectBuilder {
 	//$NON-NLS-1$
 	private PersonIdent author;
 
-	private GpgSignature gpgSignature;
+	private global::NGit.GpgSignature gpgSignature;
 
 	private string message;
 
@@ -36,38 +36,19 @@ public abstract class ObjectBuilder {
 	 *
 	 * @return the author of this object, or {@code null} if not set yet
 	 */
-	public virtual PersonIdent GetAuthor() {
-		return author;
-	}
-
-	/*
-	 * Sets the author (name, email address, and date) of this object.
-	 *
-	 * @param newAuthor
-	 *            the new author, must be non-{@code null}
-	 */
-	public virtual void SetAuthor(PersonIdent newAuthor) {
-		author = Objects.RequireNonNull<PersonIdent>(newAuthor);
-	}
-
-	/*
-	 * Sets the GPG signature of this object.
-	 * <p>
-	 * Note, the signature set here will change the payload of the object, i.e.
-	 * the output of {@link #build()} will include the signature. Thus, the
-	 * typical flow will be:
-	 * <ol>
-	 * <li>call {@link #build()} without a signature set to obtain payload</li>
-	 * <li>create {@link GpgSignature} from payload</li>
-	 * <li>set {@link GpgSignature}</li>
-	 * </ol>
-	 *
-	 * @param gpgSignature
-	 *            the signature to set or {@code null} to unset
-	 * @since 5.3
-	 */
-	public virtual void SetGpgSignature(GpgSignature gpgSignature) {
-		this.gpgSignature = gpgSignature;
+	public virtual PersonIdent Author {
+		get {
+			return author;
+		}
+		/*
+		 * Sets the author (name, email address, and date) of this object.
+		 *
+		 * @param newAuthor
+		 *            the new author, must be non-{@code null}
+		 */
+		set {
+			author = Objects.RequireNonNull<PersonIdent>(value);
+		}
 	}
 
 	/*
@@ -77,8 +58,29 @@ public abstract class ObjectBuilder {
 	 *         is not signed
 	 * @since 5.3
 	 */
-	public virtual GpgSignature GetGpgSignature() {
-		return gpgSignature;
+	public virtual global::NGit.GpgSignature GpgSignature {
+		get {
+			return gpgSignature;
+		}
+		/*
+		 * Sets the GPG signature of this object.
+		 * <p>
+		 * Note, the signature set here will change the payload of the object, i.e.
+		 * the output of {@link #build()} will include the signature. Thus, the
+		 * typical flow will be:
+		 * <ol>
+		 * <li>call {@link #build()} without a signature set to obtain payload</li>
+		 * <li>create {@link GpgSignature} from payload</li>
+		 * <li>set {@link GpgSignature}</li>
+		 * </ol>
+		 *
+		 * @param gpgSignature
+		 *            the signature to set or {@code null} to unset
+		 * @since 5.3
+		 */
+		set {
+			this.gpgSignature = value;
+		}
 	}
 
 	/*
@@ -86,18 +88,19 @@ public abstract class ObjectBuilder {
 	 *
 	 * @return the complete message; can be {@code null}.
 	 */
-	public virtual string GetMessage() {
-		return message;
-	}
-
-	/*
-	 * Sets the message (commit message, or message of an annotated tag).
-	 *
-	 * @param message
-	 *            the message.
-	 */
-	public virtual void SetMessage(string message) {
-		this.message = message;
+	public virtual string Message {
+		get {
+			return message;
+		}
+		/*
+		 * Sets the message (commit message, or message of an annotated tag).
+		 *
+		 * @param message
+		 *            the message.
+		 */
+		set {
+			this.message = value;
+		}
 	}
 
 	/*
@@ -105,18 +108,19 @@ public abstract class ObjectBuilder {
 	 *
 	 * @return the encoding that should be used for the message text.
 	 */
-	public virtual Charset GetEncoding() {
-		return encoding;
-	}
-
-	/*
-	 * Sets the encoding for the object message.
-	 *
-	 * @param encoding
-	 *            the encoding to use.
-	 */
-	public virtual void SetEncoding(Charset encoding) {
-		this.encoding = encoding;
+	public virtual Charset Encoding {
+		get {
+			return encoding;
+		}
+		/*
+		 * Sets the encoding for the object message.
+		 *
+		 * @param encoding
+		 *            the encoding to use.
+		 */
+		set {
+			this.encoding = value;
+		}
 	}
 
 	/*

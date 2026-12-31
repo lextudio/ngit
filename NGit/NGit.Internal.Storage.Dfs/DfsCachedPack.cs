@@ -30,26 +30,18 @@ public class DfsCachedPack : CachedPack {
 	 *
 	 * @return the pack passed to the constructor
 	 */
-	public virtual DfsPackFile GetPackFile() {
-		return pack;
-	}
+	public virtual DfsPackFile PackFile => pack;
 
 	/*
 	 * Get the description of the pack.
 	 *
 	 * @return the description of the pack.
 	 */
-	public virtual DfsPackDescription GetPackDescription() {
-		return pack.GetPackDescription();
-	}
+	public virtual DfsPackDescription PackDescription => pack.PackDescription;
 
-	public override long GetObjectCount() {
-		return GetPackDescription().GetObjectCount();
-	}
+	public override long ObjectCount => PackDescription.ObjectCount;
 
-	public override long GetDeltaCount() {
-		return GetPackDescription().GetDeltaCount();
-	}
+	public override long DeltaCount => PackDescription.DeltaCount;
 
 	public override bool HasObject(ObjectToPack obj, StoredObjectRepresentation rep) {
 		return ((DfsObjectRepresentation)rep).pack == pack;

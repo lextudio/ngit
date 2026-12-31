@@ -15,8 +15,6 @@ using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
-using ObjectFilter = NGit.Revwalk.Filter.ObjectFilter;
-using ObjectReader = NGit.ObjectReader;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using Repository = NGit.Repository;
 
@@ -114,7 +112,7 @@ public class ObjectWalk : RevWalk {
 
 	private BlockObjQueue pendingObjects;
 
-	private ObjectFilter objectFilter;
+	private global::NGit.Revwalk.Filter.ObjectFilter objectFilter;
 
 	private ObjectWalk.TreeVisit freeVisit;
 
@@ -145,14 +143,14 @@ public class ObjectWalk : RevWalk {
 	 *            be released by the caller when the walker is no longer
 	 *            required.
 	 */
-	public ObjectWalk(ObjectReader or) : this(or, false) {
+	public ObjectWalk(global::NGit.ObjectReader or) : this(or, false) {
 	}
 
-	private ObjectWalk(ObjectReader or, bool closeReader) : base(or, closeReader) {
-		SetRetainBody(false);
+	private ObjectWalk(global::NGit.ObjectReader or, bool closeReader) : base(or, closeReader) {
+		RetainBody = false;
 		rootObjects = new ArrayList<RevObject>();
 		pendingObjects = new BlockObjQueue();
-		objectFilter = ObjectFilter.ALL;
+		objectFilter = global::NGit.Revwalk.Filter.ObjectFilter.ALL;
 		pathBuf = new byte[256];
 	}
 
@@ -197,7 +195,7 @@ public class ObjectWalk : RevWalk {
 	public virtual void MarkStart(RevObject o) {
 		while (o is RevTag) {
 			AddObject(o);
-			o = ((RevTag)o).GetObject();
+			o = ((RevTag)o).Object;
 			ParseHeaders(o);
 		}
 		if (o is RevCommit) {
@@ -255,7 +253,7 @@ public class ObjectWalk : RevWalk {
 			if (boundary) {
 				AddObject(o);
 			}
-			o = ((RevTag)o).GetObject();
+			o = ((RevTag)o).Object;
 			ParseHeaders(o);
 		}
 		if (o is RevCommit) {
@@ -267,19 +265,19 @@ public class ObjectWalk : RevWalk {
 		else {
 			o.flags |= RevWalk.UNINTERESTING;
 		}
-		if (o.GetType() != Constants.OBJ_COMMIT && boundary) {
+		if (o.Type != Constants.OBJ_COMMIT && boundary) {
 			AddObject(o);
 		}
 	}
 
-	public override void Sort(RevSort s) {
+	public override void Sort(global::NGit.Revwalk.RevSort s) {
 		base.Sort(s);
-		boundary = HasRevSort(RevSort.BOUNDARY);
+		boundary = HasRevSort(global::NGit.Revwalk.RevSort.BOUNDARY);
 	}
 
-	public override void Sort(RevSort s, bool use) {
+	public override void Sort(global::NGit.Revwalk.RevSort s, bool use) {
 		base.Sort(s, use);
-		boundary = HasRevSort(RevSort.BOUNDARY);
+		boundary = HasRevSort(global::NGit.Revwalk.RevSort.BOUNDARY);
 	}
 
 	/*
@@ -288,29 +286,30 @@ public class ObjectWalk : RevWalk {
 	 * @return the current filter. Never null as a filter is always needed.
 	 * @since 4.0
 	 */
-	public virtual ObjectFilter GetObjectFilter() {
-		return objectFilter;
-	}
-
-	/*
-	 * Set the object filter for this walker. This filter affects the objects
-	 * visited by {@link #nextObject()}. It does not affect the commits listed
-	 * by {@link #next()}.
-	 * <p>
-	 * If the filter returns false for an object, then that object is skipped
-	 * and objects reachable from it are not enqueued to be walked recursively.
-	 * This can be used to speed up the object walk by skipping subtrees that
-	 * are known to be uninteresting.
-	 *
-	 * @param newFilter
-	 *            the new filter. If null the special
-	 *            {@link org.eclipse.jgit.revwalk.filter.ObjectFilter#ALL}
-	 *            filter will be used instead, as it matches every object.
-	 * @since 4.0
-	 */
-	public virtual void SetObjectFilter(ObjectFilter newFilter) {
-		AssertNotStarted();
-		objectFilter = newFilter != null ? newFilter : ObjectFilter.ALL;
+	public virtual global::NGit.Revwalk.Filter.ObjectFilter ObjectFilter {
+		get {
+			return objectFilter;
+		}
+		/*
+		 * Set the object filter for this walker. This filter affects the objects
+		 * visited by {@link #nextObject()}. It does not affect the commits listed
+		 * by {@link #next()}.
+		 * <p>
+		 * If the filter returns false for an object, then that object is skipped
+		 * and objects reachable from it are not enqueued to be walked recursively.
+		 * This can be used to speed up the object walk by skipping subtrees that
+		 * are known to be uninteresting.
+		 *
+		 * @param newFilter
+		 *            the new filter. If null the special
+		 *            {@link org.eclipse.jgit.revwalk.filter.ObjectFilter#ALL}
+		 *            filter will be used instead, as it matches every object.
+		 * @since 4.0
+		 */
+		set {
+			AssertNotStarted();
+			objectFilter = value != null ? value : global::NGit.Revwalk.Filter.ObjectFilter.ALL;
+		}
 	}
 
 	/*
@@ -331,7 +330,7 @@ public class ObjectWalk : RevWalk {
 			if (r == null) {
 				return null;
 			}
-			RevTree t = r.GetTree();
+			RevTree t = r.Tree;
 			if ((r.flags & RevWalk.UNINTERESTING) != 0) {
 				if (objectFilter.Include(this, t)) {
 					MarkTreeUninteresting(t);
@@ -622,14 +621,16 @@ public class ObjectWalk : RevWalk {
 	 *         least one '/' in the returned string. Null if the current entry
 	 *         has no path, such as for annotated tags or root level trees.
 	 */
-	public virtual string GetPathString() {
-		if (pathLen == 0) {
-			pathLen = UpdatePathBuf(currVisit);
+	public virtual string PathString {
+		get {
 			if (pathLen == 0) {
-				return null;
+				pathLen = UpdatePathBuf(currVisit);
+				if (pathLen == 0) {
+					return null;
+				}
 			}
+			return RawParseUtils.Decode(pathBuf, 0, pathLen);
 		}
-		return RawParseUtils.Decode(pathBuf, 0, pathLen);
 	}
 
 	/*
@@ -638,11 +639,13 @@ public class ObjectWalk : RevWalk {
 	 * @return the current traversal depth from the root tree object
 	 * @since 5.4
 	 */
-	public virtual int GetTreeDepth() {
-		if (currVisit == null) {
-			return 0;
+	public virtual int TreeDepth {
+		get {
+			if (currVisit == null) {
+				return 0;
+			}
+			return currVisit.depth;
 		}
-		return currVisit.depth;
 	}
 
 	/*
@@ -653,46 +656,48 @@ public class ObjectWalk : RevWalk {
 	 *
 	 * @return path hash code; any integer may be returned.
 	 */
-	public virtual int GetPathHashCode() {
-		ObjectWalk.TreeVisit tv = currVisit;
-		if (tv == null) {
-			return 0;
-		}
-		int nameEnd = tv.nameEnd;
-		if (nameEnd == 0) {
-			// When nameEnd == 0 the subtree is itself the current path
-			// being visited. The name hash must be obtained from its
-			// parent tree. If there is no parent, this is a root tree with
-			// a hash code of 0.
-			tv = tv.parent;
+	public virtual int PathHashCode {
+		get {
+			ObjectWalk.TreeVisit tv = currVisit;
 			if (tv == null) {
 				return 0;
 			}
-			nameEnd = tv.nameEnd;
-		}
-		byte[] buf;
-		int ptr;
-		if (16 <= (nameEnd - tv.namePtr)) {
-			buf = tv.buf;
-			ptr = nameEnd - 16;
-		}
-		else {
-			nameEnd = pathLen;
+			int nameEnd = tv.nameEnd;
 			if (nameEnd == 0) {
-				nameEnd = UpdatePathBuf(currVisit);
-				pathLen = nameEnd;
+				// When nameEnd == 0 the subtree is itself the current path
+				// being visited. The name hash must be obtained from its
+				// parent tree. If there is no parent, this is a root tree with
+				// a hash code of 0.
+				tv = tv.parent;
+				if (tv == null) {
+					return 0;
+				}
+				nameEnd = tv.nameEnd;
 			}
-			buf = pathBuf;
-			ptr = JavaMath.Max(0, nameEnd - 16);
-		}
-		int hash = 0;
-		for (; ptr < nameEnd; ptr++) {
-			byte c = buf[ptr];
-			if (c != ' ') {
-				hash = (hash >>> 2) + ((sbyte)c << 24);
+			byte[] buf;
+			int ptr;
+			if (16 <= (nameEnd - tv.namePtr)) {
+				buf = tv.buf;
+				ptr = nameEnd - 16;
 			}
+			else {
+				nameEnd = pathLen;
+				if (nameEnd == 0) {
+					nameEnd = UpdatePathBuf(currVisit);
+					pathLen = nameEnd;
+				}
+				buf = pathBuf;
+				ptr = JavaMath.Max(0, nameEnd - 16);
+			}
+			int hash = 0;
+			for (; ptr < nameEnd; ptr++) {
+				byte c = buf[ptr];
+				if (c != ' ') {
+					hash = (hash >>> 2) + ((sbyte)c << 24);
+				}
+			}
+			return hash;
 		}
-		return hash;
 	}
 
 	/*
@@ -700,11 +705,13 @@ public class ObjectWalk : RevWalk {
 	 *
 	 * @return the internal buffer holding the current path.
 	 */
-	public virtual byte[] GetPathBuffer() {
-		if (pathLen == 0) {
-			pathLen = UpdatePathBuf(currVisit);
+	public virtual byte[] PathBuffer {
+		get {
+			if (pathLen == 0) {
+				pathLen = UpdatePathBuf(currVisit);
+			}
+			return pathBuf;
 		}
-		return pathBuf;
 	}
 
 	/*
@@ -712,11 +719,13 @@ public class ObjectWalk : RevWalk {
 	 *
 	 * @return length of the path in {@link #getPathBuffer()}.
 	 */
-	public virtual int GetPathLength() {
-		if (pathLen == 0) {
-			pathLen = UpdatePathBuf(currVisit);
+	public virtual int PathLength {
+		get {
+			if (pathLen == 0) {
+				pathLen = UpdatePathBuf(currVisit);
+			}
+			return pathLen;
 		}
-		return pathLen;
 	}
 
 	private int UpdatePathBuf(ObjectWalk.TreeVisit tv) {
@@ -787,7 +796,7 @@ public class ObjectWalk : RevWalk {
 			return;
 		}
 		tree.flags |= RevWalk.UNINTERESTING;
-		byte[] raw = reader.Open(tree, Constants.OBJ_TREE).GetCachedBytes();
+		byte[] raw = reader.Open(tree, Constants.OBJ_TREE).CachedBytes;
 		for (int ptr = 0; ptr < raw.Length; ) {
 			byte c = raw[ptr];
 			int mode = (sbyte)c - '0';
@@ -838,7 +847,7 @@ public class ObjectWalk : RevWalk {
 			tv = new ObjectWalk.TreeVisit();
 		}
 		tv.obj = obj;
-		tv.buf = reader.Open(obj, Constants.OBJ_TREE).GetCachedBytes();
+		tv.buf = reader.Open(obj, Constants.OBJ_TREE).CachedBytes;
 		tv.parent = currVisit;
 		currVisit = tv;
 		if (tv.parent == null) {

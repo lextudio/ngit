@@ -103,7 +103,7 @@ public class PushCertificateIdent {
 
 	private readonly Instant when;
 
-	private readonly ZoneId tzOffset;
+	private readonly global::Sharpen.ZoneId tzOffset;
 
 	/*
 	 * Construct a new identity from an OpenPGP User ID.
@@ -130,7 +130,7 @@ public class PushCertificateIdent {
 	 * @param tzOffset
 	 *            timezone offset.
 	 */
-	public PushCertificateIdent(string userId, Instant when, ZoneId tzOffset) {
+	public PushCertificateIdent(string userId, Instant when, global::Sharpen.ZoneId tzOffset) {
 		this.userId = userId;
 		this.when = when;
 		this.tzOffset = tzOffset;
@@ -138,7 +138,7 @@ public class PushCertificateIdent {
 		raw = sb.ToString();
 	}
 
-	private PushCertificateIdent(string raw, string userId, Instant when, ZoneId tzOffset) {
+	private PushCertificateIdent(string raw, string userId, Instant when, global::Sharpen.ZoneId tzOffset) {
 		this.raw = raw;
 		this.userId = userId;
 		this.when = when;
@@ -156,18 +156,14 @@ public class PushCertificateIdent {
 	 *
 	 * @return the raw string.
 	 */
-	public virtual string GetRaw() {
-		return raw;
-	}
+	public virtual string Raw => raw;
 
 	/*
 	 * Get the OpenPGP User ID, which may be any string.
 	 *
 	 * @return the OpenPGP User ID, which may be any string.
 	 */
-	public virtual string GetUserId() {
-		return userId;
-	}
+	public virtual string UserId => userId;
 
 	/*
 	 * Get the name portion of the User ID.
@@ -176,20 +172,22 @@ public class PushCertificateIdent {
 	 *         parsed by {@link #getEmailAddress()}, returns the full User ID
 	 *         with spaces trimmed.
 	 */
-	public virtual string GetName() {
-		int nameEnd = userId.IndexOfOrdinal('<');
-		if (nameEnd < 0 || userId.IndexOfOrdinal('>', nameEnd) < 0) {
-			nameEnd = userId.Length;
-		}
-		nameEnd--;
-		while (nameEnd >= 0 && userId[nameEnd] == ' ') {
+	public virtual string Name {
+		get {
+			int nameEnd = userId.IndexOfOrdinal('<');
+			if (nameEnd < 0 || userId.IndexOfOrdinal('>', nameEnd) < 0) {
+				nameEnd = userId.Length;
+			}
 			nameEnd--;
+			while (nameEnd >= 0 && userId[nameEnd] == ' ') {
+				nameEnd--;
+			}
+			int nameBegin = 0;
+			while (nameBegin < nameEnd && userId[nameBegin] == ' ') {
+				nameBegin++;
+			}
+			return userId.SubstringTo(nameBegin, nameEnd + 1);
 		}
-		int nameBegin = 0;
-		while (nameBegin < nameEnd && userId[nameBegin] == ' ') {
-			nameBegin++;
-		}
-		return userId.SubstringTo(nameBegin, nameEnd + 1);
 	}
 
 	/*
@@ -198,16 +196,18 @@ public class PushCertificateIdent {
 	 * @return the email portion of the User ID, if one was successfully parsed
 	 *         from {@link #getUserId()}, or null.
 	 */
-	public virtual string GetEmailAddress() {
-		int emailBegin = userId.IndexOfOrdinal('<');
-		if (emailBegin < 0) {
-			return null;
+	public virtual string EmailAddress {
+		get {
+			int emailBegin = userId.IndexOfOrdinal('<');
+			if (emailBegin < 0) {
+				return null;
+			}
+			int emailEnd = userId.IndexOfOrdinal('>', emailBegin);
+			if (emailEnd < 0) {
+				return null;
+			}
+			return userId.SubstringTo(emailBegin + 1, emailEnd);
 		}
-		int emailEnd = userId.IndexOfOrdinal('>', emailBegin);
-		if (emailEnd < 0) {
-			return null;
-		}
-		return userId.SubstringTo(emailBegin + 1, emailEnd);
 	}
 
 	/*
@@ -217,18 +217,14 @@ public class PushCertificateIdent {
 	 *
 	 * @deprecated Use getWhenAsInstant() instead.
 	 */
-	public virtual Date GetWhen() {
-		return Date.From(when);
-	}
+	public virtual Date When => Date.From(when);
 
 	/*
 	 * Get the timestamp of the identity.
 	 *
 	 * @return the timestamp of the identity
 	 */
-	public virtual Instant GetWhenAsInstant() {
-		return when;
-	}
+	public virtual Instant WhenAsInstant => when;
 
 	/*
 	 * Get this person's declared time zone
@@ -238,9 +234,7 @@ public class PushCertificateIdent {
 	 *
 	 * @deprecated Use {@link #getZoneId()} instead.
 	 */
-	public virtual TimeZone GetTimeZone() {
-		return TimeZone.GetTimeZone(tzOffset);
-	}
+	public virtual global::Sharpen.TimeZone TimeZone => global::Sharpen.TimeZone.GetTimeZone(tzOffset);
 
 	/*
 	 * Get this person's declared time zone
@@ -248,9 +242,7 @@ public class PushCertificateIdent {
 	 * @return this person's declared time zone; null if the timezone is
 	 *         unknown.
 	 */
-	public virtual ZoneId GetZoneId() {
-		return tzOffset;
-	}
+	public virtual global::Sharpen.ZoneId ZoneId => tzOffset;
 
 	/*
 	 * Get this person's declared time zone as minutes east of UTC.
@@ -260,9 +252,7 @@ public class PushCertificateIdent {
 	 *
 	 * @deprecated Not used. This offset can be read from the ZoneId.
 	 */
-	public virtual int GetTimeZoneOffset() {
-		return tzOffset.GetRules().GetOffset(when).GetTotalSeconds() / 60;
-	}
+	public virtual int TimeZoneOffset => tzOffset.GetRules().GetOffset(when).GetTotalSeconds() / 60;
 
 	public override bool Equals(object o) {
 		return (o is PushCertificateIdent) && raw.Equals(((PushCertificateIdent)o).raw);
@@ -278,12 +268,12 @@ public class PushCertificateIdent {
 		sb.Append("[");
 		sb.Append("raw=\"").Append(raw).Append("\", ");
 		sb.Append("userId=\"").Append(userId).Append("\", ");
-		sb.Append(TO_STRING_FORMATTER.WithZone(GetZoneId()).Format(when));
+		sb.Append(TO_STRING_FORMATTER.WithZone(ZoneId).Format(when));
 		sb.Append("]");
 		return sb.ToString();
 	}
 
-	private static ZoneId AsZoneId(int hhmm) {
+	private static global::Sharpen.ZoneId AsZoneId(int hhmm) {
 		// Before 7.2, hhmm was converted to minutes and then back to hhmm.
 		// That accepted invalid timezones like +0061 (which became 61 minutes
 		// and then GMT+0101). That is as arbitrary as defaulting to UTC.

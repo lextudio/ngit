@@ -82,8 +82,8 @@ public class TreeRevFilter : RevFilter {
 	 */
 	internal TreeRevFilter(RevWalk walker, TreeFilter t, int rewriteFlag) {
 		pathFilter = new TreeWalk(walker.reader);
-		pathFilter.SetFilter(t);
-		pathFilter.SetRecursive(t.ShouldBeRecursive());
+		pathFilter.Filter = t;
+		pathFilter.IsRecursive = t.ShouldBeRecursive();
 		this.rewriteFlag = rewriteFlag;
 		stats = walker.GetRevFilterStats();
 	}
@@ -104,11 +104,11 @@ public class TreeRevFilter : RevFilter {
 
 	private bool ShouldInclude(RevWalk walker, RevCommit c) {
 		changedPathFilterUsed.Reset();
-		TreeFilter tf = pathFilter.GetFilter();
+		TreeFilter tf = pathFilter.Filter;
 		bool shouldTreeWalk = tf.ShouldTreeWalk(c, walker, changedPathFilterUsed);
 		if (!shouldTreeWalk) {
 			stats.IncrementChangedPathFilterNegative();
-			if (c.GetParentCount() > 1) {
+			if (c.ParentCount > 1) {
 				stats.IncrementNumMergeCommitsUsedBaseParentAsRedirect();
 				c.parents = new RevCommit[] { c.GetParent(0) };
 			}
@@ -127,7 +127,7 @@ public class TreeRevFilter : RevFilter {
 	}
 
 	private bool IncludeByTreeWalk(RevWalk walker, RevCommit c) {
-		RevCommit[] pList = c.GetParents();
+		RevCommit[] pList = c.Parents;
 		int nParents = pList.Length;
 		TreeWalk tw = pathFilter;
 		ObjectId[] trees = new ObjectId[nParents + 1];
@@ -136,9 +136,9 @@ public class TreeRevFilter : RevFilter {
 			if ((p.flags & PARSED) == 0) {
 				p.ParseHeaders(walker);
 			}
-			trees[i] = p.GetTree();
+			trees[i] = p.Tree;
 		}
-		trees[nParents] = c.GetTree();
+		trees[nParents] = c.Tree;
 		tw.Reset(trees);
 		stats.IncrementNumTreesParsedInTreeRevFilter(trees.Length);
 		if (nParents == 0) {
@@ -175,12 +175,12 @@ public class TreeRevFilter : RevFilter {
 			// We have interesting items, but neither of the special
 			// cases denoted above.
 			//
-			if (adds > 0 && tw.GetFilter() is FollowFilter) {
+			if (adds > 0 && tw.Filter is FollowFilter) {
 				// One of the paths we care about was added in this
 				// commit. We need to update our filter to its older
 				// name, if we can discover it. Find out what that is.
 				//
-				UpdateFollowFilter(trees, ((FollowFilter)tw.GetFilter()).cfg, c);
+				UpdateFollowFilter(trees, ((FollowFilter)tw.Filter).cfg, c);
 			}
 			return true;
 		}
@@ -238,7 +238,7 @@ public class TreeRevFilter : RevFilter {
 					// "empty tree root" and thus their history is not relevant.
 					// Cut our grandparents to be an empty list.
 					//
-					tw.Reset(pList[i].GetTree());
+					tw.Reset(pList[i].Tree);
 					if (!tw.Next()) {
 						pList[i].parents = RevCommit.NO_PARENTS;
 					}
@@ -276,9 +276,7 @@ public class TreeRevFilter : RevFilter {
 	 * @since 6.7
 	 * @deprecated See {@link RevWalk#getRevFilterStats()}
 	 */
-	public virtual long GetChangedPathFilterTruePositive() {
-		return stats.GetChangedPathFilterTruePositive();
-	}
+	public virtual long ChangedPathFilterTruePositive => stats.ChangedPathFilterTruePositive;
 
 	/*
 	 * Return how many times a changed path filter wrongly predicted that a path
@@ -288,9 +286,7 @@ public class TreeRevFilter : RevFilter {
 	 * @since 6.7
 	 * @deprecated See {@link RevWalk#getRevFilterStats()}
 	 */
-	public virtual long GetChangedPathFilterFalsePositive() {
-		return stats.GetChangedPathFilterFalsePositive();
-	}
+	public virtual long ChangedPathFilterFalsePositive => stats.ChangedPathFilterFalsePositive;
 
 	/*
 	 * Return how many times a changed path filter predicted that a path was not
@@ -301,33 +297,31 @@ public class TreeRevFilter : RevFilter {
 	 * @since 6.7
 	 * @deprecated See {@link RevWalk#getRevFilterStats()}
 	 */
-	public virtual long GetChangedPathFilterNegative() {
-		return stats.GetChangedPathFilterNegative();
-	}
+	public virtual long ChangedPathFilterNegative => stats.ChangedPathFilterNegative;
 
 	private void UpdateFollowFilter(ObjectId[] trees, DiffConfig cfg, RevCommit commit) {
 		TreeWalk tw = pathFilter;
-		FollowFilter oldFilter = (FollowFilter)tw.GetFilter();
-		tw.SetFilter(TreeFilter.ANY_DIFF);
+		FollowFilter oldFilter = (FollowFilter)tw.Filter;
+		tw.Filter = TreeFilter.ANY_DIFF;
 		tw.Reset(trees);
 		List<DiffEntry> files = DiffEntry.Scan(tw);
-		RenameDetector rd = new RenameDetector(tw.GetObjectReader(), cfg);
+		RenameDetector rd = new RenameDetector(tw.ObjectReader, cfg);
 		rd.AddAll(files);
 		files = rd.Compute();
 		TreeFilter newFilter = oldFilter;
 		foreach (DiffEntry ent in files) {
-			if (IsRename(ent) && ent.GetNewPath().Equals(oldFilter.GetPath())) {
-				newFilter = FollowFilter.Create(ent.GetOldPath(), cfg);
-				RenameCallback callback = oldFilter.GetRenameCallback();
+			if (IsRename(ent) && ent.NewPath.Equals(oldFilter.Path)) {
+				newFilter = FollowFilter.Create(ent.OldPath, cfg);
+				RenameCallback callback = oldFilter.RenameCallback;
 				if (callback != null) {
 					callback.Renamed(ent, commit);
 					// forward the callback to the new follow filter
-					((FollowFilter)newFilter).SetRenameCallback(callback);
+					((FollowFilter)newFilter).RenameCallback = callback;
 				}
 				break;
 			}
 		}
-		tw.SetFilter(newFilter);
+		tw.Filter = newFilter;
 	}
 
 	private static bool IsRename(DiffEntry ent) {

@@ -40,46 +40,38 @@ public class HunkHeader {
 		 *
 		 * @return first line number the hunk starts on in this file.
 		 */
-		public virtual int GetStartLine() {
-			return startLine;
-		}
+		public virtual int StartLine => startLine;
 
 		/*
 		 * Get number of lines this hunk covers
 		 *
 		 * @return total number of lines this hunk covers in this file.
 		 */
-		public virtual int GetLineCount() {
-			return lineCount;
-		}
+		public virtual int LineCount => lineCount;
 
 		/*
 		 * Get number of lines deleted by the post-image
 		 *
 		 * @return number of lines deleted by the post-image from this file.
 		 */
-		public virtual int GetLinesDeleted() {
-			return nDeleted;
-		}
+		public virtual int LinesDeleted => nDeleted;
 
 		/*
 		 * Get number of lines added by the post-image
 		 *
 		 * @return number of lines added by the post-image not in this file.
 		 */
-		public virtual int GetLinesAdded() {
-			return nAdded;
-		}
+		public virtual int LinesAdded => nAdded;
 
 		/*
 		 * Get id of the pre-image file
 		 *
 		 * @return object id of the pre-image file.
 		 */
-		public abstract AbbreviatedObjectId GetId();
+		public abstract AbbreviatedObjectId Id { get; }
 	}
 
-	internal readonly FileHeader file;
+	internal readonly global::NGit.Patch.FileHeader file;
 
 	/* Offset within {@link #file}.buf to the "@@ -" line. */
 	internal readonly int startOffset;
@@ -100,16 +92,16 @@ public class HunkHeader {
 
 	private EditList editList;
 
-	internal HunkHeader(FileHeader fh, int offset) : this(fh, offset, new OldImage_1(fh)) {
+	internal HunkHeader(global::NGit.Patch.FileHeader fh, int offset) : this(fh, offset, new OldImage_1(fh)) {
 	}
 
-	internal HunkHeader(FileHeader fh, int offset, HunkHeader.OldImage oi) {
+	internal HunkHeader(global::NGit.Patch.FileHeader fh, int offset, HunkHeader.OldImage oi) {
 		file = fh;
 		startOffset = offset;
 		old = oi;
 	}
 
-	internal HunkHeader(FileHeader fh, EditList editList) : this(fh, fh.buf.Length) {
+	internal HunkHeader(global::NGit.Patch.FileHeader fh, EditList editList) : this(fh, fh.buf.Length) {
 		this.editList = editList;
 		endOffset = startOffset;
 		nContext = 0;
@@ -118,9 +110,9 @@ public class HunkHeader {
 			newLineCount = 0;
 		}
 		else {
-			newStartLine = editList.Get(0).GetBeginB();
+			newStartLine = editList.Get(0).BeginB;
 			Edit last = editList.Get(editList.Size() - 1);
-			newLineCount = last.GetEndB() - newStartLine;
+			newLineCount = last.EndB - newStartLine;
 		}
 	}
 
@@ -129,36 +121,28 @@ public class HunkHeader {
 	 *
 	 * @return header for the file this hunk applies to.
 	 */
-	public virtual FileHeader GetFileHeader() {
-		return file;
-	}
+	public virtual global::NGit.Patch.FileHeader FileHeader => file;
 
 	/*
 	 * Get the byte array holding this hunk's patch script.
 	 *
 	 * @return the byte array holding this hunk's patch script.
 	 */
-	public virtual byte[] GetBuffer() {
-		return file.buf;
-	}
+	public virtual byte[] Buffer => file.buf;
 
 	/*
 	 * Get offset of the start of this hunk in {@link #getBuffer()}.
 	 *
 	 * @return offset of the start of this hunk in {@link #getBuffer()}.
 	 */
-	public virtual int GetStartOffset() {
-		return startOffset;
-	}
+	public virtual int StartOffset => startOffset;
 
 	/*
 	 * Get offset one past the end of the hunk in {@link #getBuffer()}.
 	 *
 	 * @return offset one past the end of the hunk in {@link #getBuffer()}.
 	 */
-	public virtual int GetEndOffset() {
-		return endOffset;
-	}
+	public virtual int EndOffset => endOffset;
 
 	/*
 	 * Get information about the old image mentioned in this hunk.
@@ -174,27 +158,21 @@ public class HunkHeader {
 	 *
 	 * @return first line number in the post-image file where the hunk starts.
 	 */
-	public virtual int GetNewStartLine() {
-		return newStartLine;
-	}
+	public virtual int NewStartLine => newStartLine;
 
 	/*
 	 * Get total number of post-image lines this hunk covers.
 	 *
 	 * @return total number of post-image lines this hunk covers.
 	 */
-	public virtual int GetNewLineCount() {
-		return newLineCount;
-	}
+	public virtual int NewLineCount => newLineCount;
 
 	/*
 	 * Get total number of lines of context appearing in this hunk.
 	 *
 	 * @return total number of lines of context appearing in this hunk.
 	 */
-	public virtual int GetLinesContext() {
-		return nContext;
-	}
+	public virtual int LinesContext => nContext;
 
 	/*
 	 * Convert to a list describing the content edits performed within the hunk.
@@ -406,24 +384,22 @@ public class HunkHeader {
 	public override string ToString() {
 		StringBuilder buf = new StringBuilder();
 		buf.Append("HunkHeader[");
-		buf.Append(GetOldImage().GetStartLine());
+		buf.Append(GetOldImage().StartLine);
 		buf.Append(',');
-		buf.Append(GetOldImage().GetLineCount());
+		buf.Append(GetOldImage().LineCount);
 		buf.Append("->");
-		buf.Append(GetNewStartLine()).Append(',').Append(GetNewLineCount());
+		buf.Append(NewStartLine).Append(',').Append(NewLineCount);
 		buf.Append(']');
 		return buf.ToString();
 	}
 
 	internal sealed class OldImage_1 : HunkHeader.OldImage {
-		internal OldImage_1(FileHeader val_fh) {
+		internal OldImage_1(global::NGit.Patch.FileHeader val_fh) {
 			this.val_fh = val_fh;
 		}
 
-		public override AbbreviatedObjectId GetId() {
-			return val_fh.GetOldId();
-		}
+		public override AbbreviatedObjectId Id => val_fh.OldId;
 
-		internal readonly FileHeader val_fh;
+		internal readonly global::NGit.Patch.FileHeader val_fh;
 	}
 }

@@ -32,7 +32,7 @@ internal class BlockObjQueue {
 			tail = b;
 			return;
 		}
-		else if (b.IsFull()) {
+		else if (b.IsFull) {
 			b = free.NewBlock();
 			tail.next = b;
 			tail = b;
@@ -46,7 +46,7 @@ internal class BlockObjQueue {
 			return null;
 		}
 		RevObject c = b.Pop();
-		if (b.IsEmpty()) {
+		if (b.IsEmpty) {
 			head = b.next;
 			if (head == null) {
 				tail = null;
@@ -90,13 +90,9 @@ internal class BlockObjQueue {
 		/* Next free entry in {@link #objects} for addition at. */
 		internal int tailIndex;
 
-		internal bool IsFull() {
-			return tailIndex == BLOCK_SIZE;
-		}
+		internal bool IsFull => tailIndex == BLOCK_SIZE;
 
-		internal bool IsEmpty() {
-			return headIndex == tailIndex;
-		}
+		internal bool IsEmpty => headIndex == tailIndex;
 
 		internal void Add(RevObject c) {
 			objects[tailIndex++] = c;

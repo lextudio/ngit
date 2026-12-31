@@ -158,7 +158,7 @@ public abstract class CommitTimeRevFilter : RevFilter {
 		}
 
 		public override bool Include(RevWalk walker, RevCommit cmit) {
-			return cmit.GetCommitTime() <= when;
+			return cmit.CommitTime <= when;
 		}
 
 		public override string ToString() {
@@ -175,7 +175,7 @@ public abstract class CommitTimeRevFilter : RevFilter {
 			// reasonably certain there is nothing remaining worth our
 			// scanning if this commit is before the point in question.
 			//
-			if (cmit.GetCommitTime() < when) {
+			if (cmit.CommitTime < when) {
 				throw StopWalkException.INSTANCE;
 			}
 			return true;
@@ -194,7 +194,7 @@ public abstract class CommitTimeRevFilter : RevFilter {
 		}
 
 		public override bool Include(RevWalk walker, RevCommit cmit) {
-			return cmit.GetCommitTime() <= until && cmit.GetCommitTime() >= when;
+			return cmit.CommitTime <= until && cmit.CommitTime >= when;
 		}
 
 		public override string ToString() {

@@ -31,8 +31,10 @@ public class StrategyResolve : ThreeWayMergeStrategy {
 		return new ResolveMerger(inserter, config);
 	}
 
-	public override string GetName() {
-		return "resolve";
-		//$NON-NLS-1$
+	public override string Name {
+		get {
+			return "resolve";
+			//$NON-NLS-1$
+		}
 	}
 }

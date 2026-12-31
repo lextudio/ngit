@@ -22,7 +22,7 @@ public interface SignatureVerifierFactory {
 	 *
 	 * @return the {@link GpgConfig.GpgFormat} of the signer
 	 */
-	GpgConfig.GpgFormat GetType();
+	GpgConfig.GpgFormat Type { get; }
 
 	/*
 	 * Creates a new instance of a {@link SignatureVerifier} that can produce

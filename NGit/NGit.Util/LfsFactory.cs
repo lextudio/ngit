@@ -60,9 +60,7 @@ public class LfsFactory {
 	 *
 	 * @return whether LFS support is available
 	 */
-	public virtual bool IsAvailable() {
-		return false;
-	}
+	public virtual bool IsAvailable => false;
 
 	/*
 	 * Apply clean filtering to the given stream, writing the file content to
@@ -143,9 +141,7 @@ public class LfsFactory {
 	 *
 	 * @return a command to install LFS support.
 	 */
-	public virtual LfsFactory.LfsInstallCommand GetInstallCommand() {
-		return null;
-	}
+	public virtual LfsFactory.LfsInstallCommand InstallCommand => null;
 
 	/*
 	 * Whether LFS is enabled
@@ -175,15 +171,15 @@ public class LfsFactory {
 		{
 			walk.AddTree(new FileTreeIterator(db));
 			PathFilter f = PathFilter.Create(path);
-			walk.SetFilter(f);
-			walk.SetRecursive(false);
+			walk.Filter = f;
+			walk.IsRecursive = false;
 			Attributes attr = null;
 			while (walk.Next()) {
 				if (f.IsDone(walk)) {
-					attr = walk.GetAttributes();
+					attr = walk.Attributes;
 					break;
 				}
-				else if (walk.IsSubtree()) {
+				else if (walk.IsSubtree) {
 					walk.EnterSubtree();
 				}
 			}
@@ -211,9 +207,9 @@ public class LfsFactory {
 		if (commit == null) {
 			return GetAttributesForPath(db, path);
 		}
-		using (TreeWalk walk = TreeWalk.ForPath(db, path, commit.GetTree()))
+		using (TreeWalk walk = TreeWalk.ForPath(db, path, commit.Tree))
 		{
-			Attributes attr = walk == null ? null : walk.GetAttributes();
+			Attributes attr = walk == null ? null : walk.Attributes;
 			if (attr == null) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().noPathAttributesFound, path));
 			}
@@ -281,9 +277,7 @@ public class LfsFactory {
 		 *
 		 * @return the length of the stream
 		 */
-		public long GetLength() {
-			return length;
-		}
+		public long Length => length;
 	}
 
 	/*

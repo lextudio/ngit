@@ -28,7 +28,7 @@ public sealed class Signers {
 		Map<GpgConfig.GpgFormat, SignerFactory> result = new EnumMap<GpgConfig.GpgFormat, SignerFactory>(typeof(GpgConfig.GpgFormat));
 		try {
 			foreach (SignerFactory factory in ServiceLoader.Load<SignerFactory>(typeof(SignerFactory))) {
-				GpgConfig.GpgFormat format = factory.GetType();
+				GpgConfig.GpgFormat format = factory.Type;
 				SignerFactory existing = result.Get(format);
 				if (existing != null) {
 					LOG.Warn("{}", MessageFormat.Format(JGitText.Get().signatureServiceConflict, "SignerFactory", format, ((object)existing).GetType().GetCanonicalName(), ((object)factory).GetType().GetCanonicalName()));

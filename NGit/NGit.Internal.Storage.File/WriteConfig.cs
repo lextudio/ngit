@@ -24,22 +24,16 @@ internal class WriteConfig {
 	private readonly bool fsyncRefFiles;
 
 	private WriteConfig(Config rc) {
-		compression = rc.Get<CoreConfig>(CoreConfig.KEY).GetCompression();
+		compression = rc.Get<CoreConfig>(CoreConfig.KEY).Compression;
 		fsyncObjectFiles = rc.GetBoolean("core", "fsyncobjectfiles", false);
 		//$NON-NLS-1$ //$NON-NLS-2$
 		fsyncRefFiles = rc.GetBoolean("core", "fsyncreffiles", false);
 		//$NON-NLS-1$ //$NON-NLS-2$
 	}
 
-	internal virtual int GetCompression() {
-		return compression;
-	}
+	internal virtual int Compression => compression;
 
-	internal virtual bool GetFSyncObjectFiles() {
-		return fsyncObjectFiles;
-	}
+	internal virtual bool FSyncObjectFiles => fsyncObjectFiles;
 
-	internal virtual bool GetFSyncRefFiles() {
-		return fsyncRefFiles;
-	}
+	internal virtual bool FSyncRefFiles => fsyncRefFiles;
 }

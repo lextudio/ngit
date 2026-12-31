@@ -34,9 +34,7 @@ public class MergeResult {
 				//$NON-NLS-1$
 			}
 
-			public override bool IsSuccessful() {
-				return true;
-			}
+			public override bool IsSuccessful => true;
 		}
 
 		/*
@@ -53,9 +51,7 @@ public class MergeResult {
 				//$NON-NLS-1$
 			}
 
-			public override bool IsSuccessful() {
-				return true;
-			}
+			public override bool IsSuccessful => true;
 		}
 
 		/*
@@ -74,9 +70,7 @@ public class MergeResult {
 				//$NON-NLS-1$
 			}
 
-			public override bool IsSuccessful() {
-				return true;
-			}
+			public override bool IsSuccessful => true;
 		}
 
 		/*
@@ -93,9 +87,7 @@ public class MergeResult {
 				//$NON-NLS-1$
 			}
 
-			public override bool IsSuccessful() {
-				return false;
-			}
+			public override bool IsSuccessful => false;
 		}
 
 		/*
@@ -112,9 +104,7 @@ public class MergeResult {
 				//$NON-NLS-1$
 			}
 
-			public override bool IsSuccessful() {
-				return true;
-			}
+			public override bool IsSuccessful => true;
 		}
 
 		/*
@@ -131,9 +121,7 @@ public class MergeResult {
 				//$NON-NLS-1$
 			}
 
-			public override bool IsSuccessful() {
-				return true;
-			}
+			public override bool IsSuccessful => true;
 		}
 
 		/*
@@ -152,9 +140,7 @@ public class MergeResult {
 				//$NON-NLS-1$
 			}
 
-			public override bool IsSuccessful() {
-				return true;
-			}
+			public override bool IsSuccessful => true;
 		}
 
 		/*
@@ -173,9 +159,7 @@ public class MergeResult {
 				//$NON-NLS-1$
 			}
 
-			public override bool IsSuccessful() {
-				return false;
-			}
+			public override bool IsSuccessful => false;
 		}
 
 		/*
@@ -192,9 +176,7 @@ public class MergeResult {
 				//$NON-NLS-1$
 			}
 
-			public override bool IsSuccessful() {
-				return false;
-			}
+			public override bool IsSuccessful => false;
 		}
 
 		/*
@@ -213,9 +195,7 @@ public class MergeResult {
 				//$NON-NLS-1$
 			}
 
-			public override bool IsSuccessful() {
-				return true;
-			}
+			public override bool IsSuccessful => true;
 		}
 
 		/*
@@ -234,9 +214,7 @@ public class MergeResult {
 				//$NON-NLS-1$
 			}
 
-			public override bool IsSuccessful() {
-				return false;
-			}
+			public override bool IsSuccessful => false;
 		}
 
 		/* Not yet supported */
@@ -251,9 +229,7 @@ public class MergeResult {
 				//$NON-NLS-1$
 			}
 
-			public override bool IsSuccessful() {
-				return false;
-			}
+			public override bool IsSuccessful => false;
 		}
 
 		/*
@@ -278,7 +254,7 @@ public class MergeResult {
 		 *
 		 * @return whether the status indicates a successful result
 		 */
-		public abstract bool IsSuccessful();
+		public abstract bool IsSuccessful { get; }
 	}
 
 	private ObjectId[] mergedCommits;
@@ -402,9 +378,7 @@ public class MergeResult {
 	 *
 	 * @return the object the head points at after the merge
 	 */
-	public virtual ObjectId GetNewHead() {
-		return newHead;
-	}
+	public virtual ObjectId NewHead => newHead;
 
 	/*
 	 * Get the merge status
@@ -420,9 +394,7 @@ public class MergeResult {
 	 *
 	 * @return all the commits which have been merged together
 	 */
-	public virtual ObjectId[] GetMergedCommits() {
-		return mergedCommits;
-	}
+	public virtual ObjectId[] MergedCommits => mergedCommits;
 
 	/*
 	 * Get the common base
@@ -431,9 +403,7 @@ public class MergeResult {
 	 *         May be <code>null</code> if the merge-result was produced without
 	 *         computing a common base
 	 */
-	public virtual ObjectId GetBase() {
-		return @base;
-	}
+	public virtual ObjectId Base => @base;
 
 	public override string ToString() {
 		bool first = true;
@@ -447,17 +417,62 @@ public class MergeResult {
 			}
 			commits.Append(ObjectId.ToString(commit));
 		}
-		return MessageFormat.Format(JGitText.Get().mergeUsingStrategyResultedInDescription, commits, ObjectId.ToString(@base), mergeStrategy.GetName(), mergeStatus, (description == null ? "" : ", " + description));
+		return MessageFormat.Format(JGitText.Get().mergeUsingStrategyResultedInDescription, commits, ObjectId.ToString(@base), mergeStrategy.Name, mergeStatus, (description == null ? "" : ", " + description));
 	}
 
 	/*
-	 * Set conflicts
+	 * Returns information about the conflicts which occurred during a
+	 * {@link org.eclipse.jgit.api.MergeCommand}. The returned value maps the
+	 * path of a conflicting file to a two-dimensional int-array of line-numbers
+	 * telling where in the file conflict markers for which merged commit can be
+	 * found.
+	 * <p>
+	 * If the returned value contains a mapping "path"-&gt;[x][y]=z then this
+	 * means
+	 * <ul>
+	 * <li>the file with path "path" contains conflicts</li>
+	 * <li>if y &lt; "number of merged commits": for conflict number x in this
+	 * file the chunk which was copied from commit number y starts on line
+	 * number z. All numberings and line numbers start with 0.</li>
+	 * <li>if y == "number of merged commits": the first non-conflicting line
+	 * after conflict number x starts at line number z</li>
+	 * </ul>
+	 * <p>
+	 * Example code how to parse this data:
 	 *
-	 * @param conflicts
-	 *            the conflicts to set
+	 * <pre>
+	 * MergeResult m=...;
+	 * Map&lt;String, int[][]&gt; allConflicts = m.getConflicts();
+	 * for (String path : allConflicts.keySet()) {
+	 * 	int[][] c = allConflicts.get(path);
+	 * 	System.out.println("Conflicts in file " + path);
+	 * 	for (int i = 0; i &lt; c.length; ++i) {
+	 * 		System.out.println("  Conflict #" + i);
+	 * 		for (int j = 0; j &lt; (c[i].length) - 1; ++j) {
+	 * 			if (c[i][j] &gt;= 0)
+	 * 				System.out.println("    Chunk for "
+	 * 						+ m.getMergedCommits()[j] + " starts on line #"
+	 * 						+ c[i][j]);
+	 * 		}
+	 * 	}
+	 * }
+	 * </pre>
+	 *
+	 * @return the conflicts or <code>null</code> if no conflict occurred
 	 */
-	public virtual void SetConflicts(Map<string, int[][]> conflicts) {
-		this.conflicts = conflicts;
+	public virtual Map<string, int[][]> Conflicts {
+		get {
+			return conflicts;
+		}
+		/*
+		 * Set conflicts
+		 *
+		 * @param conflicts
+		 *            the conflicts to set
+		 */
+		set {
+			this.conflicts = value;
+		}
 	}
 
 	/*
@@ -509,61 +524,17 @@ public class MergeResult {
 					ret[currentConflict][mergedCommits.Length] = endOfChunk;
 				}
 				currentConflict++;
-				endOfChunk = mergeChunk.GetEnd();
-				ret[currentConflict][mergeChunk.GetSequenceIndex()] = mergeChunk.GetBegin();
+				endOfChunk = mergeChunk.End;
+				ret[currentConflict][mergeChunk.SequenceIndex] = mergeChunk.Begin;
 			}
 			if (mergeChunk.GetConflictState().Equals(MergeChunk.ConflictState.NEXT_CONFLICTING_RANGE)) {
-				if (mergeChunk.GetEnd() > endOfChunk) {
-					endOfChunk = mergeChunk.GetEnd();
+				if (mergeChunk.End > endOfChunk) {
+					endOfChunk = mergeChunk.End;
 				}
-				ret[currentConflict][mergeChunk.GetSequenceIndex()] = mergeChunk.GetBegin();
+				ret[currentConflict][mergeChunk.SequenceIndex] = mergeChunk.Begin;
 			}
 		}
 		conflicts.Put(path, ret);
-	}
-
-	/*
-	 * Returns information about the conflicts which occurred during a
-	 * {@link org.eclipse.jgit.api.MergeCommand}. The returned value maps the
-	 * path of a conflicting file to a two-dimensional int-array of line-numbers
-	 * telling where in the file conflict markers for which merged commit can be
-	 * found.
-	 * <p>
-	 * If the returned value contains a mapping "path"-&gt;[x][y]=z then this
-	 * means
-	 * <ul>
-	 * <li>the file with path "path" contains conflicts</li>
-	 * <li>if y &lt; "number of merged commits": for conflict number x in this
-	 * file the chunk which was copied from commit number y starts on line
-	 * number z. All numberings and line numbers start with 0.</li>
-	 * <li>if y == "number of merged commits": the first non-conflicting line
-	 * after conflict number x starts at line number z</li>
-	 * </ul>
-	 * <p>
-	 * Example code how to parse this data:
-	 *
-	 * <pre>
-	 * MergeResult m=...;
-	 * Map&lt;String, int[][]&gt; allConflicts = m.getConflicts();
-	 * for (String path : allConflicts.keySet()) {
-	 * 	int[][] c = allConflicts.get(path);
-	 * 	System.out.println("Conflicts in file " + path);
-	 * 	for (int i = 0; i &lt; c.length; ++i) {
-	 * 		System.out.println("  Conflict #" + i);
-	 * 		for (int j = 0; j &lt; (c[i].length) - 1; ++j) {
-	 * 			if (c[i][j] &gt;= 0)
-	 * 				System.out.println("    Chunk for "
-	 * 						+ m.getMergedCommits()[j] + " starts on line #"
-	 * 						+ c[i][j]);
-	 * 		}
-	 * 	}
-	 * }
-	 * </pre>
-	 *
-	 * @return the conflicts or <code>null</code> if no conflict occurred
-	 */
-	public virtual Map<string, int[][]> GetConflicts() {
-		return conflicts;
 	}
 
 	/*
@@ -573,9 +544,7 @@ public class MergeResult {
 	 * @return the list of paths causing this merge to fail or <code>null</code>
 	 *         if no failure occurred
 	 */
-	public virtual Map<string, ResolveMerger.MergeFailureReason> GetFailingPaths() {
-		return failingPaths;
-	}
+	public virtual Map<string, ResolveMerger.MergeFailureReason> FailingPaths => failingPaths;
 
 	/*
 	 * Returns a list of paths that cause a checkout conflict. These paths
@@ -583,7 +552,5 @@ public class MergeResult {
 	 *
 	 * @return the list of files that caused the checkout conflict.
 	 */
-	public virtual List<string> GetCheckoutConflicts() {
-		return checkoutConflicts;
-	}
+	public virtual List<string> CheckoutConflicts => checkoutConflicts;
 }

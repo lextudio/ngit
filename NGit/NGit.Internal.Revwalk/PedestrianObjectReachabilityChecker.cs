@@ -54,7 +54,7 @@ public class PedestrianObjectReachabilityChecker : ObjectReachabilityChecker {
 					// mark
 					// a tree as uninteresting when we mark a commit. Mark it
 					// ourselves so that we can determine reachability exactly.
-					walk.MarkUninteresting(((RevCommit)peeled).GetTree());
+					walk.MarkUninteresting(((RevCommit)peeled).Tree);
 				}
 			}
 			RevCommit commit = walk.Next();

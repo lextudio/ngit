@@ -61,7 +61,7 @@ public class DirCacheIterator : AbstractTreeIterator {
 	private int nextSubtreePos;
 
 	/* The current file entry from {@link #cache}. */
-	protected internal DirCacheEntry currentEntry;
+	protected internal global::NGit.Dircache.DirCacheEntry currentEntry;
 
 	/* The subtree containing {@link #currentEntry} if this is first entry. */
 	protected internal DirCacheTree currentSubtree;
@@ -80,7 +80,7 @@ public class DirCacheIterator : AbstractTreeIterator {
 		cache = dc;
 		tree = dc.GetCacheTree(true);
 		treeStart = 0;
-		treeEnd = tree.GetEntrySpan();
+		treeEnd = tree.EntrySpan;
 		subtreeId = new byte[Constants.OBJECT_ID_LENGTH];
 		if (!Eof()) {
 			ParseEntry();
@@ -91,7 +91,7 @@ public class DirCacheIterator : AbstractTreeIterator {
 		cache = p.cache;
 		tree = dct;
 		treeStart = p.ptr;
-		treeEnd = treeStart + tree.GetEntrySpan();
+		treeEnd = treeStart + tree.EntrySpan;
 		subtreeId = p.subtreeId;
 		ptr = p.ptr;
 		ParseEntry();
@@ -113,14 +113,14 @@ public class DirCacheIterator : AbstractTreeIterator {
 
 	public override bool HasId() {
 		if (currentSubtree != null) {
-			return currentSubtree.IsValid();
+			return currentSubtree.IsValid;
 		}
 		return currentEntry != null;
 	}
 
 	public override byte[] IdBuffer() {
 		if (currentSubtree != null) {
-			return currentSubtree.IsValid() ? subtreeId : AbstractTreeIterator.zeroid;
+			return currentSubtree.IsValid ? subtreeId : AbstractTreeIterator.zeroid;
 		}
 		if (currentEntry != null) {
 			return currentEntry.IdBuffer();
@@ -161,7 +161,7 @@ public class DirCacheIterator : AbstractTreeIterator {
 	public override void Next(int delta) {
 		while (--delta >= 0) {
 			if (currentSubtree != null) {
-				ptr += currentSubtree.GetEntrySpan();
+				ptr += currentSubtree.EntrySpan;
 			}
 			else {
 				ptr++;
@@ -181,7 +181,7 @@ public class DirCacheIterator : AbstractTreeIterator {
 			ptr--;
 			ParseEntry(false);
 			if (currentSubtree != null) {
-				ptr -= currentSubtree.GetEntrySpan() - 1;
+				ptr -= currentSubtree.EntrySpan - 1;
 			}
 		}
 	}
@@ -202,7 +202,7 @@ public class DirCacheIterator : AbstractTreeIterator {
 				}
 			}
 		}
-		if (nextSubtreePos != tree.GetChildCount()) {
+		if (nextSubtreePos != tree.ChildCount) {
 			DirCacheTree s = tree.GetChild(nextSubtreePos);
 			if (s.Contains(cep, pathOffset, cep.Length)) {
 				// The current position is the first file of this subtree.
@@ -210,10 +210,10 @@ public class DirCacheIterator : AbstractTreeIterator {
 				//
 				currentSubtree = s;
 				nextSubtreePos++;
-				if (s.IsValid()) {
-					s.GetObjectId().CopyRawTo(subtreeId, 0);
+				if (s.IsValid) {
+					s.ObjectId.CopyRawTo(subtreeId, 0);
 				}
-				mode = FileMode.TREE.GetBits();
+				mode = FileMode.TREE.Bits;
 				path = cep;
 				pathLen = pathOffset + s.NameLength();
 				return;
@@ -222,13 +222,13 @@ public class DirCacheIterator : AbstractTreeIterator {
 		// The current position is a file/symlink/gitlink so we
 		// do not have a subtree located here.
 		//
-		mode = currentEntry.GetRawMode();
+		mode = currentEntry.RawMode;
 		path = cep;
 		pathLen = cep.Length;
 		currentSubtree = null;
 		// Checks if this entry is a .gitattributes file
 		if (RawParseUtils.Match(path, pathOffset, DOT_GIT_ATTRIBUTES_BYTES) == path.Length) {
-			attributesNode = new DirCacheIterator.LazyLoadingAttributesNode(currentEntry.GetObjectId());
+			attributesNode = new DirCacheIterator.LazyLoadingAttributesNode(currentEntry.ObjectId);
 		}
 	}
 
@@ -238,9 +238,7 @@ public class DirCacheIterator : AbstractTreeIterator {
 	 * @return the current cache entry, if this iterator is positioned on a
 	 *         non-tree.
 	 */
-	public virtual DirCacheEntry GetDirCacheEntry() {
-		return currentSubtree == null ? currentEntry : null;
-	}
+	public virtual global::NGit.Dircache.DirCacheEntry DirCacheEntry => currentSubtree == null ? currentEntry : null;
 
 	/*
 	 * Retrieves the {@link org.eclipse.jgit.attributes.AttributesNode} for the
@@ -282,7 +280,7 @@ public class DirCacheIterator : AbstractTreeIterator {
 					r.Parse(@in);
 				}
 			}
-			return r.GetRules().IsEmpty() ? null : r;
+			return r.Rules.IsEmpty() ? null : r;
 		}
 	}
 }

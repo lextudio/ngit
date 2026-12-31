@@ -85,14 +85,14 @@ public class MidxDescList {
 			DfsPackDescription current = midx;
 			while (current != null) {
 				visitedMidxs.Add(current);
-				if (queryPacks.Contains(current) || ContainsAny(current.GetCoveredPacks(), queryPacks)) {
+				if (queryPacks.Contains(current) || ContainsAny(current.CoveredPacks, queryPacks)) {
 					// Anything above in the chain is also covering this pack
 					impactedMidxs.AddAll(visitedMidxs);
 					// Reset the list and keep going, maybe something
 					// deeper in the chain is also affected
 					visitedMidxs.Clear();
 				}
-				current = current.GetMultiPackIndexBase();
+				current = current.MultiPackIndexBase;
 			}
 			visitedMidxs.Clear();
 		}

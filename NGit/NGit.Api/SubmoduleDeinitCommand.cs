@@ -22,7 +22,6 @@ using ObjectId = NGit.ObjectId;
 using PathFilter = NGit.Treewalk.Filter.PathFilter;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
 using Ref = NGit.Ref;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevTree = NGit.Revwalk.RevTree;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -52,7 +51,7 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 	 * @param repo
 	 *            repository this command works on
 	 */
-	public SubmoduleDeinitCommand(Repository repo) : base(repo) {
+	public SubmoduleDeinitCommand(global::NGit.Repository repo) : base(repo) {
 		paths = new ArrayList<string>();
 	}
 
@@ -82,7 +81,7 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 				generator.SetFilter(PathFilterGroup.CreateFromStrings(paths));
 				StoredConfig config = repo.GetConfig();
 				while (generator.Next()) {
-					string path = generator.GetPath();
+					string path = generator.Path;
 					string name = generator.GetModuleName();
 					SubmoduleDeinitCommand.SubmoduleDeinitStatus status = CheckDirty(revWalk, path);
 					switch (status.Ordinal()) {
@@ -124,7 +123,7 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 	 *             if an IO error occurred
 	 */
 	private void Deinit(string path) {
-		File dir = new File(repo.GetWorkTree(), path);
+		File dir = new File(repo.WorkTree, path);
 		if (!dir.IsDirectory()) {
 			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().expectedDirectoryNotSubmodule, path));
 		}
@@ -158,17 +157,17 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 		if (head == null) {
 			throw new NoHeadException(JGitText.Get().invalidRepositoryStateNoHead);
 		}
-		RevCommit headCommit = revWalk.ParseCommit(head.GetObjectId());
-		RevTree tree = headCommit.GetTree();
+		RevCommit headCommit = revWalk.ParseCommit(head.ObjectId);
+		RevTree tree = headCommit.Tree;
 		ObjectId submoduleHead;
 		using (SubmoduleWalk w = SubmoduleWalk.ForPath(repo, tree, path))
 		{
-			submoduleHead = w.GetHead();
+			submoduleHead = w.Head;
 			if (submoduleHead == null) {
 				// The submodule is not checked out.
 				return SubmoduleDeinitCommand.SubmoduleDeinitStatus.ALREADY_DEINITIALIZED;
 			}
-			if (!submoduleHead.Equals(w.GetObjectId())) {
+			if (!submoduleHead.Equals(w.ObjectId)) {
 				// The submodule's current HEAD doesn't match the value in the
 				// outer repo's HEAD.
 				return SubmoduleDeinitCommand.SubmoduleDeinitStatus.DIRTY;
@@ -181,15 +180,15 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 				// since we check this earlier)
 				return SubmoduleDeinitCommand.SubmoduleDeinitStatus.DIRTY;
 			}
-			if (!submoduleHead.Equals(w.GetObjectId())) {
+			if (!submoduleHead.Equals(w.ObjectId)) {
 				// The submodule's current HEAD doesn't match the value in the
 				// outer repo's index.
 				return SubmoduleDeinitCommand.SubmoduleDeinitStatus.DIRTY;
 			}
-			using (Repository submoduleRepo = w.GetRepository())
+			using (global::NGit.Repository submoduleRepo = w.Repository)
 			{
 				Status status = Git.Wrap(submoduleRepo).Status().Call();
-				return status.IsClean() ? SubmoduleDeinitCommand.SubmoduleDeinitStatus.SUCCESS : SubmoduleDeinitCommand.SubmoduleDeinitStatus.DIRTY;
+				return status.IsClean ? SubmoduleDeinitCommand.SubmoduleDeinitStatus.SUCCESS : SubmoduleDeinitCommand.SubmoduleDeinitStatus.DIRTY;
 			}
 		}
 	}

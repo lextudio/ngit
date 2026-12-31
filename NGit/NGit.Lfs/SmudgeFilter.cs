@@ -73,7 +73,7 @@ public class SmudgeFilter : FilterCommand {
 		try {
 			LfsPointer res = LfsPointer.ParseLfsPointer(from);
 			if (res != null) {
-				AnyLongObjectId oid = res.GetOid();
+				AnyLongObjectId oid = res.Oid;
 				Lfs lfs = new Lfs(db);
 				Path mediaFile = lfs.GetMediaFile(oid);
 				if (!Files.Exists(mediaFile)) {
@@ -112,16 +112,16 @@ public class SmudgeFilter : FilterCommand {
 		Collection<Path> downloadedPaths = new ArrayList<Path>();
 		Map<string, LfsPointer> oidStr2ptr = new HashMap<string, LfsPointer>();
 		foreach (LfsPointer p in res) {
-			oidStr2ptr.Put(p.GetOid().Name(), p);
+			oidStr2ptr.Put(p.Oid.Name(), p);
 		}
 		HttpConnection lfsServerConn = LfsConnectionFactory.GetLfsConnection(db, HttpSupport.METHOD_POST, Protocol.OPERATION_DOWNLOAD);
 		Gson gson = Protocol.Gson();
-		lfsServerConn.GetOutputStream().Write(gson.ToJson(LfsConnectionFactory.ToRequest(Protocol.OPERATION_DOWNLOAD, res)).GetBytes(StandardCharsets.UTF_8));
-		int responseCode = lfsServerConn.GetResponseCode();
+		lfsServerConn.OutputStream.Write(gson.ToJson(LfsConnectionFactory.ToRequest(Protocol.OPERATION_DOWNLOAD, res)).GetBytes(StandardCharsets.UTF_8));
+		int responseCode = lfsServerConn.ResponseCode;
 		if (!(responseCode == HttpConnection.HTTP_OK || responseCode == HttpConnection.HTTP_NOT_AUTHORITATIVE)) {
-			throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, lfsServerConn.GetURL(), Integer.ValueOf(responseCode)));
+			throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, lfsServerConn.URL, Integer.ValueOf(responseCode)));
 		}
-		using (JsonReader reader = new JsonReader(new InputStreamReader(lfsServerConn.GetInputStream(), StandardCharsets.UTF_8)))
+		using (JsonReader reader = new JsonReader(new InputStreamReader(lfsServerConn.InputStream, StandardCharsets.UTF_8)))
 		{
 			Protocol.Response resp = gson.FromJson<Protocol.Response>(reader, typeof(Protocol.Response));
 			foreach (Protocol.ObjectInfo o in resp.objects) {
@@ -136,28 +136,28 @@ public class SmudgeFilter : FilterCommand {
 					// received an object we didn't request
 					continue;
 				}
-				if (ptr.GetSize() != o.size) {
-					throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().inconsistentContentLength, lfsServerConn.GetURL(), Long.ValueOf(ptr.GetSize()), Long.ValueOf(o.size)));
+				if (ptr.Size != o.size) {
+					throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().inconsistentContentLength, lfsServerConn.URL, Long.ValueOf(ptr.Size), Long.ValueOf(o.size)));
 				}
 				Protocol.Action downloadAction = o.actions.Get(Protocol.OPERATION_DOWNLOAD);
 				if (downloadAction == null || downloadAction.href == null) {
 					continue;
 				}
 				HttpConnection contentServerConn = LfsConnectionFactory.GetLfsContentConnection(db, downloadAction, HttpSupport.METHOD_GET);
-				responseCode = contentServerConn.GetResponseCode();
+				responseCode = contentServerConn.ResponseCode;
 				if (responseCode != HttpConnection.HTTP_OK) {
-					throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, contentServerConn.GetURL(), Integer.ValueOf(responseCode)));
+					throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, contentServerConn.URL, Integer.ValueOf(responseCode)));
 				}
-				Path path = lfs.GetMediaFile(ptr.GetOid());
+				Path path = lfs.GetMediaFile(ptr.Oid);
 				Path parent = path.GetParent();
 				if (parent != null) {
 					parent.ToFile().Mkdirs();
 				}
-				using (InputStream contentIn = contentServerConn.GetInputStream())
+				using (InputStream contentIn = contentServerConn.InputStream)
 				{
 					long bytesCopied = Files.Copy(contentIn, path);
 					if (bytesCopied != o.size) {
-						throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().wrongAmountOfDataReceived, contentServerConn.GetURL(), Long.ValueOf(bytesCopied), Long.ValueOf(o.size)));
+						throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().wrongAmountOfDataReceived, contentServerConn.URL, Long.ValueOf(bytesCopied), Long.ValueOf(o.size)));
 					}
 					downloadedPaths.Add(path);
 				}

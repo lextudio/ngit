@@ -76,7 +76,7 @@ public abstract class RefWriter : PackedRefsWriter {
 
 	private bool ContainsAnyPeeledRef(Collection<Ref> refs) {
 		foreach (Ref r in refs) {
-			if (r.GetStorage().IsPacked() && r.IsPeeled()) {
+			if (r.GetStorage().IsPacked && r.IsPeeled) {
 				return true;
 			}
 		}

@@ -29,7 +29,6 @@ using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
 using ProgressMonitor = NGit.ProgressMonitor;
 using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
-using Repository = NGit.Repository;
 using RepositoryState = NGit.RepositoryState;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -109,7 +108,7 @@ public class ResetCommand : GitCommand<Ref> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	public ResetCommand(Repository repo) : base(repo) {
+	public ResetCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -122,7 +121,7 @@ public class ResetCommand : GitCommand<Ref> {
 	public override Ref Call() {
 		CheckCallable();
 		try {
-			RepositoryState state = repo.GetRepositoryState();
+			RepositoryState state = repo.RepositoryState;
 			bool merging = state.Equals(RepositoryState.MERGING) || state.Equals(RepositoryState.MERGING_RESOLVED);
 			bool cherryPicking = state.Equals(RepositoryState.CHERRY_PICKING) || state.Equals(RepositoryState.CHERRY_PICKING_RESOLVED);
 			bool reverting = state.Equals(RepositoryState.REVERTING) || state.Equals(RepositoryState.REVERTING_RESOLVED);
@@ -135,7 +134,7 @@ public class ResetCommand : GitCommand<Ref> {
 			}
 			ObjectId commitTree;
 			if (commitId != null) {
-				commitTree = ParseCommit(commitId).GetTree();
+				commitTree = ParseCommit(commitId).Tree;
 			}
 			else {
 				commitTree = null;
@@ -151,7 +150,7 @@ public class ResetCommand : GitCommand<Ref> {
 				// write the ref
 				RefUpdate ru = repo.UpdateRef(Constants.HEAD);
 				ru.SetNewObjectId(commitId);
-				string refName = Repository.ShortenRefName(GetRefOrHEAD());
+				string refName = global::NGit.Repository.ShortenRefName(RefOrHEAD);
 				if (isReflogDisabled) {
 					ru.DisableRefLog();
 				}
@@ -161,9 +160,9 @@ public class ResetCommand : GitCommand<Ref> {
 					ru.SetRefLogMessage(message, false);
 				}
 				if (ru.ForceUpdate() == RefUpdate.Result.LOCK_FAILURE) {
-					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().cannotLock, ru.GetName()));
+					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().cannotLock, ru.Name));
 				}
-				ObjectId origHead = ru.GetOldObjectId();
+				ObjectId origHead = ru.OldObjectId;
 				if (origHead != null) {
 					repo.WriteOrigHead(origHead);
 				}
@@ -224,11 +223,11 @@ public class ResetCommand : GitCommand<Ref> {
 
 	private ObjectId ResolveRefToCommitId() {
 		try {
-			return repo.Resolve(GetRefOrHEAD() + "^{commit}");
+			return repo.Resolve(RefOrHEAD + "^{commit}");
 			//$NON-NLS-1$
 		}
 		catch (System.IO.IOException e) {
-			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().cannotRead, GetRefOrHEAD()), e);
+			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().cannotRead, RefOrHEAD), e);
 		}
 	}
 
@@ -297,15 +296,15 @@ public class ResetCommand : GitCommand<Ref> {
 	 * @return {@code true} if writing reflog is disabled for this reset command
 	 * @since 4.5
 	 */
-	public virtual bool IsReflogDisabled() {
-		return this.isReflogDisabled;
-	}
+	public virtual bool IsReflogDisabled => this.isReflogDisabled;
 
-	private string GetRefOrHEAD() {
-		if (@ref != null) {
-			return @ref;
+	private string RefOrHEAD {
+		get {
+			if (@ref != null) {
+				return @ref;
+			}
+			return Constants.HEAD;
 		}
-		return Constants.HEAD;
 	}
 
 	/*
@@ -340,15 +339,15 @@ public class ResetCommand : GitCommand<Ref> {
 				else {
 					tw.AddTree(new EmptyTreeIterator());
 				}
-				tw.SetFilter(PathFilterGroup.CreateFromStrings(filepaths));
-				tw.SetRecursive(true);
+				tw.Filter = PathFilterGroup.CreateFromStrings(filepaths);
+				tw.IsRecursive = true;
 				while (tw.Next()) {
 					CanonicalTreeParser tree = tw.GetTree<CanonicalTreeParser>(1, typeof(CanonicalTreeParser));
 					// only keep file in index if it's in the commit
 					if (tree != null) {
 						// revert index to commit
-						DirCacheEntry entry = new DirCacheEntry(tw.GetRawPath());
-						entry.SetFileMode(tree.GetEntryFileMode());
+						DirCacheEntry entry = new DirCacheEntry(tw.RawPath);
+						entry.FileMode = tree.EntryFileMode;
 						entry.SetObjectId(tree.GetEntryObjectId());
 						builder.Add(entry);
 					}
@@ -379,21 +378,21 @@ public class ResetCommand : GitCommand<Ref> {
 					walk.AddTree(new EmptyTreeIterator());
 				}
 				walk.AddTree(new DirCacheIterator(dc));
-				walk.SetRecursive(true);
+				walk.IsRecursive = true;
 				while (walk.Next()) {
 					AbstractTreeIterator cIter = walk.GetTree<AbstractTreeIterator>(0, typeof(AbstractTreeIterator));
 					if (cIter == null) {
 						// Not in commit, don't add to new index
 						continue;
 					}
-					DirCacheEntry entry = new DirCacheEntry(walk.GetRawPath());
-					entry.SetFileMode(cIter.GetEntryFileMode());
+					DirCacheEntry entry = new DirCacheEntry(walk.RawPath);
+					entry.FileMode = cIter.EntryFileMode;
 					entry.SetObjectIdFromRaw(cIter.IdBuffer(), cIter.IdOffset());
 					DirCacheIterator dcIter = walk.GetTree<DirCacheIterator>(1, typeof(DirCacheIterator));
 					if (dcIter != null && dcIter.IdEqual(cIter)) {
-						DirCacheEntry indexEntry = dcIter.GetDirCacheEntry();
-						entry.SetLastModified(indexEntry.GetLastModifiedInstant());
-						entry.SetLength(indexEntry.GetLength());
+						DirCacheEntry indexEntry = dcIter.DirCacheEntry;
+						entry.SetLastModified(indexEntry.LastModifiedInstant);
+						entry.Length = indexEntry.Length;
 					}
 					builder.Add(entry);
 				}
@@ -415,7 +414,7 @@ public class ResetCommand : GitCommand<Ref> {
 				checkout.Checkout();
 			}
 			catch (CheckoutConflictException cce) {
-				throw new global::NGit.Api.Errors.CheckoutConflictException(checkout.GetConflicts(), cce);
+				throw new global::NGit.Api.Errors.CheckoutConflictException(checkout.Conflicts, cce);
 			}
 		}
 		finally {

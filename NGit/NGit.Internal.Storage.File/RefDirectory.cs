@@ -37,7 +37,6 @@ using RefUpdate = NGit.RefUpdate;
 using ReflogReader = NGit.ReflogReader;
 using RefsChangedEvent = NGit.Events.RefsChangedEvent;
 using RefsChangedListener = NGit.Events.RefsChangedListener;
-using Repository = NGit.Repository;
 using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -153,10 +152,10 @@ public class RefDirectory : RefDatabase {
 	}
 
 	internal RefDirectory(FileRepository db) {
-		FS fs = db.GetFS();
+		FS fs = db.FS;
 		parent = db;
-		gitDir = db.GetDirectory();
-		gitCommonDir = db.GetCommonDirectory();
+		gitDir = db.Directory;
+		gitCommonDir = db.CommonDirectory;
 		refsDir = fs.Resolve(gitCommonDir, Constants.R_REFS);
 		logsDir = fs.Resolve(gitCommonDir, Constants.LOGS);
 		logsRefsDir = fs.Resolve(gitCommonDir, Constants.L_LOGS + Constants.R_REFS);
@@ -168,9 +167,7 @@ public class RefDirectory : RefDatabase {
 		inProcessPackedRefsLock = new ReentrantLock(true);
 	}
 
-	internal virtual Repository GetRepository() {
-		return parent;
-	}
+	internal virtual global::NGit.Repository Repository => parent;
 
 	internal virtual ReflogWriter NewLogWriter(bool force) {
 		return new ReflogWriter(this, force);
@@ -230,14 +227,14 @@ public class RefDirectory : RefDatabase {
 	 * non-symbolic, loose refs.
 	 */
 	public override void PackRefs(ProgressMonitor pm, PackRefsCommand packRefs) {
-		string prefix = packRefs.IsAll() ? Constants.R_REFS : Constants.R_TAGS;
+		string prefix = packRefs.IsAll ? Constants.R_REFS : Constants.R_TAGS;
 		Collection<Ref> refs = GetRefsByPrefix(prefix);
 		List<string> refsToBePacked = new ArrayList<string>(refs.Size());
 		pm.BeginTask(JGitText.Get().packRefs, refs.Size());
 		try {
 			foreach (Ref @ref in refs) {
-				if (!@ref.IsSymbolic() && @ref.GetStorage().IsLoose()) {
-					refsToBePacked.Add(@ref.GetName());
+				if (!@ref.IsSymbolic && @ref.GetStorage().IsLoose) {
+					refsToBePacked.Add(@ref.Name);
 				}
 				pm.Update(1);
 			}
@@ -344,7 +341,7 @@ public class RefDirectory : RefDatabase {
 		for (int idx = 0; idx < symbolic.Size(); ) {
 			Ref symbolicRef = symbolic.Get(idx);
 			Ref resolvedRef = Resolve(symbolicRef, 0, prefix, loose, packed);
-			if (resolvedRef != null && resolvedRef.GetObjectId() != null) {
+			if (resolvedRef != null && resolvedRef.ObjectId != null) {
 				symbolic.Set(idx, resolvedRef);
 				idx++;
 			}
@@ -353,7 +350,7 @@ public class RefDirectory : RefDatabase {
 				// collections the client is about to receive. Should be a
 				// rare occurrence so pay a copy penalty.
 				symbolic.Remove(idx);
-				int toRemove = loose.Find(symbolicRef.GetName());
+				int toRemove = loose.Find(symbolicRef.Name);
 				if (0 <= toRemove) {
 					loose = loose.Remove(toRemove);
 				}
@@ -364,7 +361,7 @@ public class RefDirectory : RefDatabase {
 	}
 
 	public override List<Ref> GetRefsByPrefix(params string[] prefixes) {
-		return GetRefsByPrefix(StringUtils.CommonPrefix(prefixes)).ParallelStream().Filter(new PredicateLambda<Ref>((@ref) => Stream.Of<string>(prefixes).AnyMatch(new PredicateLambda<string>((arg0) => @ref.GetName().StartsWithOrdinal(arg0))))).Collect<List<Ref>, object>(Collectors.ToUnmodifiableList<Ref>());
+		return GetRefsByPrefix(StringUtils.CommonPrefix(prefixes)).ParallelStream().Filter(new PredicateLambda<Ref>((@ref) => Stream.Of<string>(prefixes).AnyMatch(new PredicateLambda<string>((arg0) => @ref.Name.StartsWithOrdinal(arg0))))).Collect<List<Ref>, object>(Collectors.ToUnmodifiableList<Ref>());
 	}
 
 	public override List<Ref> GetAdditionalRefs() {
@@ -379,7 +376,7 @@ public class RefDirectory : RefDatabase {
 	}
 
 	public override ReflogReader GetReflogReader(Ref @ref) {
-		return new ReflogReaderImpl(GetRepository(), @ref.GetName());
+		return new ReflogReaderImpl(Repository, @ref.Name);
 	}
 
 	private global::NGit.Util.RefList<Ref> Upcast<T0_>(global::NGit.Util.RefList<T0_> loose) where T0_ : class, Ref {
@@ -417,7 +414,7 @@ public class RefDirectory : RefDatabase {
 				// Skip over entries still within the prefix; these have
 				// been removed from the directory.
 				while (curIdx < curLoose.Size()) {
-					if (!curLoose.Get(curIdx).GetName().StartsWithOrdinal(prefix)) {
+					if (!curLoose.Get(curIdx).Name.StartsWithOrdinal(prefix)) {
 						break;
 					}
 					if (newLoose == null) {
@@ -501,7 +498,7 @@ public class RefDirectory : RefDatabase {
 				if (newLoose != null) {
 					newLoose.Add(n);
 				}
-				if (n.IsSymbolic()) {
+				if (n.IsSymbolic) {
 					symbolic.Add(n);
 				}
 			}
@@ -521,16 +518,16 @@ public class RefDirectory : RefDatabase {
 	}
 
 	public override Ref Peel(Ref @ref) {
-		Ref leaf = @ref.GetLeaf();
-		if (leaf.IsPeeled() || leaf.GetObjectId() == null) {
+		Ref leaf = @ref.Leaf;
+		if (leaf.IsPeeled || leaf.ObjectId == null) {
 			return @ref;
 		}
 		ObjectIdRef newLeaf = DoPeel(leaf);
 		// Try to remember this peeling in the cache, so we don't have to do
 		// it again in the future, but only if the reference is unchanged.
-		if (leaf.GetStorage().IsLoose()) {
+		if (leaf.GetStorage().IsLoose) {
 			global::NGit.Util.RefList<RefDirectory.LooseRef> curList = looseRefs.Get();
-			int idx = curList.Find(leaf.GetName());
+			int idx = curList.Find(leaf.Name);
 			if (0 <= idx && (object)curList.Get(idx) == (object)leaf) {
 				RefDirectory.LooseRef asPeeled = ((RefDirectory.LooseRef)leaf).Peel(newLeaf);
 				global::NGit.Util.RefList<RefDirectory.LooseRef> newList = curList.Set(idx, asPeeled);
@@ -541,26 +538,26 @@ public class RefDirectory : RefDatabase {
 	}
 
 	private ObjectIdRef DoPeel(Ref leaf) {
-		using (RevWalk rw = new RevWalk(GetRepository()))
+		using (RevWalk rw = new RevWalk(Repository))
 		{
-			RevObject obj = rw.ParseAny(leaf.GetObjectId());
+			RevObject obj = rw.ParseAny(leaf.ObjectId);
 			if (obj is RevTag) {
-				return new ObjectIdRef.PeeledTag(leaf.GetStorage(), leaf.GetName(), leaf.GetObjectId(), rw.Peel(obj).Copy());
+				return new ObjectIdRef.PeeledTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, rw.Peel(obj).Copy());
 			}
-			return new ObjectIdRef.PeeledNonTag(leaf.GetStorage(), leaf.GetName(), leaf.GetObjectId());
+			return new ObjectIdRef.PeeledNonTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId);
 		}
 	}
 
 	private static Ref Recreate(Ref old, ObjectIdRef leaf) {
-		if (old.IsSymbolic()) {
-			Ref dst = Recreate(old.GetTarget(), leaf);
-			return new SymbolicRef(old.GetName(), dst);
+		if (old.IsSymbolic) {
+			Ref dst = Recreate(old.Target, leaf);
+			return new SymbolicRef(old.Name, dst);
 		}
 		return leaf;
 	}
 
 	internal virtual void StoredSymbolicRef(RefDirectoryUpdate u, FileSnapshot snapshot, string target) {
-		PutLooseRef(NewSymbolicRef(snapshot, u.GetRef().GetName(), target));
+		PutLooseRef(NewSymbolicRef(snapshot, u.Ref.Name, target));
 		FireRefsChanged();
 	}
 
@@ -575,7 +572,7 @@ public class RefDirectory : RefDatabase {
 			@ref = new ObjectIdRef.Unpeeled(Ref.Storage.NEW, name, null);
 		}
 		else {
-			detachingSymbolicRef = detach && @ref.IsSymbolic();
+			detachingSymbolicRef = detach && @ref.IsSymbolic;
 		}
 		RefDirectoryUpdate refDirUpdate = CreateRefDirectoryUpdate(@ref);
 		if (detachingSymbolicRef) {
@@ -622,9 +619,9 @@ public class RefDirectory : RefDatabase {
 	}
 
 	internal virtual void Stored(RefDirectoryUpdate update, FileSnapshot snapshot) {
-		ObjectId target = update.GetNewObjectId().Copy();
-		Ref leaf = update.GetRef().GetLeaf();
-		PutLooseRef(new RefDirectory.LooseUnpeeled(snapshot, leaf.GetName(), target));
+		ObjectId target = update.NewObjectId.Copy();
+		Ref leaf = update.Ref.Leaf;
+		PutLooseRef(new RefDirectory.LooseUnpeeled(snapshot, leaf.Name, target));
 	}
 
 	private void PutLooseRef(RefDirectory.LooseRef @ref) {
@@ -639,11 +636,11 @@ public class RefDirectory : RefDatabase {
 	}
 
 	internal virtual void Delete(RefDirectoryUpdate update) {
-		Ref dst = update.GetRef();
-		if (!update.IsDetachingSymbolicRef()) {
-			dst = dst.GetLeaf();
+		Ref dst = update.Ref;
+		if (!update.IsDetachingSymbolicRef) {
+			dst = dst.Leaf;
 		}
-		string name = dst.GetName();
+		string name = dst.Name;
 		// Get and keep the packed-refs lock while updating packed-refs and
 		// removing any loose ref
 		inProcessPackedRefsLock.Lock();
@@ -676,9 +673,9 @@ public class RefDirectory : RefDatabase {
 				} while (!looseRefs.CompareAndSet(curLoose, newLoose));
 				int levels = LevelsIn(name) - 2;
 				Delete(LogFor(name), levels);
-				if (dst.GetStorage().IsLoose()) {
+				if (dst.GetStorage().IsLoose) {
 					File refFile = FileFor(name);
-					ObjectId refObjectId = dst.GetObjectId();
+					ObjectId refObjectId = dst.ObjectId;
 					DeleteAndUnlock(refFile, levels, update);
 					LOG.Debug(JGitText.Get().deleteLooseRef, refFile, refObjectId);
 				}
@@ -721,7 +718,7 @@ public class RefDirectory : RefDatabase {
 		if (refs.IsEmpty()) {
 			return;
 		}
-		FS fs = parent.GetFS();
+		FS fs = parent.FS;
 		// Lock the packed refs file and read the content
 		inProcessPackedRefsLock.Lock();
 		try {
@@ -737,7 +734,7 @@ public class RefDirectory : RefDatabase {
 						continue;
 						// A non-existent ref is already correctly packed.
 					}
-					if (oldRef.IsSymbolic()) {
+					if (oldRef.IsSymbolic) {
 						continue;
 						// can't pack symbolic refs
 					}
@@ -763,7 +760,7 @@ public class RefDirectory : RefDatabase {
 					return;
 				}
 				// The new content for packed-refs is collected. Persist it.
-				CommitPackedRefs(lck, newPacked, oldPacked, false, oldPacked.IsEmpty() ? EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.SORTED, PackedRefsTrait.PEELED, PackedRefsTrait.FULLY_PEELED) : oldPacked.traits);
+				CommitPackedRefs(lck, newPacked, oldPacked, false, oldPacked.IsEmpty ? EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.SORTED, PackedRefsTrait.PEELED, PackedRefsTrait.FULLY_PEELED) : oldPacked.traits);
 				// Now delete the loose refs which are now packed
 				foreach (string refName in refs) {
 					// Lock the loose ref
@@ -785,12 +782,12 @@ public class RefDirectory : RefDatabase {
 					}
 					try {
 						RefDirectory.LooseRef currentLooseRef = ScanRef(null, refName);
-						if (currentLooseRef == null || currentLooseRef.IsSymbolic()) {
+						if (currentLooseRef == null || currentLooseRef.IsSymbolic) {
 							continue;
 						}
 						Ref packedRef = newPacked.Get(refName);
-						ObjectId clr_oid = currentLooseRef.GetObjectId();
-						if (clr_oid != null && packedRef != null && clr_oid.Equals(packedRef.GetObjectId())) {
+						ObjectId clr_oid = currentLooseRef.ObjectId;
+						if (clr_oid != null && packedRef != null && clr_oid.Equals(packedRef.ObjectId)) {
 							global::NGit.Util.RefList<RefDirectory.LooseRef> curLoose;
 							global::NGit.Util.RefList<RefDirectory.LooseRef> newLoose;
 							do {
@@ -832,7 +829,7 @@ public class RefDirectory : RefDatabase {
 
 	internal virtual LockFile LockPackedRefs() {
 		LockFile lck = new LockFile(packedRefsFile);
-		foreach (int ms in GetRetrySleepMs()) {
+		foreach (int ms in RetrySleepMs) {
 			Sleep(ms);
 			if (lck.Lock()) {
 				return lck;
@@ -863,17 +860,17 @@ public class RefDirectory : RefDatabase {
 	 *             if an IO error occurred
 	 */
 	private Ref PeeledPackedRef(Ref @ref) {
-		if (@ref.GetStorage().IsPacked() && @ref.IsPeeled()) {
+		if (@ref.GetStorage().IsPacked && @ref.IsPeeled) {
 			return @ref;
 		}
-		if (!@ref.IsPeeled()) {
+		if (!@ref.IsPeeled) {
 			@ref = Peel(@ref);
 		}
-		ObjectId peeledObjectId = @ref.GetPeeledObjectId();
+		ObjectId peeledObjectId = @ref.PeeledObjectId;
 		if (peeledObjectId != null) {
-			return new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, @ref.GetName(), @ref.GetObjectId(), peeledObjectId);
+			return new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, @ref.Name, @ref.ObjectId, peeledObjectId);
 		}
-		return new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, @ref.GetName(), @ref.GetObjectId());
+		return new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, @ref.Name, @ref.ObjectId);
 	}
 
 	internal virtual void Log(bool force, RefUpdate update, string msg, bool deref) {
@@ -881,20 +878,20 @@ public class RefDirectory : RefDatabase {
 	}
 
 	private Ref Resolve(Ref @ref, int depth, string prefix, global::NGit.Util.RefList<RefDirectory.LooseRef> loose, global::NGit.Util.RefList<Ref> packed) {
-		if (@ref.IsSymbolic()) {
-			Ref dst = @ref.GetTarget();
+		if (@ref.IsSymbolic) {
+			Ref dst = @ref.Target;
 			if (RefDatabase.MAX_SYMBOLIC_REF_DEPTH <= depth) {
 				return null;
 			}
 			// claim it doesn't exist
 			// If the cached value can be assumed to be current due to a
 			// recent scan of the loose directory, use it.
-			if (loose != null && dst.GetName().StartsWithOrdinal(prefix)) {
+			if (loose != null && dst.Name.StartsWithOrdinal(prefix)) {
 				int idx;
-				if (0 <= (idx = loose.Find(dst.GetName()))) {
+				if (0 <= (idx = loose.Find(dst.Name))) {
 					dst = loose.Get(idx);
 				}
-				else if (0 <= (idx = packed.Find(dst.GetName()))) {
+				else if (0 <= (idx = packed.Find(dst.Name))) {
 					dst = packed.Get(idx);
 				}
 				else {
@@ -902,7 +899,7 @@ public class RefDirectory : RefDatabase {
 				}
 			}
 			else {
-				dst = ReadRef(dst.GetName(), packed);
+				dst = ReadRef(dst.Name, packed);
 				if (dst == null) {
 					return @ref;
 				}
@@ -911,7 +908,7 @@ public class RefDirectory : RefDatabase {
 			if (dst == null) {
 				return null;
 			}
-			return new SymbolicRef(@ref.GetName(), dst);
+			return new SymbolicRef(@ref.Name, dst);
 		}
 		return @ref;
 	}
@@ -930,7 +927,7 @@ public class RefDirectory : RefDatabase {
 		if (!curList.ShouldRefresh()) {
 			return curList;
 		}
-		RefDirectory.PackedRefList newList = GetPackedRefsRefresher(curList).GetOrThrowIOException();
+		RefDirectory.PackedRefList newList = GetPackedRefsRefresher(curList).OrThrowIOException;
 		// The refresher may belong to another instance sharing it, in which
 		// case it only updated that instance's packedRefs.
 		CompareAndSetPackedRefs(curList, newList);
@@ -1054,7 +1051,7 @@ public class RefDirectory : RefDatabase {
 					throw new System.IO.IOException(JGitText.Get().peeledLineBeforeRef);
 				}
 				ObjectId id = ObjectId.FromString(p.Substring(1));
-				last = new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, last.GetName(), last.GetObjectId(), id);
+				last = new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, last.Name, last.ObjectId, id);
 				all.Set(all.Size() - 1, last);
 				continue;
 			}
@@ -1125,7 +1122,7 @@ public class RefDirectory : RefDatabase {
 				throw new ObjectWritingException(MessageFormat.Format(JGitText.Get().unableToWrite, name));
 			}
 			byte[] digest = Constants.NewMessageDigest().Digest(content);
-			RefDirectory.PackedRefList newPackedList = new RefDirectory.NonEmptyPackedRefList(this.outer_, AsRefList(), val_lck.GetCommitSnapshot(), ObjectId.FromRaw(digest), traits);
+			RefDirectory.PackedRefList newPackedList = new RefDirectory.NonEmptyPackedRefList(this.outer_, AsRefList(), val_lck.CommitSnapshot, ObjectId.FromRaw(digest), traits);
 			outer_.packedRefs.CompareAndSet(val_oldPackedList, newPackedList);
 			if (val_changed) {
 				outer_.modCnt.IncrementAndGet();
@@ -1203,11 +1200,11 @@ public class RefDirectory : RefDatabase {
 		}
 		FileSnapshot currentSnapshot = null;
 		if (@ref != null) {
-			currentSnapshot = @ref.GetSnapShot();
+			currentSnapshot = @ref.SnapShot;
 			if (!currentSnapshot.IsModified(path)) {
 				return @ref;
 			}
-			name = @ref.GetName();
+			name = @ref.Name;
 		}
 		int limit = 4096;
 		LooseItems_2 loose = null;
@@ -1242,7 +1239,7 @@ public class RefDirectory : RefDatabase {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().notARef, name, content));
 			}
 			string target = RawParseUtils.Decode(loose.buf, 5, n);
-			if (@ref != null && @ref.IsSymbolic() && @ref.GetTarget().GetName().Equals(target)) {
+			if (@ref != null && @ref.IsSymbolic && @ref.Target.Name.Equals(target)) {
 				System.Diagnostics.Debug.Assert((currentSnapshot != null));
 				currentSnapshot.SetClean(loose.snapshot);
 				return @ref;
@@ -1256,7 +1253,7 @@ public class RefDirectory : RefDatabase {
 		ObjectId id;
 		try {
 			id = ObjectId.FromString(loose.buf, 0);
-			if (@ref != null && !@ref.IsSymbolic() && id.Equals(@ref.GetTarget().GetObjectId())) {
+			if (@ref != null && !@ref.IsSymbolic && id.Equals(@ref.Target.ObjectId)) {
 				System.Diagnostics.Debug.Assert((currentSnapshot != null));
 				currentSnapshot.SetClean(loose.snapshot);
 				return @ref;
@@ -1321,7 +1318,7 @@ public class RefDirectory : RefDatabase {
 	private bool HasDanglingHead() {
 		Ref head = ExactRef(Constants.HEAD);
 		if (head != null) {
-			ObjectId id = head.GetObjectId();
+			ObjectId id = head.ObjectId;
 			return id == null || id.Equals(ObjectId.ZeroId());
 		}
 		return false;
@@ -1499,9 +1496,7 @@ public class RefDirectory : RefDatabase {
 	 * @return iterable of times, in milliseconds, that the caller should sleep
 	 *         before attempting an operation.
 	 */
-	internal virtual Iterable<int?> GetRetrySleepMs() {
-		return retrySleepMs;
-	}
+	internal virtual Iterable<int?> RetrySleepMs => retrySleepMs;
 
 	internal virtual void SetRetrySleepMs(List<int?> retrySleepMs) {
 		if (retrySleepMs == null || retrySleepMs.IsEmpty() || retrySleepMs.Get(0).IntValue() != 0) {
@@ -1580,15 +1575,17 @@ public class RefDirectory : RefDatabase {
 			Init_();
 		}
 
-		public virtual RefDirectory.PackedRefList GetOrThrowIOException() {
-			try {
-				return Get();
-			}
-			catch (ExecutionException e) {
-				throw new System.IO.IOException(Throwables.TextOf(e), e);
-			}
-			catch (System.Threading.ThreadInterruptedException e) {
-				throw new System.IO.IOException(Throwables.TextOf(e), e);
+		public virtual RefDirectory.PackedRefList OrThrowIOException {
+			get {
+				try {
+					return Get();
+				}
+				catch (ExecutionException e) {
+					throw new System.IO.IOException(Throwables.TextOf(e), e);
+				}
+				catch (System.Threading.ThreadInterruptedException e) {
+					throw new System.IO.IOException(Throwables.TextOf(e), e);
+				}
 			}
 		}
 
@@ -1609,7 +1606,7 @@ public class RefDirectory : RefDatabase {
 	}
 
 	internal interface LooseRef : Ref {
-		FileSnapshot GetSnapShot();
+		FileSnapshot SnapShot { get; }
 
 		RefDirectory.LooseRef Peel(ObjectIdRef newLeaf);
 	}
@@ -1617,13 +1614,11 @@ public class RefDirectory : RefDatabase {
 	internal sealed class LoosePeeledTag : ObjectIdRef.PeeledTag, RefDirectory.LooseRef {
 		internal readonly FileSnapshot snapShot;
 
-		internal LoosePeeledTag(FileSnapshot snapShot, string refName, ObjectId id, ObjectId p) : base(Ref.Storage.LOOSE, refName, id, p) {
+		internal LoosePeeledTag(FileSnapshot snapShot, string refName, global::NGit.ObjectId id, global::NGit.ObjectId p) : base(Ref.Storage.LOOSE, refName, id, p) {
 			this.snapShot = snapShot;
 		}
 
-		public FileSnapshot GetSnapShot() {
-			return snapShot;
-		}
+		public FileSnapshot SnapShot => snapShot;
 
 		public RefDirectory.LooseRef Peel(ObjectIdRef newLeaf) {
 			return this;
@@ -1633,13 +1628,11 @@ public class RefDirectory : RefDatabase {
 	internal sealed class LooseNonTag : ObjectIdRef.PeeledNonTag, RefDirectory.LooseRef {
 		internal readonly FileSnapshot snapShot;
 
-		internal LooseNonTag(FileSnapshot snapShot, string refName, ObjectId id) : base(Ref.Storage.LOOSE, refName, id) {
+		internal LooseNonTag(FileSnapshot snapShot, string refName, global::NGit.ObjectId id) : base(Ref.Storage.LOOSE, refName, id) {
 			this.snapShot = snapShot;
 		}
 
-		public FileSnapshot GetSnapShot() {
-			return snapShot;
-		}
+		public FileSnapshot SnapShot => snapShot;
 
 		public RefDirectory.LooseRef Peel(ObjectIdRef newLeaf) {
 			return this;
@@ -1649,28 +1642,28 @@ public class RefDirectory : RefDatabase {
 	internal sealed class LooseUnpeeled : ObjectIdRef.Unpeeled, RefDirectory.LooseRef {
 		internal FileSnapshot snapShot;
 
-		internal LooseUnpeeled(FileSnapshot snapShot, string refName, ObjectId id) : base(Ref.Storage.LOOSE, refName, id) {
+		internal LooseUnpeeled(FileSnapshot snapShot, string refName, global::NGit.ObjectId id) : base(Ref.Storage.LOOSE, refName, id) {
 			this.snapShot = snapShot;
 		}
 
-		public FileSnapshot GetSnapShot() {
-			return snapShot;
-		}
+		public FileSnapshot SnapShot => snapShot;
 
-		public override ObjectId GetObjectId() {
-			ObjectId id = base.GetObjectId();
-			System.Diagnostics.Debug.Assert(id != null);
-			// checked in constructor
-			return id;
+		public override global::NGit.ObjectId ObjectId {
+			get {
+				global::NGit.ObjectId id = base.ObjectId;
+				System.Diagnostics.Debug.Assert(id != null);
+				// checked in constructor
+				return id;
+			}
 		}
 
 		public RefDirectory.LooseRef Peel(ObjectIdRef newLeaf) {
-			ObjectId peeledObjectId = newLeaf.GetPeeledObjectId();
-			ObjectId objectId = GetObjectId();
+			global::NGit.ObjectId peeledObjectId = newLeaf.PeeledObjectId;
+			global::NGit.ObjectId objectId = ObjectId;
 			if (peeledObjectId != null) {
-				return new RefDirectory.LoosePeeledTag(snapShot, GetName(), objectId, peeledObjectId);
+				return new RefDirectory.LoosePeeledTag(snapShot, Name, objectId, peeledObjectId);
 			}
-			return new RefDirectory.LooseNonTag(snapShot, GetName(), objectId);
+			return new RefDirectory.LooseNonTag(snapShot, Name, objectId);
 		}
 	}
 
@@ -1681,9 +1674,7 @@ public class RefDirectory : RefDatabase {
 			this.snapShot = snapShot;
 		}
 
-		public FileSnapshot GetSnapShot() {
-			return snapShot;
-		}
+		public FileSnapshot SnapShot => snapShot;
 
 		public RefDirectory.LooseRef Peel(ObjectIdRef newLeaf) {
 			// We should never try to peel the symbolic references.

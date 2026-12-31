@@ -33,15 +33,13 @@ internal sealed class TopoExplorePhase : TopoPhase {
 			if (!PropagateUninteresting(c) && PassThroughFilter(c)) {
 				c.Add(topoPassedFilterFlag);
 			}
-			foreach (RevCommit p in c.GetParents()) {
+			foreach (RevCommit p in c.Parents) {
 				Enqueue(p);
 			}
 		}
 	}
 
-	internal override int GetAllocatedFlags() {
-		return base.GetAllocatedFlags() | topoPassedFilterFlag.mask;
-	}
+	internal override int AllocatedFlags => base.AllocatedFlags | topoPassedFilterFlag.mask;
 
 	internal bool HasPassedFilter(RevCommit c) {
 		return c.Has(topoPassedFilterFlag);
@@ -53,7 +51,7 @@ internal sealed class TopoExplorePhase : TopoPhase {
 	}
 
 	private bool PassThroughFilter(RevCommit c) {
-		bool hadBody = c.GetRawBuffer() != null;
+		bool hadBody = c.RawBuffer != null;
 		if (filter.RequiresCommitBody() && !hadBody) {
 			c.ParseBody(walker);
 		}

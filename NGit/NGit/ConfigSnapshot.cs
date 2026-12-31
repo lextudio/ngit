@@ -36,9 +36,7 @@ internal class ConfigSnapshot {
 		baseState = @base;
 	}
 
-	internal virtual Set<string> GetSections() {
-		return Names().sections;
-	}
+	internal virtual Set<string> Sections => Names().sections;
 
 	internal virtual Set<string> GetSubsections(string section) {
 		Map<string, Set<string>> m = Names().subsections;

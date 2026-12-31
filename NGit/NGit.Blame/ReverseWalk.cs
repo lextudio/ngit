@@ -24,7 +24,7 @@ internal sealed class ReverseWalk : RevWalk {
 		if (c == null) {
 			return null;
 		}
-		for (int pIdx = 0; pIdx < c.GetParentCount(); pIdx++) {
+		for (int pIdx = 0; pIdx < c.ParentCount; pIdx++) {
 			((ReverseWalk.ReverseCommit)c.GetParent(pIdx)).AddChild(c);
 		}
 		return c;
@@ -65,9 +65,7 @@ internal sealed class ReverseWalk : RevWalk {
 			}
 		}
 
-		internal int GetChildCount() {
-			return children.Length;
-		}
+		internal int ChildCount => children.Length;
 
 		internal ReverseWalk.ReverseCommit GetChild(int nth) {
 			return children[nth];

@@ -158,9 +158,7 @@ public class PatchApplier {
 			 *
 			 * @since 6.10
 			 */
-			public virtual bool IsGitConflict() {
-				return isGitConflict;
-			}
+			public virtual bool IsGitConflict => isGitConflict;
 
 			public override string ToString() {
 				if (hh != null) {
@@ -196,18 +194,14 @@ public class PatchApplier {
 		 *
 		 * @return List of modified paths.
 		 */
-		public virtual List<string> GetPaths() {
-			return paths;
-		}
+		public virtual List<string> Paths => paths;
 
 		/*
 		 * Get tree ID
 		 *
 		 * @return The applied tree ID.
 		 */
-		public virtual ObjectId GetTreeId() {
-			return treeId;
-		}
+		public virtual ObjectId TreeId => treeId;
 
 		/*
 		 * Get errors
@@ -216,9 +210,7 @@ public class PatchApplier {
 		 *
 		 * @since 6.6
 		 */
-		public virtual List<PatchApplier.Result.Error> GetErrors() {
-			return errors;
-		}
+		public virtual List<PatchApplier.Result.Error> Errors => errors;
 
 		internal void AddError(string msg, string oldFileName, HunkHeader hh) {
 			errors.Add(new PatchApplier.Result.Error(msg, oldFileName, hh, false));
@@ -246,10 +238,10 @@ public class PatchApplier {
 			FileModeCache directoryCache = new FileModeCache(repo);
 			DirCacheBuilder dirCacheBuilder = dirCache.Builder();
 			Set<string> modifiedPaths = new HashSet<string>();
-			foreach (FileHeader fh in p.GetFiles()) {
+			foreach (FileHeader fh in p.Files) {
 				DiffEntry.ChangeType type = fh.GetChangeType();
-				File src = GetFile(fh.GetOldPath());
-				File dest = GetFile(fh.GetNewPath());
+				File src = GetFile(fh.OldPath);
+				File dest = GetFile(fh.NewPath);
 				if (!VerifyExistence(fh, src, dest, result)) {
 					continue;
 				}
@@ -257,15 +249,15 @@ public class PatchApplier {
 				case 0 /* ADD */:
 					{
 						if (dest != null) {
-							directoryCache.SafeCreateParentDirectory(fh.GetNewPath(), dest.GetParentFile(), false);
+							directoryCache.SafeCreateParentDirectory(fh.NewPath, dest.GetParentFile(), false);
 							FileUtils.CreateNewFile(dest);
 						}
-						Apply(fh.GetNewPath(), dirCache, dirCacheBuilder, dest, fh, result);
+						Apply(fh.NewPath, dirCache, dirCacheBuilder, dest, fh, result);
 					}
 					break;
 				case 1 /* MODIFY */:
 					{
-						Apply(fh.GetOldPath(), dirCache, dirCacheBuilder, src, fh, result);
+						Apply(fh.OldPath, dirCache, dirCacheBuilder, src, fh, result);
 						break;
 					}
 				case 2 /* DELETE */:
@@ -285,34 +277,34 @@ public class PatchApplier {
 							 * apply() will write a fresh stream anyway, which will
 							 * overwrite if there were hunks in the patch.
 							 */
-							directoryCache.SafeCreateParentDirectory(fh.GetNewPath(), dest.GetParentFile(), false);
+							directoryCache.SafeCreateParentDirectory(fh.NewPath, dest.GetParentFile(), false);
 							FileUtils.Rename(src, dest, StandardCopyOption.ATOMIC_MOVE);
 						}
-						string pathWithOriginalContent = InCore() ? fh.GetOldPath() : fh.GetNewPath();
+						string pathWithOriginalContent = InCore() ? fh.OldPath : fh.NewPath;
 						Apply(pathWithOriginalContent, dirCache, dirCacheBuilder, dest, fh, result);
 						break;
 					}
 				case 4 /* COPY */:
 					{
 						if (!InCore()) {
-							directoryCache.SafeCreateParentDirectory(fh.GetNewPath(), dest.GetParentFile(), false);
+							directoryCache.SafeCreateParentDirectory(fh.NewPath, dest.GetParentFile(), false);
 							Files.Copy(src.ToPath(), dest.ToPath());
 						}
-						Apply(fh.GetOldPath(), dirCache, dirCacheBuilder, dest, fh, result);
+						Apply(fh.OldPath, dirCache, dirCacheBuilder, dest, fh, result);
 						break;
 					}
 				}
 				if (fh.GetChangeType() != DiffEntry.ChangeType.DELETE) {
-					modifiedPaths.Add(fh.GetNewPath());
+					modifiedPaths.Add(fh.NewPath);
 				}
 				if (fh.GetChangeType() != DiffEntry.ChangeType.COPY && fh.GetChangeType() != DiffEntry.ChangeType.ADD) {
-					modifiedPaths.Add(fh.GetOldPath());
+					modifiedPaths.Add(fh.OldPath);
 				}
 			}
 			// We processed the patch. Now add things that weren't changed.
-			for (int i = 0; i < dirCache.GetEntryCount(); i++) {
+			for (int i = 0; i < dirCache.EntryCount; i++) {
 				DirCacheEntry dce = dirCache.GetEntry(i);
-				if (!modifiedPaths.Contains(dce.GetPathString()) || dce.GetStage() != DirCacheEntry.STAGE_0) {
+				if (!modifiedPaths.Contains(dce.PathString) || dce.Stage != DirCacheEntry.STAGE_0) {
 					dirCacheBuilder.Add(dce);
 				}
 			}
@@ -343,7 +335,7 @@ public class PatchApplier {
 	}
 
 	private File GetFile(string path) {
-		return InCore() ? null : new File(repo.GetWorkTree(), path);
+		return InCore() ? null : new File(repo.WorkTree, path);
 	}
 
 	/* returns null if the path is not found. */
@@ -362,9 +354,9 @@ public class PatchApplier {
 		if (FILE_TREE_INDEX != walk.AddTree(files)) {
 			throw new System.InvalidOperationException();
 		}
-		walk.SetFilter(AndTreeFilter.Create(PathFilterGroup.CreateFromStrings(path), new NotIgnoredFilter(FILE_TREE_INDEX)));
+		walk.Filter = AndTreeFilter.Create(PathFilterGroup.CreateFromStrings(path), new NotIgnoredFilter(FILE_TREE_INDEX));
 		walk.SetOperationType(TreeWalk.OperationType.CHECKIN_OP);
-		walk.SetRecursive(true);
+		walk.IsRecursive = true;
 		files.SetDirCacheIterator(walk, cacheTreeIdx);
 		return walk;
 	}
@@ -380,20 +372,20 @@ public class PatchApplier {
 		bool isValid = true;
 		bool srcShouldExist = List.Of<DiffEntry.ChangeType>(DiffEntry.ChangeType.MODIFY, DiffEntry.ChangeType.DELETE, DiffEntry.ChangeType.RENAME, DiffEntry.ChangeType.COPY).Contains(fh.GetChangeType());
 		bool destShouldNotExist = List.Of<DiffEntry.ChangeType>(DiffEntry.ChangeType.ADD, DiffEntry.ChangeType.RENAME, DiffEntry.ChangeType.COPY).Contains(fh.GetChangeType());
-		if (srcShouldExist != FileExists(fh.GetOldPath(), src)) {
-			result.AddError(MessageFormat.Format(srcShouldExist ? JGitText.Get().applyPatchWithSourceOnNonExistentSource : JGitText.Get().applyPatchWithoutSourceOnAlreadyExistingSource, fh.GetPatchType()), fh.GetOldPath(), null);
+		if (srcShouldExist != FileExists(fh.OldPath, src)) {
+			result.AddError(MessageFormat.Format(srcShouldExist ? JGitText.Get().applyPatchWithSourceOnNonExistentSource : JGitText.Get().applyPatchWithoutSourceOnAlreadyExistingSource, fh.GetPatchType()), fh.OldPath, null);
 			isValid = false;
 		}
-		if (destShouldNotExist && FileExists(fh.GetNewPath(), dest)) {
-			result.AddError(MessageFormat.Format(JGitText.Get().applyPatchWithCreationOverAlreadyExistingDestination, fh.GetPatchType()), fh.GetNewPath(), null);
+		if (destShouldNotExist && FileExists(fh.NewPath, dest)) {
+			result.AddError(MessageFormat.Format(JGitText.Get().applyPatchWithCreationOverAlreadyExistingDestination, fh.GetPatchType()), fh.NewPath, null);
 			isValid = false;
 		}
-		if (srcShouldExist && !ValidGitPath(fh.GetOldPath())) {
-			result.AddError(JGitText.Get().applyPatchSourceInvalid, fh.GetOldPath(), null);
+		if (srcShouldExist && !ValidGitPath(fh.OldPath)) {
+			result.AddError(JGitText.Get().applyPatchSourceInvalid, fh.OldPath, null);
 			isValid = false;
 		}
-		if (destShouldNotExist && !ValidGitPath(fh.GetNewPath())) {
-			result.AddError(JGitText.Get().applyPatchDestInvalid, fh.GetNewPath(), null);
+		if (destShouldNotExist && !ValidGitPath(fh.NewPath)) {
+			result.AddError(JGitText.Get().applyPatchDestInvalid, fh.NewPath, null);
 			isValid = false;
 		}
 		return isValid;
@@ -453,7 +445,7 @@ public class PatchApplier {
 		else if (InCore()) {
 			fileId = walk.GetObjectId(0);
 			ObjectLoader loader = LfsFactory.GetInstance().ApplySmudgeFilter(repo, reader.Open(fileId, Constants.OBJ_BLOB), null);
-			byte[] data = loader.GetBytes();
+			byte[] data = loader.Bytes;
 			convertCrLf = RawText.IsCrLfText(data);
 			fileStreamSupplier = new DirCacheCheckout.StreamSupplierLambda(() => new ByteArrayInputStream(data));
 			streamType = convertCrLf ? CoreConfig.EolStreamType.TEXT_CRLF : CoreConfig.EolStreamType.DIRECT;
@@ -479,7 +471,7 @@ public class PatchApplier {
 		if (fileStreamSupplier == null) {
 			fileStreamSupplier = InCore() ? new DirCacheCheckout.StreamSupplierLambda(() => InputStream.NullInputStream()) : new DirCacheCheckout.StreamSupplierLambda(() => new FileInputStream(f));
 		}
-		FileMode fileMode = fh.GetNewMode() != null ? fh.GetNewMode() : FileMode.REGULAR_FILE;
+		FileMode fileMode = fh.NewMode != null ? fh.NewMode : FileMode.REGULAR_FILE;
 		PatchApplier.ContentStreamLoader resultStreamLoader;
 		if (FileHeader.PatchType.GIT_BINARY.Equals(fh.GetPatchType())) {
 			// binary patches are processed in a streaming fashion. Some
@@ -492,7 +484,7 @@ public class PatchApplier {
 			RawText raw = GetRawText(f, fileStreamSupplier, fileId, pathWithOriginalContent, loadedFromTreeWalk, filterCommand, convertCrLf);
 			resultStreamLoader = ApplyText(raw, fh, result);
 		}
-		if (resultStreamLoader == null || (!result.GetErrors().IsEmpty() && result.GetErrors().Stream().AnyMatch(new PredicateLambda<PatchApplier.Result.Error>((e) => !e.msg.Equals("cannot apply hunk"))))) {
+		if (resultStreamLoader == null || (!result.Errors.IsEmpty() && result.Errors.Stream().AnyMatch(new PredicateLambda<PatchApplier.Result.Error>((e) => !e.msg.Equals("cannot apply hunk"))))) {
 			//$NON-NLS-1$
 			return;
 		}
@@ -514,27 +506,27 @@ public class PatchApplier {
 			finally {
 				buffer.Destroy();
 			}
-			repo.GetFS().SetExecute(f, fileMode == FileMode.EXECUTABLE_FILE);
+			repo.FS.SetExecute(f, fileMode == FileMode.EXECUTABLE_FILE);
 		}
-		Instant lastModified = f == null ? null : repo.GetFS().LastModifiedInstant(f);
-		Attributes attributes = walk != null ? walk.GetAttributes() : new Attributes();
-		DirCacheEntry dce = InsertToIndex(resultStreamLoader.supplier.Load(), fh.GetNewPath().GetBytes(StandardCharsets.UTF_8), fileMode, lastModified, resultStreamLoader.length, attributes.Get(Constants.ATTR_FILTER));
+		Instant lastModified = f == null ? null : repo.FS.LastModifiedInstant(f);
+		Attributes attributes = walk != null ? walk.Attributes : new Attributes();
+		DirCacheEntry dce = InsertToIndex(resultStreamLoader.supplier.Load(), fh.NewPath.GetBytes(StandardCharsets.UTF_8), fileMode, lastModified, resultStreamLoader.length, attributes.Get(Constants.ATTR_FILTER));
 		dirCacheBuilder.Add(dce);
-		if (FileHeader.PatchType.GIT_BINARY.Equals(fh.GetPatchType()) && fh.GetNewId() != null && fh.GetNewId().IsComplete() && !fh.GetNewId().ToObjectId().Equals(dce.GetObjectId())) {
-			result.AddError(MessageFormat.Format(JGitText.Get().applyBinaryResultOidWrong, pathWithOriginalContent), fh.GetOldPath(), null);
+		if (FileHeader.PatchType.GIT_BINARY.Equals(fh.GetPatchType()) && fh.NewId != null && fh.NewId.IsComplete && !fh.NewId.ToObjectId().Equals(dce.ObjectId)) {
+			result.AddError(MessageFormat.Format(JGitText.Get().applyBinaryResultOidWrong, pathWithOriginalContent), fh.OldPath, null);
 		}
 	}
 
 	private DirCacheEntry InsertToIndex(InputStream input, byte[] path, FileMode fileMode, Instant lastModified, long length, Attribute lfsAttribute) {
 		DirCacheEntry dce = new DirCacheEntry(path, DirCacheEntry.STAGE_0);
-		dce.SetFileMode(fileMode);
+		dce.FileMode = fileMode;
 		if (lastModified != null) {
 			dce.SetLastModified(lastModified);
 		}
 		dce.SetLength(length);
 		using (LfsFactory.LfsInputStream @is = LfsFactory.GetInstance().ApplyCleanFilter(repo, input, length, lfsAttribute))
 		{
-			dce.SetObjectId(inserter.Insert(Constants.OBJ_BLOB, @is.GetLength(), @is));
+			dce.SetObjectId(inserter.Insert(Constants.OBJ_BLOB, @is.Length, @is));
 		}
 		return dce;
 	}
@@ -597,10 +589,10 @@ public class PatchApplier {
 			}
 			return buffer.OpenInputStreamWithAutoDestroy();
 		}
-		FS fs = repository.GetFS();
+		FS fs = repository.FS;
 		ProcessBuilder filterProcessBuilder = fs.RunInShell(filterCommand, new string[0]);
-		filterProcessBuilder.Directory(repository.GetWorkTree());
-		filterProcessBuilder.Environment().Put(Constants.GIT_DIR_KEY, repository.GetDirectory().GetAbsolutePath());
+		filterProcessBuilder.Directory(repository.WorkTree);
+		filterProcessBuilder.Environment().Put(Constants.GIT_DIR_KEY, repository.Directory.GetAbsolutePath());
 		FS.ExecutionResult result;
 		try {
 			result = fs.Execute(filterProcessBuilder, input);
@@ -611,11 +603,11 @@ public class PatchApplier {
 		catch (System.Threading.ThreadInterruptedException e) {
 			throw new System.IO.IOException(Throwables.TextOf(new FilterFailedException(e, filterCommand, path)), new FilterFailedException(e, filterCommand, path));
 		}
-		int rc = result.GetRc();
+		int rc = result.Rc;
 		if (rc != 0) {
-			throw new System.IO.IOException(Throwables.TextOf(new FilterFailedException(rc, filterCommand, path, result.GetStdout().ToByteArray(4096), RawParseUtils.Decode(result.GetStderr().ToByteArray(4096)))), new FilterFailedException(rc, filterCommand, path, result.GetStdout().ToByteArray(4096), RawParseUtils.Decode(result.GetStderr().ToByteArray(4096))));
+			throw new System.IO.IOException(Throwables.TextOf(new FilterFailedException(rc, filterCommand, path, result.Stdout.ToByteArray(4096), RawParseUtils.Decode(result.Stderr.ToByteArray(4096)))), new FilterFailedException(rc, filterCommand, path, result.Stdout.ToByteArray(4096), RawParseUtils.Decode(result.Stderr.ToByteArray(4096))));
 		}
-		return result.GetStdout().OpenInputStreamWithAutoDestroy();
+		return result.Stdout.OpenInputStreamWithAutoDestroy();
 	}
 
 	private bool NeedsCrLfConversion(File f, FileHeader fileHeader) {
@@ -635,10 +627,10 @@ public class PatchApplier {
 		if (FileHeader.PatchType.GIT_BINARY.Equals(fileHeader.GetPatchType())) {
 			return false;
 		}
-		foreach (HunkHeader header in fileHeader.GetHunks()) {
-			byte[] buf = header.GetBuffer();
-			int hunkEnd = header.GetEndOffset();
-			int lineStart = header.GetStartOffset();
+		foreach (HunkHeader header in fileHeader.Hunks) {
+			byte[] buf = header.Buffer;
+			int hunkEnd = header.EndOffset;
+			int lineStart = header.StartOffset;
 			while (lineStart < hunkEnd) {
 				int nextLineStart = RawParseUtils.NextLF(buf, lineStart);
 				if (nextLineStart > hunkEnd) {
@@ -667,7 +659,7 @@ public class PatchApplier {
 		using (PatchApplier.SHA1InputStream shaStream = new PatchApplier.SHA1InputStream(fis, f.Length()))
 		{
 			shaStream.TransferTo(OutputStream.NullOutputStream());
-			return shaStream.GetHash().ToObjectId();
+			return shaStream.Hash.ToObjectId();
 		}
 	}
 
@@ -739,25 +731,25 @@ public class PatchApplier {
 	 *             if an operation isn't supported
 	 */
 	private PatchApplier.ContentStreamLoader ApplyBinary(string path, File f, FileHeader fh, DirCacheCheckout.StreamSupplier inputSupplier, ObjectId id, PatchApplier.Result result) {
-		if (!fh.GetOldId().IsComplete() || !fh.GetNewId().IsComplete()) {
+		if (!fh.OldId.IsComplete || !fh.NewId.IsComplete) {
 			result.AddError(MessageFormat.Format(JGitText.Get().applyBinaryOidTooShort, path), path, null);
 			return null;
 		}
-		BinaryHunk hunk = fh.GetForwardBinaryHunk();
+		BinaryHunk hunk = fh.ForwardBinaryHunk;
 		// A BinaryHunk has the start at the "literal" or "delta" token. Data
 		// starts on the next line.
-		int start = RawParseUtils.NextLF(hunk.GetBuffer(), hunk.GetStartOffset());
-		int length = hunk.GetEndOffset() - start;
+		int start = RawParseUtils.NextLF(hunk.Buffer, hunk.StartOffset);
+		int length = hunk.EndOffset - start;
 		switch (hunk.GetType().Ordinal()) {
 		case 0 /* LITERAL_DEFLATED */:
 			{
 				// This just overwrites the file. We need to check the hash of
 				// the base.
-				if (!CheckOid(fh.GetOldId().ToObjectId(), id, fh.GetChangeType(), f, path, result)) {
+				if (!CheckOid(fh.OldId.ToObjectId(), id, fh.GetChangeType(), f, path, result)) {
 					return null;
 				}
-				DirCacheCheckout.StreamSupplier supp = new DirCacheCheckout.StreamSupplierLambda(() => new InflaterInputStream(new BinaryHunkInputStream(new ByteArrayInputStream(hunk.GetBuffer(), start, length))));
-				return new PatchApplier.ContentStreamLoader(supp, hunk.GetSize());
+				DirCacheCheckout.StreamSupplier supp = new DirCacheCheckout.StreamSupplierLambda(() => new InflaterInputStream(new BinaryHunkInputStream(new ByteArrayInputStream(hunk.Buffer, start, length))));
+				return new PatchApplier.ContentStreamLoader(supp, hunk.Size);
 			}
 		case 1 /* DELTA_DEFLATED */:
 			{
@@ -770,9 +762,9 @@ public class PatchApplier {
 				}
 				// At least stream the result! We don't have to close these streams,
 				// as they don't hold resources.
-				DirCacheCheckout.StreamSupplier supp = new DirCacheCheckout.StreamSupplierLambda(() => new BinaryDeltaInputStream(@base, new InflaterInputStream(new BinaryHunkInputStream(new ByteArrayInputStream(hunk.GetBuffer(), start, length)))));
+				DirCacheCheckout.StreamSupplier supp = new DirCacheCheckout.StreamSupplierLambda(() => new BinaryDeltaInputStream(@base, new InflaterInputStream(new BinaryHunkInputStream(new ByteArrayInputStream(hunk.Buffer, start, length)))));
 				// This just reads the first bits of the stream.
-				long finalSize = ((BinaryDeltaInputStream)supp.Load()).GetExpectedResultSize();
+				long finalSize = ((BinaryDeltaInputStream)supp.Load()).ExpectedResultSize;
 				return new PatchApplier.ContentStreamLoader(supp, finalSize);
 			}
 		default:
@@ -791,50 +783,50 @@ public class PatchApplier {
 		int lastHunkNewLine = -1;
 		bool lastWasRemoval = false;
 		bool noNewLineAtEndOfNew = false;
-		foreach (HunkHeader hh in fh.GetHunks()) {
+		foreach (HunkHeader hh in fh.Hunks) {
 			// We assume hunks to be ordered
-			if (hh.GetNewStartLine() <= lastHunkNewLine) {
-				result.AddError(JGitText.Get().applyTextPatchUnorderedHunks, fh.GetOldPath(), hh);
+			if (hh.NewStartLine <= lastHunkNewLine) {
+				result.AddError(JGitText.Get().applyTextPatchUnorderedHunks, fh.OldPath, hh);
 				return null;
 			}
-			lastHunkNewLine = hh.GetNewStartLine();
-			byte[] b = new byte[hh.GetEndOffset() - hh.GetStartOffset()];
-			JavaSystem.Arraycopy(hh.GetBuffer(), hh.GetStartOffset(), b, 0, b.Length);
+			lastHunkNewLine = hh.NewStartLine;
+			byte[] b = new byte[hh.EndOffset - hh.StartOffset];
+			JavaSystem.Arraycopy(hh.Buffer, hh.StartOffset, b, 0, b.Length);
 			RawText hrt = new RawText(b);
 			List<ByteBuffer> hunkLines = new ArrayList<ByteBuffer>(hrt.Size());
 			for (int i = 0; i < hrt.Size(); i++) {
 				hunkLines.Add(hrt.GetRawString(i));
 			}
-			if (hh.GetNewStartLine() == 0) {
+			if (hh.NewStartLine == 0) {
 				// Must be the single hunk for clearing all content
-				if (fh.GetHunks().Size() == 1 && CanApplyAt(hunkLines, newLines, 0)) {
+				if (fh.Hunks.Size() == 1 && CanApplyAt(hunkLines, newLines, 0)) {
 					newLines.Clear();
 					break;
 				}
-				result.AddError(JGitText.Get().applyTextPatchSingleClearingHunk, fh.GetOldPath(), hh);
+				result.AddError(JGitText.Get().applyTextPatchSingleClearingHunk, fh.OldPath, hh);
 				return null;
 			}
 			// Hunk lines as reported by the hunk may be off, so don't rely on
 			// them.
-			int applyAt = hh.GetNewStartLine() - 1 + lineNumberShift;
+			int applyAt = hh.NewStartLine - 1 + lineNumberShift;
 			// But they definitely should not go backwards.
 			if (applyAt < afterLastHunk && lineNumberShift < 0) {
-				applyAt = hh.GetNewStartLine() - 1;
+				applyAt = hh.NewStartLine - 1;
 				lineNumberShift = 0;
 			}
 			if (applyAt < afterLastHunk) {
-				result.AddError(JGitText.Get().applyTextPatchUnorderedHunkApplications, fh.GetOldPath(), hh);
+				result.AddError(JGitText.Get().applyTextPatchUnorderedHunkApplications, fh.OldPath, hh);
 				return null;
 			}
 			bool applies = false;
-			int oldLinesInHunk = hh.GetLinesContext() + hh.GetOldImage().GetLinesDeleted();
+			int oldLinesInHunk = hh.LinesContext + hh.GetOldImage().LinesDeleted;
 			if (oldLinesInHunk <= 1) {
 				// Don't shift hunks without context lines. Just try the
 				// position corrected by the current lineNumberShift, and if
 				// that fails, the position recorded in the hunk header.
 				applies = CanApplyAt(hunkLines, newLines, applyAt);
 				if (!applies && lineNumberShift != 0) {
-					applyAt = hh.GetNewStartLine() - 1;
+					applyAt = hh.NewStartLine - 1;
 					applies = applyAt >= afterLastHunk && CanApplyAt(hunkLines, newLines, applyAt);
 				}
 			}
@@ -849,7 +841,7 @@ public class PatchApplier {
 				}
 				if (!applies) {
 					// Try shifting the hunk downwards
-					applyAt = hh.GetNewStartLine() - 1 + lineNumberShift;
+					applyAt = hh.NewStartLine - 1 + lineNumberShift;
 					maxShift = newLines.Size() - applyAt - oldLinesInHunk;
 					for (int shift = 1; shift <= maxShift; shift++) {
 						if (CanApplyAt(hunkLines, newLines, applyAt + shift)) {
@@ -862,7 +854,7 @@ public class PatchApplier {
 			}
 			if (!applies) {
 				if (!allowConflicts) {
-					result.AddError(JGitText.Get().applyTextPatchCannotApplyHunk, fh.GetOldPath(), hh);
+					result.AddError(JGitText.Get().applyTextPatchCannotApplyHunk, fh.OldPath, hh);
 					return null;
 				}
 				// Insert conflict markers. This is best-guess because the
@@ -872,7 +864,7 @@ public class PatchApplier {
 				// only works if the pre-image SHA is contained in the repo.
 				// If that was the case, cherry-picking the original commit
 				// should be preferred to apply a patch.
-				result.AddErrorWithGitConflict("cannot apply hunk", fh.GetOldPath(), hh);
+				result.AddErrorWithGitConflict("cannot apply hunk", fh.OldPath, hh);
 				//$NON-NLS-1$
 				newLines.Add(JavaMath.Min(applyAt++, newLines.Size()), AsBytes("<<<<<<< HEAD"));
 				//$NON-NLS-1$
@@ -906,7 +898,7 @@ public class PatchApplier {
 			}
 			// Hunk applies at applyAt. Apply it, and update afterLastHunk and
 			// lineNumberShift
-			lineNumberShift = applyAt - hh.GetNewStartLine() + 1;
+			lineNumberShift = applyAt - hh.NewStartLine + 1;
 			int sz_1 = hunkLines.Size();
 			for (int j = 1; j < sz_1; j++) {
 				ByteBuffer hunkLine = hunkLines.Get(j);
@@ -947,7 +939,7 @@ public class PatchApplier {
 				newLines.Add(null);
 			}
 		}
-		else if (!rt.IsMissingNewlineAtEnd()) {
+		else if (!rt.IsMissingNewlineAtEnd) {
 			newLines.Add(null);
 		}
 		return ToContentStreamLoader(newLines);
@@ -973,7 +965,7 @@ public class PatchApplier {
 					@out.Write('\n');
 				}
 			}
-			return new PatchApplier.ContentStreamLoader(new DirCacheCheckout.StreamSupplierLambda(() => buffer.OpenInputStream()), @out.GetCount());
+			return new PatchApplier.ContentStreamLoader(new DirCacheCheckout.StreamSupplierLambda(() => buffer.OpenInputStream()), @out.Count);
 		}
 	}
 
@@ -1036,9 +1028,7 @@ public class PatchApplier {
 			this.@in = @in;
 		}
 
-		public virtual SHA1 GetHash() {
-			return hash;
-		}
+		public virtual SHA1 Hash => hash;
 
 		public override int Read() {
 			int b = @in.Read();

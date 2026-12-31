@@ -43,13 +43,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return false;
 		}
 
-		public override bool IsRebasing() {
-			return false;
-		}
+		public override bool IsRebasing => false;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_bare;
-		}
+		public override string Description => JGitText.Get().repositoryState_bare;
 	}
 
 	/* Has no work tree and cannot be used for normal editing. */
@@ -75,13 +71,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return true;
 		}
 
-		public override bool IsRebasing() {
-			return false;
-		}
+		public override bool IsRebasing => false;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_normal;
-		}
+		public override string Description => JGitText.Get().repositoryState_normal;
 	}
 
 	/*
@@ -109,13 +101,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return false;
 		}
 
-		public override bool IsRebasing() {
-			return false;
-		}
+		public override bool IsRebasing => false;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_conflicts;
-		}
+		public override string Description => JGitText.Get().repositoryState_conflicts;
 	}
 
 	/* An unfinished merge. Must resolve or reset before continuing normally
@@ -142,13 +130,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return false;
 		}
 
-		public override bool IsRebasing() {
-			return false;
-		}
+		public override bool IsRebasing => false;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_merged;
-		}
+		public override string Description => JGitText.Get().repositoryState_merged;
 	}
 
 	/*
@@ -177,13 +161,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return false;
 		}
 
-		public override bool IsRebasing() {
-			return false;
-		}
+		public override bool IsRebasing => false;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_conflicts;
-		}
+		public override string Description => JGitText.Get().repositoryState_conflicts;
 	}
 
 	/* An unfinished cherry-pick. Must resolve or reset before continuing normally
@@ -210,13 +190,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return false;
 		}
 
-		public override bool IsRebasing() {
-			return false;
-		}
+		public override bool IsRebasing => false;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_merged;
-		}
+		public override string Description => JGitText.Get().repositoryState_merged;
 	}
 
 	/*
@@ -245,13 +221,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return false;
 		}
 
-		public override bool IsRebasing() {
-			return false;
-		}
+		public override bool IsRebasing => false;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_conflicts;
-		}
+		public override string Description => JGitText.Get().repositoryState_conflicts;
 	}
 
 	/* An unfinished revert. Must resolve or reset before continuing normally
@@ -278,13 +250,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return false;
 		}
 
-		public override bool IsRebasing() {
-			return false;
-		}
+		public override bool IsRebasing => false;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_merged;
-		}
+		public override string Description => JGitText.Get().repositoryState_merged;
 	}
 
 	/*
@@ -313,13 +281,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return true;
 		}
 
-		public override bool IsRebasing() {
-			return true;
-		}
+		public override bool IsRebasing => true;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_rebaseOrApplyMailbox;
-		}
+		public override string Description => JGitText.Get().repositoryState_rebaseOrApplyMailbox;
 	}
 
 	/*
@@ -347,13 +311,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return true;
 		}
 
-		public override bool IsRebasing() {
-			return true;
-		}
+		public override bool IsRebasing => true;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_rebase;
-		}
+		public override string Description => JGitText.Get().repositoryState_rebase;
 	}
 
 	/*
@@ -381,13 +341,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return true;
 		}
 
-		public override bool IsRebasing() {
-			return false;
-		}
+		public override bool IsRebasing => false;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_applyMailbox;
-		}
+		public override string Description => JGitText.Get().repositoryState_applyMailbox;
 	}
 
 	/*
@@ -415,13 +371,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return true;
 		}
 
-		public override bool IsRebasing() {
-			return true;
-		}
+		public override bool IsRebasing => true;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_rebaseWithMerge;
-		}
+		public override string Description => JGitText.Get().repositoryState_rebaseWithMerge;
 	}
 
 	/*
@@ -449,13 +401,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return true;
 		}
 
-		public override bool IsRebasing() {
-			return true;
-		}
+		public override bool IsRebasing => true;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_rebaseInteractive;
-		}
+		public override string Description => JGitText.Get().repositoryState_rebaseInteractive;
 	}
 
 	/*
@@ -486,13 +434,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 			return false;
 		}
 
-		public override bool IsRebasing() {
-			return false;
-		}
+		public override bool IsRebasing => false;
 
-		public override string GetDescription() {
-			return JGitText.Get().repositoryState_bisecting;
-		}
+		public override string Description => JGitText.Get().repositoryState_bisecting;
 	}
 
 	/*
@@ -544,12 +488,12 @@ public abstract class RepositoryState : Sharpen.Enum {
 	 * @return true if the repository is currently in a rebase
 	 * @since 3.0
 	 */
-	public abstract bool IsRebasing();
+	public abstract bool IsRebasing { get; }
 
 	/*
 	 * Get a human readable description of the state
 	 *
 	 * @return a human readable description of the state.
 	 */
-	public abstract string GetDescription();
+	public abstract string Description { get; }
 }

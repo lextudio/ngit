@@ -16,7 +16,6 @@ using Patch = NGit.Patch.Patch;
 using PatchApplier = NGit.Patch.PatchApplier;
 using PatchApplyException = NGit.Api.Errors.PatchApplyException;
 using PatchFormatException = NGit.Api.Errors.PatchFormatException;
-using Repository = NGit.Repository;
 
 /*
  * Apply a patch to files and/or to the index.
@@ -34,7 +33,7 @@ public class ApplyCommand : GitCommand<ApplyResult> {
 	 * @param repo
 	 *            the repository this command will be used on
 	 */
-	internal ApplyCommand(Repository repo) : base(repo) {
+	internal ApplyCommand(global::NGit.Repository repo) : base(repo) {
 		if (repo == null) {
 			throw new System.NullReferenceException(JGitText.Get().repositoryIsRequired);
 		}
@@ -71,8 +70,8 @@ public class ApplyCommand : GitCommand<ApplyResult> {
 			using (InputStream inStream = @in)
 			{
 				patch.Parse(inStream);
-				if (!patch.GetErrors().IsEmpty()) {
-					throw new PatchFormatException(patch.GetErrors());
+				if (!patch.Errors.IsEmpty()) {
+					throw new PatchFormatException(patch.Errors);
 				}
 			}
 		}
@@ -83,11 +82,11 @@ public class ApplyCommand : GitCommand<ApplyResult> {
 		try {
 			PatchApplier patchApplier = new PatchApplier(repo);
 			PatchApplier.Result applyResult = patchApplier.ApplyPatch(patch);
-			if (!applyResult.GetErrors().IsEmpty()) {
-				throw new PatchApplyException(MessageFormat.Format(JGitText.Get().patchApplyException, applyResult.GetErrors()));
+			if (!applyResult.Errors.IsEmpty()) {
+				throw new PatchApplyException(MessageFormat.Format(JGitText.Get().patchApplyException, applyResult.Errors));
 			}
-			foreach (string p in applyResult.GetPaths()) {
-				r.AddUpdatedFile(new File(repo.GetWorkTree(), p));
+			foreach (string p in applyResult.Paths) {
+				r.AddUpdatedFile(new File(repo.WorkTree, p));
 			}
 		}
 		catch (System.IO.IOException e) {

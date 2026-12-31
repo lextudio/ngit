@@ -17,9 +17,9 @@ using Sharpen;
 public abstract class LowLevelDiffAlgorithm : DiffAlgorithm {
 	public override EditList DiffNonCommon<S>(SequenceComparator<S> cmp, S a, S b) {
 		HashedSequencePair<S> p = new HashedSequencePair<S>(cmp, a, b);
-		HashedSequenceComparator<S> hc = p.GetComparator();
-		HashedSequence<S> ha = p.GetA();
-		HashedSequence<S> hb = p.GetB();
+		HashedSequenceComparator<S> hc = p.Comparator;
+		HashedSequence<S> ha = p.A;
+		HashedSequence<S> hb = p.B;
 		p = null;
 		EditList res = new EditList();
 		Edit region = new Edit(0, a.Size(), 0, b.Size());

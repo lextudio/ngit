@@ -40,7 +40,7 @@ public class AttributesHandler {
 	 * This is the default <b>binary</b> rule that is present in any git folder
 	 * <code>[attr]binary -diff -merge -text</code>
 	 */
-	private static readonly List<Attribute> BINARY_RULE_ATTRIBUTES = (new AttributesRule(MACRO_PREFIX + BINARY_RULE_KEY, "-diff -merge -text")).GetAttributes();
+	private static readonly List<Attribute> BINARY_RULE_ATTRIBUTES = (new AttributesRule(MACRO_PREFIX + BINARY_RULE_KEY, "-diff -merge -text")).Attributes;
 
 	private readonly TreeWalk treeWalk;
 
@@ -83,18 +83,18 @@ public class AttributesHandler {
 	public AttributesHandler(TreeWalk treeWalk, Supplier<CanonicalTreeParser> attributesTree) {
 		this.treeWalk = treeWalk;
 		this.attributesTree = attributesTree;
-		AttributesNodeProvider attributesNodeProvider = treeWalk.GetAttributesNodeProvider();
-		this.globalNode = attributesNodeProvider != null ? attributesNodeProvider.GetGlobalAttributesNode() : null;
-		this.infoNode = attributesNodeProvider != null ? attributesNodeProvider.GetInfoAttributesNode() : null;
+		AttributesNodeProvider attributesNodeProvider = treeWalk.AttributesNodeProvider;
+		this.globalNode = attributesNodeProvider != null ? attributesNodeProvider.GlobalAttributesNode : null;
+		this.infoNode = attributesNodeProvider != null ? attributesNodeProvider.InfoAttributesNode : null;
 		global::NGit.Attributes.AttributesNode rootNode = AttributesNode(treeWalk, RootOf<WorkingTreeIterator>(treeWalk.GetTree<WorkingTreeIterator>(typeof(WorkingTreeIterator))), RootOf<DirCacheIterator>(treeWalk.GetTree<DirCacheIterator>(typeof(DirCacheIterator))), RootOf<CanonicalTreeParser>(attributesTree.Get()));
 		expansions.Put(BINARY_RULE_KEY, BINARY_RULE_ATTRIBUTES);
 		foreach (global::NGit.Attributes.AttributesNode node in new global::NGit.Attributes.AttributesNode[] { globalNode, rootNode, infoNode }) {
 			if (node == null) {
 				continue;
 			}
-			foreach (AttributesRule rule in node.GetRules()) {
-				if (rule.GetPattern().StartsWithOrdinal(MACRO_PREFIX)) {
-					expansions.Put(rule.GetPattern().Substring(MACRO_PREFIX.Length).TrimAscii(), rule.GetAttributes());
+			foreach (AttributesRule rule in node.Rules) {
+				if (rule.Pattern.StartsWithOrdinal(MACRO_PREFIX)) {
+					expansions.Put(rule.Pattern.Substring(MACRO_PREFIX.Length).TrimAscii(), rule.Attributes);
 				}
 			}
 		}
@@ -109,24 +109,26 @@ public class AttributesHandler {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public virtual Attributes GetAttributes() {
-		string entryPath = treeWalk.GetPathString();
-		bool isDirectory = (treeWalk.GetFileMode() == FileMode.TREE);
-		Attributes attributes = new Attributes();
-		// Gets the info attributes
-		MergeInfoAttributes(entryPath, isDirectory, attributes);
-		// Gets the attributes located on the current entry path
-		MergePerDirectoryEntryAttributes(entryPath, entryPath.LastIndexOfOrdinal('/'), isDirectory, treeWalk.GetTree<WorkingTreeIterator>(typeof(WorkingTreeIterator)), treeWalk.GetTree<DirCacheIterator>(typeof(DirCacheIterator)), attributesTree.Get(), attributes);
-		// Gets the attributes located in the global attribute file
-		MergeGlobalAttributes(entryPath, isDirectory, attributes);
-		// now after all attributes are collected - in the correct hierarchy
-		// order - remove all unspecified entries (the ! marker)
-		foreach (Attribute a in attributes.GetAll()) {
-			if (a.GetState() == Attribute.State.UNSPECIFIED) {
-				attributes.Remove(a.GetKey());
+	public virtual global::NGit.Attributes.Attributes Attributes {
+		get {
+			string entryPath = treeWalk.PathString;
+			bool isDirectory = (treeWalk.FileMode == FileMode.TREE);
+			global::NGit.Attributes.Attributes attributes = new global::NGit.Attributes.Attributes();
+			// Gets the info attributes
+			MergeInfoAttributes(entryPath, isDirectory, attributes);
+			// Gets the attributes located on the current entry path
+			MergePerDirectoryEntryAttributes(entryPath, entryPath.LastIndexOfOrdinal('/'), isDirectory, treeWalk.GetTree<WorkingTreeIterator>(typeof(WorkingTreeIterator)), treeWalk.GetTree<DirCacheIterator>(typeof(DirCacheIterator)), attributesTree.Get(), attributes);
+			// Gets the attributes located in the global attribute file
+			MergeGlobalAttributes(entryPath, isDirectory, attributes);
+			// now after all attributes are collected - in the correct hierarchy
+			// order - remove all unspecified entries (the ! marker)
+			foreach (Attribute a in attributes.All) {
+				if (a.GetState() == Attribute.State.UNSPECIFIED) {
+					attributes.Remove(a.Key);
+				}
 			}
+			return attributes;
 		}
-		return attributes;
 	}
 
 	/*
@@ -142,7 +144,7 @@ public class AttributesHandler {
 	 *            that will hold the attributes matching this entry path. This
 	 *            method will NOT override any existing entry in attributes.
 	 */
-	private void MergeGlobalAttributes(string entryPath, bool isDirectory, Attributes result) {
+	private void MergeGlobalAttributes(string entryPath, bool isDirectory, global::NGit.Attributes.Attributes result) {
 		MergeAttributes(globalNode, entryPath, isDirectory, result);
 	}
 
@@ -159,7 +161,7 @@ public class AttributesHandler {
 	 *            that will hold the attributes matching this entry path. This
 	 *            method will NOT override any existing entry in attributes.
 	 */
-	private void MergeInfoAttributes(string entryPath, bool isDirectory, Attributes result) {
+	private void MergeInfoAttributes(string entryPath, bool isDirectory, global::NGit.Attributes.Attributes result) {
 		MergeAttributes(infoNode, entryPath, isDirectory, result);
 	}
 
@@ -186,7 +188,7 @@ public class AttributesHandler {
 	 * @throws IOException
 	 *             if an IO error occurred
 	 */
-	private void MergePerDirectoryEntryAttributes(string entryPath, int nameRoot, bool isDirectory, WorkingTreeIterator workingTreeIterator, DirCacheIterator dirCacheIterator, CanonicalTreeParser otherTree, Attributes result) {
+	private void MergePerDirectoryEntryAttributes(string entryPath, int nameRoot, bool isDirectory, WorkingTreeIterator workingTreeIterator, DirCacheIterator dirCacheIterator, CanonicalTreeParser otherTree, global::NGit.Attributes.Attributes result) {
 		// Prevents infinite recurrence
 		if (workingTreeIterator != null || dirCacheIterator != null || otherTree != null) {
 			global::NGit.Attributes.AttributesNode attributesNode = AttributesNode(treeWalk, workingTreeIterator, dirCacheIterator, otherTree);
@@ -212,18 +214,18 @@ public class AttributesHandler {
 	 *            that will hold the attributes matching this entry path. This
 	 *            method will NOT override any existing entry in attributes.
 	 */
-	protected internal virtual void MergeAttributes(global::NGit.Attributes.AttributesNode node, string entryPath, bool isDirectory, Attributes result) {
+	protected internal virtual void MergeAttributes(global::NGit.Attributes.AttributesNode node, string entryPath, bool isDirectory, global::NGit.Attributes.Attributes result) {
 		if (node == null) {
 			return;
 		}
-		List<AttributesRule> rules = node.GetRules();
+		List<AttributesRule> rules = node.Rules;
 		// Parse rules in the reverse order that they were read since the last
 		// entry should be used
 		ListIterator<AttributesRule> ruleIterator = rules.ListIterator(rules.Size());
 		while (ruleIterator.HasPrevious()) {
 			AttributesRule rule = ruleIterator.Previous();
 			if (rule.IsMatch(entryPath, isDirectory)) {
-				ListIterator<Attribute> attributeIte = rule.GetAttributes().ListIterator(rule.GetAttributes().Size());
+				ListIterator<Attribute> attributeIte = rule.Attributes.ListIterator(rule.Attributes.Size());
 				// Parses the attributes in the reverse order that they were
 				// read since the last entry should be used
 				while (attributeIte.HasPrevious()) {
@@ -242,14 +244,14 @@ public class AttributesHandler {
 	 *            contains the (recursive) expanded and merged macro attributes
 	 *            including the attribute iself
 	 */
-	protected internal virtual void ExpandMacro(Attribute attr, Attributes result) {
+	protected internal virtual void ExpandMacro(Attribute attr, global::NGit.Attributes.Attributes result) {
 		// loop detection = exists check
-		if (result.ContainsKey(attr.GetKey())) {
+		if (result.ContainsKey(attr.Key)) {
 			return;
 		}
 		// also add macro to result set, same does native git
 		result.Put(attr);
-		List<Attribute> expansion = expansions.Get(attr.GetKey());
+		List<Attribute> expansion = expansions.Get(attr.Key);
 		if (expansion == null) {
 			return;
 		}
@@ -259,13 +261,13 @@ public class AttributesHandler {
 				foreach (Attribute e in expansion) {
 					switch (e.GetState().Ordinal()) {
 					case 0 /* SET */:
-						ExpandMacro(new Attribute(e.GetKey(), Attribute.State.UNSET), result);
+						ExpandMacro(new Attribute(e.Key, Attribute.State.UNSET), result);
 						break;
 					case 1 /* UNSET */:
-						ExpandMacro(new Attribute(e.GetKey(), Attribute.State.SET), result);
+						ExpandMacro(new Attribute(e.Key, Attribute.State.SET), result);
 						break;
 					case 2 /* UNSPECIFIED */:
-						ExpandMacro(new Attribute(e.GetKey(), Attribute.State.UNSPECIFIED), result);
+						ExpandMacro(new Attribute(e.Key, Attribute.State.UNSPECIFIED), result);
 						break;
 					case 3 /* CUSTOM */:
 					default:
@@ -286,7 +288,7 @@ public class AttributesHandler {
 						break;
 					case 3 /* CUSTOM */:
 					default:
-						ExpandMacro(new Attribute(e.GetKey(), attr.GetValue()), result);
+						ExpandMacro(new Attribute(e.Key, attr.Value), result);
 						break;
 					}
 				}
@@ -295,7 +297,7 @@ public class AttributesHandler {
 		case 2 /* UNSPECIFIED */:
 			{
 				foreach (Attribute e in expansion) {
-					ExpandMacro(new Attribute(e.GetKey(), Attribute.State.UNSPECIFIED), result);
+					ExpandMacro(new Attribute(e.Key, Attribute.State.UNSPECIFIED), result);
 				}
 				break;
 			}
@@ -334,24 +336,24 @@ public class AttributesHandler {
 		switch (treeWalk.GetOperationType().Ordinal()) {
 		case 1 /* CHECKIN_OP */:
 			if (workingTreeIterator != null) {
-				attributesNode = workingTreeIterator.GetEntryAttributesNode();
+				attributesNode = workingTreeIterator.EntryAttributesNode;
 			}
 			if (attributesNode == null && dirCacheIterator != null) {
-				attributesNode = dirCacheIterator.GetEntryAttributesNode(treeWalk.GetObjectReader());
+				attributesNode = dirCacheIterator.GetEntryAttributesNode(treeWalk.ObjectReader);
 			}
 			if (attributesNode == null && otherTree != null) {
-				attributesNode = otherTree.GetEntryAttributesNode(treeWalk.GetObjectReader());
+				attributesNode = otherTree.GetEntryAttributesNode(treeWalk.ObjectReader);
 			}
 			break;
 		case 0 /* CHECKOUT_OP */:
 			if (otherTree != null) {
-				attributesNode = otherTree.GetEntryAttributesNode(treeWalk.GetObjectReader());
+				attributesNode = otherTree.GetEntryAttributesNode(treeWalk.ObjectReader);
 			}
 			if (attributesNode == null && dirCacheIterator != null) {
-				attributesNode = dirCacheIterator.GetEntryAttributesNode(treeWalk.GetObjectReader());
+				attributesNode = dirCacheIterator.GetEntryAttributesNode(treeWalk.ObjectReader);
 			}
 			if (attributesNode == null && workingTreeIterator != null) {
-				attributesNode = workingTreeIterator.GetEntryAttributesNode();
+				attributesNode = workingTreeIterator.EntryAttributesNode;
 			}
 			break;
 		default:

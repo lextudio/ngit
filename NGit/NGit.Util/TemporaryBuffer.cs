@@ -82,7 +82,7 @@ public abstract class TemporaryBuffer : OutputStream {
 			return;
 		}
 		TemporaryBuffer.Block s = Last();
-		if (s.IsFull()) {
+		if (s.IsFull) {
 			if (ReachedInCoreLimit()) {
 				overflow.Write(b);
 				return;
@@ -99,7 +99,7 @@ public abstract class TemporaryBuffer : OutputStream {
 		if (overflow == null) {
 			while (len > 0) {
 				TemporaryBuffer.Block s = Last();
-				if (s.IsFull()) {
+				if (s.IsFull) {
 					if (ReachedInCoreLimit()) {
 						break;
 					}
@@ -146,7 +146,7 @@ public abstract class TemporaryBuffer : OutputStream {
 		if (blocks != null) {
 			for (; ; ) {
 				TemporaryBuffer.Block s = Last();
-				if (s.IsFull()) {
+				if (s.IsFull) {
 					if (ReachedInCoreLimit()) {
 						break;
 					}
@@ -641,9 +641,7 @@ public abstract class TemporaryBuffer : OutputStream {
 			buffer = new byte[sz];
 		}
 
-		internal virtual bool IsFull() {
-			return count == buffer.Length;
-		}
+		internal virtual bool IsFull => count == buffer.Length;
 	}
 
 	internal class BlockInputStream : InputStream {

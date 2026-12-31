@@ -99,9 +99,7 @@ public class MergeChunk {
 	 * @return the index of the sequence to which this sequence chunks belongs
 	 *         to. Same as in {@link org.eclipse.jgit.merge.MergeResult#add}
 	 */
-	public virtual int GetSequenceIndex() {
-		return sequenceIndex;
-	}
+	public virtual int SequenceIndex => sequenceIndex;
 
 	/*
 	 * Get the first element from the specified sequence which should be
@@ -110,9 +108,7 @@ public class MergeChunk {
 	 * @return the first element from the specified sequence which should be
 	 *         included in the merge result. Indexes start with 0.
 	 */
-	public virtual int GetBegin() {
-		return begin;
-	}
+	public virtual int Begin => begin;
 
 	/*
 	 * Get the end of the range of this chunk.
@@ -122,9 +118,7 @@ public class MergeChunk {
 	 *         elements between begin (including begin) and this element are
 	 *         added.
 	 */
-	public virtual int GetEnd() {
-		return end;
-	}
+	public virtual int End => end;
 
 	/*
 	 * Get the state of this chunk.

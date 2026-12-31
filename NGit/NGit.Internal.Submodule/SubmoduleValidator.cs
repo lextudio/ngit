@@ -46,9 +46,7 @@ public class SubmoduleValidator {
 		 *
 		 * @return the error identifier
 		 */
-		public virtual ObjectChecker.ErrorType GetFsckMessageId() {
-			return fsckMessageId;
-		}
+		public virtual ObjectChecker.ErrorType FsckMessageId => fsckMessageId;
 	}
 
 	/*

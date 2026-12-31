@@ -47,8 +47,8 @@ public class BlameResult {
 	 *             the repository cannot be read.
 	 */
 	public static BlameResult Create(BlameGenerator gen) {
-		string path = gen.GetResultPath();
-		RawText contents = gen.GetResultContents();
+		string path = gen.ResultPath;
+		RawText contents = gen.ResultContents;
 		if (contents == null) {
 			gen.Close();
 			return null;
@@ -92,18 +92,14 @@ public class BlameResult {
 	 *
 	 * @return path of the file this result annotates
 	 */
-	public virtual string GetResultPath() {
-		return resultPath;
-	}
+	public virtual string ResultPath => resultPath;
 
 	/*
 	 * Get result contents
 	 *
 	 * @return contents of the result file, available for display
 	 */
-	public virtual RawText GetResultContents() {
-		return resultContents;
-	}
+	public virtual RawText ResultContents => resultContents;
 
 	/*
 	 * Throw away the {@link #getResultContents()}.
@@ -240,8 +236,8 @@ public class BlameResult {
 		}
 		if (gen.Next()) {
 			LoadFrom(gen);
-			lastLength = gen.GetRegionLength();
-			return gen.GetResultStart();
+			lastLength = gen.RegionLength;
+			return gen.ResultStart;
 		}
 		gen.Close();
 		generator = null;
@@ -289,8 +285,8 @@ public class BlameResult {
 			// If the result contains either end of our current range bounds,
 			// update the bounds to avoid scanning that section during the
 			// next loop iteration.
-			int resLine = gen.GetResultStart();
-			int resEnd = gen.GetResultEnd();
+			int resLine = gen.ResultStart;
+			int resEnd = gen.ResultEnd;
 			if (resLine <= start && start < resEnd) {
 				start = resEnd;
 			}
@@ -304,18 +300,18 @@ public class BlameResult {
 		StringBuilder r = new StringBuilder();
 		r.Append("BlameResult: ");
 		//$NON-NLS-1$
-		r.Append(GetResultPath());
+		r.Append(ResultPath);
 		return r.ToString();
 	}
 
 	private void LoadFrom(BlameGenerator gen) {
-		RevCommit srcCommit = gen.GetSourceCommit();
-		PersonIdent srcAuthor = gen.GetSourceAuthor();
-		PersonIdent srcCommitter = gen.GetSourceCommitter();
-		string srcPath = gen.GetSourcePath();
-		int srcLine = gen.GetSourceStart();
-		int resLine = gen.GetResultStart();
-		int resEnd = gen.GetResultEnd();
+		RevCommit srcCommit = gen.SourceCommit;
+		PersonIdent srcAuthor = gen.SourceAuthor;
+		PersonIdent srcCommitter = gen.SourceCommitter;
+		string srcPath = gen.SourcePath;
+		int srcLine = gen.SourceStart;
+		int resLine = gen.ResultStart;
+		int resEnd = gen.ResultEnd;
 		for (; resLine < resEnd; resLine++) {
 			// Reverse blame can generate multiple results for the same line.
 			// Favor the first one selected, as this is the oldest and most

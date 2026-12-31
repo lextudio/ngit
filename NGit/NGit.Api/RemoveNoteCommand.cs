@@ -16,7 +16,6 @@ using Note = NGit.Notes.Note;
 using NoteMap = NGit.Notes.NoteMap;
 using ObjectInserter = NGit.ObjectInserter;
 using Ref = NGit.Ref;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -40,7 +39,7 @@ public class RemoveNoteCommand : GitCommand<Note> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal RemoveNoteCommand(Repository repo) : base(repo) {
+	protected internal RemoveNoteCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	public override Note Call() {
@@ -54,8 +53,8 @@ public class RemoveNoteCommand : GitCommand<Note> {
 				Ref @ref = repo.ExactRef(notesRef);
 				// if we have a notes ref, use it
 				if (@ref != null) {
-					notesCommit = walk.ParseCommit(@ref.GetObjectId());
-					map = NoteMap.Read(walk.GetObjectReader(), notesCommit);
+					notesCommit = walk.ParseCommit(@ref.ObjectId);
+					map = NoteMap.Read(walk.ObjectReader, notesCommit);
 				}
 				map.Set(id, null, inserter);
 				AddNoteCommand.CommitNoteMap(repo, notesRef, walk, map, notesCommit, inserter, "Notes removed by 'git notes remove'");

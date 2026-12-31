@@ -32,5 +32,5 @@ internal abstract class NoteBucket {
 
 	internal abstract ObjectId WriteTree(ObjectInserter inserter);
 
-	internal abstract ObjectId GetTreeId();
+	internal abstract ObjectId TreeId { get; }
 }

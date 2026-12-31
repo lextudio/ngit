@@ -20,21 +20,21 @@ public interface ExternalDiffTool {
 	 *
 	 * @return the tool name
 	 */
-	string GetName();
+	string Name { get; }
 
 	/*
 	 * Get tool path
 	 *
 	 * @return the tool path
 	 */
-	string GetPath();
+	string Path { get; }
 
 	/*
 	 * Get tool command
 	 *
 	 * @return the tool command
 	 */
-	string GetCommand();
+	string Command { get; }
 
 	/*
 	 * Whether tool is available
@@ -42,5 +42,5 @@ public interface ExternalDiffTool {
 	 * @return availability of the tool: true if tool can be executed and false
 	 *         if not
 	 */
-	bool IsAvailable();
+	bool IsAvailable { get; }
 }

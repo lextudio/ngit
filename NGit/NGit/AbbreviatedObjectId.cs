@@ -186,9 +186,7 @@ public sealed class AbbreviatedObjectId {
 	 *
 	 * @return true if this ObjectId is actually a complete id.
 	 */
-	public bool IsComplete() {
-		return Length() == Constants.OBJECT_ID_STRING_LENGTH;
-	}
+	public bool IsComplete => Length() == Constants.OBJECT_ID_STRING_LENGTH;
 
 	/*
 	 * A complete ObjectId; null if {@link #isComplete()} is false
@@ -196,7 +194,7 @@ public sealed class AbbreviatedObjectId {
 	 * @return a complete ObjectId; null if {@link #isComplete()} is false
 	 */
 	public ObjectId ToObjectId() {
-		return IsComplete() ? new ObjectId(w1, w2, w3, w4, w5) : null;
+		return IsComplete ? new ObjectId(w1, w2, w3, w4, w5) : null;
 	}
 
 	/*
@@ -306,9 +304,7 @@ public sealed class AbbreviatedObjectId {
 	 *
 	 * @return value for a fan-out style map, only valid of length &gt;= 2.
 	 */
-	public int GetFirstByte() {
-		return w1 >>> 24;
-	}
+	public int FirstByte => w1 >>> 24;
 
 	private int Mask(int word, int v) {
 		return Mask(nibbles, word, v);

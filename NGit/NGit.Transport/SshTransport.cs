@@ -23,7 +23,7 @@ using Repository = NGit.Repository;
  * customizing SSH connection settings.
  */
 public abstract class SshTransport : TcpTransport {
-	private SshSessionFactory sch;
+	private global::NGit.Transport.SshSessionFactory sch;
 
 	/*
 	 * The open SSH session
@@ -42,7 +42,7 @@ public abstract class SshTransport : TcpTransport {
 	 *            URI passed to {@link #open(Repository, URIish)}.
 	 */
 	protected internal SshTransport(Repository local, URIish uri) : base(local, uri) {
-		sch = SshSessionFactory.GetInstance();
+		sch = global::NGit.Transport.SshSessionFactory.GetInstance();
 	}
 
 	/*
@@ -53,26 +53,7 @@ public abstract class SshTransport : TcpTransport {
 	 * @since 3.5
 	 */
 	protected internal SshTransport(URIish uri) : base(uri) {
-		sch = SshSessionFactory.GetInstance();
-	}
-
-	/*
-	 * Set SSH session factory instead of the default one for this instance of
-	 * the transport.
-	 *
-	 * @param factory
-	 *            a factory to set, must not be null
-	 * @throws java.lang.IllegalStateException
-	 *             if session has been already created.
-	 */
-	public virtual void SetSshSessionFactory(SshSessionFactory factory) {
-		if (factory == null) {
-			throw new System.NullReferenceException(JGitText.Get().theFactoryMustNotBeNull);
-		}
-		if (sock != null) {
-			throw new System.InvalidOperationException(JGitText.Get().anSSHSessionHasBeenAlreadyCreated);
-		}
-		sch = factory;
+		sch = global::NGit.Transport.SshSessionFactory.GetInstance();
 	}
 
 	/*
@@ -81,8 +62,28 @@ public abstract class SshTransport : TcpTransport {
 	 * @return the SSH session factory that will be used for creating SSH
 	 *         sessions
 	 */
-	public virtual SshSessionFactory GetSshSessionFactory() {
-		return sch;
+	public virtual global::NGit.Transport.SshSessionFactory SshSessionFactory {
+		get {
+			return sch;
+		}
+		/*
+		 * Set SSH session factory instead of the default one for this instance of
+		 * the transport.
+		 *
+		 * @param factory
+		 *            a factory to set, must not be null
+		 * @throws java.lang.IllegalStateException
+		 *             if session has been already created.
+		 */
+		set {
+			if (value == null) {
+				throw new System.NullReferenceException(JGitText.Get().theFactoryMustNotBeNull);
+			}
+			if (sock != null) {
+				throw new System.InvalidOperationException(JGitText.Get().anSSHSessionHasBeenAlreadyCreated);
+			}
+			sch = value;
+		}
 	}
 
 	/*
@@ -92,14 +93,16 @@ public abstract class SshTransport : TcpTransport {
 	 * @throws org.eclipse.jgit.errors.TransportException
 	 *             in case of error with opening SSH session
 	 */
-	protected internal virtual RemoteSession GetSession() {
-		if (sock != null) {
+	protected internal virtual RemoteSession Session {
+		get {
+			if (sock != null) {
+				return sock;
+			}
+			int tms = Timeout > 0 ? Timeout * 1000 : 0;
+			FS fs = local == null ? FS.Detect() : local.FS;
+			sock = sch.GetSession(uri, CredentialsProvider, fs, tms);
 			return sock;
 		}
-		int tms = GetTimeout() > 0 ? GetTimeout() * 1000 : 0;
-		FS fs = local == null ? FS.Detect() : local.GetFS();
-		sock = sch.GetSession(uri, GetCredentialsProvider(), fs, tms);
-		return sock;
 	}
 
 	public override void Close() {

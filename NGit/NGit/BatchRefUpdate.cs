@@ -14,7 +14,6 @@ using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ProposedTimestamp = NGit.Util.Time.ProposedTimestamp;
-using PushCertificate = NGit.Transport.PushCertificate;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
 using RevWalk = NGit.Revwalk.RevWalk;
 
@@ -38,7 +37,7 @@ public class BatchRefUpdate {
 	 */
 	protected internal static readonly Duration MAX_WAIT = Duration.OfSeconds(5);
 
-	private readonly RefDatabase refdb;
+	private readonly global::NGit.RefDatabase refdb;
 
 	/* Commands to apply during this batch. */
 	private readonly List<ReceiveCommand> commands;
@@ -62,7 +61,7 @@ public class BatchRefUpdate {
 	private bool forceRefLog;
 
 	/* Push certificate associated with this update. */
-	private PushCertificate pushCert;
+	private global::NGit.Transport.PushCertificate pushCert;
 
 	/* Whether updates should be atomic. */
 	private bool atomic;
@@ -79,7 +78,7 @@ public class BatchRefUpdate {
 	 * @param refdb
 	 *            the reference database of the repository to be updated.
 	 */
-	protected internal BatchRefUpdate(RefDatabase refdb) {
+	protected internal BatchRefUpdate(global::NGit.RefDatabase refdb) {
 		this.refdb = refdb;
 		this.commands = new ArrayList<ReceiveCommand>();
 		this.atomic = refdb.PerformsAtomicTransactions();
@@ -92,9 +91,7 @@ public class BatchRefUpdate {
 	 * @return true if the batch update will permit a non-fast-forward update to
 	 *         an existing reference.
 	 */
-	public virtual bool IsAllowNonFastForwards() {
-		return allowNonFastForwards;
-	}
+	public virtual bool IsAllowNonFastForwards => allowNonFastForwards;
 
 	/*
 	 * Set if this update wants to permit a forced update.
@@ -113,9 +110,7 @@ public class BatchRefUpdate {
 	 *
 	 * @return identity of the user making the change in the reflog.
 	 */
-	public virtual PersonIdent GetRefLogIdent() {
-		return refLogIdent;
-	}
+	public virtual PersonIdent RefLogIdent => refLogIdent;
 
 	/*
 	 * Set the identity of the user appearing in the reflog.
@@ -141,9 +136,7 @@ public class BatchRefUpdate {
 	 * @return message the caller wants to include in the reflog; null if the
 	 *         update should not be logged.
 	 */
-	public virtual string GetRefLogMessage() {
-		return refLogMessage;
-	}
+	public virtual string RefLogMessage => refLogMessage;
 
 	/*
 	 * Check whether the reflog message should include the result of the update,
@@ -272,9 +265,7 @@ public class BatchRefUpdate {
 	 * @return atomic whether updates should be atomic.
 	 * @since 4.4
 	 */
-	public virtual bool IsAtomic() {
-		return atomic;
-	}
+	public virtual bool IsAtomic => atomic;
 
 	/*
 	 * Set a push certificate associated with this update.
@@ -286,7 +277,7 @@ public class BatchRefUpdate {
 	 *            push certificate, may be null.
 	 * @since 4.1
 	 */
-	public virtual void SetPushCertificate(PushCertificate cert) {
+	public virtual void SetPushCertificate(global::NGit.Transport.PushCertificate cert) {
 		pushCert = cert;
 	}
 
@@ -299,18 +290,14 @@ public class BatchRefUpdate {
 	 * @return push certificate, may be null.
 	 * @since 4.1
 	 */
-	protected internal virtual PushCertificate GetPushCertificate() {
-		return pushCert;
-	}
+	protected internal virtual global::NGit.Transport.PushCertificate PushCertificate => pushCert;
 
 	/*
 	 * Get commands this update will process.
 	 *
 	 * @return commands this update will process.
 	 */
-	public virtual List<ReceiveCommand> GetCommands() {
-		return Collections.UnmodifiableList<ReceiveCommand>(commands);
-	}
+	public virtual List<ReceiveCommand> Commands => Collections.UnmodifiableList<ReceiveCommand>(commands);
 
 	/*
 	 * Add a single command to this batch update.
@@ -354,9 +341,7 @@ public class BatchRefUpdate {
 	 *         {@link #execute}, always returns null.
 	 * @since 4.5
 	 */
-	public virtual List<string> GetPushOptions() {
-		return pushOptions;
-	}
+	public virtual List<string> PushOptions => pushOptions;
 
 	/*
 	 * Set push options associated with this update.
@@ -377,11 +362,13 @@ public class BatchRefUpdate {
 	 * @return list of timestamps the batch must wait for.
 	 * @since 4.6
 	 */
-	public virtual List<ProposedTimestamp> GetProposedTimestamps() {
-		if (timestamps != null) {
-			return Collections.UnmodifiableList<ProposedTimestamp>(timestamps);
+	public virtual List<ProposedTimestamp> ProposedTimestamps {
+		get {
+			if (timestamps != null) {
+				return Collections.UnmodifiableList<ProposedTimestamp>(timestamps);
+			}
+			return Collections.EmptyList<ProposedTimestamp>();
 		}
-		return Collections.EmptyList<ProposedTimestamp>();
 	}
 
 	/*
@@ -445,7 +432,7 @@ public class BatchRefUpdate {
 		foreach (ReceiveCommand cmd in commands) {
 			try {
 				if (cmd.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
-					if (IsMissing(walk, cmd.GetOldId()) || IsMissing(walk, cmd.GetNewId())) {
+					if (IsMissing(walk, cmd.OldId) || IsMissing(walk, cmd.NewId)) {
 						cmd.SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT);
 						continue;
 					}
@@ -506,9 +493,7 @@ public class BatchRefUpdate {
 	 * @return the ref database.
 	 * @since 6.6
 	 */
-	public virtual RefDatabase GetRefDatabase() {
-		return refdb;
-	}
+	public virtual global::NGit.RefDatabase RefDatabase => refdb;
 
 	private static bool IsMissing(RevWalk walk, ObjectId id) {
 		if (id.Equals(ObjectId.ZeroId())) {
@@ -622,7 +607,7 @@ public class BatchRefUpdate {
 	 *             the given reference.
 	 */
 	protected internal virtual RefUpdate NewUpdate(ReceiveCommand cmd) {
-		RefUpdate ru = refdb.NewUpdate(cmd.GetRefName(), false);
+		RefUpdate ru = refdb.NewUpdate(cmd.RefName, false);
 		if (IsRefLogDisabled(cmd)) {
 			ru.DisableRefLog();
 		}
@@ -634,18 +619,18 @@ public class BatchRefUpdate {
 		ru.SetPushCertificate(pushCert);
 		switch (cmd.GetType().Ordinal()) {
 		case 3 /* DELETE */:
-			if (!ObjectId.ZeroId().Equals(cmd.GetOldId())) {
-				ru.SetExpectedOldObjectId(cmd.GetOldId());
+			if (!ObjectId.ZeroId().Equals(cmd.OldId)) {
+				ru.SetExpectedOldObjectId(cmd.OldId);
 			}
-			ru.SetForceUpdate(true);
+			ru.IsForceUpdate = true;
 			return ru;
 		case 0 /* CREATE */:
 		case 1 /* UPDATE */:
 		case 2 /* UPDATE_NONFASTFORWARD */:
 		default:
-			ru.SetForceUpdate(IsAllowNonFastForwards());
-			ru.SetExpectedOldObjectId(cmd.GetOldId());
-			ru.SetNewObjectId(cmd.GetNewId());
+			ru.IsForceUpdate = IsAllowNonFastForwards;
+			ru.SetExpectedOldObjectId(cmd.OldId);
+			ru.SetNewObjectId(cmd.NewId);
 			return ru;
 		}
 	}
@@ -660,7 +645,7 @@ public class BatchRefUpdate {
 	 * @since 4.9
 	 */
 	protected internal virtual bool IsRefLogDisabled(ReceiveCommand cmd) {
-		return cmd.HasCustomRefLog() ? cmd.IsRefLogDisabled() : IsRefLogDisabled();
+		return cmd.HasCustomRefLog() ? cmd.IsRefLogDisabled : IsRefLogDisabled();
 	}
 
 	/*
@@ -673,7 +658,7 @@ public class BatchRefUpdate {
 	 * @since 4.9
 	 */
 	protected internal virtual string GetRefLogMessage(ReceiveCommand cmd) {
-		return cmd.HasCustomRefLog() ? cmd.GetRefLogMessage() : GetRefLogMessage();
+		return cmd.HasCustomRefLog() ? cmd.RefLogMessage : RefLogMessage;
 	}
 
 	/*
@@ -687,7 +672,7 @@ public class BatchRefUpdate {
 	 * @since 4.9
 	 */
 	protected internal virtual bool IsRefLogIncludingResult(ReceiveCommand cmd) {
-		return cmd.HasCustomRefLog() ? cmd.IsRefLogIncludingResult() : IsRefLogIncludingResult();
+		return cmd.HasCustomRefLog() ? cmd.IsRefLogIncludingResult : IsRefLogIncludingResult();
 	}
 
 	/*
@@ -700,7 +685,7 @@ public class BatchRefUpdate {
 	 * @since 4.9
 	 */
 	protected internal virtual bool IsForceRefLog(ReceiveCommand cmd) {
-		bool? isForceRefLog = cmd.IsForceRefLog();
+		bool? isForceRefLog = cmd.IsForceRefLog;
 		return isForceRefLog != null ? isForceRefLog.BooleanValue() : IsForceRefLog();
 	}
 
@@ -717,8 +702,8 @@ public class BatchRefUpdate {
 			r.Append(cmd);
 			r.Append("  (").Append(cmd.GetResult());
 			//$NON-NLS-1$
-			if (cmd.GetMessage() != null) {
-				r.Append(": ").Append(cmd.GetMessage());
+			if (cmd.Message != null) {
+				r.Append(": ").Append(cmd.Message);
 				//$NON-NLS-1$
 			}
 			r.Append(")\n");

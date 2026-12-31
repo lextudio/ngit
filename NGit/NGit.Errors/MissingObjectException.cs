@@ -16,13 +16,12 @@ using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
-using ObjectId = NGit.ObjectId;
 
 /*
  * An expected object is missing.
  */
 public class MissingObjectException : System.IO.IOException {
-	private readonly ObjectId missing;
+	private readonly global::NGit.ObjectId missing;
 
 	/*
 	 * Construct a MissingObjectException for the specified object id.
@@ -31,7 +30,7 @@ public class MissingObjectException : System.IO.IOException {
 	 * @param id SHA-1
 	 * @param type object type
 	 */
-	public MissingObjectException(ObjectId id, string type) : base(MessageFormat.Format(JGitText.Get().missingObject, type, id.Name())) {
+	public MissingObjectException(global::NGit.ObjectId id, string type) : base(MessageFormat.Format(JGitText.Get().missingObject, type, id.Name())) {
 		missing = id.Copy();
 	}
 
@@ -42,7 +41,7 @@ public class MissingObjectException : System.IO.IOException {
 	 * @param id SHA-1
 	 * @param type object type
 	 */
-	public MissingObjectException(ObjectId id, int type) : this(id, Constants.TypeString(type)) {
+	public MissingObjectException(global::NGit.ObjectId id, int type) : this(id, Constants.TypeString(type)) {
 	}
 
 	/*
@@ -63,7 +62,5 @@ public class MissingObjectException : System.IO.IOException {
 	 *
 	 * @return the ObjectId that was not found
 	 */
-	public virtual ObjectId GetObjectId() {
-		return missing;
-	}
+	public virtual global::NGit.ObjectId ObjectId => missing;
 }

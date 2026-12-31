@@ -50,9 +50,7 @@ public class TrackingRefUpdate {
 	 *
 	 * @return the name used within the remote repository.
 	 */
-	public virtual string GetRemoteName() {
-		return remoteName;
-	}
+	public virtual string RemoteName => remoteName;
 
 	/*
 	 * Get the name of the local tracking ref.
@@ -61,18 +59,14 @@ public class TrackingRefUpdate {
 	 *
 	 * @return the name used within this local repository.
 	 */
-	public virtual string GetLocalName() {
-		return localName;
-	}
+	public virtual string LocalName => localName;
 
 	/*
 	 * Get the new value the ref will be (or was) updated to.
 	 *
 	 * @return new value. Null if the caller has not configured it.
 	 */
-	public virtual ObjectId GetNewObjectId() {
-		return newObjectId;
-	}
+	public virtual ObjectId NewObjectId => newObjectId;
 
 	/*
 	 * The old value of the ref, prior to the update being attempted.
@@ -84,18 +78,14 @@ public class TrackingRefUpdate {
 	 *
 	 * @return the value of the ref prior to the update being attempted.
 	 */
-	public virtual ObjectId GetOldObjectId() {
-		return oldObjectId;
-	}
+	public virtual ObjectId OldObjectId => oldObjectId;
 
 	/*
 	 * Get the status of this update.
 	 *
 	 * @return the status of the update.
 	 */
-	public virtual RefUpdate.Result GetResult() {
-		return result;
-	}
+	public virtual RefUpdate.Result Result => result;
 
 	internal virtual void SetResult(RefUpdate.Result result) {
 		this.result = result;

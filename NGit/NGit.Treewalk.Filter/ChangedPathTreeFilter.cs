@@ -65,7 +65,7 @@ public class ChangedPathTreeFilter : TreeFilter {
 		// don't apply cpf to root commits
 		// other logic might have overwritten the parentList
 		// to shortcut the walk.
-		if (c.GetParentCount() == 0) {
+		if (c.ParentCount == 0) {
 			return true;
 		}
 		ChangedPathFilter cpf = c.GetChangedPathFilter(rw);
@@ -79,7 +79,7 @@ public class ChangedPathTreeFilter : TreeFilter {
 		if (rawPaths.Stream().AnyMatch(new PredicateLambda<byte[]>((arg0) => cpf.MaybeContains(arg0)))) {
 			return true;
 		}
-		if (c.GetParentCount() == 1) {
+		if (c.ParentCount == 1) {
 			return false;
 		}
 		// only for merge commits
@@ -108,9 +108,7 @@ public class ChangedPathTreeFilter : TreeFilter {
 	 *
 	 * @return the paths this filter matches.
 	 */
-	public virtual List<string> GetPaths() {
-		return paths;
-	}
+	public virtual List<string> Paths => paths;
 
 	/*
 	 * Reset the paths this filter matches to a new array of paths.

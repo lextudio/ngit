@@ -32,13 +32,9 @@ public abstract class BaseConnection : Connection {
 
 	private Writer messageWriter;
 
-	public virtual Map<string, Ref> GetRefsMap() {
-		return advertisedRefs;
-	}
+	public virtual Map<string, Ref> RefsMap => advertisedRefs;
 
-	public Collection<Ref> GetRefs() {
-		return advertisedRefs.Values();
-	}
+	public Collection<Ref> Refs => advertisedRefs.Values();
 
 	public Ref GetRef(string name) {
 		return advertisedRefs.Get(name);
@@ -55,9 +51,7 @@ public abstract class BaseConnection : Connection {
 	 * User agent advertised by the remote server.
 	 * @since 4.0
 	 */
-	public virtual string GetPeerUserAgent() {
-		return peerUserAgent;
-	}
+	public virtual string PeerUserAgent => peerUserAgent;
 
 	/*
 	 * Remember the remote peer's agent.
@@ -106,25 +100,26 @@ public abstract class BaseConnection : Connection {
 	 *
 	 * @return writer to store messages from the remote.
 	 */
-	protected internal virtual Writer GetMessageWriter() {
-		if (messageWriter == null) {
-			SetMessageWriter(new StringWriter());
+	protected internal virtual Writer MessageWriter {
+		get {
+			if (messageWriter == null) {
+				MessageWriter = new StringWriter();
+			}
+			return messageWriter;
 		}
-		return messageWriter;
-	}
-
-	/*
-	 * Set the writer that buffers messages from the remote side.
-	 *
-	 * @param writer
-	 *            the writer that messages will be delivered to. The writer's
-	 *            {@code toString()} method should be overridden to return the
-	 *            complete contents.
-	 */
-	protected internal virtual void SetMessageWriter(Writer writer) {
-		if (messageWriter != null) {
-			throw new System.InvalidOperationException(JGitText.Get().writerAlreadyInitialized);
+		/*
+		 * Set the writer that buffers messages from the remote side.
+		 *
+		 * @param writer
+		 *            the writer that messages will be delivered to. The writer's
+		 *            {@code toString()} method should be overridden to return the
+		 *            complete contents.
+		 */
+		set {
+			if (messageWriter != null) {
+				throw new System.InvalidOperationException(JGitText.Get().writerAlreadyInitialized);
+			}
+			messageWriter = value;
 		}
-		messageWriter = writer;
 	}
 }

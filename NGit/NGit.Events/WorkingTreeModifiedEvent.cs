@@ -54,13 +54,15 @@ public class WorkingTreeModifiedEvent : RepositoryEvent<WorkingTreeModifiedListe
 	 *
 	 * @return the set
 	 */
-	public virtual Collection<string> GetModified() {
-		Collection<string> result = modified;
-		if (result == null) {
-			result = Collections.EmptyList<string>();
-			modified = result;
+	public virtual Collection<string> Modified {
+		get {
+			Collection<string> result = modified;
+			if (result == null) {
+				result = Collections.EmptyList<string>();
+				modified = result;
+			}
+			return result;
 		}
-		return result;
 	}
 
 	/*
@@ -69,18 +71,18 @@ public class WorkingTreeModifiedEvent : RepositoryEvent<WorkingTreeModifiedListe
 	 *
 	 * @return the set
 	 */
-	public virtual Collection<string> GetDeleted() {
-		Collection<string> result = deleted;
-		if (result == null) {
-			result = Collections.EmptyList<string>();
-			deleted = result;
+	public virtual Collection<string> Deleted {
+		get {
+			Collection<string> result = deleted;
+			if (result == null) {
+				result = Collections.EmptyList<string>();
+				deleted = result;
+			}
+			return result;
 		}
-		return result;
 	}
 
-	public override System.Type GetListenerType() {
-		return typeof(WorkingTreeModifiedListener);
-	}
+	public override System.Type ListenerType => typeof(WorkingTreeModifiedListener);
 
 	public override void Dispatch(WorkingTreeModifiedListener listener) {
 		listener.OnWorkingTreeModified(this);

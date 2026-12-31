@@ -25,7 +25,7 @@ public class SignedPushConfig {
 
 	private int certNonceSlopLimit;
 
-	private NonceGenerator nonceGenerator;
+	private global::NGit.Transport.NonceGenerator nonceGenerator;
 
 	/*
 	 * Create a new config with default values disabling push verification.
@@ -34,26 +34,10 @@ public class SignedPushConfig {
 	}
 
 	internal SignedPushConfig(Config cfg) {
-		SetCertNonceSeed(cfg.GetString("receive", null, "certnonceseed"));
+		CertNonceSeed = cfg.GetString("receive", null, "certnonceseed");
 		//$NON-NLS-1$ //$NON-NLS-2$
 		certNonceSlopLimit = cfg.GetInt("receive", "certnonceslop", 0);
 		//$NON-NLS-1$ //$NON-NLS-2$
-	}
-
-	/*
-	 * Set the seed used by the nonce verifier.
-	 * <p>
-	 * Setting this to a non-null value enables push certificate verification
-	 * using the default
-	 * {@link org.eclipse.jgit.transport.HMACSHA1NonceGenerator} implementation,
-	 * if a different implementation was not set using
-	 * {@link #setNonceGenerator(NonceGenerator)}.
-	 *
-	 * @param seed
-	 *            new seed value.
-	 */
-	public virtual void SetCertNonceSeed(string seed) {
-		certNonceSeed = seed;
 	}
 
 	/*
@@ -61,20 +45,25 @@ public class SignedPushConfig {
 	 *
 	 * @return the configured seed.
 	 */
-	public virtual string GetCertNonceSeed() {
-		return certNonceSeed;
-	}
-
-	/*
-	 * Set the nonce slop limit.
-	 * <p>
-	 * Old but valid nonces within this limit will be accepted.
-	 *
-	 * @param limit
-	 *            new limit in seconds.
-	 */
-	public virtual void SetCertNonceSlopLimit(int limit) {
-		certNonceSlopLimit = limit;
+	public virtual string CertNonceSeed {
+		get {
+			return certNonceSeed;
+		}
+		/*
+		 * Set the seed used by the nonce verifier.
+		 * <p>
+		 * Setting this to a non-null value enables push certificate verification
+		 * using the default
+		 * {@link org.eclipse.jgit.transport.HMACSHA1NonceGenerator} implementation,
+		 * if a different implementation was not set using
+		 * {@link #setNonceGenerator(NonceGenerator)}.
+		 *
+		 * @param seed
+		 *            new seed value.
+		 */
+		set {
+			certNonceSeed = value;
+		}
 	}
 
 	/*
@@ -82,24 +71,21 @@ public class SignedPushConfig {
 	 *
 	 * @return the configured nonce slop limit.
 	 */
-	public virtual int GetCertNonceSlopLimit() {
-		return certNonceSlopLimit;
-	}
-
-	/*
-	 * Set the {@link org.eclipse.jgit.transport.NonceGenerator} used for signed
-	 * pushes.
-	 * <p>
-	 * Setting this to a non-null value enables push certificate verification.
-	 * If this method is called, this implementation will be used instead of the
-	 * default {@link org.eclipse.jgit.transport.HMACSHA1NonceGenerator} even if
-	 * {@link #setCertNonceSeed(String)} was called.
-	 *
-	 * @param generator
-	 *            new nonce generator.
-	 */
-	public virtual void SetNonceGenerator(NonceGenerator generator) {
-		nonceGenerator = generator;
+	public virtual int CertNonceSlopLimit {
+		get {
+			return certNonceSlopLimit;
+		}
+		/*
+		 * Set the nonce slop limit.
+		 * <p>
+		 * Old but valid nonces within this limit will be accepted.
+		 *
+		 * @param limit
+		 *            new limit in seconds.
+		 */
+		set {
+			certNonceSlopLimit = value;
+		}
 	}
 
 	/*
@@ -113,13 +99,30 @@ public class SignedPushConfig {
 	 *
 	 * @return the configured nonce generator.
 	 */
-	public virtual NonceGenerator GetNonceGenerator() {
-		if (nonceGenerator != null) {
-			return nonceGenerator;
+	public virtual global::NGit.Transport.NonceGenerator NonceGenerator {
+		get {
+			if (nonceGenerator != null) {
+				return nonceGenerator;
+			}
+			else if (certNonceSeed != null) {
+				return new HMACSHA1NonceGenerator(certNonceSeed);
+			}
+			return null;
 		}
-		else if (certNonceSeed != null) {
-			return new HMACSHA1NonceGenerator(certNonceSeed);
+		/*
+		 * Set the {@link org.eclipse.jgit.transport.NonceGenerator} used for signed
+		 * pushes.
+		 * <p>
+		 * Setting this to a non-null value enables push certificate verification.
+		 * If this method is called, this implementation will be used instead of the
+		 * default {@link org.eclipse.jgit.transport.HMACSHA1NonceGenerator} even if
+		 * {@link #setCertNonceSeed(String)} was called.
+		 *
+		 * @param generator
+		 *            new nonce generator.
+		 */
+		set {
+			nonceGenerator = value;
 		}
-		return null;
 	}
 }

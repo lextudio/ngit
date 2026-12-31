@@ -334,14 +334,14 @@ public class TreeFormatter {
 			}
 		}
 		while (!p.Eof()) {
-			FileMode mode = p.GetEntryFileMode();
+			FileMode mode = p.EntryFileMode;
 			r.Append(mode);
 			r.Append(' ');
-			r.Append(Constants.TypeString(mode.GetObjectType()));
+			r.Append(Constants.TypeString(mode.ObjectType));
 			r.Append(' ');
 			r.Append(p.GetEntryObjectId().Name());
 			r.Append(' ');
-			r.Append(p.GetEntryPathString());
+			r.Append(p.EntryPathString);
 			r.Append('\n');
 			p.Next();
 		}

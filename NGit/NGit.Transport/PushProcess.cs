@@ -91,10 +91,10 @@ internal class PushProcess {
 		this.toPush = new LinkedHashMap<string, RemoteRefUpdate>();
 		this.prePush = prePush;
 		this.@out = @out;
-		this.pushOptions = transport.GetPushOptions();
+		this.pushOptions = transport.PushOptions;
 		foreach (RemoteRefUpdate rru in toPush) {
-			if (this.toPush.Put(rru.GetRemoteName(), rru) != null) {
-				throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRemoteRefUpdateIsIllegal, rru.GetRemoteName()));
+			if (this.toPush.Put(rru.RemoteName, rru) != null) {
+				throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRemoteRefUpdateIsIllegal, rru.RemoteName));
 			}
 		}
 	}
@@ -121,8 +121,8 @@ internal class PushProcess {
 			PushResult res = new PushResult();
 			connection = transport.OpenPush();
 			try {
-				res.SetAdvertisedRefs(transport.GetURI(), connection.GetRefsMap());
-				res.peerUserAgent = connection.GetPeerUserAgent();
+				res.SetAdvertisedRefs(transport.URI, connection.RefsMap);
+				res.peerUserAgent = connection.PeerUserAgent;
 				monitor.EndTask();
 				Map<string, RemoteRefUpdate> expanded = ExpandMatching();
 				toPush.Clear();
@@ -146,7 +146,7 @@ internal class PushProcess {
 					if (prePush != null) {
 						try {
 							prePush.SetRefs(willBeAttempted);
-							prePush.SetDryRun(transport.IsDryRun());
+							prePush.SetDryRun(transport.IsDryRun);
 							prePush.Call();
 						}
 						catch (AbortedByHookException e) {
@@ -157,7 +157,7 @@ internal class PushProcess {
 						}
 					}
 				}
-				if (transport.IsDryRun()) {
+				if (transport.IsDryRun) {
 					ModifyUpdatesForDryRun();
 				}
 				else if (!preprocessed.IsEmpty()) {
@@ -168,11 +168,11 @@ internal class PushProcess {
 				connection.Close();
 				res.AddMessages(connection.GetMessages());
 			}
-			if (!transport.IsDryRun()) {
+			if (!transport.IsDryRun) {
 				UpdateTrackingRefs();
 			}
 			foreach (RemoteRefUpdate rru in toPush.Values()) {
-				TrackingRefUpdate tru = rru.GetTrackingRefUpdate();
+				TrackingRefUpdate tru = rru.TrackingRefUpdate;
 				if (tru != null) {
 					res.Add(tru);
 				}
@@ -185,19 +185,19 @@ internal class PushProcess {
 	}
 
 	private Map<string, RemoteRefUpdate> PrepareRemoteUpdates() {
-		bool atomic = transport.IsPushAtomic();
+		bool atomic = transport.IsPushAtomic;
 		Map<string, RemoteRefUpdate> result = new LinkedHashMap<string, RemoteRefUpdate>();
 		foreach (RemoteRefUpdate rru in toPush.Values()) {
-			Ref advertisedRef = connection.GetRef(rru.GetRemoteName());
+			Ref advertisedRef = connection.GetRef(rru.RemoteName);
 			ObjectId advertisedOld = null;
 			if (advertisedRef != null) {
-				advertisedOld = advertisedRef.GetObjectId();
+				advertisedOld = advertisedRef.ObjectId;
 			}
 			if (advertisedOld == null) {
 				advertisedOld = ObjectId.ZeroId();
 			}
-			if (rru.GetNewObjectId().Equals(advertisedOld)) {
-				if (rru.IsDelete()) {
+			if (rru.NewObjectId.Equals(advertisedOld)) {
+				if (rru.IsDelete) {
 					// ref does exist neither locally nor remotely
 					rru.SetStatus(RemoteRefUpdate.Status.NON_EXISTING);
 				}
@@ -209,33 +209,33 @@ internal class PushProcess {
 			}
 			// caller has explicitly specified expected old object id, while it
 			// has been changed in the mean time - reject
-			if (rru.IsExpectingOldObjectId() && !rru.GetExpectedOldObjectId().Equals(advertisedOld)) {
+			if (rru.IsExpectingOldObjectId && !rru.ExpectedOldObjectId.Equals(advertisedOld)) {
 				rru.SetStatus(RemoteRefUpdate.Status.REJECTED_REMOTE_CHANGED);
 				if (atomic) {
 					return RejectAll();
 				}
 				continue;
 			}
-			if (!rru.IsExpectingOldObjectId()) {
+			if (!rru.IsExpectingOldObjectId) {
 				rru.SetExpectedOldObjectId(advertisedOld);
 			}
 			// create ref (hasn't existed on remote side) and delete ref
 			// are always fast-forward commands, feasible at this level
-			if (advertisedOld.Equals(ObjectId.ZeroId()) || rru.IsDelete()) {
+			if (advertisedOld.Equals(ObjectId.ZeroId()) || rru.IsDelete) {
 				rru.SetFastForward(true);
-				result.Put(rru.GetRemoteName(), rru);
+				result.Put(rru.RemoteName, rru);
 				continue;
 			}
-			bool fastForward = IsFastForward(advertisedOld, rru.GetNewObjectId());
+			bool fastForward = IsFastForward(advertisedOld, rru.NewObjectId);
 			rru.SetFastForward(fastForward);
-			if (!fastForward && !rru.IsForceUpdate()) {
+			if (!fastForward && !rru.IsForceUpdate) {
 				rru.SetStatus(RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD);
 				if (atomic) {
 					return RejectAll();
 				}
 			}
 			else {
-				result.Put(rru.GetRemoteName(), rru);
+				result.Put(rru.RemoteName, rru);
 			}
 		}
 		return result;
@@ -271,7 +271,7 @@ internal class PushProcess {
 			return false;
 		}
 		catch (System.Exception x) when (!Sharpen.Throwables.IsError(x)) {
-			throw new TransportException(transport.GetURI(), MessageFormat.Format(JGitText.Get().readingObjectsFromLocalRepositoryFailed, x.Message), x);
+			throw new TransportException(transport.URI, MessageFormat.Format(JGitText.Get().readingObjectsFromLocalRepositoryFailed, x.Message), x);
 		}
 		return true;
 	}
@@ -289,7 +289,7 @@ internal class PushProcess {
 		Map<string, RemoteRefUpdate> result = new LinkedHashMap<string, RemoteRefUpdate>();
 		bool hadMatch = false;
 		foreach (RemoteRefUpdate update in toPush.Values()) {
-			if (update.IsMatching()) {
+			if (update.IsMatching) {
 				if (hadMatch) {
 					throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRemoteRefUpdateIsIllegal, ":"));
 					//$NON-NLS-1$
@@ -297,8 +297,8 @@ internal class PushProcess {
 				ExpandMatching(result, update);
 				hadMatch = true;
 			}
-			else if (result.Put(update.GetRemoteName(), update) != null) {
-				throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRemoteRefUpdateIsIllegal, update.GetRemoteName()));
+			else if (result.Put(update.RemoteName, update) != null) {
+				throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRemoteRefUpdateIsIllegal, update.RemoteName));
 			}
 		}
 		return result;
@@ -320,34 +320,34 @@ internal class PushProcess {
 	 */
 	private void ExpandMatching(Map<string, RemoteRefUpdate> updates, RemoteRefUpdate match) {
 		try {
-			Map<string, Ref> advertisement = connection.GetRefsMap();
-			Collection<RefSpec> fetchSpecs = match.GetFetchSpecs();
-			bool forceUpdate = match.IsForceUpdate();
-			foreach (Ref local in transport.local.GetRefDatabase().GetRefsByPrefix(Constants.R_HEADS)) {
-				if (local.IsSymbolic()) {
+			Map<string, Ref> advertisement = connection.RefsMap;
+			Collection<RefSpec> fetchSpecs = match.FetchSpecs;
+			bool forceUpdate = match.IsForceUpdate;
+			foreach (Ref local in transport.local.RefDatabase.GetRefsByPrefix(Constants.R_HEADS)) {
+				if (local.IsSymbolic) {
 					continue;
 				}
-				string name = local.GetName();
+				string name = local.Name;
 				Ref advertised = advertisement.Get(name);
-				if (advertised == null || advertised.IsSymbolic()) {
+				if (advertised == null || advertised.IsSymbolic) {
 					continue;
 				}
-				ObjectId oldOid = advertised.GetObjectId();
+				ObjectId oldOid = advertised.ObjectId;
 				if (oldOid == null || ObjectId.ZeroId().Equals(oldOid)) {
 					continue;
 				}
-				ObjectId newOid = local.GetObjectId();
+				ObjectId newOid = local.ObjectId;
 				if (newOid == null || ObjectId.ZeroId().Equals(newOid)) {
 					continue;
 				}
 				RemoteRefUpdate rru = new RemoteRefUpdate(transport.local, name, newOid, name, forceUpdate, Transport.FindTrackingRefName(name, fetchSpecs), oldOid);
-				if (updates.Put(rru.GetRemoteName(), rru) != null) {
-					throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRemoteRefUpdateIsIllegal, rru.GetRemoteName()));
+				if (updates.Put(rru.RemoteName, rru) != null) {
+					throw new TransportException(MessageFormat.Format(JGitText.Get().duplicateRemoteRefUpdateIsIllegal, rru.RemoteName));
 				}
 			}
 		}
 		catch (System.IO.IOException x) {
-			throw new TransportException(transport.GetURI(), MessageFormat.Format(JGitText.Get().readingObjectsFromLocalRepositoryFailed, x.Message), x);
+			throw new TransportException(transport.URI, MessageFormat.Format(JGitText.Get().readingObjectsFromLocalRepositoryFailed, x.Message), x);
 		}
 	}
 
@@ -393,7 +393,5 @@ internal class PushProcess {
 	 * @return pushOptions
 	 * @since 4.5
 	 */
-	public virtual List<string> GetPushOptions() {
-		return pushOptions;
-	}
+	public virtual List<string> PushOptions => pushOptions;
 }

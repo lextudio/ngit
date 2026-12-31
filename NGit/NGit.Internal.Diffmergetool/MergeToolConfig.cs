@@ -66,70 +66,54 @@ public class MergeToolConfig {
 	 *
 	 * @return the default merge tool name (merge.tool)
 	 */
-	public virtual string GetDefaultToolName() {
-		return toolName;
-	}
+	public virtual string DefaultToolName => toolName;
 
 	/*
 	 * Get default GUI tool name
 	 *
 	 * @return the default GUI merge tool name (merge.guitool)
 	 */
-	public virtual string GetDefaultGuiToolName() {
-		return guiToolName;
-	}
+	public virtual string DefaultGuiToolName => guiToolName;
 
 	/*
 	 * Get mergetool.prompt option
 	 *
 	 * @return the merge tool "prompt" option (mergetool.prompt)
 	 */
-	public virtual bool IsPrompt() {
-		return prompt;
-	}
+	public virtual bool IsPrompt => prompt;
 
 	/*
 	 * Get tool "keep backup" option
 	 *
 	 * @return the tool "keep backup" option
 	 */
-	public virtual bool IsKeepBackup() {
-		return keepBackup;
-	}
+	public virtual bool IsKeepBackup => keepBackup;
 
 	/*
 	 * Get tool "keep temporaries" option
 	 *
 	 * @return the tool "keepTemporaries" option
 	 */
-	public virtual bool IsKeepTemporaries() {
-		return keepTemporaries;
-	}
+	public virtual bool IsKeepTemporaries => keepTemporaries;
 
 	/*
 	 * Get the tool "write to temp" option
 	 *
 	 * @return the tool "write to temp" option
 	 */
-	public virtual bool IsWriteToTemp() {
-		return writeToTemp;
-	}
+	public virtual bool IsWriteToTemp => writeToTemp;
 
 	/*
 	 * Get the tools map
 	 *
 	 * @return the tools map
 	 */
-	public virtual Map<string, ExternalMergeTool> GetTools() {
-		return tools;
-	}
+	public virtual Map<string, ExternalMergeTool> Tools => tools;
 
 	/*
 	 * Get tool names
 	 *
 	 * @return the tool names
 	 */
-	public virtual Set<string> GetToolNames() {
-		return tools.KeySet();
-	}
+	public virtual Set<string> ToolNames => tools.KeySet();
 }

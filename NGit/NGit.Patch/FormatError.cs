@@ -64,36 +64,32 @@ public class FormatError {
 	 *
 	 * @return a message describing the error.
 	 */
-	public virtual string GetMessage() {
-		return message;
-	}
+	public virtual string Message => message;
 
 	/*
 	 * Get the byte buffer holding the patch script.
 	 *
 	 * @return the byte buffer holding the patch script.
 	 */
-	public virtual byte[] GetBuffer() {
-		return buf;
-	}
+	public virtual byte[] Buffer => buf;
 
 	/*
 	 * Get byte offset within {@link #getBuffer()} where the error is.
 	 *
 	 * @return byte offset within {@link #getBuffer()} where the error is.
 	 */
-	public virtual int GetOffset() {
-		return offset;
-	}
+	public virtual int Offset => offset;
 
 	/*
 	 * Get line of the patch script the error appears on.
 	 *
 	 * @return line of the patch script the error appears on.
 	 */
-	public virtual string GetLineText() {
-		int eol = RawParseUtils.NextLF(buf, offset);
-		return RawParseUtils.Decode(StandardCharsets.UTF_8, buf, offset, eol);
+	public virtual string LineText {
+		get {
+			int eol = RawParseUtils.NextLF(buf, offset);
+			return RawParseUtils.Decode(StandardCharsets.UTF_8, buf, offset, eol);
+		}
 	}
 
 	public override string ToString() {
@@ -101,15 +97,15 @@ public class FormatError {
 		r.Append(GetSeverity().Name().ToLowerCase(Locale.ROOT));
 		r.Append(": at offset ");
 		//$NON-NLS-1$
-		r.Append(GetOffset());
+		r.Append(Offset);
 		r.Append(": ");
 		//$NON-NLS-1$
-		r.Append(GetMessage());
+		r.Append(Message);
 		r.Append("\n");
 		//$NON-NLS-1$
 		r.Append("  in ");
 		//$NON-NLS-1$
-		r.Append(GetLineText());
+		r.Append(LineText);
 		return r.ToString();
 	}
 }

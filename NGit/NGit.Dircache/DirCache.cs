@@ -66,7 +66,7 @@ public class DirCache {
 		if (cr != 0) {
 			return cr;
 		}
-		return o1.GetStage() - o2.GetStage();
+		return o1.Stage - o2.Stage;
 	});
 
 	internal static int Cmp(DirCacheEntry a, DirCacheEntry b) {
@@ -137,7 +137,7 @@ public class DirCache {
 	 *             library does not support.
 	 */
 	public static DirCache Read(Repository repository) {
-		DirCache c = Read(repository.GetIndexFile(), repository.GetFS());
+		DirCache c = Read(repository.IndexFile, repository.FS);
 		c.repository = repository;
 		return c;
 	}
@@ -236,7 +236,7 @@ public class DirCache {
 	 * @since 2.0
 	 */
 	public static DirCache Lock(Repository repository, IndexChangedListener indexChangedListener) {
-		DirCache c = Lock(repository.GetIndexFile(), repository.GetFS(), indexChangedListener);
+		DirCache c = Lock(repository.IndexFile, repository.FS, indexChangedListener);
 		c.repository = repository;
 		return c;
 	}
@@ -350,9 +350,7 @@ public class DirCache {
 		return new DirCacheEditor(this, entryCnt + 16);
 	}
 
-	internal virtual DirCache.DirCacheVersion GetVersion() {
-		return version;
-	}
+	internal virtual DirCache.DirCacheVersion Version => version;
 
 	internal virtual void Replace(DirCacheEntry[] e, int cnt) {
 		sortedEntries = e;
@@ -410,11 +408,13 @@ public class DirCache {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public virtual bool IsOutdated() {
-		if (liveFile == null || !liveFile.Exists()) {
-			return false;
+	public virtual bool IsOutdated {
+		get {
+			if (liveFile == null || !liveFile.Exists()) {
+				return false;
+			}
+			return snapshot == null || snapshot.IsModified(liveFile);
 		}
-		return snapshot == null || snapshot.IsModified(liveFile);
 	}
 
 	/*
@@ -620,7 +620,7 @@ public class DirCache {
 		if (version == null || version == DirCache.DirCacheVersion.DIRC_VERSION_MINIMUM) {
 			version = DirCache.DirCacheVersion.DIRC_VERSION_MINIMUM;
 			for (int i = 0; i < entryCnt; i++) {
-				if (sortedEntries[i].IsExtended()) {
+				if (sortedEntries[i].IsExtended) {
 					version = DirCache.DirCacheVersion.DIRC_VERSION_EXTENDED;
 					break;
 				}
@@ -630,7 +630,7 @@ public class DirCache {
 		//
 		byte[] tmp = new byte[128];
 		JavaSystem.Arraycopy(SIG_DIRC, 0, tmp, 0, SIG_DIRC.Length);
-		NB.EncodeInt32(tmp, 4, version.GetVersionCode());
+		NB.EncodeInt32(tmp, 4, version.VersionCode);
 		NB.EncodeInt32(tmp, 8, entryCnt);
 		dos.Write(tmp, 0, 12);
 		// Write the individual file entries.
@@ -641,7 +641,7 @@ public class DirCache {
 			// want the timestamp when we're done writing the index,
 			// so we use the current timestamp as a approximation.
 			myLock.CreateCommitSnapshot();
-			snapshot = myLock.GetCommitSnapshot();
+			snapshot = myLock.CommitSnapshot;
 			smudge = snapshot.LastModifiedInstant();
 		}
 		else {
@@ -683,8 +683,8 @@ public class DirCache {
 	private void ReadConfig() {
 		if (version == null && this.repository != null) {
 			DirCache.DirCacheConfig config = repository.GetConfig().Get<DirCache.DirCacheConfig>(new Config.SectionParserLambda<DirCache.DirCacheConfig>((a0_) => new DirCache.DirCacheConfig(a0_)));
-			version = config.GetIndexVersion();
-			skipHash = config.IsSkipHash();
+			version = config.IndexVersion;
+			skipHash = config.IsSkipHash;
 		}
 	}
 
@@ -713,7 +713,7 @@ public class DirCache {
 		if (!tmp.Commit()) {
 			return false;
 		}
-		snapshot = tmp.GetCommitSnapshot();
+		snapshot = tmp.CommitSnapshot;
 		if (indexChangedListener != null && !Arrays.Equals(readIndexChecksum, writeIndexChecksum)) {
 			indexChangedListener.OnIndexChanged(new IndexChangedEvent(true));
 		}
@@ -850,9 +850,7 @@ public class DirCache {
 	 * @return number of entries available.
 	 * @see #getEntry(int)
 	 */
-	public virtual int GetEntryCount() {
-		return entryCnt;
-	}
+	public virtual int EntryCount => entryCnt;
 
 	/*
 	 * Get a specific entry.
@@ -962,7 +960,7 @@ public class DirCache {
 	 */
 	public virtual bool HasUnmergedPaths() {
 		for (int i = 0; i < entryCnt; i++) {
-			if (sortedEntries[i].GetStage() > 0) {
+			if (sortedEntries[i].Stage > 0) {
 				return true;
 			}
 		}
@@ -986,19 +984,19 @@ public class DirCache {
 			walk.SetOperationType(TreeWalk.OperationType.CHECKIN_OP);
 			for (int i = 0; i < entryCnt; i++) {
 				if (sortedEntries[i].IsSmudged()) {
-					paths.Add(sortedEntries[i].GetPathString());
+					paths.Add(sortedEntries[i].PathString);
 				}
 			}
 			if (paths.IsEmpty()) {
 				return;
 			}
-			walk.SetFilter(PathFilterGroup.CreateFromStrings(paths));
+			walk.Filter = PathFilterGroup.CreateFromStrings(paths);
 			DirCacheIterator iIter = new DirCacheIterator(this);
 			FileTreeIterator fIter = new FileTreeIterator(repository);
 			walk.AddTree(iIter);
 			walk.AddTree(fIter);
 			fIter.SetDirCacheIterator(walk, 0);
-			walk.SetRecursive(true);
+			walk.IsRecursive = true;
 			while (walk.Next()) {
 				iIter = walk.GetTree<DirCacheIterator>(0, typeof(DirCacheIterator));
 				if (iIter == null) {
@@ -1008,10 +1006,10 @@ public class DirCache {
 				if (fIter == null) {
 					continue;
 				}
-				DirCacheEntry entry = iIter.GetDirCacheEntry();
+				DirCacheEntry entry = iIter.DirCacheEntry;
 				if (entry.IsSmudged() && iIter.IdEqual(fIter)) {
-					entry.SetLength(fIter.GetEntryLength());
-					entry.SetLastModified(fIter.GetEntryLastModifiedInstant());
+					entry.SetLength(fIter.EntryLength);
+					entry.SetLastModified(fIter.EntryLastModifiedInstant);
 				}
 			}
 		}
@@ -1059,9 +1057,7 @@ public class DirCache {
 		/*
 		 * @return the version code for this version
 		 */
-		public virtual int GetVersionCode() {
-			return version;
-		}
+		public virtual int VersionCode => version;
 
 		public virtual string ToConfigValue() {
 			return Integer.ToString(version);
@@ -1085,7 +1081,7 @@ public class DirCache {
 		 */
 		public static DirCache.DirCacheVersion FromInt(int val) {
 			foreach (DirCache.DirCacheVersion v in Values()) {
-				if (val == v.GetVersionCode()) {
+				if (val == v.VersionCode) {
 					return v;
 				}
 			}
@@ -1104,12 +1100,8 @@ public class DirCache {
 			skipHash = cfg.GetBoolean(ConfigConstants.CONFIG_INDEX_SECTION, ConfigConstants.CONFIG_KEY_SKIPHASH, false);
 		}
 
-		public virtual DirCache.DirCacheVersion GetIndexVersion() {
-			return indexVersion;
-		}
+		public virtual DirCache.DirCacheVersion IndexVersion => indexVersion;
 
-		public virtual bool IsSkipHash() {
-			return skipHash;
-		}
+		public virtual bool IsSkipHash => skipHash;
 	}
 }

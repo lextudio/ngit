@@ -41,8 +41,8 @@ public class GlobalAttributesNode : AttributesNode {
 	 */
 	public virtual AttributesNode Load() {
 		AttributesNode r = new AttributesNode();
-		FS fs = repository.GetFS();
-		string path = repository.GetConfig().Get<CoreConfig>(CoreConfig.KEY).GetAttributesFile();
+		FS fs = repository.FS;
+		string path = repository.GetConfig().Get<CoreConfig>(CoreConfig.KEY).AttributesFile;
 		if (path != null) {
 			File attributesFile;
 			if (path.StartsWithOrdinal("~/")) {
@@ -54,6 +54,6 @@ public class GlobalAttributesNode : AttributesNode {
 			}
 			FileRepository.AttributesNodeProviderImpl.LoadRulesFromFile(r, attributesFile);
 		}
-		return r.GetRules().IsEmpty() ? null : r;
+		return r.Rules.IsEmpty() ? null : r;
 	}
 }

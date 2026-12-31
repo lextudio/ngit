@@ -182,9 +182,7 @@ public sealed class AbbreviatedLongObjectId {
 	 *
 	 * @return true if this ObjectId is actually a complete id.
 	 */
-	public bool IsComplete() {
-		return Length() == Constants.LONG_OBJECT_ID_STRING_LENGTH;
-	}
+	public bool IsComplete => Length() == Constants.LONG_OBJECT_ID_STRING_LENGTH;
 
 	/*
 	 * Convert to LongObjectId
@@ -192,7 +190,7 @@ public sealed class AbbreviatedLongObjectId {
 	 * @return a complete ObjectId; null if {@link #isComplete()} is false.
 	 */
 	public LongObjectId ToLongObjectId() {
-		return IsComplete() ? new LongObjectId(w1, w2, w3, w4) : null;
+		return IsComplete ? new LongObjectId(w1, w2, w3, w4) : null;
 	}
 
 	/*
@@ -290,9 +288,7 @@ public sealed class AbbreviatedLongObjectId {
 	 *
 	 * @return value for a fan-out style map, only valid of length &gt;= 2.
 	 */
-	public int GetFirstByte() {
-		return (int)(w1 >>> 56);
-	}
+	public int FirstByte => (int)(w1 >>> 56);
 
 	private long Mask(long word, long v) {
 		return Mask(nibbles, word, v);

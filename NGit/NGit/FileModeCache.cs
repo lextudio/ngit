@@ -21,7 +21,7 @@ using FileUtils = NGit.Util.FileUtils;
 public class FileModeCache {
 	private readonly FileModeCache.CacheItem root = new FileModeCache.CacheItem(FileMode.TREE);
 
-	private readonly Repository repo;
+	private readonly global::NGit.Repository repo;
 
 	/*
 	 * Creates a new {@link FileModeCache} for a {@link Repository}.
@@ -29,7 +29,7 @@ public class FileModeCache {
 	 * @param repo
 	 *            {@link Repository} this cache is for
 	 */
-	public FileModeCache(Repository repo) {
+	public FileModeCache(global::NGit.Repository repo) {
 		this.repo = repo;
 	}
 
@@ -38,18 +38,14 @@ public class FileModeCache {
 	 *
 	 * @return the {@link Repository} this {@link FileModeCache} was created for
 	 */
-	public virtual Repository GetRepository() {
-		return repo;
-	}
+	public virtual global::NGit.Repository Repository => repo;
 
 	/*
 	 * Obtains the {@link CacheItem} for the working tree root.
 	 *
 	 * @return the {@link CacheItem}
 	 */
-	public virtual FileModeCache.CacheItem GetRoot() {
-		return root;
-	}
+	public virtual FileModeCache.CacheItem Root => root;
 
 	/*
 	 * Ensure that the given parent directory exists, and cache the information
@@ -88,7 +84,7 @@ public class FileModeCache {
 	 *             location
 	 */
 	public virtual FileModeCache.CacheItem SafeCreateDirectory(string gitPath, File dir, bool makeSpace) {
-		FS fs = repo.GetFS();
+		FS fs = repo.FS;
 		int i = gitPath.LastIndexOfOrdinal('/');
 		string parentPath = null;
 		if (i >= 0) {
@@ -96,10 +92,10 @@ public class FileModeCache {
 				FileUtils.Delete(dir);
 			}
 			parentPath = gitPath.SubstringTo(0, i);
-			DeleteSymlinkParent(fs, parentPath, repo.GetWorkTree());
+			DeleteSymlinkParent(fs, parentPath, repo.WorkTree);
 		}
 		FileUtils.Mkdirs(dir, true);
-		FileModeCache.CacheItem cachedParent = GetRoot();
+		FileModeCache.CacheItem cachedParent = Root;
 		if (parentPath != null) {
 			cachedParent = Add(parentPath, FileMode.TREE);
 		}
@@ -113,14 +109,14 @@ public class FileModeCache {
 		string[] parts = gitPath.SplitRegex("/");
 		//$NON-NLS-1$
 		int n = parts.Length;
-		FileModeCache.CacheItem cached = GetRoot();
+		FileModeCache.CacheItem cached = Root;
 		File p = workingTree;
 		for (int i = 0; i < n; i++) {
 			p = new File(p, parts[i]);
 			FileModeCache.CacheItem cachedChild = cached != null ? cached.Child(parts[i]) : null;
 			bool delete = false;
 			if (cachedChild != null) {
-				if (FileMode.SYMLINK.Equals(cachedChild.GetMode())) {
+				if (FileMode.SYMLINK.Equals(cachedChild.Mode)) {
 					delete = true;
 				}
 			}
@@ -179,7 +175,7 @@ public class FileModeCache {
 		//$NON-NLS-1$
 		int n = parts.Length;
 		int i = 0;
-		FileModeCache.CacheItem curr = GetRoot();
+		FileModeCache.CacheItem curr = Root;
 		while (i < n) {
 			FileModeCache.CacheItem next = curr.Child(parts[i]);
 			if (next == null) {
@@ -224,9 +220,7 @@ public class FileModeCache {
 		 *
 		 * @return the {@link FileMode}
 		 */
-		public virtual FileMode GetMode() {
-			return mode;
-		}
+		public virtual FileMode Mode => mode;
 
 		/*
 		 * Retrieves an immediate child of this {@link CacheItem} by name.

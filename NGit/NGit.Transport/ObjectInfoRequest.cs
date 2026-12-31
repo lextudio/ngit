@@ -37,9 +37,7 @@ public sealed class ObjectInfoRequest {
 	 *
 	 * @return object IDs that the client requested.
 	 */
-	public List<ObjectId> GetObjectIDs() {
-		return this.objectIDs;
-	}
+	public List<ObjectId> ObjectIDs => this.objectIDs;
 
 	/*
 	 * Create builder

@@ -47,7 +47,7 @@ public class FsckPackParser : PackParser {
 	 */
 	public FsckPackParser(ObjectDatabase db, ReadableChannel channel) : base(db, Channels.NewInputStream(channel)) {
 		this.channel = channel;
-		SetCheckObjectCollisions(false);
+		CheckObjectCollisions = false;
 		this.crc = new CRC32();
 		this.blockSize = channel.BlockSize() > 0 ? channel.BlockSize() : 65536;
 	}
@@ -75,7 +75,7 @@ public class FsckPackParser : PackParser {
 	}
 
 	protected internal override void OnEndWholeObject(PackedObjectInfo info) {
-		info.SetCRC((int)crc.GetValue());
+		info.CRC = (int)crc.GetValue();
 	}
 
 	protected internal override void OnBeginOfsDelta(long deltaStreamPosition, long baseStreamPosition, long inflatedSize) {
@@ -88,7 +88,7 @@ public class FsckPackParser : PackParser {
 
 	protected internal override PackParser.UnresolvedDelta OnEndDelta() {
 		PackParser.UnresolvedDelta delta = new PackParser.UnresolvedDelta();
-		delta.SetCRC((int)crc.GetValue());
+		delta.CRC = (int)crc.GetValue();
 		return delta;
 	}
 
@@ -101,7 +101,7 @@ public class FsckPackParser : PackParser {
 			base.VerifySafeObject(id, type, data);
 		}
 		catch (CorruptObjectException e) {
-			corruptObjects.Add(new FsckError.CorruptObject(id.ToObjectId(), type, e.GetErrorType()));
+			corruptObjects.Add(new FsckError.CorruptObject(id.ToObjectId(), type, e.ErrorType));
 		}
 	}
 
@@ -120,13 +120,13 @@ public class FsckPackParser : PackParser {
 
 	protected internal override PackParser.ObjectTypeAndSize SeekDatabase(PackedObjectInfo obj, PackParser.ObjectTypeAndSize info) {
 		crc.Reset();
-		offset = obj.GetOffset();
+		offset = obj.Offset;
 		return ReadObjectHeader(info);
 	}
 
 	protected internal override PackParser.ObjectTypeAndSize SeekDatabase(PackParser.UnresolvedDelta delta, PackParser.ObjectTypeAndSize info) {
 		crc.Reset();
-		offset = delta.GetOffset();
+		offset = delta.Offset;
 		return ReadObjectHeader(info);
 	}
 
@@ -186,9 +186,7 @@ public class FsckPackParser : PackParser {
 	 * @return corrupt objects that are reported by
 	 *         {@link org.eclipse.jgit.lib.ObjectChecker}.
 	 */
-	public virtual Set<FsckError.CorruptObject> GetCorruptObjects() {
-		return corruptObjects;
-	}
+	public virtual Set<FsckError.CorruptObject> CorruptObjects => corruptObjects;
 
 	/*
 	 * Verify the existing index file with all objects from the pack.
@@ -200,18 +198,18 @@ public class FsckPackParser : PackParser {
 	 */
 	public virtual void VerifyIndex(PackIndex idx) {
 		global::NGit.ObjectIdOwnerMap<FsckPackParser.ObjFromPack> inPack = new global::NGit.ObjectIdOwnerMap<FsckPackParser.ObjFromPack>();
-		for (int i = 0; i < GetObjectCount(); i++) {
+		for (int i = 0; i < ObjectCount; i++) {
 			PackedObjectInfo entry = GetObject(i);
 			inPack.Add<FsckPackParser.ObjFromPack>(new FsckPackParser.ObjFromPack(entry));
 			long offs = idx.FindOffset(entry);
 			if (offs == -1) {
-				throw new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().missingObject, Integer.ValueOf(entry.GetType()), entry.GetName()), CorruptPackIndexException.ErrorType.MISSING_OBJ);
+				throw new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().missingObject, Integer.ValueOf(entry.Type), entry.GetName()), CorruptPackIndexException.ErrorType.MISSING_OBJ);
 			}
-			else if (offs != entry.GetOffset()) {
+			else if (offs != entry.Offset) {
 				throw new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().mismatchOffset, entry.GetName()), CorruptPackIndexException.ErrorType.MISMATCH_OFFSET);
 			}
 			try {
-				if (idx.HasCRC32Support() && (int)idx.FindCRC32(entry) != entry.GetCRC()) {
+				if (idx.HasCRC32Support() && (int)idx.FindCRC32(entry) != entry.CRC) {
 					throw new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().mismatchCRC, entry.GetName()), CorruptPackIndexException.ErrorType.MISMATCH_CRC);
 				}
 			}

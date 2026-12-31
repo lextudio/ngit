@@ -13,12 +13,12 @@ public interface CheckoutEntry {
 	 *
 	 * @return the name of the branch before checkout
 	 */
-	string GetFromBranch();
+	string FromBranch { get; }
 
 	/*
 	 * Get the name of the branch after checkout
 	 *
 	 * @return the name of the branch after checkout
 	 */
-	string GetToBranch();
+	string ToBranch { get; }
 }

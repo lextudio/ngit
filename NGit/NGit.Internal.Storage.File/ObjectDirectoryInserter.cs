@@ -149,7 +149,7 @@ public class ObjectDirectoryInserter : ObjectInserter {
 			{
 				try {
 					OutputStream @out = fOut;
-					if (config.GetFSyncObjectFiles()) {
+					if (config.FSyncObjectFiles) {
 						@out = Channels.NewOutputStream(fOut.GetChannel());
 					}
 					DeflaterOutputStream cOut = Compress(@out);
@@ -168,7 +168,7 @@ public class ObjectDirectoryInserter : ObjectInserter {
 					cOut.Finish();
 				}
 				finally {
-					if (config.GetFSyncObjectFiles()) {
+					if (config.FSyncObjectFiles) {
 						fOut.GetChannel().Force(true);
 					}
 				}
@@ -191,7 +191,7 @@ public class ObjectDirectoryInserter : ObjectInserter {
 			{
 				try {
 					OutputStream @out = fOut;
-					if (config.GetFSyncObjectFiles()) {
+					if (config.FSyncObjectFiles) {
 						@out = Channels.NewOutputStream(fOut.GetChannel());
 					}
 					DeflaterOutputStream cOut = Compress(@out);
@@ -200,7 +200,7 @@ public class ObjectDirectoryInserter : ObjectInserter {
 					cOut.Finish();
 				}
 				finally {
-					if (config.GetFSyncObjectFiles()) {
+					if (config.FSyncObjectFiles) {
 						fOut.GetChannel().Force(true);
 					}
 				}
@@ -223,13 +223,13 @@ public class ObjectDirectoryInserter : ObjectInserter {
 	}
 
 	internal virtual File NewTempFile() {
-		return File.CreateTempFile("noz", null, db.GetDirectory());
+		return File.CreateTempFile("noz", null, db.Directory);
 		//$NON-NLS-1$
 	}
 
 	internal virtual DeflaterOutputStream Compress(OutputStream @out) {
 		if (deflate == null) {
-			deflate = new Deflater(config.GetCompression());
+			deflate = new Deflater(config.Compression);
 		}
 		else {
 			deflate.Reset();

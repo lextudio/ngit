@@ -170,11 +170,13 @@ public class BinaryDeltaInputStream : InputStream {
 	 * @throws IOException
 	 *             if the size cannot be determined from {@code delta}
 	 */
-	public virtual long GetExpectedResultSize() {
-		if (baseOffset < 0) {
-			Initialize();
+	public virtual long ExpectedResultSize {
+		get {
+			if (baseOffset < 0) {
+				Initialize();
+			}
+			return resultLength;
 		}
-		return resultLength;
 	}
 
 	/*

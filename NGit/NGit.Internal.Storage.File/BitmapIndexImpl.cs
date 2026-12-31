@@ -15,7 +15,6 @@ using BitmapIndex = NGit.BitmapIndex;
 using BitmapObject = NGit.BitmapObject;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
-using ObjectId = NGit.ObjectId;
 
 /*
  * A compressed bitmap representation of the entire object graph.
@@ -23,7 +22,7 @@ using ObjectId = NGit.ObjectId;
 public class BitmapIndexImpl : BitmapIndex {
 	private const int EXTRA_BITS = 10 * 1024;
 
-	internal readonly PackBitmapIndex packIndex;
+	internal readonly global::NGit.Internal.Storage.File.PackBitmapIndex packIndex;
 
 	internal readonly BitmapIndexImpl.MutableBitmapIndex mutableIndex;
 
@@ -37,15 +36,13 @@ public class BitmapIndexImpl : BitmapIndex {
 	 * @param packIndex
 	 *            the bitmap index for the pack.
 	 */
-	public BitmapIndexImpl(PackBitmapIndex packIndex) {
+	public BitmapIndexImpl(global::NGit.Internal.Storage.File.PackBitmapIndex packIndex) {
 		this.packIndex = packIndex;
 		mutableIndex = new BitmapIndexImpl.MutableBitmapIndex();
 		indexObjectCount = packIndex.GetObjectCount();
 	}
 
-	internal virtual PackBitmapIndex GetPackBitmapIndex() {
-		return packIndex;
-	}
+	internal virtual global::NGit.Internal.Storage.File.PackBitmapIndex PackBitmapIndex => packIndex;
 
 	public virtual BitmapIndexImpl.CompressedBitmap GetBitmap(AnyObjectId objectId) {
 		EWAHCompressedBitmap compressed = packIndex.GetBitmap(objectId);
@@ -124,7 +121,7 @@ public class BitmapIndexImpl : BitmapIndex {
 			if (toRemoveCompressed != null) {
 				AndNot(toRemoveCompressed);
 			}
-			return inflatingBitmap.GetBitmap();
+			return inflatingBitmap.Bitmap;
 		}
 
 		/* In-place or operation */
@@ -184,7 +181,7 @@ public class BitmapIndexImpl : BitmapIndex {
 		}
 	}
 
-	public sealed class CompressedBitmapBuilder : BitmapIndex.BitmapBuilder {
+	public sealed class CompressedBitmapBuilder : global::NGit.BitmapIndex.BitmapBuilder {
 		internal BitmapIndexImpl.ComboBitset bitset;
 
 		internal readonly BitmapIndexImpl bitmapIndex;
@@ -199,7 +196,7 @@ public class BitmapIndexImpl : BitmapIndex {
 			return 0 <= position && bitset.Contains(position);
 		}
 
-		public BitmapIndex.BitmapBuilder AddObject(AnyObjectId objectId, int type) {
+		public global::NGit.BitmapIndex.BitmapBuilder AddObject(AnyObjectId objectId, int type) {
 			bitset.Set(bitmapIndex.FindOrInsert(objectId, type));
 			return this;
 		}
@@ -211,17 +208,17 @@ public class BitmapIndexImpl : BitmapIndex {
 			}
 		}
 
-		public BitmapIndexImpl.CompressedBitmapBuilder Or(BitmapIndex.Bitmap other) {
+		public BitmapIndexImpl.CompressedBitmapBuilder Or(global::NGit.BitmapIndex.Bitmap other) {
 			bitset.Or(EwahBitmap(other));
 			return this;
 		}
 
-		public BitmapIndexImpl.CompressedBitmapBuilder AndNot(BitmapIndex.Bitmap other) {
+		public BitmapIndexImpl.CompressedBitmapBuilder AndNot(global::NGit.BitmapIndex.Bitmap other) {
 			bitset.AndNot(EwahBitmap(other));
 			return this;
 		}
 
-		public BitmapIndexImpl.CompressedBitmapBuilder Xor(BitmapIndex.Bitmap other) {
+		public BitmapIndexImpl.CompressedBitmapBuilder Xor(global::NGit.BitmapIndex.Bitmap other) {
 			bitset.Xor(EwahBitmap(other));
 			return this;
 		}
@@ -239,7 +236,7 @@ public class BitmapIndexImpl : BitmapIndex {
 			return bitset.Combine().Cardinality();
 		}
 
-		public bool RemoveAllOrNone(PackBitmapIndex index) {
+		public bool RemoveAllOrNone(global::NGit.Internal.Storage.File.PackBitmapIndex index) {
 			if (!bitmapIndex.packIndex.Equals(index)) {
 				return false;
 			}
@@ -252,15 +249,13 @@ public class BitmapIndexImpl : BitmapIndex {
 			return true;
 		}
 
-		public BitmapIndexImpl GetBitmapIndex() {
-			return bitmapIndex;
-		}
+		public BitmapIndexImpl BitmapIndex => bitmapIndex;
 
 		public EWAHCompressedBitmap RetrieveCompressed() {
 			return Build().RetrieveCompressed();
 		}
 
-		internal EWAHCompressedBitmap EwahBitmap(BitmapIndex.Bitmap other) {
+		internal EWAHCompressedBitmap EwahBitmap(global::NGit.BitmapIndex.Bitmap other) {
 			if (other is BitmapIndexImpl.CompressedBitmap) {
 				BitmapIndexImpl.CompressedBitmap b = (BitmapIndexImpl.CompressedBitmap)other;
 				if (b.bitmapIndex != bitmapIndex) {
@@ -278,35 +273,33 @@ public class BitmapIndexImpl : BitmapIndex {
 			throw new System.ArgumentException();
 		}
 
-		BitmapIndex.BitmapBuilder BitmapIndex.BitmapBuilder.AndNot(BitmapIndex.Bitmap a0) {
+		global::NGit.BitmapIndex.BitmapBuilder global::NGit.BitmapIndex.BitmapBuilder.AndNot(global::NGit.BitmapIndex.Bitmap a0) {
 			return AndNot(a0);
 		}
 
-		BitmapIndex.Bitmap BitmapIndex.BitmapBuilder.Build() {
+		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.BitmapBuilder.Build() {
 			return Build();
 		}
 
-		BitmapIndex BitmapIndex.BitmapBuilder.GetBitmapIndex() {
-			return GetBitmapIndex();
-		}
+		global::NGit.BitmapIndex global::NGit.BitmapIndex.BitmapBuilder.BitmapIndex => BitmapIndex;
 
-		BitmapIndex.BitmapBuilder BitmapIndex.BitmapBuilder.Or(BitmapIndex.Bitmap a0) {
+		global::NGit.BitmapIndex.BitmapBuilder global::NGit.BitmapIndex.BitmapBuilder.Or(global::NGit.BitmapIndex.Bitmap a0) {
 			return Or(a0);
 		}
 
-		BitmapIndex.BitmapBuilder BitmapIndex.BitmapBuilder.Xor(BitmapIndex.Bitmap a0) {
+		global::NGit.BitmapIndex.BitmapBuilder global::NGit.BitmapIndex.BitmapBuilder.Xor(global::NGit.BitmapIndex.Bitmap a0) {
 			return Xor(a0);
 		}
 
-		BitmapIndex.Bitmap BitmapIndex.Bitmap.AndNot(BitmapIndex.Bitmap a0) {
+		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.Bitmap.AndNot(global::NGit.BitmapIndex.Bitmap a0) {
 			return AndNot(a0);
 		}
 
-		BitmapIndex.Bitmap BitmapIndex.Bitmap.Or(BitmapIndex.Bitmap a0) {
+		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.Bitmap.Or(global::NGit.BitmapIndex.Bitmap a0) {
 			return Or(a0);
 		}
 
-		BitmapIndex.Bitmap BitmapIndex.Bitmap.Xor(BitmapIndex.Bitmap a0) {
+		global::NGit.BitmapIndex.Bitmap global::NGit.BitmapIndex.Bitmap.Xor(global::NGit.BitmapIndex.Bitmap a0) {
 			return Xor(a0);
 		}
 	}
@@ -523,17 +516,13 @@ public class BitmapIndexImpl : BitmapIndex {
 	}
 
 	internal sealed class BitmapObjectImpl : BitmapObject {
-		internal ObjectId objectId;
+		internal global::NGit.ObjectId objectId;
 
 		internal int type;
 
-		public override ObjectId GetObjectId() {
-			return objectId;
-		}
+		public override global::NGit.ObjectId ObjectId => objectId;
 
-		public override int GetType() {
-			return type;
-		}
+		public override int Type => type;
 	}
 
 	internal static EWAHCompressedBitmap Ones(int sizeInBits) {

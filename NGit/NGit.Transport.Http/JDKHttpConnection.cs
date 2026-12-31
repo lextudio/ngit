@@ -38,7 +38,7 @@ public class JDKHttpConnection : HttpConnection {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	protected internal JDKHttpConnection(URL url) {
+	protected internal JDKHttpConnection(global::Sharpen.URL url) {
 		this.wrappedUrlConnection = (HttpURLConnection)url.OpenConnection();
 	}
 
@@ -54,32 +54,29 @@ public class JDKHttpConnection : HttpConnection {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	protected internal JDKHttpConnection(URL url, Proxy proxy) {
+	protected internal JDKHttpConnection(global::Sharpen.URL url, Proxy proxy) {
 		this.wrappedUrlConnection = (HttpURLConnection)url.OpenConnection(proxy);
 	}
 
-	public virtual int GetResponseCode() {
-		return wrappedUrlConnection.GetResponseCode();
-	}
+	public virtual int ResponseCode => wrappedUrlConnection.GetResponseCode();
 
-	public virtual URL GetURL() {
-		return wrappedUrlConnection.GetURL();
-	}
+	public virtual global::Sharpen.URL URL => wrappedUrlConnection.GetURL();
 
-	public virtual string GetResponseMessage() {
-		return wrappedUrlConnection.GetResponseMessage();
-	}
+	public virtual string ResponseMessage => wrappedUrlConnection.GetResponseMessage();
 
-	public virtual Map<string, List<string>> GetHeaderFields() {
-		return wrappedUrlConnection.GetHeaderFields();
-	}
+	public virtual Map<string, List<string>> HeaderFields => wrappedUrlConnection.GetHeaderFields();
 
 	public virtual void SetRequestProperty(string key, string value) {
 		wrappedUrlConnection.SetRequestProperty(key, value);
 	}
 
-	public virtual void SetRequestMethod(string method) {
-		wrappedUrlConnection.SetRequestMethod(method);
+	public virtual string RequestMethod {
+		get {
+			return wrappedUrlConnection.GetRequestMethod();
+		}
+		set {
+			wrappedUrlConnection.SetRequestMethod(value);
+		}
 	}
 
 	public virtual void SetUseCaches(bool usecaches) {
@@ -94,13 +91,9 @@ public class JDKHttpConnection : HttpConnection {
 		wrappedUrlConnection.SetReadTimeout(timeout);
 	}
 
-	public virtual string GetContentType() {
-		return wrappedUrlConnection.GetContentType();
-	}
+	public virtual string ContentType => wrappedUrlConnection.GetContentType();
 
-	public virtual InputStream GetInputStream() {
-		return wrappedUrlConnection.GetInputStream();
-	}
+	public virtual global::Sharpen.InputStream InputStream => wrappedUrlConnection.GetInputStream();
 
 	public virtual string GetHeaderField(string name) {
 		return wrappedUrlConnection.GetHeaderField(name);
@@ -118,9 +111,7 @@ public class JDKHttpConnection : HttpConnection {
 		return fields;
 	}
 
-	public virtual int GetContentLength() {
-		return wrappedUrlConnection.GetContentLength();
-	}
+	public virtual int ContentLength => wrappedUrlConnection.GetContentLength();
 
 	public virtual void SetInstanceFollowRedirects(bool followRedirects) {
 		wrappedUrlConnection.SetInstanceFollowRedirects(followRedirects);
@@ -134,16 +125,10 @@ public class JDKHttpConnection : HttpConnection {
 		wrappedUrlConnection.SetFixedLengthStreamingMode(contentLength);
 	}
 
-	public virtual OutputStream GetOutputStream() {
-		return wrappedUrlConnection.GetOutputStream();
-	}
+	public virtual global::Sharpen.OutputStream OutputStream => wrappedUrlConnection.GetOutputStream();
 
 	public virtual void SetChunkedStreamingMode(int chunklen) {
 		wrappedUrlConnection.SetChunkedStreamingMode(chunklen);
-	}
-
-	public virtual string GetRequestMethod() {
-		return wrappedUrlConnection.GetRequestMethod();
 	}
 
 	public virtual bool UsingProxy() {

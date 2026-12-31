@@ -62,9 +62,7 @@ public class CheckoutLimiter {
 		 *
 		 * @return the configured byte or file-count limit
 		 */
-		public virtual long GetLimit() {
-			return limit;
-		}
+		public virtual long Limit => limit;
 
 		internal static string FormatMessage(CheckoutLimiter.CheckoutLimitExceededException.Reason reason, long limit) {
 			switch (reason.Ordinal()) {
@@ -103,7 +101,7 @@ public class CheckoutLimiter {
 	 */
 	public static CheckoutLimiter Create(CheckoutLimits limits) {
 		Objects.RequireNonNull<CheckoutLimits>(limits);
-		return limits.IsUnlimited() ? NOOP : new CheckoutLimiter(limits);
+		return limits.IsUnlimited ? NOOP : new CheckoutLimiter(limits);
 	}
 
 	/*

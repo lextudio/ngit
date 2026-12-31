@@ -39,7 +39,6 @@ namespace NGit.Api;
 
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
-using Repository = NGit.Repository;
 
 /*
  * Common superclass of all commands in the package {@code org.eclipse.jgit.api}
@@ -64,7 +63,7 @@ using Repository = NGit.Repository;
  */
 public abstract class GitCommand<T> : Callable<T> {
 	/* The repository this command is working with */
-	protected internal readonly Repository repo;
+	protected internal readonly global::NGit.Repository repo;
 
 	/*
 	 * a state which tells whether it is allowed to call {@link #call()} on this
@@ -79,7 +78,7 @@ public abstract class GitCommand<T> : Callable<T> {
 	 *            the {@link org.eclipse.jgit.lib.Repository} this command
 	 *            should interact with
 	 */
-	protected internal GitCommand(Repository repo) {
+	protected internal GitCommand(global::NGit.Repository repo) {
 		this.repo = repo;
 	}
 
@@ -89,9 +88,7 @@ public abstract class GitCommand<T> : Callable<T> {
 	 * @return the {@link org.eclipse.jgit.lib.Repository} this command is
 	 *         interacting with
 	 */
-	public virtual Repository GetRepository() {
-		return repo;
-	}
+	public virtual global::NGit.Repository Repository => repo;
 
 	/*
 	 * Set's the state which tells whether it is allowed to call {@link #call()}

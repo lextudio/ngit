@@ -48,7 +48,7 @@ public class PreDefinedMergeTool : UserDefinedMergeTool {
 	 *            the command line merge tool
 	 *
 	 */
-	public PreDefinedMergeTool(CommandLineMergeTool tool) : this(tool.Name(), tool.GetPath(), tool.GetParameters(true), tool.GetParameters(false), tool.IsExitCodeTrustable() ? BooleanTriState.TRUE : BooleanTriState.FALSE) {
+	public PreDefinedMergeTool(CommandLineMergeTool tool) : this(tool.Name(), tool.Path, tool.GetParameters(true), tool.GetParameters(false), tool.IsExitCodeTrustable ? BooleanTriState.TRUE : BooleanTriState.FALSE) {
 	}
 
 	/*
@@ -62,9 +62,7 @@ public class PreDefinedMergeTool : UserDefinedMergeTool {
 	/*
 	 * @return the tool command (with base present)
 	 */
-	public override string GetCommand() {
-		return GetCommand(true);
-	}
+	public override string Command => GetCommand(true);
 
 	/*
 	 * @param withBase
@@ -73,6 +71,6 @@ public class PreDefinedMergeTool : UserDefinedMergeTool {
 	 * @return the tool command
 	 */
 	public override string GetCommand(bool withBase) {
-		return ExternalToolUtils.QuotePath(GetPath()) + " " + (withBase ? base.GetCommand() : parametersWithoutBase);
+		return ExternalToolUtils.QuotePath(Path) + " " + (withBase ? base.Command : parametersWithoutBase);
 	}
 }

@@ -108,13 +108,13 @@ public class IgnoreNode {
 				}
 				catch (InvalidPatternException e) {
 					if (sourceName != null) {
-						LOG.Error(MessageFormat.Format(JGitText.Get().badIgnorePatternFull, sourceName, Integer.ToString(lineNumber), e.GetPattern(), e.Message), e);
+						LOG.Error(MessageFormat.Format(JGitText.Get().badIgnorePatternFull, sourceName, Integer.ToString(lineNumber), e.Pattern, e.Message), e);
 					}
 					else {
-						LOG.Error(MessageFormat.Format(JGitText.Get().badIgnorePattern, e.GetPattern()), e);
+						LOG.Error(MessageFormat.Format(JGitText.Get().badIgnorePattern, e.Pattern), e);
 					}
 				}
-				if (!rule.IsEmpty()) {
+				if (!rule.IsEmpty) {
 					rules.Add(rule);
 				}
 			}
@@ -131,9 +131,7 @@ public class IgnoreNode {
 	 *
 	 * @return list of all ignore rules held by this node
 	 */
-	public virtual List<FastIgnoreRule> GetRules() {
-		return Collections.UnmodifiableList<FastIgnoreRule>(rules);
-	}
+	public virtual List<FastIgnoreRule> Rules => Collections.UnmodifiableList<FastIgnoreRule>(rules);
 
 	/*
 	 * Determine if an entry path matches an ignore rule.
@@ -174,7 +172,7 @@ public class IgnoreNode {
 		for (int i = rules.Size() - 1; i > -1; i--) {
 			FastIgnoreRule rule = rules.Get(i);
 			if (rule.IsMatch(entryPath, isDirectory, true)) {
-				return Boolean.ValueOf(rule.GetResult());
+				return Boolean.ValueOf(rule.Result);
 			}
 		}
 		return null;

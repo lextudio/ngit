@@ -43,27 +43,21 @@ public class AuthenticationChallenge {
 	 *
 	 * @return the mechanism name
 	 */
-	public virtual string GetMechanism() {
-		return mechanism;
-	}
+	public virtual string Mechanism => mechanism;
 
 	/*
 	 * Retrieves the token of the challenge, if any.
 	 *
 	 * @return the token, or {@code null} if there is none.
 	 */
-	public virtual string GetToken() {
-		return token;
-	}
+	public virtual string Token => token;
 
 	/*
 	 * Retrieves the arguments of the challenge.
 	 *
 	 * @return a possibly empty map of the key=value arguments of the challenge
 	 */
-	public virtual Map<string, string> GetArguments() {
-		return arguments == null ? Collections.EmptyMap<string, string>() : arguments;
-	}
+	public virtual Map<string, string> Arguments => arguments == null ? Collections.EmptyMap<string, string>() : arguments;
 
 	internal virtual void AddArgument(string key, string value) {
 		if (arguments == null) {

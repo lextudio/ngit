@@ -107,9 +107,7 @@ public class GpgConfig {
 	 *
 	 * @return the {@link org.eclipse.jgit.lib.GpgConfig.GpgFormat}
 	 */
-	public virtual GpgConfig.GpgFormat GetKeyFormat() {
-		return keyFormat;
-	}
+	public virtual GpgConfig.GpgFormat KeyFormat => keyFormat;
 
 	/*
 	 * Retrieves the value of the configured GPG program to use, as defined by
@@ -119,27 +117,21 @@ public class GpgConfig {
 	 * @return the program string configured, or {@code null} if none
 	 * @since 5.11
 	 */
-	public virtual string GetProgram() {
-		return program;
-	}
+	public virtual string Program => program;
 
 	/*
 	 * Retrieves the config value of user.signingKey.
 	 *
 	 * @return the value of user.signingKey (may be <code>null</code>)
 	 */
-	public virtual string GetSigningKey() {
-		return signingKey;
-	}
+	public virtual string SigningKey => signingKey;
 
 	/*
 	 * Retrieves the config value of commit.gpgSign.
 	 *
 	 * @return the value of commit.gpgSign (defaults to <code>false</code>)
 	 */
-	public virtual bool IsSignCommits() {
-		return signCommits;
-	}
+	public virtual bool IsSignCommits => signCommits;
 
 	/*
 	 * Retrieves the value of git config {@code tag.gpgSign}.
@@ -148,9 +140,7 @@ public class GpgConfig {
 	 *
 	 * @since 5.11
 	 */
-	public virtual bool IsSignAllTags() {
-		return signAllTags;
-	}
+	public virtual bool IsSignAllTags => signAllTags;
 
 	/*
 	 * Retrieves the value of git config {@code tag.forceSignAnnotated}.
@@ -160,9 +150,7 @@ public class GpgConfig {
 	 *
 	 * @since 5.11
 	 */
-	public virtual bool IsSignAnnotated() {
-		return forceAnnotated;
-	}
+	public virtual bool IsSignAnnotated => forceAnnotated;
 
 	/*
 	 * Retrieves the value of git config {@code gpg.ssh.defaultKeyCommand}.
@@ -171,9 +159,7 @@ public class GpgConfig {
 	 *
 	 * @since 7.1
 	 */
-	public virtual string GetSshDefaultKeyCommand() {
-		return sshDefaultKeyCommand;
-	}
+	public virtual string SshDefaultKeyCommand => sshDefaultKeyCommand;
 
 	/*
 	 * Retrieves the value of git config {@code gpg.ssh.allowedSignersFile}.
@@ -182,9 +168,7 @@ public class GpgConfig {
 	 *
 	 * @since 7.1
 	 */
-	public virtual string GetSshAllowedSignersFile() {
-		return sshAllowedSignersFile;
-	}
+	public virtual string SshAllowedSignersFile => sshAllowedSignersFile;
 
 	/*
 	 * Retrieves the value of git config {@code gpg.ssh.revocationFile}.
@@ -193,7 +177,5 @@ public class GpgConfig {
 	 *
 	 * @since 7.1
 	 */
-	public virtual string GetSshRevocationFile() {
-		return sshRevocationFile;
-	}
+	public virtual string SshRevocationFile => sshRevocationFile;
 }

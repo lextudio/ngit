@@ -82,7 +82,7 @@ public class NetRCCredentialsProvider : CredentialsProvider {
 	}
 
 	public override bool Get(URIish uri, params CredentialItem[] items) {
-		NetRC.NetRCEntry cc = netrc.GetEntry(uri.GetHost());
+		NetRC.NetRCEntry cc = netrc.GetEntry(uri.Host);
 		if (cc == null) {
 			return false;
 		}
@@ -96,19 +96,17 @@ public class NetRCCredentialsProvider : CredentialsProvider {
 				continue;
 			}
 			if (i is CredentialItem.StringType) {
-				if (i.GetPromptText().Equals("Password: ")) {
+				if (i.PromptText.Equals("Password: ")) {
 					//$NON-NLS-1$
 					((CredentialItem.StringType)i).SetValue(Strings.New(cc.password));
 					continue;
 				}
 			}
-			throw new UnsupportedCredentialItem(uri, i.GetType().GetName() + ":" + i.GetPromptText());
+			throw new UnsupportedCredentialItem(uri, i.GetType().GetName() + ":" + i.PromptText);
 			//$NON-NLS-1$
 		}
 		return !CredentialsProvider.IsAnyNull(items);
 	}
 
-	public override bool IsInteractive() {
-		return false;
-	}
+	public override bool IsInteractive => false;
 }

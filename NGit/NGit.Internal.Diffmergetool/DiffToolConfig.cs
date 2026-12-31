@@ -58,52 +58,40 @@ public class DiffToolConfig {
 	 *
 	 * @return the default diff tool name (diff.tool)
 	 */
-	public virtual string GetDefaultToolName() {
-		return toolName;
-	}
+	public virtual string DefaultToolName => toolName;
 
 	/*
 	 * Get default GUI tool name
 	 *
 	 * @return the default GUI diff tool name (diff.guitool)
 	 */
-	public virtual string GetDefaultGuiToolName() {
-		return guiToolName;
-	}
+	public virtual string DefaultGuiToolName => guiToolName;
 
 	/*
 	 * Get difftool.prompt option
 	 *
 	 * @return the diff tool "prompt" option (difftool.prompt)
 	 */
-	public virtual bool IsPrompt() {
-		return prompt;
-	}
+	public virtual bool IsPrompt => prompt;
 
 	/*
 	 * Get difftool.trustExitCode option
 	 *
 	 * @return the diff tool "trust exit code" option (difftool.trustExitCode)
 	 */
-	public virtual bool IsTrustExitCode() {
-		return trustExitCode == BooleanTriState.TRUE;
-	}
+	public virtual bool IsTrustExitCode => trustExitCode == BooleanTriState.TRUE;
 
 	/*
 	 * Get tools map
 	 *
 	 * @return the tools map
 	 */
-	public virtual Map<string, ExternalDiffTool> GetTools() {
-		return tools;
-	}
+	public virtual Map<string, ExternalDiffTool> Tools => tools;
 
 	/*
 	 * Get tool names
 	 *
 	 * @return the tool names
 	 */
-	public virtual Set<string> GetToolNames() {
-		return tools.KeySet();
-	}
+	public virtual Set<string> ToolNames => tools.KeySet();
 }

@@ -22,9 +22,9 @@ using ProgressMonitor = NGit.ProgressMonitor;
 using RevTree = NGit.Revwalk.RevTree;
 
 internal class BaseSearch {
-	private static readonly int M_BLOB = FileMode.REGULAR_FILE.GetBits();
+	private static readonly int M_BLOB = FileMode.REGULAR_FILE.Bits;
 
-	private static readonly int M_TREE = FileMode.TREE.GetBits();
+	private static readonly int M_TREE = FileMode.TREE.Bits;
 
 	private readonly ProgressMonitor progress;
 
@@ -86,13 +86,13 @@ internal class BaseSearch {
 					goto CHECK_BASE_continue;
 				}
 				if (end == pathLen) {
-					if (parser.GetEntryFileMode().GetObjectType() == objectType) {
+					if (parser.EntryFileMode.ObjectType == objectType) {
 						idBuf.FromRaw(parser.IdBuffer(), parser.IdOffset());
 						Add(idBuf, objectType, pathHash);
 					}
 					goto CHECK_BASE_continue;
 				}
-				if (!FileMode.TREE.Equals(parser.GetEntryRawMode())) {
+				if (!FileMode.TREE.Equals(parser.EntryRawMode)) {
 					goto CHECK_BASE_continue;
 				}
 				ptr = end + 1;
@@ -126,7 +126,7 @@ internal class BaseSearch {
 	private void Add(AnyObjectId id, int objectType, int pathHash) {
 		ObjectToPack obj = new ObjectToPack(id, objectType);
 		obj.SetEdge();
-		obj.SetPathHash(pathHash);
+		obj.PathHash = pathHash;
 		if (objectsMap.AddIfAbsent<ObjectToPack>(obj) == obj) {
 			edgeObjects.Add(obj);
 			progress.Update(1);

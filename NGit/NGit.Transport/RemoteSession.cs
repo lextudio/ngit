@@ -46,9 +46,7 @@ public interface RemoteSession {
 	 * @return the {@link FtpChannel}
 	 * @since 5.2
 	 */
-	FtpChannel GetFtpChannel() {
-		return null;
-	}
+	global::NGit.Transport.FtpChannel FtpChannel => null;
 
 	/*
 	 * Disconnects the remote session.

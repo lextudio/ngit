@@ -149,14 +149,14 @@ public sealed class RevWalkUtils {
 	 */
 	public static List<Ref> FindBranchesReachableFrom(RevCommit commit, RevWalk revWalk, Collection<Ref> refs, ProgressMonitor monitor) {
 		// Make sure commit is from the same RevWalk
-		commit = revWalk.ParseCommit(commit.GetId());
+		commit = revWalk.ParseCommit(commit.Id);
 		revWalk.Reset();
 		List<Ref> filteredRefs = new ArrayList<Ref>();
 		monitor.BeginTask(JGitText.Get().searchForReachableBranches, refs.Size());
 		int SKEW = 24 * 3600;
 		// one day clock skew
 		foreach (Ref @ref in refs) {
-			RevObject maybehead = revWalk.ParseAny(@ref.GetObjectId());
+			RevObject maybehead = revWalk.ParseAny(@ref.ObjectId);
 			if (!(maybehead is RevCommit)) {
 				continue;
 			}
@@ -164,7 +164,7 @@ public sealed class RevWalkUtils {
 			// if commit is in the ref branch, then the tip of ref should be
 			// newer than the commit we are looking for. Allow for a large
 			// clock skew.
-			if (headCommit.GetCommitTime() + SKEW < commit.GetCommitTime()) {
+			if (headCommit.CommitTime + SKEW < commit.CommitTime) {
 				continue;
 			}
 			filteredRefs.Add(@ref);

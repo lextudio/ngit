@@ -10,14 +10,13 @@
 namespace NGit.Errors;
 
 using Sharpen;
-using DirCacheEntry = NGit.Dircache.DirCacheEntry;
 using JGitText = NGit.Internal.JGitText;
 
 /*
  * Indicates one or more paths in a DirCache have non-zero stages present.
  */
 public class UnmergedPathException : System.IO.IOException {
-	private readonly DirCacheEntry entry;
+	private readonly global::NGit.Dircache.DirCacheEntry entry;
 
 	/*
 	 * Create a new unmerged path exception.
@@ -25,7 +24,7 @@ public class UnmergedPathException : System.IO.IOException {
 	 * @param dce
 	 *            the first non-zero stage of the unmerged path.
 	 */
-	public UnmergedPathException(DirCacheEntry dce) : base(MessageFormat.Format(JGitText.Get().unmergedPath, dce.GetPathString())) {
+	public UnmergedPathException(global::NGit.Dircache.DirCacheEntry dce) : base(MessageFormat.Format(JGitText.Get().unmergedPath, dce.PathString)) {
 		entry = dce;
 	}
 
@@ -34,7 +33,5 @@ public class UnmergedPathException : System.IO.IOException {
 	 *
 	 * @return the first non-zero stage of the unmerged path
 	 */
-	public virtual DirCacheEntry GetDirCacheEntry() {
-		return entry;
-	}
+	public virtual global::NGit.Dircache.DirCacheEntry DirCacheEntry => entry;
 }

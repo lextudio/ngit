@@ -39,18 +39,19 @@ public class SubmoduleDeinitResult {
 	 *
 	 * @return path of the submodule
 	 */
-	public virtual string GetPath() {
-		return path;
-	}
-
-	/*
-	 * Set the path of the submodule
-	 *
-	 * @param path
-	 *            path of the submodule
-	 */
-	public virtual void SetPath(string path) {
-		this.path = path;
+	public virtual string Path {
+		get {
+			return path;
+		}
+		/*
+		 * Set the path of the submodule
+		 *
+		 * @param path
+		 *            path of the submodule
+		 */
+		set {
+			this.path = value;
+		}
 	}
 
 	/*
@@ -58,17 +59,18 @@ public class SubmoduleDeinitResult {
 	 *
 	 * @return the status of the command
 	 */
-	public virtual SubmoduleDeinitCommand.SubmoduleDeinitStatus GetStatus() {
-		return status;
-	}
-
-	/*
-	 * Set the status of the command
-	 *
-	 * @param status
-	 *            the status of the command
-	 */
-	public virtual void SetStatus(SubmoduleDeinitCommand.SubmoduleDeinitStatus status) {
-		this.status = status;
+	public virtual SubmoduleDeinitCommand.SubmoduleDeinitStatus Status {
+		get {
+			return status;
+		}
+		/*
+		 * Set the status of the command
+		 *
+		 * @param status
+		 *            the status of the command
+		 */
+		set {
+			this.status = value;
+		}
 	}
 }

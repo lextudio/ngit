@@ -90,9 +90,7 @@ public class DiffDriver : Sharpen.Enum {
 	 *
 	 * @return the list of negate patterns
 	 */
-	public virtual List<Pattern> GetNegatePatterns() {
-		return negatePatterns;
-	}
+	public virtual List<Pattern> NegatePatterns => negatePatterns;
 
 	/*
 	 * Returns the list of patterns used to match lines for potential function
@@ -100,7 +98,5 @@ public class DiffDriver : Sharpen.Enum {
 	 *
 	 * @return the list of match patterns
 	 */
-	public virtual List<Pattern> GetMatchPatterns() {
-		return matchPatterns;
-	}
+	public virtual List<Pattern> MatchPatterns => matchPatterns;
 }

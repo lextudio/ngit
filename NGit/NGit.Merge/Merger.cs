@@ -19,10 +19,8 @@ using JGitText = NGit.Internal.JGitText;
 using NoMergeBaseException = NGit.Errors.NoMergeBaseException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
-using ObjectInserter = NGit.ObjectInserter;
 using ObjectReader = NGit.ObjectReader;
 using ProgressMonitor = NGit.ProgressMonitor;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using RevObject = NGit.Revwalk.RevObject;
@@ -42,7 +40,7 @@ public abstract class Merger {
 	 * (e.g. because of a previous check that the merger is not in-core) may use
 	 * {@link #nonNullRepo()}.
 	 */
-	protected internal readonly Repository db;
+	protected internal readonly global::NGit.Repository db;
 
 	/* Reader to support {@link #walk} and other object loading. */
 	protected internal ObjectReader reader;
@@ -50,7 +48,7 @@ public abstract class Merger {
 	/* A RevWalk for computing merge bases, or listing incoming commits. */
 	protected internal RevWalk walk;
 
-	private ObjectInserter inserter;
+	private global::NGit.ObjectInserter inserter;
 
 	/* The original objects supplied in the merge; this can be any tree-ish. */
 	protected internal RevObject[] sourceObjects;
@@ -74,7 +72,7 @@ public abstract class Merger {
 	 * @param local
 	 *            the repository this merger will read and write data on.
 	 */
-	protected internal Merger(Repository local) {
+	protected internal Merger(global::NGit.Repository local) {
 		if (local == null) {
 			throw new System.NullReferenceException(JGitText.Get().repositoryIsRequired);
 		}
@@ -92,7 +90,7 @@ public abstract class Merger {
 	 *            conclusion of {@code merge}, unless {@code flush} is false.
 	 * @since 4.8
 	 */
-	protected internal Merger(ObjectInserter oi) {
+	protected internal Merger(global::NGit.ObjectInserter oi) {
 		db = null;
 		inserter = oi;
 		reader = oi.NewReader();
@@ -104,9 +102,7 @@ public abstract class Merger {
 	 *
 	 * @return the repository this merger operates on.
 	 */
-	public virtual Repository GetRepository() {
-		return db;
-	}
+	public virtual global::NGit.Repository Repository => db;
 
 	/*
 	 * Get non-null repository instance
@@ -116,7 +112,7 @@ public abstract class Merger {
 	 *             if the merger was constructed without a repository.
 	 * @since 4.8
 	 */
-	protected internal virtual Repository NonNullRepo() {
+	protected internal virtual global::NGit.Repository NonNullRepo() {
 		if (db == null) {
 			throw new System.NullReferenceException(JGitText.Get().repositoryIsRequired);
 		}
@@ -130,30 +126,31 @@ public abstract class Merger {
 	 * @return an object writer to create objects, writing objects to
 	 *         {@link #getRepository()} (if a repository was provided).
 	 */
-	public virtual ObjectInserter GetObjectInserter() {
-		return inserter;
-	}
-
-	/*
-	 * Set the inserter this merger will use to create objects.
-	 * <p>
-	 * If an inserter was already set on this instance (such as by a prior set,
-	 * or a prior call to {@link #getObjectInserter()}), the prior inserter as
-	 * well as the in-progress walk will be released.
-	 *
-	 * @param oi
-	 *            the inserter instance to use. Must be associated with the
-	 *            repository instance returned by {@link #getRepository()} (if a
-	 *            repository was provided). Will be closed at the conclusion of
-	 *            {@code merge}, unless {@code flush} is false.
-	 */
-	public virtual void SetObjectInserter(ObjectInserter oi) {
-		walk.Close();
-		reader.Close();
-		inserter.Close();
-		inserter = oi;
-		reader = oi.NewReader();
-		walk = new RevWalk(reader);
+	public virtual global::NGit.ObjectInserter ObjectInserter {
+		get {
+			return inserter;
+		}
+		/*
+		 * Set the inserter this merger will use to create objects.
+		 * <p>
+		 * If an inserter was already set on this instance (such as by a prior set,
+		 * or a prior call to {@link #getObjectInserter()}), the prior inserter as
+		 * well as the in-progress walk will be released.
+		 *
+		 * @param oi
+		 *            the inserter instance to use. Must be associated with the
+		 *            repository instance returned by {@link #getRepository()} (if a
+		 *            repository was provided). Will be closed at the conclusion of
+		 *            {@code merge}, unless {@code flush} is false.
+		 */
+		set {
+			walk.Close();
+			reader.Close();
+			inserter.Close();
+			inserter = value;
+			reader = value.NewReader();
+			walk = new RevWalk(reader);
+		}
 	}
 
 	/*
@@ -243,7 +240,7 @@ public abstract class Merger {
 	 *         null if no merge base was used or it was set manually
 	 * @since 3.2
 	 */
-	public abstract ObjectId GetBaseCommitId();
+	public abstract ObjectId BaseCommitId { get; }
 
 	/*
 	 * Return the merge base of two commits.
@@ -261,7 +258,7 @@ public abstract class Merger {
 	 */
 	protected internal virtual RevCommit GetBaseCommit(RevCommit a, RevCommit b) {
 		walk.Reset();
-		walk.SetRevFilter(RevFilter.MERGE_BASE);
+		walk.RevFilter = RevFilter.MERGE_BASE;
 		walk.MarkStart(a);
 		walk.MarkStart(b);
 		RevCommit @base = walk.Next();
@@ -314,7 +311,7 @@ public abstract class Merger {
 	 *
 	 * @return resulting tree, if {@link #merge(AnyObjectId[])} returned true.
 	 */
-	public abstract ObjectId GetResultTreeId();
+	public abstract ObjectId ResultTreeId { get; }
 
 	/*
 	 * Set a progress monitor.

@@ -34,7 +34,6 @@ using Ref = NGit.Ref;
 using RefAlreadyExistsException = NGit.Api.Errors.RefAlreadyExistsException;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using RefUpdate = NGit.RefUpdate;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevTree = NGit.Revwalk.RevTree;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -156,7 +155,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal CheckoutCommand(Repository repo) : base(repo) {
+	protected internal CheckoutCommand(global::NGit.Repository repo) : base(repo) {
 		this.paths = new ArrayList<string>();
 	}
 
@@ -199,7 +198,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 			ObjectId branch;
 			if (orphan) {
 				if (startPoint == null && startCommit == null) {
-					RefUpdate.Result r = repo.UpdateRef(Constants.HEAD).Link(GetBranchName());
+					RefUpdate.Result r = repo.UpdateRef(Constants.HEAD).Link(BranchName);
 					if (!EnumSet.Of<RefUpdate.Result>(RefUpdate.Result.NEW, RefUpdate.Result.FORCED).Contains(r)) {
 						throw new JGitInternalException(MessageFormat.Format(JGitText.Get().checkoutUnexpectedResult, r.Name()));
 					}
@@ -218,15 +217,15 @@ public class CheckoutCommand : GitCommand<Ref> {
 			RevCommit newCommit = null;
 			using (RevWalk revWalk = new RevWalk(repo))
 			{
-				AnyObjectId headId = headRef.GetObjectId();
+				AnyObjectId headId = headRef.ObjectId;
 				headCommit = headId == null ? null : revWalk.ParseCommit(headId);
 				newCommit = revWalk.ParseCommit(branch);
 			}
-			RevTree headTree = headCommit == null ? null : headCommit.GetTree();
+			RevTree headTree = headCommit == null ? null : headCommit.Tree;
 			DirCacheCheckout dco;
 			DirCache dc = repo.LockDirCache();
 			try {
-				dco = new DirCacheCheckout(repo, headTree, dc, newCommit.GetTree());
+				dco = new DirCacheCheckout(repo, headTree, dc, newCommit.Tree);
 				dco.SetFailOnConflict(true);
 				dco.SetForce(forced);
 				if (forced) {
@@ -237,28 +236,28 @@ public class CheckoutCommand : GitCommand<Ref> {
 					dco.Checkout();
 				}
 				catch (CheckoutConflictException e) {
-					status = new CheckoutResult(CheckoutResult.Status.CONFLICTS, dco.GetConflicts());
-					throw new global::NGit.Api.Errors.CheckoutConflictException(dco.GetConflicts(), e);
+					status = new CheckoutResult(CheckoutResult.Status.CONFLICTS, dco.Conflicts);
+					throw new global::NGit.Api.Errors.CheckoutConflictException(dco.Conflicts, e);
 				}
 			}
 			finally {
 				dc.Unlock();
 			}
 			Ref @ref = repo.FindRef(name);
-			if (@ref != null && !@ref.GetName().StartsWithOrdinal(Constants.R_HEADS)) {
+			if (@ref != null && !@ref.Name.StartsWithOrdinal(Constants.R_HEADS)) {
 				@ref = null;
 			}
-			string toName = Repository.ShortenRefName(name);
+			string toName = global::NGit.Repository.ShortenRefName(name);
 			RefUpdate refUpdate = repo.UpdateRef(Constants.HEAD, @ref == null);
-			refUpdate.SetForceUpdate(forceRefUpdate);
+			refUpdate.IsForceUpdate = forceRefUpdate;
 			refUpdate.SetRefLogMessage(refLogMessage + " to " + toName, false);
 			//$NON-NLS-1$
 			RefUpdate.Result updateResult;
 			if (@ref != null) {
-				updateResult = refUpdate.Link(@ref.GetName());
+				updateResult = refUpdate.Link(@ref.Name);
 			}
 			else if (orphan) {
-				updateResult = refUpdate.Link(GetBranchName());
+				updateResult = refUpdate.Link(BranchName);
 				@ref = repo.ExactRef(Constants.HEAD);
 			}
 			else {
@@ -282,11 +281,11 @@ public class CheckoutCommand : GitCommand<Ref> {
 			if (!ok) {
 				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().checkoutUnexpectedResult, updateResult.Name()));
 			}
-			if (!dco.GetToBeDeleted().IsEmpty()) {
-				status = new CheckoutResult(CheckoutResult.Status.NONDELETED, dco.GetToBeDeleted(), new ArrayList<string>(dco.GetUpdated().KeySet()), dco.GetRemoved());
+			if (!dco.ToBeDeleted.IsEmpty()) {
+				status = new CheckoutResult(CheckoutResult.Status.NONDELETED, dco.ToBeDeleted, new ArrayList<string>(dco.Updated.KeySet()), dco.Removed);
 			}
 			else {
-				status = new CheckoutResult(new ArrayList<string>(dco.GetUpdated().KeySet()), dco.GetRemoved());
+				status = new CheckoutResult(new ArrayList<string>(dco.Updated.KeySet()), dco.Removed);
 			}
 			return @ref;
 		}
@@ -301,12 +300,12 @@ public class CheckoutCommand : GitCommand<Ref> {
 	}
 
 	private string GetShortBranchName(Ref headRef) {
-		if (headRef.IsSymbolic()) {
-			return Repository.ShortenRefName(headRef.GetTarget().GetName());
+		if (headRef.IsSymbolic) {
+			return global::NGit.Repository.ShortenRefName(headRef.Target.Name);
 		}
 		// Detached HEAD. Every non-symbolic ref in the ref database has an
 		// object id, so this cannot be null.
-		ObjectId id = headRef.GetObjectId();
+		ObjectId id = headRef.ObjectId;
 		if (id == null) {
 			throw new System.NullReferenceException();
 		}
@@ -407,13 +406,13 @@ public class CheckoutCommand : GitCommand<Ref> {
 		DirCache dc = repo.LockDirCache();
 		try {
 			using (RevWalk revWalk = new RevWalk(repo))
-			using (TreeWalk treeWalk = new TreeWalk(repo, revWalk.GetObjectReader()))
+			using (TreeWalk treeWalk = new TreeWalk(repo, revWalk.ObjectReader))
 			{
-				treeWalk.SetRecursive(true);
+				treeWalk.IsRecursive = true;
 				if (!checkoutAllPaths) {
-					treeWalk.SetFilter(PathFilterGroup.CreateFromStrings(paths));
+					treeWalk.Filter = PathFilterGroup.CreateFromStrings(paths);
 				}
-				if (IsCheckoutIndex()) {
+				if (IsCheckoutIndex) {
 					CheckoutPathsFromIndex(treeWalk, dc, checkout);
 				}
 				else {
@@ -448,7 +447,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 		}
 
 		public override void Apply(DirCacheEntry ent) {
-			int stage = ent.GetStage();
+			int stage = ent.Stage;
 			if (stage > DirCacheEntry.STAGE_0) {
 				if (outer_.checkoutStage != null) {
 					if (stage == outer_.checkoutStage.number) {
@@ -484,10 +483,10 @@ public class CheckoutCommand : GitCommand<Ref> {
 		DirCacheIterator dci = new DirCacheIterator(dc);
 		treeWalk.AddTree(dci);
 		string previousPath = null;
-		ObjectReader r = treeWalk.GetObjectReader();
+		ObjectReader r = treeWalk.ObjectReader;
 		DirCacheEditor editor = dc.Editor();
 		while (treeWalk.Next()) {
-			string path = treeWalk.GetPathString();
+			string path = treeWalk.PathString;
 			// Only add one edit per path
 			if (path.Equals(previousPath)) {
 				continue;
@@ -513,13 +512,13 @@ public class CheckoutCommand : GitCommand<Ref> {
 		}
 
 		public override void Apply(DirCacheEntry ent) {
-			if (ent.GetStage() != DirCacheEntry.STAGE_0) {
+			if (ent.Stage != DirCacheEntry.STAGE_0) {
 				// A checkout on a conflicting file stages the checked
 				// out file and resolves the conflict.
-				ent.SetStage(DirCacheEntry.STAGE_0);
+				ent.Stage = DirCacheEntry.STAGE_0;
 			}
 			ent.SetObjectId(val_blobId);
-			ent.SetFileMode(val_mode);
+			ent.FileMode = val_mode;
 			outer_.CheckoutPath(ent, val_r, val_checkout, val_path, new DirCacheCheckout.CheckoutMetadata(val_eolStreamType, val_filterCommand));
 			outer_.actuallyModifiedPaths.Add(val_path);
 		}
@@ -542,15 +541,15 @@ public class CheckoutCommand : GitCommand<Ref> {
 	}
 
 	private void CheckoutPathsFromCommit(TreeWalk treeWalk, DirCache dc, RevCommit commit, Checkout checkout) {
-		treeWalk.AddTree(commit.GetTree());
-		ObjectReader r = treeWalk.GetObjectReader();
+		treeWalk.AddTree(commit.Tree);
+		ObjectReader r = treeWalk.ObjectReader;
 		DirCacheEditor editor = dc.Editor();
 		while (treeWalk.Next()) {
 			ObjectId blobId = treeWalk.GetObjectId(0);
 			FileMode mode = treeWalk.GetFileMode(0);
 			CoreConfig.EolStreamType eolStreamType = treeWalk.GetEolStreamType(TreeWalk.OperationType.CHECKOUT_OP);
 			string filterCommand = treeWalk.GetFilterCommand(Constants.ATTR_FILTER_TYPE_SMUDGE);
-			string path = treeWalk.GetPathString();
+			string path = treeWalk.PathString;
 			editor.Add(new PathEdit_2(this, blobId, mode, r, checkout, path, eolStreamType, filterCommand, path));
 		}
 		editor.Commit();
@@ -561,17 +560,15 @@ public class CheckoutCommand : GitCommand<Ref> {
 			checkout.DoCheckout(entry, checkoutMetadata, reader, path);
 		}
 		catch (System.IO.IOException e) {
-			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().checkoutConflictWithFile, entry.GetPathString()), e);
+			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().checkoutConflictWithFile, entry.PathString), e);
 		}
 	}
 
-	private bool IsCheckoutIndex() {
-		return startCommit == null && startPoint == null;
-	}
+	private bool IsCheckoutIndex => startCommit == null && startPoint == null;
 
 	private ObjectId GetStartPointObjectId() {
 		if (startCommit != null) {
-			return startCommit.GetId();
+			return startCommit.Id;
 		}
 		string startPointOrHead = (startPoint != null) ? startPoint : Constants.HEAD;
 		ObjectId result = repo.Resolve(startPointOrHead);
@@ -582,23 +579,25 @@ public class CheckoutCommand : GitCommand<Ref> {
 	}
 
 	private void ProcessOptions() {
-		if (((!checkoutAllPaths && paths.IsEmpty()) || orphan) && (name == null || !Repository.IsValidRefName(Constants.R_HEADS + name))) {
+		if (((!checkoutAllPaths && paths.IsEmpty()) || orphan) && (name == null || !global::NGit.Repository.IsValidRefName(Constants.R_HEADS + name))) {
 			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().branchNameInvalid, name == null ? "<null>" : name));
 		}
 		//$NON-NLS-1$
 		if (orphan) {
-			Ref refToCheck = repo.ExactRef(GetBranchName());
+			Ref refToCheck = repo.ExactRef(BranchName);
 			if (refToCheck != null) {
 				throw new RefAlreadyExistsException(MessageFormat.Format(JGitText.Get().refAlreadyExists, name));
 			}
 		}
 	}
 
-	private string GetBranchName() {
-		if (name.StartsWithOrdinal(Constants.R_REFS)) {
-			return name;
+	private string BranchName {
+		get {
+			if (name.StartsWithOrdinal(Constants.R_REFS)) {
+				return name;
+			}
+			return Constants.R_HEADS + name;
 		}
-		return Constants.R_HEADS + name;
 	}
 
 	/*
@@ -786,15 +785,17 @@ public class CheckoutCommand : GitCommand<Ref> {
 	 *
 	 * @return the result, never <code>null</code>
 	 */
-	public virtual CheckoutResult GetResult() {
-		if (status == null) {
-			return CheckoutResult.NOT_TRIED_RESULT;
+	public virtual CheckoutResult Result {
+		get {
+			if (status == null) {
+				return CheckoutResult.NOT_TRIED_RESULT;
+			}
+			return status;
 		}
-		return status;
 	}
 
 	private void CheckOptions() {
-		if (checkoutStage != null && !IsCheckoutIndex()) {
+		if (checkoutStage != null && !IsCheckoutIndex) {
 			throw new System.InvalidOperationException(JGitText.Get().cannotCheckoutOursSwitchBranch);
 		}
 	}

@@ -26,9 +26,7 @@ public abstract class DfsRepositoryBuilder : BaseRepositoryBuilder {
 	 *
 	 * @return options used by readers accessing the repository.
 	 */
-	public virtual DfsReaderOptions GetReaderOptions() {
-		return readerOptions;
-	}
+	public virtual DfsReaderOptions ReaderOptions => readerOptions;
 
 	/*
 	 * Set the reader options.
@@ -47,9 +45,7 @@ public abstract class DfsRepositoryBuilder : BaseRepositoryBuilder {
 	 *
 	 * @return the description of the repository.
 	 */
-	public virtual DfsRepositoryDescription GetRepositoryDescription() {
-		return repoDesc;
-	}
+	public virtual DfsRepositoryDescription RepositoryDescription => repoDesc;
 
 	/*
 	 * Set the repository description.
@@ -65,10 +61,10 @@ public abstract class DfsRepositoryBuilder : BaseRepositoryBuilder {
 
 	public override DfsRepositoryBuilder Setup() {
 		base.Setup();
-		if (GetReaderOptions() == null) {
+		if (ReaderOptions == null) {
 			SetReaderOptions(new DfsReaderOptions());
 		}
-		if (GetRepositoryDescription() == null) {
+		if (RepositoryDescription == null) {
 			SetRepositoryDescription(new DfsRepositoryDescription());
 		}
 		return this;

@@ -30,7 +30,6 @@ using ObjectId = NGit.ObjectId;
 using ObjectIdSet = NGit.ObjectIdSet;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
-using ObjectWalk = NGit.Revwalk.ObjectWalk;
 using PackBitmapIndexBuilder = NGit.Internal.Storage.File.PackBitmapIndexBuilder;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using PackObjectSizeIndexWriter = NGit.Internal.Storage.File.PackObjectSizeIndexWriter;
@@ -297,9 +296,9 @@ public class PackWriter : AutoCloseable {
 		else {
 			reuseSupport = null;
 		}
-		deltaBaseAsOffset = config.IsDeltaBaseAsOffset();
-		reuseDeltas = config.IsReuseDeltas();
-		searchForReuseTimeout = config.GetSearchForReuseTimeout();
+		deltaBaseAsOffset = config.IsDeltaBaseAsOffset;
+		reuseDeltas = config.IsReuseDeltas;
+		searchForReuseTimeout = config.SearchForReuseTimeout;
 		reuseValidate = true;
 		// be paranoid by default
 		stats = statsAccumulator != null ? statsAccumulator : new PackStatistics.Accumulator();
@@ -343,8 +342,24 @@ public class PackWriter : AutoCloseable {
 	 * @return true if delta base is stored as an offset; false if it is stored
 	 *         as an object id.
 	 */
-	public virtual bool IsDeltaBaseAsOffset() {
-		return deltaBaseAsOffset;
+	public virtual bool IsDeltaBaseAsOffset {
+		get {
+			return deltaBaseAsOffset;
+		}
+		/*
+		 * Set writer delta base format. Delta base can be written as an offset in a
+		 * pack file (new approach reducing file size) or as an object id (legacy
+		 * approach, compatible with old readers).
+		 *
+		 * Default setting: {@value PackConfig#DEFAULT_DELTA_BASE_AS_OFFSET}
+		 *
+		 * @param deltaBaseAsOffset
+		 *            boolean indicating whether delta base can be stored as an
+		 *            offset.
+		 */
+		set {
+			this.deltaBaseAsOffset = value;
+		}
 	}
 
 	/*
@@ -360,21 +375,6 @@ public class PackWriter : AutoCloseable {
 		if (checkSearchForReuseTimeout && Duration.OfMillis(JavaSystem.CurrentTimeMillis() - searchForReuseStartTimeEpoc).CompareTo(searchForReuseTimeout) > 0) {
 			throw new SearchForReuseTimeout(searchForReuseTimeout);
 		}
-	}
-
-	/*
-	 * Set writer delta base format. Delta base can be written as an offset in a
-	 * pack file (new approach reducing file size) or as an object id (legacy
-	 * approach, compatible with old readers).
-	 *
-	 * Default setting: {@value PackConfig#DEFAULT_DELTA_BASE_AS_OFFSET}
-	 *
-	 * @param deltaBaseAsOffset
-	 *            boolean indicating whether delta base can be stored as an
-	 *            offset.
-	 */
-	public virtual void SetDeltaBaseAsOffset(bool deltaBaseAsOffset) {
-		this.deltaBaseAsOffset = deltaBaseAsOffset;
 	}
 
 	/*
@@ -399,19 +399,20 @@ public class PackWriter : AutoCloseable {
 	 * @return true if the writer would reuse commits stored as deltas, assuming
 	 *         delta reuse is already enabled.
 	 */
-	public virtual bool IsReuseDeltaCommits() {
-		return reuseDeltaCommits;
-	}
-
-	/*
-	 * Set the writer to reuse existing delta versions of commits.
-	 *
-	 * @param reuse
-	 *            if true, the writer will reuse any commits stored as deltas.
-	 *            By default the writer does not reuse delta commits.
-	 */
-	public virtual void SetReuseDeltaCommits(bool reuse) {
-		reuseDeltaCommits = reuse;
+	public virtual bool IsReuseDeltaCommits {
+		get {
+			return reuseDeltaCommits;
+		}
+		/*
+		 * Set the writer to reuse existing delta versions of commits.
+		 *
+		 * @param reuse
+		 *            if true, the writer will reuse any commits stored as deltas.
+		 *            By default the writer does not reuse delta commits.
+		 */
+		set {
+			reuseDeltaCommits = value;
+		}
 	}
 
 	/*
@@ -420,21 +421,22 @@ public class PackWriter : AutoCloseable {
 	 * @return true if validation is enabled; false if the reader will handle
 	 *         object validation as a side-effect of it consuming the output.
 	 */
-	public virtual bool IsReuseValidatingObjects() {
-		return reuseValidate;
-	}
-
-	/*
-	 * Enable (or disable) object validation during packing.
-	 *
-	 * @param validate
-	 *            if true the pack writer will validate an object before it is
-	 *            put into the output. This additional validation work may be
-	 *            necessary to avoid propagating corruption from one local pack
-	 *            file to another local pack file.
-	 */
-	public virtual void SetReuseValidatingObjects(bool validate) {
-		reuseValidate = validate;
+	public virtual bool IsReuseValidatingObjects {
+		get {
+			return reuseValidate;
+		}
+		/*
+		 * Enable (or disable) object validation during packing.
+		 *
+		 * @param validate
+		 *            if true the pack writer will validate an object before it is
+		 *            put into the output. This additional validation work may be
+		 *            necessary to avoid propagating corruption from one local pack
+		 *            file to another local pack file.
+		 */
+		set {
+			reuseValidate = value;
+		}
 	}
 
 	/*
@@ -442,23 +444,24 @@ public class PackWriter : AutoCloseable {
 	 *
 	 * @return true if this writer is producing a thin pack.
 	 */
-	public virtual bool IsThin() {
-		return thin;
-	}
-
-	/*
-	 * Whether writer may pack objects with delta base object not within set of
-	 * objects to pack
-	 *
-	 * @param packthin
-	 *            a boolean indicating whether writer may pack objects with
-	 *            delta base object not within set of objects to pack, but
-	 *            belonging to party repository (uninteresting/boundary) as
-	 *            determined by set; this kind of pack is used only for
-	 *            transport; true - to produce thin pack, false - otherwise.
-	 */
-	public virtual void SetThin(bool packthin) {
-		thin = packthin;
+	public virtual bool IsThin {
+		get {
+			return thin;
+		}
+		/*
+		 * Whether writer may pack objects with delta base object not within set of
+		 * objects to pack
+		 *
+		 * @param packthin
+		 *            a boolean indicating whether writer may pack objects with
+		 *            delta base object not within set of objects to pack, but
+		 *            belonging to party repository (uninteresting/boundary) as
+		 *            determined by set; this kind of pack is used only for
+		 *            transport; true - to produce thin pack, false - otherwise.
+		 */
+		set {
+			thin = value;
+		}
 	}
 
 	/*
@@ -467,23 +470,24 @@ public class PackWriter : AutoCloseable {
 	 * @return {@code true} to reuse cached packs. If true index creation isn't
 	 *         available.
 	 */
-	public virtual bool IsUseCachedPacks() {
-		return useCachedPacks;
-	}
-
-	/*
-	 * Whether to use cached packs
-	 *
-	 * @param useCached
-	 *            if set to {@code true} and a cached pack is present, it will
-	 *            be appended onto the end of a thin-pack, reducing the amount
-	 *            of working set space and CPU used by PackWriter. Enabling this
-	 *            feature prevents PackWriter from creating an index for the
-	 *            newly created pack, so its only suitable for writing to a
-	 *            network client, where the client will make the index.
-	 */
-	public virtual void SetUseCachedPacks(bool useCached) {
-		useCachedPacks = useCached;
+	public virtual bool UseCachedPacks {
+		get {
+			return useCachedPacks;
+		}
+		/*
+		 * Whether to use cached packs
+		 *
+		 * @param useCached
+		 *            if set to {@code true} and a cached pack is present, it will
+		 *            be appended onto the end of a thin-pack, reducing the amount
+		 *            of working set space and CPU used by PackWriter. Enabling this
+		 *            feature prevents PackWriter from creating an index for the
+		 *            newly created pack, so its only suitable for writing to a
+		 *            network client, where the client will make the index.
+		 */
+		set {
+			useCachedPacks = value;
+		}
 	}
 
 	/*
@@ -491,28 +495,19 @@ public class PackWriter : AutoCloseable {
 	 *
 	 * @return {@code true} to use bitmaps for ObjectWalks, if available.
 	 */
-	public virtual bool IsUseBitmaps() {
-		return useBitmaps;
-	}
-
-	/*
-	 * Whether to use bitmaps
-	 *
-	 * @param useBitmaps
-	 *            if set to true, bitmaps will be used when preparing a pack.
-	 */
-	public virtual void SetUseBitmaps(bool useBitmaps) {
-		this.useBitmaps = useBitmaps;
-	}
-
-	/*
-	 * Whether to generate bitmaps.
-	 *
-	 * @param createBitmaps
-	 *            if set to true, bitmaps will be generated when creating a pack.
-	 */
-	public virtual void SetCreateBitmaps(bool createBitmaps) {
-		this.createBitmaps = createBitmaps;
+	public virtual bool UseBitmaps {
+		get {
+			return useBitmaps;
+		}
+		/*
+		 * Whether to use bitmaps
+		 *
+		 * @param useBitmaps
+		 *            if set to true, bitmaps will be used when preparing a pack.
+		 */
+		set {
+			this.useBitmaps = value;
+		}
 	}
 
 	/*
@@ -521,8 +516,19 @@ public class PackWriter : AutoCloseable {
 	 * @return {@code true} if the bitmap file is to be created by this
 	 *         PackWriter.
 	 */
-	public virtual bool IsCreateBitmaps() {
-		return createBitmaps;
+	public virtual bool CreateBitmaps {
+		get {
+			return createBitmaps;
+		}
+		/*
+		 * Whether to generate bitmaps.
+		 *
+		 * @param createBitmaps
+		 *            if set to true, bitmaps will be generated when creating a pack.
+		 */
+		set {
+			this.createBitmaps = value;
+		}
 	}
 
 	/*
@@ -555,21 +561,22 @@ public class PackWriter : AutoCloseable {
 	 *         uninteresting object is not in the source repository. By default,
 	 *         true, permitting gracefully ignoring of uninteresting objects.
 	 */
-	public virtual bool IsIgnoreMissingUninteresting() {
-		return ignoreMissingUninteresting;
-	}
-
-	/*
-	 * Whether writer should ignore non existing uninteresting objects
-	 *
-	 * @param ignore
-	 *            {@code true} if writer should ignore non existing
-	 *            uninteresting objects during construction set of objects to
-	 *            pack; false otherwise - non existing uninteresting objects may
-	 *            cause {@link org.eclipse.jgit.errors.MissingObjectException}
-	 */
-	public virtual void SetIgnoreMissingUninteresting(bool ignore) {
-		ignoreMissingUninteresting = ignore;
+	public virtual bool IgnoreMissingUninteresting {
+		get {
+			return ignoreMissingUninteresting;
+		}
+		/*
+		 * Whether writer should ignore non existing uninteresting objects
+		 *
+		 * @param ignore
+		 *            {@code true} if writer should ignore non existing
+		 *            uninteresting objects during construction set of objects to
+		 *            pack; false otherwise - non existing uninteresting objects may
+		 *            cause {@link org.eclipse.jgit.errors.MissingObjectException}
+		 */
+		set {
+			ignoreMissingUninteresting = value;
+		}
 	}
 
 	/*
@@ -633,34 +640,38 @@ public class PackWriter : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             a cached pack cannot supply its object count.
 	 */
-	public virtual long GetObjectCount() {
-		if (stats.totalObjects == 0) {
+	public virtual long ObjectCount {
+		get {
+			if (stats.totalObjects == 0) {
+				long objCnt = 0;
+				objCnt += objectsLists[Constants.OBJ_COMMIT].Size();
+				objCnt += objectsLists[Constants.OBJ_TREE].Size();
+				objCnt += objectsLists[Constants.OBJ_BLOB].Size();
+				objCnt += objectsLists[Constants.OBJ_TAG].Size();
+				foreach (CachedPack pack in cachedPacks) {
+					objCnt += pack.ObjectCount;
+				}
+				return objCnt;
+			}
+			return stats.totalObjects;
+		}
+	}
+
+	private long UnoffloadedObjectCount {
+		get {
 			long objCnt = 0;
 			objCnt += objectsLists[Constants.OBJ_COMMIT].Size();
 			objCnt += objectsLists[Constants.OBJ_TREE].Size();
 			objCnt += objectsLists[Constants.OBJ_BLOB].Size();
 			objCnt += objectsLists[Constants.OBJ_TAG].Size();
 			foreach (CachedPack pack in cachedPacks) {
-				objCnt += pack.GetObjectCount();
+				CachedPackUriProvider.PackInfo packInfo = packfileUriConfig.cachedPackUriProvider.GetInfo(pack, packfileUriConfig.protocolsSupported);
+				if (packInfo == null) {
+					objCnt += pack.ObjectCount;
+				}
 			}
 			return objCnt;
 		}
-		return stats.totalObjects;
-	}
-
-	private long GetUnoffloadedObjectCount() {
-		long objCnt = 0;
-		objCnt += objectsLists[Constants.OBJ_COMMIT].Size();
-		objCnt += objectsLists[Constants.OBJ_TREE].Size();
-		objCnt += objectsLists[Constants.OBJ_BLOB].Size();
-		objCnt += objectsLists[Constants.OBJ_TAG].Size();
-		foreach (CachedPack pack in cachedPacks) {
-			CachedPackUriProvider.PackInfo packInfo = packfileUriConfig.cachedPackUriProvider.GetInfo(pack, packfileUriConfig.protocolsSupported);
-			if (packInfo == null) {
-				objCnt += pack.GetObjectCount();
-			}
-		}
-		return objCnt;
 	}
 
 	internal sealed class Entry_2 : global::NGit.ObjectIdOwnerMap.Entry {
@@ -687,7 +698,7 @@ public class PackWriter : AutoCloseable {
 			throw new System.IO.IOException(JGitText.Get().cachedPacksPreventsListingObjects);
 		}
 		if (writeBitmaps != null) {
-			return writeBitmaps.GetObjectSet();
+			return writeBitmaps.ObjectSet;
 		}
 		global::NGit.ObjectIdOwnerMap<global::NGit.ObjectIdOwnerMap.Entry> r = new global::NGit.ObjectIdOwnerMap<global::NGit.ObjectIdOwnerMap.Entry>();
 		foreach (global::NGit.Util.BlockList<ObjectToPack> objList in objectsLists) {
@@ -859,16 +870,14 @@ public class PackWriter : AutoCloseable {
 	 *             an I/O problem occurred while reading objects.
 	 */
 	public virtual void PreparePack<T0_, T1_, T2_, T3_>(ProgressMonitor countingMonitor, Set<T0_> want, Set<T1_> have, Set<T2_> shallow, Set<T3_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId where T3_ : ObjectId {
-		using (ObjectWalk ow = GetObjectWalk())
+		using (global::NGit.Revwalk.ObjectWalk ow = ObjectWalk)
 		{
 			ow.AssumeShallow(shallow);
 			PreparePack(countingMonitor, ow, want, have, noBitmaps);
 		}
 	}
 
-	private ObjectWalk GetObjectWalk() {
-		return shallowPack ? new DepthWalk.ObjectWalk(reader, depth - 1) : new ObjectWalk(reader);
-	}
+	private global::NGit.Revwalk.ObjectWalk ObjectWalk => shallowPack ? new DepthWalk.ObjectWalk(reader, depth - 1) : new global::NGit.Revwalk.ObjectWalk(reader);
 
 	/*
 	 * A visitation policy which uses the depth at which the object is seen to
@@ -876,13 +885,13 @@ public class PackWriter : AutoCloseable {
 	 * already been visited at this depth or shallower, it is not necessary to
 	 * re-visit at this depth.
 	 */
-	internal class DepthAwareVisitationPolicy : ObjectWalk.VisitationPolicy {
+	internal class DepthAwareVisitationPolicy : global::NGit.Revwalk.ObjectWalk.VisitationPolicy {
 		internal readonly Map<ObjectId, int?> lowestDepthVisited = new HashMap<ObjectId, int?>();
 
-		internal readonly ObjectWalk walk;
+		internal readonly global::NGit.Revwalk.ObjectWalk walk;
 
-		internal DepthAwareVisitationPolicy(ObjectWalk walk) {
-			this.walk = Objects.RequireNonNull<ObjectWalk>(walk);
+		internal DepthAwareVisitationPolicy(global::NGit.Revwalk.ObjectWalk walk) {
+			this.walk = Objects.RequireNonNull<global::NGit.Revwalk.ObjectWalk>(walk);
 		}
 
 		public virtual bool ShouldVisit(RevObject o) {
@@ -890,11 +899,11 @@ public class PackWriter : AutoCloseable {
 			if (lastDepth == null) {
 				return true;
 			}
-			return walk.GetTreeDepth() < lastDepth.IntValue();
+			return walk.TreeDepth < lastDepth.IntValue();
 		}
 
 		public virtual void Visited(RevObject o) {
-			lowestDepthVisited.Put(o, Integer.ValueOf(walk.GetTreeDepth()));
+			lowestDepthVisited.Put(o, Integer.ValueOf(walk.TreeDepth));
 		}
 	}
 
@@ -928,14 +937,14 @@ public class PackWriter : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             when some I/O problem occur during reading objects.
 	 */
-	public virtual void PreparePack<T0_, T1_, T2_>(ProgressMonitor countingMonitor, ObjectWalk walk, Set<T0_> interestingObjects, Set<T1_> uninterestingObjects, Set<T2_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
+	public virtual void PreparePack<T0_, T1_, T2_>(ProgressMonitor countingMonitor, global::NGit.Revwalk.ObjectWalk walk, Set<T0_> interestingObjects, Set<T1_> uninterestingObjects, Set<T2_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
 		if (countingMonitor == null) {
 			countingMonitor = NullProgressMonitor.INSTANCE;
 		}
 		if (shallowPack && !(walk is DepthWalk.ObjectWalk)) {
 			throw new System.ArgumentException(JGitText.Get().shallowPacksRequireDepthWalk);
 		}
-		if (filterSpec.GetTreeDepthLimit() >= 0) {
+		if (filterSpec.TreeDepthLimit >= 0) {
 			walk.SetVisitationPolicy(new PackWriter.DepthAwareVisitationPolicy(walk));
 		}
 		FindObjectsToPack(countingMonitor, walk, interestingObjects, uninterestingObjects, noBitmaps);
@@ -952,7 +961,7 @@ public class PackWriter : AutoCloseable {
 	 */
 	public virtual bool WillInclude(AnyObjectId id) {
 		ObjectToPack obj = objectsMap.Get(id);
-		return obj != null && !obj.IsEdge();
+		return obj != null && !obj.IsEdge;
 	}
 
 	/*
@@ -964,7 +973,7 @@ public class PackWriter : AutoCloseable {
 	 */
 	public virtual ObjectToPack Get(AnyObjectId id) {
 		ObjectToPack obj = objectsMap.Get(id);
-		return obj != null && !obj.IsEdge() ? obj : null;
+		return obj != null && !obj.IsEdge ? obj : null;
 	}
 
 	/*
@@ -992,14 +1001,16 @@ public class PackWriter : AutoCloseable {
 	 *
 	 * @return the index format version.
 	 */
-	public virtual int GetIndexVersion() {
-		int indexVersion = config.GetIndexVersion();
-		if (indexVersion <= 0) {
-			foreach (global::NGit.Util.BlockList<ObjectToPack> objs in objectsLists) {
-				indexVersion = JavaMath.Max(indexVersion, BasePackIndexWriter.OldestPossibleFormat(objs));
+	public virtual int IndexVersion {
+		get {
+			int indexVersion = config.IndexVersion;
+			if (indexVersion <= 0) {
+				foreach (global::NGit.Util.BlockList<ObjectToPack> objs in objectsLists) {
+					indexVersion = JavaMath.Max(indexVersion, BasePackIndexWriter.OldestPossibleFormat(objs));
+				}
 			}
+			return indexVersion;
 		}
-		return indexVersion;
 	}
 
 	/*
@@ -1018,7 +1029,7 @@ public class PackWriter : AutoCloseable {
 	 *             the index data could not be written to the supplied stream.
 	 */
 	public virtual void WriteIndex(OutputStream indexStream) {
-		WriteIndex(BasePackIndexWriter.CreateVersion(indexStream, GetIndexVersion()));
+		WriteIndex(BasePackIndexWriter.CreateVersion(indexStream, IndexVersion));
 	}
 
 	/*
@@ -1063,7 +1074,7 @@ public class PackWriter : AutoCloseable {
 	 *             errors while writing
 	 */
 	public virtual void WriteObjectSizeIndex(OutputStream objIdxStream) {
-		if (config.GetMinBytesForObjSizeIndex() < 0) {
+		if (config.MinBytesForObjSizeIndex < 0) {
 			return;
 		}
 		long writeStart = JavaSystem.CurrentTimeMillis();
@@ -1071,15 +1082,15 @@ public class PackWriter : AutoCloseable {
 		global::NGit.AsyncObjectSizeQueue<ObjectToPack> sizeQueue = reader.GetObjectSize<ObjectToPack>(objectsLists[Constants.OBJ_BLOB], false);
 		try {
 			while (sizeQueue.Next()) {
-				ObjectToPack otp = sizeQueue.GetCurrent();
-				long sz = sizeQueue.GetSize();
-				otp.SetFullSize(sz);
+				ObjectToPack otp = sizeQueue.Current;
+				long sz = sizeQueue.Size;
+				otp.FullSize = sz;
 			}
 		}
 		finally {
 			sizeQueue.Release();
 		}
-		PackObjectSizeIndexWriter iw = PackObjectSizeIndexWriter.CreateWriter(objIdxStream, config.GetMinBytesForObjSizeIndex());
+		PackObjectSizeIndexWriter iw = PackObjectSizeIndexWriter.CreateWriter(objIdxStream, config.MinBytesForObjSizeIndex);
 		// All indexed objects because their positions must match primary index order
 		iw.Write(SortByName());
 		stats.timeWriting += JavaSystem.CurrentTimeMillis() - writeStart;
@@ -1095,7 +1106,7 @@ public class PackWriter : AutoCloseable {
 	public virtual bool IsReverseIndexEnabled() {
 		// Only write the reverse index if the writer is configured to and the
 		// forward index that it would correspond to will be written.
-		return config.IsWriteReverseIndex() && !IsIndexDisabled();
+		return config.WriteReverseIndex && !IsIndexDisabled();
 	}
 
 	/*
@@ -1220,10 +1231,10 @@ public class PackWriter : AutoCloseable {
 		}
 		excludeInPacks = null;
 		excludeInPackLast = null;
-		bool needSearchForReuse = reuseSupport != null && (reuseDeltas || config.IsReuseObjects() || !cachedPacks.IsEmpty());
+		bool needSearchForReuse = reuseSupport != null && (reuseDeltas || config.IsReuseObjects || !cachedPacks.IsEmpty());
 		if (compressMonitor is BatchingProgressMonitor) {
 			long delay = 1000;
-			if (needSearchForReuse && config.IsDeltaCompress()) {
+			if (needSearchForReuse && config.IsDeltaCompress) {
 				delay = 500;
 			}
 			((BatchingProgressMonitor)compressMonitor).SetDelayStart(delay, TimeUnit.MILLISECONDS);
@@ -1231,12 +1242,12 @@ public class PackWriter : AutoCloseable {
 		if (needSearchForReuse) {
 			SearchForReuse(compressMonitor);
 		}
-		if (config.IsDeltaCompress()) {
+		if (config.IsDeltaCompress) {
 			SearchForDeltas(compressMonitor);
 		}
 		crc32 = new CRC32();
 		PackOutputStream @out = new PackOutputStream(writeMonitor, IsIndexDisabled() ? packStream : new CheckedOutputStream(packStream, crc32), this);
-		long objCnt = packfileUriConfig == null ? GetObjectCount() : GetUnoffloadedObjectCount();
+		long objCnt = packfileUriConfig == null ? ObjectCount : UnoffloadedObjectCount;
 		stats.totalObjects = objCnt;
 		if (callback != null) {
 			callback.SetObjectCount(objCnt);
@@ -1254,9 +1265,9 @@ public class PackWriter : AutoCloseable {
 				foreach (CachedPack pack in cachedPacks) {
 					CachedPackUriProvider.PackInfo packInfo = p.GetInfo(pack, packfileUriConfig.protocolsSupported);
 					if (packInfo != null) {
-						o.WriteString(packInfo.GetHash() + ' ' + packInfo.GetUri() + '\n');
+						o.WriteString(packInfo.Hash + ' ' + packInfo.Uri + '\n');
 						stats.offloadedPackfiles += 1;
-						stats.offloadedPackfileSize += packInfo.GetSize();
+						stats.offloadedPackfileSize += packInfo.Size;
 					}
 					else {
 						unwrittenCachedPacks.Add(pack);
@@ -1282,8 +1293,8 @@ public class PackWriter : AutoCloseable {
 			}
 			stats.reusedPacks = Collections.UnmodifiableList<CachedPack>(cachedPacks);
 			foreach (CachedPack pack in unwrittenCachedPacks) {
-				long deltaCnt = pack.GetDeltaCount();
-				stats.reusedObjects += pack.GetObjectCount();
+				long deltaCnt = pack.DeltaCount;
+				stats.reusedObjects += pack.ObjectCount;
 				stats.reusedDeltas += deltaCnt;
 				stats.totalDeltas += deltaCnt;
 				reuseSupport.CopyPackAsIs(@out, pack);
@@ -1317,9 +1328,7 @@ public class PackWriter : AutoCloseable {
 	 *         final pack stream. This should only be invoked after the calls to
 	 *         create the pack/index/bitmap have completed.
 	 */
-	public virtual PackStatistics GetStatistics() {
-		return new PackStatistics(stats);
-	}
+	public virtual PackStatistics Statistics => new PackStatistics(stats);
 
 	/*
 	 * Get snapshot of the current state of this PackWriter.
@@ -1377,7 +1386,7 @@ public class PackWriter : AutoCloseable {
 		}
 		EndPhase(monitor);
 		stats.timeSearchingForReuse = JavaSystem.CurrentTimeMillis() - start;
-		if (config.IsReuseDeltas() && config.GetCutDeltaChains()) {
+		if (config.IsReuseDeltas && config.CutDeltaChains) {
 			CutDeltaChains(objectsLists[Constants.OBJ_TREE]);
 			CutDeltaChains(objectsLists[Constants.OBJ_BLOB]);
 		}
@@ -1392,23 +1401,23 @@ public class PackWriter : AutoCloseable {
 	}
 
 	private void CutDeltaChains(global::NGit.Util.BlockList<ObjectToPack> list) {
-		int max = config.GetMaxDeltaDepth();
+		int max = config.MaxDeltaDepth;
 		for (int idx = list.Size() - 1; idx >= 0; idx--) {
 			int d = 0;
-			ObjectToPack b = list.Get(idx).GetDeltaBase();
+			ObjectToPack b = list.Get(idx).DeltaBase;
 			while (b != null) {
-				if (d < b.GetChainLength()) {
+				if (d < b.ChainLength) {
 					break;
 				}
-				b.SetChainLength(++d);
-				if (d >= max && b.IsDeltaRepresentation()) {
+				b.ChainLength = ++d;
+				if (d >= max && b.IsDeltaRepresentation) {
 					ReselectNonDelta(b);
 					break;
 				}
-				b = b.GetDeltaBase();
+				b = b.DeltaBase;
 			}
 		}
-		if (config.IsDeltaCompress()) {
+		if (config.IsDeltaCompress) {
 			foreach (ObjectToPack otp in list) {
 				otp.ClearChainLength();
 			}
@@ -1433,7 +1442,7 @@ public class PackWriter : AutoCloseable {
 		// them in the search phase below.
 		//
 		foreach (ObjectToPack eo in edgeObjects) {
-			eo.SetWeight(0);
+			eo.Weight = 0;
 			list[cnt++] = eo;
 		}
 		// Compute the sizes of the objects so we can do a proper sort.
@@ -1447,7 +1456,7 @@ public class PackWriter : AutoCloseable {
 		BeginPhase(PackWriter.PackingPhase.GETTING_SIZES, monitor, cnt);
 		global::NGit.AsyncObjectSizeQueue<ObjectToPack> sizeQueue = reader.GetObjectSize<ObjectToPack>(Arrays.AsList<ObjectToPack>(list).SubList(0, cnt), false);
 		try {
-			long limit = JavaMath.Min(config.GetBigFileThreshold(), Integer.MAX_VALUE);
+			long limit = JavaMath.Min(config.BigFileThreshold, Integer.MAX_VALUE);
 			for (; ; ) {
 				try {
 					if (!sizeQueue.Next()) {
@@ -1457,26 +1466,26 @@ public class PackWriter : AutoCloseable {
 				catch (MissingObjectException notFound) {
 					monitor.Update(1);
 					if (ignoreMissingUninteresting) {
-						ObjectToPack otp = sizeQueue.GetCurrent();
-						if (otp != null && otp.IsEdge()) {
+						ObjectToPack otp = sizeQueue.Current;
+						if (otp != null && otp.IsEdge) {
 							otp.SetDoNotDelta();
 							continue;
 						}
-						otp = objectsMap.Get(notFound.GetObjectId());
-						if (otp != null && otp.IsEdge()) {
+						otp = objectsMap.Get(notFound.ObjectId);
+						if (otp != null && otp.IsEdge) {
 							otp.SetDoNotDelta();
 							continue;
 						}
 					}
 					throw notFound;
 				}
-				ObjectToPack otp_1 = sizeQueue.GetCurrent();
+				ObjectToPack otp_1 = sizeQueue.Current;
 				if (otp_1 == null) {
-					otp_1 = objectsMap.Get(sizeQueue.GetObjectId());
+					otp_1 = objectsMap.Get(sizeQueue.ObjectId);
 				}
-				long sz = sizeQueue.GetSize();
+				long sz = sizeQueue.Size;
 				if (DeltaIndex.BLKSZ < sz && sz < limit) {
-					otp_1.SetWeight((int)sz);
+					otp_1.Weight = (int)sz;
 				}
 				else {
 					otp_1.SetDoNotDelta();
@@ -1496,32 +1505,32 @@ public class PackWriter : AutoCloseable {
 		// bigger ones, because source files grow and hardly ever shrink.
 		//
 		Arrays.Sort<ObjectToPack>(list, 0, cnt, new ComparatorLambda<ObjectToPack>((a, b) => {
-			int cmp = (a.IsDoNotDelta() ? 1 : 0) - (b.IsDoNotDelta() ? 1 : 0);
+			int cmp = (a.IsDoNotDelta ? 1 : 0) - (b.IsDoNotDelta ? 1 : 0);
 			if (cmp != 0) {
 				return cmp;
 			}
-			cmp = a.GetType() - b.GetType();
+			cmp = a.Type - b.Type;
 			if (cmp != 0) {
 				return cmp;
 			}
-			cmp = (a.GetPathHash() >>> 1) - (b.GetPathHash() >>> 1);
+			cmp = (a.PathHash >>> 1) - (b.PathHash >>> 1);
 			if (cmp != 0) {
 				return cmp;
 			}
-			cmp = (a.GetPathHash() & 1) - (b.GetPathHash() & 1);
+			cmp = (a.PathHash & 1) - (b.PathHash & 1);
 			if (cmp != 0) {
 				return cmp;
 			}
-			cmp = (a.IsEdge() ? 0 : 1) - (b.IsEdge() ? 0 : 1);
+			cmp = (a.IsEdge ? 0 : 1) - (b.IsEdge ? 0 : 1);
 			if (cmp != 0) {
 				return cmp;
 			}
-			return b.GetWeight() - a.GetWeight();
+			return b.Weight - a.Weight;
 		}));
 		// Above we stored the objects we cannot delta onto the end.
 		// Remove them from the list so we don't waste time on them.
-		while (0 < cnt && list[cnt - 1].IsDoNotDelta()) {
-			if (!list[cnt - 1].IsEdge()) {
+		while (0 < cnt && list[cnt - 1].IsDoNotDelta) {
+			if (!list[cnt - 1].IsEdge) {
 				nonEdgeCnt--;
 			}
 			cnt--;
@@ -1534,7 +1543,7 @@ public class PackWriter : AutoCloseable {
 		stats.deltaSearchNonEdgeObjects = nonEdgeCnt;
 		stats.timeCompressing = JavaSystem.CurrentTimeMillis() - searchStart;
 		for (int i = 0; i < cnt; i++) {
-			if (!list[i].IsEdge() && list[i].IsDeltaRepresentation()) {
+			if (!list[i].IsEdge && list[i].IsDeltaRepresentation) {
 				stats.deltasFound++;
 			}
 		}
@@ -1542,13 +1551,13 @@ public class PackWriter : AutoCloseable {
 
 	private int FindObjectsNeedingDelta(ObjectToPack[] list, int cnt, int type) {
 		foreach (ObjectToPack otp in objectsLists[type]) {
-			if (otp.IsDoNotDelta()) {
+			if (otp.IsDoNotDelta) {
 				continue;
 			}
-			if (otp.IsDeltaRepresentation()) {
+			if (otp.IsDeltaRepresentation) {
 				continue;
 			}
-			otp.SetWeight(0);
+			otp.Weight = 0;
 			list[cnt++] = otp;
 		}
 		return cnt;
@@ -1564,11 +1573,11 @@ public class PackWriter : AutoCloseable {
 	}
 
 	private void SearchForDeltas(ProgressMonitor monitor, ObjectToPack[] list, int cnt) {
-		int threads = config.GetThreads();
+		int threads = config.Threads;
 		if (threads == 0) {
 			threads = Runtime.GetRuntime().AvailableProcessors();
 		}
-		if (threads <= 1 || cnt <= config.GetDeltaSearchWindowSize()) {
+		if (threads <= 1 || cnt <= config.DeltaSearchWindowSize) {
 			SingleThreadDeltaSearch(monitor, list, cnt);
 		}
 		else {
@@ -1602,7 +1611,7 @@ public class PackWriter : AutoCloseable {
 		taskBlock.PartitionTasks();
 		BeginPhase(PackWriter.PackingPhase.COMPRESSING, monitor, taskBlock.Cost());
 		pm.StartWorkers(taskBlock.tasks.Size());
-		Executor executor = config.GetExecutor();
+		Executor executor = config.Executor;
 		List<System.Exception> errors = Collections.SynchronizedList<System.Exception>(new ArrayList<System.Exception>(threads));
 		if (executor is ExecutorService) {
 			// Caller supplied us a service, use it directly.
@@ -1720,7 +1729,7 @@ public class PackWriter : AutoCloseable {
 		if (list.IsEmpty()) {
 			return;
 		}
-		typeStats = stats.objectTypes[list.Get(0).GetType()];
+		typeStats = stats.objectTypes[list.Get(0).Type];
 		long beginOffset = @out.Length();
 		if (reuseSupport != null) {
 			reuseSupport.WriteObjects(@out, list);
@@ -1735,7 +1744,7 @@ public class PackWriter : AutoCloseable {
 	}
 
 	internal virtual void WriteObject(PackOutputStream @out, ObjectToPack otp) {
-		if (!otp.IsWritten()) {
+		if (!otp.IsWritten) {
 			WriteObjectImpl(@out, otp);
 		}
 	}
@@ -1750,28 +1759,28 @@ public class PackWriter : AutoCloseable {
 			ReselectNonDelta(otp);
 		}
 		otp.MarkWantWrite();
-		while (otp.IsReuseAsIs()) {
-			WriteBase(@out, otp.GetDeltaBase());
-			if (otp.IsWritten()) {
+		while (otp.IsReuseAsIs) {
+			WriteBase(@out, otp.DeltaBase);
+			if (otp.IsWritten) {
 				return;
 			}
 			// Delta chain cycle caused this to write already.
 			crc32.Reset();
-			otp.SetOffset(@out.Length());
+			otp.Offset = @out.Length();
 			try {
 				reuseSupport.CopyObjectAsIs(@out, otp, reuseValidate);
 				@out.EndObject();
-				otp.SetCRC((int)crc32.GetValue());
+				otp.CRC = (int)crc32.GetValue();
 				typeStats.reusedObjects++;
-				if (otp.IsDeltaRepresentation()) {
+				if (otp.IsDeltaRepresentation) {
 					typeStats.reusedDeltas++;
-					typeStats.deltaBytes += @out.Length() - otp.GetOffset();
+					typeStats.deltaBytes += @out.Length() - otp.Offset;
 				}
 				return;
 			}
 			catch (StoredObjectRepresentationNotAvailableException gone) {
-				if (otp.GetOffset() == @out.Length()) {
-					otp.SetOffset(0);
+				if (otp.Offset == @out.Length()) {
+					otp.Offset = 0;
 					otp.ClearDeltaBase();
 					otp.ClearReuseAsIs();
 					reuseSupport.SelectObjectRepresentation(this, NullProgressMonitor.INSTANCE, Collections.Singleton<ObjectToPack>(otp));
@@ -1788,28 +1797,28 @@ public class PackWriter : AutoCloseable {
 		}
 		// If we reached here, reuse wasn't possible.
 		//
-		if (otp.IsDeltaRepresentation()) {
+		if (otp.IsDeltaRepresentation) {
 			WriteDeltaObjectDeflate(@out, otp);
 		}
 		else {
 			WriteWholeObjectDeflate(@out, otp);
 		}
 		@out.EndObject();
-		otp.SetCRC((int)crc32.GetValue());
+		otp.CRC = (int)crc32.GetValue();
 	}
 
 	private void WriteBase(PackOutputStream @out, ObjectToPack @base) {
-		if (@base != null && !@base.IsWritten() && !@base.IsEdge()) {
+		if (@base != null && !@base.IsWritten && !@base.IsEdge) {
 			WriteObjectImpl(@out, @base);
 		}
 	}
 
 	private void WriteWholeObjectDeflate(PackOutputStream @out, ObjectToPack otp) {
 		global::Sharpen.Deflater deflater = Deflater();
-		ObjectLoader ldr = reader.Open(otp, otp.GetType());
+		ObjectLoader ldr = reader.Open(otp, otp.Type);
 		crc32.Reset();
-		otp.SetOffset(@out.Length());
-		@out.WriteHeader(otp, ldr.GetSize());
+		otp.Offset = @out.Length();
+		@out.WriteHeader(otp, ldr.Size);
 		deflater.Reset();
 		DeflaterOutputStream dst = new DeflaterOutputStream(@out, deflater);
 		ldr.CopyTo(dst);
@@ -1817,17 +1826,17 @@ public class PackWriter : AutoCloseable {
 	}
 
 	private void WriteDeltaObjectDeflate(PackOutputStream @out, ObjectToPack otp) {
-		WriteBase(@out, otp.GetDeltaBase());
+		WriteBase(@out, otp.DeltaBase);
 		crc32.Reset();
-		otp.SetOffset(@out.Length());
+		otp.Offset = @out.Length();
 		DeltaCache.Ref @ref = otp.PopCachedDelta();
 		if (@ref != null) {
 			byte[] zbuf = @ref.Get();
 			if (zbuf != null) {
-				@out.WriteHeader(otp, otp.GetCachedSize());
+				@out.WriteHeader(otp, otp.CachedSize);
 				@out.Write(zbuf);
 				typeStats.cntDeltas++;
-				typeStats.deltaBytes += @out.Length() - otp.GetOffset();
+				typeStats.deltaBytes += @out.Length() - otp.Offset;
 				return;
 			}
 		}
@@ -1841,11 +1850,11 @@ public class PackWriter : AutoCloseable {
 			dst.Finish();
 		}
 		typeStats.cntDeltas++;
-		typeStats.deltaBytes += @out.Length() - otp.GetOffset();
+		typeStats.deltaBytes += @out.Length() - otp.Offset;
 	}
 
 	private TemporaryBuffer.Heap Delta(ObjectToPack otp) {
-		DeltaIndex index = new DeltaIndex(Buffer(otp.GetDeltaBaseId()));
+		DeltaIndex index = new DeltaIndex(Buffer(otp.DeltaBaseId));
 		byte[] res = Buffer(otp);
 		// We never would have proposed this pair if the delta would be
 		// larger than the unpacked version of the object. So using it
@@ -1865,36 +1874,36 @@ public class PackWriter : AutoCloseable {
 		// are above the big file threshold, so our chances of
 		// the object being below it are very good. We really
 		// shouldn't be here, unless the implementation is odd.
-		return or.Open(objId).GetCachedBytes(config.GetBigFileThreshold());
+		return or.Open(objId).GetCachedBytes(config.BigFileThreshold);
 	}
 
 	private global::Sharpen.Deflater Deflater() {
 		if (myDeflater == null) {
-			myDeflater = new global::Sharpen.Deflater(config.GetCompressionLevel());
+			myDeflater = new global::Sharpen.Deflater(config.CompressionLevel);
 		}
 		return myDeflater;
 	}
 
 	private void WriteChecksum(PackOutputStream @out) {
-		packcsum = @out.GetDigest();
+		packcsum = @out.Digest;
 		@out.Write(packcsum);
 	}
 
-	private void FindObjectsToPack<T0_, T1_, T2_>(ProgressMonitor countingMonitor, ObjectWalk walker, Set<T0_> want, Set<T1_> have, Set<T2_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
+	private void FindObjectsToPack<T0_, T1_, T2_>(ProgressMonitor countingMonitor, global::NGit.Revwalk.ObjectWalk walker, Set<T0_> want, Set<T1_> have, Set<T2_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
 		long countingStart = JavaSystem.CurrentTimeMillis();
 		BeginPhase(PackWriter.PackingPhase.COUNTING, countingMonitor, ProgressMonitor.UNKNOWN);
 		stats.interestingObjects = Collections.UnmodifiableSet<ObjectId>(new HashSet<ObjectId>(Collections.ListOf<ObjectId>(want)));
 		stats.uninterestingObjects = Collections.UnmodifiableSet<ObjectId>(new HashSet<ObjectId>(Collections.ListOf<ObjectId>(have)));
 		excludeFromBitmapSelection = Collections.SetOf<ObjectId>(noBitmaps);
-		canBuildBitmaps = config.IsBuildBitmaps() && !shallowPack && have.IsEmpty() && createBitmaps;
+		canBuildBitmaps = config.BuildBitmaps && !shallowPack && have.IsEmpty() && createBitmaps;
 		if (!shallowPack && useBitmaps) {
-			BitmapIndex bitmapIndex = reader.GetBitmapIndex();
+			BitmapIndex bitmapIndex = reader.BitmapIndex;
 			if (bitmapIndex != null) {
 				BitmapWalker bitmapWalker = new BitmapWalker(walker, bitmapIndex, countingMonitor);
 				FindObjectsToPackUsingBitmaps(bitmapWalker, want, have);
 				EndPhase(countingMonitor);
 				stats.timeCounting = JavaSystem.CurrentTimeMillis() - countingStart;
-				stats.bitmapIndexMisses = bitmapWalker.GetCountOfBitmapIndexMisses();
+				stats.bitmapIndexMisses = bitmapWalker.CountOfBitmapIndexMisses;
 				return;
 			}
 		}
@@ -1941,7 +1950,7 @@ public class PackWriter : AutoCloseable {
 					}
 				}
 				catch (MissingObjectException e) {
-					if (ignoreMissingUninteresting && have.Contains(e.GetObjectId())) {
+					if (ignoreMissingUninteresting && have.Contains(e.ObjectId)) {
 						continue;
 					}
 					throw e;
@@ -1954,7 +1963,7 @@ public class PackWriter : AutoCloseable {
 		if (!wantTags.IsEmpty()) {
 			all = new ArrayList<ObjectId>(wantTags.Size());
 			foreach (RevTag tag in wantTags) {
-				all.Add(tag.GetObject());
+				all.Add(tag.Object);
 			}
 			q = walker.ParseAny<ObjectId>(all, true);
 			try {
@@ -1978,7 +1987,7 @@ public class PackWriter : AutoCloseable {
 			// preemptively propagate that state here.
 			foreach (RevObject obj in haveObjs) {
 				if (obj is RevCommit) {
-					RevTree t = ((RevCommit)obj).GetTree();
+					RevTree t = ((RevCommit)obj).Tree;
 					depthWalk.MarkUninteresting(t);
 				}
 			}
@@ -1996,7 +2005,7 @@ public class PackWriter : AutoCloseable {
 		foreach (RevObject obj in haveObjs) {
 			walker.MarkUninteresting(obj);
 		}
-		int maxBases = config.GetDeltaSearchWindowSize();
+		int maxBases = config.DeltaSearchWindowSize;
 		Set<RevTree> baseTrees = new HashSet<RevTree>();
 		global::NGit.Util.BlockList<RevCommit> commits = new global::NGit.Util.BlockList<RevCommit>();
 		Set<ObjectId> roots = new HashSet<ObjectId>();
@@ -2007,12 +2016,12 @@ public class PackWriter : AutoCloseable {
 			}
 			if (c.Has(RevFlag.UNINTERESTING)) {
 				if (baseTrees.Size() <= maxBases) {
-					baseTrees.Add(c.GetTree());
+					baseTrees.Add(c.Tree);
 				}
 				continue;
 			}
 			commits.Add(c);
-			if (c.GetParentCount() == 0) {
+			if (c.ParentCount == 0) {
 				roots.Add(c.Copy());
 			}
 			countingMonitor.Update(1);
@@ -2032,7 +2041,7 @@ public class PackWriter : AutoCloseable {
 					AddObject(cmit, 0);
 					commitCnt++;
 				}
-				for (int i = 0; i < cmit.GetParentCount(); i++) {
+				for (int i = 0; i < cmit.ParentCount; i++) {
 					RevCommit p = cmit.GetParent(i);
 					if (!p.Has(added) && !p.Has(RevFlag.UNINTERESTING) && !Exclude(p)) {
 						p.Add(added);
@@ -2063,12 +2072,12 @@ public class PackWriter : AutoCloseable {
 				if (Exclude(o)) {
 					continue;
 				}
-				int pathHash = walker.GetPathHashCode();
-				byte[] pathBuf = walker.GetPathBuffer();
-				int pathLen = walker.GetPathLength();
-				bases.AddBase(o.GetType(), pathBuf, pathLen, pathHash);
+				int pathHash = walker.PathHashCode;
+				byte[] pathBuf = walker.PathBuffer;
+				int pathLen = walker.PathLength;
+				bases.AddBase(o.Type, pathBuf, pathLen, pathHash);
 				if (!DepthSkip(o, walker)) {
-					FilterAndAddObject(o, o.GetType(), pathHash, want);
+					FilterAndAddObject(o, o.Type, pathHash, want);
 				}
 				countingMonitor.Update(1);
 			}
@@ -2083,13 +2092,13 @@ public class PackWriter : AutoCloseable {
 					continue;
 				}
 				if (!DepthSkip(o, walker)) {
-					FilterAndAddObject(o, o.GetType(), walker.GetPathHashCode(), want);
+					FilterAndAddObject(o, o.Type, walker.PathHashCode, want);
 				}
 				countingMonitor.Update(1);
 			}
 		}
 		foreach (CachedPack pack in cachedPacks) {
-			countingMonitor.Update((int)pack.GetObjectCount());
+			countingMonitor.Update((int)pack.ObjectCount);
 		}
 		EndPhase(countingMonitor);
 		stats.timeCounting = JavaSystem.CurrentTimeMillis() - countingStart;
@@ -2104,12 +2113,12 @@ public class PackWriter : AutoCloseable {
 			cachedPacks.AddAll(reuseSupport.GetCachedPacksAndUpdate(needBitmap));
 		}
 		foreach (BitmapObject obj in needBitmap) {
-			ObjectId objectId = obj.GetObjectId();
+			ObjectId objectId = obj.ObjectId;
 			if (Exclude(objectId)) {
 				needBitmap.Remove(objectId);
 				continue;
 			}
-			FilterAndAddObject(objectId, obj.GetType(), 0, want);
+			FilterAndAddObject(objectId, obj.Type, 0, want);
 		}
 		if (thin) {
 			haveObjects = haveBitmap;
@@ -2122,7 +2131,7 @@ public class PackWriter : AutoCloseable {
 		int dst = 0;
 		for (; src < size; src++) {
 			ObjectToPack obj = list.Get(src);
-			if (obj.IsEdge()) {
+			if (obj.IsEdge) {
 				continue;
 			}
 			if (dst != src) {
@@ -2154,7 +2163,7 @@ public class PackWriter : AutoCloseable {
 	}
 
 	private void AddObject(RevObject @object, int pathHashCode) {
-		AddObject(@object, @object.GetType(), pathHashCode);
+		AddObject(@object, @object.Type, pathHashCode);
 	}
 
 	private void AddObject(AnyObjectId src, int type, int pathHashCode) {
@@ -2165,7 +2174,7 @@ public class PackWriter : AutoCloseable {
 		else {
 			otp = new ObjectToPack(src, type);
 		}
-		otp.SetPathHash(pathHashCode);
+		otp.PathHash = pathHashCode;
 		objectsLists[type].Add(otp);
 		objectsMap.Add<ObjectToPack>(otp);
 	}
@@ -2186,18 +2195,18 @@ public class PackWriter : AutoCloseable {
 	 *            the walker being used for traveresal.
 	 * @return whether the given object should be skipped.
 	 */
-	private bool DepthSkip(RevObject obj, ObjectWalk walker) {
-		long treeDepth = walker.GetTreeDepth();
+	private bool DepthSkip(RevObject obj, global::NGit.Revwalk.ObjectWalk walker) {
+		long treeDepth = walker.TreeDepth;
 		// Check if this object needs to be rejected because it is a tree or
 		// blob that is too deep from the root tree.
 		// A blob is considered one level deeper than the tree that contains it.
-		if (obj.GetType() == Constants.OBJ_BLOB) {
+		if (obj.Type == Constants.OBJ_BLOB) {
 			treeDepth++;
 		}
 		else {
 			stats.treesTraversed++;
 		}
-		if (filterSpec.GetTreeDepthLimit() < 0 || treeDepth <= filterSpec.GetTreeDepthLimit()) {
+		if (filterSpec.TreeDepthLimit < 0 || treeDepth <= filterSpec.TreeDepthLimit) {
 			return false;
 		}
 		walker.SkipTree();
@@ -2211,7 +2220,7 @@ public class PackWriter : AutoCloseable {
 		if (!filterSpec.AllowsType(type) && !want.Contains(src)) {
 			return;
 		}
-		long blobLimit = filterSpec.GetBlobLimit();
+		long blobLimit = filterSpec.BlobLimit;
 		if (blobLimit >= 0 && type == Constants.OBJ_BLOB && !want.Contains(src) && !reader.IsNotLargerThan(src, Constants.OBJ_BLOB, blobLimit)) {
 			return;
 		}
@@ -2275,9 +2284,9 @@ public class PackWriter : AutoCloseable {
 	 *         better representation
 	 */
 	public virtual bool Select(ObjectToPack otp, StoredObjectRepresentation next) {
-		int nFmt = next.GetFormat();
+		int nFmt = next.Format;
 		if (!cachedPacks.IsEmpty()) {
-			if (otp.IsEdge()) {
+			if (otp.IsEdge) {
 				return false;
 			}
 			if (nFmt == StoredObjectRepresentation.PACK_WHOLE || nFmt == StoredObjectRepresentation.PACK_DELTA) {
@@ -2293,9 +2302,9 @@ public class PackWriter : AutoCloseable {
 			}
 		}
 		if (nFmt == StoredObjectRepresentation.PACK_DELTA && reuseDeltas && ReuseDeltaFor(otp)) {
-			ObjectId baseId = next.GetDeltaBase();
+			ObjectId baseId = next.DeltaBase;
 			ObjectToPack ptr = objectsMap.Get(baseId);
-			if (ptr != null && !ptr.IsEdge()) {
+			if (ptr != null && !ptr.IsEdge) {
 				return UseDelta(otp, next, ptr);
 			}
 			if (thin && Have(ptr, baseId)) {
@@ -2304,19 +2313,19 @@ public class PackWriter : AutoCloseable {
 			otp.ClearDeltaBase();
 			otp.ClearReuseAsIs();
 		}
-		else if (nFmt == StoredObjectRepresentation.PACK_WHOLE && config.IsReuseObjects()) {
-			int nWeight = next.GetWeight();
-			if (otp.IsReuseAsIs() && !otp.IsDeltaRepresentation()) {
+		else if (nFmt == StoredObjectRepresentation.PACK_WHOLE && config.IsReuseObjects) {
+			int nWeight = next.Weight;
+			if (otp.IsReuseAsIs && !otp.IsDeltaRepresentation) {
 				// We've chosen another PACK_WHOLE format for this object,
 				// choose the one that has the smaller compressed size.
 				//
-				if (otp.GetWeight() < nWeight) {
+				if (otp.Weight < nWeight) {
 					return true;
 				}
 			}
 			otp.ClearDeltaBase();
 			otp.SetReuseAsIs();
-			otp.SetWeight(nWeight);
+			otp.Weight = nWeight;
 		}
 		else {
 			otp.ClearDeltaBase();
@@ -2336,7 +2345,7 @@ public class PackWriter : AutoCloseable {
 	}
 
 	private bool Have(ObjectToPack ptr, AnyObjectId objectId) {
-		return (ptr != null && ptr.IsEdge()) || (haveObjects != null && haveObjects.Contains(objectId));
+		return (ptr != null && ptr.IsEdge) || (haveObjects != null && haveObjects.Contains(objectId));
 	}
 
 	/*
@@ -2360,7 +2369,7 @@ public class PackWriter : AutoCloseable {
 	 *             when some I/O problem occur during reading objects.
 	 */
 	public virtual bool PrepareBitmapIndex(ProgressMonitor pm) {
-		if (!canBuildBitmaps || GetObjectCount() > Integer.MAX_VALUE || !cachedPacks.IsEmpty()) {
+		if (!canBuildBitmaps || ObjectCount > Integer.MAX_VALUE || !cachedPacks.IsEmpty()) {
 			return false;
 		}
 		if (pm == null) {
@@ -2383,7 +2392,7 @@ public class PackWriter : AutoCloseable {
 	}
 
 	private bool ReuseDeltaFor(ObjectToPack otp) {
-		int type = otp.GetType();
+		int type = otp.Type;
 		if ((type & 2) != 0) {
 			return true;
 		}
@@ -2409,12 +2418,12 @@ public class PackWriter : AutoCloseable {
 		internal MutableState(PackWriter outer_) {
 			this.outer_ = outer_;
 			phase = PackWriter.PackingPhase.COUNTING;
-			if (outer_.config.IsDeltaCompress()) {
-				int threads = outer_.config.GetThreads();
+			if (outer_.config.IsDeltaCompress) {
+				int threads = outer_.config.Threads;
 				if (threads <= 0) {
 					threads = Runtime.GetRuntime().AvailableProcessors();
 				}
-				totalDeltaSearchBytes = (threads * outer_.config.GetDeltaSearchMemoryLimit()) + outer_.config.GetBigFileThreshold();
+				totalDeltaSearchBytes = (threads * outer_.config.DeltaSearchMemoryLimit) + outer_.config.BigFileThreshold;
 			}
 			else {
 				totalDeltaSearchBytes = 0;
@@ -2490,18 +2499,14 @@ public class PackWriter : AutoCloseable {
 		 *
 		 * @return the PackConfig used to build the writer.
 		 */
-		public virtual PackConfig GetConfig() {
-			return outer_.config;
-		}
+		public virtual PackConfig Config => outer_.config;
 
 		/*
 		 * Get packing phase
 		 *
 		 * @return the current phase of the writer.
 		 */
-		public virtual PackWriter.PackingPhase GetPhase() {
-			return phase;
-		}
+		public virtual PackWriter.PackingPhase Phase => phase;
 
 		/*
 		 * Get estimate of memory by the writer

@@ -415,27 +415,21 @@ public abstract class AbstractTreeIterator {
 	 *
 	 * @return the file mode of the current entry.
 	 */
-	public virtual FileMode GetEntryFileMode() {
-		return FileMode.FromBits(mode);
-	}
+	public virtual FileMode EntryFileMode => FileMode.FromBits(mode);
 
 	/*
 	 * Get the file mode of the current entry as bits.
 	 *
 	 * @return the file mode of the current entry as bits.
 	 */
-	public virtual int GetEntryRawMode() {
-		return mode;
-	}
+	public virtual int EntryRawMode => mode;
 
 	/*
 	 * Get path of the current entry, as a string.
 	 *
 	 * @return path of the current entry, as a string.
 	 */
-	public virtual string GetEntryPathString() {
-		return TreeWalk.PathOf(this);
-	}
+	public virtual string EntryPathString => TreeWalk.PathOf(this);
 
 	/*
 	 * Get the current entry path buffer.
@@ -445,18 +439,14 @@ public abstract class AbstractTreeIterator {
 	 *
 	 * @return the internal buffer holding the current path.
 	 */
-	public virtual byte[] GetEntryPathBuffer() {
-		return path;
-	}
+	public virtual byte[] EntryPathBuffer => path;
 
 	/*
 	 * Get length of the path in {@link #getEntryPathBuffer()}.
 	 *
 	 * @return length of the path in {@link #getEntryPathBuffer()}.
 	 */
-	public virtual int GetEntryPathLength() {
-		return pathLen;
-	}
+	public virtual int EntryPathLength => pathLen;
 
 	/*
 	 * Get the current entry's path hash code.
@@ -466,15 +456,17 @@ public abstract class AbstractTreeIterator {
 	 *
 	 * @return path hash code; any integer may be returned.
 	 */
-	public virtual int GetEntryPathHashCode() {
-		int hash = 0;
-		for (int i = JavaMath.Max(0, pathLen - 16); i < pathLen; i++) {
-			byte c = path[i];
-			if (c != ' ') {
-				hash = (hash >>> 2) + ((sbyte)c << 24);
+	public virtual int EntryPathHashCode {
+		get {
+			int hash = 0;
+			for (int i = JavaMath.Max(0, pathLen - 16); i < pathLen; i++) {
+				byte c = path[i];
+				if (c != ' ') {
+					hash = (hash >>> 2) + ((sbyte)c << 24);
+				}
 			}
+			return hash;
 		}
-		return hash;
 	}
 
 	/*
@@ -678,9 +670,7 @@ public abstract class AbstractTreeIterator {
 	 * @return the length of the name component of the path for the current
 	 *         entry.
 	 */
-	public virtual int GetNameLength() {
-		return pathLen - pathOffset;
-	}
+	public virtual int NameLength => pathLen - pathOffset;
 
 	/*
 	 * JGit internal API for use by
@@ -689,9 +679,7 @@ public abstract class AbstractTreeIterator {
 	 * @return start of name component part within {@link #getEntryPathBuffer()}
 	 * @since 2.0
 	 */
-	public virtual int GetNameOffset() {
-		return pathOffset;
-	}
+	public virtual int NameOffset => pathOffset;
 
 	/*
 	 * Get the name component of the current entry path into the provided
@@ -709,7 +697,7 @@ public abstract class AbstractTreeIterator {
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + GetEntryPathString() + "]";
+		return this.GetType().GetSimpleName() + "[" + EntryPathString + "]";
 		//$NON-NLS-1$
 	}
 
@@ -720,7 +708,5 @@ public abstract class AbstractTreeIterator {
 	 *         tree
 	 * @since 4.3
 	 */
-	public virtual bool IsWorkTree() {
-		return false;
-	}
+	public virtual bool IsWorkTree => false;
 }

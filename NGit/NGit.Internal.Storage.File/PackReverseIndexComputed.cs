@@ -80,7 +80,7 @@ internal sealed class PackReverseIndexComputed : PackReverseIndex {
 		long maxOffset = 0;
 		int i = 0;
 		foreach (PackIndex.MutableEntry entry in index) {
-			long offset = entry.GetOffset();
+			long offset = entry.Offset;
 			offsetsInIndexOrder[i++] = offset;
 			if (offset > maxOffset) {
 				maxOffset = offset;

@@ -117,7 +117,7 @@ public class FileNameMatcher {
 			// a and * of the pattern "a*b"
 			// need *b as newHeads
 			// that's why * extends the list for it self and it's left neighbor.
-			if (head.IsStar()) {
+			if (head.IsStar) {
 				nextHeadsSuggestion.Add(head);
 				head.SetNewHeads(nextHeadsSuggestion);
 			}

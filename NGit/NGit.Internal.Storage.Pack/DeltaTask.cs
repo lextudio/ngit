@@ -115,9 +115,9 @@ internal sealed class DeltaTask : Callable<object> {
 				}
 				// Round up the slice to the end of a path.
 				if (s < i) {
-					int h = list[i - 1].GetPathHash();
+					int h = list[i - 1].PathHash;
 					while (i < endIndex) {
-						if (h == list[i].GetPathHash()) {
+						if (h == list[i].PathHash) {
 							i++;
 						}
 						else {
@@ -142,12 +142,12 @@ internal sealed class DeltaTask : Callable<object> {
 		internal ArrayList<DeltaTask.WeightedPath> ComputeTopPaths() {
 			ArrayList<DeltaTask.WeightedPath> topPaths = new ArrayList<DeltaTask.WeightedPath>(threads);
 			int cp = beginIndex;
-			int ch = list[cp].GetPathHash();
+			int ch = list[cp].PathHash;
 			long cw = DeltaTask.GetAdjustedWeight(list[cp]);
 			totalWeight = cw;
 			for (int i = cp + 1; i < endIndex; i++) {
 				ObjectToPack o = list[i];
-				if (ch != o.GetPathHash()) {
+				if (ch != o.PathHash) {
 					if (MIN_TOP_PATH < cw) {
 						if (topPaths.Size() < threads) {
 							DeltaTask.Slice s = new DeltaTask.Slice(cp, i);
@@ -166,7 +166,7 @@ internal sealed class DeltaTask : Callable<object> {
 						}
 					}
 					cp = i;
-					ch = o.GetPathHash();
+					ch = o.PathHash;
 					cw = 0;
 				}
 				int weight = DeltaTask.GetAdjustedWeight(o);
@@ -186,10 +186,10 @@ internal sealed class DeltaTask : Callable<object> {
 	internal static int GetAdjustedWeight(ObjectToPack o) {
 		// Edge objects and those with reused deltas do not need to be
 		// compressed. For compression calculations, ignore their weights.
-		if (o.IsEdge() || o.DoNotAttemptDelta()) {
+		if (o.IsEdge || o.DoNotAttemptDelta()) {
 			return 0;
 		}
-		return o.GetWeight();
+		return o.Weight;
 	}
 
 	internal sealed class WeightedPath : Comparable<DeltaTask.WeightedPath> {

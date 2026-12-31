@@ -17,7 +17,7 @@ using Sharpen;
 public abstract class TranslationBundleException : Sharpen.RuntimeException {
 	private readonly System.Type bundleClass;
 
-	private readonly Locale locale;
+	private readonly global::Sharpen.Locale locale;
 
 	/*
 	 * Construct an instance of
@@ -33,7 +33,7 @@ public abstract class TranslationBundleException : Sharpen.RuntimeException {
 	 *            original exception that caused this exception. Usually thrown
 	 *            from the {@link java.util.ResourceBundle} class.
 	 */
-	protected internal TranslationBundleException(string message, System.Type bundleClass, Locale locale, System.Exception cause) : base(message, cause) {
+	protected internal TranslationBundleException(string message, System.Type bundleClass, global::Sharpen.Locale locale, System.Exception cause) : base(message, cause) {
 		this.bundleClass = bundleClass;
 		this.locale = locale;
 	}
@@ -43,16 +43,12 @@ public abstract class TranslationBundleException : Sharpen.RuntimeException {
 	 *
 	 * @return bundle class for which the exception occurred
 	 */
-	public System.Type GetBundleClass() {
-		return bundleClass;
-	}
+	public System.Type BundleClass => bundleClass;
 
 	/*
 	 * Get locale for which the exception occurred
 	 *
 	 * @return locale for which the exception occurred
 	 */
-	public Locale GetLocale() {
-		return locale;
-	}
+	public global::Sharpen.Locale Locale => locale;
 }

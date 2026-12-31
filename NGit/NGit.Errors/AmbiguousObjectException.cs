@@ -10,7 +10,6 @@
 namespace NGit.Errors;
 
 using Sharpen;
-using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 
@@ -18,7 +17,7 @@ using ObjectId = NGit.ObjectId;
  * An {@link org.eclipse.jgit.lib.AbbreviatedObjectId} cannot be extended.
  */
 public class AmbiguousObjectException : System.IO.IOException {
-	private readonly AbbreviatedObjectId missing;
+	private readonly global::NGit.AbbreviatedObjectId missing;
 
 	private readonly Collection<ObjectId> candidates;
 
@@ -31,7 +30,7 @@ public class AmbiguousObjectException : System.IO.IOException {
 	 * @param candidates
 	 *            the candidate matches returned by the ObjectReader.
 	 */
-	public AmbiguousObjectException(AbbreviatedObjectId id, Collection<ObjectId> candidates) : base(MessageFormat.Format(JGitText.Get().ambiguousObjectAbbreviation, id.Name())) {
+	public AmbiguousObjectException(global::NGit.AbbreviatedObjectId id, Collection<ObjectId> candidates) : base(MessageFormat.Format(JGitText.Get().ambiguousObjectAbbreviation, id.Name())) {
 		this.missing = id;
 		this.candidates = candidates;
 	}
@@ -41,16 +40,12 @@ public class AmbiguousObjectException : System.IO.IOException {
 	 *
 	 * @return the {@code AbbreviatedObjectId} that has more than one result
 	 */
-	public virtual AbbreviatedObjectId GetAbbreviatedObjectId() {
-		return missing;
-	}
+	public virtual global::NGit.AbbreviatedObjectId AbbreviatedObjectId => missing;
 
 	/*
 	 * Get the matching candidates (or at least a subset of them)
 	 *
 	 * @return the matching candidates (or at least a subset of them)
 	 */
-	public virtual Collection<ObjectId> GetCandidates() {
-		return candidates;
-	}
+	public virtual Collection<ObjectId> Candidates => candidates;
 }

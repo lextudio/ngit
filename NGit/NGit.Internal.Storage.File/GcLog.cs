@@ -40,7 +40,7 @@ internal class GcLog {
 	 */
 	internal GcLog(FileRepository repo) {
 		this.repo = repo;
-		logFile = new File(repo.GetCommonDirectory(), "gc.log");
+		logFile = new File(repo.CommonDirectory, "gc.log");
 		//$NON-NLS-1$
 		@lock = new LockFile(logFile);
 	}

@@ -236,15 +236,15 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			maxHaves = Integer.MAX_VALUE;
 			useNegotiationTip = false;
 		}
-		includeTags = transport.GetTagOpt() != TagOpt.NO_TAGS;
-		thinPack = transport.IsFetchThin();
-		filterSpec = transport.GetFilterSpec();
-		depth = transport.GetDepth();
-		deepenSince = transport.GetDeepenSince();
-		deepenNots = transport.GetDeepenNots();
+		includeTags = transport.TagOpt != TagOpt.NO_TAGS;
+		thinPack = transport.FetchThin;
+		filterSpec = transport.FilterSpec;
+		depth = transport.Depth;
+		deepenSince = transport.DeepenSince;
+		deepenNots = transport.DeepenNots;
 		if (local != null) {
 			walk = new RevWalk(local);
-			walk.SetRetainBody(false);
+			walk.RetainBody = false;
 			reachableCommits = new global::NGit.Revwalk.RevCommitList<RevCommit>();
 			REACHABLE = walk.NewFlag("REACHABLE");
 			//$NON-NLS-1$
@@ -324,11 +324,13 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		lockMessage = message;
 	}
 
-	public virtual Collection<PackLock> GetPackLocks() {
-		if (packLock != null) {
-			return Collections.Singleton<PackLock>(packLock);
+	public virtual Collection<PackLock> PackLocks {
+		get {
+			if (packLock != null) {
+				return Collections.Singleton<PackLock>(packLock);
+			}
+			return Collections.EmptyList<PackLock>();
 		}
-		return Collections.EmptyList<PackLock>();
 	}
 
 	private void ClearState() {
@@ -365,7 +367,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 				MarkRefsAdvertised();
 			}
 			MarkReachable(want, have, MaxTimeWanted(want, hasObjects));
-			if (TransferConfig.ProtocolVersion.V2.Equals(GetProtocolVersion())) {
+			if (TransferConfig.ProtocolVersion.V2.Equals(ProtocolVersion)) {
 				// Protocol V2 always is a "stateless" protocol, even over a
 				// bidirectional pipe: the server serves one "fetch" request and
 				// then forgets anything it has learned, so the next fetch
@@ -389,7 +391,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			PacketLineOut output = statelessRPC ? pckState : pckOut;
 			if (SendWants(want, output, hasObjects)) {
 				bool mayHaveShallow = depth != null || deepenSince != null || !deepenNots.IsEmpty();
-				Set<ObjectId> shallowCommits = local.GetObjectDatabase().GetShallowCommits();
+				Set<ObjectId> shallowCommits = local.ObjectDatabase.ShallowCommits;
 				if (IsCapableOf(GitProtocolConstants.CAPABILITY_SHALLOW)) {
 					SendShallow(shallowCommits, output);
 				}
@@ -450,7 +452,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			outNeedsEnd = false;
 			return;
 		}
-		Set<ObjectId> shallowCommits = local.GetObjectDatabase().GetShallowCommits();
+		Set<ObjectId> shallowCommits = local.ObjectDatabase.ShallowCommits;
 		if (capabilities.Contains(GitProtocolConstants.CAPABILITY_SHALLOW)) {
 			SendShallow(shallowCommits, pckState);
 		}
@@ -525,9 +527,9 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			if (c == null) {
 				break;
 			}
-			output.WriteString(GitProtocolConstants.PACKET_HAVE + c.GetId().Name() + '\n');
+			output.WriteString(GitProtocolConstants.PACKET_HAVE + c.Id.Name() + '\n');
 			n++;
-			if (n % 10 == 0 && monitor.IsCancelled()) {
+			if (n % 10 == 0 && monitor.IsCancelled) {
 				throw new BasePackFetchConnection.CancelledException();
 			}
 		}
@@ -589,7 +591,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 				}
 			}
 			n++;
-			if (n % 10 == 0 && monitor.IsCancelled()) {
+			if (n % 10 == 0 && monitor.IsCancelled) {
 				throw new BasePackFetchConnection.CancelledException();
 			}
 			line = input.ReadString();
@@ -624,9 +626,9 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		}
 		foreach (Ref r in wants) {
 			try {
-				RevObject obj = walk.ParseAny(r.GetObjectId());
+				RevObject obj = walk.ParseAny(r.ObjectId);
 				if (obj is RevCommit) {
-					int cTime = ((RevCommit)obj).GetCommitTime();
+					int cTime = ((RevCommit)obj).CommitTime;
 					if (maxTime < cTime) {
 						maxTime = cTime;
 					}
@@ -644,11 +646,11 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		if (useNegotiationTip) {
 			refsToMark = TranslateToLocalTips(want);
 			if (refsToMark.Size() < want.Size()) {
-				refsToMark.AddAll(local.GetRefDatabase().GetRefs());
+				refsToMark.AddAll(local.RefDatabase.GetRefs());
 			}
 		}
 		else {
-			refsToMark = local.GetRefDatabase().GetRefs();
+			refsToMark = local.RefDatabase.GetRefs();
 		}
 		MarkReachableRefTips(refsToMark);
 		foreach (ObjectId id in local.GetAdditionalHaves()) {
@@ -665,7 +667,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			Instant maxWhen = Instant.OfEpochSecond(maxTime);
 			walk.Sort(RevSort.COMMIT_TIME_DESC);
 			walk.MarkStart(reachableCommits);
-			walk.SetRevFilter(CommitTimeRevFilter.DoAfter(maxWhen));
+			walk.RevFilter = CommitTimeRevFilter.DoAfter(maxWhen);
 			for (; ; ) {
 				RevCommit c = walk.Next();
 				if (c == null) {
@@ -684,8 +686,8 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	}
 
 	private Collection<Ref> TranslateToLocalTips(Collection<Ref> want) {
-		string[] refs = want.Stream().Map<string>(new FunctionLambda<Ref, string>((a0_) => a0_.GetName())).Collect<Set<string>, object>(Collectors.ToSet<string>()).ToArray<string>(new IntFunctionLambda<string[]>((a0_) => new string[a0_]));
-		Map<string, Ref> wantRefMap = local.GetRefDatabase().ExactRef(refs);
+		string[] refs = want.Stream().Map<string>(new FunctionLambda<Ref, string>((a0_) => a0_.Name)).Collect<Set<string>, object>(Collectors.ToSet<string>()).ToArray<string>(new IntFunctionLambda<string[]>((a0_) => new string[a0_]));
+		Map<string, Ref> wantRefMap = local.RefDatabase.ExactRef(refs);
 		return wantRefMap.Values().Stream().Filter(new PredicateLambda<Ref>((r) => GetRefObjectId(r) != null)).Collect<List<Ref>, object>(Collectors.ToList<Ref>());
 	}
 
@@ -700,9 +702,9 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	}
 
 	private static ObjectId GetRefObjectId(Ref @ref) {
-		ObjectId id = @ref.GetPeeledObjectId();
+		ObjectId id = @ref.PeeledObjectId;
 		if (id == null) {
-			id = @ref.GetObjectId();
+			id = @ref.ObjectId;
 		}
 		return id;
 	}
@@ -723,12 +725,12 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	private bool SendWants(Collection<Ref> want, PacketLineOut p, bool hasObjects) {
 		bool first = true;
 		foreach (Ref r in want) {
-			ObjectId objectId = r.GetObjectId();
+			ObjectId objectId = r.ObjectId;
 			if (objectId == null) {
 				continue;
 			}
 			// if depth is set we need to fetch the objects even if they are already available
-			if (transport.GetDepth() == null && hasObjects) {
+			if (transport.Depth == null && hasObjects) {
 				try {
 					if (walk.ParseAny(objectId).Has(REACHABLE)) {
 						// We already have this object. Asking for it is
@@ -744,7 +746,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			}
 			StringBuilder line = new StringBuilder(46);
 			line.Append(GitProtocolConstants.PACKET_WANT).Append(objectId.Name());
-			if (first && TransferConfig.ProtocolVersion.V0.Equals(GetProtocolVersion())) {
+			if (first && TransferConfig.ProtocolVersion.V0.Equals(ProtocolVersion)) {
 				line.Append(EnableCapabilities());
 			}
 			first = false;
@@ -845,7 +847,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			if (c == null) {
 				goto SEND_HAVES_break;
 			}
-			ObjectId o = c.GetId();
+			ObjectId o = c.Id;
 			pckOut.WriteString(GitProtocolConstants.PACKET_HAVE + o.Name() + '\n');
 			havesSent++;
 			havesSinceLastContinue++;
@@ -856,7 +858,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 				//
 				continue;
 			}
-			if (monitor.IsCancelled()) {
+			if (monitor.IsCancelled) {
 				throw new BasePackFetchConnection.CancelledException();
 			}
 			pckOut.End();
@@ -908,7 +910,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 					}
 					break;
 				}
-				if (monitor.IsCancelled()) {
+				if (monitor.IsCancelled) {
 					throw new BasePackFetchConnection.CancelledException();
 				}
 			}
@@ -931,7 +933,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		SEND_HAVES_break: ;
 		// Tell the remote side we have run out of things to talk about.
 		//
-		if (monitor.IsCancelled()) {
+		if (monitor.IsCancelled) {
 			throw new BasePackFetchConnection.CancelledException();
 		}
 		if (!receivedReady || !noDone) {
@@ -978,7 +980,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 				multiAck = GitProtocolConstants.MultiAck.CONTINUE;
 				break;
 			}
-			if (monitor.IsCancelled()) {
+			if (monitor.IsCancelled) {
 				throw new BasePackFetchConnection.CancelledException();
 			}
 		}
@@ -1018,14 +1020,14 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		walk.ResetRetain(REACHABLE, ADVERTISED);
 		walk.MarkStart(reachableCommits);
 		walk.Sort(RevSort.COMMIT_TIME_DESC);
-		walk.SetRevFilter(new RevFilter_1(this));
+		walk.RevFilter = new RevFilter_1(this);
 	}
 
 	private void MarkRefsAdvertised() {
-		foreach (Ref r in GetRefs()) {
-			MarkAdvertised(r.GetObjectId());
-			if (r.GetPeeledObjectId() != null) {
-				MarkAdvertised(r.GetPeeledObjectId());
+		foreach (Ref r in Refs) {
+			MarkAdvertised(r.ObjectId);
+			if (r.PeeledObjectId != null) {
+				MarkAdvertised(r.PeeledObjectId);
 			}
 		}
 	}
@@ -1055,16 +1057,16 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		InputStream input = @in;
 		SideBandInputStream sidebandIn = null;
 		if (sideband) {
-			sidebandIn = new SideBandInputStream(input, monitor, GetMessageWriter(), outputStream);
+			sidebandIn = new SideBandInputStream(input, monitor, MessageWriter, outputStream);
 			input = sidebandIn;
 		}
 		try {
 			using (ObjectInserter ins = local.NewObjectInserter())
 			{
 				PackParser parser = ins.NewPackParser(input);
-				parser.SetAllowThin(thinPack);
-				parser.SetObjectChecker(transport.GetObjectChecker());
-				parser.SetLockMessage(lockMessage);
+				parser.AllowThin = thinPack;
+				parser.SetObjectChecker(transport.ObjectChecker);
+				parser.LockMessage = lockMessage;
 				packLock = parser.Parse(monitor);
 				ins.Flush();
 			}
@@ -1095,7 +1097,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 
 	private string HandleShallowUnshallow(Set<ObjectId> advertisedShallowCommits, PacketLineIn input) {
 		string line = input.ReadString();
-		ObjectDatabase objectDatabase = local.GetObjectDatabase();
+		ObjectDatabase objectDatabase = local.ObjectDatabase;
 		HashSet<ObjectId> newShallowCommits = new HashSet<ObjectId>(advertisedShallowCommits);
 		while (!PacketLineIn.IsDelimiter(line) && !PacketLineIn.IsEnd(line)) {
 			if (line.StartsWithOrdinal(GitProtocolConstants.PACKET_SHALLOW)) {
@@ -1110,7 +1112,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			}
 			line = input.ReadString();
 		}
-		objectDatabase.SetShallowCommits(newShallowCommits);
+		objectDatabase.ShallowCommits = newShallowCommits;
 		return line;
 	}
 

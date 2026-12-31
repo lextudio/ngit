@@ -47,7 +47,7 @@ public class RebaseTodoFile {
 	 *             if an IO error occurred
 	 */
 	public virtual List<RebaseTodoLine> ReadRebaseTodo(string path, bool includeComments) {
-		byte[] buf = IO.ReadFully(new File(repo.GetDirectory(), path));
+		byte[] buf = IO.ReadFully(new File(repo.Directory, path));
 		int ptr = 0;
 		int tokenBegin = 0;
 		List<RebaseTodoLine> r = new ArrayList<RebaseTodoLine>();
@@ -101,7 +101,7 @@ public class RebaseTodoFile {
 					// mark this line as a comment explicitly
 					line.SetAction(RebaseTodoLine.Action.COMMENT);
 					// use the read line as comment string
-					line.SetComment(commentString);
+					line.Comment = commentString;
 				}
 			}
 		}
@@ -194,22 +194,22 @@ public class RebaseTodoFile {
 	 *             if an IO error occurred
 	 */
 	public virtual void WriteRebaseTodoFile(string path, List<RebaseTodoLine> steps, bool append) {
-		using (OutputStream fw = new BufferedOutputStream(new FileOutputStream(new File(repo.GetDirectory(), path), append)))
+		using (OutputStream fw = new BufferedOutputStream(new FileOutputStream(new File(repo.Directory, path), append)))
 		{
 			StringBuilder sb = new StringBuilder();
 			foreach (RebaseTodoLine step in steps) {
 				sb.SetLength(0);
 				if (RebaseTodoLine.Action.COMMENT.Equals(step.action)) {
-					sb.Append(step.GetComment());
+					sb.Append(step.Comment);
 				}
 				else {
 					sb.Append(step.GetAction().ToToken());
 					sb.Append(" ");
 					//$NON-NLS-1$
-					sb.Append(step.GetCommit().Name());
+					sb.Append(step.Commit.Name());
 					sb.Append(" ");
 					//$NON-NLS-1$
-					sb.Append(step.GetShortMessage().TrimAscii());
+					sb.Append(step.ShortMessage.TrimAscii());
 				}
 				sb.Append('\n');
 				fw.Write(Constants.Encode(sb.ToString()));

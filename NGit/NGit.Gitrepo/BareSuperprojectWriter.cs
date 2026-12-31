@@ -89,7 +89,7 @@ internal class BareSuperprojectWriter {
 	}
 
 	internal BareSuperprojectWriter(Repository repo, URI targetUri, string targetBranch, PersonIdent author, RepoCommand.RemoteReader callback, BareSuperprojectWriter.BareWriterConfig config, List<BareSuperprojectWriter.ExtraContent> extraContents) {
-		System.Diagnostics.Debug.Assert(repo.IsBare());
+		System.Diagnostics.Debug.Assert(repo.IsBare);
 		this.repo = repo;
 		this.targetUri = targetUri;
 		this.targetBranch = targetBranch;
@@ -115,7 +115,7 @@ internal class BareSuperprojectWriter {
 					catch (ConcurrentRefUpdateException e) {
 						prevDelay = FileUtils.Delay(prevDelay, LOCK_FAILURE_MIN_RETRY_DELAY_MILLIS, LOCK_FAILURE_MAX_RETRY_DELAY_MILLIS);
 						Thread.Sleep(prevDelay);
-						repo.GetRefDatabase().Refresh();
+						repo.RefDatabase.Refresh();
 					}
 				}
 				// In the last try, just propagate the exceptions
@@ -138,9 +138,9 @@ internal class BareSuperprojectWriter {
 		StringBuilder attributes = new StringBuilder();
 		DirCacheBuilder builder = index.Builder();
 		foreach (RepoProject proj in projects) {
-			string name = proj.GetName();
-			string path = proj.GetPath();
-			string url = proj.GetUrl();
+			string name = proj.Name;
+			string path = proj.Path;
+			string url = proj.Url;
 			try {
 				SubmoduleValidator.AssertValidSubmoduleUri(url);
 			}
@@ -148,26 +148,26 @@ internal class BareSuperprojectWriter {
 				throw new RepoCommand.ManifestErrorException(e);
 			}
 			ObjectId objectId;
-			if (ObjectId.IsId(proj.GetRevision())) {
-				objectId = ObjectId.FromString(proj.GetRevision());
-				if (config.recordRemoteBranch && proj.GetUpstream() != null) {
-					cfg.SetString("submodule", name, "ref", proj.GetUpstream());
+			if (ObjectId.IsId(proj.Revision)) {
+				objectId = ObjectId.FromString(proj.Revision);
+				if (config.recordRemoteBranch && proj.Upstream != null) {
+					cfg.SetString("submodule", name, "ref", proj.Upstream);
 					//$NON-NLS-1$//$NON-NLS-2$
 				}
 			}
 			else {
-				objectId = callback.Sha1(url, proj.GetRevision());
+				objectId = callback.Sha1(url, proj.Revision);
 				if (objectId == null && !config.ignoreRemoteFailures) {
 					throw new RepoCommand.RemoteUnavailableException(url);
 				}
 				if (config.recordRemoteBranch) {
 					// "branch" field is only for non-tag references.
 					// Keep tags in "ref" field as hint for other tools.
-					string field = proj.GetRevision().StartsWithOrdinal(Constants.R_TAGS) ? "ref" : "branch";
+					string field = proj.Revision.StartsWithOrdinal(Constants.R_TAGS) ? "ref" : "branch";
 					//$NON-NLS-1$
-					cfg.SetString("submodule", name, field, proj.GetRevision());
+					cfg.SetString("submodule", name, field, proj.Revision);
 				}
-				if (config.recordShallowSubmodules && proj.GetRecommendShallow() != null) {
+				if (config.recordShallowSubmodules && proj.RecommendShallow != null) {
 					// The shallow recommendation is losing information.
 					// As the repo manifests stores the recommended
 					// depth in the 'clone-depth' field, while
@@ -181,12 +181,12 @@ internal class BareSuperprojectWriter {
 				rec.Append("/");
 				//$NON-NLS-1$
 				rec.Append(path);
-				foreach (string group in proj.GetGroups()) {
+				foreach (string group in proj.Groups) {
 					rec.Append(" ");
 					//$NON-NLS-1$
 					rec.Append(group);
 				}
-				string reviewHost = GetPlainHost(proj.GetReview());
+				string reviewHost = GetPlainHost(proj.Review);
 				if (reviewHost != null && !reviewHost.IsEmpty()) {
 					rec.Append(" remote-review=");
 					//$NON-NLS-1$
@@ -207,31 +207,31 @@ internal class BareSuperprojectWriter {
 			if (objectId != null) {
 				DirCacheEntry dcEntry = new DirCacheEntry(path);
 				dcEntry.SetObjectId(objectId);
-				dcEntry.SetFileMode(FileMode.GITLINK);
+				dcEntry.FileMode = FileMode.GITLINK;
 				builder.Add(dcEntry);
-				foreach (RepoProject.CopyFile copyfile in proj.GetCopyFiles()) {
-					RepoCommand.RemoteFile rf = callback.ReadFileWithMode(url, proj.GetRevision(), copyfile.src);
-					objectId = inserter.Insert(Constants.OBJ_BLOB, rf.GetContents());
+				foreach (RepoProject.CopyFile copyfile in proj.CopyFiles) {
+					RepoCommand.RemoteFile rf = callback.ReadFileWithMode(url, proj.Revision, copyfile.src);
+					objectId = inserter.Insert(Constants.OBJ_BLOB, rf.Contents);
 					dcEntry = new DirCacheEntry(copyfile.dest);
 					dcEntry.SetObjectId(objectId);
-					dcEntry.SetFileMode(rf.GetFileMode());
+					dcEntry.FileMode = rf.FileMode;
 					builder.Add(dcEntry);
 				}
-				foreach (RepoProject.LinkFile linkfile in proj.GetLinkFiles()) {
+				foreach (RepoProject.LinkFile linkfile in proj.LinkFiles) {
 					string link;
 					if (linkfile.dest.Contains("/")) {
 						//$NON-NLS-1$
-						link = FileUtils.RelativizeGitPath(linkfile.dest.SubstringTo(0, linkfile.dest.LastIndexOfOrdinal('/')), proj.GetPath() + "/" + linkfile.src);
+						link = FileUtils.RelativizeGitPath(linkfile.dest.SubstringTo(0, linkfile.dest.LastIndexOfOrdinal('/')), proj.Path + "/" + linkfile.src);
 						//$NON-NLS-1$
 					}
 					else {
-						link = proj.GetPath() + "/" + linkfile.src;
+						link = proj.Path + "/" + linkfile.src;
 						//$NON-NLS-1$
 					}
 					objectId = inserter.Insert(Constants.OBJ_BLOB, link.GetBytes(StandardCharsets.UTF_8));
 					dcEntry = new DirCacheEntry(linkfile.dest);
 					dcEntry.SetObjectId(objectId);
-					dcEntry.SetFileMode(FileMode.SYMLINK);
+					dcEntry.FileMode = FileMode.SYMLINK;
 					builder.Add(dcEntry);
 				}
 			}
@@ -241,21 +241,21 @@ internal class BareSuperprojectWriter {
 		DirCacheEntry dcEntry_1 = new DirCacheEntry(Constants.DOT_GIT_MODULES);
 		ObjectId objectId_1 = inserter.Insert(Constants.OBJ_BLOB, content.GetBytes(StandardCharsets.UTF_8));
 		dcEntry_1.SetObjectId(objectId_1);
-		dcEntry_1.SetFileMode(FileMode.REGULAR_FILE);
+		dcEntry_1.FileMode = FileMode.REGULAR_FILE;
 		builder.Add(dcEntry_1);
 		if (config.recordSubmoduleLabels) {
 			// create a new DirCacheEntry for .gitattributes file.
 			DirCacheEntry dcEntryAttr = new DirCacheEntry(Constants.DOT_GIT_ATTRIBUTES);
 			ObjectId attrId = inserter.Insert(Constants.OBJ_BLOB, attributes.ToString().GetBytes(StandardCharsets.UTF_8));
 			dcEntryAttr.SetObjectId(attrId);
-			dcEntryAttr.SetFileMode(FileMode.REGULAR_FILE);
+			dcEntryAttr.FileMode = FileMode.REGULAR_FILE;
 			builder.Add(dcEntryAttr);
 		}
 		foreach (BareSuperprojectWriter.ExtraContent ec in extraContents) {
 			DirCacheEntry extraDcEntry = new DirCacheEntry(ec.path);
 			ObjectId oid = inserter.Insert(Constants.OBJ_BLOB, ec.content.GetBytes(StandardCharsets.UTF_8));
 			extraDcEntry.SetObjectId(oid);
-			extraDcEntry.SetFileMode(FileMode.REGULAR_FILE);
+			extraDcEntry.FileMode = FileMode.REGULAR_FILE;
 			builder.Add(extraDcEntry);
 		}
 		builder.Finish();
@@ -264,7 +264,7 @@ internal class BareSuperprojectWriter {
 	private RevCommit CommitTreeOnCurrentTip(ObjectInserter inserter, RevWalk rw, ObjectId treeId) {
 		ObjectId headId = repo.Resolve(targetBranch + "^{commit}");
 		//$NON-NLS-1$
-		if (headId != null && rw.ParseCommit(headId).GetTree().GetId().Equals(treeId)) {
+		if (headId != null && rw.ParseCommit(headId).Tree.Id.Equals(treeId)) {
 			// No change. Do nothing.
 			return rw.ParseCommit(headId);
 		}
@@ -273,9 +273,9 @@ internal class BareSuperprojectWriter {
 		if (headId != null) {
 			commit.SetParentIds(headId);
 		}
-		commit.SetAuthor(author);
-		commit.SetCommitter(author);
-		commit.SetMessage(RepoText.Get().repoCommitMessage);
+		commit.Author = author;
+		commit.Committer = author;
+		commit.Message = RepoText.Get().repoCommitMessage;
 		ObjectId commitId = inserter.Insert(commit);
 		inserter.Flush();
 		RefUpdate ru = repo.UpdateRef(targetBranch);
@@ -290,7 +290,7 @@ internal class BareSuperprojectWriter {
 			break;
 		case 6 /* REJECTED */:
 		case 1 /* LOCK_FAILURE */:
-			throw new ConcurrentRefUpdateException(MessageFormat.Format(JGitText.Get().cannotLock, targetBranch), ru.GetRef(), rc);
+			throw new ConcurrentRefUpdateException(MessageFormat.Format(JGitText.Get().cannotLock, targetBranch), ru.Ref, rc);
 		default:
 			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().updatingRefFailed, targetBranch, commitId.Name(), rc));
 		}

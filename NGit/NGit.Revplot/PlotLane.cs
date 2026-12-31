@@ -24,7 +24,5 @@ public class PlotLane {
 	 *
 	 * @return location of this lane, 0 through the maximum number of lanes.
 	 */
-	public virtual int GetPosition() {
-		return position;
-	}
+	public virtual int Position => position;
 }

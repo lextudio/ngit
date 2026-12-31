@@ -46,7 +46,5 @@ public class CompoundException : System.Exception {
 	 *
 	 * @return unmodifiable collection of all possible reasons.
 	 */
-	public virtual List<System.Exception> GetAllCauses() {
-		return causeList;
-	}
+	public virtual List<System.Exception> AllCauses => causeList;
 }

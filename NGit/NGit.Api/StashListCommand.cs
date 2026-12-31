@@ -15,7 +15,6 @@ using InvalidRefNameException = NGit.Api.Errors.InvalidRefNameException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using ReflogEntry = NGit.ReflogEntry;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 
@@ -31,7 +30,7 @@ public class StashListCommand : GitCommand<Collection<RevCommit>> {
 	 *
 	 * @param repo a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	public StashListCommand(Repository repo) : base(repo) {
+	public StashListCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	public override Collection<RevCommit> Call() {
@@ -55,10 +54,10 @@ public class StashListCommand : GitCommand<Collection<RevCommit>> {
 		{
 			foreach (ReflogEntry entry in stashEntries) {
 				try {
-					stashCommits.Add(walk.ParseCommit(entry.GetNewId()));
+					stashCommits.Add(walk.ParseCommit(entry.NewId));
 				}
 				catch (System.IO.IOException e) {
-					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().cannotReadCommit, entry.GetNewId()), e);
+					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().cannotReadCommit, entry.NewId), e);
 				}
 			}
 		}

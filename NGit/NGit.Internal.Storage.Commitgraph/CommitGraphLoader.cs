@@ -79,7 +79,7 @@ public class CommitGraphLoader {
 	public static CommitGraph Read(InputStream fd) {
 		int changedPathsVersion;
 		try {
-			Config config = SystemReader.GetInstance().GetJGitConfig();
+			Config config = SystemReader.GetInstance().JGitConfig;
 			int? version = config.GetInt(ConfigConstants.CONFIG_COMMIT_GRAPH_SECTION, ConfigConstants.CONFIG_KEY_CHANGED_PATHS_VERSION);
 			if (version != null) {
 				changedPathsVersion = version.IntValue();

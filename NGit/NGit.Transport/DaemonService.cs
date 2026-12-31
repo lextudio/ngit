@@ -38,7 +38,7 @@ public abstract class DaemonService {
 		internal readonly bool enabled;
 
 		internal ServiceConfig(DaemonService service, Config cfg, string name) {
-			enabled = cfg.GetBoolean("daemon", name, service.IsEnabled());
+			enabled = cfg.GetBoolean("daemon", name, service.IsEnabled);
 			//$NON-NLS-1$
 		}
 	}
@@ -48,19 +48,20 @@ public abstract class DaemonService {
 	 *
 	 * @return whether this service is enabled for invocation.
 	 */
-	public virtual bool IsEnabled() {
-		return enabled;
-	}
-
-	/*
-	 * Set if it is allowed to use this service
-	 *
-	 * @param on
-	 *            {@code true} to allow this service to be used; {@code false}
-	 *            to deny it.
-	 */
-	public virtual void SetEnabled(bool on) {
-		enabled = on;
+	public virtual bool IsEnabled {
+		get {
+			return enabled;
+		}
+		/*
+		 * Set if it is allowed to use this service
+		 *
+		 * @param on
+		 *            {@code true} to allow this service to be used; {@code false}
+		 *            to deny it.
+		 */
+		set {
+			enabled = value;
+		}
 	}
 
 	/* @return can this service be configured in the repository config file? */
@@ -70,21 +71,22 @@ public abstract class DaemonService {
 	 * @return whether this service can be configured in the repository config
 	 *         file
 	 */
-	public virtual bool IsOverridable() {
-		return overridable;
-	}
-
-	/*
-	 * Whether to permit repositories to override this service's enabled state
-	 * with the <code>daemon.servicename</code> config setting.
-	 *
-	 * @param on
-	 *            {@code true} to permit repositories to override this service's
-	 *            enabled state with the <code>daemon.servicename</code> config
-	 *            setting.
-	 */
-	public virtual void SetOverridable(bool on) {
-		overridable = on;
+	public virtual bool IsOverridable {
+		get {
+			return overridable;
+		}
+		/*
+		 * Whether to permit repositories to override this service's enabled state
+		 * with the <code>daemon.servicename</code> config setting.
+		 *
+		 * @param on
+		 *            {@code true} to permit repositories to override this service's
+		 *            enabled state with the <code>daemon.servicename</code> config
+		 *            setting.
+		 */
+		set {
+			overridable = value;
+		}
 	}
 
 	/*
@@ -92,9 +94,7 @@ public abstract class DaemonService {
 	 *
 	 * @return name of the command requested by clients.
 	 */
-	public virtual string GetCommandName() {
-		return command;
-	}
+	public virtual string CommandName => command;
 
 	/*
 	 * Determine if this service can handle the requested command.
@@ -110,7 +110,7 @@ public abstract class DaemonService {
 	internal virtual void Execute(DaemonClient client, string commandLine, Collection<string> extraParameters) {
 		string name = commandLine.Substring(command.Length + 1);
 		try {
-			using (Repository db = client.GetDaemon().OpenRepository(client, name))
+			using (Repository db = client.Daemon.OpenRepository(client, name))
 			{
 				if (IsEnabledFor(db)) {
 					Execute(client, db, extraParameters);
@@ -120,17 +120,17 @@ public abstract class DaemonService {
 		catch (ServiceMayNotContinueException e) {
 			// An error when opening the repo means the client is expecting a ref
 			// advertisement, so use that style of error.
-			PacketLineOut pktOut = new PacketLineOut(client.GetOutputStream());
+			PacketLineOut pktOut = new PacketLineOut(client.OutputStream);
 			pktOut.WriteString("ERR " + e.Message + "\n");
 			//$NON-NLS-1$ //$NON-NLS-2$
 		}
 	}
 
 	private bool IsEnabledFor(Repository db) {
-		if (IsOverridable()) {
+		if (IsOverridable) {
 			return db.GetConfig().Get<DaemonService.ServiceConfig>(configKey).enabled;
 		}
-		return IsEnabled();
+		return IsEnabled;
 	}
 
 	protected internal abstract void Execute(DaemonClient client, Repository db, Collection<string> extraParameters);

@@ -174,7 +174,7 @@ public class MidxMetadataReader {
 		int packCount = NB.DecodeInt32(hdr, 8);
 		MidxMetadataReader.ChunkIndex chunkIndex = MidxMetadataReader.ChunkIndex.Read(fd, chunkCount);
 		bool hasReverseIndex = chunkIndex.HasChunk(MultiPackIndexConstants.MIDX_CHUNKID_REVINDEX);
-		int currentPos = hdr.Length + chunkIndex.GetBytesRead();
+		int currentPos = hdr.Length + chunkIndex.BytesRead;
 		long packNamesStart = chunkIndex.GetStartOffset(MultiPackIndexConstants.MIDX_CHUNKID_PACKNAMES);
 		long packNamesEnd = chunkIndex.GetEndOffset(MultiPackIndexConstants.MIDX_CHUNKID_PACKNAMES);
 		IO.SkipFully(fd, packNamesStart - currentPos);
@@ -221,9 +221,7 @@ public class MidxMetadataReader {
 		 *
 		 * @return number of bytes consumed from the stream
 		 */
-		internal int GetBytesRead() {
-			return byteSize;
-		}
+		internal int BytesRead => byteSize;
 
 		internal bool HasChunk(int chunkId) {
 			foreach (MidxMetadataReader.ChunkSegment c in chunks) {

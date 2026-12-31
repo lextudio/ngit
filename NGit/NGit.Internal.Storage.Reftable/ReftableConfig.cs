@@ -80,21 +80,22 @@ public class ReftableConfig {
 	 *
 	 * @return desired output block size for references, in bytes.
 	 */
-	public virtual int GetRefBlockSize() {
-		return refBlockSize;
-	}
-
-	/*
-	 * Set desired output block size for references, in bytes.
-	 *
-	 * @param szBytes
-	 *            desired output block size for references, in bytes.
-	 */
-	public virtual void SetRefBlockSize(int szBytes) {
-		if (szBytes > ReftableConstants.MAX_BLOCK_SIZE) {
-			throw new System.ArgumentException();
+	public virtual int RefBlockSize {
+		get {
+			return refBlockSize;
 		}
-		refBlockSize = JavaMath.Max(0, szBytes);
+		/*
+		 * Set desired output block size for references, in bytes.
+		 *
+		 * @param szBytes
+		 *            desired output block size for references, in bytes.
+		 */
+		set {
+			if (value > ReftableConstants.MAX_BLOCK_SIZE) {
+				throw new System.ArgumentException();
+			}
+			refBlockSize = JavaMath.Max(0, value);
+		}
 	}
 
 	/*
@@ -103,22 +104,23 @@ public class ReftableConfig {
 	 * @return desired output block size for log entries, in bytes. If 0 the
 	 *         writer will default to {@code 2 * getRefBlockSize()}.
 	 */
-	public virtual int GetLogBlockSize() {
-		return logBlockSize;
-	}
-
-	/*
-	 * Set desired output block size for log entries, in bytes.
-	 *
-	 * @param szBytes
-	 *            desired output block size for log entries, in bytes. If 0 will
-	 *            default to {@code 2 * getRefBlockSize()}.
-	 */
-	public virtual void SetLogBlockSize(int szBytes) {
-		if (szBytes > ReftableConstants.MAX_BLOCK_SIZE) {
-			throw new System.ArgumentException();
+	public virtual int LogBlockSize {
+		get {
+			return logBlockSize;
 		}
-		logBlockSize = JavaMath.Max(0, szBytes);
+		/*
+		 * Set desired output block size for log entries, in bytes.
+		 *
+		 * @param szBytes
+		 *            desired output block size for log entries, in bytes. If 0 will
+		 *            default to {@code 2 * getRefBlockSize()}.
+		 */
+		set {
+			if (value > ReftableConstants.MAX_BLOCK_SIZE) {
+				throw new System.ArgumentException();
+			}
+			logBlockSize = JavaMath.Max(0, value);
+		}
 	}
 
 	/*
@@ -126,20 +128,21 @@ public class ReftableConfig {
 	 *
 	 * @return number of references between binary search markers.
 	 */
-	public virtual int GetRestartInterval() {
-		return restartInterval;
-	}
-
-	/*
-	 * <p>Setter for the field <code>restartInterval</code>.</p>
-	 *
-	 * @param interval
-	 *            number of references between binary search markers. If
-	 *            {@code interval} is 0 (default), the writer will select a
-	 *            default value based on the block size.
-	 */
-	public virtual void SetRestartInterval(int interval) {
-		restartInterval = JavaMath.Max(0, interval);
+	public virtual int RestartInterval {
+		get {
+			return restartInterval;
+		}
+		/*
+		 * <p>Setter for the field <code>restartInterval</code>.</p>
+		 *
+		 * @param interval
+		 *            number of references between binary search markers. If
+		 *            {@code interval} is 0 (default), the writer will select a
+		 *            default value based on the block size.
+		 */
+		set {
+			restartInterval = JavaMath.Max(0, value);
+		}
 	}
 
 	/*
@@ -147,20 +150,21 @@ public class ReftableConfig {
 	 *
 	 * @return maximum depth of the index; 0 for unlimited.
 	 */
-	public virtual int GetMaxIndexLevels() {
-		return maxIndexLevels;
-	}
-
-	/*
-	 * Set maximum number of levels to use in indexes.
-	 *
-	 * @param levels
-	 *            maximum number of levels to use in indexes. Lower levels of
-	 *            the index respect {@link #getRefBlockSize()}, and the highest
-	 *            level may exceed that if the number of levels is limited.
-	 */
-	public virtual void SetMaxIndexLevels(int levels) {
-		maxIndexLevels = JavaMath.Max(0, levels);
+	public virtual int MaxIndexLevels {
+		get {
+			return maxIndexLevels;
+		}
+		/*
+		 * Set maximum number of levels to use in indexes.
+		 *
+		 * @param levels
+		 *            maximum number of levels to use in indexes. Lower levels of
+		 *            the index respect {@link #getRefBlockSize()}, and the highest
+		 *            level may exceed that if the number of levels is limited.
+		 */
+		set {
+			maxIndexLevels = JavaMath.Max(0, value);
+		}
 	}
 
 	/*
@@ -168,21 +172,22 @@ public class ReftableConfig {
 	 *
 	 * @return {@code true} if the writer should align blocks.
 	 */
-	public virtual bool IsAlignBlocks() {
-		return alignBlocks;
-	}
-
-	/*
-	 * Whether blocks are written aligned to multiples of
-	 * {@link #getRefBlockSize()}.
-	 *
-	 * @param align
-	 *            if {@code true} blocks are written aligned to multiples of
-	 *            {@link #getRefBlockSize()}. May increase file size due to NUL
-	 *            padding bytes added between blocks. Default is {@code true}.
-	 */
-	public virtual void SetAlignBlocks(bool align) {
-		alignBlocks = align;
+	public virtual bool IsAlignBlocks {
+		get {
+			return alignBlocks;
+		}
+		/*
+		 * Whether blocks are written aligned to multiples of
+		 * {@link #getRefBlockSize()}.
+		 *
+		 * @param align
+		 *            if {@code true} blocks are written aligned to multiples of
+		 *            {@link #getRefBlockSize()}. May increase file size due to NUL
+		 *            padding bytes added between blocks. Default is {@code true}.
+		 */
+		set {
+			alignBlocks = value;
+		}
 	}
 
 	/*
@@ -190,21 +195,22 @@ public class ReftableConfig {
 	 *
 	 * @return {@code true} if the writer should index object to ref.
 	 */
-	public virtual bool IsIndexObjects() {
-		return indexObjects;
-	}
-
-	/*
-	 * Whether the reftable may include additional storage to efficiently map
-	 * from {@code ObjectId} to reference names.
-	 *
-	 * @param index
-	 *            if {@code true} the reftable may include additional storage to
-	 *            efficiently map from {@code ObjectId} to reference names. By
-	 *            default, {@code true}.
-	 */
-	public virtual void SetIndexObjects(bool index) {
-		indexObjects = index;
+	public virtual bool IsIndexObjects {
+		get {
+			return indexObjects;
+		}
+		/*
+		 * Whether the reftable may include additional storage to efficiently map
+		 * from {@code ObjectId} to reference names.
+		 *
+		 * @param index
+		 *            if {@code true} the reftable may include additional storage to
+		 *            efficiently map from {@code ObjectId} to reference names. By
+		 *            default, {@code true}.
+		 */
+		set {
+			indexObjects = value;
+		}
 	}
 
 	/*

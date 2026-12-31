@@ -18,7 +18,6 @@ using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using Ref = NGit.Ref;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using RevWalkUtils = NGit.Revwalk.RevWalkUtils;
@@ -70,7 +69,7 @@ public class ListBranchCommand : GitCommand<List<Ref>> {
 	 * @param repo
 	 *            a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	protected internal ListBranchCommand(Repository repo) : base(repo) {
+	protected internal ListBranchCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	public override List<Ref> Call() {
@@ -80,24 +79,24 @@ public class ListBranchCommand : GitCommand<List<Ref>> {
 			Collection<Ref> refs = new ArrayList<Ref>();
 			// Also return HEAD if it's detached
 			Ref head = repo.ExactRef(Constants.HEAD);
-			if (head != null && head.GetLeaf().GetName().Equals(Constants.HEAD)) {
+			if (head != null && head.Leaf.Name.Equals(Constants.HEAD)) {
 				refs.Add(head);
 			}
 			if (listMode == null) {
-				refs.AddAll(repo.GetRefDatabase().GetRefsByPrefix(Constants.R_HEADS));
+				refs.AddAll(repo.RefDatabase.GetRefsByPrefix(Constants.R_HEADS));
 			}
 			else if (listMode == ListBranchCommand.ListMode.REMOTE) {
-				refs.AddAll(repo.GetRefDatabase().GetRefsByPrefix(Constants.R_REMOTES));
+				refs.AddAll(repo.RefDatabase.GetRefsByPrefix(Constants.R_REMOTES));
 			}
 			else {
-				refs.AddAll(repo.GetRefDatabase().GetRefsByPrefix(Constants.R_HEADS, Constants.R_REMOTES));
+				refs.AddAll(repo.RefDatabase.GetRefsByPrefix(Constants.R_HEADS, Constants.R_REMOTES));
 			}
 			resultRefs = new ArrayList<Ref>(FilterRefs(refs));
 		}
 		catch (System.IO.IOException e) {
 			throw new JGitInternalException(e.Message, e);
 		}
-		Collections.Sort<Ref>(resultRefs, new ComparatorLambda<Ref>((o1, o2) => o1.GetName().CompareToOrdinal(o2.GetName())));
+		Collections.Sort<Ref>(resultRefs, new ComparatorLambda<Ref>((o1, o2) => o1.Name.CompareToOrdinal(o2.Name)));
 		SetCallable(false);
 		return resultRefs;
 	}

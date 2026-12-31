@@ -64,7 +64,7 @@ internal abstract class BaseFetchConnection : BaseConnection, FetchConnection {
 
 	public abstract bool DidFetchTestConnectivity();
 
-	public abstract Collection<PackLock> GetPackLocks();
+	public abstract Collection<PackLock> PackLocks { get; }
 
 	public abstract void SetPackLockMessage(string a0);
 }

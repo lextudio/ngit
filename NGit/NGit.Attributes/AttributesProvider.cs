@@ -22,11 +22,9 @@ public interface AttributesProvider {
 	 *
 	 * @return the currently active attributes
 	 */
-	Attributes GetAttributes();
+	global::NGit.Attributes.Attributes Attributes { get; }
 }
 
 public sealed class AttributesProviderLambda(System.Func<Attributes> body) : AttributesProvider {
-	public Attributes GetAttributes() {
-		return body();
-	}
+	public Attributes Attributes => body();
 }

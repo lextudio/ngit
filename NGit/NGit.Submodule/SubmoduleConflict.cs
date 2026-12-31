@@ -43,7 +43,6 @@
 namespace NGit.Submodule;
 
 using Sharpen;
-using ObjectId = NGit.ObjectId;
 using Sequence = NGit.Diff.Sequence;
 
 /*
@@ -53,7 +52,7 @@ using Sequence = NGit.Diff.Sequence;
  * @since 4.11
  */
 public class SubmoduleConflict : Sequence {
-	private readonly ObjectId objectId;
+	private readonly global::NGit.ObjectId objectId;
 
 	/*
 	 * Create a SubmoduleConflict for the given submodule object id
@@ -61,7 +60,7 @@ public class SubmoduleConflict : Sequence {
 	 * @param objectId
 	 *            the id of the object to create a submodule conflict for
 	 */
-	public SubmoduleConflict(ObjectId objectId) {
+	public SubmoduleConflict(global::NGit.ObjectId objectId) {
 		this.objectId = objectId;
 	}
 
@@ -74,7 +73,5 @@ public class SubmoduleConflict : Sequence {
 	 *
 	 * @return the object id for the conflicting submodule
 	 */
-	public virtual ObjectId GetObjectId() {
-		return objectId;
-	}
+	public virtual global::NGit.ObjectId ObjectId => objectId;
 }

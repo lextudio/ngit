@@ -119,9 +119,7 @@ public interface PackBitmapIndex {
 	 *
 	 * @return checksum as a byte array
 	 */
-	byte[] GetPackChecksum() {
-		return null;
-	}
+	byte[] PackChecksum => null;
 
 	/*
 	 * Finds the position in the bitmap of the object.
@@ -189,7 +187,7 @@ public interface PackBitmapIndex {
 	 *
 	 * @return the number of bitmaps in this bitmap index ready to use.
 	 */
-	int GetBaseBitmapCount();
+	int BaseBitmapCount { get; }
 
 	/*
 	 * Current size in bytes of all base bitmaps in the index.
@@ -198,7 +196,7 @@ public interface PackBitmapIndex {
 	 *
 	 * @return Current size (in bytes) of all base bitmaps in this index.
 	 */
-	long GetBaseBitmapSizeInBytes();
+	long BaseBitmapSizeInBytes { get; }
 
 	/*
 	 * Returns the number of bitmaps in this bitmap index XOR'ed against other
@@ -207,7 +205,7 @@ public interface PackBitmapIndex {
 	 * @return the number of bitmaps in this bitmap index represented as XOR
 	 *         masks.
 	 */
-	int GetXorBitmapCount();
+	int XorBitmapCount { get; }
 
 	/*
 	 * Current size in bytes of all XOR'ed bitmaps in the index.
@@ -216,7 +214,7 @@ public interface PackBitmapIndex {
 	 *
 	 * @return Current size (in bytes) of all xor bitmaps in this index.
 	 */
-	long GetXorBitmapSizeInBytes();
+	long XorBitmapSizeInBytes { get; }
 
 	/*
 	 * Supplier that propagates IOException.

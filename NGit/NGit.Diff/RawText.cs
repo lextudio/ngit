@@ -99,9 +99,7 @@ public class RawText : Sequence {
 	 * @return the raw, unprocessed content read.
 	 * @since 4.11
 	 */
-	public virtual byte[] GetRawContent() {
-		return content;
-	}
+	public virtual byte[] RawContent => content;
 
 	/* @return total number of items in the sequence. */
 	public override int Size() {
@@ -144,12 +142,14 @@ public class RawText : Sequence {
 	 *
 	 * @return true if the last line has an LF; false otherwise.
 	 */
-	public virtual bool IsMissingNewlineAtEnd() {
-		int end = lines.Get(lines.Size() - 1);
-		if (end == 0) {
-			return true;
+	public virtual bool IsMissingNewlineAtEnd {
+		get {
+			int end = lines.Get(lines.Size() - 1);
+			if (end == 0) {
+				return true;
+			}
+			return content[end - 1] != '\n';
 		}
-		return content[end - 1] != '\n';
 	}
 
 	/*
@@ -488,20 +488,22 @@ public class RawText : Sequence {
 	 * @since 2.0
 	 * @return the line delimiter or <code>null</code>
 	 */
-	public virtual string GetLineDelimiter() {
-		if (Size() == 0) {
-			return null;
-		}
-		int e = GetEnd(0);
-		if (content[e - 1] != '\n') {
-			return null;
-		}
-		if (content.Length > 1 && e > 1 && content[e - 2] == '\r') {
-			return "\r\n";
+	public virtual string LineDelimiter {
+		get {
+			if (Size() == 0) {
+				return null;
+			}
+			int e = GetEnd(0);
+			if (content[e - 1] != '\n') {
+				return null;
+			}
+			if (content.Length > 1 && e > 1 && content[e - 2] == '\r') {
+				return "\r\n";
+				//$NON-NLS-1$
+			}
+			return "\n";
 			//$NON-NLS-1$
 		}
-		return "\n";
-		//$NON-NLS-1$
 	}
 
 	/*
@@ -521,7 +523,7 @@ public class RawText : Sequence {
 	 *             if the input could not be read.
 	 */
 	public static RawText Load(ObjectLoader ldr, int threshold) {
-		long sz = ldr.GetSize();
+		long sz = ldr.Size;
 		if (sz > threshold) {
 			throw new BinaryBlobException();
 		}

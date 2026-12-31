@@ -34,16 +34,18 @@ internal class LocalCachedPack : CachedPack {
 		this.packs = packs.ToArray<Pack>(new Pack[0]);
 	}
 
-	public override long GetObjectCount() {
-		long cnt = 0;
-		foreach (Pack pack in GetPacks()) {
-			cnt += pack.GetObjectCount();
+	public override long ObjectCount {
+		get {
+			long cnt = 0;
+			foreach (Pack pack in Packs) {
+				cnt += pack.ObjectCount;
+			}
+			return cnt;
 		}
-		return cnt;
 	}
 
 	internal virtual void CopyAsIs(PackOutputStream @out, WindowCursor wc) {
-		foreach (Pack pack in GetPacks()) {
+		foreach (Pack pack in Packs) {
 			pack.CopyPackAsIs(@out, wc);
 		}
 	}
@@ -51,7 +53,7 @@ internal class LocalCachedPack : CachedPack {
 	public override bool HasObject(ObjectToPack obj, StoredObjectRepresentation rep) {
 		try {
 			LocalObjectRepresentation local = (LocalObjectRepresentation)rep;
-			foreach (Pack pack in GetPacks()) {
+			foreach (Pack pack in Packs) {
 				if (local.pack == pack) {
 					return true;
 				}
@@ -63,20 +65,22 @@ internal class LocalCachedPack : CachedPack {
 		}
 	}
 
-	private Pack[] GetPacks() {
-		if (packs == null) {
-			Pack[] p = new Pack[packNames.Length];
-			for (int i = 0; i < packNames.Length; i++) {
-				p[i] = GetPackFile(packNames[i]);
+	private Pack[] Packs {
+		get {
+			if (packs == null) {
+				Pack[] p = new Pack[packNames.Length];
+				for (int i = 0; i < packNames.Length; i++) {
+					p[i] = GetPackFile(packNames[i]);
+				}
+				packs = p;
 			}
-			packs = p;
+			return packs;
 		}
-		return packs;
 	}
 
 	private Pack GetPackFile(string packName) {
-		foreach (Pack pack in odb.GetPacks()) {
-			if (packName.Equals(pack.GetPackName())) {
+		foreach (Pack pack in odb.Packs) {
+			if (packName.Equals(pack.PackName)) {
 				return pack;
 			}
 		}
@@ -84,7 +88,7 @@ internal class LocalCachedPack : CachedPack {
 	}
 
 	private string GetPackFilePath(string packName) {
-		File packDir = odb.GetPackDirectory();
+		File packDir = odb.PackDirectory;
 		return (new PackFile(packDir, packName, PackExt.PACK)).GetPath();
 	}
 }

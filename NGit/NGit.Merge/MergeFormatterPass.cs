@@ -69,7 +69,7 @@ internal class MergeFormatterPass {
 		this.res = res;
 		this.seqName = seqName;
 		this.charset = charset;
-		this.threeWayMerge = (res.GetSequences().Size() == 3);
+		this.threeWayMerge = (res.Sequences.Size() == 3);
 		this.writeBase = writeBase;
 	}
 
@@ -77,14 +77,14 @@ internal class MergeFormatterPass {
 		bool missingNewlineAtEnd = false;
 		foreach (MergeChunk chunk in res) {
 			if (!IsBase(chunk) || writeBase) {
-				RawText seq = (RawText)(object)res.GetSequences().Get(chunk.GetSequenceIndex());
+				RawText seq = (RawText)(object)res.Sequences.Get(chunk.SequenceIndex);
 				WriteConflictMetadata(chunk);
 				// the lines with conflict-metadata are written. Now write the
 				// chunk
-				for (int i = chunk.GetBegin(); i < chunk.GetEnd(); i++) {
+				for (int i = chunk.Begin; i < chunk.End; i++) {
 					WriteLine(seq, i);
 				}
-				missingNewlineAtEnd = seq.IsMissingNewlineAtEnd();
+				missingNewlineAtEnd = seq.IsMissingNewlineAtEnd;
 			}
 		}
 		// one possible leftover: if the merge result ended with a conflict we
@@ -123,7 +123,7 @@ internal class MergeFormatterPass {
 	}
 
 	private void WriteConflictStart(MergeChunk chunk) {
-		lastConflictingName = seqName.Get(chunk.GetSequenceIndex());
+		lastConflictingName = seqName.Get(chunk.SequenceIndex);
 		Writeln("<<<<<<< " + lastConflictingName);
 		//$NON-NLS-1$
 	}
@@ -136,12 +136,12 @@ internal class MergeFormatterPass {
 		 * knows a better notation to present non-three-way merges - feel free
 		 * to correct here.
 		 */
-		lastConflictingName = seqName.Get(chunk.GetSequenceIndex());
+		lastConflictingName = seqName.Get(chunk.SequenceIndex);
 		Writeln(threeWayMerge ? "=======" : "======= " + lastConflictingName);
 	}
 
 	private void WriteConflictBase(MergeChunk chunk) {
-		lastConflictingName = seqName.Get(chunk.GetSequenceIndex());
+		lastConflictingName = seqName.Get(chunk.SequenceIndex);
 		Writeln("||||||| " + lastConflictingName);
 		//$NON-NLS-1$
 	}
@@ -156,7 +156,7 @@ internal class MergeFormatterPass {
 		@out.Beginln();
 		seq.WriteLine(@out, i);
 		// still BOL? It was a blank line. But writeLine won't lf, so we do.
-		if (@out.IsBeginln()) {
+		if (@out.IsBeginln) {
 			@out.Write('\n');
 		}
 	}

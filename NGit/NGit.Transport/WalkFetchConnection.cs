@@ -142,7 +142,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 	internal WalkFetchConnection(WalkTransport t, WalkRemoteObjectDatabase w) {
 		Transport wt = (Transport)t;
 		local = wt.local;
-		objCheck = wt.GetObjectChecker();
+		objCheck = wt.ObjectChecker;
 		inserter = local.NewObjectInserter();
 		reader = inserter.NewReader();
 		remotes = new ArrayList<WalkRemoteObjectDatabase>();
@@ -156,7 +156,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		fetchErrors = new HashMap<ObjectId, List<System.Exception>>();
 		packLocks = new ArrayList<PackLock>(4);
 		revWalk = new RevWalk(reader);
-		revWalk.SetRetainBody(false);
+		revWalk.RetainBody = false;
 		treeWalk = new TreeWalk(reader);
 		COMPLETE = revWalk.NewFlag("COMPLETE");
 		//$NON-NLS-1$
@@ -175,7 +175,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 	protected internal override void DoFetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have) {
 		MarkLocalRefsComplete(have);
 		QueueWants(want);
-		while (!monitor.IsCancelled() && !workQueue.IsEmpty()) {
+		while (!monitor.IsCancelled && !workQueue.IsEmpty()) {
 			ObjectId id = workQueue.RemoveFirst();
 			if (!(id is RevObject) || !((RevObject)id).Has(COMPLETE)) {
 				DownloadObject(monitor, id);
@@ -190,9 +190,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		}
 	}
 
-	public override Collection<PackLock> GetPackLocks() {
-		return packLocks;
-	}
+	public override Collection<PackLock> PackLocks => packLocks;
 
 	public override void SetPackLockMessage(string message) {
 		lockMessage = message;
@@ -214,9 +212,9 @@ internal class WalkFetchConnection : BaseFetchConnection {
 	private void QueueWants(Collection<Ref> want) {
 		HashSet<ObjectId> inWorkQueue = new HashSet<ObjectId>();
 		foreach (Ref r in want) {
-			ObjectId id = r.GetObjectId();
+			ObjectId id = r.ObjectId;
 			if (id == null) {
-				throw new System.NullReferenceException(MessageFormat.Format(JGitText.Get().transportProvidedRefWithNoObjectId, r.GetName()));
+				throw new System.NullReferenceException(MessageFormat.Format(JGitText.Get().transportProvidedRefWithNoObjectId, r.Name));
 			}
 			try {
 				RevObject obj = revWalk.ParseAny(id);
@@ -259,7 +257,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		catch (System.IO.IOException e) {
 			throw new TransportException(MessageFormat.Format(JGitText.Get().cannotRead, id.Name()), e);
 		}
-		switch (obj.GetType()) {
+		switch (obj.Type) {
 		case Constants.OBJ_BLOB:
 			ProcessBlob(obj);
 			break;
@@ -300,7 +298,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 			treeWalk.Reset(obj);
 			while (treeWalk.Next()) {
 				FileMode mode = treeWalk.GetFileMode(0);
-				int sType = mode.GetObjectType();
+				int sType = mode.ObjectType;
 				switch (sType) {
 				case Constants.OBJ_BLOB:
 				case Constants.OBJ_TREE:
@@ -312,7 +310,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 						continue;
 					}
 					treeWalk.GetObjectId(idBuffer, 0);
-					throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().invalidModeFor, mode, idBuffer.Name(), treeWalk.GetPathString(), obj.GetId().Name()));
+					throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().invalidModeFor, mode, idBuffer.Name(), treeWalk.PathString, obj.Id.Name()));
 				}
 			}
 		}
@@ -324,9 +322,9 @@ internal class WalkFetchConnection : BaseFetchConnection {
 
 	private void ProcessCommit(RevObject obj) {
 		RevCommit commit = (RevCommit)obj;
-		MarkLocalCommitsComplete(commit.GetCommitTime());
-		Needs(commit.GetTree());
-		foreach (RevCommit p in commit.GetParents()) {
+		MarkLocalCommitsComplete(commit.CommitTime);
+		Needs(commit.Tree);
+		foreach (RevCommit p in commit.Parents) {
 			Needs(p);
 		}
 		obj.Add(COMPLETE);
@@ -334,7 +332,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 
 	private void ProcessTag(RevObject obj) {
 		RevTag tag = (RevTag)obj;
-		Needs(tag.GetObject());
+		Needs(tag.Object);
 		obj.Add(COMPLETE);
 	}
 
@@ -462,7 +460,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		// but whose pack we do not yet have.
 		//
 		foreach (Map.Entry<string, WalkFetchConnection.RemotePack> entry in unfetchedPacks.EntrySet()) {
-			if (monitor.IsCancelled()) {
+			if (monitor.IsCancelled) {
 				break;
 			}
 			WalkFetchConnection.RemotePack pack = entry.GetValue();
@@ -479,7 +477,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 				brokenPacks.Add(entry.GetKey());
 				continue;
 			}
-			if (monitor.IsCancelled()) {
+			if (monitor.IsCancelled) {
 				// If we were cancelled while the index was opening
 				// the open may have aborted. We can't search an
 				// unopen index.
@@ -599,8 +597,8 @@ internal class WalkFetchConnection : BaseFetchConnection {
 			e.InitCause(parsingError);
 			throw e;
 		}
-		int type = uol.GetType();
-		byte[] raw = uol.GetCachedBytes();
+		int type = uol.Type;
+		byte[] raw = uol.CachedBytes;
 		if (objCheck != null) {
 			try {
 				objCheck.Check(id, type, raw);
@@ -640,17 +638,17 @@ internal class WalkFetchConnection : BaseFetchConnection {
 	private void MarkLocalRefsComplete(Set<ObjectId> have) {
 		List<Ref> refs;
 		try {
-			refs = local.GetRefDatabase().GetRefs();
+			refs = local.RefDatabase.GetRefs();
 		}
 		catch (System.IO.IOException e) {
 			throw new TransportException(e.Message, e);
 		}
 		foreach (Ref r in refs) {
 			try {
-				MarkLocalObjComplete(revWalk.ParseAny(r.GetObjectId()));
+				MarkLocalObjComplete(revWalk.ParseAny(r.ObjectId));
 			}
 			catch (System.IO.IOException readError) {
-				throw new TransportException(MessageFormat.Format(JGitText.Get().localRefIsMissingObjects, r.GetName()), readError);
+				throw new TransportException(MessageFormat.Format(JGitText.Get().localRefIsMissingObjects, r.Name), readError);
 			}
 		}
 		foreach (ObjectId id in have) {
@@ -664,12 +662,12 @@ internal class WalkFetchConnection : BaseFetchConnection {
 	}
 
 	private void MarkLocalObjComplete(RevObject obj) {
-		while (obj.GetType() == Constants.OBJ_TAG) {
+		while (obj.Type == Constants.OBJ_TAG) {
 			obj.Add(COMPLETE);
-			obj = ((RevTag)obj).GetObject();
+			obj = ((RevTag)obj).Object;
 			revWalk.ParseHeaders(obj);
 		}
-		switch (obj.GetType()) {
+		switch (obj.Type) {
 		case Constants.OBJ_BLOB:
 			obj.Add(COMPLETE);
 			break;
@@ -686,12 +684,12 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		try {
 			for (; ; ) {
 				RevCommit c = localCommitQueue.Peek();
-				if (c == null || c.GetCommitTime() < until) {
+				if (c == null || c.CommitTime < until) {
 					return;
 				}
 				localCommitQueue.Next();
-				MarkTreeComplete(c.GetTree());
-				foreach (RevCommit p in c.GetParents()) {
+				MarkTreeComplete(c.Tree);
+				foreach (RevCommit p in c.Parents) {
 					PushLocalCommit(p);
 				}
 			}
@@ -720,7 +718,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		treeWalk.Reset(tree);
 		while (treeWalk.Next()) {
 			FileMode mode = treeWalk.GetFileMode(0);
-			int sType = mode.GetObjectType();
+			int sType = mode.ObjectType;
 			switch (sType) {
 			case Constants.OBJ_BLOB:
 				treeWalk.GetObjectId(idBuffer, 0);
@@ -741,7 +739,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 					continue;
 				}
 				treeWalk.GetObjectId(idBuffer, 0);
-				throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().corruptObjectInvalidMode3, mode, idBuffer.Name(), treeWalk.GetPathString(), tree.Name()));
+				throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().corruptObjectInvalidMode3, mode, idBuffer.Name(), treeWalk.PathString, tree.Name()));
 			}
 		}
 	}
@@ -780,8 +778,8 @@ internal class WalkFetchConnection : BaseFetchConnection {
 			if (tn.EndsWithOrdinal(".idx")) {
 				tn = tn.SubstringTo(0, tn.Length - 4);
 			}
-			if (outer_.local.GetObjectDatabase() is ObjectDirectory) {
-				tmpIdx = new File(((ObjectDirectory)outer_.local.GetObjectDatabase()).GetDirectory(), "walk-" + tn + ".walkidx");
+			if (outer_.local.ObjectDatabase is ObjectDirectory) {
+				tmpIdx = new File(((ObjectDirectory)outer_.local.ObjectDatabase).Directory, "walk-" + tn + ".walkidx");
 				//$NON-NLS-1$ //$NON-NLS-2$
 			}
 		}
@@ -811,7 +809,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 				{
 					byte[] buf = new byte[2048];
 					int cnt;
-					while (!pm.IsCancelled() && (cnt = s.@in.Read(buf)) >= 0) {
+					while (!pm.IsCancelled && (cnt = s.@in.Read(buf)) >= 0) {
 						fos.Write(buf, 0, cnt);
 						pm.Update(cnt / 1024);
 					}
@@ -825,7 +823,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 				s.@in.Close();
 			}
 			pm.EndTask();
-			if (pm.IsCancelled()) {
+			if (pm.IsCancelled) {
 				FileUtils.Delete(tmpIdx);
 				return;
 			}
@@ -844,9 +842,9 @@ internal class WalkFetchConnection : BaseFetchConnection {
 			WalkRemoteObjectDatabase.FileStream s = connection.Open(name);
 			try {
 				PackParser parser = outer_.inserter.NewPackParser(s.@in);
-				parser.SetAllowThin(false);
+				parser.AllowThin = false;
 				parser.SetObjectChecker(outer_.objCheck);
-				parser.SetLockMessage(outer_.lockMessage);
+				parser.LockMessage = outer_.lockMessage;
 				PackLock @lock = parser.Parse(monitor);
 				if (@lock != null) {
 					outer_.packLocks.Add(@lock);

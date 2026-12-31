@@ -139,9 +139,7 @@ public sealed class Attribute {
 	 *
 	 * @return the attribute key (never returns <code>null</code>)
 	 */
-	public string GetKey() {
-		return key;
-	}
+	public string Key => key;
 
 	/*
 	 * Return the state.
@@ -157,9 +155,7 @@ public sealed class Attribute {
 	 *
 	 * @return the attribute value (may be <code>null</code>)
 	 */
-	public string GetValue() {
-		return value;
-	}
+	public string Value => value;
 
 	public override int GetHashCode() {
 		int prime = 31;

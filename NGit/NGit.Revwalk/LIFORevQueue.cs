@@ -44,7 +44,7 @@ public class LIFORevQueue : BlockRevQueue {
 			return null;
 		}
 		RevCommit c = b.Pop();
-		if (b.IsEmpty()) {
+		if (b.IsEmpty) {
 			head = b.next;
 			free.FreeBlock(b);
 		}

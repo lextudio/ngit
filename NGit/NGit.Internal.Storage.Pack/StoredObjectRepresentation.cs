@@ -38,9 +38,7 @@ public class StoredObjectRepresentation {
 	 *         implementation doesn't know, or cannot supply the weight up
 	 *         front.
 	 */
-	public virtual int GetWeight() {
-		return WEIGHT_UNKNOWN;
-	}
+	public virtual int Weight => WEIGHT_UNKNOWN;
 
 	/*
 	 * Get the storage format type
@@ -49,9 +47,7 @@ public class StoredObjectRepresentation {
 	 *         {@link #PACK_DELTA}, {@link #PACK_WHOLE}, or
 	 *         {@link #FORMAT_OTHER}.
 	 */
-	public virtual int GetFormat() {
-		return FORMAT_OTHER;
-	}
+	public virtual int Format => FORMAT_OTHER;
 
 	/*
 	 * Get identity of the object this delta applies to in order to recover the
@@ -61,9 +57,7 @@ public class StoredObjectRepresentation {
 	 *         the original object content. This method should only be called if
 	 *         {@link #getFormat()} returned {@link #PACK_DELTA}.
 	 */
-	public virtual ObjectId GetDeltaBase() {
-		return null;
-	}
+	public virtual ObjectId DeltaBase => null;
 
 	/*
 	 * Whether the current representation of the object has had delta
@@ -73,7 +67,7 @@ public class StoredObjectRepresentation {
 	 *         compression attempted on it.
 	 */
 	public virtual bool WasDeltaAttempted() {
-		int fmt = GetFormat();
+		int fmt = Format;
 		return fmt == PACK_DELTA || fmt == PACK_WHOLE;
 	}
 }

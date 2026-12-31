@@ -40,7 +40,7 @@ internal abstract class WalkRemoteObjectDatabase {
 	//$NON-NLS-1$
 	internal const string INFO_REFS = "../info/refs";
 
-	internal abstract URIish GetURI();
+	internal abstract URIish URI { get; }
 
 	/*
 	 * Obtain the list of available packs (if any).
@@ -381,7 +381,7 @@ internal abstract class WalkRemoteObjectDatabase {
 			// Perhaps it wasn't worthwhile, or is just an older repository.
 		}
 		catch (System.IO.IOException e) {
-			throw new TransportException(GetURI(), JGitText.Get().errorInPackedRefs, e);
+			throw new TransportException(URI, JGitText.Get().errorInPackedRefs, e);
 		}
 	}
 
@@ -405,8 +405,8 @@ internal abstract class WalkRemoteObjectDatabase {
 					throw new TransportException(JGitText.Get().peeledLineBeforeRef);
 				}
 				ObjectId id = ObjectId.FromString(line.Substring(1));
-				last = new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, last.GetName(), last.GetObjectId(), id);
-				avail.Put(last.GetName(), last);
+				last = new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, last.Name, last.ObjectId, id);
+				avail.Put(last.Name, last);
 				continue;
 			}
 			int sp = line.IndexOfOrdinal(' ');
@@ -421,7 +421,7 @@ internal abstract class WalkRemoteObjectDatabase {
 			else {
 				last = new ObjectIdRef.Unpeeled(Ref.Storage.PACKED, name, id_1);
 			}
-			avail.Put(last.GetName(), last);
+			avail.Put(last.Name, last);
 		}
 	}
 

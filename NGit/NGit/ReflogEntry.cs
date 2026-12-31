@@ -58,28 +58,28 @@ public interface ReflogEntry {
 	 *
 	 * @return the commit id before the change
 	 */
-	ObjectId GetOldId();
+	ObjectId OldId { get; }
 
 	/*
 	 * Get the commit id after the change
 	 *
 	 * @return the commit id after the change
 	 */
-	ObjectId GetNewId();
+	ObjectId NewId { get; }
 
 	/*
 	 * Get user performing the change
 	 *
 	 * @return user performing the change
 	 */
-	PersonIdent GetWho();
+	PersonIdent Who { get; }
 
 	/*
 	 * Get textual description of the change
 	 *
 	 * @return textual description of the change
 	 */
-	string GetComment();
+	string Comment { get; }
 
 	/*
 	 * Parse checkout

@@ -110,9 +110,7 @@ public sealed class MidxIterators {
 			return entry;
 		}
 
-		public virtual List<string> GetPackNames() {
-			return packNames;
-		}
+		public virtual List<string> PackNames => packNames;
 
 		public virtual bool HasNext() {
 			if (peeked) {
@@ -133,7 +131,7 @@ public sealed class MidxIterators {
 		internal void ReadNext() {
 			PackIndex.MutableEntry idx = idxIt.Next();
 			idx.CopyOidTo(entry.oid);
-			entry.packOffset.SetValues(0, idx.GetOffset());
+			entry.packOffset.SetValues(0, idx.Offset);
 		}
 
 		public virtual void Reset() {
@@ -168,9 +166,7 @@ public sealed class MidxIterators {
 			return entry;
 		}
 
-		public virtual List<string> GetPackNames() {
-			return packNames;
-		}
+		public virtual List<string> PackNames => packNames;
 
 		public virtual bool HasNext() {
 			return position < objects.Size();
@@ -186,7 +182,7 @@ public sealed class MidxIterators {
 
 		internal void FillEntry(PackedObjectInfo obj) {
 			entry.oid.FromObjectId(obj);
-			entry.packOffset.SetValues(0, obj.GetOffset());
+			entry.packOffset.SetValues(0, obj.Offset);
 		}
 
 		public virtual void Reset() {
@@ -208,9 +204,9 @@ public sealed class MidxIterators {
 			this.indexIterators = indexIterators;
 			packCountAgg = new int[indexIterators.Size()];
 			for (int i = 1; i < indexIterators.Size(); i++) {
-				packCountAgg[i] = indexIterators.Get(i - 1).GetPackNames().Size() + packCountAgg[i - 1];
+				packCountAgg[i] = indexIterators.Get(i - 1).PackNames.Size() + packCountAgg[i - 1];
 			}
-			packNames = indexIterators.Stream().Map<List<string>>(new FunctionLambda<MultiPackIndex.MidxIterator, List<string>>((a0_) => a0_.GetPackNames())).FlatMap<string>(new FunctionLambda<List<string>, Stream<string>>((a0_) => a0_.Stream())).ToList();
+			packNames = indexIterators.Stream().Map<List<string>>(new FunctionLambda<MultiPackIndex.MidxIterator, List<string>>((a0_) => a0_.PackNames)).FlatMap<string>(new FunctionLambda<List<string>, Stream<string>>((a0_) => a0_.Stream())).ToList();
 		}
 
 		public virtual MultiPackIndex.MutableEntry Peek() {
@@ -219,9 +215,7 @@ public sealed class MidxIterators {
 			return ShiftPackId(it.Peek(), packCountAgg[p]);
 		}
 
-		public virtual List<string> GetPackNames() {
-			return packNames;
-		}
+		public virtual List<string> PackNames => packNames;
 
 		public virtual bool HasNext() {
 			return indexIterators.Stream().AnyMatch(new PredicateLambda<MultiPackIndex.MidxIterator>((a0_) => a0_.HasNext()));
@@ -264,7 +258,7 @@ public sealed class MidxIterators {
 			if (cmp != 0) {
 				return cmp;
 			}
-			return Integer.Compare(a.GetPackId() + aPackShift, b.GetPackId() + bPackShift);
+			return Integer.Compare(a.PackId + aPackShift, b.PackId + bPackShift);
 		}
 
 		public virtual void Reset() {
@@ -298,9 +292,7 @@ public sealed class MidxIterators {
 			return next;
 		}
 
-		public virtual List<string> GetPackNames() {
-			return src.GetPackNames();
-		}
+		public virtual List<string> PackNames => src.PackNames;
 
 		public virtual bool HasNext() {
 			return next != null;

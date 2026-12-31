@@ -37,9 +37,7 @@ public abstract class OperationResult {
 	 *
 	 * @return the URI describing the location of the remote repository.
 	 */
-	public virtual URIish GetURI() {
-		return uri;
-	}
+	public virtual URIish URI => uri;
 
 	/*
 	 * Get the complete list of refs advertised by the remote.
@@ -52,9 +50,7 @@ public abstract class OperationResult {
 	 *         collection can be empty if the remote side has no refs (it is an
 	 *         empty/newly created repository).
 	 */
-	public virtual Collection<Ref> GetAdvertisedRefs() {
-		return Collections.UnmodifiableCollection<Ref>(advertisedRefs.Values());
-	}
+	public virtual Collection<Ref> AdvertisedRefs => Collections.UnmodifiableCollection<Ref>(advertisedRefs.Values());
 
 	/*
 	 * Get a single advertised ref by name.
@@ -77,9 +73,7 @@ public abstract class OperationResult {
 	 * @return unmodifiable collection of local updates. Never null. Empty if
 	 *         there were no local tracking refs updated.
 	 */
-	public virtual Collection<TrackingRefUpdate> GetTrackingRefUpdates() {
-		return Collections.UnmodifiableCollection<TrackingRefUpdate>(updates.Values());
-	}
+	public virtual Collection<TrackingRefUpdate> TrackingRefUpdates => Collections.UnmodifiableCollection<TrackingRefUpdate>(updates.Values());
 
 	/*
 	 * Get the status for a specific local tracking ref update.
@@ -99,7 +93,7 @@ public abstract class OperationResult {
 	}
 
 	internal virtual void Add(TrackingRefUpdate u) {
-		updates.Put(u.GetLocalName(), u);
+		updates.Put(u.LocalName, u);
 	}
 
 	/*
@@ -114,9 +108,11 @@ public abstract class OperationResult {
 	 *         newline (LF) character. The empty string is returned if the
 	 *         remote produced no additional messages.
 	 */
-	public virtual string GetMessages() {
-		return messageBuffer != null ? messageBuffer.ToString() : "";
-		//$NON-NLS-1$
+	public virtual string Messages {
+		get {
+			return messageBuffer != null ? messageBuffer.ToString() : "";
+			//$NON-NLS-1$
+		}
 	}
 
 	internal virtual void AddMessages(string msg) {
@@ -138,7 +134,5 @@ public abstract class OperationResult {
 	 *         did not advertise version information.
 	 * @since 4.0
 	 */
-	public virtual string GetPeerUserAgent() {
-		return peerUserAgent;
-	}
+	public virtual string PeerUserAgent => peerUserAgent;
 }

@@ -69,7 +69,7 @@ internal class GraphObjectIndex {
 	 * @return the commit-graph position or -1 if the object was not found.
 	 */
 	internal virtual int FindGraphPosition(AnyObjectId id) {
-		int levelOne = id.GetFirstByte();
+		int levelOne = id.FirstByte;
 		int high = fanoutTable[levelOne];
 		int low = 0;
 		if (levelOne > 0) {
@@ -106,9 +106,7 @@ internal class GraphObjectIndex {
 		return ObjectId.FromRaw(oidLookup, ObjIdOffset(graphPos));
 	}
 
-	internal virtual long GetCommitCnt() {
-		return commitCnt;
-	}
+	internal virtual long CommitCnt => commitCnt;
 
 	private int ObjIdOffset(int pos) {
 		return hashLength * pos;

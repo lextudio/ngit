@@ -47,7 +47,5 @@ public class RevisionSyntaxException : System.ArgumentException {
 	 * @return the problematic revision string
 	 * @since 6.8
 	 */
-	public virtual string GetRevstr() {
-		return revstr;
-	}
+	public virtual string Revstr => revstr;
 }

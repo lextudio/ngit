@@ -53,14 +53,14 @@ public class ThreadSafeProgressMonitor : ProgressMonitor {
 	}
 
 	public virtual void Start(int totalTasks) {
-		if (!IsMainThread()) {
+		if (!IsMainThread) {
 			throw new System.InvalidOperationException();
 		}
 		pm.Start(totalTasks);
 	}
 
 	public virtual void BeginTask(string title, int totalWork) {
-		if (!IsMainThread()) {
+		if (!IsMainThread) {
 			throw new System.InvalidOperationException();
 		}
 		pm.BeginTask(title, totalWork);
@@ -99,7 +99,7 @@ public class ThreadSafeProgressMonitor : ProgressMonitor {
 	 * ThreadSafeProgressMonior.
 	 */
 	public virtual void PollForUpdates() {
-		System.Diagnostics.Debug.Assert(IsMainThread());
+		System.Diagnostics.Debug.Assert(IsMainThread);
 		DoUpdates();
 	}
 
@@ -114,7 +114,7 @@ public class ThreadSafeProgressMonitor : ProgressMonitor {
 	 *             completion of workers.
 	 */
 	public virtual void WaitForCompletion() {
-		System.Diagnostics.Debug.Assert(IsMainThread());
+		System.Diagnostics.Debug.Assert(IsMainThread);
 		while (0 < workers.Get()) {
 			DoUpdates();
 			process.Acquire();
@@ -135,18 +135,20 @@ public class ThreadSafeProgressMonitor : ProgressMonitor {
 		}
 	}
 
-	public virtual bool IsCancelled() {
-		@lock.Lock();
-		try {
-			return pm.IsCancelled();
-		}
-		finally {
-			@lock.Unlock();
+	public virtual bool IsCancelled {
+		get {
+			@lock.Lock();
+			try {
+				return pm.IsCancelled;
+			}
+			finally {
+				@lock.Unlock();
+			}
 		}
 	}
 
 	public virtual void EndTask() {
-		if (!IsMainThread()) {
+		if (!IsMainThread) {
 			throw new System.InvalidOperationException();
 		}
 		pm.EndTask();
@@ -156,7 +158,5 @@ public class ThreadSafeProgressMonitor : ProgressMonitor {
 		pm.ShowDuration(enabled);
 	}
 
-	private bool IsMainThread() {
-		return Thread.CurrentThread() == mainThread;
-	}
+	private bool IsMainThread => Thread.CurrentThread() == mainThread;
 }

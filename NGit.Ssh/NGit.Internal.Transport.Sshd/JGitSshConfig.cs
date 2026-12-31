@@ -44,13 +44,13 @@ public class JGitSshConfig : HostConfigEntryResolver {
 		// and puts multiple values separated by commas in one string. See
 		// the javadoc on HostConfigEntry.
 		Map<string, string> allOptions = new TreeMap<string, string>(Strings.CASE_INSENSITIVE_ORDER);
-		allOptions.PutAll(entry.GetOptions());
+		allOptions.PutAll(entry.Options);
 		// And what if a value contains a comma??
-		entry.GetMultiValuedOptions().EntrySet().Stream().ForEach(new ConsumerLambda<Map.Entry<string, List<string>>>((e) => allOptions.Put(e.GetKey(), Strings.Join(",", e.GetValue()))));
+		entry.MultiValuedOptions.EntrySet().Stream().ForEach(new ConsumerLambda<Map.Entry<string, List<string>>>((e) => allOptions.Put(e.GetKey(), Strings.Join(",", e.GetValue()))));
 		//$NON-NLS-1$
 		config.Properties = allOptions;
 		// The following is an extension from JGitHostConfigEntry
-		config.SetMultiValuedOptions(entry.GetMultiValuedOptions());
+		config.MultiValuedOptions = entry.MultiValuedOptions;
 		// Also make sure the underlying properties are set
 		string hostName = entry.GetValue(SshConstants.HOST_NAME);
 		if (hostName == null || hostName.IsEmpty()) {

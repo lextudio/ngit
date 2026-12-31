@@ -45,7 +45,7 @@ public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndex
 		if (!(prevBitmapIndex is BitmapIndexImpl)) {
 			return new PackBitmapIndexRemapper(newIndex);
 		}
-		PackBitmapIndex prevIndex = ((BitmapIndexImpl)prevBitmapIndex).GetPackBitmapIndex();
+		PackBitmapIndex prevIndex = ((BitmapIndexImpl)prevBitmapIndex).PackBitmapIndex;
 		if (!(prevIndex is BasePackBitmapIndex)) {
 			return new PackBitmapIndexRemapper(newIndex);
 		}
@@ -89,21 +89,13 @@ public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndex
 		return newPackIndex.GetObjectCount();
 	}
 
-	public virtual int GetBaseBitmapCount() {
-		return newPackIndex.GetBaseBitmapCount();
-	}
+	public virtual int BaseBitmapCount => newPackIndex.BaseBitmapCount;
 
-	public virtual long GetBaseBitmapSizeInBytes() {
-		return newPackIndex.GetBaseBitmapSizeInBytes();
-	}
+	public virtual long BaseBitmapSizeInBytes => newPackIndex.BaseBitmapSizeInBytes;
 
-	public virtual int GetXorBitmapCount() {
-		return newPackIndex.GetXorBitmapCount();
-	}
+	public virtual int XorBitmapCount => newPackIndex.XorBitmapCount;
 
-	public virtual long GetXorBitmapSizeInBytes() {
-		return newPackIndex.GetXorBitmapSizeInBytes();
-	}
+	public virtual long XorBitmapSizeInBytes => newPackIndex.XorBitmapSizeInBytes;
 
 	public virtual EWAHCompressedBitmap OfObjectType(EWAHCompressedBitmap bitmap, int type) {
 		return newPackIndex.OfObjectType(bitmap, type);
@@ -121,7 +113,7 @@ public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndex
 			while (entry == null && val_it.HasNext()) {
 				BasePackBitmapIndex.StoredBitmap sb = val_it.Next();
 				if (outer_.newPackIndex.FindPosition(sb) != -1) {
-					entry = new PackBitmapIndexRemapper.Entry(sb, sb.GetFlags());
+					entry = new PackBitmapIndexRemapper.Entry(sb, sb.Flags);
 				}
 			}
 			return entry != null;
@@ -149,7 +141,7 @@ public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndex
 		if (oldPackIndex == null) {
 			return Collections.EmptyList<PackBitmapIndexRemapper.Entry>().Iterator();
 		}
-		global::Sharpen.Iterator<BasePackBitmapIndex.StoredBitmap> it = oldPackIndex.GetBitmaps().Iterator();
+		global::Sharpen.Iterator<BasePackBitmapIndex.StoredBitmap> it = oldPackIndex.Bitmaps.Iterator();
 		return new Iterator_1(this, it);
 	}
 
@@ -158,7 +150,7 @@ public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndex
 		if (bitmap != null || oldPackIndex == null) {
 			return bitmap;
 		}
-		BasePackBitmapIndex.StoredBitmap oldBitmap = oldPackIndex.GetBitmaps().Get(objectId);
+		BasePackBitmapIndex.StoredBitmap oldBitmap = oldPackIndex.Bitmaps.Get(objectId);
 		if (oldBitmap == null) {
 			return null;
 		}
@@ -166,10 +158,10 @@ public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndex
 			return null;
 		}
 		if (reuseOldBitmapAsIs) {
-			return oldBitmap.GetBitmap();
+			return oldBitmap.Bitmap;
 		}
 		inflated.Clear();
-		EWAHCompressedBitmap oldEWAHBitmap = oldBitmap.GetBitmapWithoutCaching();
+		EWAHCompressedBitmap oldEWAHBitmap = oldBitmap.BitmapWithoutCaching;
 		if (oldEWAHBitmap.SizeInBits() > oldPackIndex.GetObjectCount()) {
 			throw new System.InvalidOperationException(Strings.Format("Bitmap from old index has %d bits but index has only %d objects (new index has %d objects)", oldEWAHBitmap.SizeInBits(), oldPackIndex.GetObjectCount(), newPackIndex.GetObjectCount()));
 		}
@@ -194,9 +186,7 @@ public class PackBitmapIndexRemapper : PackBitmapIndex, Iterable<PackBitmapIndex
 		 *
 		 * @return the flags associated with the bitmap.
 		 */
-		public int GetFlags() {
-			return flags;
-		}
+		public int Flags => flags;
 	}
 
 	public virtual int GetBitmapCount() {

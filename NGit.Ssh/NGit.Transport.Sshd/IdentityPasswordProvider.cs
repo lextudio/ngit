@@ -12,7 +12,6 @@ namespace NGit.Transport.Sshd;
 using Sharpen;
 using AuthenticationCanceledException = NGit.Internal.Transport.Sshd.AuthenticationCanceledException;
 using CredentialItem = NGit.Transport.CredentialItem;
-using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 using StringUtils = NGit.Util.StringUtils;
 using URIish = NGit.Transport.URIish;
@@ -23,7 +22,7 @@ using URIish = NGit.Transport.URIish;
  * @since 5.2
  */
 public class IdentityPasswordProvider : KeyPasswordProvider {
-	private CredentialsProvider provider;
+	private global::NGit.Transport.CredentialsProvider provider;
 
 	/*
 	 * The number of times to ask successively for a password for a given
@@ -45,9 +44,7 @@ public class IdentityPasswordProvider : KeyPasswordProvider {
 		 *
 		 * @return the count
 		 */
-		public virtual int GetCount() {
-			return count;
-		}
+		public virtual int Count => count;
 
 		/*
 		 * Increments the current count. Should be called for each new attempt
@@ -60,30 +57,31 @@ public class IdentityPasswordProvider : KeyPasswordProvider {
 		}
 
 		/*
-		 * Remembers the password.
-		 *
-		 * @param password
-		 *            the password
-		 */
-		public virtual void SetPassword(char[] password) {
-			if (this.password != null) {
-				Arrays.Fill(this.password, '\u0000');
-			}
-			if (password != null) {
-				this.password = ((char[])password.Clone());
-			}
-			else {
-				this.password = null;
-			}
-		}
-
-		/*
 		 * Retrieves the password from the current attempt.
 		 *
 		 * @return the password, or {@code null} if none was obtained
 		 */
-		public virtual char[] GetPassword() {
-			return password;
+		public virtual char[] Password {
+			get {
+				return password;
+			}
+			/*
+			 * Remembers the password.
+			 *
+			 * @param password
+			 *            the password
+			 */
+			set {
+				if (this.password != null) {
+					Arrays.Fill(this.password, '\u0000');
+				}
+				if (value != null) {
+					this.password = ((char[])value.Clone());
+				}
+				else {
+					this.password = null;
+				}
+			}
 		}
 	}
 
@@ -99,7 +97,7 @@ public class IdentityPasswordProvider : KeyPasswordProvider {
 	 * @param provider
 	 *            to use
 	 */
-	public IdentityPasswordProvider(CredentialsProvider provider) {
+	public IdentityPasswordProvider(global::NGit.Transport.CredentialsProvider provider) {
 		this.provider = provider;
 	}
 
@@ -111,9 +109,7 @@ public class IdentityPasswordProvider : KeyPasswordProvider {
 		attempts = numberOfPasswordPrompts;
 	}
 
-	public virtual int GetAttempts() {
-		return JavaMath.Max(1, attempts);
-	}
+	public virtual int Attempts => JavaMath.Max(1, attempts);
 
 	public virtual char[] GetPassphrase(URIish uri, int attempt) {
 		return GetPassword(uri, attempt, current.ComputeIfAbsent(uri, new FunctionLambda<URIish, IdentityPasswordProvider.State>((_) => new IdentityPasswordProvider.State())));
@@ -135,11 +131,11 @@ public class IdentityPasswordProvider : KeyPasswordProvider {
 	 *             if an error occurs
 	 */
 	protected internal virtual char[] GetPassword(URIish uri, int attempt, IdentityPasswordProvider.State state) {
-		state.SetPassword(null);
+		state.Password = null;
 		state.IncCount();
 		string message = state.count == 1 ? SshdText.Get().keyEncryptedMsg : SshdText.Get().keyEncryptedRetry;
 		char[] pass = GetPassword(uri, MessageFormat.Format(message, uri));
-		state.SetPassword(pass);
+		state.Password = pass;
 		return pass;
 	}
 
@@ -151,9 +147,7 @@ public class IdentityPasswordProvider : KeyPasswordProvider {
 	 *         configured
 	 * @since 5.10
 	 */
-	protected internal virtual CredentialsProvider GetCredentialsProvider() {
-		return provider;
-	}
+	protected internal virtual global::NGit.Transport.CredentialsProvider CredentialsProvider => provider;
 
 	/*
 	 * Obtains the passphrase/password for an encrypted private key via the
@@ -183,7 +177,7 @@ public class IdentityPasswordProvider : KeyPasswordProvider {
 		items.Add(password);
 		try {
 			bool completed = provider.Get(uri, items);
-			char[] pass = password.GetValue();
+			char[] pass = password.Value;
 			if (!completed) {
 				CancelAuthentication();
 				return null;
@@ -240,7 +234,7 @@ public class IdentityPasswordProvider : KeyPasswordProvider {
 			// retry.
 			return false;
 		}
-		if (state != null && state.GetCount() < attempts) {
+		if (state != null && state.Count < attempts) {
 			// We asked for a password, and have not yet exhausted the number of
 			// attempts. Assume the password was incorrect.
 			return true;
@@ -260,11 +254,11 @@ public class IdentityPasswordProvider : KeyPasswordProvider {
 		bool retry = false;
 		try {
 			state = current.Get(uri);
-			retry = KeyLoaded(uri, state, state == null ? null : state.GetPassword(), error);
+			retry = KeyLoaded(uri, state, state == null ? null : state.Password, error);
 		}
 		finally {
 			if (state != null) {
-				state.SetPassword(null);
+				state.Password = null;
 			}
 			if (!retry) {
 				current.Remove(uri);

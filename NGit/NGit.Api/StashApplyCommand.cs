@@ -31,7 +31,6 @@ using Merger = NGit.Merge.Merger;
 using NoHeadException = NGit.Api.Errors.NoHeadException;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
-using Repository = NGit.Repository;
 using RepositoryState = NGit.RepositoryState;
 using ResolveMerger = NGit.Merge.ResolveMerger;
 using RevCommit = NGit.Revwalk.RevCommit;
@@ -78,7 +77,7 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 	 *            the {@link org.eclipse.jgit.lib.Repository} to apply the stash
 	 *            to
 	 */
-	public StashApplyCommand(Repository repo) : base(repo) {
+	public StashApplyCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -131,8 +130,8 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 	 */
 	public override ObjectId Call() {
 		CheckCallable();
-		if (!ignoreRepositoryState && repo.GetRepositoryState() != RepositoryState.SAFE) {
-			throw new WrongRepositoryStateException(MessageFormat.Format(JGitText.Get().stashApplyOnUnsafeRepository, repo.GetRepositoryState()));
+		if (!ignoreRepositoryState && repo.RepositoryState != RepositoryState.SAFE) {
+			throw new WrongRepositoryStateException(MessageFormat.Format(JGitText.Get().stashApplyOnUnsafeRepository, repo.RepositoryState));
 		}
 		try {
 			using (ObjectReader reader = repo.NewObjectReader())
@@ -144,28 +143,28 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 				}
 				ObjectId stashId = GetStashId();
 				RevCommit stashCommit = revWalk.ParseCommit(stashId);
-				if (stashCommit.GetParentCount() < 2 || stashCommit.GetParentCount() > 3) {
-					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().stashCommitIncorrectNumberOfParents, stashId.Name(), Integer.ValueOf(stashCommit.GetParentCount())));
+				if (stashCommit.ParentCount < 2 || stashCommit.ParentCount > 3) {
+					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().stashCommitIncorrectNumberOfParents, stashId.Name(), Integer.ValueOf(stashCommit.ParentCount)));
 				}
 				ObjectId headTree = repo.Resolve(Constants.HEAD + "^{tree}");
 				//$NON-NLS-1$
 				ObjectId stashIndexCommit = revWalk.ParseCommit(stashCommit.GetParent(1));
 				ObjectId stashHeadCommit = stashCommit.GetParent(0);
 				ObjectId untrackedCommit = null;
-				if (restoreUntracked && stashCommit.GetParentCount() == 3) {
+				if (restoreUntracked && stashCommit.ParentCount == 3) {
 					untrackedCommit = revWalk.ParseCommit(stashCommit.GetParent(2));
 				}
 				Merger merger = strategy.NewMerger(repo);
 				bool mergeSucceeded;
 				if (merger is ResolveMerger resolveMerger) {
-					resolveMerger.SetCommitNames(new string[] { "stashed HEAD", "HEAD", "stash" });
+					resolveMerger.CommitNames = new string[] { "stashed HEAD", "HEAD", "stash" };
 					//$NON-NLS-1$
 					resolveMerger.SetBase(stashHeadCommit);
 					resolveMerger.SetWorkingTreeIterator(new FileTreeIterator(repo));
-					resolveMerger.SetContentMergeStrategy(contentStrategy);
+					resolveMerger.ContentMergeStrategy = contentStrategy;
 					resolveMerger.SetConflictStyle(GetConflictStyle());
 					mergeSucceeded = resolveMerger.Merge(headCommit, stashCommit);
-					List<string> modifiedByMerge = resolveMerger.GetModifiedFiles();
+					List<string> modifiedByMerge = resolveMerger.ModifiedFiles;
 					if (!modifiedByMerge.IsEmpty()) {
 						repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(modifiedByMerge, null));
 					}
@@ -175,22 +174,22 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 				}
 				if (mergeSucceeded) {
 					DirCache dc = repo.LockDirCache();
-					DirCacheCheckout dco = new DirCacheCheckout(repo, headTree, dc, merger.GetResultTreeId());
+					DirCacheCheckout dco = new DirCacheCheckout(repo, headTree, dc, merger.ResultTreeId);
 					dco.SetFailOnConflict(true);
 					dco.Checkout();
 					// Ignoring failed deletes....
 					if (restoreIndex) {
 						Merger ixMerger = strategy.NewMerger(repo, true);
 						if (ixMerger is ResolveMerger resolveMerger_1) {
-							resolveMerger_1.SetCommitNames(new string[] { "stashed HEAD", "HEAD", "stashed index" });
+							resolveMerger_1.CommitNames = new string[] { "stashed HEAD", "HEAD", "stashed index" };
 							//$NON-NLS-1$//$NON-NLS-2$
 							resolveMerger_1.SetBase(stashHeadCommit);
-							resolveMerger_1.SetContentMergeStrategy(contentStrategy);
+							resolveMerger_1.ContentMergeStrategy = contentStrategy;
 							resolveMerger_1.SetConflictStyle(GetConflictStyle());
 						}
 						bool ok = ixMerger.Merge(headCommit, stashIndexCommit);
 						if (ok) {
-							ResetIndex(revWalk.ParseTree(ixMerger.GetResultTreeId()));
+							ResetIndex(revWalk.ParseTree(ixMerger.ResultTreeId));
 						}
 						else {
 							throw new StashApplyFailureException(JGitText.Get().stashApplyConflict);
@@ -199,7 +198,7 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 					if (untrackedCommit != null) {
 						Merger untrackedMerger = strategy.NewMerger(repo, true);
 						if (untrackedMerger is ResolveMerger resolveMerger_1) {
-							resolveMerger_1.SetCommitNames(new string[] { "null", "HEAD", "untracked files" });
+							resolveMerger_1.CommitNames = new string[] { "null", "HEAD", "untracked files" };
 							//$NON-NLS-1$
 							// There is no common base for HEAD & untracked files
 							// because the commit for untracked files has no parent.
@@ -208,7 +207,7 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 							// files which are not even member of untracked files
 							// commit.
 							resolveMerger_1.SetBase(null);
-							resolveMerger_1.SetContentMergeStrategy(contentStrategy);
+							resolveMerger_1.ContentMergeStrategy = contentStrategy;
 							resolveMerger_1.SetConflictStyle(GetConflictStyle());
 						}
 						bool ok = untrackedMerger.Merge(headCommit, untrackedCommit);
@@ -321,21 +320,21 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 				DirCacheBuilder builder = dc.Builder();
 				walk.AddTree(tree);
 				walk.AddTree(new DirCacheIterator(dc));
-				walk.SetRecursive(true);
+				walk.IsRecursive = true;
 				while (walk.Next()) {
 					AbstractTreeIterator cIter = walk.GetTree<AbstractTreeIterator>(0, typeof(AbstractTreeIterator));
 					if (cIter == null) {
 						// Not in commit, don't add to new index
 						continue;
 					}
-					DirCacheEntry entry = new DirCacheEntry(walk.GetRawPath());
-					entry.SetFileMode(cIter.GetEntryFileMode());
+					DirCacheEntry entry = new DirCacheEntry(walk.RawPath);
+					entry.FileMode = cIter.EntryFileMode;
 					entry.SetObjectIdFromRaw(cIter.IdBuffer(), cIter.IdOffset());
 					DirCacheIterator dcIter = walk.GetTree<DirCacheIterator>(1, typeof(DirCacheIterator));
 					if (dcIter != null && dcIter.IdEqual(cIter)) {
-						DirCacheEntry indexEntry = dcIter.GetDirCacheEntry();
-						entry.SetLastModified(indexEntry.GetLastModifiedInstant());
-						entry.SetLength(indexEntry.GetLength());
+						DirCacheEntry indexEntry = dcIter.DirCacheEntry;
+						entry.SetLastModified(indexEntry.LastModifiedInstant);
+						entry.Length = indexEntry.Length;
 					}
 					builder.Add(entry);
 				}
@@ -356,19 +355,19 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 			{
 				walk.AddTree(tree);
 				walk.AddTree(new FileTreeIterator(repo));
-				walk.SetRecursive(true);
-				ObjectReader reader = walk.GetObjectReader();
+				walk.IsRecursive = true;
+				ObjectReader reader = walk.ObjectReader;
 				while (walk.Next()) {
 					AbstractTreeIterator cIter = walk.GetTree<AbstractTreeIterator>(0, typeof(AbstractTreeIterator));
 					if (cIter == null) {
 						continue;
 					}
 					CoreConfig.EolStreamType eolStreamType = walk.GetEolStreamType(TreeWalk.OperationType.CHECKOUT_OP);
-					DirCacheEntry entry = new DirCacheEntry(walk.GetRawPath());
-					entry.SetFileMode(cIter.GetEntryFileMode());
+					DirCacheEntry entry = new DirCacheEntry(walk.RawPath);
+					entry.FileMode = cIter.EntryFileMode;
 					entry.SetObjectIdFromRaw(cIter.IdBuffer(), cIter.IdOffset());
 					FileTreeIterator fIter = walk.GetTree<FileTreeIterator>(1, typeof(FileTreeIterator));
-					string gitPath = entry.GetPathString();
+					string gitPath = entry.PathString;
 					if (fIter != null) {
 						if (fIter.IsModified(entry, true, reader)) {
 							// file exists and is dirty
@@ -392,7 +391,7 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 			checkout.DoCheckout(entry, checkoutMetadata, reader, gitPath);
 		}
 		catch (System.IO.IOException e) {
-			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().checkoutConflictWithFile, entry.GetPathString()), e);
+			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().checkoutConflictWithFile, entry.PathString), e);
 		}
 	}
 }

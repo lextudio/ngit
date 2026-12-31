@@ -13,10 +13,7 @@ namespace NGit.Internal.Storage.File;
 using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
-using CommitGraph = NGit.Internal.Storage.Commitgraph.CommitGraph;
-using Config = NGit.Config;
 using Constants = NGit.Constants;
-using FS = NGit.Util.FS;
 using ObjectDatabase = NGit.ObjectDatabase;
 using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
@@ -53,7 +50,7 @@ internal class CachedObjectDirectory : FileObjectDatabase {
 
 	private global::NGit.ObjectIdOwnerMap<CachedObjectDirectory.UnpackedObjectId> ScanLoose() {
 		global::NGit.ObjectIdOwnerMap<CachedObjectDirectory.UnpackedObjectId> m = new global::NGit.ObjectIdOwnerMap<CachedObjectDirectory.UnpackedObjectId>();
-		File objects = wrapped.GetDirectory();
+		File objects = wrapped.Directory;
 		string[] fanout = objects.List();
 		if (fanout == null) {
 			return m;
@@ -90,28 +87,23 @@ internal class CachedObjectDirectory : FileObjectDatabase {
 		return this;
 	}
 
-	public override File GetDirectory() {
-		return wrapped.GetDirectory();
-	}
+	public override File Directory => wrapped.Directory;
 
 	public override File FileFor(AnyObjectId id) {
 		return wrapped.FileFor(id);
 	}
 
-	internal override Config GetConfig() {
-		return wrapped.GetConfig();
-	}
+	internal override global::NGit.Config Config => wrapped.Config;
 
-	internal override FS GetFS() {
-		return wrapped.GetFS();
-	}
+	internal override global::NGit.Util.FS FS => wrapped.FS;
 
-	public override Set<ObjectId> GetShallowCommits() {
-		return wrapped.GetShallowCommits();
-	}
-
-	public override void SetShallowCommits(Set<ObjectId> shallowCommits) {
-		wrapped.SetShallowCommits(shallowCommits);
+	public override Set<ObjectId> ShallowCommits {
+		get {
+			return wrapped.ShallowCommits;
+		}
+		set {
+			wrapped.ShallowCommits = value;
+		}
 	}
 
 	private CachedObjectDirectory[] MyAlternates() {
@@ -130,7 +122,7 @@ internal class CachedObjectDirectory : FileObjectDatabase {
 		if (skips != null) {
 			withMe.AddAll(skips);
 		}
-		withMe.Add(GetAlternateId());
+		withMe.Add(AlternateId);
 		return withMe;
 	}
 
@@ -151,7 +143,7 @@ internal class CachedObjectDirectory : FileObjectDatabase {
 		}
 		skips = SkipMe(skips);
 		foreach (CachedObjectDirectory alt in MyAlternates()) {
-			if (!skips.Contains(alt.GetAlternateId())) {
+			if (!skips.Contains(alt.AlternateId)) {
 				if (alt.Has(objectId, skips)) {
 					return true;
 				}
@@ -175,7 +167,7 @@ internal class CachedObjectDirectory : FileObjectDatabase {
 		}
 		skips = SkipMe(skips);
 		foreach (CachedObjectDirectory alt in MyAlternates()) {
-			if (!skips.Contains(alt.GetAlternateId())) {
+			if (!skips.Contains(alt.AlternateId)) {
 				ldr = alt.OpenObject(curs, objectId, skips);
 				if (ldr != null) {
 					return ldr;
@@ -224,33 +216,29 @@ internal class CachedObjectDirectory : FileObjectDatabase {
 		wrapped.SelectObjectRepresentation(packer, otp, curs);
 	}
 
-	public override Collection<Pack> GetPacks() {
-		return wrapped.GetPacks();
-	}
+	public override Collection<Pack> Packs => wrapped.Packs;
 
-	public override Optional<CommitGraph> GetCommitGraph() {
-		return wrapped.GetCommitGraph();
-	}
+	public override Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph => wrapped.CommitGraph;
 
 	internal class UnpackedObjectId : global::NGit.ObjectIdOwnerMap.Entry {
 		internal UnpackedObjectId(AnyObjectId id) : base(id) {
 		}
 	}
 
-	private ObjectDirectory.AlternateHandle.Id GetAlternateId() {
-		return wrapped.GetAlternateId();
-	}
+	private ObjectDirectory.AlternateHandle.Id AlternateId => wrapped.AlternateId;
 
-	public override long GetApproximateObjectCount() {
-		long count = 0;
-		foreach (Pack p in GetPacks()) {
-			try {
-				count += p.GetObjectCount();
+	public override long ApproximateObjectCount {
+		get {
+			long count = 0;
+			foreach (Pack p in Packs) {
+				try {
+					count += p.ObjectCount;
+				}
+				catch (System.IO.IOException e) {
+					return -1;
+				}
 			}
-			catch (System.IO.IOException e) {
-				return -1;
-			}
+			return count;
 		}
-		return count;
 	}
 }

@@ -35,7 +35,7 @@ public sealed class FetchV2Request : FetchRequest {
 
 	private readonly List<string> packfileUriProtocols;
 
-	internal FetchV2Request(List<ObjectId> peerHas, List<string> wantedRefs, Set<ObjectId> wantIds, Set<ObjectId> clientShallowCommits, int deepenSince, List<string> deepenNots, int depth, FilterSpec filterSpec, bool doneReceived, bool waitForDone, Set<string> clientCapabilities, string agent, List<string> serverOptions, bool sidebandAll, List<string> packfileUriProtocols, string clientSID) : base(wantIds, depth, clientShallowCommits, filterSpec, clientCapabilities, deepenSince, deepenNots, agent, clientSID) {
+	internal FetchV2Request(List<ObjectId> peerHas, List<string> wantedRefs, Set<ObjectId> wantIds, Set<ObjectId> clientShallowCommits, int deepenSince, List<string> deepenNots, int depth, global::NGit.Transport.FilterSpec filterSpec, bool doneReceived, bool waitForDone, Set<string> clientCapabilities, string agent, List<string> serverOptions, bool sidebandAll, List<string> packfileUriProtocols, string clientSID) : base(wantIds, depth, clientShallowCommits, filterSpec, clientCapabilities, deepenSince, deepenNots, agent, clientSID) {
 		this.peerHas = Objects.RequireNonNull<List<ObjectId>>(peerHas);
 		this.wantedRefs = Objects.RequireNonNull<List<string>>(wantedRefs);
 		this.doneReceived = doneReceived;
@@ -50,9 +50,7 @@ public sealed class FetchV2Request : FetchRequest {
 	 *
 	 * @return object ids received in the "have" lines
 	 */
-	internal List<ObjectId> GetPeerHas() {
-		return peerHas;
-	}
+	internal List<ObjectId> PeerHas => peerHas;
 
 	/*
 	 * Get list of references received in "want-ref" lines
@@ -61,9 +59,7 @@ public sealed class FetchV2Request : FetchRequest {
 	 *
 	 * @since 5.4
 	 */
-	public List<string> GetWantedRefs() {
-		return wantedRefs;
-	}
+	public List<string> WantedRefs => wantedRefs;
 
 	/*
 	 * Whether the request had a "done" line
@@ -91,22 +87,16 @@ public sealed class FetchV2Request : FetchRequest {
 	 *
 	 * @since 5.2
 	 */
-	public List<string> GetServerOptions() {
-		return serverOptions;
-	}
+	public List<string> ServerOptions => serverOptions;
 
 	/*
 	 * Whether "sideband-all" was received
 	 *
 	 * @return true if "sideband-all" was received
 	 */
-	internal bool GetSidebandAll() {
-		return sidebandAll;
-	}
+	internal bool SidebandAll => sidebandAll;
 
-	internal List<string> GetPackfileUriProtocols() {
-		return packfileUriProtocols;
-	}
+	internal List<string> PackfileUriProtocols => packfileUriProtocols;
 
 	/*
 	 * Get builder
@@ -135,7 +125,7 @@ public sealed class FetchV2Request : FetchRequest {
 
 		internal int deepenSince;
 
-		internal FilterSpec filterSpec = FilterSpec.NO_FILTER;
+		internal global::NGit.Transport.FilterSpec filterSpec = global::NGit.Transport.FilterSpec.NO_FILTER;
 
 		internal bool doneReceived;
 
@@ -232,9 +222,7 @@ public sealed class FetchV2Request : FetchRequest {
 		 * @return depth set in the request (via a "deepen" line). Defaulting to
 		 *         0 if not set.
 		 */
-		internal int GetDepth() {
-			return depth;
-		}
+		internal int Depth => depth;
 
 		/*
 		 * Whether there has been at least one ""deepen not" line
@@ -276,9 +264,7 @@ public sealed class FetchV2Request : FetchRequest {
 		 * @return shallow since value, sent before in a "deepen since" line. 0
 		 *         by default.
 		 */
-		internal int GetDeepenSince() {
-			return deepenSince;
-		}
+		internal int DeepenSince => deepenSince;
 
 		/*
 		 * Set filter spec
@@ -287,8 +273,8 @@ public sealed class FetchV2Request : FetchRequest {
 		 *            spec set in a "filter" line
 		 * @return this builder
 		 */
-		internal FetchV2Request.Builder SetFilterSpec(FilterSpec filter) {
-			filterSpec = Objects.RequireNonNull<FilterSpec>(filter);
+		internal FetchV2Request.Builder SetFilterSpec(global::NGit.Transport.FilterSpec filter) {
+			filterSpec = Objects.RequireNonNull<global::NGit.Transport.FilterSpec>(filter);
 			return this;
 		}
 

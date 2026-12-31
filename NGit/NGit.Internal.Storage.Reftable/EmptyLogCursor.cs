@@ -10,7 +10,6 @@
 namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
-using ReflogEntry = NGit.ReflogEntry;
 
 /* Empty {@link LogCursor} with no results. */
 internal class EmptyLogCursor : LogCursor {
@@ -18,17 +17,11 @@ internal class EmptyLogCursor : LogCursor {
 		return false;
 	}
 
-	public override string GetRefName() {
-		return null;
-	}
+	public override string RefName => null;
 
-	public override long GetUpdateIndex() {
-		return 0;
-	}
+	public override long UpdateIndex => 0;
 
-	public override ReflogEntry GetReflogEntry() {
-		return null;
-	}
+	public override global::NGit.ReflogEntry ReflogEntry => null;
 
 	public override void Close() {
 		// Do nothing.

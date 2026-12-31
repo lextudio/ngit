@@ -112,16 +112,18 @@ public class BranchConfig {
 	 * @return the full tracking branch name or <code>null</code> if it could
 	 *         not be determined
 	 */
-	public virtual string GetTrackingBranch() {
-		string remote = GetRemoteOrDefault();
-		string mergeRef = GetMerge();
-		if (remote == null || mergeRef == null) {
-			return null;
+	public virtual string TrackingBranch {
+		get {
+			string remote = RemoteOrDefault;
+			string mergeRef = Merge;
+			if (remote == null || mergeRef == null) {
+				return null;
+			}
+			if (IsRemoteLocal) {
+				return mergeRef;
+			}
+			return FindRemoteTrackingBranch(remote, mergeRef);
 		}
-		if (IsRemoteLocal()) {
-			return mergeRef;
-		}
-		return FindRemoteTrackingBranch(remote, mergeRef);
 	}
 
 	/*
@@ -131,13 +133,15 @@ public class BranchConfig {
 	 *         not be determined. If you also want local tracked branches use
 	 *         {@link #getTrackingBranch()} instead.
 	 */
-	public virtual string GetRemoteTrackingBranch() {
-		string remote = GetRemoteOrDefault();
-		string mergeRef = GetMerge();
-		if (remote == null || mergeRef == null) {
-			return null;
+	public virtual string RemoteTrackingBranch {
+		get {
+			string remote = RemoteOrDefault;
+			string mergeRef = Merge;
+			if (remote == null || mergeRef == null) {
+				return null;
+			}
+			return FindRemoteTrackingBranch(remote, mergeRef);
 		}
-		return FindRemoteTrackingBranch(remote, mergeRef);
 	}
 
 	/*
@@ -148,9 +152,7 @@ public class BranchConfig {
 	 *         repository (with {@value #LOCAL_REPOSITORY}), false otherwise
 	 * @since 3.5
 	 */
-	public virtual bool IsRemoteLocal() {
-		return LOCAL_REPOSITORY.Equals(GetRemote());
-	}
+	public virtual bool IsRemoteLocal => LOCAL_REPOSITORY.Equals(Remote);
 
 	/*
 	 * Get the remote this branch is configured to fetch from/push to
@@ -159,9 +161,7 @@ public class BranchConfig {
 	 *         {@code null} if not defined
 	 * @since 3.5
 	 */
-	public virtual string GetRemote() {
-		return config.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REMOTE);
-	}
+	public virtual string Remote => config.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REMOTE);
 
 	/*
 	 * Get the remote this branch is configured to push to.
@@ -170,9 +170,7 @@ public class BranchConfig {
 	 *         if not defined
 	 * @since 6.1
 	 */
-	public virtual string GetPushRemote() {
-		return config.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_PUSH_REMOTE);
-	}
+	public virtual string PushRemote => config.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_PUSH_REMOTE);
 
 	/*
 	 * Get the name of the upstream branch as it is called on the remote
@@ -181,9 +179,7 @@ public class BranchConfig {
 	 *         {@code null} if not defined
 	 * @since 3.5
 	 */
-	public virtual string GetMerge() {
-		return config.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_MERGE);
-	}
+	public virtual string Merge => config.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_MERGE);
 
 	/*
 	 * Whether the branch is configured to be rebased
@@ -191,9 +187,7 @@ public class BranchConfig {
 	 * @return {@code true} if the branch is configured to be rebased
 	 * @since 3.5
 	 */
-	public virtual bool IsRebase() {
-		return GetRebaseMode() != BranchConfig.BranchRebaseMode.NONE;
-	}
+	public virtual bool IsRebase => RebaseMode != BranchConfig.BranchRebaseMode.NONE;
 
 	/*
 	 * Retrieves the config value of branch.[name].rebase.
@@ -201,9 +195,7 @@ public class BranchConfig {
 	 * @return the {@link org.eclipse.jgit.lib.BranchConfig.BranchRebaseMode}
 	 * @since 4.5
 	 */
-	public virtual BranchConfig.BranchRebaseMode GetRebaseMode() {
-		return config.GetEnum<BranchConfig.BranchRebaseMode>(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REBASE, BranchConfig.BranchRebaseMode.NONE);
-	}
+	public virtual BranchConfig.BranchRebaseMode RebaseMode => config.GetEnum<BranchConfig.BranchRebaseMode>(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REBASE, BranchConfig.BranchRebaseMode.NONE);
 
 	/*
 	 * Finds the tracked remote tracking branch
@@ -223,20 +215,22 @@ public class BranchConfig {
 		catch (URISyntaxException e) {
 			return null;
 		}
-		foreach (RefSpec refSpec in remoteConfig.GetFetchRefSpecs()) {
+		foreach (RefSpec refSpec in remoteConfig.FetchRefSpecs) {
 			if (refSpec.MatchSource(mergeRef)) {
 				RefSpec expanded = refSpec.ExpandFromSource(mergeRef);
-				return expanded.GetDestination();
+				return expanded.Destination;
 			}
 		}
 		return null;
 	}
 
-	private string GetRemoteOrDefault() {
-		string remote = GetRemote();
-		if (remote == null) {
-			return Constants.DEFAULT_REMOTE_NAME;
+	private string RemoteOrDefault {
+		get {
+			string remote = Remote;
+			if (remote == null) {
+				return Constants.DEFAULT_REMOTE_NAME;
+			}
+			return remote;
 		}
-		return remote;
 	}
 }

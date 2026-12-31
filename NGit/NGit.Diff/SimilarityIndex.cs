@@ -95,22 +95,22 @@ public class SimilarityIndex {
 	}
 
 	internal static bool IsBinary(ObjectLoader obj) {
-		if (obj.IsLarge()) {
+		if (obj.IsLarge) {
 			using (ObjectStream in1 = obj.OpenStream())
 			{
 				return RawText.IsBinary(in1);
 			}
 		}
-		byte[] raw = obj.GetCachedBytes();
+		byte[] raw = obj.CachedBytes;
 		return RawText.IsBinary(raw, raw.Length, true);
 	}
 
 	internal virtual void Hash(ObjectLoader obj) {
-		if (obj.IsLarge()) {
+		if (obj.IsLarge) {
 			HashLargeObject(obj);
 		}
 		else {
-			byte[] raw = obj.GetCachedBytes();
+			byte[] raw = obj.CachedBytes;
 			Hash(raw, 0, raw.Length);
 		}
 	}
@@ -120,7 +120,7 @@ public class SimilarityIndex {
 		text = !IsBinary(obj);
 		using (ObjectStream in2 = obj.OpenStream())
 		{
-			Hash(in2, in2.GetSize(), text);
+			Hash(in2, in2.Size, text);
 		}
 	}
 

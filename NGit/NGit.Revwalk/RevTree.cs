@@ -29,16 +29,14 @@ public class RevTree : RevObject {
 	protected internal RevTree(AnyObjectId id) : base(id) {
 	}
 
-	public sealed override int GetType() {
-		return Constants.OBJ_TREE;
-	}
+	public sealed override int Type => Constants.OBJ_TREE;
 
 	internal override void ParseHeaders(RevWalk walk) {
 		if (walk.reader.Has(this)) {
 			flags |= RevObject.PARSED;
 		}
 		else {
-			throw new MissingObjectException(this, GetType());
+			throw new MissingObjectException(this, Type);
 		}
 	}
 

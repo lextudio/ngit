@@ -24,7 +24,6 @@ using ObjectId = NGit.ObjectId;
 using PathFilter = NGit.Treewalk.Filter.PathFilter;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
 using Ref = NGit.Ref;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFilter = NGit.Revwalk.Filter.RevFilter;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -78,7 +77,7 @@ public class LogCommand : GitCommand<Iterable<RevCommit>> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal LogCommand(Repository repo) : base(repo) {
+	protected internal LogCommand(global::NGit.Repository repo) : base(repo) {
 		walk = new RevWalk(repo);
 	}
 
@@ -104,20 +103,20 @@ public class LogCommand : GitCommand<Iterable<RevCommit>> {
 		}
 		if (!filters.IsEmpty()) {
 			if (filters.Size() == 1) {
-				walk.SetTreeFilter(filters.Get(0));
+				walk.TreeFilter = filters.Get(0);
 			}
 			else {
-				walk.SetTreeFilter(AndTreeFilter.Create(filters));
+				walk.TreeFilter = AndTreeFilter.Create(filters);
 			}
 		}
 		if (skip > -1 && maxCount > -1) {
-			walk.SetRevFilter(AndRevFilter.Create(SkipRevFilter.Create(skip), MaxCountRevFilter.Create(maxCount)));
+			walk.RevFilter = AndRevFilter.Create(SkipRevFilter.Create(skip), MaxCountRevFilter.Create(maxCount));
 		}
 		else if (skip > -1) {
-			walk.SetRevFilter(SkipRevFilter.Create(skip));
+			walk.RevFilter = SkipRevFilter.Create(skip);
 		}
 		else if (maxCount > -1) {
-			walk.SetRevFilter(MaxCountRevFilter.Create(maxCount));
+			walk.RevFilter = MaxCountRevFilter.Create(maxCount);
 		}
 		if (!startSpecified) {
 			try {
@@ -134,7 +133,7 @@ public class LogCommand : GitCommand<Iterable<RevCommit>> {
 			}
 		}
 		if (this.revFilter != null) {
-			walk.SetRevFilter(this.revFilter);
+			walk.RevFilter = this.revFilter;
 		}
 		SetCallable(false);
 		return walk;
@@ -242,14 +241,14 @@ public class LogCommand : GitCommand<Iterable<RevCommit>> {
 	 *             the references could not be accessed
 	 */
 	public virtual LogCommand All() {
-		foreach (Ref @ref_each in GetRepository().GetRefDatabase().GetRefs()) {
+		foreach (Ref @ref_each in Repository.RefDatabase.GetRefs()) {
 			Ref @ref = @ref_each;
-			if (!@ref.IsPeeled()) {
-				@ref = GetRepository().GetRefDatabase().Peel(@ref);
+			if (!@ref.IsPeeled) {
+				@ref = Repository.RefDatabase.Peel(@ref);
 			}
-			ObjectId objectId = @ref.GetPeeledObjectId();
+			ObjectId objectId = @ref.PeeledObjectId;
 			if (objectId == null) {
-				objectId = @ref.GetObjectId();
+				objectId = @ref.ObjectId;
 			}
 			RevCommit commit = null;
 			try {

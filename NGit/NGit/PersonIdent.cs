@@ -32,12 +32,12 @@ public class PersonIdent {
 	 * @since 4.1
 	 * @deprecated use {@link #getZoneId(int)} instead
 	 */
-	public static TimeZone GetTimeZone(int tzOffset) {
+	public static global::Sharpen.TimeZone GetTimeZone(int tzOffset) {
 		StringBuilder tzId = new StringBuilder(8);
 		tzId.Append("GMT");
 		//$NON-NLS-1$
 		AppendTimezone(tzId, tzOffset);
-		return TimeZone.GetTimeZone(tzId.ToString());
+		return global::Sharpen.TimeZone.GetTimeZone(tzId.ToString());
 	}
 
 	/*
@@ -47,12 +47,12 @@ public class PersonIdent {
 	 * @return a ZoneId for this offset (UTC if invalid)
 	 * @since 7.1
 	 */
-	public static ZoneId GetZoneId(int tzOffset) {
+	public static global::Sharpen.ZoneId GetZoneId(int tzOffset) {
 		try {
-			return ZoneOffset.OfHoursMinutes(tzOffset / 60, tzOffset % 60);
+			return global::Sharpen.ZoneOffset.OfHoursMinutes(tzOffset / 60, tzOffset % 60);
 		}
 		catch (DateTimeException e) {
-			return ZoneOffset.UTC;
+			return global::Sharpen.ZoneOffset.UTC;
 		}
 	}
 
@@ -138,7 +138,7 @@ public class PersonIdent {
 
 	private readonly Instant when;
 
-	private readonly ZoneId tzOffset;
+	private readonly global::Sharpen.ZoneId tzOffset;
 
 	/*
 	 * Creates new PersonIdent from config info in repository, with current time.
@@ -156,7 +156,7 @@ public class PersonIdent {
 	 * @param pi
 	 *            Original {@link org.eclipse.jgit.lib.PersonIdent}
 	 */
-	public PersonIdent(PersonIdent pi) : this(pi.GetName(), pi.GetEmailAddress()) {
+	public PersonIdent(PersonIdent pi) : this(pi.Name, pi.EmailAddress) {
 	}
 
 	/*
@@ -197,7 +197,7 @@ public class PersonIdent {
 	 *            time zone
 	 * @deprecated Use {@link #PersonIdent(PersonIdent, Instant, ZoneId)} instead.
 	 */
-	public PersonIdent(PersonIdent pi, Date when, TimeZone tz) : this(pi.GetName(), pi.GetEmailAddress(), when.ToInstant(), tz.ToZoneId()) {
+	public PersonIdent(PersonIdent pi, Date when, global::Sharpen.TimeZone tz) : this(pi.Name, pi.EmailAddress, when.ToInstant(), tz.ToZoneId()) {
 	}
 
 	/*
@@ -211,7 +211,7 @@ public class PersonIdent {
 	 *            time zone offset
 	 * @since 7.1
 	 */
-	public PersonIdent(PersonIdent pi, Instant when, ZoneId tz) : this(pi.GetName(), pi.GetEmailAddress(), when, tz) {
+	public PersonIdent(PersonIdent pi, Instant when, global::Sharpen.ZoneId tz) : this(pi.Name, pi.EmailAddress, when, tz) {
 	}
 
 	/*
@@ -224,7 +224,7 @@ public class PersonIdent {
 	 *            local time
 	 * @deprecated Use the variant with an Instant instead
 	 */
-	public PersonIdent(PersonIdent pi, Date aWhen) : this(pi.GetName(), pi.GetEmailAddress(), aWhen.ToInstant(), pi.tzOffset) {
+	public PersonIdent(PersonIdent pi, Date aWhen) : this(pi.Name, pi.EmailAddress, aWhen.ToInstant(), pi.tzOffset) {
 	}
 
 	/*
@@ -237,7 +237,7 @@ public class PersonIdent {
 	 *            local time as Instant
 	 * @since 6.1
 	 */
-	public PersonIdent(PersonIdent pi, Instant aWhen) : this(pi.GetName(), pi.GetEmailAddress(), aWhen, pi.tzOffset) {
+	public PersonIdent(PersonIdent pi, Instant aWhen) : this(pi.Name, pi.EmailAddress, aWhen, pi.tzOffset) {
 	}
 
 	/*
@@ -251,7 +251,7 @@ public class PersonIdent {
 	 *            time zone
 	 * @deprecated Use the variant with Instant and ZoneId instead
 	 */
-	public PersonIdent(string aName, string aEmailAddress, Date aWhen, TimeZone aTZ) : this(aName, aEmailAddress, aWhen.ToInstant(), aTZ.ToZoneId()) {
+	public PersonIdent(string aName, string aEmailAddress, Date aWhen, global::Sharpen.TimeZone aTZ) : this(aName, aEmailAddress, aWhen.ToInstant(), aTZ.ToZoneId()) {
 	}
 
 	/*
@@ -267,7 +267,7 @@ public class PersonIdent {
 	 *            time zone id
 	 * @since 6.1
 	 */
-	public PersonIdent(string aName, string aEmailAddress, Instant aWhen, ZoneId zoneId) {
+	public PersonIdent(string aName, string aEmailAddress, Instant aWhen, global::Sharpen.ZoneId zoneId) {
 		if (aName == null) {
 			throw new System.ArgumentException(JGitText.Get().personIdentNameNonNull);
 		}
@@ -291,13 +291,13 @@ public class PersonIdent {
 	 *            time zone
 	 * @deprecated Use the variant with Instant and ZoneId instead
 	 */
-	public PersonIdent(PersonIdent pi, long aWhen, int aTZ) : this(pi.GetName(), pi.GetEmailAddress(), Instant.OfEpochMilli(aWhen), GetZoneId(aTZ)) {
+	public PersonIdent(PersonIdent pi, long aWhen, int aTZ) : this(pi.Name, pi.EmailAddress, Instant.OfEpochMilli(aWhen), GetZoneId(aTZ)) {
 	}
 
 	private PersonIdent(string aName, string aEmailAddress, Instant when) : this(aName, aEmailAddress, when, SystemReader.GetInstance().GetTimeZoneAt(when)) {
 	}
 
-	private PersonIdent(UserConfig config) : this(config.GetCommitterName(), config.GetCommitterEmail()) {
+	private PersonIdent(UserConfig config) : this(config.CommitterName, config.CommitterEmail) {
 	}
 
 	/*
@@ -326,18 +326,14 @@ public class PersonIdent {
 	 *
 	 * @return Name of person
 	 */
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	/*
 	 * Get email address of person
 	 *
 	 * @return email address of person
 	 */
-	public virtual string GetEmailAddress() {
-		return emailAddress;
-	}
+	public virtual string EmailAddress => emailAddress;
 
 	/*
 	 * Get timestamp
@@ -346,9 +342,7 @@ public class PersonIdent {
 	 *
 	 * @deprecated Use getWhenAsInstant instead
 	 */
-	public virtual Date GetWhen() {
-		return Date.From(when);
-	}
+	public virtual Date When => Date.From(when);
 
 	/*
 	 * Get when attribute as instant
@@ -356,9 +350,7 @@ public class PersonIdent {
 	 * @return timestamp
 	 * @since 6.1
 	 */
-	public virtual Instant GetWhenAsInstant() {
-		return when;
-	}
+	public virtual Instant WhenAsInstant => when;
 
 	/*
 	 * Get this person's declared time zone
@@ -367,9 +359,7 @@ public class PersonIdent {
 	 *
 	 * @deprecated Use getZoneId instead
 	 */
-	public virtual TimeZone GetTimeZone() {
-		return TimeZone.GetTimeZone(tzOffset);
-	}
+	public virtual global::Sharpen.TimeZone TimeZone => global::Sharpen.TimeZone.GetTimeZone(tzOffset);
 
 	/*
 	 * Get the time zone id
@@ -377,9 +367,7 @@ public class PersonIdent {
 	 * @return the time zone id
 	 * @since 6.1
 	 */
-	public virtual ZoneId GetZoneId() {
-		return tzOffset;
-	}
+	public virtual global::Sharpen.ZoneId ZoneId => tzOffset;
 
 	/*
 	 * Return the offset in this timezone at the specific time
@@ -387,9 +375,7 @@ public class PersonIdent {
 	 * @return the offset
 	 * @since 7.1
 	 */
-	public virtual ZoneOffset GetZoneOffset() {
-		return tzOffset.GetRules().GetOffset(when);
-	}
+	public virtual global::Sharpen.ZoneOffset ZoneOffset => tzOffset.GetRules().GetOffset(when);
 
 	/*
 	 * Get this person's declared time zone as minutes east of UTC.
@@ -398,9 +384,7 @@ public class PersonIdent {
 	 *         timezone is to the west of UTC it is negative.
 	 * @deprecated Use {@link #getZoneOffset()} and read minutes from there
 	 */
-	public virtual int GetTimeZoneOffset() {
-		return GetZoneOffset().GetTotalSeconds() / 60;
-	}
+	public virtual int TimeZoneOffset => ZoneOffset.GetTotalSeconds() / 60;
 
 	/*
 	 * {@inheritDoc}
@@ -408,7 +392,7 @@ public class PersonIdent {
 	 * Hashcode is based only on the email address and timestamp.
 	 */
 	public override int GetHashCode() {
-		int hc = GetEmailAddress().GetHashCode();
+		int hc = EmailAddress.GetHashCode();
 		hc *= 31;
 		hc += when.GetHashCode();
 		return hc;
@@ -417,7 +401,7 @@ public class PersonIdent {
 	public override bool Equals(object o) {
 		if (o is PersonIdent) {
 			PersonIdent p = (PersonIdent)o;
-			return GetName().Equals(p.GetName()) && GetEmailAddress().Equals(p.GetEmailAddress()) && when.TruncatedTo(ChronoUnit.SECONDS).Equals(p.when.TruncatedTo(ChronoUnit.SECONDS));
+			return Name.Equals(p.Name) && EmailAddress.Equals(p.EmailAddress) && when.TruncatedTo(ChronoUnit.SECONDS).Equals(p.when.TruncatedTo(ChronoUnit.SECONDS));
 		}
 		return false;
 	}
@@ -429,15 +413,15 @@ public class PersonIdent {
 	 */
 	public virtual string ToExternalString() {
 		StringBuilder r = new StringBuilder();
-		AppendSanitized(r, GetName());
+		AppendSanitized(r, Name);
 		r.Append(" <");
 		//$NON-NLS-1$
-		AppendSanitized(r, GetEmailAddress());
+		AppendSanitized(r, EmailAddress);
 		r.Append("> ");
 		//$NON-NLS-1$
 		r.Append(when.ToEpochMilli() / 1000);
 		r.Append(' ');
-		r.Append(OFFSET_FORMATTER.Format(GetZoneOffset()));
+		r.Append(OFFSET_FORMATTER.Format(ZoneOffset));
 		return r.ToString();
 	}
 
@@ -445,9 +429,9 @@ public class PersonIdent {
 		StringBuilder r = new StringBuilder();
 		DateTimeFormatter dtfmt = DateTimeFormatter.OfPattern("EEE MMM d HH:mm:ss yyyy Z", Locale.US).WithZone(tzOffset);
 		r.Append("PersonIdent[");
-		r.Append(GetName());
+		r.Append(Name);
 		r.Append(", ");
-		r.Append(GetEmailAddress());
+		r.Append(EmailAddress);
 		r.Append(", ");
 		r.Append(dtfmt.Format(when));
 		r.Append("]");

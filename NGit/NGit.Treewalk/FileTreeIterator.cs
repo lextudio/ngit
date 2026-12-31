@@ -14,11 +14,9 @@ namespace NGit.Treewalk;
 
 using Sharpen;
 using Constants = NGit.Constants;
-using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using FS = NGit.Util.FS;
 using FileMode = NGit.FileMode;
 using ObjectReader = NGit.ObjectReader;
-using Repository = NGit.Repository;
 
 /*
  * Working directory iterator for standard Java IO.
@@ -55,7 +53,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 	 * @param repo
 	 *            the repository whose working tree will be scanned.
 	 */
-	public FileTreeIterator(Repository repo) : this(repo, repo.GetConfig().Get<WorkingTreeOptions>(WorkingTreeOptions.KEY).IsDirNoGitLinks() ? FileTreeIterator.NoGitlinksStrategy.INSTANCE : FileTreeIterator.DefaultFileModeStrategy.INSTANCE) {
+	public FileTreeIterator(global::NGit.Repository repo) : this(repo, repo.GetConfig().Get<WorkingTreeOptions>(WorkingTreeOptions.KEY).IsDirNoGitLinks ? FileTreeIterator.NoGitlinksStrategy.INSTANCE : FileTreeIterator.DefaultFileModeStrategy.INSTANCE) {
 	}
 
 	/*
@@ -68,7 +66,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 	 *            controls gitlinks etc.
 	 * @since 4.3
 	 */
-	public FileTreeIterator(Repository repo, FileTreeIterator.FileModeStrategy fileModeStrategy) : this(repo.GetWorkTree(), repo.GetFS(), repo.GetConfig().Get<WorkingTreeOptions>(WorkingTreeOptions.KEY), fileModeStrategy) {
+	public FileTreeIterator(global::NGit.Repository repo, FileTreeIterator.FileModeStrategy fileModeStrategy) : this(repo.WorkTree, repo.FS, repo.GetConfig().Get<WorkingTreeOptions>(WorkingTreeOptions.KEY), fileModeStrategy) {
 		InitRootIterator(repo);
 	}
 
@@ -152,7 +150,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 
 	public override AbstractTreeIterator CreateSubtreeIterator(ObjectReader reader) {
 		if (!WalksIgnoredDirectories() && IsEntryIgnored()) {
-			DirCacheIterator iterator = GetDirCacheIterator();
+			global::NGit.Dircache.DirCacheIterator iterator = DirCacheIterator;
 			if (iterator == null) {
 				return new EmptyTreeIterator(this);
 			}
@@ -175,7 +173,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 	 * @since 5.0
 	 */
 	protected internal virtual AbstractTreeIterator EnterSubtree() {
-		return new FileTreeIterator(this, ((FileTreeIterator.FileEntry)Current()).GetFile(), fs, fileModeStrategy);
+		return new FileTreeIterator(this, ((FileTreeIterator.FileEntry)Current()).File, fs, fileModeStrategy);
 	}
 
 	private WorkingTreeIterator.Entry[] Entries() {
@@ -221,16 +219,16 @@ public class FileTreeIterator : WorkingTreeIterator {
 		public static readonly FileTreeIterator.DefaultFileModeStrategy INSTANCE = new FileTreeIterator.DefaultFileModeStrategy();
 
 		public virtual FileMode GetMode(File f, FS.Attributes attributes) {
-			if (attributes.IsSymbolicLink()) {
+			if (attributes.IsSymbolicLink) {
 				return FileMode.SYMLINK;
 			}
-			else if (attributes.IsDirectory()) {
+			else if (attributes.IsDirectory) {
 				if ((new File(f, Constants.DOT_GIT)).Exists()) {
 					return FileMode.GITLINK;
 				}
 				return FileMode.TREE;
 			}
-			else if (attributes.IsExecutable()) {
+			else if (attributes.IsExecutable) {
 				return FileMode.EXECUTABLE_FILE;
 			}
 			else {
@@ -254,13 +252,13 @@ public class FileTreeIterator : WorkingTreeIterator {
 		public static readonly FileTreeIterator.NoGitlinksStrategy INSTANCE = new FileTreeIterator.NoGitlinksStrategy();
 
 		public virtual FileMode GetMode(File f, FS.Attributes attributes) {
-			if (attributes.IsSymbolicLink()) {
+			if (attributes.IsSymbolicLink) {
 				return FileMode.SYMLINK;
 			}
-			else if (attributes.IsDirectory()) {
+			else if (attributes.IsDirectory) {
 				return FileMode.TREE;
 			}
-			else if (attributes.IsExecutable()) {
+			else if (attributes.IsExecutable) {
 				return FileMode.EXECUTABLE_FILE;
 			}
 			else {
@@ -287,7 +285,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 		 * @param fs
 		 *            file system
 		 */
-		public FileEntry(File f, FS fs) : this(f, fs, FileTreeIterator.DefaultFileModeStrategy.INSTANCE) {
+		public FileEntry(global::Sharpen.File f, FS fs) : this(f, fs, FileTreeIterator.DefaultFileModeStrategy.INSTANCE) {
 		}
 
 		/*
@@ -303,7 +301,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 		 *
 		 * @since 4.3
 		 */
-		public FileEntry(File f, FS fs, FileTreeIterator.FileModeStrategy fileModeStrategy) {
+		public FileEntry(global::Sharpen.File f, FS fs, FileTreeIterator.FileModeStrategy fileModeStrategy) {
 			this.fs = fs;
 			f = fs.Normalize(f);
 			attributes = fs.GetAttributes(f);
@@ -325,37 +323,29 @@ public class FileTreeIterator : WorkingTreeIterator {
 		 *
 		 * @since 5.0
 		 */
-		public FileEntry(File f, FS fs, FS.Attributes attributes, FileTreeIterator.FileModeStrategy fileModeStrategy) {
+		public FileEntry(global::Sharpen.File f, FS fs, FS.Attributes attributes, FileTreeIterator.FileModeStrategy fileModeStrategy) {
 			this.fs = fs;
 			this.attributes = attributes;
 			f = fs.Normalize(f);
 			mode = fileModeStrategy.GetMode(f, attributes);
 		}
 
-		public override FileMode GetMode() {
-			return mode;
-		}
+		public override FileMode Mode => mode;
 
-		public override string GetName() {
-			return attributes.GetName();
-		}
+		public override string Name => attributes.Name;
 
-		public override long GetLength() {
-			return attributes.GetLength();
-		}
+		public override long Length => attributes.Length;
 
 		/*
 		 * @since 5.1.9
 		 */
-		public override Instant GetLastModifiedInstant() {
-			return attributes.GetLastModifiedInstant();
-		}
+		public override Instant LastModifiedInstant => attributes.LastModifiedInstant;
 
 		public override InputStream OpenInputStream() {
-			if (attributes.IsSymbolicLink()) {
-				return new ByteArrayInputStream(fs.ReadSymLink(GetFile()).GetBytes(StandardCharsets.UTF_8));
+			if (attributes.IsSymbolicLink) {
+				return new ByteArrayInputStream(fs.ReadSymLink(File).GetBytes(StandardCharsets.UTF_8));
 			}
-			return new FileInputStream(GetFile());
+			return new FileInputStream(File);
 		}
 
 		/*
@@ -363,9 +353,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 		 *
 		 * @return the underlying file of this entry
 		 */
-		public virtual File GetFile() {
-			return attributes.GetFile();
-		}
+		public virtual global::Sharpen.File File => attributes.File;
 	}
 
 	/*
@@ -373,9 +361,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 	 *
 	 * @return The root directory of this iterator
 	 */
-	public virtual File GetDirectory() {
-		return directory;
-	}
+	public virtual File Directory => directory;
 
 	/*
 	 * Get the location of the working file.
@@ -384,15 +370,13 @@ public class FileTreeIterator : WorkingTreeIterator {
 	 *         File(getDirectory(), getEntryPath())} but may be faster by
 	 *         reusing an internal File instance.
 	 */
-	public virtual File GetEntryFile() {
-		return ((FileTreeIterator.FileEntry)Current()).GetFile();
-	}
+	public virtual File EntryFile => ((FileTreeIterator.FileEntry)Current()).File;
 
 	protected internal override byte[] IdSubmodule(WorkingTreeIterator.Entry e) {
-		return IdSubmodule(GetDirectory(), e);
+		return IdSubmodule(Directory, e);
 	}
 
 	protected internal override string ReadSymlinkTarget(WorkingTreeIterator.Entry entry) {
-		return fs.ReadSymLink(GetEntryFile());
+		return fs.ReadSymLink(EntryFile);
 	}
 }

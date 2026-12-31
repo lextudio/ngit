@@ -38,21 +38,22 @@ public class TimeoutInputStream : FilterInputStream {
 	 *
 	 * @return number of milliseconds before aborting a read.
 	 */
-	public virtual int GetTimeout() {
-		return timeout;
-	}
-
-	/*
-	 * Set number of milliseconds before aborting a read.
-	 *
-	 * @param millis
-	 *            number of milliseconds before aborting a read. Must be &gt; 0.
-	 */
-	public virtual void SetTimeout(int millis) {
-		if (millis < 0) {
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidTimeout, Integer.ValueOf(millis)));
+	public virtual int Timeout {
+		get {
+			return timeout;
 		}
-		timeout = millis;
+		/*
+		 * Set number of milliseconds before aborting a read.
+		 *
+		 * @param millis
+		 *            number of milliseconds before aborting a read. Must be &gt; 0.
+		 */
+		set {
+			if (value < 0) {
+				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidTimeout, Integer.ValueOf(value)));
+			}
+			timeout = value;
+		}
 	}
 
 	public override int Read() {

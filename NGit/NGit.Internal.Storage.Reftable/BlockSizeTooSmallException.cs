@@ -27,7 +27,5 @@ public class BlockSizeTooSmallException : System.IO.IOException {
 	 *
 	 * @return minimum block size in bytes reftable requires to write a ref.
 	 */
-	public virtual int GetMinimumBlockSize() {
-		return minBlockSize;
-	}
+	public virtual int MinimumBlockSize => minBlockSize;
 }

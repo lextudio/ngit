@@ -238,11 +238,11 @@ public class GitDateParser {
 		SystemReader sysRead = SystemReader.GetInstance();
 		// check for the static words "yesterday" or "now"
 		if ("now".Equals(dateStr)) {
-			return ((now == null) ? new Date(sysRead.GetCurrentTime()) : now.GetTime());
+			return ((now == null) ? new Date(sysRead.CurrentTime) : now.GetTime());
 		}
 		if (now == null) {
-			cal = new GregorianCalendar(sysRead.GetTimeZone(), sysRead.GetLocale());
-			cal.SetTimeInMillis(sysRead.GetCurrentTime());
+			cal = new GregorianCalendar(sysRead.TimeZone, sysRead.Locale);
+			cal.SetTimeInMillis(sysRead.CurrentTime);
 		}
 		else {
 			cal = (Calendar)now.Clone();

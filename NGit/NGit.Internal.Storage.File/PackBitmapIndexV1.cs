@@ -49,7 +49,7 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 
 	private static readonly ExecutorService executor = Executors.NewCachedThreadPool(new ThreadFactory_1());
 
-	private readonly PackIndex packIndex;
+	private readonly global::NGit.Internal.Storage.File.PackIndex packIndex;
 
 	private readonly PackReverseIndex reverseIndex;
 
@@ -63,13 +63,13 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 
 	private readonly global::NGit.ObjectIdOwnerMap<BasePackBitmapIndex.StoredBitmap> bitmaps;
 
-	internal PackBitmapIndexV1(InputStream fd, PackIndex packIndex, PackReverseIndex reverseIndex) : this(fd, new PackBitmapIndex.SupplierWithIOExceptionLambda<PackIndex>(() => packIndex), new PackBitmapIndex.SupplierWithIOExceptionLambda<PackReverseIndex>(() => reverseIndex), false) {
+	internal PackBitmapIndexV1(InputStream fd, global::NGit.Internal.Storage.File.PackIndex packIndex, PackReverseIndex reverseIndex) : this(fd, new PackBitmapIndex.SupplierWithIOExceptionLambda<global::NGit.Internal.Storage.File.PackIndex>(() => packIndex), new PackBitmapIndex.SupplierWithIOExceptionLambda<PackReverseIndex>(() => reverseIndex), false) {
 	}
 
-	internal PackBitmapIndexV1(InputStream fd, PackBitmapIndex.SupplierWithIOException<PackIndex> packIndexSupplier, PackBitmapIndex.SupplierWithIOException<PackReverseIndex> reverseIndexSupplier, bool loadParallelRevIndex) : base(new global::NGit.ObjectIdOwnerMap<BasePackBitmapIndex.StoredBitmap>()) {
+	internal PackBitmapIndexV1(InputStream fd, PackBitmapIndex.SupplierWithIOException<global::NGit.Internal.Storage.File.PackIndex> packIndexSupplier, PackBitmapIndex.SupplierWithIOException<PackReverseIndex> reverseIndexSupplier, bool loadParallelRevIndex) : base(new global::NGit.ObjectIdOwnerMap<BasePackBitmapIndex.StoredBitmap>()) {
 		// An entry is object id, xor offset, flag byte, and a length encoded
 		// bitmap. The object id is an int32 of the nth position sorted by name.
-		this.bitmaps = GetBitmaps();
+		this.bitmaps = Bitmaps;
 		// Optionally start loading reverse index in parallel to loading bitmap
 		// from storage.
 		Future<PackReverseIndex> reverseIndexFuture = null;
@@ -148,7 +148,7 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 		for (int i = 0; i < idxPositionBitmapList.Size(); ++i) {
 			PackBitmapIndexV1.IdxPositionBitmap idxPositionBitmap = idxPositionBitmapList.Get(i);
 			ObjectId objectId = packIndex.GetObjectId(idxPositionBitmap.nthObjectId);
-			BasePackBitmapIndex.StoredBitmap sb = new BasePackBitmapIndex.StoredBitmap(objectId, idxPositionBitmap.bitmap, idxPositionBitmap.GetXorStoredBitmap(), idxPositionBitmap.flags);
+			BasePackBitmapIndex.StoredBitmap sb = new BasePackBitmapIndex.StoredBitmap(objectId, idxPositionBitmap.bitmap, idxPositionBitmap.XorStoredBitmap, idxPositionBitmap.flags);
 			// Save the StoredBitmap for a possible future XorStoredBitmap
 			// reference.
 			idxPositionBitmap.sb = sb;
@@ -225,13 +225,9 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 		return Arrays.HashCode(packChecksum);
 	}
 
-	public virtual byte[] GetPackChecksum() {
-		return this.packChecksum;
-	}
+	public virtual byte[] PackChecksum => this.packChecksum;
 
-	internal virtual PackIndex GetPackIndex() {
-		return packIndex;
-	}
+	internal virtual global::NGit.Internal.Storage.File.PackIndex PackIndex => packIndex;
 
 	private static EWAHCompressedBitmap ReadBitmap(DataInput dataInput) {
 		EWAHCompressedBitmap bitmap = new EWAHCompressedBitmap();
@@ -261,8 +257,6 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 			this.flags = flags;
 		}
 
-		internal BasePackBitmapIndex.StoredBitmap GetXorStoredBitmap() {
-			return xorIdxPositionBitmap == null ? null : xorIdxPositionBitmap.sb;
-		}
+		internal BasePackBitmapIndex.StoredBitmap XorStoredBitmap => xorIdxPositionBitmap == null ? null : xorIdxPositionBitmap.sb;
 	}
 }

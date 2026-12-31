@@ -60,7 +60,7 @@ public class DirCacheBuildIterator : DirCacheIterator {
 	 *            the cache builder for the cache to walk. The cache must be
 	 *            already loaded into memory.
 	 */
-	public DirCacheBuildIterator(DirCacheBuilder dcb) : base(dcb.GetDirCache()) {
+	public DirCacheBuildIterator(DirCacheBuilder dcb) : base(dcb.DirCache) {
 		builder = dcb;
 	}
 
@@ -77,7 +77,7 @@ public class DirCacheBuildIterator : DirCacheIterator {
 
 	public override void Skip() {
 		if (currentSubtree != null) {
-			builder.Keep(ptr, currentSubtree.GetEntrySpan());
+			builder.Keep(ptr, currentSubtree.EntrySpan);
 		}
 		else {
 			builder.Keep(ptr, 1);
@@ -87,13 +87,13 @@ public class DirCacheBuildIterator : DirCacheIterator {
 
 	public override void StopWalk() {
 		int cur = ptr;
-		int cnt = cache.GetEntryCount();
+		int cnt = cache.EntryCount;
 		if (cur < cnt) {
 			builder.Keep(cur, cnt - cur);
 		}
 	}
 
 	protected internal override bool NeedsStopWalk() {
-		return ptr < cache.GetEntryCount();
+		return ptr < cache.EntryCount;
 	}
 }

@@ -50,7 +50,5 @@ public class CommandFailedException : System.Exception {
 	 *
 	 * @return return code returned by the command
 	 */
-	public virtual int GetReturnCode() {
-		return returnCode;
-	}
+	public virtual int ReturnCode => returnCode;
 }

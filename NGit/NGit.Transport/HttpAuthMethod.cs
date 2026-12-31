@@ -35,9 +35,11 @@ internal abstract class HttpAuthMethod {
 				return HttpAuthMethod.None.INSTANCE;
 			}
 
-			public override string GetSchemeName() {
-				return "None";
-				//$NON-NLS-1$
+			public override string SchemeName {
+				get {
+					return "None";
+					//$NON-NLS-1$
+				}
 			}
 		}
 
@@ -51,9 +53,11 @@ internal abstract class HttpAuthMethod {
 				return new HttpAuthMethod.Basic();
 			}
 
-			public override string GetSchemeName() {
-				return "Basic";
-				//$NON-NLS-1$
+			public override string SchemeName {
+				get {
+					return "Basic";
+					//$NON-NLS-1$
+				}
 			}
 		}
 
@@ -67,9 +71,11 @@ internal abstract class HttpAuthMethod {
 				return new HttpAuthMethod.Digest(hdr);
 			}
 
-			public override string GetSchemeName() {
-				return "Digest";
-				//$NON-NLS-1$
+			public override string SchemeName {
+				get {
+					return "Digest";
+					//$NON-NLS-1$
+				}
 			}
 		}
 
@@ -83,9 +89,11 @@ internal abstract class HttpAuthMethod {
 				return new HttpAuthMethod.Negotiate(hdr);
 			}
 
-			public override string GetSchemeName() {
-				return "Negotiate";
-				//$NON-NLS-1$
+			public override string SchemeName {
+				get {
+					return "Negotiate";
+					//$NON-NLS-1$
+				}
 			}
 		}
 
@@ -115,7 +123,7 @@ internal abstract class HttpAuthMethod {
 		 *         in HTTP authentication headers as specified in RFC2617 and
 		 *         RFC4559
 		 */
-		public abstract string GetSchemeName();
+		public abstract string SchemeName { get; }
 	}
 
 	internal const string EMPTY_STRING = "";
@@ -134,7 +142,7 @@ internal abstract class HttpAuthMethod {
 	 * @return new authentication method to try.
 	 */
 	internal static HttpAuthMethod ScanResponse(HttpConnection conn, Collection<HttpAuthMethod.Type> ignoreTypes) {
-		Map<string, List<string>> headers = conn.GetHeaderFields();
+		Map<string, List<string>> headers = conn.HeaderFields;
 		HttpAuthMethod authentication = HttpAuthMethod.Type.NONE.Method(EMPTY_STRING);
 		foreach (Map.Entry<string, List<string>> entry in headers.EntrySet()) {
 			if (HttpSupport.HDR_WWW_AUTHENTICATE.EqualsIgnoreCase(entry.GetKey())) {
@@ -202,9 +210,9 @@ internal abstract class HttpAuthMethod {
 			CredentialItem.Username u = new CredentialItem.Username();
 			CredentialItem.Password p = new CredentialItem.Password();
 			if (credentialsProvider.Supports(u, p) && credentialsProvider.Get(uri, u, p)) {
-				username = u.GetValue();
-				char[] v = p.GetValue();
-				password = (v == null) ? null : Strings.New(p.GetValue());
+				username = u.Value;
+				char[] v = p.Value;
+				password = (v == null) ? null : Strings.New(p.Value);
 				p.Clear();
 			}
 			else {
@@ -212,8 +220,8 @@ internal abstract class HttpAuthMethod {
 			}
 		}
 		else {
-			username = uri.GetUser();
-			password = uri.GetPass();
+			username = uri.User;
+			password = uri.Pass;
 		}
 		if (username != null) {
 			Authorize(username, password);
@@ -285,7 +293,7 @@ internal abstract class HttpAuthMethod {
 			string ident = user + ":" + pass;
 			//$NON-NLS-1$
 			string enc = Base64.EncodeBytes(ident.GetBytes(StandardCharsets.UTF_8));
-			conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, type.GetSchemeName() + " " + enc);
+			conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, type.SchemeName + " " + enc);
 			//$NON-NLS-1$
 		}
 	}
@@ -328,10 +336,10 @@ internal abstract class HttpAuthMethod {
 			//$NON-NLS-1$
 			string cnonce = @params.Get("cnonce");
 			//$NON-NLS-1$
-			string uri = Uri(conn.GetURL());
+			string uri = Uri(conn.URL);
 			string qop = @params.Get("qop");
 			//$NON-NLS-1$
-			string method = conn.GetRequestMethod();
+			string method = conn.RequestMethod;
 			string A1 = user + ":" + realm + ":" + pass;
 			//$NON-NLS-1$ //$NON-NLS-2$
 			string A2 = method + ":" + uri;
@@ -391,7 +399,7 @@ internal abstract class HttpAuthMethod {
 				v.Append(e.GetValue());
 				v.Append('"');
 			}
-			conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, type.GetSchemeName() + " " + v);
+			conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, type.SchemeName + " " + v);
 			//$NON-NLS-1$
 		}
 
@@ -516,8 +524,8 @@ internal abstract class HttpAuthMethod {
 		}
 
 		internal override void ConfigureRequest(HttpConnection conn) {
-			GSSManager gssManager = GSS_MANAGER_FACTORY.NewInstance(conn.GetURL());
-			string host = conn.GetURL().GetHost();
+			GSSManager gssManager = GSS_MANAGER_FACTORY.NewInstance(conn.URL);
+			string host = conn.URL.GetHost();
 			string peerName = "HTTP@" + host.ToLowerCase(Locale.ROOT);
 			//$NON-NLS-1$
 			try {
@@ -526,7 +534,7 @@ internal abstract class HttpAuthMethod {
 				// Respect delegation policy in HTTP/SPNEGO.
 				context.RequestCredDeleg(true);
 				byte[] token = context.InitSecContext(prevToken, 0, prevToken.Length);
-				conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, GetType().GetSchemeName() + " " + Base64.EncodeBytes(token));
+				conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, GetType().SchemeName + " " + Base64.EncodeBytes(token));
 				//$NON-NLS-1$
 			}
 			catch (GSSException e) {

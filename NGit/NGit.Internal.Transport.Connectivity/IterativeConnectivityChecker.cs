@@ -45,7 +45,7 @@ public class IterativeConnectivityChecker : ConnectivityChecker {
 		try {
 			Set<ObjectId> newRefs = new HashSet<ObjectId>();
 			Set<ObjectId> expectedParents = new HashSet<ObjectId>();
-			GetAllObjectIds(connectivityCheckInfo.GetCommands()).ForEach(new ConsumerLambda<ObjectId>((oid) => {
+			GetAllObjectIds(connectivityCheckInfo.Commands).ForEach(new ConsumerLambda<ObjectId>((oid) => {
 				if (advertisedHaves.Contains(oid)) {
 					expectedParents.Add(oid);
 				}
@@ -54,7 +54,7 @@ public class IterativeConnectivityChecker : ConnectivityChecker {
 				}
 			}));
 			if (!newRefs.IsEmpty()) {
-				expectedParents.AddAll(ExtractAdvertisedParentCommits(newRefs, advertisedHaves, connectivityCheckInfo.GetWalk()));
+				expectedParents.AddAll(ExtractAdvertisedParentCommits(newRefs, advertisedHaves, connectivityCheckInfo.Walk));
 			}
 			expectedParents.AddAll(forcedHaves);
 			if (!expectedParents.IsEmpty()) {
@@ -71,10 +71,10 @@ public class IterativeConnectivityChecker : ConnectivityChecker {
 	private static Stream<ObjectId> GetAllObjectIds(List<ReceiveCommand> commands) {
 		return commands.Stream().FlatMap<ObjectId>(new FunctionLambda<ReceiveCommand, Stream<ObjectId>>((cmd) => {
 			if (cmd.GetType() == ReceiveCommand.Type.UPDATE || cmd.GetType() == ReceiveCommand.Type.UPDATE_NONFASTFORWARD) {
-				return Stream.Of<ObjectId>(cmd.GetOldId(), cmd.GetNewId());
+				return Stream.Of<ObjectId>(cmd.OldId, cmd.NewId);
 			}
 			else if (cmd.GetType() == ReceiveCommand.Type.CREATE) {
-				return Stream.Of<ObjectId>(cmd.GetNewId());
+				return Stream.Of<ObjectId>(cmd.NewId);
 			}
 			return Stream.Of<ObjectId>();
 		}));
@@ -97,16 +97,16 @@ public class IterativeConnectivityChecker : ConnectivityChecker {
 			if (@object is RevCommit) {
 				int numberOfParentsToCheck = 0;
 				Queue<RevCommit> parents = new ArrayDeque<RevCommit>(MAXIMUM_PARENTS_TO_CHECK);
-				parents.AddAll(ParseParents(((RevCommit)@object).GetParents(), rw));
+				parents.AddAll(ParseParents(((RevCommit)@object).Parents, rw));
 				// Looking through a chain of ancestors handles the case where a
 				// series of commits is sent in a single push for a new branch.
 				while (!parents.IsEmpty()) {
 					RevCommit parentCommit = parents.Poll();
-					if (advertisedHaves.Contains(parentCommit.GetId())) {
-						advertisedParents.Add(parentCommit.GetId());
+					if (advertisedHaves.Contains(parentCommit.Id)) {
+						advertisedParents.Add(parentCommit.Id);
 					}
 					else if (numberOfParentsToCheck < MAXIMUM_PARENTS_TO_CHECK) {
-						RevCommit[] grandParents = parentCommit.GetParents();
+						RevCommit[] grandParents = parentCommit.Parents;
 						numberOfParentsToCheck += grandParents.Length;
 						parents.AddAll(ParseParents(grandParents, rw));
 					}

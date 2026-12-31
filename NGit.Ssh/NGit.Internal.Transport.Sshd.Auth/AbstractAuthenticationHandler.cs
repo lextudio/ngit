@@ -45,13 +45,11 @@ public abstract class AbstractAuthenticationHandler<ParameterType, TokenType> : 
 		@params = input;
 	}
 
-	public bool IsDone() {
-		return done;
-	}
+	public bool IsDone => done;
 
 	public abstract void Close();
 
-	public abstract TokenType GetToken();
+	public abstract TokenType Token { get; }
 
 	public abstract void Process();
 

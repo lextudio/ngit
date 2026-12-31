@@ -79,7 +79,7 @@ public class CleanFilter : FilterCommand {
 	 */
 	public CleanFilter(Repository db, InputStream @in, OutputStream @out) : base(@in, @out) {
 		lfsUtil = new Lfs(db);
-		Files.CreateDirectories(lfsUtil.GetLfsTmpDir());
+		Files.CreateDirectories(lfsUtil.LfsTmpDir);
 		tmpFile = lfsUtil.CreateTmpFile();
 		this.aOut = new AtomicObjectOutputStream(tmpFile.ToAbsolutePath());
 	}
@@ -94,7 +94,7 @@ public class CleanFilter : FilterCommand {
 				return length;
 			}
 			aOut.Close();
-			AnyLongObjectId loid = aOut.GetId();
+			AnyLongObjectId loid = aOut.Id;
 			aOut = null;
 			Path mediaFile = lfsUtil.GetMediaFile(loid);
 			if (Files.IsRegularFile(mediaFile)) {

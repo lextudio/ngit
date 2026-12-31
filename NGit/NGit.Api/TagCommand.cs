@@ -18,13 +18,11 @@ using InvalidTagNameException = NGit.Api.Errors.InvalidTagNameException;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NoHeadException = NGit.Api.Errors.NoHeadException;
-using ObjectId = NGit.ObjectId;
 using ObjectInserter = NGit.ObjectInserter;
 using PersonIdent = NGit.PersonIdent;
 using Ref = NGit.Ref;
 using RefAlreadyExistsException = NGit.Api.Errors.RefAlreadyExistsException;
 using RefUpdate = NGit.RefUpdate;
-using Repository = NGit.Repository;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
 using Signer = NGit.Signer;
@@ -81,7 +79,7 @@ public class TagCommand : GitCommand<Ref> {
 	 *
 	 * @param repo a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	protected internal TagCommand(Repository repo) : base(repo) {
+	protected internal TagCommand(global::NGit.Repository repo) : base(repo) {
 		this.credentialsProvider = CredentialsProvider.GetDefault();
 	}
 
@@ -103,22 +101,22 @@ public class TagCommand : GitCommand<Ref> {
 			{
 				// if no id is set, we should attempt to use HEAD
 				if (id == null) {
-					ObjectId objectId = repo.Resolve(Constants.HEAD + "^{commit}");
+					global::NGit.ObjectId objectId = repo.Resolve(Constants.HEAD + "^{commit}");
 					//$NON-NLS-1$
 					if (objectId == null) {
 						throw new NoHeadException(JGitText.Get().tagOnRepoWithoutHEADCurrentlyNotSupported);
 					}
 					id = revWalk.ParseCommit(objectId);
 				}
-				if (!IsAnnotated()) {
+				if (!IsAnnotated) {
 					return UpdateTagRef(id, revWalk, name, "SimpleTag[" + name + " : " + id + "]");
 					//$NON-NLS-1$
 				}
 				// create the tag object
 				TagBuilder newTag = new TagBuilder();
-				newTag.SetTag(name);
-				newTag.SetMessage(message);
-				newTag.SetTagger(tagger);
+				newTag.Tag = name;
+				newTag.Message = message;
+				newTag.Tagger = tagger;
 				newTag.SetObjectId(id);
 				if (signer != null) {
 					signer.SignObject(repo, gpgConfig, newTag, tagger, signingKey, credentialsProvider);
@@ -126,9 +124,9 @@ public class TagCommand : GitCommand<Ref> {
 				// write the tag object
 				using (ObjectInserter inserter = repo.NewObjectInserter())
 				{
-					ObjectId tagId = inserter.Insert(newTag);
+					global::NGit.ObjectId tagId = inserter.Insert(newTag);
 					inserter.Flush();
-					string tag = newTag.GetTag();
+					string tag = newTag.Tag;
 					return UpdateTagRef(tagId, revWalk, tag, newTag.ToString());
 				}
 			}
@@ -138,11 +136,11 @@ public class TagCommand : GitCommand<Ref> {
 		}
 	}
 
-	private Ref UpdateTagRef(ObjectId tagId, RevWalk revWalk, string tagName, string newTagToString) {
+	private Ref UpdateTagRef(global::NGit.ObjectId tagId, RevWalk revWalk, string tagName, string newTagToString) {
 		string refName = Constants.R_TAGS + tagName;
 		RefUpdate tagRef = repo.UpdateRef(refName);
 		tagRef.SetNewObjectId(tagId);
-		tagRef.SetForceUpdate(forceUpdate);
+		tagRef.IsForceUpdate = forceUpdate;
 		tagRef.SetRefLogMessage("tagged " + name, false);
 		//$NON-NLS-1$
 		RefUpdate.Result updateResult = tagRef.Update(revWalk);
@@ -151,7 +149,7 @@ public class TagCommand : GitCommand<Ref> {
 		case 4 /* FORCED */:
 			return repo.ExactRef(refName);
 		case 1 /* LOCK_FAILURE */:
-			throw new ConcurrentRefUpdateException(JGitText.Get().couldNotLockHEAD, tagRef.GetRef(), updateResult);
+			throw new ConcurrentRefUpdateException(JGitText.Get().couldNotLockHEAD, tagRef.Ref, updateResult);
 		case 2 /* NO_CHANGE */:
 			if (forceUpdate) {
 				return repo.ExactRef(refName);
@@ -175,11 +173,11 @@ public class TagCommand : GitCommand<Ref> {
 	 *             {@link GpgFormat#OPENPGP}
 	 */
 	private void ProcessOptions() {
-		if (name == null || !Repository.IsValidRefName(Constants.R_TAGS + name)) {
+		if (name == null || !global::NGit.Repository.IsValidRefName(Constants.R_TAGS + name)) {
 			throw new InvalidTagNameException(MessageFormat.Format(JGitText.Get().tagNameInvalid, name == null ? "<null>" : name));
 			//$NON-NLS-1$
 		}
-		if (!IsAnnotated()) {
+		if (!IsAnnotated) {
 			if ((message != null && !message.IsEmpty()) || tagger != null) {
 				throw new JGitInternalException(JGitText.Get().messageAndTaggerNotAllowedInUnannotatedTags);
 			}
@@ -193,15 +191,15 @@ public class TagCommand : GitCommand<Ref> {
 				if (gpgConfig == null) {
 					gpgConfig = new GpgConfig(repo.GetConfig());
 				}
-				bool doSign = IsSigned() || gpgConfig.IsSignAllTags();
+				bool doSign = IsSigned || gpgConfig.IsSignAllTags;
 				if (!Boolean.TRUE.Equals(annotated) && !doSign) {
-					doSign = gpgConfig.IsSignAnnotated();
+					doSign = gpgConfig.IsSignAnnotated;
 				}
 				if (doSign) {
 					if (signer == null) {
-						signer = Signers.Get(gpgConfig.GetKeyFormat());
+						signer = Signers.Get(gpgConfig.KeyFormat);
 						if (signer == null) {
-							throw new UnsupportedSigningFormatException(MessageFormat.Format(JGitText.Get().signatureTypeUnknown, gpgConfig.GetKeyFormat().ToConfigValue()));
+							throw new UnsupportedSigningFormatException(MessageFormat.Format(JGitText.Get().signatureTypeUnknown, gpgConfig.KeyFormat.ToConfigValue()));
 						}
 					}
 					// The message of a signed tag must end in a newline because
@@ -233,18 +231,14 @@ public class TagCommand : GitCommand<Ref> {
 	 *
 	 * @return the tag name used for the <code>tag</code>
 	 */
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	/*
 	 * Get the tag <code>message</code>.
 	 *
 	 * @return the tag message used for the <code>tag</code>
 	 */
-	public virtual string GetMessage() {
-		return message;
-	}
+	public virtual string Message => message;
 
 	/*
 	 * Set the tag <code>message</code>.
@@ -266,9 +260,7 @@ public class TagCommand : GitCommand<Ref> {
 	 *
 	 * @return whether the tag is signed
 	 */
-	public virtual bool IsSigned() {
-		return Boolean.TRUE.Equals(signed) || signingKey != null;
-	}
+	public virtual bool IsSigned => Boolean.TRUE.Equals(signed) || signingKey != null;
 
 	/*
 	 * If set to true the Tag command creates a signed tag object. This
@@ -337,18 +329,14 @@ public class TagCommand : GitCommand<Ref> {
 	 *
 	 * @return the tagger of the tag
 	 */
-	public virtual PersonIdent GetTagger() {
-		return tagger;
-	}
+	public virtual PersonIdent Tagger => tagger;
 
 	/*
 	 * Get the tag's object id
 	 *
 	 * @return the object id of the tag
 	 */
-	public virtual RevObject GetObjectId() {
-		return id;
-	}
+	public virtual RevObject ObjectId => id;
 
 	/*
 	 * Sets the object id of the tag. If the object id is {@code null}, the
@@ -369,9 +357,7 @@ public class TagCommand : GitCommand<Ref> {
 	 *
 	 * @return is this a force update
 	 */
-	public virtual bool IsForceUpdate() {
-		return forceUpdate;
-	}
+	public virtual bool IsForceUpdate => forceUpdate;
 
 	/*
 	 * If set to true the Tag command may replace an existing tag object. This
@@ -408,13 +394,15 @@ public class TagCommand : GitCommand<Ref> {
 	 *         true)
 	 * @since 3.0
 	 */
-	public virtual bool IsAnnotated() {
-		bool setExplicitly = Boolean.TRUE.Equals(annotated) || IsSigned();
-		if (setExplicitly) {
-			return true;
+	public virtual bool IsAnnotated {
+		get {
+			bool setExplicitly = Boolean.TRUE.Equals(annotated) || IsSigned;
+			if (setExplicitly) {
+				return true;
+			}
+			// Annotated at default (not set explicitly)
+			return annotated == null;
 		}
-		// Annotated at default (not set explicitly)
-		return annotated == null;
 	}
 
 	/*
@@ -449,9 +437,7 @@ public class TagCommand : GitCommand<Ref> {
 	 * @return the key ID set, or {@code null} if none is set
 	 * @since 5.11
 	 */
-	public virtual string GetSigningKey() {
-		return signingKey;
-	}
+	public virtual string SigningKey => signingKey;
 
 	/*
 	 * Sets a {@link CredentialsProvider}

@@ -27,7 +27,6 @@ using ObjectId = NGit.ObjectId;
 using ObjectIdRef = NGit.ObjectIdRef;
 using ProgressMonitor = NGit.ProgressMonitor;
 using Ref = NGit.Ref;
-using Repository = NGit.Repository;
 using ResolveMerger = NGit.Merge.ResolveMerger;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -71,7 +70,7 @@ public class RevertCommand : GitCommand<RevCommit> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal RevertCommand(Repository repo) : base(repo) {
+	protected internal RevertCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -93,46 +92,46 @@ public class RevertCommand : GitCommand<RevCommit> {
 				if (headRef == null) {
 					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}
-				RevCommit headCommit = revWalk.ParseCommit(headRef.GetObjectId());
+				RevCommit headCommit = revWalk.ParseCommit(headRef.ObjectId);
 				newHead = headCommit;
 				// loop through all refs to be reverted
 				foreach (Ref src in commits) {
 					// get the commit to be reverted
 					// handle annotated tags
-					ObjectId srcObjectId = src.GetPeeledObjectId();
+					ObjectId srcObjectId = src.PeeledObjectId;
 					if (srcObjectId == null) {
-						srcObjectId = src.GetObjectId();
+						srcObjectId = src.ObjectId;
 					}
 					RevCommit srcCommit = revWalk.ParseCommit(srcObjectId);
 					// get the parent of the commit to revert
-					if (srcCommit.GetParentCount() != 1) {
-						throw new MultipleParentsNotAllowedException(MessageFormat.Format(JGitText.Get().canOnlyRevertCommitsWithOneParent, srcCommit.Name(), Integer.ValueOf(srcCommit.GetParentCount())));
+					if (srcCommit.ParentCount != 1) {
+						throw new MultipleParentsNotAllowedException(MessageFormat.Format(JGitText.Get().canOnlyRevertCommitsWithOneParent, srcCommit.Name(), Integer.ValueOf(srcCommit.ParentCount)));
 					}
 					RevCommit srcParent = srcCommit.GetParent(0);
 					revWalk.ParseHeaders(srcParent);
 					string ourName = CalculateOurName(headRef);
-					string revertName = srcCommit.GetId().Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name() + ' ' + srcCommit.GetShortMessage();
+					string revertName = srcCommit.Id.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name() + ' ' + srcCommit.ShortMessage;
 					ResolveMerger merger = (ResolveMerger)strategy.NewMerger(repo);
 					merger.SetConflictStyle(GetConflictStyle());
 					merger.SetWorkingTreeIterator(new FileTreeIterator(repo));
-					merger.SetBase(srcCommit.GetTree());
-					merger.SetCommitNames(new string[] { "BASE", ourName, revertName });
+					merger.SetBase(srcCommit.Tree);
+					merger.CommitNames = new string[] { "BASE", ourName, revertName };
 					//$NON-NLS-1$
-					string shortMessage = "Revert \"" + srcCommit.GetFirstMessageLine() + '"';
-					string newMessage = shortMessage + "\n\n" + "This reverts commit " + srcCommit.GetId().GetName() + ".\n";
+					string shortMessage = "Revert \"" + srcCommit.FirstMessageLine + '"';
+					string newMessage = shortMessage + "\n\n" + "This reverts commit " + srcCommit.Id.GetName() + ".\n";
 					//$NON-NLS-1$
 					if (merger.Merge(headCommit, srcParent)) {
-						if (!merger.GetModifiedFiles().IsEmpty()) {
-							repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(merger.GetModifiedFiles(), null));
+						if (!merger.ModifiedFiles.IsEmpty()) {
+							repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(merger.ModifiedFiles, null));
 						}
-						if (AnyObjectId.IsEqual(headCommit.GetTree().GetId(), merger.GetResultTreeId())) {
+						if (AnyObjectId.IsEqual(headCommit.Tree.Id, merger.ResultTreeId)) {
 							continue;
 						}
-						DirCacheCheckout dco = new DirCacheCheckout(repo, headCommit.GetTree(), repo.LockDirCache(), merger.GetResultTreeId());
+						DirCacheCheckout dco = new DirCacheCheckout(repo, headCommit.Tree, repo.LockDirCache(), merger.ResultTreeId);
 						dco.SetFailOnConflict(true);
 						dco.SetProgressMonitor(monitor);
 						dco.Checkout();
-						using (Git git = new Git(GetRepository()))
+						using (Git git = new Git(Repository))
 						{
 							newHead = git.Commit().SetMessage(newMessage).SetInsertChangeId(insertChangeId).SetReflogComment("revert: " + shortMessage).Call();
 						}
@@ -140,19 +139,19 @@ public class RevertCommand : GitCommand<RevCommit> {
 						headCommit = newHead;
 					}
 					else {
-						unmergedPaths = merger.GetUnmergedPaths();
+						unmergedPaths = merger.UnmergedPaths;
 						Map<string, ResolveMerger.MergeFailureReason> failingPaths = merger.GetFailingPaths();
 						if (failingPaths != null) {
-							failingResult = new MergeResult(null, merger.GetBaseCommitId(), new ObjectId[] { headCommit.GetId(), srcParent.GetId() }, MergeResult.MergeStatus.FAILED, strategy, merger.GetMergeResults(), failingPaths, null);
+							failingResult = new MergeResult(null, merger.BaseCommitId, new ObjectId[] { headCommit.Id, srcParent.Id }, MergeResult.MergeStatus.FAILED, strategy, merger.MergeResults, failingPaths, null);
 						}
 						else {
-							failingResult = new MergeResult(null, merger.GetBaseCommitId(), new ObjectId[] { headCommit.GetId(), srcParent.GetId() }, MergeResult.MergeStatus.CONFLICTING, strategy, merger.GetMergeResults(), failingPaths, null);
+							failingResult = new MergeResult(null, merger.BaseCommitId, new ObjectId[] { headCommit.Id, srcParent.Id }, MergeResult.MergeStatus.CONFLICTING, strategy, merger.MergeResults, failingPaths, null);
 						}
 						if (!merger.Failed() && !unmergedPaths.IsEmpty()) {
 							CommitConfig config = repo.GetConfig().Get<CommitConfig>(CommitConfig.KEY);
 							char commentChar = config.GetCommentChar(newMessage);
-							string message = (new MergeMessageFormatter()).FormatWithConflicts(newMessage, merger.GetUnmergedPaths(), commentChar);
-							repo.WriteRevertHead(srcCommit.GetId());
+							string message = (new MergeMessageFormatter()).FormatWithConflicts(newMessage, merger.UnmergedPaths, commentChar);
+							repo.WriteRevertHead(srcCommit.Id);
 							repo.WriteMergeCommitMsg(message);
 						}
 						return null;
@@ -220,8 +219,8 @@ public class RevertCommand : GitCommand<RevCommit> {
 		if (ourCommitName != null) {
 			return ourCommitName;
 		}
-		string targetRefName = headRef.GetTarget().GetName();
-		string headName = Repository.ShortenRefName(targetRefName);
+		string targetRefName = headRef.Target.Name;
+		string headName = global::NGit.Repository.ShortenRefName(targetRefName);
 		return headName;
 	}
 
@@ -232,9 +231,7 @@ public class RevertCommand : GitCommand<RevCommit> {
 	 *         {@link org.eclipse.jgit.lib.Ref}'s. Never <code>null</code> but
 	 *         maybe an empty list if no commit was successfully cherry-picked
 	 */
-	public virtual List<Ref> GetRevertedRefs() {
-		return revertedRefs;
-	}
+	public virtual List<Ref> RevertedRefs => revertedRefs;
 
 	/*
 	 * Get the result of a merge failure
@@ -242,18 +239,14 @@ public class RevertCommand : GitCommand<RevCommit> {
 	 * @return the result of a merge failure, <code>null</code> if no merge
 	 *         failure occurred during the revert
 	 */
-	public virtual MergeResult GetFailingResult() {
-		return failingResult;
-	}
+	public virtual MergeResult FailingResult => failingResult;
 
 	/*
 	 * Get unmerged paths
 	 *
 	 * @return the unmerged paths, will be null if no merge conflicts
 	 */
-	public virtual List<string> GetUnmergedPaths() {
-		return unmergedPaths;
-	}
+	public virtual List<string> UnmergedPaths => unmergedPaths;
 
 	/*
 	 * Set the merge strategy to use for this revert command

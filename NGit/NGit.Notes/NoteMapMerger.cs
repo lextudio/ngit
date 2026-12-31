@@ -93,7 +93,7 @@ public class NoteMapMerger {
 	 */
 	public virtual NoteMap Merge(NoteMap @base, NoteMap ours, NoteMap theirs) {
 		try {
-			InMemoryNoteBucket mergedBucket = Merge(0, @base.GetRoot(), ours.GetRoot(), theirs.GetRoot());
+			InMemoryNoteBucket mergedBucket = Merge(0, @base.Root, ours.Root, theirs.Root);
 			inserter.Flush();
 			return NoteMap.NewMap(mergedBucket, reader);
 		}
@@ -174,7 +174,7 @@ public class NoteMapMerger {
 		if (a == null && b == null) {
 			return true;
 		}
-		return a != null && b != null && a.GetTreeId().Equals(b.GetTreeId());
+		return a != null && b != null && a.TreeId.Equals(b.TreeId);
 	}
 
 	private void AddIfNotNull(FanoutBucket b, int cell, NoteBucket child) {
@@ -185,7 +185,7 @@ public class NoteMapMerger {
 			b.SetBucket(cell, child.WriteTree(inserter));
 		}
 		else {
-			b.SetBucket(cell, child.GetTreeId());
+			b.SetBucket(cell, child.TreeId);
 		}
 	}
 
@@ -264,7 +264,7 @@ public class NoteMapMerger {
 		if (a == null && b == null) {
 			return true;
 		}
-		return a != null && b != null && AnyObjectId.IsEqual(a.GetData(), b.GetData());
+		return a != null && b != null && AnyObjectId.IsEqual(a.Data, b.Data);
 	}
 
 	private static InMemoryNoteBucket AddIfNotNull(InMemoryNoteBucket result, Note note) {
@@ -289,7 +289,7 @@ public class NoteMapMerger {
 		if (!m.Merge(oursId, theirsId)) {
 			throw new NotesMergeConflictException(baseList, oursList, theirsList);
 		}
-		ObjectId resultTreeId = m.GetResultTreeId();
+		ObjectId resultTreeId = m.ResultTreeId;
 		AbbreviatedObjectId none = AbbreviatedObjectId.FromString("");
 		//$NON-NLS-1$
 		return NoteParser.Parse(none, resultTreeId, reader).nonNotes;

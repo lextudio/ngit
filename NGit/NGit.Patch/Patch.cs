@@ -73,9 +73,7 @@ public class Patch {
 	 *
 	 * @return list of files described in the patch, in occurrence order.
 	 */
-	public virtual List<FileHeader> GetFiles() {
-		return files;
-	}
+	public virtual List<FileHeader> Files => files;
 
 	/*
 	 * Add a formatting error to this patch script.
@@ -92,9 +90,7 @@ public class Patch {
 	 *
 	 * @return collection of formatting errors, if any.
 	 */
-	public virtual List<FormatError> GetErrors() {
-		return errors;
-	}
+	public virtual List<FormatError> Errors => errors;
 
 	/*
 	 * Parse a patch received from an InputStream.
@@ -264,7 +260,7 @@ public class Patch {
 			if (RawParseUtils.Match(buf, c, FileHeader.NEW_NAME) >= 0) {
 				break;
 			}
-			if (FileHeader.IsHunkHdr(buf, c, end) == fh.GetParentCount()) {
+			if (FileHeader.IsHunkHdr(buf, c, end) == fh.ParentCount) {
 				HunkHeader h = fh.NewHunkHeader(c);
 				h.ParseHeader();
 				c = h.ParseBody(this, end);
@@ -286,11 +282,11 @@ public class Patch {
 				continue;
 			}
 			int eol = RawParseUtils.NextLF(buf, c);
-			if (fh.GetHunks().IsEmpty() && RawParseUtils.Match(buf, c, GIT_BINARY) >= 0) {
+			if (fh.Hunks.IsEmpty() && RawParseUtils.Match(buf, c, GIT_BINARY) >= 0) {
 				fh.patchType = FileHeader.PatchType.GIT_BINARY;
 				return ParseGitBinary(fh, eol, end);
 			}
-			if (fh.GetHunks().IsEmpty() && BIN_TRAILER.Length < eol - c && RawParseUtils.Match(buf, eol - BIN_TRAILER.Length, BIN_TRAILER) >= 0 && MatchAny(buf, c, BIN_HEADERS)) {
+			if (fh.Hunks.IsEmpty() && BIN_TRAILER.Length < eol - c && RawParseUtils.Match(buf, eol - BIN_TRAILER.Length, BIN_TRAILER) >= 0 && MatchAny(buf, c, BIN_HEADERS)) {
 				// The patch is a binary file diff, with no deltas.
 				//
 				fh.patchType = FileHeader.PatchType.BINARY;
@@ -301,7 +297,7 @@ public class Patch {
 			//
 			c = eol;
 		}
-		if (fh.GetHunks().IsEmpty() && fh.GetPatchType() == FileHeader.PatchType.UNIFIED && !fh.HasMetaDataChanges()) {
+		if (fh.Hunks.IsEmpty() && fh.GetPatchType() == FileHeader.PatchType.UNIFIED && !fh.HasMetaDataChanges()) {
 			// Hmm, an empty patch? If there is no metadata here we
 			// really have a binary patch that we didn't notice above.
 			//

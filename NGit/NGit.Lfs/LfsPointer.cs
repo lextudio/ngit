@@ -76,18 +76,14 @@ public class LfsPointer : Comparable<LfsPointer> {
 	 *
 	 * @return the id of the content
 	 */
-	public virtual AnyLongObjectId GetOid() {
-		return oid;
-	}
+	public virtual AnyLongObjectId Oid => oid;
 
 	/*
 	 * <p>Getter for the field <code>size</code>.</p>
 	 *
 	 * @return the size of the content
 	 */
-	public virtual long GetSize() {
-		return size;
-	}
+	public virtual long Size => size;
 
 	/*
 	 * Encode this object into the LFS format defined by {@link #VERSION}
@@ -278,15 +274,15 @@ public class LfsPointer : Comparable<LfsPointer> {
 	 * @since 4.11
 	 */
 	public virtual int CompareTo(LfsPointer o) {
-		int x = GetOid().CompareTo(o.GetOid());
+		int x = Oid.CompareTo(o.Oid);
 		if (x != 0) {
 			return x;
 		}
-		return Long.Compare(GetSize(), o.GetSize());
+		return Long.Compare(Size, o.Size);
 	}
 
 	public override int GetHashCode() {
-		return Objects.Hash(GetOid()) * 31 + Long.HashCode(GetSize());
+		return Objects.Hash(Oid) * 31 + Long.HashCode(Size);
 	}
 
 	public override bool Equals(object obj) {
@@ -297,6 +293,6 @@ public class LfsPointer : Comparable<LfsPointer> {
 			return false;
 		}
 		LfsPointer other = (LfsPointer)obj;
-		return Objects.Equals(GetOid(), other.GetOid()) && GetSize() == other.GetSize();
+		return Objects.Equals(Oid, other.Oid) && Size == other.Size;
 	}
 }

@@ -14,7 +14,6 @@ using AbstractTreeIterator = NGit.Treewalk.AbstractTreeIterator;
 using CanonicalTreeParser = NGit.Treewalk.CanonicalTreeParser;
 using Constants = NGit.Constants;
 using DiffEntry = NGit.Diff.DiffEntry;
-using DiffFormatter = NGit.Diff.DiffFormatter;
 using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using FileTreeIterator = NGit.Treewalk.FileTreeIterator;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
@@ -25,7 +24,6 @@ using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
 using ObjectReader = NGit.ObjectReader;
 using ProgressMonitor = NGit.ProgressMonitor;
-using Repository = NGit.Repository;
 using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 
 /*
@@ -63,12 +61,10 @@ public class DiffCommand : GitCommand<List<DiffEntry>> {
 	 * @param repo
 	 *            a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	protected internal DiffCommand(Repository repo) : base(repo) {
+	protected internal DiffCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	private DiffFormatter GetDiffFormatter() {
-		return @out != null && !showNameAndStatusOnly && !showNameOnly ? new DiffFormatter(new BufferedOutputStream(@out)) : new DiffFormatter(NullOutputStream.INSTANCE);
-	}
+	private global::NGit.Diff.DiffFormatter DiffFormatter => @out != null && !showNameAndStatusOnly && !showNameOnly ? new global::NGit.Diff.DiffFormatter(new BufferedOutputStream(@out)) : new global::NGit.Diff.DiffFormatter(NullOutputStream.INSTANCE);
 
 	/*
 	 * {@inheritDoc}
@@ -80,7 +76,7 @@ public class DiffCommand : GitCommand<List<DiffEntry>> {
 	 */
 	public override List<DiffEntry> Call() {
 		try {
-			using (DiffFormatter diffFmt = GetDiffFormatter())
+			using (global::NGit.Diff.DiffFormatter diffFmt = DiffFormatter)
 			{
 				diffFmt.SetRepository(repo);
 				diffFmt.SetProgressMonitor(monitor);
@@ -108,7 +104,7 @@ public class DiffCommand : GitCommand<List<DiffEntry>> {
 						newTree = new FileTreeIterator(repo);
 					}
 				}
-				diffFmt.SetPathFilter(pathFilter);
+				diffFmt.PathFilter = pathFilter;
 				List<DiffEntry> result = diffFmt.Scan(oldTree, newTree);
 				if (showNameAndStatusOnly || showNameOnly) {
 					return result;
@@ -117,10 +113,10 @@ public class DiffCommand : GitCommand<List<DiffEntry>> {
 					diffFmt.SetContext(contextLines);
 				}
 				if (destinationPrefix != null) {
-					diffFmt.SetNewPrefix(destinationPrefix);
+					diffFmt.NewPrefix = destinationPrefix;
 				}
 				if (sourcePrefix != null) {
-					diffFmt.SetOldPrefix(sourcePrefix);
+					diffFmt.OldPrefix = sourcePrefix;
 				}
 				diffFmt.Format(result);
 				diffFmt.Flush();

@@ -114,8 +114,8 @@ public class CommitGraphWriter {
 		chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_OID_FANOUT, GRAPH_FANOUT_SIZE));
 		chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_OID_LOOKUP, hashsz * graphCommits.Size()));
 		chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_COMMIT_DATA, (hashsz + 16) * graphCommits.Size()));
-		if (graphCommits.GetExtraEdgeCnt() > 0) {
-			chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_EXTRA_EDGE_LIST, graphCommits.GetExtraEdgeCnt() * 4));
+		if (graphCommits.ExtraEdgeCnt > 0) {
+			chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_EXTRA_EDGE_LIST, graphCommits.ExtraEdgeCnt * 4));
 		}
 		return Collections.UnmodifiableList<CommitGraphWriter.ChunkHeader>(chunks);
 	}
@@ -191,7 +191,7 @@ public class CommitGraphWriter {
 	}
 
 	private void WriteCheckSum(CancellableDigestOutputStream @out) {
-		@out.Write(@out.GetDigest());
+		@out.Write(@out.Digest);
 		@out.Flush();
 	}
 
@@ -199,7 +199,7 @@ public class CommitGraphWriter {
 		byte[] tmp = new byte[4];
 		int[] fanout = new int[256];
 		foreach (RevCommit c in graphCommits) {
-			fanout[c.GetFirstByte() & 0xff]++;
+			fanout[c.FirstByte & 0xff]++;
 		}
 		for (int i = 1; i < fanout.Length; i++) {
 			fanout[i] += fanout[i - 1];
@@ -219,7 +219,7 @@ public class CommitGraphWriter {
 	}
 
 	private void WriteCommitData(CancellableDigestOutputStream @out) {
-		ProgressMonitor monitor = @out.GetWriteMonitor();
+		ProgressMonitor monitor = @out.WriteMonitor;
 		int[] generations = ComputeGenerationNumbers(monitor);
 		monitor.BeginTask(JGitText.Get().writingOutCommitGraph, graphCommits.Size());
 		int num = 0;
@@ -228,9 +228,9 @@ public class CommitGraphWriter {
 		foreach (RevCommit commit in graphCommits) {
 			int edgeValue;
 			int[] packedDate = new int[2];
-			ObjectId treeId = commit.GetTree();
+			ObjectId treeId = commit.Tree;
 			treeId.CopyRawTo(tmp, 0);
-			RevCommit[] parents = commit.GetParents();
+			RevCommit[] parents = commit.Parents;
 			if (parents.Length == 0) {
 				edgeValue = CommitGraphConstants.GRAPH_NO_PARENT;
 			}
@@ -254,7 +254,7 @@ public class CommitGraphWriter {
 			packedDate[0] = 0;
 			// commitTime is an int in JGit now
 			packedDate[0] |= generations[i] << 2;
-			packedDate[1] = commit.GetCommitTime();
+			packedDate[1] = commit.CommitTime;
 			NB.EncodeInt32(tmp, hashsz + 8, packedDate[0]);
 			NB.EncodeInt32(tmp, hashsz + 12, packedDate[1]);
 			@out.Write(tmp);
@@ -280,7 +280,7 @@ public class CommitGraphWriter {
 				bool allParentComputed = true;
 				RevCommit current = commitStack.Peek();
 				RevCommit parent;
-				for (int i = 0; i < current.GetParentCount(); i++) {
+				for (int i = 0; i < current.ParentCount; i++) {
 					parent = current.GetParent(i);
 					generation = generations[graphCommits.GetOidPosition(parent)];
 					if (generation == Constants.COMMIT_GENERATION_NOT_COMPUTED || generation == Constants.COMMIT_GENERATION_UNKNOWN) {
@@ -321,7 +321,7 @@ public class CommitGraphWriter {
 		NB.EncodeInt32(scratch, 0, ChangedPathFilter.BITS_PER_ENTRY);
 		data.Write(scratch);
 		int dataHeaderSize = data.Size();
-		using (RevWalk rw = new RevWalk(graphCommits.GetObjectReader()))
+		using (RevWalk rw = new RevWalk(graphCommits.ObjectReader))
 		{
 			monitor.BeginTask(JGitText.Get().computingPathBloomFilters, graphCommits.Size());
 			foreach (RevCommit cmit in graphCommits) {
@@ -331,7 +331,7 @@ public class CommitGraphWriter {
 				}
 				else {
 					filtersComputed++;
-					Optional<HashSet<ByteBuffer>> paths = PATH_DIFF_CALCULATOR.ChangedPaths(graphCommits.GetObjectReader(), cmit);
+					Optional<HashSet<ByteBuffer>> paths = PATH_DIFF_CALCULATOR.ChangedPaths(graphCommits.ObjectReader, cmit);
 					if (paths.IsEmpty()) {
 						cpf = ChangedPathFilter.FULL;
 					}
@@ -352,7 +352,7 @@ public class CommitGraphWriter {
 	private void WriteExtraEdges(CancellableDigestOutputStream @out) {
 		byte[] tmp = new byte[4];
 		foreach (RevCommit commit in graphCommits) {
-			RevCommit[] parents = commit.GetParents();
+			RevCommit[] parents = commit.Parents;
 			if (parents.Length > 2) {
 				int edgeValue;
 				for (int n = 1; n < parents.Length; n++) {
@@ -378,18 +378,18 @@ public class CommitGraphWriter {
 			HashSet<ByteBuffer> paths = new HashSet<ByteBuffer>();
 			using (TreeWalk walk = new TreeWalk(null, or))
 			{
-				walk.SetRecursive(true);
-				walk.SetFilter(TreeFilter.ANY_DIFF);
-				if (cmit.GetParentCount() == 0) {
+				walk.IsRecursive = true;
+				walk.Filter = TreeFilter.ANY_DIFF;
+				if (cmit.ParentCount == 0) {
 					walk.AddTree(new EmptyTreeIterator());
 				}
 				else {
-					walk.AddTree(cmit.GetParent(0).GetTree());
+					walk.AddTree(cmit.GetParent(0).Tree);
 				}
-				walk.AddTree(cmit.GetTree());
+				walk.AddTree(cmit.Tree);
 				while (walk.Next()) {
 					stepCounter += 1;
-					byte[] rawPath = walk.GetRawPath();
+					byte[] rawPath = walk.RawPath;
 					paths.Add(ByteBuffer.Wrap(rawPath));
 					for (int i = 0; i < rawPath.Length; i++) {
 						if (rawPath[i] == '/') {
@@ -470,9 +470,7 @@ public class CommitGraphWriter {
 		 *
 		 * @return count of changed path filters
 		 */
-		public virtual long GetChangedPathFiltersReused() {
-			return changedPathFiltersReused;
-		}
+		public virtual long ChangedPathFiltersReused => changedPathFiltersReused;
 
 		/*
 		 * Returns the number of changed path filters that were computed from
@@ -480,8 +478,6 @@ public class CommitGraphWriter {
 		 *
 		 * @return count of changed path filters
 		 */
-		public virtual long GetChangedPathFiltersComputed() {
-			return changedPathFiltersComputed;
-		}
+		public virtual long ChangedPathFiltersComputed => changedPathFiltersComputed;
 	}
 }

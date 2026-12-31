@@ -434,7 +434,7 @@ public class FileUtils {
 				Delete(path, EMPTY_DIRECTORIES_ONLY | RECURSIVE);
 			}
 		}
-		if (SystemReader.GetInstance().IsWindows()) {
+		if (SystemReader.GetInstance().IsWindows) {
 			target = target.Replace('/', '\\');
 		}
 		Path nioTarget = ToPath(new File(target));
@@ -455,10 +455,10 @@ public class FileUtils {
 		Path nioPath = ToPath(path);
 		Path target = Files.ReadSymbolicLink(nioPath);
 		string targetString = target.ToString();
-		if (SystemReader.GetInstance().IsWindows()) {
+		if (SystemReader.GetInstance().IsWindows) {
 			targetString = targetString.Replace('\\', '/');
 		}
-		else if (SystemReader.GetInstance().IsMacOS()) {
+		else if (SystemReader.GetInstance().IsMacOS) {
 			targetString = Normalizer.Normalize(Strings.Chars(targetString), Normalizer.Form.NFC);
 		}
 		return targetString;
@@ -957,7 +957,7 @@ public class FileUtils {
 	 * @since 4.1
 	 */
 	public static File Normalize(File file) {
-		if (SystemReader.GetInstance().IsMacOS()) {
+		if (SystemReader.GetInstance().IsMacOS) {
 			// TODO: Would it be faster to check with isNormalized first
 			// assuming normalized paths are much more common
 			string normalized = Normalizer.Normalize(Strings.Chars(file.GetPath()), Normalizer.Form.NFC);
@@ -975,7 +975,7 @@ public class FileUtils {
 	 * @since 4.1
 	 */
 	public static string Normalize(string name) {
-		if (SystemReader.GetInstance().IsMacOS()) {
+		if (SystemReader.GetInstance().IsMacOS) {
 			if (name == null) {
 				return null;
 			}
@@ -1019,7 +1019,7 @@ public class FileUtils {
 	 */
 	public static string PathToString(File file) {
 		string path = file.GetPath();
-		if (SystemReader.GetInstance().IsWindows()) {
+		if (SystemReader.GetInstance().IsWindows) {
 			return path.Replace('\\', '/');
 		}
 		return path;

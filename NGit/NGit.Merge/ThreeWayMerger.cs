@@ -15,8 +15,6 @@ using AbstractTreeIterator = NGit.Treewalk.AbstractTreeIterator;
 using AnyObjectId = NGit.AnyObjectId;
 using EmptyTreeIterator = NGit.Treewalk.EmptyTreeIterator;
 using ObjectId = NGit.ObjectId;
-using ObjectInserter = NGit.ObjectInserter;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevTree = NGit.Revwalk.RevTree;
 
@@ -34,7 +32,7 @@ public abstract class ThreeWayMerger : Merger {
 	 * @param local
 	 *            the repository this merger will read and write data on.
 	 */
-	protected internal ThreeWayMerger(Repository local) : base(local) {
+	protected internal ThreeWayMerger(global::NGit.Repository local) : base(local) {
 	}
 
 	/*
@@ -45,7 +43,7 @@ public abstract class ThreeWayMerger : Merger {
 	 * @param inCore
 	 *            perform the merge in core with no working folder involved
 	 */
-	protected internal ThreeWayMerger(Repository local, bool inCore) : this(local) {
+	protected internal ThreeWayMerger(global::NGit.Repository local, bool inCore) : this(local) {
 	}
 
 	/*
@@ -55,7 +53,7 @@ public abstract class ThreeWayMerger : Merger {
 	 *            the inserter to write objects to.
 	 * @since 4.8
 	 */
-	protected internal ThreeWayMerger(ObjectInserter inserter) : base(inserter) {
+	protected internal ThreeWayMerger(global::NGit.ObjectInserter inserter) : base(inserter) {
 	}
 
 	/*
@@ -88,9 +86,7 @@ public abstract class ThreeWayMerger : Merger {
 		return base.Merge(tips);
 	}
 
-	public override ObjectId GetBaseCommitId() {
-		return baseCommitId;
-	}
+	public override ObjectId BaseCommitId => baseCommitId;
 
 	/*
 	 * Create an iterator to walk the merge base.
@@ -110,6 +106,6 @@ public abstract class ThreeWayMerger : Merger {
 			return new EmptyTreeIterator();
 		}
 		baseCommitId = baseCommit.ToObjectId();
-		return OpenTree(baseCommit.GetTree());
+		return OpenTree(baseCommit.Tree);
 	}
 }

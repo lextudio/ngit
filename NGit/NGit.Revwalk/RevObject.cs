@@ -34,16 +34,14 @@ public abstract class RevObject : global::NGit.ObjectIdOwnerMap.Entry {
 	 *
 	 * @return object type
 	 */
-	public abstract int GetType();
+	public abstract int Type { get; }
 
 	/*
 	 * Get the name of this object.
 	 *
 	 * @return unique hash of this object.
 	 */
-	public ObjectId GetId() {
-		return this;
-	}
+	public ObjectId Id => this;
 
 	/*
 	 * Test to see if the flag has been set on this object.
@@ -126,7 +124,7 @@ public abstract class RevObject : global::NGit.ObjectIdOwnerMap.Entry {
 
 	public override string ToString() {
 		StringBuilder s = new StringBuilder();
-		s.Append(Constants.TypeString(GetType()));
+		s.Append(Constants.TypeString(Type));
 		s.Append(' ');
 		s.Append(Name());
 		s.Append(' ');

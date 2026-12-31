@@ -39,7 +39,6 @@ namespace NGit.Api.Errors;
 
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 
 /*
@@ -51,7 +50,7 @@ using RefUpdate = NGit.RefUpdate;
 public class ConcurrentRefUpdateException : GitAPIException {
 	private RefUpdate.Result rc;
 
-	private Ref @ref;
+	private global::NGit.Ref @ref;
 
 	/*
 	 * Constructor for ConcurrentRefUpdateException.
@@ -65,7 +64,7 @@ public class ConcurrentRefUpdateException : GitAPIException {
 	 * @param cause
 	 *            a {@link java.lang.Throwable}
 	 */
-	public ConcurrentRefUpdateException(string message, Ref @ref, RefUpdate.Result rc, System.Exception cause) : base((rc == null) ? message : message + ". " + MessageFormat.Format(JGitText.Get().refUpdateReturnCodeWas, rc), cause) {
+	public ConcurrentRefUpdateException(string message, global::NGit.Ref @ref, RefUpdate.Result rc, System.Exception cause) : base((rc == null) ? message : message + ". " + MessageFormat.Format(JGitText.Get().refUpdateReturnCodeWas, rc), cause) {
 		//$NON-NLS-1$
 		this.rc = rc;
 		this.@ref = @ref;
@@ -81,7 +80,7 @@ public class ConcurrentRefUpdateException : GitAPIException {
 	 * @param rc
 	 *            a {@link org.eclipse.jgit.lib.RefUpdate.Result}
 	 */
-	public ConcurrentRefUpdateException(string message, Ref @ref, RefUpdate.Result rc) : base((rc == null) ? message : message + ". " + MessageFormat.Format(JGitText.Get().refUpdateReturnCodeWas, rc)) {
+	public ConcurrentRefUpdateException(string message, global::NGit.Ref @ref, RefUpdate.Result rc) : base((rc == null) ? message : message + ". " + MessageFormat.Format(JGitText.Get().refUpdateReturnCodeWas, rc)) {
 		//$NON-NLS-1$
 		this.rc = rc;
 		this.@ref = @ref;
@@ -93,9 +92,7 @@ public class ConcurrentRefUpdateException : GitAPIException {
 	 * @return the {@link org.eclipse.jgit.lib.Ref} which was tried to by
 	 *         updated
 	 */
-	public virtual Ref GetRef() {
-		return @ref;
-	}
+	public virtual global::NGit.Ref Ref => @ref;
 
 	/*
 	 * Get result
@@ -104,7 +101,5 @@ public class ConcurrentRefUpdateException : GitAPIException {
 	 *         {@link org.eclipse.jgit.lib.RefUpdate#update()} and which caused
 	 *         this error
 	 */
-	public virtual RefUpdate.Result GetResult() {
-		return rc;
-	}
+	public virtual RefUpdate.Result Result => rc;
 }

@@ -129,7 +129,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 
 	private List<OpenSshServerKeyDatabase.HostKeyFile> GetFilesToUse(ServerKeyDatabase.Configuration config) {
 		List<OpenSshServerKeyDatabase.HostKeyFile> filesToUse = defaultFiles;
-		List<OpenSshServerKeyDatabase.HostKeyFile> userFiles = AddUserHostKeyFiles(config.GetUserKnownHostsFiles());
+		List<OpenSshServerKeyDatabase.HostKeyFile> userFiles = AddUserHostKeyFiles(config.UserKnownHostsFiles);
 		if (!userFiles.IsEmpty()) {
 			filesToUse = userFiles;
 		}
@@ -495,7 +495,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			if (prompt != null) {
 				CredentialItem.YesNoType answer = new CredentialItem.YesNoType(prompt);
 				items.Add(answer);
-				return provider.Get(uri, items) && answer.GetValue();
+				return provider.Get(uri, items) && answer.Value;
 			}
 			return provider.Get(uri, items);
 		}
@@ -523,7 +523,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			InetSocketAddress remote = (InetSocketAddress)remoteAddress;
 			bool isCert = serverKey is OpenSshCertificate;
 			PublicKey keyToReport = isCert ? ((OpenSshCertificate)serverKey).CaPubKey : serverKey;
-			URIish uri = JGitUserInteraction.ToURI(config.GetUsername(), remote);
+			URIish uri = JGitUserInteraction.ToURI(config.Username, remote);
 			string sha256 = KeyUtils.GetFingerPrint(BuiltinDigests.sha256, keyToReport);
 			string md5 = KeyUtils.GetFingerPrint(BuiltinDigests.md5, keyToReport);
 			string keyAlgorithm = keyToReport.GetAlgorithm();
@@ -542,7 +542,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			string md5 = KeyUtils.GetFingerPrint(BuiltinDigests.md5, serverKey);
 			string keyAlgorithm = serverKey.GetAlgorithm();
 			string remoteHost = remote.GetHostString();
-			URIish uri = JGitUserInteraction.ToURI(config.GetUsername(), remote);
+			URIish uri = JGitUserInteraction.ToURI(config.Username, remote);
 			string prompt = SshdText.Get().knownHostsUnknownKeyPrompt;
 			return DoAskUser(provider, uri, prompt, MessageFormat.Format(SshdText.Get().knownHostsUnknownKeyMsg, remoteHost), MessageFormat.Format(SshdText.Get().knownHostsKeyFingerprints, keyAlgorithm), md5, sha256);
 		}
@@ -555,7 +555,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			}
 			string keyAlgorithm = actual.GetAlgorithm();
 			string remoteHost = remoteAddress.GetHostString();
-			URIish uri = JGitUserInteraction.ToURI(config.GetUsername(), remoteAddress);
+			URIish uri = JGitUserInteraction.ToURI(config.Username, remoteAddress);
 			List<string> messages = new ArrayList<string>();
 			string warning = MessageFormat.Format(SshdText.Get().knownHostsModifiedKeyWarning, keyAlgorithm, expected.GetAlgorithm(), remoteHost, KeyUtils.GetFingerPrint(BuiltinDigests.md5, expected), KeyUtils.GetFingerPrint(BuiltinDigests.sha256, expected), KeyUtils.GetFingerPrint(BuiltinDigests.md5, actual), KeyUtils.GetFingerPrint(BuiltinDigests.sha256, actual));
 			messages.AddAll(Arrays.AsList<string>(warning.SplitRegex("\n")));
@@ -576,8 +576,8 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			CredentialItem.YesNoType store = new CredentialItem.YesNoType(SshdText.Get().knownHostsModifiedKeyStorePrompt);
 			items.Add(proceed);
 			items.Add(store);
-			if (provider.Get(uri, items) && proceed.GetValue()) {
-				return store.GetValue() ? OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.ALLOW_AND_STORE : OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.ALLOW;
+			if (provider.Get(uri, items) && proceed.Value) {
+				return store.Value ? OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.ALLOW_AND_STORE : OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.ALLOW;
 			}
 			return OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.DENY;
 		}
@@ -712,7 +712,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 	private string CreateHostKeyLine(Collection<SshdSocketAddress> patterns, PublicKey key, ServerKeyDatabase.Configuration config) {
 		StringBuilder result = new StringBuilder();
 		Set<string> knownNames = new HashSet<string>();
-		if (config.GetHashKnownHosts()) {
+		if (config.HashKnownHosts) {
 			// SHA1 is the only algorithm for host name hashing known to OpenSSH
 			// or to Apache MINA sshd.
 			global::SshdSharp.Common.NamedFactory<Mac> digester = KnownHostDigest.SHA1;

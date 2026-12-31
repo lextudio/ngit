@@ -21,10 +21,8 @@ using ClientBuilder = SshdSharp.Client.ClientBuilder;
 using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
 using ClientSessionImpl = SshdSharp.Client.Session.ClientSessionImpl;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using DHFactory = SshdSharp.Common.Kex.DHFactory;
 using FileNameMatcher = NGit.Fnmatch.FileNameMatcher;
-using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
 using InvalidPatternException = NGit.Errors.InvalidPatternException;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using KexExtensions = SshdSharp.Common.Kex.Extension.KexExtensions;
@@ -75,9 +73,9 @@ public class JGitClientSession : ClientSessionImpl {
 	 */
 	private static readonly Set<CipherFactory> FORBIDDEN_CIPHERS = Collections.Singleton<CipherFactory>(BuiltinCiphers.none);
 
-	private HostConfigEntry hostConfig;
+	private global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig;
 
-	private CredentialsProvider credentialsProvider;
+	private global::NGit.Transport.CredentialsProvider credentialsProvider;
 
 	private bool isInitialKex = true;
 
@@ -101,28 +99,19 @@ public class JGitClientSession : ClientSessionImpl {
 	 *
 	 * @return the {@link HostConfigEntry}, or {@code null} if none set
 	 */
-	public virtual HostConfigEntry GetHostConfigEntry() {
-		return hostConfig;
-	}
-
-	/*
-	 * Sets the {@link HostConfigEntry} this session was created for.
-	 *
-	 * @param hostConfig
-	 *            the {@link HostConfigEntry}
-	 */
-	public virtual void SetHostConfigEntry(HostConfigEntry hostConfig) {
-		this.hostConfig = hostConfig;
-	}
-
-	/*
-	 * Sets the {@link CredentialsProvider} for this session.
-	 *
-	 * @param provider
-	 *            to set
-	 */
-	public virtual void SetCredentialsProvider(CredentialsProvider provider) {
-		credentialsProvider = provider;
+	public virtual global::SshdSharp.Client.Config.Hosts.HostConfigEntry HostConfigEntry {
+		get {
+			return hostConfig;
+		}
+		/*
+		 * Sets the {@link HostConfigEntry} this session was created for.
+		 *
+		 * @param hostConfig
+		 *            the {@link HostConfigEntry}
+		 */
+		set {
+			this.hostConfig = value;
+		}
 	}
 
 	/*
@@ -130,8 +119,19 @@ public class JGitClientSession : ClientSessionImpl {
 	 *
 	 * @return the provider, or {@code null} if none is set.
 	 */
-	public virtual CredentialsProvider GetCredentialsProvider() {
-		return credentialsProvider;
+	public virtual global::NGit.Transport.CredentialsProvider CredentialsProvider {
+		get {
+			return credentialsProvider;
+		}
+		/*
+		 * Sets the {@link CredentialsProvider} for this session.
+		 *
+		 * @param provider
+		 *            to set
+		 */
+		set {
+			credentialsProvider = value;
+		}
 	}
 
 	/*
@@ -195,11 +195,13 @@ public class JGitClientSession : ClientSessionImpl {
 		}
 	}
 
-	internal virtual Set<string> GetAllAvailableSignatureAlgorithms() {
-		Set<string> allAvailable = new HashSet<string>();
-		BuiltinSignatures.VALUES.ForEach(new ConsumerLambda<BuiltinSignatures>((s) => allAvailable.Add(s.Name)));
-		BuiltinSignatures.GetRegisteredExtensions().ForEach(new ConsumerLambda<SignatureFactory>((s) => allAvailable.Add(s.Name)));
-		return allAvailable;
+	internal virtual Set<string> AllAvailableSignatureAlgorithms {
+		get {
+			Set<string> allAvailable = new HashSet<string>();
+			BuiltinSignatures.VALUES.ForEach(new ConsumerLambda<BuiltinSignatures>((s) => allAvailable.Add(s.Name)));
+			BuiltinSignatures.GetRegisteredExtensions().ForEach(new ConsumerLambda<SignatureFactory>((s) => allAvailable.Add(s.Name)));
+			return allAvailable;
+		}
 	}
 
 	private void SetNewFactories(Collection<string> defaultFactories, Collection<string> finalFactories) {
@@ -221,10 +223,10 @@ public class JGitClientSession : ClientSessionImpl {
 
 	protected override string ResolveAvailableSignaturesProposal(global::SshdSharp.Common.FactoryManager manager) {
 		List<string> defaultSignatures = ((SignatureFactoriesHolder)this).SignatureFactoriesNames;
-		HostConfigEntry config = ((Session)this).ResolveAttribute<HostConfigEntry>(JGitSshClient.HOST_CONFIG_ENTRY);
+		global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((Session)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HOST_CONFIG_ENTRY);
 		string algorithms = config.GetProperty(SshConstants.HOST_KEY_ALGORITHMS);
 		if (!StringUtils.IsEmptyOrNull(algorithms)) {
-			List<string> result = ModifyAlgorithmList(defaultSignatures, GetAllAvailableSignatureAlgorithms(), algorithms, SshConstants.HOST_KEY_ALGORITHMS);
+			List<string> result = ModifyAlgorithmList(defaultSignatures, AllAvailableSignatureAlgorithms, algorithms, SshConstants.HOST_KEY_ALGORITHMS);
 			if (!result.IsEmpty()) {
 				if (log.IsDebugEnabled()) {
 					log.Debug(SshConstants.HOST_KEY_ALGORITHMS + ' ' + result);
@@ -276,7 +278,7 @@ public class JGitClientSession : ClientSessionImpl {
 	private List<string> DetermineKexProposal() {
 		List<KeyExchangeFactory> kexFactories = KeyExchangeFactories;
 		List<string> defaultKexMethods = NamedResource.GetNameList<KeyExchangeFactory>(kexFactories);
-		HostConfigEntry config = ((Session)this).ResolveAttribute<HostConfigEntry>(JGitSshClient.HOST_CONFIG_ENTRY);
+		global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((Session)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HOST_CONFIG_ENTRY);
 		string algorithms = config.GetProperty(SshConstants.KEX_ALGORITHMS);
 		if (!StringUtils.IsEmptyOrNull(algorithms)) {
 			Set<string> allAvailable = new HashSet<string>();
@@ -338,7 +340,7 @@ public class JGitClientSession : ClientSessionImpl {
 		get {
 			if (ciphers == null) {
 				List<global::SshdSharp.Common.NamedFactory<Cipher>> defaultCiphers = base.CipherFactories;
-				HostConfigEntry config = ((Session)this).ResolveAttribute<HostConfigEntry>(JGitSshClient.HOST_CONFIG_ENTRY);
+				global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((Session)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HOST_CONFIG_ENTRY);
 				string algorithms = config.GetProperty(SshConstants.CIPHERS);
 				if (!StringUtils.IsEmptyOrNull(algorithms)) {
 					List<string> defaultCipherNames = defaultCiphers.Stream().Map<string>(new FunctionLambda<global::SshdSharp.Common.NamedFactory<Cipher>, string>((a0_) => a0_.Name)).Collect<ArrayList<string>, object>(Collectors.ToCollection<string, ArrayList<string>>(new SupplierLambda<ArrayList<string>>(() => new ArrayList<string>())));

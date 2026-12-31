@@ -40,7 +40,7 @@ public class MessageWriter : Writer {
 	 */
 	public MessageWriter() {
 		buf = new ByteArrayOutputStream();
-		enc = new OutputStreamWriter(GetRawStream(), StandardCharsets.UTF_8);
+		enc = new OutputStreamWriter(RawStream, StandardCharsets.UTF_8);
 	}
 
 	public override void Write(char[] cbuf, int off, int len) {
@@ -57,9 +57,7 @@ public class MessageWriter : Writer {
 	 * @return the underlying byte stream that character writes to this writer
 	 *         drop into. Writes to this stream should should be in UTF-8.
 	 */
-	public virtual OutputStream GetRawStream() {
-		return buf;
-	}
+	public virtual OutputStream RawStream => buf;
 
 	public override void Close() {
 		// Do nothing, we are buffered with no resources.

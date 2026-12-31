@@ -281,7 +281,7 @@ public class PackConfig {
 
 	private int threads;
 
-	private Executor executor;
+	private global::Sharpen.Executor executor;
 
 	private int indexVersion = DEFAULT_INDEX_VERSION;
 
@@ -394,29 +394,30 @@ public class PackConfig {
 	 *
 	 * @return true if object is configured to reuse deltas; false otherwise.
 	 */
-	public virtual bool IsReuseDeltas() {
-		return reuseDeltas;
-	}
-
-	/*
-	 * Set reuse deltas configuration option for the writer.
-	 *
-	 * When enabled, writer will search for delta representation of object in
-	 * repository and use it if possible. Normally, only deltas with base to
-	 * another object existing in set of objects to pack will be used. The
-	 * exception however is thin-packs where the base object may exist on the
-	 * other side.
-	 *
-	 * When raw delta data is directly copied from a pack file, its checksum is
-	 * computed to verify the data is not corrupt.
-	 *
-	 * Default setting: {@value #DEFAULT_REUSE_DELTAS}
-	 *
-	 * @param reuseDeltas
-	 *            boolean indicating whether or not try to reuse deltas.
-	 */
-	public virtual void SetReuseDeltas(bool reuseDeltas) {
-		this.reuseDeltas = reuseDeltas;
+	public virtual bool IsReuseDeltas {
+		get {
+			return reuseDeltas;
+		}
+		/*
+		 * Set reuse deltas configuration option for the writer.
+		 *
+		 * When enabled, writer will search for delta representation of object in
+		 * repository and use it if possible. Normally, only deltas with base to
+		 * another object existing in set of objects to pack will be used. The
+		 * exception however is thin-packs where the base object may exist on the
+		 * other side.
+		 *
+		 * When raw delta data is directly copied from a pack file, its checksum is
+		 * computed to verify the data is not corrupt.
+		 *
+		 * Default setting: {@value #DEFAULT_REUSE_DELTAS}
+		 *
+		 * @param reuseDeltas
+		 *            boolean indicating whether or not try to reuse deltas.
+		 */
+		set {
+			this.reuseDeltas = value;
+		}
 	}
 
 	/*
@@ -427,25 +428,26 @@ public class PackConfig {
 	 * @return true if writer is configured to reuse objects representation from
 	 *         pack; false otherwise.
 	 */
-	public virtual bool IsReuseObjects() {
-		return reuseObjects;
-	}
-
-	/*
-	 * Set reuse objects configuration option for the writer.
-	 *
-	 * If enabled, writer searches for compressed representation in a pack file.
-	 * If possible, compressed data is directly copied from such a pack file.
-	 * Data checksum is verified.
-	 *
-	 * Default setting: {@value #DEFAULT_REUSE_OBJECTS}
-	 *
-	 * @param reuseObjects
-	 *            boolean indicating whether or not writer should reuse existing
-	 *            objects representation.
-	 */
-	public virtual void SetReuseObjects(bool reuseObjects) {
-		this.reuseObjects = reuseObjects;
+	public virtual bool IsReuseObjects {
+		get {
+			return reuseObjects;
+		}
+		/*
+		 * Set reuse objects configuration option for the writer.
+		 *
+		 * If enabled, writer searches for compressed representation in a pack file.
+		 * If possible, compressed data is directly copied from such a pack file.
+		 * Data checksum is verified.
+		 *
+		 * Default setting: {@value #DEFAULT_REUSE_OBJECTS}
+		 *
+		 * @param reuseObjects
+		 *            boolean indicating whether or not writer should reuse existing
+		 *            objects representation.
+		 */
+		set {
+			this.reuseObjects = value;
+		}
 	}
 
 	/*
@@ -456,24 +458,25 @@ public class PackConfig {
 	 * @return true if repacking will preserve old pack files.
 	 * @since 4.7
 	 */
-	public virtual bool IsPreserveOldPacks() {
-		return preserveOldPacks;
-	}
-
-	/*
-	 * Set preserve old packs configuration option for repacking.
-	 *
-	 * If enabled, old pack files are moved into a preserved subdirectory instead
-	 * of being deleted
-	 *
-	 * Default setting: {@value #DEFAULT_PRESERVE_OLD_PACKS}
-	 *
-	 * @param preserveOldPacks
-	 *            boolean indicating whether or not preserve old pack files
-	 * @since 4.7
-	 */
-	public virtual void SetPreserveOldPacks(bool preserveOldPacks) {
-		this.preserveOldPacks = preserveOldPacks;
+	public virtual bool IsPreserveOldPacks {
+		get {
+			return preserveOldPacks;
+		}
+		/*
+		 * Set preserve old packs configuration option for repacking.
+		 *
+		 * If enabled, old pack files are moved into a preserved subdirectory instead
+		 * of being deleted
+		 *
+		 * Default setting: {@value #DEFAULT_PRESERVE_OLD_PACKS}
+		 *
+		 * @param preserveOldPacks
+		 *            boolean indicating whether or not preserve old pack files
+		 * @since 4.7
+		 */
+		set {
+			this.preserveOldPacks = value;
+		}
 	}
 
 	/*
@@ -484,23 +487,24 @@ public class PackConfig {
 	 * @return true if repacking will remove preserved pack files.
 	 * @since 4.7
 	 */
-	public virtual bool IsPrunePreserved() {
-		return prunePreserved;
-	}
-
-	/*
-	 * Set prune preserved configuration option for repacking.
-	 *
-	 * If enabled, preserved pack files are removed from a preserved subdirectory
-	 *
-	 * Default setting: {@value #DEFAULT_PRESERVE_OLD_PACKS}
-	 *
-	 * @param prunePreserved
-	 *            boolean indicating whether or not preserve old pack files
-	 * @since 4.7
-	 */
-	public virtual void SetPrunePreserved(bool prunePreserved) {
-		this.prunePreserved = prunePreserved;
+	public virtual bool PrunePreserved {
+		get {
+			return prunePreserved;
+		}
+		/*
+		 * Set prune preserved configuration option for repacking.
+		 *
+		 * If enabled, preserved pack files are removed from a preserved subdirectory
+		 *
+		 * Default setting: {@value #DEFAULT_PRESERVE_OLD_PACKS}
+		 *
+		 * @param prunePreserved
+		 *            boolean indicating whether or not preserve old pack files
+		 * @since 4.7
+		 */
+		set {
+			this.prunePreserved = value;
+		}
 	}
 
 	/*
@@ -516,25 +520,26 @@ public class PackConfig {
 	 * @return true if delta base is stored as an offset; false if it is stored
 	 *         as an ObjectId.
 	 */
-	public virtual bool IsDeltaBaseAsOffset() {
-		return deltaBaseAsOffset;
-	}
-
-	/*
-	 * Set writer delta base format.
-	 *
-	 * Delta base can be written as an offset in a pack file (new approach
-	 * reducing file size) or as an object id (legacy approach, compatible with
-	 * old readers).
-	 *
-	 * Default setting: {@value #DEFAULT_DELTA_BASE_AS_OFFSET}
-	 *
-	 * @param deltaBaseAsOffset
-	 *            boolean indicating whether delta base can be stored as an
-	 *            offset.
-	 */
-	public virtual void SetDeltaBaseAsOffset(bool deltaBaseAsOffset) {
-		this.deltaBaseAsOffset = deltaBaseAsOffset;
+	public virtual bool IsDeltaBaseAsOffset {
+		get {
+			return deltaBaseAsOffset;
+		}
+		/*
+		 * Set writer delta base format.
+		 *
+		 * Delta base can be written as an offset in a pack file (new approach
+		 * reducing file size) or as an object id (legacy approach, compatible with
+		 * old readers).
+		 *
+		 * Default setting: {@value #DEFAULT_DELTA_BASE_AS_OFFSET}
+		 *
+		 * @param deltaBaseAsOffset
+		 *            boolean indicating whether delta base can be stored as an
+		 *            offset.
+		 */
+		set {
+			this.deltaBaseAsOffset = value;
+		}
 	}
 
 	/*
@@ -546,22 +551,23 @@ public class PackConfig {
 	 *         {@link #isReuseDeltas()} is false, or no suitable delta is
 	 *         available for reuse.
 	 */
-	public virtual bool IsDeltaCompress() {
-		return deltaCompress;
-	}
-
-	/*
-	 * Set whether or not the writer will create new deltas on the fly.
-	 *
-	 * Default setting: {@value #DEFAULT_DELTA_COMPRESS}
-	 *
-	 * @param deltaCompress
-	 *            true to create deltas when {@link #isReuseDeltas()} is false,
-	 *            or when a suitable delta isn't available for reuse. Set to
-	 *            false to write whole objects instead.
-	 */
-	public virtual void SetDeltaCompress(bool deltaCompress) {
-		this.deltaCompress = deltaCompress;
+	public virtual bool IsDeltaCompress {
+		get {
+			return deltaCompress;
+		}
+		/*
+		 * Set whether or not the writer will create new deltas on the fly.
+		 *
+		 * Default setting: {@value #DEFAULT_DELTA_COMPRESS}
+		 *
+		 * @param deltaCompress
+		 *            true to create deltas when {@link #isReuseDeltas()} is false,
+		 *            or when a suitable delta isn't available for reuse. Set to
+		 *            false to write whole objects instead.
+		 */
+		set {
+			this.deltaCompress = value;
+		}
 	}
 
 	/*
@@ -573,23 +579,24 @@ public class PackConfig {
 	 *
 	 * @return maximum delta chain depth.
 	 */
-	public virtual int GetMaxDeltaDepth() {
-		return maxDeltaDepth;
-	}
-
-	/*
-	 * Set up maximum depth of delta chain for the writer.
-	 *
-	 * Generated chains are not longer than this value. Too low value causes low
-	 * compression level, while too big makes unpacking (reading) longer.
-	 *
-	 * Default setting: {@value #DEFAULT_MAX_DELTA_DEPTH}
-	 *
-	 * @param maxDeltaDepth
-	 *            maximum delta chain depth.
-	 */
-	public virtual void SetMaxDeltaDepth(int maxDeltaDepth) {
-		this.maxDeltaDepth = maxDeltaDepth;
+	public virtual int MaxDeltaDepth {
+		get {
+			return maxDeltaDepth;
+		}
+		/*
+		 * Set up maximum depth of delta chain for the writer.
+		 *
+		 * Generated chains are not longer than this value. Too low value causes low
+		 * compression level, while too big makes unpacking (reading) longer.
+		 *
+		 * Default setting: {@value #DEFAULT_MAX_DELTA_DEPTH}
+		 *
+		 * @param maxDeltaDepth
+		 *            maximum delta chain depth.
+		 */
+		set {
+			this.maxDeltaDepth = value;
+		}
 	}
 
 	/*
@@ -601,25 +608,26 @@ public class PackConfig {
 	 *         chains to be of any length.
 	 * @since 3.0
 	 */
-	public virtual bool GetCutDeltaChains() {
-		return cutDeltaChains;
-	}
-
-	/*
-	 * Enable cutting existing delta chains at {@link #getMaxDeltaDepth()}.
-	 *
-	 * By default this is disabled and existing chains are kept at whatever
-	 * length a prior packer was configured to create. This allows objects to be
-	 * packed one with a large depth (for example 250), and later to quickly
-	 * repack the repository with a shorter depth (such as 50), but reusing the
-	 * complete delta chains created by the earlier 250 depth.
-	 *
-	 * @param cut
-	 *            true to cut existing chains.
-	 * @since 3.0
-	 */
-	public virtual void SetCutDeltaChains(bool cut) {
-		cutDeltaChains = cut;
+	public virtual bool CutDeltaChains {
+		get {
+			return cutDeltaChains;
+		}
+		/*
+		 * Enable cutting existing delta chains at {@link #getMaxDeltaDepth()}.
+		 *
+		 * By default this is disabled and existing chains are kept at whatever
+		 * length a prior packer was configured to create. This allows objects to be
+		 * packed one with a large depth (for example 250), and later to quickly
+		 * repack the repository with a shorter depth (such as 50), but reusing the
+		 * complete delta chains created by the earlier 250 depth.
+		 *
+		 * @param cut
+		 *            true to cut existing chains.
+		 * @since 3.0
+		 */
+		set {
+			cutDeltaChains = value;
+		}
 	}
 
 	/*
@@ -630,22 +638,23 @@ public class PackConfig {
 	 *         of refs/heads/* and refs/tags/*.
 	 * @since 4.9
 	 */
-	public virtual bool GetSinglePack() {
-		return singlePack;
-	}
-
-	/*
-	 * If {@code true}, packs a single GC pack for all objects reachable from
-	 * refs/*. Otherwise packs the GC pack with objects reachable from
-	 * refs/heads/* and refs/tags/*, and a GC_REST pack with the remaining
-	 * reachable objects. Disabled by default, packing GC and GC_REST.
-	 *
-	 * @param single
-	 *            true to pack a single GC pack rather than GC and GC_REST packs
-	 * @since 4.9
-	 */
-	public virtual void SetSinglePack(bool single) {
-		singlePack = single;
+	public virtual bool SinglePack {
+		get {
+			return singlePack;
+		}
+		/*
+		 * If {@code true}, packs a single GC pack for all objects reachable from
+		 * refs/*. Otherwise packs the GC pack with objects reachable from
+		 * refs/heads/* and refs/tags/*, and a GC_REST pack with the remaining
+		 * reachable objects. Disabled by default, packing GC and GC_REST.
+		 *
+		 * @param single
+		 *            true to pack a single GC pack rather than GC and GC_REST packs
+		 * @since 4.9
+		 */
+		set {
+			singlePack = value;
+		}
 	}
 
 	/*
@@ -658,24 +667,25 @@ public class PackConfig {
 	 *
 	 * @return the object count to be searched.
 	 */
-	public virtual int GetDeltaSearchWindowSize() {
-		return deltaSearchWindowSize;
-	}
-
-	/*
-	 * Set the number of objects considered when searching for a delta base.
-	 *
-	 * Default setting: {@value #DEFAULT_DELTA_SEARCH_WINDOW_SIZE}
-	 *
-	 * @param objectCount
-	 *            number of objects to search at once. Must be at least 2.
-	 */
-	public virtual void SetDeltaSearchWindowSize(int objectCount) {
-		if (objectCount <= 2) {
-			SetDeltaCompress(false);
+	public virtual int DeltaSearchWindowSize {
+		get {
+			return deltaSearchWindowSize;
 		}
-		else {
-			deltaSearchWindowSize = objectCount;
+		/*
+		 * Set the number of objects considered when searching for a delta base.
+		 *
+		 * Default setting: {@value #DEFAULT_DELTA_SEARCH_WINDOW_SIZE}
+		 *
+		 * @param objectCount
+		 *            number of objects to search at once. Must be at least 2.
+		 */
+		set {
+			if (value <= 2) {
+				IsDeltaCompress = false;
+			}
+			else {
+				deltaSearchWindowSize = value;
+			}
 		}
 	}
 
@@ -691,22 +701,23 @@ public class PackConfig {
 	 *
 	 * @return the memory limit.
 	 */
-	public virtual long GetDeltaSearchMemoryLimit() {
-		return deltaSearchMemoryLimit;
-	}
-
-	/*
-	 * Set the maximum number of bytes to put into the delta search window.
-	 *
-	 * Default setting is 0, for an unlimited amount of memory usage. If the
-	 * memory limit is reached before {@link #getDeltaSearchWindowSize()} the
-	 * window size is temporarily lowered.
-	 *
-	 * @param memoryLimit
-	 *            Maximum number of bytes to load at once, 0 for unlimited.
-	 */
-	public virtual void SetDeltaSearchMemoryLimit(long memoryLimit) {
-		deltaSearchMemoryLimit = memoryLimit;
+	public virtual long DeltaSearchMemoryLimit {
+		get {
+			return deltaSearchMemoryLimit;
+		}
+		/*
+		 * Set the maximum number of bytes to put into the delta search window.
+		 *
+		 * Default setting is 0, for an unlimited amount of memory usage. If the
+		 * memory limit is reached before {@link #getDeltaSearchWindowSize()} the
+		 * window size is temporarily lowered.
+		 *
+		 * @param memoryLimit
+		 *            Maximum number of bytes to load at once, 0 for unlimited.
+		 */
+		set {
+			deltaSearchMemoryLimit = value;
+		}
 	}
 
 	/*
@@ -721,26 +732,27 @@ public class PackConfig {
 	 *         anyway). A very tiny size such as 1 indicates the cache is
 	 *         effectively disabled.
 	 */
-	public virtual long GetDeltaCacheSize() {
-		return deltaCacheSize;
-	}
-
-	/*
-	 * Set the maximum number of bytes of delta data to cache.
-	 *
-	 * During delta search, up to this many bytes worth of small or hard to
-	 * compute deltas will be stored in memory. This cache speeds up writing by
-	 * allowing the cached entry to simply be dumped to the output stream.
-	 *
-	 * Default setting: {@value #DEFAULT_DELTA_CACHE_SIZE}
-	 *
-	 * @param size
-	 *            number of bytes to cache. Set to 0 to enable an infinite
-	 *            cache, set to 1 (an impossible size for any delta) to disable
-	 *            the cache.
-	 */
-	public virtual void SetDeltaCacheSize(long size) {
-		deltaCacheSize = size;
+	public virtual long DeltaCacheSize {
+		get {
+			return deltaCacheSize;
+		}
+		/*
+		 * Set the maximum number of bytes of delta data to cache.
+		 *
+		 * During delta search, up to this many bytes worth of small or hard to
+		 * compute deltas will be stored in memory. This cache speeds up writing by
+		 * allowing the cached entry to simply be dumped to the output stream.
+		 *
+		 * Default setting: {@value #DEFAULT_DELTA_CACHE_SIZE}
+		 *
+		 * @param size
+		 *            number of bytes to cache. Set to 0 to enable an infinite
+		 *            cache, set to 1 (an impossible size for any delta) to disable
+		 *            the cache.
+		 */
+		set {
+			deltaCacheSize = value;
+		}
 	}
 
 	/*
@@ -750,24 +762,25 @@ public class PackConfig {
 	 *
 	 * @return maximum size (in bytes) of a delta that should be cached.
 	 */
-	public virtual int GetDeltaCacheLimit() {
-		return deltaCacheLimit;
-	}
-
-	/*
-	 * Set the maximum size of a delta that should be cached.
-	 *
-	 * During delta search, any delta smaller than this size will be cached, up
-	 * to the {@link #getDeltaCacheSize()} maximum limit. This speeds up writing
-	 * by allowing these cached deltas to be output as-is.
-	 *
-	 * Default setting: {@value #DEFAULT_DELTA_CACHE_LIMIT}
-	 *
-	 * @param size
-	 *            maximum size (in bytes) of a delta to be cached.
-	 */
-	public virtual void SetDeltaCacheLimit(int size) {
-		deltaCacheLimit = size;
+	public virtual int DeltaCacheLimit {
+		get {
+			return deltaCacheLimit;
+		}
+		/*
+		 * Set the maximum size of a delta that should be cached.
+		 *
+		 * During delta search, any delta smaller than this size will be cached, up
+		 * to the {@link #getDeltaCacheSize()} maximum limit. This speeds up writing
+		 * by allowing these cached deltas to be output as-is.
+		 *
+		 * Default setting: {@value #DEFAULT_DELTA_CACHE_LIMIT}
+		 *
+		 * @param size
+		 *            maximum size (in bytes) of a delta to be cached.
+		 */
+		set {
+			deltaCacheLimit = value;
+		}
 	}
 
 	/*
@@ -781,20 +794,21 @@ public class PackConfig {
 	 *
 	 * @return the configured big file threshold.
 	 */
-	public virtual int GetBigFileThreshold() {
-		return bigFileThreshold;
-	}
-
-	/*
-	 * Set the maximum file size that should be considered for deltas.
-	 *
-	 * Default setting: {@value #DEFAULT_BIG_FILE_THRESHOLD}
-	 *
-	 * @param bigFileThreshold
-	 *            the limit, in bytes.
-	 */
-	public virtual void SetBigFileThreshold(int bigFileThreshold) {
-		this.bigFileThreshold = bigFileThreshold;
+	public virtual int BigFileThreshold {
+		get {
+			return bigFileThreshold;
+		}
+		/*
+		 * Set the maximum file size that should be considered for deltas.
+		 *
+		 * Default setting: {@value #DEFAULT_BIG_FILE_THRESHOLD}
+		 *
+		 * @param bigFileThreshold
+		 *            the limit, in bytes.
+		 */
+		set {
+			this.bigFileThreshold = value;
+		}
 	}
 
 	/*
@@ -805,8 +819,22 @@ public class PackConfig {
 	 *         its lastModified timestamp could be racy
 	 * @since 5.1.8
 	 */
-	public virtual bool IsWaitPreventRacyPack() {
-		return waitPreventRacyPack;
+	public virtual bool IsWaitPreventRacyPack {
+		get {
+			return waitPreventRacyPack;
+		}
+		/*
+		 * Set whether we wait before opening a newly written pack to prevent its
+		 * lastModified timestamp could be racy
+		 *
+		 * @param waitPreventRacyPack
+		 *            whether we wait before opening a newly written pack to prevent
+		 *            its lastModified timestamp could be racy
+		 * @since 5.1.8
+		 */
+		set {
+			this.waitPreventRacyPack = value;
+		}
 	}
 
 	/*
@@ -823,20 +851,7 @@ public class PackConfig {
 	 * @since 5.1.8
 	 */
 	public virtual bool DoWaitPreventRacyPack(long packSize) {
-		return IsWaitPreventRacyPack() && packSize > GetMinSizePreventRacyPack();
-	}
-
-	/*
-	 * Set whether we wait before opening a newly written pack to prevent its
-	 * lastModified timestamp could be racy
-	 *
-	 * @param waitPreventRacyPack
-	 *            whether we wait before opening a newly written pack to prevent
-	 *            its lastModified timestamp could be racy
-	 * @since 5.1.8
-	 */
-	public virtual void SetWaitPreventRacyPack(bool waitPreventRacyPack) {
-		this.waitPreventRacyPack = waitPreventRacyPack;
+		return IsWaitPreventRacyPack && packSize > MinSizePreventRacyPack;
 	}
 
 	/*
@@ -848,22 +863,23 @@ public class PackConfig {
 	 *
 	 * @since 5.1.8
 	 */
-	public virtual long GetMinSizePreventRacyPack() {
-		return minSizePreventRacyPack;
-	}
-
-	/*
-	 * Set minimum packfile size for which we wait before opening a newly
-	 * written pack to prevent its lastModified timestamp could be racy if
-	 * {@code isWaitToPreventRacyPack} is {@code true}.
-	 *
-	 * @param minSizePreventRacyPack
-	 *            minimum packfile size, default is 100 MiB
-	 *
-	 * @since 5.1.8
-	 */
-	public virtual void SetMinSizePreventRacyPack(long minSizePreventRacyPack) {
-		this.minSizePreventRacyPack = minSizePreventRacyPack;
+	public virtual long MinSizePreventRacyPack {
+		get {
+			return minSizePreventRacyPack;
+		}
+		/*
+		 * Set minimum packfile size for which we wait before opening a newly
+		 * written pack to prevent its lastModified timestamp could be racy if
+		 * {@code isWaitToPreventRacyPack} is {@code true}.
+		 *
+		 * @param minSizePreventRacyPack
+		 *            minimum packfile size, default is 100 MiB
+		 *
+		 * @since 5.1.8
+		 */
+		set {
+			this.minSizePreventRacyPack = value;
+		}
 	}
 
 	/*
@@ -873,21 +889,22 @@ public class PackConfig {
 	 *
 	 * @return current compression level, see {@link java.util.zip.Deflater}.
 	 */
-	public virtual int GetCompressionLevel() {
-		return compressionLevel;
-	}
-
-	/*
-	 * Set the compression level applied to objects in the pack.
-	 *
-	 * Default setting: {@value java.util.zip.Deflater#DEFAULT_COMPRESSION}
-	 *
-	 * @param level
-	 *            compression level, must be a valid level recognized by the
-	 *            {@link java.util.zip.Deflater} class.
-	 */
-	public virtual void SetCompressionLevel(int level) {
-		compressionLevel = level;
+	public virtual int CompressionLevel {
+		get {
+			return compressionLevel;
+		}
+		/*
+		 * Set the compression level applied to objects in the pack.
+		 *
+		 * Default setting: {@value java.util.zip.Deflater#DEFAULT_COMPRESSION}
+		 *
+		 * @param level
+		 *            compression level, must be a valid level recognized by the
+		 *            {@link java.util.zip.Deflater} class.
+		 */
+		set {
+			compressionLevel = value;
+		}
 	}
 
 	/*
@@ -898,29 +915,30 @@ public class PackConfig {
 	 * @return number of threads used for delta compression. 0 will auto-detect
 	 *         the threads to the number of available processors.
 	 */
-	public virtual int GetThreads() {
-		return threads;
-	}
-
-	/*
-	 * Set the number of threads to use for delta compression.
-	 *
-	 * During delta compression, if there are enough objects to be considered
-	 * the writer will start up concurrent threads and allow them to compress
-	 * different sections of the repository concurrently.
-	 *
-	 * An application thread pool can be set by {@link #setExecutor(Executor)}.
-	 * If not set a temporary pool will be created by the writer, and torn down
-	 * automatically when compression is over.
-	 *
-	 * Default setting: 0 (auto-detect processors)
-	 *
-	 * @param threads
-	 *            number of threads to use. If &lt;= 0 the number of available
-	 *            processors for this JVM is used.
-	 */
-	public virtual void SetThreads(int threads) {
-		this.threads = threads;
+	public virtual int Threads {
+		get {
+			return threads;
+		}
+		/*
+		 * Set the number of threads to use for delta compression.
+		 *
+		 * During delta compression, if there are enough objects to be considered
+		 * the writer will start up concurrent threads and allow them to compress
+		 * different sections of the repository concurrently.
+		 *
+		 * An application thread pool can be set by {@link #setExecutor(Executor)}.
+		 * If not set a temporary pool will be created by the writer, and torn down
+		 * automatically when compression is over.
+		 *
+		 * Default setting: 0 (auto-detect processors)
+		 *
+		 * @param threads
+		 *            number of threads to use. If &lt;= 0 the number of available
+		 *            processors for this JVM is used.
+		 */
+		set {
+			this.threads = value;
+		}
 	}
 
 	/*
@@ -928,24 +946,25 @@ public class PackConfig {
 	 *
 	 * @return the preferred thread pool to execute delta search on.
 	 */
-	public virtual Executor GetExecutor() {
-		return executor;
-	}
-
-	/*
-	 * Set the executor to use when using threads.
-	 *
-	 * During delta compression if the executor is non-null jobs will be queued
-	 * up on it to perform delta compression in parallel. Aside from setting the
-	 * executor, the caller must set {@link #setThreads(int)} to enable threaded
-	 * delta search.
-	 *
-	 * @param executor
-	 *            executor to use for threads. Set to null to create a temporary
-	 *            executor just for the writer.
-	 */
-	public virtual void SetExecutor(Executor executor) {
-		this.executor = executor;
+	public virtual global::Sharpen.Executor Executor {
+		get {
+			return executor;
+		}
+		/*
+		 * Set the executor to use when using threads.
+		 *
+		 * During delta compression if the executor is non-null jobs will be queued
+		 * up on it to perform delta compression in parallel. Aside from setting the
+		 * executor, the caller must set {@link #setThreads(int)} to enable threaded
+		 * delta search.
+		 *
+		 * @param executor
+		 *            executor to use for threads. Set to null to create a temporary
+		 *            executor just for the writer.
+		 */
+		set {
+			this.executor = value;
+		}
 	}
 
 	/*
@@ -957,22 +976,23 @@ public class PackConfig {
 	 *         (most compatible) format available for the objects.
 	 * @see BasePackIndexWriter
 	 */
-	public virtual int GetIndexVersion() {
-		return indexVersion;
-	}
-
-	/*
-	 * Set the pack index file format version this instance will create.
-	 *
-	 * Default setting: {@value #DEFAULT_INDEX_VERSION}
-	 *
-	 * @param version
-	 *            the version to write. The special version 0 designates the
-	 *            oldest (most compatible) format available for the objects.
-	 * @see BasePackIndexWriter
-	 */
-	public virtual void SetIndexVersion(int version) {
-		indexVersion = version;
+	public virtual int IndexVersion {
+		get {
+			return indexVersion;
+		}
+		/*
+		 * Set the pack index file format version this instance will create.
+		 *
+		 * Default setting: {@value #DEFAULT_INDEX_VERSION}
+		 *
+		 * @param version
+		 *            the version to write. The special version 0 designates the
+		 *            oldest (most compatible) format available for the objects.
+		 * @see BasePackIndexWriter
+		 */
+		set {
+			indexVersion = value;
+		}
 	}
 
 	/*
@@ -983,21 +1003,22 @@ public class PackConfig {
 	 * @return whether the writer should write reverse index files
 	 * @since 6.6
 	 */
-	public virtual bool IsWriteReverseIndex() {
-		return writeReverseIndex;
-	}
-
-	/*
-	 * Set whether the writer will write reverse index files.
-	 *
-	 * Default setting: {@value #DEFAULT_WRITE_REVERSE_INDEX}
-	 *
-	 * @param writeReverseIndex
-	 *            whether the writer should write reverse index files
-	 * @since 6.6
-	 */
-	public virtual void SetWriteReverseIndex(bool writeReverseIndex) {
-		this.writeReverseIndex = writeReverseIndex;
+	public virtual bool WriteReverseIndex {
+		get {
+			return writeReverseIndex;
+		}
+		/*
+		 * Set whether the writer will write reverse index files.
+		 *
+		 * Default setting: {@value #DEFAULT_WRITE_REVERSE_INDEX}
+		 *
+		 * @param writeReverseIndex
+		 *            whether the writer should write reverse index files
+		 * @since 6.6
+		 */
+		set {
+			this.writeReverseIndex = value;
+		}
 	}
 
 	/*
@@ -1009,39 +1030,25 @@ public class PackConfig {
 	 *         with bitmaps.
 	 * @since 3.0
 	 */
-	public virtual bool IsBuildBitmaps() {
-		return buildBitmaps;
-	}
-
-	/*
-	 * Set writer to allow building bitmaps for supported pack files.
-	 *
-	 * Index files can include bitmaps to speed up future ObjectWalks.
-	 *
-	 * Default setting: {@value #DEFAULT_BUILD_BITMAPS}
-	 *
-	 * @param buildBitmaps
-	 *            boolean indicating whether bitmaps may be included in the
-	 *            index.
-	 * @since 3.0
-	 */
-	public virtual void SetBuildBitmaps(bool buildBitmaps) {
-		this.buildBitmaps = buildBitmaps;
-	}
-
-	/*
-	 * Set whether to include objects in `.keep` files when repacking.
-	 *
-	 * <p>
-	 * Default setting: {@value #DEFAULT_PACK_KEPT_OBJECTS}
-	 *
-	 * @param packKeptObjects
-	 *            boolean indicating whether to include objects in `.keep` files
-	 *            when repacking.
-	 * @since 5.13.3
-	 */
-	public virtual void SetPackKeptObjects(bool packKeptObjects) {
-		this.packKeptObjects = packKeptObjects;
+	public virtual bool BuildBitmaps {
+		get {
+			return buildBitmaps;
+		}
+		/*
+		 * Set writer to allow building bitmaps for supported pack files.
+		 *
+		 * Index files can include bitmaps to speed up future ObjectWalks.
+		 *
+		 * Default setting: {@value #DEFAULT_BUILD_BITMAPS}
+		 *
+		 * @param buildBitmaps
+		 *            boolean indicating whether bitmaps may be included in the
+		 *            index.
+		 * @since 3.0
+		 */
+		set {
+			this.buildBitmaps = value;
+		}
 	}
 
 	/*
@@ -1053,8 +1060,24 @@ public class PackConfig {
 	 *         repacking.
 	 * @since 5.13.3
 	 */
-	public virtual bool IsPackKeptObjects() {
-		return packKeptObjects;
+	public virtual bool IsPackKeptObjects {
+		get {
+			return packKeptObjects;
+		}
+		/*
+		 * Set whether to include objects in `.keep` files when repacking.
+		 *
+		 * <p>
+		 * Default setting: {@value #DEFAULT_PACK_KEPT_OBJECTS}
+		 *
+		 * @param packKeptObjects
+		 *            boolean indicating whether to include objects in `.keep` files
+		 *            when repacking.
+		 * @since 5.13.3
+		 */
+		set {
+			this.packKeptObjects = value;
+		}
 	}
 
 	/*
@@ -1065,21 +1088,22 @@ public class PackConfig {
 	 * @return the count of most recent commits for which to build bitmaps
 	 * @since 4.2
 	 */
-	public virtual int GetBitmapContiguousCommitCount() {
-		return bitmapContiguousCommitCount;
-	}
-
-	/*
-	 * Set the count of most recent commits for which to build bitmaps.
-	 *
-	 * Default setting: {@value #DEFAULT_BITMAP_CONTIGUOUS_COMMIT_COUNT}
-	 *
-	 * @param count
-	 *            the count of most recent commits for which to build bitmaps
-	 * @since 4.2
-	 */
-	public virtual void SetBitmapContiguousCommitCount(int count) {
-		bitmapContiguousCommitCount = count;
+	public virtual int BitmapContiguousCommitCount {
+		get {
+			return bitmapContiguousCommitCount;
+		}
+		/*
+		 * Set the count of most recent commits for which to build bitmaps.
+		 *
+		 * Default setting: {@value #DEFAULT_BITMAP_CONTIGUOUS_COMMIT_COUNT}
+		 *
+		 * @param count
+		 *            the count of most recent commits for which to build bitmaps
+		 * @since 4.2
+		 */
+		set {
+			bitmapContiguousCommitCount = value;
+		}
 	}
 
 	/*
@@ -1091,22 +1115,23 @@ public class PackConfig {
 	 * @return the count for switching between recent and distant spans
 	 * @since 4.2
 	 */
-	public virtual int GetBitmapRecentCommitCount() {
-		return bitmapRecentCommitCount;
-	}
-
-	/*
-	 * Set the count at which to switch from "bitmapRecentCommitSpan" to
-	 * "bitmapDistantCommitSpan".
-	 *
-	 * Default setting: {@value #DEFAULT_BITMAP_RECENT_COMMIT_COUNT}
-	 *
-	 * @param count
-	 *            the count for switching between recent and distant spans
-	 * @since 4.2
-	 */
-	public virtual void SetBitmapRecentCommitCount(int count) {
-		bitmapRecentCommitCount = count;
+	public virtual int BitmapRecentCommitCount {
+		get {
+			return bitmapRecentCommitCount;
+		}
+		/*
+		 * Set the count at which to switch from "bitmapRecentCommitSpan" to
+		 * "bitmapDistantCommitSpan".
+		 *
+		 * Default setting: {@value #DEFAULT_BITMAP_RECENT_COMMIT_COUNT}
+		 *
+		 * @param count
+		 *            the count for switching between recent and distant spans
+		 * @since 4.2
+		 */
+		set {
+			bitmapRecentCommitCount = value;
+		}
 	}
 
 	/*
@@ -1117,21 +1142,22 @@ public class PackConfig {
 	 * @return the span of commits when building bitmaps for recent history
 	 * @since 4.2
 	 */
-	public virtual int GetBitmapRecentCommitSpan() {
-		return bitmapRecentCommitSpan;
-	}
-
-	/*
-	 * Set the span of commits when building bitmaps for recent history.
-	 *
-	 * Default setting: {@value #DEFAULT_BITMAP_RECENT_COMMIT_SPAN}
-	 *
-	 * @param span
-	 *            the span of commits when building bitmaps for recent history
-	 * @since 4.2
-	 */
-	public virtual void SetBitmapRecentCommitSpan(int span) {
-		bitmapRecentCommitSpan = span;
+	public virtual int BitmapRecentCommitSpan {
+		get {
+			return bitmapRecentCommitSpan;
+		}
+		/*
+		 * Set the span of commits when building bitmaps for recent history.
+		 *
+		 * Default setting: {@value #DEFAULT_BITMAP_RECENT_COMMIT_SPAN}
+		 *
+		 * @param span
+		 *            the span of commits when building bitmaps for recent history
+		 * @since 4.2
+		 */
+		set {
+			bitmapRecentCommitSpan = value;
+		}
 	}
 
 	/*
@@ -1142,21 +1168,22 @@ public class PackConfig {
 	 * @return the span of commits when building bitmaps for distant history
 	 * @since 4.2
 	 */
-	public virtual int GetBitmapDistantCommitSpan() {
-		return bitmapDistantCommitSpan;
-	}
-
-	/*
-	 * Set the span of commits when building bitmaps for distant history.
-	 *
-	 * Default setting: {@value #DEFAULT_BITMAP_DISTANT_COMMIT_SPAN}
-	 *
-	 * @param span
-	 *            the span of commits when building bitmaps for distant history
-	 * @since 4.2
-	 */
-	public virtual void SetBitmapDistantCommitSpan(int span) {
-		bitmapDistantCommitSpan = span;
+	public virtual int BitmapDistantCommitSpan {
+		get {
+			return bitmapDistantCommitSpan;
+		}
+		/*
+		 * Set the span of commits when building bitmaps for distant history.
+		 *
+		 * Default setting: {@value #DEFAULT_BITMAP_DISTANT_COMMIT_SPAN}
+		 *
+		 * @param span
+		 *            the span of commits when building bitmaps for distant history
+		 * @since 4.2
+		 */
+		set {
+			bitmapDistantCommitSpan = value;
+		}
 	}
 
 	/*
@@ -1170,24 +1197,25 @@ public class PackConfig {
 	 * @return the count of branches deemed "excessive"
 	 * @since 4.2
 	 */
-	public virtual int GetBitmapExcessiveBranchCount() {
-		return bitmapExcessiveBranchCount;
-	}
-
-	/*
-	 * Set the count of branches deemed "excessive". If the count of branches in
-	 * a repository exceeds this number and bitmaps are enabled, "inactive"
-	 * branches will have fewer bitmaps than "active" branches.
-	 *
-	 * Default setting: {@value #DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT}. See
-	 * also {@link #setBitmapExcessiveBranchTipCount(int)}.
-	 *
-	 * @param count
-	 *            the count of branches deemed "excessive"
-	 * @since 4.2
-	 */
-	public virtual void SetBitmapExcessiveBranchCount(int count) {
-		bitmapExcessiveBranchCount = count;
+	public virtual int BitmapExcessiveBranchCount {
+		get {
+			return bitmapExcessiveBranchCount;
+		}
+		/*
+		 * Set the count of branches deemed "excessive". If the count of branches in
+		 * a repository exceeds this number and bitmaps are enabled, "inactive"
+		 * branches will have fewer bitmaps than "active" branches.
+		 *
+		 * Default setting: {@value #DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT}. See
+		 * also {@link #setBitmapExcessiveBranchTipCount(int)}.
+		 *
+		 * @param count
+		 *            the count of branches deemed "excessive"
+		 * @since 4.2
+		 */
+		set {
+			bitmapExcessiveBranchCount = value;
+		}
 	}
 
 	/*
@@ -1211,34 +1239,35 @@ public class PackConfig {
 	 * @return the count of branch tips deemed "excessive"
 	 * @since 6.9
 	 */
-	public virtual int GetBitmapExcessiveBranchTipCount() {
-		return bitmapExcessiveBranchTipCount;
-	}
-
-	/*
-	 * Get the count of branches deemed "excessive". If the count of branches in
-	 * a repository exceeds this number and bitmaps are enabled, branches
-	 * exceeding this count will have no bitmaps selected. Branches are indexed
-	 * most recent first.
-	 *
-	 * <li>The first {@code DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT} most active
-	 * branches have full bitmap coverage.
-	 * <li>The {@code DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT} to {@code
-	 * 	  DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT} most active branches have
-	 * only the tip commit covered.
-	 * <li>The remaining branches have no bitmap coverage.
-	 *
-	 * If {@link #getBitmapExcessiveBranchCount()} is greater, then that value
-	 * will override this value.
-	 *
-	 * Default setting: {@value #DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT}
-	 *
-	 * @param count
-	 *            the count of branch tips deemed "excessive"
-	 * @since 6.9
-	 */
-	public virtual void SetBitmapExcessiveBranchTipCount(int count) {
-		bitmapExcessiveBranchTipCount = count;
+	public virtual int BitmapExcessiveBranchTipCount {
+		get {
+			return bitmapExcessiveBranchTipCount;
+		}
+		/*
+		 * Get the count of branches deemed "excessive". If the count of branches in
+		 * a repository exceeds this number and bitmaps are enabled, branches
+		 * exceeding this count will have no bitmaps selected. Branches are indexed
+		 * most recent first.
+		 *
+		 * <li>The first {@code DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT} most active
+		 * branches have full bitmap coverage.
+		 * <li>The {@code DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT} to {@code
+		 * 	  DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT} most active branches have
+		 * only the tip commit covered.
+		 * <li>The remaining branches have no bitmap coverage.
+		 *
+		 * If {@link #getBitmapExcessiveBranchCount()} is greater, then that value
+		 * will override this value.
+		 *
+		 * Default setting: {@value #DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT}
+		 *
+		 * @param count
+		 *            the count of branch tips deemed "excessive"
+		 * @since 6.9
+		 */
+		set {
+			bitmapExcessiveBranchTipCount = value;
+		}
 	}
 
 	/*
@@ -1249,8 +1278,22 @@ public class PackConfig {
 	 * @return the age in days that marks a branch as "inactive"
 	 * @since 4.2
 	 */
-	public virtual int GetBitmapInactiveBranchAgeInDays() {
-		return bitmapInactiveBranchAgeInDays;
+	public virtual int BitmapInactiveBranchAgeInDays {
+		get {
+			return bitmapInactiveBranchAgeInDays;
+		}
+		/*
+		 * Set the age in days that marks a branch as "inactive".
+		 *
+		 * Default setting: {@link #DEFAULT_BITMAP_INACTIVE_BRANCH_AGE_IN_DAYS}
+		 *
+		 * @param ageInDays
+		 *            the age in days that marks a branch as "inactive"
+		 * @since 4.2
+		 */
+		set {
+			bitmapInactiveBranchAgeInDays = value;
+		}
 	}
 
 	/*
@@ -1261,21 +1304,22 @@ public class PackConfig {
 	 * @return the maximum time to spend during the search for reuse phase.
 	 * @since 5.13
 	 */
-	public virtual Duration GetSearchForReuseTimeout() {
-		return searchForReuseTimeout;
-	}
-
-	/*
-	 * Set the age in days that marks a branch as "inactive".
-	 *
-	 * Default setting: {@link #DEFAULT_BITMAP_INACTIVE_BRANCH_AGE_IN_DAYS}
-	 *
-	 * @param ageInDays
-	 *            the age in days that marks a branch as "inactive"
-	 * @since 4.2
-	 */
-	public virtual void SetBitmapInactiveBranchAgeInDays(int ageInDays) {
-		bitmapInactiveBranchAgeInDays = ageInDays;
+	public virtual Duration SearchForReuseTimeout {
+		get {
+			return searchForReuseTimeout;
+		}
+		/*
+		 * Set the max time to spend during the search for reuse phase.
+		 *
+		 * @param timeout
+		 *            max time allowed during the search for reuse phase
+		 *
+		 *            Default setting: {@link #DEFAULT_SEARCH_FOR_REUSE_TIMEOUT}
+		 * @since 5.13
+		 */
+		set {
+			searchForReuseTimeout = value;
+		}
 	}
 
 	/*
@@ -1284,32 +1328,20 @@ public class PackConfig {
 	 * @return the refs prefixes excluded from the Bitmap.
 	 * @since 5.13.2
 	 */
-	public virtual string[] GetBitmapExcludedRefsPrefixes() {
-		return bitmapExcludedRefsPrefixes;
-	}
-
-	/*
-	 * Set the refs prefixes excluded from the Bitmap.
-	 *
-	 * @param excludedRefsPrefixes
-	 *            the refs prefixes excluded from the Bitmap.
-	 * @since 5.13.2
-	 */
-	public virtual void SetBitmapExcludedRefsPrefixes(string[] excludedRefsPrefixes) {
-		bitmapExcludedRefsPrefixes = excludedRefsPrefixes;
-	}
-
-	/*
-	 * Set the max time to spend during the search for reuse phase.
-	 *
-	 * @param timeout
-	 *            max time allowed during the search for reuse phase
-	 *
-	 *            Default setting: {@link #DEFAULT_SEARCH_FOR_REUSE_TIMEOUT}
-	 * @since 5.13
-	 */
-	public virtual void SetSearchForReuseTimeout(Duration timeout) {
-		searchForReuseTimeout = timeout;
+	public virtual string[] BitmapExcludedRefsPrefixes {
+		get {
+			return bitmapExcludedRefsPrefixes;
+		}
+		/*
+		 * Set the refs prefixes excluded from the Bitmap.
+		 *
+		 * @param excludedRefsPrefixes
+		 *            the refs prefixes excluded from the Bitmap.
+		 * @since 5.13.2
+		 */
+		set {
+			bitmapExcludedRefsPrefixes = value;
+		}
 	}
 
 	/*
@@ -1322,23 +1354,24 @@ public class PackConfig {
 	 *         index.
 	 * @since 6.5
 	 */
-	public virtual int GetMinBytesForObjSizeIndex() {
-		return minBytesForObjSizeIndex;
-	}
-
-	/*
-	 * Set minimum size an object must have to be included in the object size
-	 * index.
-	 *
-	 * A negative value disables the object index.
-	 *
-	 * @param minBytesForObjSizeIndex
-	 *            minimum size (inclusive) of an object to be included in the
-	 *            object size index. -1 disables the index.
-	 * @since 6.5
-	 */
-	public virtual void SetMinBytesForObjSizeIndex(int minBytesForObjSizeIndex) {
-		this.minBytesForObjSizeIndex = minBytesForObjSizeIndex;
+	public virtual int MinBytesForObjSizeIndex {
+		get {
+			return minBytesForObjSizeIndex;
+		}
+		/*
+		 * Set minimum size an object must have to be included in the object size
+		 * index.
+		 *
+		 * A negative value disables the object index.
+		 *
+		 * @param minBytesForObjSizeIndex
+		 *            minimum size (inclusive) of an object to be included in the
+		 *            object size index. -1 disables the index.
+		 * @since 6.5
+		 */
+		set {
+			this.minBytesForObjSizeIndex = value;
+		}
 	}
 
 	/*
@@ -1347,9 +1380,7 @@ public class PackConfig {
 	 * @return true to write an object-size index with the pack
 	 * @since 6.5
 	 */
-	public virtual bool IsWriteObjSizeIndex() {
-		return this.minBytesForObjSizeIndex >= 0;
-	}
+	public virtual bool IsWriteObjSizeIndex => this.minBytesForObjSizeIndex >= 0;
 
 	/*
 	 * Update properties by setting fields from the configuration.
@@ -1361,83 +1392,83 @@ public class PackConfig {
 	 *            configuration to read properties from.
 	 */
 	public virtual void FromConfig(Config rc) {
-		SetMaxDeltaDepth(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DEPTH, GetMaxDeltaDepth()));
-		SetDeltaSearchWindowSize(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WINDOW, GetDeltaSearchWindowSize()));
-		SetDeltaSearchMemoryLimit(rc.GetLong(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WINDOW_MEMORY, GetDeltaSearchMemoryLimit()));
-		SetDeltaCacheSize(rc.GetLong(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DELTA_CACHE_SIZE, GetDeltaCacheSize()));
-		SetDeltaCacheLimit(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DELTA_CACHE_LIMIT, GetDeltaCacheLimit()));
-		SetCompressionLevel(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_COMPRESSION, rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_COMPRESSION, GetCompressionLevel())));
-		SetIndexVersion(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_INDEXVERSION, GetIndexVersion()));
-		SetBigFileThreshold(rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_BIGFILE_THRESHOLD, GetBigFileThreshold()));
-		SetThreads(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_THREADS, GetThreads()));
+		MaxDeltaDepth = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DEPTH, MaxDeltaDepth);
+		DeltaSearchWindowSize = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WINDOW, DeltaSearchWindowSize);
+		DeltaSearchMemoryLimit = rc.GetLong(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WINDOW_MEMORY, DeltaSearchMemoryLimit);
+		DeltaCacheSize = rc.GetLong(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DELTA_CACHE_SIZE, DeltaCacheSize);
+		DeltaCacheLimit = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DELTA_CACHE_LIMIT, DeltaCacheLimit);
+		CompressionLevel = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_COMPRESSION, rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_COMPRESSION, CompressionLevel));
+		IndexVersion = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_INDEXVERSION, IndexVersion);
+		BigFileThreshold = rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_BIGFILE_THRESHOLD, BigFileThreshold);
+		Threads = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_THREADS, Threads);
 		// These variables aren't standardized
-		SetReuseDeltas(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_REUSE_DELTAS, IsReuseDeltas()));
-		SetReuseObjects(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_REUSE_OBJECTS, IsReuseObjects()));
-		SetDeltaCompress(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DELTA_COMPRESSION, IsDeltaCompress()));
-		SetCutDeltaChains(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_CUT_DELTACHAINS, GetCutDeltaChains()));
-		SetSinglePack(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_SINGLE_PACK, GetSinglePack()));
-		SetWriteReverseIndex(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WRITE_REVERSE_INDEX, IsWriteReverseIndex()));
-		bool buildBitmapsFromConfig = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BUILD_BITMAPS, IsBuildBitmaps());
-		SetBuildBitmaps(buildBitmapsFromConfig);
-		SetPackKeptObjects(rc.GetBoolean(ConfigConstants.CONFIG_REPACK_SECTION, ConfigConstants.CONFIG_KEY_PACK_KEPT_OBJECTS, buildBitmapsFromConfig || IsPackKeptObjects()));
-		SetBitmapContiguousCommitCount(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_CONTIGUOUS_COMMIT_COUNT, GetBitmapContiguousCommitCount()));
-		SetBitmapRecentCommitCount(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_RECENT_COMMIT_COUNT, GetBitmapRecentCommitCount()));
-		SetBitmapRecentCommitSpan(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_RECENT_COMMIT_SPAN, GetBitmapRecentCommitSpan()));
-		SetBitmapDistantCommitSpan(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_DISTANT_COMMIT_SPAN, GetBitmapDistantCommitSpan()));
-		SetBitmapExcessiveBranchCount(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_EXCESSIVE_BRANCH_COUNT, GetBitmapExcessiveBranchCount()));
-		SetBitmapExcessiveBranchTipCount(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT, GetBitmapExcessiveBranchTipCount()));
-		SetBitmapInactiveBranchAgeInDays(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_INACTIVE_BRANCH_AGE_INDAYS, GetBitmapInactiveBranchAgeInDays()));
+		IsReuseDeltas = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_REUSE_DELTAS, IsReuseDeltas);
+		IsReuseObjects = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_REUSE_OBJECTS, IsReuseObjects);
+		IsDeltaCompress = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DELTA_COMPRESSION, IsDeltaCompress);
+		CutDeltaChains = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_CUT_DELTACHAINS, CutDeltaChains);
+		SinglePack = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_SINGLE_PACK, SinglePack);
+		WriteReverseIndex = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WRITE_REVERSE_INDEX, WriteReverseIndex);
+		bool buildBitmapsFromConfig = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BUILD_BITMAPS, BuildBitmaps);
+		BuildBitmaps = buildBitmapsFromConfig;
+		IsPackKeptObjects = rc.GetBoolean(ConfigConstants.CONFIG_REPACK_SECTION, ConfigConstants.CONFIG_KEY_PACK_KEPT_OBJECTS, buildBitmapsFromConfig || IsPackKeptObjects);
+		BitmapContiguousCommitCount = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_CONTIGUOUS_COMMIT_COUNT, BitmapContiguousCommitCount);
+		BitmapRecentCommitCount = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_RECENT_COMMIT_COUNT, BitmapRecentCommitCount);
+		BitmapRecentCommitSpan = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_RECENT_COMMIT_SPAN, BitmapRecentCommitSpan);
+		BitmapDistantCommitSpan = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_DISTANT_COMMIT_SPAN, BitmapDistantCommitSpan);
+		BitmapExcessiveBranchCount = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_EXCESSIVE_BRANCH_COUNT, BitmapExcessiveBranchCount);
+		BitmapExcessiveBranchTipCount = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT, BitmapExcessiveBranchTipCount);
+		BitmapInactiveBranchAgeInDays = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_INACTIVE_BRANCH_AGE_INDAYS, BitmapInactiveBranchAgeInDays);
 		string[] excludedRefsPrefixesArray = rc.GetStringList(ConfigConstants.CONFIG_PACK_SECTION, null, ConfigConstants.CONFIG_KEY_BITMAP_EXCLUDED_REFS_PREFIXES);
 		if (excludedRefsPrefixesArray.Length > 0) {
-			SetBitmapExcludedRefsPrefixes(excludedRefsPrefixesArray);
+			BitmapExcludedRefsPrefixes = excludedRefsPrefixesArray;
 		}
-		SetSearchForReuseTimeout(Duration.OfSeconds(rc.GetTimeUnit(ConfigConstants.CONFIG_PACK_SECTION, null, ConfigConstants.CONFIG_KEY_SEARCH_FOR_REUSE_TIMEOUT, GetSearchForReuseTimeout().GetSeconds(), TimeUnit.SECONDS)));
-		SetWaitPreventRacyPack(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WAIT_PREVENT_RACYPACK, IsWaitPreventRacyPack()));
-		SetMinSizePreventRacyPack(rc.GetLong(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_MIN_SIZE_PREVENT_RACYPACK, GetMinSizePreventRacyPack()));
-		SetMinBytesForObjSizeIndex(rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_MIN_BYTES_OBJ_SIZE_INDEX, DEFAULT_MIN_BYTES_FOR_OBJ_SIZE_INDEX));
-		SetPreserveOldPacks(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_PRESERVE_OLD_PACKS, DEFAULT_PRESERVE_OLD_PACKS));
-		SetPrunePreserved(rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_PRUNE_PRESERVED, DEFAULT_PRUNE_PRESERVED));
+		SearchForReuseTimeout = Duration.OfSeconds(rc.GetTimeUnit(ConfigConstants.CONFIG_PACK_SECTION, null, ConfigConstants.CONFIG_KEY_SEARCH_FOR_REUSE_TIMEOUT, SearchForReuseTimeout.GetSeconds(), TimeUnit.SECONDS));
+		IsWaitPreventRacyPack = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WAIT_PREVENT_RACYPACK, IsWaitPreventRacyPack);
+		MinSizePreventRacyPack = rc.GetLong(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_MIN_SIZE_PREVENT_RACYPACK, MinSizePreventRacyPack);
+		MinBytesForObjSizeIndex = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_MIN_BYTES_OBJ_SIZE_INDEX, DEFAULT_MIN_BYTES_FOR_OBJ_SIZE_INDEX);
+		IsPreserveOldPacks = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_PRESERVE_OLD_PACKS, DEFAULT_PRESERVE_OLD_PACKS);
+		PrunePreserved = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_PRUNE_PRESERVED, DEFAULT_PRUNE_PRESERVED);
 	}
 
 	public override string ToString() {
 		StringBuilder b = new StringBuilder();
-		b.Append("maxDeltaDepth=").Append(GetMaxDeltaDepth());
+		b.Append("maxDeltaDepth=").Append(MaxDeltaDepth);
 		//$NON-NLS-1$
-		b.Append(", deltaSearchWindowSize=").Append(GetDeltaSearchWindowSize());
+		b.Append(", deltaSearchWindowSize=").Append(DeltaSearchWindowSize);
 		//$NON-NLS-1$
-		b.Append(", deltaSearchMemoryLimit=").Append(GetDeltaSearchMemoryLimit());
-		b.Append(", deltaCacheSize=").Append(GetDeltaCacheSize());
+		b.Append(", deltaSearchMemoryLimit=").Append(DeltaSearchMemoryLimit);
+		b.Append(", deltaCacheSize=").Append(DeltaCacheSize);
 		//$NON-NLS-1$
-		b.Append(", deltaCacheLimit=").Append(GetDeltaCacheLimit());
+		b.Append(", deltaCacheLimit=").Append(DeltaCacheLimit);
 		//$NON-NLS-1$
-		b.Append(", compressionLevel=").Append(GetCompressionLevel());
+		b.Append(", compressionLevel=").Append(CompressionLevel);
 		//$NON-NLS-1$
-		b.Append(", indexVersion=").Append(GetIndexVersion());
+		b.Append(", indexVersion=").Append(IndexVersion);
 		//$NON-NLS-1$
-		b.Append(", bigFileThreshold=").Append(GetBigFileThreshold());
+		b.Append(", bigFileThreshold=").Append(BigFileThreshold);
 		//$NON-NLS-1$
-		b.Append(", threads=").Append(GetThreads());
+		b.Append(", threads=").Append(Threads);
 		//$NON-NLS-1$
-		b.Append(", reuseDeltas=").Append(IsReuseDeltas());
+		b.Append(", reuseDeltas=").Append(IsReuseDeltas);
 		//$NON-NLS-1$
-		b.Append(", reuseObjects=").Append(IsReuseObjects());
+		b.Append(", reuseObjects=").Append(IsReuseObjects);
 		//$NON-NLS-1$
-		b.Append(", deltaCompress=").Append(IsDeltaCompress());
+		b.Append(", deltaCompress=").Append(IsDeltaCompress);
 		//$NON-NLS-1$
-		b.Append(", writeReverseIndex=").Append(IsWriteReverseIndex());
+		b.Append(", writeReverseIndex=").Append(WriteReverseIndex);
 		//$NON-NLS-1$
-		b.Append(", buildBitmaps=").Append(IsBuildBitmaps());
+		b.Append(", buildBitmaps=").Append(BuildBitmaps);
 		//$NON-NLS-1$
-		b.Append(", bitmapContiguousCommitCount=").Append(GetBitmapContiguousCommitCount());
-		b.Append(", bitmapRecentCommitCount=").Append(GetBitmapRecentCommitCount());
-		b.Append(", bitmapRecentCommitSpan=").Append(GetBitmapRecentCommitSpan());
-		b.Append(", bitmapDistantCommitSpan=").Append(GetBitmapDistantCommitSpan());
-		b.Append(", bitmapExcessiveBranchCount=").Append(GetBitmapExcessiveBranchCount());
-		b.Append(", bitmapInactiveBranchAge=").Append(GetBitmapInactiveBranchAgeInDays());
-		b.Append(", searchForReuseTimeout").Append(GetSearchForReuseTimeout());
-		b.Append(", singlePack=").Append(GetSinglePack());
+		b.Append(", bitmapContiguousCommitCount=").Append(BitmapContiguousCommitCount);
+		b.Append(", bitmapRecentCommitCount=").Append(BitmapRecentCommitCount);
+		b.Append(", bitmapRecentCommitSpan=").Append(BitmapRecentCommitSpan);
+		b.Append(", bitmapDistantCommitSpan=").Append(BitmapDistantCommitSpan);
+		b.Append(", bitmapExcessiveBranchCount=").Append(BitmapExcessiveBranchCount);
+		b.Append(", bitmapInactiveBranchAge=").Append(BitmapInactiveBranchAgeInDays);
+		b.Append(", searchForReuseTimeout").Append(SearchForReuseTimeout);
+		b.Append(", singlePack=").Append(SinglePack);
 		//$NON-NLS-1$
-		b.Append(", minBytesForObjSizeIndex=").Append(GetMinBytesForObjSizeIndex());
+		b.Append(", minBytesForObjSizeIndex=").Append(MinBytesForObjSizeIndex);
 		return b.ToString();
 	}
 }

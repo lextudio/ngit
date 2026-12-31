@@ -52,9 +52,7 @@ internal class DfsBlockCacheStats : DfsBlockCacheTable.BlockCacheStats {
 		liveBytes = new AtomicReference<AtomicLong[]>(NewCounters());
 	}
 
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	/*
 	 * Increment the {@code statHit} count.
@@ -98,55 +96,51 @@ internal class DfsBlockCacheStats : DfsBlockCacheTable.BlockCacheStats {
 		GetStat(liveBytes, key).AddAndGet(size);
 	}
 
-	public virtual long[] GetCurrentSize() {
-		return GetStatVals(liveBytes);
-	}
+	public virtual long[] CurrentSize => GetStatVals(liveBytes);
 
-	public virtual long[] GetHitCount() {
-		return GetStatVals(statHit);
-	}
+	public virtual long[] HitCount => GetStatVals(statHit);
 
-	public virtual long[] GetMissCount() {
-		return GetStatVals(statMiss);
-	}
+	public virtual long[] MissCount => GetStatVals(statMiss);
 
-	public virtual long[] GetTotalRequestCount() {
-		AtomicLong[] hit = statHit.Get();
-		AtomicLong[] miss = statMiss.Get();
-		long[] cnt = new long[JavaMath.Max(hit.Length, miss.Length)];
-		for (int i = 0; i < hit.Length; i++) {
-			cnt[i] += hit[i].Get();
-		}
-		for (int i = 0; i < miss.Length; i++) {
-			cnt[i] += miss[i].Get();
-		}
-		return cnt;
-	}
-
-	public virtual long[] GetHitRatio() {
-		AtomicLong[] hit = statHit.Get();
-		AtomicLong[] miss = statMiss.Get();
-		long[] ratio = new long[JavaMath.Max(hit.Length, miss.Length)];
-		for (int i = 0; i < ratio.Length; i++) {
-			if (i >= hit.Length) {
-				ratio[i] = 0;
+	public virtual long[] TotalRequestCount {
+		get {
+			AtomicLong[] hit = statHit.Get();
+			AtomicLong[] miss = statMiss.Get();
+			long[] cnt = new long[JavaMath.Max(hit.Length, miss.Length)];
+			for (int i = 0; i < hit.Length; i++) {
+				cnt[i] += hit[i].Get();
 			}
-			else if (i >= miss.Length) {
-				ratio[i] = 100;
+			for (int i = 0; i < miss.Length; i++) {
+				cnt[i] += miss[i].Get();
 			}
-			else {
-				long hitVal = hit[i].Get();
-				long missVal = miss[i].Get();
-				long total = hitVal + missVal;
-				ratio[i] = total == 0 ? 0 : hitVal * 100 / total;
-			}
+			return cnt;
 		}
-		return ratio;
 	}
 
-	public virtual long[] GetEvictions() {
-		return GetStatVals(statEvict);
+	public virtual long[] HitRatio {
+		get {
+			AtomicLong[] hit = statHit.Get();
+			AtomicLong[] miss = statMiss.Get();
+			long[] ratio = new long[JavaMath.Max(hit.Length, miss.Length)];
+			for (int i = 0; i < ratio.Length; i++) {
+				if (i >= hit.Length) {
+					ratio[i] = 0;
+				}
+				else if (i >= miss.Length) {
+					ratio[i] = 100;
+				}
+				else {
+					long hitVal = hit[i].Get();
+					long missVal = miss[i].Get();
+					long total = hitVal + missVal;
+					ratio[i] = total == 0 ? 0 : hitVal * 100 / total;
+				}
+			}
+			return ratio;
+		}
 	}
+
+	public virtual long[] Evictions => GetStatVals(statEvict);
 
 	private static AtomicLong[] NewCounters() {
 		AtomicLong[] ret = new AtomicLong[PackExt.Values().Length];

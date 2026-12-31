@@ -55,9 +55,9 @@ public class DfsPackDescription {
 	 * @return comparator.
 	 */
 	public static Comparator<DfsPackDescription> ObjectLookupComparator(Comparator<DfsObjDatabase.PackSource> packSourceComparator) {
-		return Comparator.Comparing<DfsPackDescription, DfsObjDatabase.PackSource>(new FunctionLambda<DfsPackDescription, DfsObjDatabase.PackSource>((a0_) => a0_.GetPackSource()), packSourceComparator).ThenComparing(new ComparatorLambda<DfsPackDescription>((a, b) => {
-			DfsObjDatabase.PackSource @as = a.GetPackSource();
-			DfsObjDatabase.PackSource bs = b.GetPackSource();
+		return Comparator.Comparing<DfsPackDescription, DfsObjDatabase.PackSource>(new FunctionLambda<DfsPackDescription, DfsObjDatabase.PackSource>((a0_) => a0_.PackSource), packSourceComparator).ThenComparing(new ComparatorLambda<DfsPackDescription>((a, b) => {
+			DfsObjDatabase.PackSource @as = a.PackSource;
+			DfsObjDatabase.PackSource bs = b.PackSource;
 			// Tie break GC type packs by smallest first. There should be at most
 			// one of each source, but when multiple exist concurrent GCs may have
 			// run. Preferring the smaller file selects higher quality delta
@@ -69,38 +69,38 @@ public class DfsPackDescription {
 				}
 			}
 			// Newer packs should sort first.
-			int cmp_1 = Long.Signum(b.GetLastModified() - a.GetLastModified());
+			int cmp_1 = Long.Signum(b.LastModified - a.LastModified);
 			if (cmp_1 != 0) {
 				return cmp_1;
 			}
 			// Break ties on smaller index. Readers may get lucky and find
 			// the object they care about in the smaller index. This also pushes
 			// big historical packs to the end of the list, due to more objects.
-			return Long.Signum(a.GetObjectCount() - b.GetObjectCount());
+			return Long.Signum(a.ObjectCount - b.ObjectCount);
 		}));
 	}
 
 	internal static Comparator<DfsPackDescription> ReftableComparator() {
 		return new ComparatorLambda<DfsPackDescription>((a, b) => {
 			// GC, COMPACT reftables first by reversing default order.
-			int c = DfsObjDatabase.PackSource.DEFAULT_COMPARATOR.Reversed().Compare(a.GetPackSource(), b.GetPackSource());
+			int c = DfsObjDatabase.PackSource.DEFAULT_COMPARATOR.Reversed().Compare(a.PackSource, b.PackSource);
 			if (c != 0) {
 				return c;
 			}
 			// Lower maxUpdateIndex first.
-			c = Long.Signum(a.GetMaxUpdateIndex() - b.GetMaxUpdateIndex());
+			c = Long.Signum(a.MaxUpdateIndex - b.MaxUpdateIndex);
 			if (c != 0) {
 				return c;
 			}
 			// Older reftable first.
-			return Long.Signum(a.GetLastModified() - b.GetLastModified());
+			return Long.Signum(a.LastModified - b.LastModified);
 		});
 	}
 
 	internal static Comparator<DfsPackDescription> ReuseComparator() {
 		return new ComparatorLambda<DfsPackDescription>((a, b) => {
-			DfsObjDatabase.PackSource @as = a.GetPackSource();
-			DfsObjDatabase.PackSource bs = b.GetPackSource();
+			DfsObjDatabase.PackSource @as = a.PackSource;
+			DfsObjDatabase.PackSource bs = b.PackSource;
 			if (@as == bs && IsGC(@as)) {
 				// Push smaller GC files last; these likely have higher quality
 				// delta compression and the contained representation should be
@@ -184,9 +184,7 @@ public class DfsPackDescription {
 	 *
 	 * @return description of the repository.
 	 */
-	public virtual DfsRepositoryDescription GetRepositoryDescription() {
-		return repoDesc;
-	}
+	public virtual DfsRepositoryDescription RepositoryDescription => repoDesc;
 
 	/*
 	 * Adds the pack file extension to the known list.
@@ -195,7 +193,7 @@ public class DfsPackDescription {
 	 *            the file extension
 	 */
 	public virtual void AddFileExt(PackExt ext) {
-		extensions |= ext.GetBit();
+		extensions |= ext.Bit;
 	}
 
 	/*
@@ -206,7 +204,7 @@ public class DfsPackDescription {
 	 * @return whether the pack file extension is known to exist.
 	 */
 	public virtual bool HasFileExt(PackExt ext) {
-		return (extensions & ext.GetBit()) != 0;
+		return (extensions & ext.Bit) != 0;
 	}
 
 	/*
@@ -214,9 +212,7 @@ public class DfsPackDescription {
 	 *
 	 * @return pack name
 	 */
-	public virtual string GetPackName() {
-		return packName;
-	}
+	public virtual string PackName => packName;
 
 	/*
 	 * Get file name
@@ -226,7 +222,7 @@ public class DfsPackDescription {
 	 * @return name of the file.
 	 */
 	public virtual string GetFileName(PackExt ext) {
-		return packName + '.' + ext.GetExtension();
+		return packName + '.' + ext.Extension;
 	}
 
 	/*
@@ -237,7 +233,7 @@ public class DfsPackDescription {
 	 * @return cache key for use by the block cache.
 	 */
 	public virtual DfsStreamKey GetStreamKey(PackExt ext) {
-		return DfsStreamKey.Of(GetRepositoryDescription(), GetFileName(ext), ext);
+		return DfsStreamKey.Of(RepositoryDescription, GetFileName(ext), ext);
 	}
 
 	/*
@@ -245,9 +241,7 @@ public class DfsPackDescription {
 	 *
 	 * @return the source of the pack.
 	 */
-	public virtual DfsObjDatabase.PackSource GetPackSource() {
-		return packSource;
-	}
+	public virtual DfsObjDatabase.PackSource PackSource => packSource;
 
 	/*
 	 * Set the source of the pack.
@@ -266,9 +260,7 @@ public class DfsPackDescription {
 	 *
 	 * @return time the pack was created, in milliseconds.
 	 */
-	public virtual long GetLastModified() {
-		return lastModified;
-	}
+	public virtual long LastModified => lastModified;
 
 	/*
 	 * Set time the pack was created, in milliseconds.
@@ -287,9 +279,7 @@ public class DfsPackDescription {
 	 *
 	 * @return minUpdateIndex for the reftable, if present.
 	 */
-	public virtual long GetMinUpdateIndex() {
-		return minUpdateIndex;
-	}
+	public virtual long MinUpdateIndex => minUpdateIndex;
 
 	/*
 	 * Set minUpdateIndex for the reftable.
@@ -308,9 +298,7 @@ public class DfsPackDescription {
 	 *
 	 * @return maxUpdateIndex for the reftable, if present.
 	 */
-	public virtual long GetMaxUpdateIndex() {
-		return maxUpdateIndex;
-	}
+	public virtual long MaxUpdateIndex => maxUpdateIndex;
 
 	/*
 	 * Set maxUpdateIndex for the reftable.
@@ -335,7 +323,7 @@ public class DfsPackDescription {
 	 * @return {@code this}
 	 */
 	public virtual DfsPackDescription SetFileSize(PackExt ext, long bytes) {
-		int i = ext.GetPosition();
+		int i = ext.Position;
 		if (i >= sizeMap.Length) {
 			sizeMap = Arrays.CopyOf(sizeMap, i + 1);
 		}
@@ -351,7 +339,7 @@ public class DfsPackDescription {
 	 * @return size of the file, in bytes. If 0 the file size is not yet known.
 	 */
 	public virtual long GetFileSize(PackExt ext) {
-		int i = ext.GetPosition();
+		int i = ext.Position;
 		return i < sizeMap.Length ? sizeMap[i] : 0;
 	}
 
@@ -360,12 +348,14 @@ public class DfsPackDescription {
 	 *
 	 * @return the size of the pack and all its extensions
 	 */
-	public virtual long GetTotalFileSize() {
-		long result = 0;
-		foreach (long sz in sizeMap) {
-			result += sz;
+	public virtual long TotalFileSize {
+		get {
+			long result = 0;
+			foreach (long sz in sizeMap) {
+				result += sz;
+			}
+			return result;
 		}
-		return result;
 	}
 
 	/*
@@ -377,7 +367,7 @@ public class DfsPackDescription {
 	 *         yet known and may be discovered when opening the file.
 	 */
 	public virtual int GetBlockSize(PackExt ext) {
-		int i = ext.GetPosition();
+		int i = ext.Position;
 		return i < blockSizeMap.Length ? blockSizeMap[i] : 0;
 	}
 
@@ -392,7 +382,7 @@ public class DfsPackDescription {
 	 * @return {@code this}
 	 */
 	public virtual DfsPackDescription SetBlockSize(PackExt ext, int blockSize) {
-		int i = ext.GetPosition();
+		int i = ext.Position;
 		if (i >= blockSizeMap.Length) {
 			blockSizeMap = Arrays.CopyOf(blockSizeMap, i + 1);
 		}
@@ -419,18 +409,14 @@ public class DfsPackDescription {
 	 * @return estimated size of the .pack file in bytes. If 0 the pack file
 	 *         size is unknown.
 	 */
-	public virtual long GetEstimatedPackSize() {
-		return estimatedPackSize;
-	}
+	public virtual long EstimatedPackSize => estimatedPackSize;
 
 	/*
 	 * Get number of objects in the pack.
 	 *
 	 * @return number of objects in the pack.
 	 */
-	public virtual long GetObjectCount() {
-		return objectCount;
-	}
+	public virtual long ObjectCount => objectCount;
 
 	/*
 	 * Set number of objects in the pack.
@@ -449,9 +435,7 @@ public class DfsPackDescription {
 	 *
 	 * @return number of delta compressed objects in the pack.
 	 */
-	public virtual long GetDeltaCount() {
-		return deltaCount;
-	}
+	public virtual long DeltaCount => deltaCount;
 
 	/*
 	 * Set number of delta compressed objects in the pack.
@@ -473,15 +457,13 @@ public class DfsPackDescription {
 	 *         DfsGarbageCollector or DfsPackCompactor, and only when the pack
 	 *         is being committed to the repository.
 	 */
-	public virtual PackStatistics GetPackStats() {
-		return packStats;
-	}
+	public virtual PackStatistics PackStats => packStats;
 
 	internal virtual DfsPackDescription SetPackStats(PackStatistics stats) {
 		this.packStats = stats;
-		SetFileSize(PackExt.PACK, stats.GetTotalBytes());
-		SetObjectCount(stats.GetTotalObjects());
-		SetDeltaCount(stats.GetTotalDeltas());
+		SetFileSize(PackExt.PACK, stats.TotalBytes);
+		SetObjectCount(stats.TotalObjects);
+		SetDeltaCount(stats.TotalDeltas);
 		return this;
 	}
 
@@ -490,9 +472,7 @@ public class DfsPackDescription {
 	 *
 	 * @return stats from the sibling reftable, if created.
 	 */
-	public virtual ReftableWriter.Stats GetReftableStats() {
-		return refStats;
-	}
+	public virtual ReftableWriter.Stats ReftableStats => refStats;
 
 	internal virtual void SetReftableStats(ReftableWriter.Stats stats) {
 		this.refStats = stats;
@@ -507,9 +487,7 @@ public class DfsPackDescription {
 	 *
 	 * @return stats from the sibling commit graph, if created.
 	 */
-	public virtual CommitGraphWriter.Stats GetCommitGraphStats() {
-		return commitGraphStats;
-	}
+	public virtual CommitGraphWriter.Stats CommitGraphStats => commitGraphStats;
 
 	internal virtual void SetCommitGraphStats(CommitGraphWriter.Stats stats) {
 		this.commitGraphStats = stats;
@@ -520,9 +498,7 @@ public class DfsPackDescription {
 	 *
 	 * @return stats from writing the multipack index, if created.
 	 */
-	public virtual DfsMidxWriter.Stats GetMidxStats() {
-		return midxStats;
-	}
+	public virtual DfsMidxWriter.Stats MidxStats => midxStats;
 
 	internal virtual void SetMidxStats(DfsMidxWriter.Stats stats) {
 		this.midxStats = stats;
@@ -544,9 +520,7 @@ public class DfsPackDescription {
 	 *
 	 * @return the version of the index file written.
 	 */
-	public virtual int GetIndexVersion() {
-		return indexVersion;
-	}
+	public virtual int IndexVersion => indexVersion;
 
 	/*
 	 * Set the version of the index file written.
@@ -566,9 +540,7 @@ public class DfsPackDescription {
 	 * @return descriptions of the packs which are included in this one. Empty
 	 *         list if none. Never null.
 	 */
-	public virtual List<DfsPackDescription> GetCoveredPacks() {
-		return new ArrayList<DfsPackDescription>(coveredPacks);
-	}
+	public virtual List<DfsPackDescription> CoveredPacks => new ArrayList<DfsPackDescription>(coveredPacks);
 
 	/*
 	 * Set the list of packs required by this one (usually for multi-pack index)
@@ -589,18 +561,19 @@ public class DfsPackDescription {
 	 *
 	 * @return the base of this multipack index
 	 */
-	public virtual DfsPackDescription GetMultiPackIndexBase() {
-		return multiPackIndexBase;
-	}
-
-	/*
-	 * Set the base of this multipack index
-	 *
-	 * @param desc
-	 *            pack with the multipack index preceding this one
-	 */
-	public virtual void SetMultiPackIndexBase(DfsPackDescription desc) {
-		this.multiPackIndexBase = desc;
+	public virtual DfsPackDescription MultiPackIndexBase {
+		get {
+			return multiPackIndexBase;
+		}
+		/*
+		 * Set the base of this multipack index
+		 *
+		 * @param desc
+		 *            pack with the multipack index preceding this one
+		 */
+		set {
+			this.multiPackIndexBase = value;
+		}
 	}
 
 	public override int GetHashCode() {
@@ -610,7 +583,7 @@ public class DfsPackDescription {
 	public override bool Equals(object b) {
 		if (b is DfsPackDescription) {
 			DfsPackDescription desc = (DfsPackDescription)b;
-			return packName.Equals(desc.packName) && GetRepositoryDescription().Equals(desc.GetRepositoryDescription());
+			return packName.Equals(desc.packName) && RepositoryDescription.Equals(desc.RepositoryDescription);
 		}
 		return false;
 	}

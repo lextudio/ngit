@@ -178,7 +178,7 @@ public class RevCommit : RevObject {
 		// Caller already loaded the object, but if we can, we want the commit
 		// graph data (e.g. generation number)
 		if (graphPosition >= 0) {
-			if (walk.IsRetainBody()) {
+			if (walk.RetainBody) {
 				buffer = raw;
 			}
 			ParseInGraph(walk);
@@ -193,7 +193,7 @@ public class RevCommit : RevObject {
 		idBuffer.FromString(raw, 5);
 		tree = walk.LookupTree(idBuffer);
 		int ptr = 46;
-		if (GetParents() == null) {
+		if (Parents == null) {
 			RevCommit[] pList = new RevCommit[1];
 			int nParents = 0;
 			for (; ; ) {
@@ -235,7 +235,7 @@ public class RevCommit : RevObject {
 			// In 2038 commitTime will overflow unless it is changed to long.
 			commitTime = RawParseUtils.ParseBase10(raw, ptr, null);
 		}
-		if (walk.IsRetainBody()) {
+		if (walk.RetainBody) {
 			buffer = raw;
 		}
 		flags |= RevObject.PARSED;
@@ -253,11 +253,11 @@ public class RevCommit : RevObject {
 			// know about it, something went wrong.
 			throw new System.InvalidOperationException();
 		}
-		this.tree = walk.LookupTree(data.GetTree());
-		this.commitTime = (int)data.GetCommitTime();
-		this.generation = data.GetGeneration();
-		if (GetParents() == null) {
-			int[] pGraphList = data.GetParents();
+		this.tree = walk.LookupTree(data.Tree);
+		this.commitTime = (int)data.CommitTime;
+		this.generation = data.Generation;
+		if (Parents == null) {
+			int[] pGraphList = data.Parents;
 			if (pGraphList.Length == 0) {
 				this.parents = NO_PARENTS;
 			}
@@ -271,15 +271,13 @@ public class RevCommit : RevObject {
 				this.parents = pList;
 			}
 		}
-		if (walk.IsRetainBody() && buffer == null) {
+		if (walk.RetainBody && buffer == null) {
 			buffer = walk.GetCachedBytes(this);
 		}
 		flags |= RevObject.PARSED;
 	}
 
-	public sealed override int GetType() {
-		return Constants.OBJ_COMMIT;
-	}
+	public sealed override int Type => Constants.OBJ_COMMIT;
 
 	internal static void CarryFlags(RevCommit c, int carry) {
 		FIFORevQueue q = CarryFlags1(c, carry, 0);
@@ -290,7 +288,7 @@ public class RevCommit : RevObject {
 
 	private static FIFORevQueue CarryFlags1(RevCommit c, int carry, int depth) {
 		for (; ; ) {
-			RevCommit[] pList = c.GetParents();
+			RevCommit[] pList = c.Parents;
 			if (pList == null || pList.Length == 0) {
 				return null;
 			}
@@ -341,7 +339,7 @@ public class RevCommit : RevObject {
 		// Commits in q have non-null parent arrays and have set all
 		// flags in carry. This loop finishes copying over the graph.
 		for (RevCommit c; (c = q.Next()) != null; ) {
-			foreach (RevCommit p in c.GetParents()) {
+			foreach (RevCommit p in c.Parents) {
 				CarryOneStep(q, carry, p);
 			}
 		}
@@ -350,7 +348,7 @@ public class RevCommit : RevObject {
 	private static void CarryOneStep(FIFORevQueue q, int carry, RevCommit c) {
 		if ((c.flags & carry) != carry) {
 			c.flags |= carry;
-			if (c.GetParents() != null) {
+			if (c.Parents != null) {
 				q.Add(c);
 			}
 		}
@@ -380,27 +378,21 @@ public class RevCommit : RevObject {
 	 *
 	 * @return commit time
 	 */
-	public int GetCommitTime() {
-		return commitTime;
-	}
+	public int CommitTime => commitTime;
 
 	/*
 	 * Get a reference to this commit's tree.
 	 *
 	 * @return tree of this commit.
 	 */
-	public RevTree GetTree() {
-		return tree;
-	}
+	public RevTree Tree => tree;
 
 	/*
 	 * Get the number of parent commits listed in this commit.
 	 *
 	 * @return number of parents; always a positive value but can be 0.
 	 */
-	public virtual int GetParentCount() {
-		return parents == null ? 0 : parents.Length;
-	}
+	public virtual int ParentCount => parents == null ? 0 : parents.Length;
 
 	/*
 	 * Get the nth parent from this commit's parent list.
@@ -426,9 +418,7 @@ public class RevCommit : RevObject {
 	 *
 	 * @return the array of parents.
 	 */
-	public virtual RevCommit[] GetParents() {
-		return parents;
-	}
+	public virtual RevCommit[] Parents => parents;
 
 	/*
 	 * Obtain the raw unparsed commit body (<b>NOTE - THIS IS NOT A COPY</b>).
@@ -442,9 +432,7 @@ public class RevCommit : RevObject {
 	 *         the contents of this buffer may alter the walker's knowledge of
 	 *         this commit, and the results it produces.
 	 */
-	public byte[] GetRawBuffer() {
-		return buffer;
-	}
+	public byte[] RawBuffer => buffer;
 
 	/*
 	 * Parse the gpg signature from the raw buffer.
@@ -463,15 +451,17 @@ public class RevCommit : RevObject {
 	 * @return contents of the gpg signature; null if the commit was not signed.
 	 * @since 5.1
 	 */
-	public byte[] GetRawGpgSignature() {
-		byte[] raw = buffer;
-		byte[] header = new byte[] { unchecked((byte)('g')), unchecked((byte)('p')), unchecked((byte)('g')), unchecked((byte)('s')), unchecked((byte)('i')), unchecked((byte)('g')) };
-		int start = RawParseUtils.HeaderStart(header, raw, 0);
-		if (start < 0) {
-			return null;
+	public byte[] RawGpgSignature {
+		get {
+			byte[] raw = buffer;
+			byte[] header = new byte[] { unchecked((byte)('g')), unchecked((byte)('p')), unchecked((byte)('g')), unchecked((byte)('s')), unchecked((byte)('i')), unchecked((byte)('g')) };
+			int start = RawParseUtils.HeaderStart(header, raw, 0);
+			if (start < 0) {
+				return null;
+			}
+			int end = RawParseUtils.NextLfSkippingSplitLines(raw, start);
+			return RawParseUtils.HeaderValue(raw, start, end);
 		}
-		int end = RawParseUtils.NextLfSkippingSplitLines(raw, start);
-		return RawParseUtils.HeaderValue(raw, start, end);
 	}
 
 	/*
@@ -493,13 +483,15 @@ public class RevCommit : RevObject {
 	 * @return identity of the author (name, email) and the time the commit was
 	 *         made by the author; null if no author line was found.
 	 */
-	public PersonIdent GetAuthorIdent() {
-		byte[] raw = buffer;
-		int nameB = RawParseUtils.Author(raw, 0);
-		if (nameB < 0) {
-			return null;
+	public PersonIdent AuthorIdent {
+		get {
+			byte[] raw = buffer;
+			int nameB = RawParseUtils.Author(raw, 0);
+			if (nameB < 0) {
+				return null;
+			}
+			return RawParseUtils.ParsePersonIdent(raw, nameB);
 		}
-		return RawParseUtils.ParsePersonIdent(raw, nameB);
 	}
 
 	/*
@@ -521,13 +513,15 @@ public class RevCommit : RevObject {
 	 * @return identity of the committer (name, email) and the time the commit
 	 *         was made by the committer; null if no committer line was found.
 	 */
-	public PersonIdent GetCommitterIdent() {
-		byte[] raw = buffer;
-		int nameB = RawParseUtils.Committer(raw, 0);
-		if (nameB < 0) {
-			return null;
+	public PersonIdent CommitterIdent {
+		get {
+			byte[] raw = buffer;
+			int nameB = RawParseUtils.Committer(raw, 0);
+			if (nameB < 0) {
+				return null;
+			}
+			return RawParseUtils.ParsePersonIdent(raw, nameB);
 		}
-		return RawParseUtils.ParsePersonIdent(raw, nameB);
 	}
 
 	/*
@@ -540,14 +534,16 @@ public class RevCommit : RevObject {
 	 *
 	 * @return decoded commit message as a string. Never null.
 	 */
-	public string GetFullMessage() {
-		byte[] raw = buffer;
-		int msgB = RawParseUtils.CommitMessage(raw, 0);
-		if (msgB < 0) {
-			return "";
-			//$NON-NLS-1$
+	public string FullMessage {
+		get {
+			byte[] raw = buffer;
+			int msgB = RawParseUtils.CommitMessage(raw, 0);
+			if (msgB < 0) {
+				return "";
+				//$NON-NLS-1$
+			}
+			return RawParseUtils.Decode(RawParseUtils.GuessEncoding(buffer), raw, msgB, raw.Length);
 		}
-		return RawParseUtils.Decode(RawParseUtils.GuessEncoding(buffer), raw, msgB, raw.Length);
 	}
 
 	/*
@@ -565,19 +561,21 @@ public class RevCommit : RevObject {
 	 *         string does not contain any LFs, even if the first paragraph
 	 *         spanned multiple lines. Embedded LFs are converted to spaces.
 	 */
-	public string GetShortMessage() {
-		byte[] raw = buffer;
-		int msgB = RawParseUtils.CommitMessage(raw, 0);
-		if (msgB < 0) {
-			return "";
-			//$NON-NLS-1$
+	public string ShortMessage {
+		get {
+			byte[] raw = buffer;
+			int msgB = RawParseUtils.CommitMessage(raw, 0);
+			if (msgB < 0) {
+				return "";
+				//$NON-NLS-1$
+			}
+			int msgE = RawParseUtils.EndOfParagraph(raw, msgB);
+			string str = RawParseUtils.Decode(RawParseUtils.GuessEncoding(buffer), raw, msgB, msgE);
+			if (HasLF(raw, msgB, msgE)) {
+				str = StringUtils.ReplaceLineBreaksWithSpace(str);
+			}
+			return str;
 		}
-		int msgE = RawParseUtils.EndOfParagraph(raw, msgB);
-		string str = RawParseUtils.Decode(RawParseUtils.GuessEncoding(buffer), raw, msgB, msgE);
-		if (HasLF(raw, msgB, msgE)) {
-			str = StringUtils.ReplaceLineBreaksWithSpace(str);
-		}
-		return str;
 	}
 
 	internal static bool HasLF(byte[] r, int b, int e) {
@@ -597,21 +595,23 @@ public class RevCommit : RevObject {
 	 *         {@code null}.
 	 * @since 7.2
 	 */
-	public string GetFirstMessageLine() {
-		int msgB = RawParseUtils.CommitMessage(buffer, 0);
-		if (msgB < 0) {
-			return "";
-			//$NON-NLS-1$
+	public string FirstMessageLine {
+		get {
+			int msgB = RawParseUtils.CommitMessage(buffer, 0);
+			if (msgB < 0) {
+				return "";
+				//$NON-NLS-1$
+			}
+			int msgE = msgB;
+			byte[] raw = buffer;
+			while (msgE < raw.Length && raw[msgE] != '\n') {
+				msgE++;
+			}
+			if (msgE > msgB && msgE > 0 && raw[msgE - 1] == '\r') {
+				msgE--;
+			}
+			return RawParseUtils.Decode(RawParseUtils.GuessEncoding(buffer), buffer, msgB, msgE);
 		}
-		int msgE = msgB;
-		byte[] raw = buffer;
-		while (msgE < raw.Length && raw[msgE] != '\n') {
-			msgE++;
-		}
-		if (msgE > msgB && msgE > 0 && raw[msgE - 1] == '\r') {
-			msgE--;
-		}
-		return RawParseUtils.Decode(RawParseUtils.GuessEncoding(buffer), buffer, msgB, msgE);
 	}
 
 	/*
@@ -626,9 +626,7 @@ public class RevCommit : RevObject {
 	 * @return the preferred encoding of {@link #getRawBuffer()}; or null.
 	 * @since 4.2
 	 */
-	public string GetEncodingName() {
-		return RawParseUtils.ParseEncodingName(buffer);
-	}
+	public string EncodingName => RawParseUtils.ParseEncodingName(buffer);
 
 	/*
 	 * Determine the encoding of the commit message buffer.
@@ -647,9 +645,7 @@ public class RevCommit : RevObject {
 	 *             if the JRE does not support the character set requested by
 	 *             the encoding header.
 	 */
-	public Charset GetEncoding() {
-		return RawParseUtils.ParseEncoding(buffer);
-	}
+	public Charset Encoding => RawParseUtils.ParseEncoding(buffer);
 
 	/*
 	 * Parse the footer lines (e.g. "Signed-off-by") for machine processing.
@@ -673,9 +669,7 @@ public class RevCommit : RevObject {
 	 *
 	 * @return ordered list of footer lines; empty list if no footers found.
 	 */
-	public List<FooterLine> GetFooterLines() {
-		return FooterLine.FromMessage(buffer);
-	}
+	public List<FooterLine> FooterLines => FooterLine.FromMessage(buffer);
 
 	/*
 	 * Get the values of all footer lines with the given key.
@@ -689,7 +683,7 @@ public class RevCommit : RevObject {
 	 * @see #getFooterLines()
 	 */
 	public List<string> GetFooterLines(string keyName) {
-		return FooterLine.GetValues(GetFooterLines(), keyName);
+		return FooterLine.GetValues(FooterLines, keyName);
 	}
 
 	/*
@@ -704,7 +698,7 @@ public class RevCommit : RevObject {
 	 * @see #getFooterLines()
 	 */
 	public List<string> GetFooterLines(FooterKey key) {
-		return FooterLine.GetValues(GetFooterLines(), key);
+		return FooterLine.GetValues(FooterLines, key);
 	}
 
 	/*
@@ -721,9 +715,7 @@ public class RevCommit : RevObject {
 	 * @return the generation number
 	 * @since 6.5
 	 */
-	internal int GetGeneration() {
-		return generation;
-	}
+	internal int Generation => generation;
 
 	/*
 	 * Get the distance of the commit from the root, as defined in
@@ -738,12 +730,14 @@ public class RevCommit : RevObject {
 	 *         {@link Constants#COMMIT_GENERATION_NOT_COMPUTED}
 	 * @since 7.8
 	 */
-	internal int GetEffectiveGeneration() {
-		int gen = GetGeneration();
-		if (gen == Constants.COMMIT_GENERATION_NOT_COMPUTED) {
-			return Constants.COMMIT_GENERATION_UNKNOWN;
+	internal int EffectiveGeneration {
+		get {
+			int gen = Generation;
+			if (gen == Constants.COMMIT_GENERATION_NOT_COMPUTED) {
+				return Constants.COMMIT_GENERATION_UNKNOWN;
+			}
+			return gen;
 		}
-		return gen;
 	}
 
 	/*
@@ -793,7 +787,7 @@ public class RevCommit : RevObject {
 
 	public override string ToString() {
 		StringBuilder s = new StringBuilder();
-		s.Append(Constants.TypeString(GetType()));
+		s.Append(Constants.TypeString(Type));
 		s.Append(' ');
 		s.Append(Name());
 		s.Append(' ');

@@ -16,9 +16,7 @@ using Sharpen;
  * {@link org.eclipse.jgit.internal.storage.dfs.DfsRepository}.
  */
 public class DfsPacksChangedEvent : global::NGit.Events.RepositoryEvent<DfsPacksChangedListener> {
-	public override System.Type GetListenerType() {
-		return typeof(DfsPacksChangedListener);
-	}
+	public override System.Type ListenerType => typeof(DfsPacksChangedListener);
 
 	public override void Dispatch(DfsPacksChangedListener listener) {
 		listener.OnPacksChanged(this);

@@ -32,8 +32,10 @@ public class StrategyRecursive : StrategyResolve {
 		return new RecursiveMerger(inserter, config);
 	}
 
-	public override string GetName() {
-		return "recursive";
-		//$NON-NLS-1$
+	public override string Name {
+		get {
+			return "recursive";
+			//$NON-NLS-1$
+		}
 	}
 }

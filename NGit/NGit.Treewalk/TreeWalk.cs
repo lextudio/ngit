@@ -13,21 +13,17 @@ namespace NGit.Treewalk;
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using Attribute = NGit.Attributes.Attribute;
-using Attributes = NGit.Attributes.Attributes;
 using AttributesHandler = NGit.Attributes.AttributesHandler;
-using AttributesNodeProvider = NGit.Attributes.AttributesNodeProvider;
 using AttributesProvider = NGit.Attributes.AttributesProvider;
 using Config = NGit.Config;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
 using CoreConfig = NGit.CoreConfig;
 using EolStreamTypeUtil = NGit.Util.Io.EolStreamTypeUtil;
-using FileMode = NGit.FileMode;
 using FilterCommandRegistry = NGit.Attributes.FilterCommandRegistry;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using MutableObjectId = NGit.MutableObjectId;
 using ObjectId = NGit.ObjectId;
-using ObjectReader = NGit.ObjectReader;
 using PathFilter = NGit.Treewalk.Filter.PathFilter;
 using QuotedString = NGit.Util.QuotedString;
 using RawParseUtils = NGit.Util.RawParseUtils;
@@ -137,7 +133,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 * @throws org.eclipse.jgit.errors.MissingObjectException
 	 *             a tree object was not found.
 	 */
-	public static TreeWalk ForPath(ObjectReader reader, string path, params AnyObjectId[] trees) {
+	public static TreeWalk ForPath(global::NGit.ObjectReader reader, string path, params AnyObjectId[] trees) {
 		return ForPath(null, reader, path, trees);
 	}
 
@@ -171,17 +167,17 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *             a tree object was not found.
 	 * @since 4.3
 	 */
-	public static TreeWalk ForPath(Repository repo, ObjectReader reader, string path, params AnyObjectId[] trees) {
+	public static TreeWalk ForPath(Repository repo, global::NGit.ObjectReader reader, string path, params AnyObjectId[] trees) {
 		TreeWalk tw = new TreeWalk(repo, reader);
 		PathFilter f = PathFilter.Create(path);
-		tw.SetFilter(f);
+		tw.Filter = f;
 		tw.Reset(trees);
-		tw.SetRecursive(false);
+		tw.IsRecursive = false;
 		while (tw.Next()) {
 			if (f.IsDone(tw)) {
 				return tw;
 			}
-			else if (tw.IsSubtree()) {
+			else if (tw.IsSubtree) {
 				tw.EnterSubtree();
 			}
 		}
@@ -214,7 +210,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *             a tree object was not found.
 	 */
 	public static TreeWalk ForPath(Repository db, string path, params AnyObjectId[] trees) {
-		using (ObjectReader reader = db.NewObjectReader())
+		using (global::NGit.ObjectReader reader = db.NewObjectReader())
 		{
 			return ForPath(db, reader, path, trees);
 		}
@@ -249,7 +245,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 		return ForPath(db, path, new ObjectId[] { tree });
 	}
 
-	private readonly ObjectReader reader;
+	private readonly global::NGit.ObjectReader reader;
 
 	private readonly bool closeReader;
 
@@ -269,7 +265,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 
 	private bool postChildren;
 
-	private AttributesNodeProvider attributesNodeProvider;
+	private global::NGit.Attributes.AttributesNodeProvider attributesNodeProvider;
 
 	internal AbstractTreeIterator currentHead;
 
@@ -277,7 +273,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 * Cached attributes for the current entry; per tree. Index i+1 is for tree
 	 * i; index 0 is for the deprecated legacy behavior.
 	 */
-	private Attributes[] attrs;
+	private global::NGit.Attributes.Attributes[] attrs;
 
 	/*
 	 * Cached attributes handler; per tree. Index i+1 is for tree i; index 0 is
@@ -315,7 +311,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *            is not closed when the walker is closed.
 	 * @since 4.3
 	 */
-	public TreeWalk(Repository repo, ObjectReader or) : this(repo, or, false) {
+	public TreeWalk(Repository repo, global::NGit.ObjectReader or) : this(repo, or, false) {
 	}
 
 	/*
@@ -325,10 +321,10 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *            the reader the walker will obtain tree data from. The reader
 	 *            is not closed when the walker is closed.
 	 */
-	public TreeWalk(ObjectReader or) : this(null, or, false) {
+	public TreeWalk(global::NGit.ObjectReader or) : this(null, or, false) {
 	}
 
-	private TreeWalk(Repository repo, ObjectReader or, bool closeReader) {
+	private TreeWalk(Repository repo, global::NGit.ObjectReader or, bool closeReader) {
 		if (repo != null) {
 			config = repo.GetConfig();
 			attributesNodeProvider = repo.CreateAttributesNodeProvider();
@@ -349,9 +345,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *
 	 * @return the reader this walker is using to load objects.
 	 */
-	public virtual ObjectReader GetObjectReader() {
-		return reader;
-	}
+	public virtual global::NGit.ObjectReader ObjectReader => reader;
 
 	/*
 	 * Get the operation type
@@ -384,34 +378,35 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *
 	 * @return the current filter. Never null as a filter is always needed.
 	 */
-	public virtual TreeFilter GetFilter() {
-		return filter;
-	}
-
-	/*
-	 * Set the tree entry filter for this walker.
-	 * <p>
-	 * Multiple filters may be combined by constructing an arbitrary tree of
-	 * <code>AndTreeFilter</code> or <code>OrTreeFilter</code> instances to
-	 * describe the boolean expression required by the application. Custom
-	 * filter implementations may also be constructed by applications.
-	 * <p>
-	 * Note that filters are not thread-safe and may not be shared by concurrent
-	 * TreeWalk instances. Every TreeWalk must be supplied its own unique
-	 * filter, unless the filter implementation specifically states it is (and
-	 * always will be) thread-safe. Callers may use
-	 * {@link org.eclipse.jgit.treewalk.filter.TreeFilter#clone()} to create a
-	 * unique filter tree for this TreeWalk instance.
-	 *
-	 * @param newFilter
-	 *            the new filter. If null the special
-	 *            {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ALL} filter
-	 *            will be used instead, as it matches every entry.
-	 * @see org.eclipse.jgit.treewalk.filter.AndTreeFilter
-	 * @see org.eclipse.jgit.treewalk.filter.OrTreeFilter
-	 */
-	public virtual void SetFilter(TreeFilter newFilter) {
-		filter = newFilter != null ? newFilter : TreeFilter.ALL;
+	public virtual TreeFilter Filter {
+		get {
+			return filter;
+		}
+		/*
+		 * Set the tree entry filter for this walker.
+		 * <p>
+		 * Multiple filters may be combined by constructing an arbitrary tree of
+		 * <code>AndTreeFilter</code> or <code>OrTreeFilter</code> instances to
+		 * describe the boolean expression required by the application. Custom
+		 * filter implementations may also be constructed by applications.
+		 * <p>
+		 * Note that filters are not thread-safe and may not be shared by concurrent
+		 * TreeWalk instances. Every TreeWalk must be supplied its own unique
+		 * filter, unless the filter implementation specifically states it is (and
+		 * always will be) thread-safe. Callers may use
+		 * {@link org.eclipse.jgit.treewalk.filter.TreeFilter#clone()} to create a
+		 * unique filter tree for this TreeWalk instance.
+		 *
+		 * @param newFilter
+		 *            the new filter. If null the special
+		 *            {@link org.eclipse.jgit.treewalk.filter.TreeFilter#ALL} filter
+		 *            will be used instead, as it matches every entry.
+		 * @see org.eclipse.jgit.treewalk.filter.AndTreeFilter
+		 * @see org.eclipse.jgit.treewalk.filter.OrTreeFilter
+		 */
+		set {
+			filter = value != null ? value : TreeFilter.ALL;
+		}
 	}
 
 	/*
@@ -422,24 +417,25 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *
 	 * @return true if automatically entering subtrees is enabled.
 	 */
-	public virtual bool IsRecursive() {
-		return recursive;
-	}
-
-	/*
-	 * Set the walker to enter (or not enter) subtrees automatically.
-	 * <p>
-	 * If recursive mode is enabled the walker will hide subtree nodes from the
-	 * calling application and will produce only file level nodes. If a tree
-	 * (directory) is deleted then all of the file level nodes will appear to be
-	 * deleted, recursively, through as many levels as necessary to account for
-	 * all entries.
-	 *
-	 * @param b
-	 *            true to skip subtree nodes and only obtain files nodes.
-	 */
-	public virtual void SetRecursive(bool b) {
-		recursive = b;
+	public virtual bool IsRecursive {
+		get {
+			return recursive;
+		}
+		/*
+		 * Set the walker to enter (or not enter) subtrees automatically.
+		 * <p>
+		 * If recursive mode is enabled the walker will hide subtree nodes from the
+		 * calling application and will produce only file level nodes. If a tree
+		 * (directory) is deleted then all of the file level nodes will appear to be
+		 * deleted, recursively, through as many levels as necessary to account for
+		 * all entries.
+		 *
+		 * @param b
+		 *            true to skip subtree nodes and only obtain files nodes.
+		 */
+		set {
+			recursive = value;
+		}
 	}
 
 	/*
@@ -457,43 +453,20 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *
 	 * @return true if subtrees are returned after entries within the subtree.
 	 */
-	public virtual bool IsPostOrderTraversal() {
-		return postOrderTraversal;
-	}
-
-	/*
-	 * Set the walker to return trees after their children.
-	 *
-	 * @param b
-	 *            true to get trees after their children.
-	 * @see #isPostOrderTraversal()
-	 */
-	public virtual void SetPostOrderTraversal(bool b) {
-		postOrderTraversal = b;
-	}
-
-	/*
-	 * Sets the {@link org.eclipse.jgit.attributes.AttributesNodeProvider} for
-	 * this {@link org.eclipse.jgit.treewalk.TreeWalk}.
-	 * <p>
-	 * This is a requirement for a correct computation of the git attributes. If
-	 * this {@link org.eclipse.jgit.treewalk.TreeWalk} has been built using
-	 * {@link #TreeWalk(Repository)} constructor, the
-	 * {@link org.eclipse.jgit.attributes.AttributesNodeProvider} has already
-	 * been set. Indeed,the {@link org.eclipse.jgit.lib.Repository} can provide
-	 * an {@link org.eclipse.jgit.attributes.AttributesNodeProvider} using
-	 * {@link org.eclipse.jgit.lib.Repository#createAttributesNodeProvider()}
-	 * method. Otherwise you should provide one.
-	 * </p>
-	 *
-	 * @see Repository#createAttributesNodeProvider()
-	 * @param provider
-	 *            a {@link org.eclipse.jgit.attributes.AttributesNodeProvider}
-	 *            object.
-	 * @since 4.2
-	 */
-	public virtual void SetAttributesNodeProvider(AttributesNodeProvider provider) {
-		attributesNodeProvider = provider;
+	public virtual bool IsPostOrderTraversal {
+		get {
+			return postOrderTraversal;
+		}
+		/*
+		 * Set the walker to return trees after their children.
+		 *
+		 * @param b
+		 *            true to get trees after their children.
+		 * @see #isPostOrderTraversal()
+		 */
+		set {
+			postOrderTraversal = value;
+		}
 	}
 
 	/*
@@ -503,8 +476,33 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *         for this {@link org.eclipse.jgit.treewalk.TreeWalk}.
 	 * @since 4.3
 	 */
-	public virtual AttributesNodeProvider GetAttributesNodeProvider() {
-		return attributesNodeProvider;
+	public virtual global::NGit.Attributes.AttributesNodeProvider AttributesNodeProvider {
+		get {
+			return attributesNodeProvider;
+		}
+		/*
+		 * Sets the {@link org.eclipse.jgit.attributes.AttributesNodeProvider} for
+		 * this {@link org.eclipse.jgit.treewalk.TreeWalk}.
+		 * <p>
+		 * This is a requirement for a correct computation of the git attributes. If
+		 * this {@link org.eclipse.jgit.treewalk.TreeWalk} has been built using
+		 * {@link #TreeWalk(Repository)} constructor, the
+		 * {@link org.eclipse.jgit.attributes.AttributesNodeProvider} has already
+		 * been set. Indeed,the {@link org.eclipse.jgit.lib.Repository} can provide
+		 * an {@link org.eclipse.jgit.attributes.AttributesNodeProvider} using
+		 * {@link org.eclipse.jgit.lib.Repository#createAttributesNodeProvider()}
+		 * method. Otherwise you should provide one.
+		 * </p>
+		 *
+		 * @see Repository#createAttributesNodeProvider()
+		 * @param provider
+		 *            a {@link org.eclipse.jgit.attributes.AttributesNodeProvider}
+		 *            object.
+		 * @since 4.2
+		 */
+		set {
+			attributesNodeProvider = value;
+		}
 	}
 
 	/*
@@ -564,9 +562,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *
 	 * @since 4.2
 	 */
-	public virtual Attributes GetAttributes() {
-		return GetAttributes(headIndex);
-	}
+	public virtual global::NGit.Attributes.Attributes Attributes => GetAttributes(headIndex);
 
 	/*
 	 * Retrieves the git attributes based on the given tree.
@@ -576,9 +572,9 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 * @return the attributes
 	 * @since 6.1
 	 */
-	public virtual Attributes GetAttributes(int index) {
+	public virtual global::NGit.Attributes.Attributes GetAttributes(int index) {
 		int attrIndex = index + 1;
-		Attributes result = attrs[attrIndex];
+		global::NGit.Attributes.Attributes result = attrs[attrIndex];
 		if (result != null) {
 			return result;
 		}
@@ -607,7 +603,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 				}
 				attributesHandlers[attrIndex] = handler;
 			}
-			result = handler.GetAttributes();
+			result = handler.Attributes;
 			attrs[attrIndex] = result;
 			return result;
 		}
@@ -633,7 +629,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 			return null;
 		}
 		TreeWalk.OperationType op = opType != null ? opType : operationType;
-		return EolStreamTypeUtil.DetectStreamType(op, config.Get<WorkingTreeOptions>(WorkingTreeOptions.KEY), GetAttributes());
+		return EolStreamTypeUtil.DetectStreamType(op, config.Get<WorkingTreeOptions>(WorkingTreeOptions.KEY), Attributes);
 	}
 
 	/*
@@ -652,7 +648,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 		if (attributesNodeProvider == null || config == null) {
 			return null;
 		}
-		Attributes attr = GetAttributes(tree);
+		global::NGit.Attributes.Attributes attr = GetAttributes(tree);
 		return EolStreamTypeUtil.DetectStreamType(TreeWalk.OperationType.CHECKOUT_OP, config.Get<WorkingTreeOptions>(WorkingTreeOptions.KEY), attr);
 	}
 
@@ -707,7 +703,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 		}
 		advance = false;
 		depth = 0;
-		attrs = new Attributes[2];
+		attrs = new global::NGit.Attributes.Attributes[2];
 		attributesHandlers = new AttributesHandler[2];
 		headIndex = -1;
 	}
@@ -760,7 +756,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 			Arrays.Fill(attributesHandlers, default);
 		}
 		else {
-			attrs = new Attributes[newLen + 1];
+			attrs = new global::NGit.Attributes.Attributes[newLen + 1];
 			attributesHandlers = new AttributesHandler[newLen + 1];
 		}
 		headIndex = -1;
@@ -818,10 +814,10 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 		p.matchShift = 0;
 		trees = newTrees;
 		if (attrs == null) {
-			attrs = new Attributes[n + 2];
+			attrs = new global::NGit.Attributes.Attributes[n + 2];
 		}
 		else {
-			attrs = Arrays.CopyOf<Attributes>(attrs, n + 2);
+			attrs = Arrays.CopyOf<global::NGit.Attributes.Attributes>(attrs, n + 2);
 		}
 		if (attributesHandlers == null) {
 			attributesHandlers = new AttributesHandler[n + 2];
@@ -837,9 +833,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *
 	 * @return the total number of trees this walker is iterating over.
 	 */
-	public virtual int GetTreeCount() {
-		return trees.Length;
-	}
+	public virtual int TreeCount => trees.Length;
 
 	/*
 	 * Advance this walker to the next relevant entry.
@@ -889,7 +883,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 					SkipEntriesEqual();
 					continue;
 				}
-				if (recursive && FileMode.TREE.Equals(t.mode)) {
+				if (recursive && global::NGit.FileMode.TREE.Equals(t.mode)) {
 					EnterSubtree();
 					continue;
 				}
@@ -973,8 +967,8 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *            tree to obtain the mode from.
 	 * @return mode for the current entry of the nth tree.
 	 */
-	public virtual FileMode GetFileMode(int nth) {
-		return FileMode.FromBits(GetRawMode(nth));
+	public virtual global::NGit.FileMode GetFileMode(int nth) {
+		return global::NGit.FileMode.FromBits(GetRawMode(nth));
 	}
 
 	/*
@@ -984,9 +978,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 * @return mode for the current entry of the currentHead tree.
 	 * @since 4.3
 	 */
-	public virtual FileMode GetFileMode() {
-		return FileMode.FromBits(currentHead.mode);
-	}
+	public virtual global::NGit.FileMode FileMode => global::NGit.FileMode.FromBits(currentHead.mode);
 
 	/*
 	 * Obtain the ObjectId for the current entry.
@@ -1081,11 +1073,13 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 * @return name of the current entry within the parent tree (or directory).
 	 *         The name never includes a '/'.
 	 */
-	public virtual string GetNameString() {
-		AbstractTreeIterator t = currentHead;
-		int off = t.pathOffset;
-		int end = t.pathLen;
-		return RawParseUtils.Decode(StandardCharsets.UTF_8, t.path, off, end);
+	public virtual string NameString {
+		get {
+			AbstractTreeIterator t = currentHead;
+			int off = t.pathOffset;
+			int end = t.pathLen;
+			return RawParseUtils.Decode(StandardCharsets.UTF_8, t.path, off, end);
+		}
 	}
 
 	/*
@@ -1100,9 +1094,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *         repository. If the current entry is in a subtree there will be at
 	 *         least one '/' in the returned string.
 	 */
-	public virtual string GetPathString() {
-		return PathOf(currentHead);
-	}
+	public virtual string PathString => PathOf(currentHead);
 
 	/*
 	 * Get the current entry's complete path as a UTF-8 byte array.
@@ -1111,12 +1103,14 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *         repository. If the current entry is in a subtree there will be at
 	 *         least one '/' in the returned string.
 	 */
-	public virtual byte[] GetRawPath() {
-		AbstractTreeIterator t = currentHead;
-		int n = t.pathLen;
-		byte[] r = new byte[n];
-		JavaSystem.Arraycopy(t.path, 0, r, 0, n);
-		return r;
+	public virtual byte[] RawPath {
+		get {
+			AbstractTreeIterator t = currentHead;
+			int n = t.pathLen;
+			byte[] r = new byte[n];
+			JavaSystem.Arraycopy(t.path, 0, r, 0, n);
+			return r;
+		}
 	}
 
 	/*
@@ -1124,9 +1118,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *
 	 * @return The path length of the current entry.
 	 */
-	public virtual int GetPathLength() {
-		return currentHead.pathLen;
-	}
+	public virtual int PathLength => currentHead.pathLen;
 
 	/*
 	 * Test if the supplied path matches the current entry's path.
@@ -1172,7 +1164,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 			// Ran out of current, but we still have pattern data.
 			// If p[ci] == '/' then this subtree is a parent in the pattern,
 			// otherwise it's a miss.
-			return p[ci] == '/' && FileMode.TREE.Equals(t.mode) ? -1 : 1;
+			return p[ci] == '/' && global::NGit.FileMode.TREE.Equals(t.mode) ? -1 : 1;
 		}
 		// Both strings are identical.
 		return 0;
@@ -1222,7 +1214,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 			// If p[ci] == '/' then pattern matches this subtree,
 			// otherwise we cannot be certain so we return -1.
 			//
-			return p[ci] == '/' && FileMode.TREE.Equals(t.mode) ? 0 : -1;
+			return p[ci] == '/' && global::NGit.FileMode.TREE.Equals(t.mode) ? 0 : -1;
 		}
 		// Both strings are identical.
 		//
@@ -1269,9 +1261,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *
 	 * @return the current subtree depth of this walker.
 	 */
-	public virtual int GetDepth() {
-		return depth;
-	}
+	public virtual int Depth => depth;
 
 	/*
 	 * Is the current entry a subtree?
@@ -1282,9 +1272,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *
 	 * @return true if {@link #enterSubtree()} will work on the current node.
 	 */
-	public virtual bool IsSubtree() {
-		return FileMode.TREE.Equals(currentHead.mode);
-	}
+	public virtual bool IsSubtree => global::NGit.FileMode.TREE.Equals(currentHead.mode);
 
 	/*
 	 * Is the current entry a subtree returned after its children?
@@ -1293,9 +1281,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *         its children were already processed.
 	 * @see #isPostOrderTraversal()
 	 */
-	public virtual bool IsPostChildren() {
-		return postChildren && IsSubtree();
-	}
+	public virtual bool IsPostChildren => postChildren && IsSubtree;
 
 	/*
 	 * Enter into the current subtree.
@@ -1326,7 +1312,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 			// If we find a GITLINK when attempting to enter a subtree, then the
 			// GITLINK must exist as a TREE in the index, meaning the working tree
 			// entry should be treated as a TREE
-			if (t.matches == ch && !t.Eof() && (FileMode.TREE.Equals(t.mode) || (FileMode.GITLINK.Equals(t.mode) && t.IsWorkTree()))) {
+			if (t.matches == ch && !t.Eof() && (global::NGit.FileMode.TREE.Equals(t.mode) || (global::NGit.FileMode.GITLINK.Equals(t.mode) && t.IsWorkTree))) {
 				n = t.CreateSubtreeIterator(reader, idBuffer);
 			}
 			else {
@@ -1460,12 +1446,12 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 * @since 4.2
 	 */
 	public virtual string GetFilterCommand(string filterCommandType) {
-		Attributes attributes = GetAttributes();
+		global::NGit.Attributes.Attributes attributes = Attributes;
 		Attribute f = attributes.Get(Constants.ATTR_FILTER);
 		if (f == null) {
 			return null;
 		}
-		string filterValue = f.GetValue();
+		string filterValue = f.Value;
 		if (filterValue == null) {
 			return null;
 		}
@@ -1473,7 +1459,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 		if (filterCommand == null) {
 			return null;
 		}
-		return filterCommand.ReplaceAll("%f", Matcher.QuoteReplacement(QuotedString.BOURNE.Quote(GetPathString())));
+		return filterCommand.ReplaceAll("%f", Matcher.QuoteReplacement(QuotedString.BOURNE.Quote(PathString)));
 	}
 
 	/*
@@ -1502,7 +1488,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	 *             if an IO error occurred
 	 * @since 6.1
 	 */
-	public virtual string GetSmudgeCommand(Attributes attributes) {
+	public virtual string GetSmudgeCommand(global::NGit.Attributes.Attributes attributes) {
 		if (attributes == null) {
 			return null;
 		}
@@ -1510,7 +1496,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 		if (f == null) {
 			return null;
 		}
-		string filterValue = f.GetValue();
+		string filterValue = f.Value;
 		if (filterValue == null) {
 			return null;
 		}
@@ -1518,7 +1504,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 		if (filterCommand == null) {
 			return null;
 		}
-		return filterCommand.ReplaceAll("%f", Matcher.QuoteReplacement(QuotedString.BOURNE.Quote(GetPathString())));
+		return filterCommand.ReplaceAll("%f", Matcher.QuoteReplacement(QuotedString.BOURNE.Quote(PathString)));
 	}
 
 	/*

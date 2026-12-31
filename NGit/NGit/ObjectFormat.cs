@@ -66,18 +66,14 @@ public class ObjectFormat : Sharpen.Enum {
 	 *
 	 * @return the id of the empty blob
 	 */
-	public virtual ObjectId GetEmptyBlobId() {
-		return ObjectId.FromString(emptyBlobId);
-	}
+	public virtual ObjectId EmptyBlobId => ObjectId.FromString(emptyBlobId);
 
 	/*
 	 * Get the id of the empty tree in this format.
 	 *
 	 * @return the id of the empty tree
 	 */
-	public virtual ObjectId GetEmptyTreeId() {
-		return ObjectId.FromString(emptyTreeId);
-	}
+	public virtual ObjectId EmptyTreeId => ObjectId.FromString(emptyTreeId);
 
 	/*
 	 * Get the all-zeros id of this format, which Git uses where there is no
@@ -94,7 +90,7 @@ public class ObjectFormat : Sharpen.Enum {
 	 * {@link ObjectFormat#zeroId()} does not allocate.
 	 */
 	internal sealed class Sha256ZeroId {
-		internal static readonly ObjectId ID = ObjectId.FromString("0".Repeat(SHA256.GetStringLength()));
+		internal static readonly ObjectId ID = ObjectId.FromString("0".Repeat(SHA256.StringLength));
 	}
 
 	/*
@@ -103,27 +99,21 @@ public class ObjectFormat : Sharpen.Enum {
 	 * @return {@code "sha1"} or {@code "sha256"}, as in
 	 *         {@code extensions.objectFormat}
 	 */
-	public virtual string GetKey() {
-		return key;
-	}
+	public virtual string Key => key;
 
 	/*
 	 * Get the number of hex digits in an object id of this format.
 	 *
 	 * @return 40 for SHA-1, 64 for SHA-256
 	 */
-	public virtual int GetStringLength() {
-		return numBytes * 2;
-	}
+	public virtual int StringLength => numBytes * 2;
 
 	/*
 	 * Get the number of bytes in an object id of this format.
 	 *
 	 * @return 20 for SHA-1, 32 for SHA-256
 	 */
-	public virtual int GetNumBytes() {
-		return numBytes;
-	}
+	public virtual int NumBytes => numBytes;
 
 	/*
 	 * Get the hash function id Git writes in commit-graph, multi-pack-index and
@@ -131,9 +121,7 @@ public class ObjectFormat : Sharpen.Enum {
 	 *
 	 * @return 1 for SHA-1, 2 for SHA-256
 	 */
-	public virtual int GetAlgorithmIndex() {
-		return algorithmIndex;
-	}
+	public virtual int AlgorithmIndex => algorithmIndex;
 
 	/*
 	 * Create a standard digest for this format's hash algorithm.
@@ -185,7 +173,7 @@ public class ObjectFormat : Sharpen.Enum {
 		}
 
 		protected override int EngineGetDigestLength() {
-			return SHA1.GetNumBytes();
+			return SHA1.NumBytes;
 		}
 
 		protected override void EngineUpdate(byte input) {
@@ -219,7 +207,7 @@ public class ObjectFormat : Sharpen.Enum {
 	 */
 	public static ObjectFormat ForStringLength(int len) {
 		foreach (ObjectFormat f in Values()) {
-			if (f.GetStringLength() == len) {
+			if (f.StringLength == len) {
 				return f;
 			}
 		}

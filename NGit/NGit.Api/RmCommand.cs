@@ -19,7 +19,6 @@ using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NoFilepatternException = NGit.Api.Errors.NoFilepatternException;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
-using Repository = NGit.Repository;
 using TreeWalk = NGit.Treewalk.TreeWalk;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
 using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
@@ -62,7 +61,7 @@ public class RmCommand : GitCommand<DirCache> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	public RmCommand(Repository repo) : base(repo) {
+	public RmCommand(global::NGit.Repository repo) : base(repo) {
 		filepatterns = new ArrayList<string>();
 	}
 
@@ -117,15 +116,15 @@ public class RmCommand : GitCommand<DirCache> {
 				DirCacheBuilder builder = dc.Builder();
 				tw.Reset();
 				// drop the first empty tree, which we do not need here
-				tw.SetRecursive(true);
-				tw.SetFilter(PathFilterGroup.CreateFromStrings(filepatterns));
+				tw.IsRecursive = true;
+				tw.Filter = PathFilterGroup.CreateFromStrings(filepatterns);
 				tw.AddTree(new DirCacheBuildIterator(builder));
 				while (tw.Next()) {
 					if (!cached) {
 						FileMode mode = tw.GetFileMode(0);
-						if (mode.GetObjectType() == Constants.OBJ_BLOB) {
-							string relativePath = tw.GetPathString();
-							File path = new File(repo.GetWorkTree(), relativePath);
+						if (mode.ObjectType == Constants.OBJ_BLOB) {
+							string relativePath = tw.PathString;
+							File path = new File(repo.WorkTree, relativePath);
 							// Deleting a blob is simply a matter of removing
 							// the file or symlink named by the tree entry.
 							if (Delete(path)) {
@@ -158,7 +157,7 @@ public class RmCommand : GitCommand<DirCache> {
 
 	private bool Delete(File p) {
 		bool deleted = false;
-		while (p != null && !p.Equals(repo.GetWorkTree()) && p.Delete()) {
+		while (p != null && !p.Equals(repo.WorkTree) && p.Delete()) {
 			deleted = true;
 			p = p.GetParentFile();
 		}

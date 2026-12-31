@@ -153,9 +153,7 @@ internal class ByteArraySet {
 	 *
 	 * @return true if {@link #size()} is 0
 	 */
-	internal virtual bool IsEmpty() {
-		return size == 0;
-	}
+	internal virtual bool IsEmpty => size == 0;
 
 	private void Insert(byte[] newValue, int hash) {
 		int msk = mask;

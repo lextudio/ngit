@@ -40,9 +40,7 @@ public class PerformanceLogContext {
 	 *
 	 * @return unmodifiable list of events as performance logs.
 	 */
-	public virtual List<PerformanceLogRecord> GetEventRecords() {
-		return Collections.UnmodifiableList<PerformanceLogRecord>(eventRecords.Get());
-	}
+	public virtual List<PerformanceLogRecord> EventRecords => Collections.UnmodifiableList<PerformanceLogRecord>(eventRecords.Get());
 
 	/*
 	 * Adds a performance log record to the current list of events.

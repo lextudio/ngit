@@ -170,9 +170,9 @@ public class ManifestParser : DefaultHandler {
 				throw new SAXException(RepoText.Get().invalidManifest);
 			}
 			currentProject = new RepoProject(attributes.GetValue("name"), attributes.GetValue("path"), attributes.GetValue("revision"), attributes.GetValue("remote"), attributes.GetValue("groups"));
-			currentProject.SetRecommendShallow(attributes.GetValue("clone-depth"));
-			currentProject.SetUpstream(attributes.GetValue("upstream"));
-			currentProject.SetDestBranch(attributes.GetValue("dest-branch"));
+			currentProject.RecommendShallow = attributes.GetValue("clone-depth");
+			currentProject.Upstream = attributes.GetValue("upstream");
+			currentProject.DestBranch = attributes.GetValue("dest-branch");
 			break;
 		case "remote":
 			string alias = attributes.GetValue("alias");
@@ -194,13 +194,13 @@ public class ManifestParser : DefaultHandler {
 			if (currentProject == null) {
 				throw new SAXException(RepoText.Get().invalidManifest);
 			}
-			currentProject.AddCopyFile(new RepoProject.CopyFile(rootRepo, currentProject.GetPath(), attributes.GetValue("src"), attributes.GetValue("dest")));
+			currentProject.AddCopyFile(new RepoProject.CopyFile(rootRepo, currentProject.Path, attributes.GetValue("src"), attributes.GetValue("dest")));
 			break;
 		case "linkfile":
 			if (currentProject == null) {
 				throw new SAXException(RepoText.Get().invalidManifest);
 			}
-			currentProject.AddLinkFile(new RepoProject.LinkFile(rootRepo, currentProject.GetPath(), attributes.GetValue("src"), attributes.GetValue("dest")));
+			currentProject.AddLinkFile(new RepoProject.LinkFile(rootRepo, currentProject.Path, attributes.GetValue("src"), attributes.GetValue("dest")));
 			break;
 		case "include":
 			string name = attributes.GetValue("name");
@@ -236,7 +236,7 @@ public class ManifestParser : DefaultHandler {
 		case "remove-project":
 			{
 				string name2 = attributes.GetValue("name");
-				projects.RemoveIf(new PredicateLambda<RepoProject>((p) => p.GetName().Equals(name2)));
+				projects.RemoveIf(new PredicateLambda<RepoProject>((p) => p.Name.Equals(name2)));
 				break;
 			}
 		default:
@@ -282,7 +282,7 @@ public class ManifestParser : DefaultHandler {
 			}
 		}
 		foreach (RepoProject proj in projects) {
-			string remote = proj.GetRemote();
+			string remote = proj.Remote;
 			string revision = defaultRevision;
 			if (remote == null) {
 				if (defaultRemote == null) {
@@ -308,13 +308,13 @@ public class ManifestParser : DefaultHandler {
 				remoteUrl = NormalizeEmptyPath(baseUrl.Resolve(fetch));
 				remoteUrls.Put(remote, remoteUrl);
 			}
-			proj.SetUrl(remoteUrl.Resolve(proj.GetName()).ToString()).SetDefaultRevision(revision);
+			proj.SetUrl(remoteUrl.Resolve(proj.Name).ToString()).SetDefaultRevision(revision);
 			ManifestParser.Remote r_1 = remotes.Get(remote);
 			if (r_1 != null && r_1.review != null) {
-				proj.SetReview(r_1.review);
+				proj.Review = r_1.review;
 			}
 			else if (defaultReview != null) {
-				proj.SetReview(defaultReview);
+				proj.Review = defaultReview;
 			}
 		}
 		filteredProjects.AddAll(projects);
@@ -343,18 +343,14 @@ public class ManifestParser : DefaultHandler {
 	 *
 	 * @return projects list reference, never null
 	 */
-	public virtual List<RepoProject> GetProjects() {
-		return projects;
-	}
+	public virtual List<RepoProject> Projects => projects;
 
 	/*
 	 * Getter for filterdProjects.
 	 *
 	 * @return filtered projects list reference, never null
 	 */
-	public virtual List<RepoProject> GetFilteredProjects() {
-		return filteredProjects;
-	}
+	public virtual List<RepoProject> FilteredProjects => filteredProjects;
 
 	/* Remove projects that are not in our desired groups. */
 	internal virtual void RemoveNotInGroup() {
@@ -388,14 +384,14 @@ public class ManifestParser : DefaultHandler {
 
 	private void RemoveNestedCopyAndLinkfiles() {
 		foreach (RepoProject proj in filteredProjects) {
-			List<RepoProject.CopyFile> copyfiles = new ArrayList<RepoProject.CopyFile>(proj.GetCopyFiles());
+			List<RepoProject.CopyFile> copyfiles = new ArrayList<RepoProject.CopyFile>(proj.CopyFiles);
 			proj.ClearCopyFiles();
 			foreach (RepoProject.CopyFile copyfile in copyfiles) {
 				if (!IsNestedReferencefile(copyfile)) {
 					proj.AddCopyFile(copyfile);
 				}
 			}
-			List<RepoProject.LinkFile> linkfiles = new ArrayList<RepoProject.LinkFile>(proj.GetLinkFiles());
+			List<RepoProject.LinkFile> linkfiles = new ArrayList<RepoProject.LinkFile>(proj.LinkFiles);
 			proj.ClearLinkFiles();
 			foreach (RepoProject.LinkFile linkfile in linkfiles) {
 				if (!IsNestedReferencefile(linkfile)) {
@@ -431,7 +427,7 @@ public class ManifestParser : DefaultHandler {
 			return false;
 		}
 		foreach (RepoProject proj in filteredProjects) {
-			if (proj.GetPath().CompareToOrdinal(referencefile.dest) > 0) {
+			if (proj.Path.CompareToOrdinal(referencefile.dest) > 0) {
 				// Early return as remaining projects can't be ancestor of this
 				// referencefile config (filteredProjects is sorted).
 				return false;

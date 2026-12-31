@@ -145,10 +145,12 @@ internal class LeafBucket : InMemoryNoteBucket {
 		return inserter.Insert(Build());
 	}
 
-	internal override ObjectId GetTreeId() {
-		using (ObjectInserter.Formatter f = new ObjectInserter.Formatter())
-		{
-			return f.IdFor(Build());
+	internal override ObjectId TreeId {
+		get {
+			using (ObjectInserter.Formatter f = new ObjectInserter.Formatter())
+			{
+				return f.IdFor(Build());
+			}
 		}
 	}
 
@@ -164,7 +166,7 @@ internal class LeafBucket : InMemoryNoteBucket {
 				e.Format(fmt);
 				e = e.next;
 			}
-			fmt.Append(nameBuf, prefixLen, nameLen, FileMode.REGULAR_FILE, n.GetData());
+			fmt.Append(nameBuf, prefixLen, nameLen, FileMode.REGULAR_FILE, n.Data);
 		}
 		for (; e != null; e = e.next) {
 			e.Format(fmt);

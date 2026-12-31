@@ -88,7 +88,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 	private Set<ObjectId> advertisedHaves;
 
 	public virtual void CheckConnectivity(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, ProgressMonitor pm) {
-		if (!connectivityCheckInfo.GetParser().NeedNewObjectIds()) {
+		if (!connectivityCheckInfo.Parser.NeedNewObjectIds()) {
 			throw new System.InvalidOperationException("PackParser.setNeedNewObjectIds(true) must be set");
 			//$NON-NLS-1$
 		}
@@ -102,12 +102,12 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 	}
 
 	private void Check(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, ProgressMonitor pm) {
-		Repository repo = connectivityCheckInfo.GetRepository();
-		RevWalk rw = connectivityCheckInfo.GetWalk();
-		this.objectsInPack = connectivityCheckInfo.GetParser().GetNewObjectIds();
+		Repository repo = connectivityCheckInfo.Repository;
+		RevWalk rw = connectivityCheckInfo.Walk;
+		this.objectsInPack = connectivityCheckInfo.Parser.NewObjectIds;
 		this.advertisedHaves = haves;
 		Set<RevCommit> nonAdvertisedParentCommitsOutsidePack = new HashSet<RevCommit>();
-		List<RevCommit> newCommitsToVerify = ExtractCommitsToVerify(rw, connectivityCheckInfo.GetCommands(), nonAdvertisedParentCommitsOutsidePack, pm);
+		List<RevCommit> newCommitsToVerify = ExtractCommitsToVerify(rw, connectivityCheckInfo.Commands, nonAdvertisedParentCommitsOutsidePack, pm);
 		/*
 		 * This class underreports the full set of objects parsed and does not
 		 * advance the progress monitor in the checkReachability() and
@@ -123,7 +123,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 			CheckReachability(rw, repo, nonAdvertisedParentCommitsOutsidePack);
 		}
 		CheckThinPackBases(rw, connectivityCheckInfo);
-		VerifyTreeConnectivity(rw, newCommitsToVerify, connectivityCheckInfo.IsCheckObjects(), pm);
+		VerifyTreeConnectivity(rw, newCommitsToVerify, connectivityCheckInfo.CheckObjects, pm);
 	}
 
 	/*
@@ -147,8 +147,8 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 		List<RevCommit> newCommitsToVerify = new ArrayList<RevCommit>();
 		// Gather new commits from the receive commands
 		foreach (ReceiveCommand cmd in commands) {
-			if (cmd.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED && cmd.GetType() != ReceiveCommand.Type.DELETE && !advertisedHaves.Contains(cmd.GetNewId())) {
-				rw.MarkStart(rw.ParseCommit(cmd.GetNewId()));
+			if (cmd.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED && cmd.GetType() != ReceiveCommand.Type.DELETE && !advertisedHaves.Contains(cmd.NewId)) {
+				rw.MarkStart(rw.ParseCommit(cmd.NewId));
 			}
 		}
 		// Walk commits in the receive pack, recording both commits in the pack
@@ -161,11 +161,11 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 			}
 			else {
 				// Commit not in pack, check object database
-				if (!rw.GetObjectReader().Has(commit)) {
-					throw new MissingObjectException(commit.GetId(), Constants.TYPE_COMMIT);
+				if (!rw.ObjectReader.Has(commit)) {
+					throw new MissingObjectException(commit.Id, Constants.TYPE_COMMIT);
 				}
 				// Advertised parents are reachable, only track non-advertised
-				if (!advertisedHaves.Contains(commit.GetId())) {
+				if (!advertisedHaves.Contains(commit.Id)) {
 					nonAdvertisedParentCommitsOutsidePack.Add(commit);
 				}
 				rw.MarkUninteresting(commit);
@@ -189,15 +189,15 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 	private void CheckReachability(RevWalk rw, Repository repo, Set<RevCommit> nonAdvertisedParentCommitsOutsidePack) {
 		try {
 			// First try with the smaller set of advertised haves
-			ReachabilityChecker checker = rw.GetObjectReader().CreateReachabilityChecker(rw);
+			ReachabilityChecker checker = rw.ObjectReader.CreateReachabilityChecker(rw);
 			Stream<RevCommit> starterCommits = advertisedHaves.Stream().Map<RevCommit>(new FunctionLambda<ObjectId, RevCommit>((id) => ParseCommitOrNull(rw, id))).Filter(new PredicateLambda<RevCommit>((a0_) => Objects.NonNull(a0_)));
 			Optional<RevCommit> unreachable = checker.AreAllReachable(nonAdvertisedParentCommitsOutsidePack, starterCommits);
 			if (unreachable.IsPresent()) {
 				// Fallback to check against full ref database
-				Stream<RevCommit> allRefCommits = repo.GetRefDatabase().GetRefs().Stream().Map<RevCommit>(new FunctionLambda<Ref, RevCommit>((@ref) => ParseCommitOrNull(rw, @ref.GetObjectId()))).Filter(new PredicateLambda<RevCommit>((a0_) => Objects.NonNull(a0_)));
+				Stream<RevCommit> allRefCommits = repo.RefDatabase.GetRefs().Stream().Map<RevCommit>(new FunctionLambda<Ref, RevCommit>((@ref) => ParseCommitOrNull(rw, @ref.ObjectId))).Filter(new PredicateLambda<RevCommit>((a0_) => Objects.NonNull(a0_)));
 				unreachable = checker.AreAllReachable(nonAdvertisedParentCommitsOutsidePack, allRefCommits);
 				if (unreachable.IsPresent()) {
-					throw new MissingObjectException(unreachable.Get().GetId(), Constants.TYPE_COMMIT);
+					throw new MissingObjectException(unreachable.Get().Id, Constants.TYPE_COMMIT);
 				}
 			}
 		}
@@ -217,24 +217,24 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 	 *             if an I/O error occurs
 	 */
 	private void CheckThinPackBases(RevWalk rw, ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo) {
-		if (!connectivityCheckInfo.IsCheckObjects()) {
+		if (!connectivityCheckInfo.CheckObjects) {
 			return;
 		}
-		global::NGit.ObjectIdSubclassMap<ObjectId> baseObjectIds = connectivityCheckInfo.GetParser().GetBaseObjectIds();
+		global::NGit.ObjectIdSubclassMap<ObjectId> baseObjectIds = connectivityCheckInfo.Parser.BaseObjectIds;
 		try {
-			using (ObjectWalk ow = new ObjectWalk(rw.GetObjectReader()))
+			using (ObjectWalk ow = new ObjectWalk(rw.ObjectReader))
 			{
-				ObjectReachabilityChecker checker = rw.GetObjectReader().CreateObjectReachabilityChecker(ow);
+				ObjectReachabilityChecker checker = rw.ObjectReader.CreateObjectReachabilityChecker(ow);
 				List<RevObject> targetObjs = StreamSupport.Stream<ObjectId>(((Iterable<ObjectId>)baseObjectIds).Spliterator(), false).Map<RevObject>(new FunctionLambda<ObjectId, RevObject>((id) => ParseAnyUnchecked(ow, id))).Collect<List<RevObject>, object>(Collectors.ToList<RevObject>());
 				// First try with the smaller set of advertised haves
 				Stream<RevObject> starterObjs = advertisedHaves.Stream().Map<RevObject>(new FunctionLambda<ObjectId, RevObject>((id) => ParseAnyUnchecked(ow, id))).Filter(new PredicateLambda<RevObject>((a0_) => Objects.NonNull(a0_)));
 				Optional<RevObject> unreachable = checker.AreAllReachable(targetObjs, starterObjs);
 				if (unreachable.IsPresent()) {
 					// Fallback to check against full ref database
-					Stream<RevObject> allRefCommits = connectivityCheckInfo.GetRepository().GetRefDatabase().GetRefs().Stream().Map<RevObject>(new FunctionLambda<Ref, RevObject>((@ref) => ParseAnyUnchecked(ow, @ref.GetObjectId()))).Filter(new PredicateLambda<RevObject>((a0_) => Objects.NonNull(a0_)));
+					Stream<RevObject> allRefCommits = connectivityCheckInfo.Repository.RefDatabase.GetRefs().Stream().Map<RevObject>(new FunctionLambda<Ref, RevObject>((@ref) => ParseAnyUnchecked(ow, @ref.ObjectId))).Filter(new PredicateLambda<RevObject>((a0_) => Objects.NonNull(a0_)));
 					unreachable = checker.AreAllReachable(targetObjs, allRefCommits);
 					if (unreachable.IsPresent()) {
-						throw new MissingObjectException(unreachable.Get().GetId(), unreachable.Get().GetType());
+						throw new MissingObjectException(unreachable.Get().Id, unreachable.Get().Type);
 					}
 				}
 			}
@@ -279,19 +279,19 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 	 *             if an I/O error occurs
 	 */
 	private void VerifyTreeConnectivityForCommit(RevCommit c, RevWalk rw, bool checkObjects, ProgressMonitor pm) {
-		foreach (RevCommit p in c.GetParents()) {
-			if (c.GetTree().Equals(p.GetTree())) {
+		foreach (RevCommit p in c.Parents) {
+			if (c.Tree.Equals(p.Tree)) {
 				return;
 			}
 		}
-		ObjectReader reader = rw.GetObjectReader();
+		ObjectReader reader = rw.ObjectReader;
 		using (TreeWalk tw = new TreeWalk(reader))
 		{
-			tw.SetRecursive(false);
-			tw.AddTree(c.GetTree());
+			tw.IsRecursive = false;
+			tw.AddTree(c.Tree);
 			pm.Update(1);
-			foreach (RevCommit p in c.GetParents()) {
-				tw.AddTree(p.GetTree());
+			foreach (RevCommit p in c.Parents) {
+				tw.AddTree(p.Tree);
 				pm.Update(1);
 			}
 			while (tw.Next()) {
@@ -308,24 +308,24 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 					continue;
 					// matched via object ids
 				}
-				if (!tw.IsSubtree()) {
+				if (!tw.IsSubtree) {
 					/*
 					 * Blob case. objectsInPack are already in the object
 					 * database, but the map lookup is faster than the database
 					 * search, so try the map lookup first.
 					 */
 					if (!objectsInPack.Contains(newObjId) && (checkObjects || !reader.Has(newObjId))) {
-						throw new MissingObjectException(newObjId, tw.GetFileMode(0).GetObjectType());
+						throw new MissingObjectException(newObjId, tw.GetFileMode(0).ObjectType);
 					}
 				}
 				else {
 					// Subtree case
 					if (objectsInPack.Contains(newObjId)) {
 						tw.EnterSubtree();
-						pm.Update(1 + c.GetParentCount());
+						pm.Update(1 + c.ParentCount);
 					}
 					else if (checkObjects || !reader.Has(newObjId)) {
-						throw new MissingObjectException(newObjId, FileMode.TREE.GetObjectType());
+						throw new MissingObjectException(newObjId, FileMode.TREE.ObjectType);
 					}
 				}
 				// Else object is in the database
@@ -386,7 +386,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 	 * @return true if matches any parent
 	 */
 	private static bool MatchesAnyParent(TreeWalk tw, ObjectId newObjId) {
-		for (int i = 1; i < tw.GetTreeCount(); i++) {
+		for (int i = 1; i < tw.TreeCount; i++) {
 			if (tw.GetFileMode(i) != FileMode.MISSING && newObjId.Equals(tw.GetObjectId(i))) {
 				return true;
 			}

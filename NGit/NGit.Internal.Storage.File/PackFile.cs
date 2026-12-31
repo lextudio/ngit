@@ -13,7 +13,6 @@ namespace NGit.Internal.Storage.File;
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
-using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
 /*
  * A pack file (or pack related) File.
@@ -36,10 +35,10 @@ public class PackFile : File {
 	// i.e. 0123456789012345678901234567890123456789
 	private readonly bool hasOldPrefix;
 
-	private readonly PackExt packExt;
+	private readonly global::NGit.Internal.Storage.Pack.PackExt packExt;
 
-	private static string CreateName(string id, PackExt extension) {
-		return PREFIX + id + '.' + extension.GetExtension();
+	private static string CreateName(string id, global::NGit.Internal.Storage.Pack.PackExt extension) {
+		return PREFIX + id + '.' + extension.Extension;
 	}
 
 	/*
@@ -61,7 +60,7 @@ public class PackFile : File {
 	 * @param ext
 	 *            the <code>packExt</code> of the name.
 	 */
-	public PackFile(File directory, ObjectId id, PackExt ext) : this(directory, id.Name(), ext) {
+	public PackFile(File directory, ObjectId id, global::NGit.Internal.Storage.Pack.PackExt ext) : this(directory, id.Name(), ext) {
 	}
 
 	/*
@@ -74,7 +73,7 @@ public class PackFile : File {
 	 * @param ext
 	 *            the <code>packExt</code> of the name.
 	 */
-	public PackFile(File directory, string id, PackExt ext) : this(directory, CreateName(id, ext)) {
+	public PackFile(File directory, string id, global::NGit.Internal.Storage.Pack.PackExt ext) : this(directory, CreateName(id, ext)) {
 	}
 
 	/*
@@ -97,7 +96,7 @@ public class PackFile : File {
 			string tail = name.Substring(dot + 1);
 			// ["old-"] + extension
 			packExt = GetPackExt(tail);
-			string old = tail.SubstringTo(0, tail.Length - GetExtension().Length);
+			string old = tail.SubstringTo(0, tail.Length - Extension.Length);
 			hasOldPrefix = old.Equals(GetExtPrefix(true));
 		}
 		id = @base.StartsWithOrdinal(PREFIX) ? @base.Substring(PREFIX.Length) : @base;
@@ -108,25 +107,19 @@ public class PackFile : File {
 	 *
 	 * @return the <code>id</code> (40 Hex char) section of the name.
 	 */
-	public virtual string GetId() {
-		return id;
-	}
+	public virtual string Id => id;
 
 	/*
 	 * Getter for the field <code>packExt</code>.
 	 *
 	 * @return the <code>packExt</code> of the name.
 	 */
-	public virtual PackExt GetPackExt() {
-		return packExt;
-	}
+	public virtual global::NGit.Internal.Storage.Pack.PackExt PackExt => packExt;
 
 	/*
 	 * @return whether the file is a temporary GC file
 	 */
-	public virtual bool IsTmpGCFile() {
-		return id.StartsWithOrdinal(TMP_GC_PREFIX);
-	}
+	public virtual bool IsTmpGCFile => id.StartsWithOrdinal(TMP_GC_PREFIX);
 
 	/*
 	 * Create a new similar PackFile with the given extension instead.
@@ -135,7 +128,7 @@ public class PackFile : File {
 	 *            PackExt the extension to use.
 	 * @return a PackFile instance with specified extension
 	 */
-	public virtual PackFile Create(PackExt ext) {
+	public virtual PackFile Create(global::NGit.Internal.Storage.Pack.PackExt ext) {
 		return new PackFile(GetParentFile(), GetName(ext));
 	}
 
@@ -162,17 +155,19 @@ public class PackFile : File {
 		return new PackFile(directory, GetName(true));
 	}
 
-	private string GetName(PackExt ext) {
-		return @base + '.' + GetExtPrefix(hasOldPrefix) + ext.GetExtension();
+	private string GetName(global::NGit.Internal.Storage.Pack.PackExt ext) {
+		return @base + '.' + GetExtPrefix(hasOldPrefix) + ext.Extension;
 	}
 
 	private string GetName(bool isPreserved) {
-		return @base + '.' + GetExtPrefix(isPreserved) + GetExtension();
+		return @base + '.' + GetExtPrefix(isPreserved) + Extension;
 	}
 
-	private string GetExtension() {
-		return packExt == null ? "" : packExt.GetExtension();
-		//$NON-NLS-1$
+	private string Extension {
+		get {
+			return packExt == null ? "" : packExt.Extension;
+			//$NON-NLS-1$
+		}
 	}
 
 	private static string GetExtPrefix(bool isPreserved) {
@@ -180,12 +175,12 @@ public class PackFile : File {
 		//$NON-NLS-1$ //$NON-NLS-2$
 	}
 
-	private static PackExt GetPackExt(string endsWithExtension) {
-		foreach (PackExt ext in PackExt.Values()) {
-			if (endsWithExtension.Equals(ext.GetExtension())) {
+	private static global::NGit.Internal.Storage.Pack.PackExt GetPackExt(string endsWithExtension) {
+		foreach (global::NGit.Internal.Storage.Pack.PackExt ext in global::NGit.Internal.Storage.Pack.PackExt.Values()) {
+			if (endsWithExtension.Equals(ext.Extension)) {
 				return ext;
 			}
-			if (endsWithExtension.Equals("old-" + ext.GetExtension())) {
+			if (endsWithExtension.Equals("old-" + ext.Extension)) {
 				//$NON-NLS-1$
 				return ext;
 			}

@@ -30,9 +30,7 @@ public class DfsObjectToPack : ObjectToPack {
 	internal DfsObjectToPack(AnyObjectId src, int type) : base(src, type) {
 	}
 
-	internal bool IsFound() {
-		return IsExtendedFlag(FLAG_FOUND);
-	}
+	internal bool IsFound => IsExtendedFlag(FLAG_FOUND);
 
 	internal void SetFound() {
 		SetExtendedFlag(FLAG_FOUND);

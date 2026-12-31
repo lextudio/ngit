@@ -44,7 +44,7 @@ public class JGitUserInteraction : UserInteraction {
 	}
 
 	public virtual bool IsInteractionAllowed(ClientSession session) {
-		return provider != null && provider.IsInteractive();
+		return provider != null && provider.IsInteractive;
 	}
 
 	public virtual string[] Interactive(ClientSession session, string name, string instruction, string lang, string[] prompt, bool[] echo) {
@@ -106,10 +106,10 @@ public class JGitUserInteraction : UserInteraction {
 		if (provider.Get(uri, items)) {
 			return items.Stream().Map<string>(new FunctionLambda<CredentialItem, string>((i) => {
 				if (i is CredentialItem.Password) {
-					return Strings.New(((CredentialItem.Password)i).GetValue());
+					return Strings.New(((CredentialItem.Password)i).Value);
 				}
 				else if (i is CredentialItem.StringType) {
-					return ((CredentialItem.StringType)i).GetValue();
+					return ((CredentialItem.StringType)i).Value;
 				}
 				return null;
 			})).Filter(new PredicateLambda<string>((s) => s != null)).ToArray<string>(new IntFunctionLambda<string[]>((a0_) => new string[a0_]));

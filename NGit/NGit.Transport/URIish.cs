@@ -350,18 +350,14 @@ public class URIish {
 	 *
 	 * @return true if this URI references a repository on another system.
 	 */
-	public virtual bool IsRemote() {
-		return GetHost() != null;
-	}
+	public virtual bool IsRemote => Host != null;
 
 	/*
 	 * Get host name part.
 	 *
 	 * @return host name part or null
 	 */
-	public virtual string GetHost() {
-		return host;
-	}
+	public virtual string Host => host;
 
 	/*
 	 * Return a new URI matching this one, but with a different host.
@@ -381,9 +377,7 @@ public class URIish {
 	 *
 	 * @return protocol name or null for local references
 	 */
-	public virtual string GetScheme() {
-		return scheme;
-	}
+	public virtual string Scheme => scheme;
 
 	/*
 	 * Return a new URI matching this one, but with a different scheme.
@@ -403,18 +397,14 @@ public class URIish {
 	 *
 	 * @return path name component
 	 */
-	public virtual string GetPath() {
-		return path;
-	}
+	public virtual string Path => path;
 
 	/*
 	 * Get path name component
 	 *
 	 * @return path name component
 	 */
-	public virtual string GetRawPath() {
-		return rawPath;
-	}
+	public virtual string RawPath => rawPath;
 
 	/*
 	 * Return a new URI matching this one, but with a different path.
@@ -451,9 +441,7 @@ public class URIish {
 	 *
 	 * @return user name requested for transfer or null
 	 */
-	public virtual string GetUser() {
-		return user;
-	}
+	public virtual string User => user;
 
 	/*
 	 * Return a new URI matching this one, but with a different user.
@@ -473,9 +461,7 @@ public class URIish {
 	 *
 	 * @return password requested for transfer or null
 	 */
-	public virtual string GetPass() {
-		return pass;
-	}
+	public virtual string Pass => pass;
 
 	/*
 	 * Return a new URI matching this one, but with a different password.
@@ -495,9 +481,7 @@ public class URIish {
 	 *
 	 * @return port number requested for transfer or -1 if not explicit
 	 */
-	public virtual int GetPort() {
-		return port;
-	}
+	public virtual int Port => port;
 
 	/*
 	 * Return a new URI matching this one, but with a different port.
@@ -514,23 +498,23 @@ public class URIish {
 
 	public override int GetHashCode() {
 		int hc = 0;
-		if (GetScheme() != null) {
-			hc = hc * 31 + GetScheme().GetHashCode();
+		if (Scheme != null) {
+			hc = hc * 31 + Scheme.GetHashCode();
 		}
-		if (GetUser() != null) {
-			hc = hc * 31 + GetUser().GetHashCode();
+		if (User != null) {
+			hc = hc * 31 + User.GetHashCode();
 		}
-		if (GetPass() != null) {
-			hc = hc * 31 + GetPass().GetHashCode();
+		if (Pass != null) {
+			hc = hc * 31 + Pass.GetHashCode();
 		}
-		if (GetHost() != null) {
-			hc = hc * 31 + GetHost().GetHashCode();
+		if (Host != null) {
+			hc = hc * 31 + Host.GetHashCode();
 		}
-		if (GetPort() > 0) {
-			hc = hc * 31 + GetPort();
+		if (Port > 0) {
+			hc = hc * 31 + Port;
 		}
-		if (GetPath() != null) {
-			hc = hc * 31 + GetPath().GetHashCode();
+		if (Path != null) {
+			hc = hc * 31 + Path.GetHashCode();
 		}
 		return hc;
 	}
@@ -540,22 +524,22 @@ public class URIish {
 			return false;
 		}
 		URIish b = (URIish)obj;
-		if (!Eq(GetScheme(), b.GetScheme())) {
+		if (!Eq(Scheme, b.Scheme)) {
 			return false;
 		}
-		if (!Eq(GetUser(), b.GetUser())) {
+		if (!Eq(User, b.User)) {
 			return false;
 		}
-		if (!Eq(GetPass(), b.GetPass())) {
+		if (!Eq(Pass, b.Pass)) {
 			return false;
 		}
-		if (!Eq(GetHost(), b.GetHost())) {
+		if (!Eq(Host, b.Host)) {
 			return false;
 		}
-		if (GetPort() != b.GetPort()) {
+		if (Port != b.Port) {
 			return false;
 		}
-		if (!Eq(GetPath(), b.GetPath())) {
+		if (!Eq(Path, b.Path)) {
 			return false;
 		}
 		return true;
@@ -589,47 +573,47 @@ public class URIish {
 
 	private string Format(bool includePassword, bool escapeNonAscii) {
 		StringBuilder r = new StringBuilder();
-		if (GetScheme() != null) {
-			r.Append(GetScheme());
+		if (Scheme != null) {
+			r.Append(Scheme);
 			r.Append("://");
 			//$NON-NLS-1$
 		}
-		if (GetUser() != null) {
-			r.Append(Escape(GetUser(), true, escapeNonAscii));
-			if (includePassword && GetPass() != null) {
+		if (User != null) {
+			r.Append(Escape(User, true, escapeNonAscii));
+			if (includePassword && Pass != null) {
 				r.Append(':');
-				r.Append(Escape(GetPass(), true, escapeNonAscii));
+				r.Append(Escape(Pass, true, escapeNonAscii));
 			}
 		}
-		if (GetHost() != null) {
-			if (GetUser() != null && GetUser().Length > 0) {
+		if (Host != null) {
+			if (User != null && User.Length > 0) {
 				r.Append('@');
 			}
-			r.Append(Escape(GetHost(), false, escapeNonAscii));
-			if (GetScheme() != null && GetPort() > 0) {
+			r.Append(Escape(Host, false, escapeNonAscii));
+			if (Scheme != null && Port > 0) {
 				r.Append(':');
-				r.Append(GetPort());
+				r.Append(Port);
 			}
 		}
-		if (GetPath() != null) {
-			if (GetScheme() != null) {
-				if (!GetPath().StartsWithOrdinal("/") && !GetPath().IsEmpty()) {
+		if (Path != null) {
+			if (Scheme != null) {
+				if (!Path.StartsWithOrdinal("/") && !Path.IsEmpty()) {
 					r.Append('/');
 				}
 			}
-			else if (GetHost() != null) {
+			else if (Host != null) {
 				r.Append(':');
 			}
-			if (GetScheme() != null) {
+			if (Scheme != null) {
 				if (escapeNonAscii) {
-					r.Append(Escape(GetPath(), false, escapeNonAscii));
+					r.Append(Escape(Path, false, escapeNonAscii));
 				}
 				else {
-					r.Append(GetRawPath());
+					r.Append(RawPath);
 				}
 			}
 			else {
-				r.Append(GetPath());
+				r.Append(Path);
 			}
 		}
 		return r.ToString();
@@ -694,36 +678,38 @@ public class URIish {
 	 *             {@code null} or empty
 	 * @see #getPath
 	 */
-	public virtual string GetHumanishName() {
-		string s = GetPath();
-		if ("/".Equals(s) || "".Equals(s)) {
-			s = GetHost();
+	public virtual string HumanishName {
+		get {
+			string s = Path;
+			if ("/".Equals(s) || "".Equals(s)) {
+				s = Host;
+			}
+			if (s == null) {
+				throw new System.ArgumentException();
+			}
+			string[] elements;
+			if ("file".Equals(scheme) || LOCAL_FILE.Matcher(Strings.Chars(s)).Matches()) {
+				elements = s.SplitRegex("[\\" + File.separatorChar + "/]");
+			}
+			else {
+				elements = s.SplitRegex("/+");
+			}
+			//$NON-NLS-1$
+			if (elements.Length == 0) {
+				throw new System.ArgumentException();
+			}
+			string result = elements[elements.Length - 1];
+			if (Constants.DOT_GIT.Equals(result)) {
+				result = elements[elements.Length - 2];
+			}
+			else if (result.EndsWithOrdinal(Constants.DOT_GIT_EXT)) {
+				result = result.SubstringTo(0, result.Length - Constants.DOT_GIT_EXT.Length);
+			}
+			if (("file".Equals(scheme) || LOCAL_FILE.Matcher(Strings.Chars(s)).Matches()) && result.EndsWithOrdinal(Constants.DOT_BUNDLE_EXT)) {
+				result = result.SubstringTo(0, result.Length - Constants.DOT_BUNDLE_EXT.Length);
+			}
+			return result;
 		}
-		if (s == null) {
-			throw new System.ArgumentException();
-		}
-		string[] elements;
-		if ("file".Equals(scheme) || LOCAL_FILE.Matcher(Strings.Chars(s)).Matches()) {
-			elements = s.SplitRegex("[\\" + File.separatorChar + "/]");
-		}
-		else {
-			elements = s.SplitRegex("/+");
-		}
-		//$NON-NLS-1$
-		if (elements.Length == 0) {
-			throw new System.ArgumentException();
-		}
-		string result = elements[elements.Length - 1];
-		if (Constants.DOT_GIT.Equals(result)) {
-			result = elements[elements.Length - 2];
-		}
-		else if (result.EndsWithOrdinal(Constants.DOT_GIT_EXT)) {
-			result = result.SubstringTo(0, result.Length - Constants.DOT_GIT_EXT.Length);
-		}
-		if (("file".Equals(scheme) || LOCAL_FILE.Matcher(Strings.Chars(s)).Matches()) && result.EndsWithOrdinal(Constants.DOT_BUNDLE_EXT)) {
-			result = result.SubstringTo(0, result.Length - Constants.DOT_BUNDLE_EXT.Length);
-		}
-		return result;
 	}
 
 	static URIish() {

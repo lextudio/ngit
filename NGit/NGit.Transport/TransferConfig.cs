@@ -190,8 +190,8 @@ public class TransferConfig {
 		receiveFsck = rc.GetBoolean("receive", "fsckobjects", fsck);
 		fsckSkipList = rc.GetString(FSCK, null, "skipList");
 		allowInvalidPersonIdent = rc.GetBoolean(FSCK, "allowInvalidPersonIdent", false);
-		safeForWindows = rc.GetBoolean(FSCK, "safeForWindows", SystemReader.GetInstance().IsWindows());
-		safeForMacOS = rc.GetBoolean(FSCK, "safeForMacOS", SystemReader.GetInstance().IsMacOS());
+		safeForWindows = rc.GetBoolean(FSCK, "safeForWindows", SystemReader.GetInstance().IsWindows);
+		safeForMacOS = rc.GetBoolean(FSCK, "safeForMacOS", SystemReader.GetInstance().IsMacOS);
 		ignore = EnumSet.NoneOf<ObjectChecker.ErrorType>(typeof(ObjectChecker.ErrorType));
 		EnumSet<ObjectChecker.ErrorType> set = EnumSet.NoneOf<ObjectChecker.ErrorType>(typeof(ObjectChecker.ErrorType));
 		foreach (string key in rc.GetNames(FSCK)) {
@@ -271,9 +271,7 @@ public class TransferConfig {
 	 * @return allow clients to request non-advertised tip SHA-1s?
 	 * @since 3.1
 	 */
-	public virtual bool IsAllowTipSha1InWant() {
-		return allowTipSha1InWant;
-	}
+	public virtual bool IsAllowTipSha1InWant => allowTipSha1InWant;
 
 	/*
 	 * Whether to allow clients to request non-tip SHA-1s
@@ -281,9 +279,7 @@ public class TransferConfig {
 	 * @return allow clients to request non-tip SHA-1s?
 	 * @since 4.1
 	 */
-	public virtual bool IsAllowReachableSha1InWant() {
-		return allowReachableSha1InWant;
-	}
+	public virtual bool IsAllowReachableSha1InWant => allowReachableSha1InWant;
 
 	/*
 	 * Whether to allow clients to request any SHA-1s
@@ -291,9 +287,7 @@ public class TransferConfig {
 	 * @return allow clients to request any SHA-1s?
 	 * @since 6.5
 	 */
-	public virtual bool IsAllowAnySha1InWant() {
-		return allowAnySha1InWant;
-	}
+	public virtual bool IsAllowAnySha1InWant => allowAnySha1InWant;
 
 	/*
 	 * Whether clients are allowed to specify "filter" line
@@ -301,9 +295,7 @@ public class TransferConfig {
 	 * @return true if clients are allowed to specify a "filter" line
 	 * @since 5.0
 	 */
-	public virtual bool IsAllowFilter() {
-		return allowFilter;
-	}
+	public virtual bool IsAllowFilter => allowFilter;
 
 	/*
 	 * Whether clients are allowed to specify "want-ref" line
@@ -311,9 +303,7 @@ public class TransferConfig {
 	 * @return true if clients are allowed to specify a "want-ref" line
 	 * @since 5.1
 	 */
-	public virtual bool IsAllowRefInWant() {
-		return allowRefInWant;
-	}
+	public virtual bool IsAllowRefInWant => allowRefInWant;
 
 	/*
 	 * Whether the server accepts sideband-all requests
@@ -322,9 +312,7 @@ public class TransferConfig {
 	 *         {{@link #isAdvertiseSidebandAll()} for the advertisement)
 	 * @since 5.5
 	 */
-	public virtual bool IsAllowSidebandAll() {
-		return allowSidebandAll;
-	}
+	public virtual bool IsAllowSidebandAll => allowSidebandAll;
 
 	/*
 	 * Whether to advertise sideband all to the clients
@@ -332,9 +320,7 @@ public class TransferConfig {
 	 * @return true to advertise sideband all to the clients
 	 * @since 5.6
 	 */
-	public virtual bool IsAdvertiseSidebandAll() {
-		return advertiseSidebandAll && allowSidebandAll;
-	}
+	public virtual bool IsAdvertiseSidebandAll => advertiseSidebandAll && allowSidebandAll;
 
 	/*
 	 * Whether to advertise wait-for-done all to the clients
@@ -342,9 +328,7 @@ public class TransferConfig {
 	 * @return true to advertise wait-for-done all to the clients
 	 * @since 5.13
 	 */
-	public virtual bool IsAdvertiseWaitForDone() {
-		return advertiseWaitForDone;
-	}
+	public virtual bool IsAdvertiseWaitForDone => advertiseWaitForDone;
 
 	/*
 	 * Whether to advertise object-info to all clients
@@ -352,9 +336,7 @@ public class TransferConfig {
 	 * @return true to advertise object-info to all clients
 	 * @since 5.13
 	 */
-	public virtual bool IsAdvertiseObjectInfo() {
-		return advertiseObjectInfo;
-	}
+	public virtual bool IsAdvertiseObjectInfo => advertiseObjectInfo;
 
 	/*
 	 * Whether to advertise and receive session-id capability
@@ -362,11 +344,9 @@ public class TransferConfig {
 	 * @return true to advertise and receive session-id capability
 	 * @since 6.4
 	 */
-	public virtual bool IsAllowReceiveClientSID() {
-		return allowReceiveClientSID;
-	}
+	public virtual bool IsAllowReceiveClientSID => allowReceiveClientSID;
 
-	internal sealed class RefFilter_1 : RefFilter {
+	internal sealed class RefFilter_1 : global::NGit.Transport.RefFilter {
 		internal RefFilter_1(TransferConfig outer_) {
 			this.outer_ = outer_;
 		}
@@ -403,11 +383,13 @@ public class TransferConfig {
 	 *         configured hidden refs.
 	 * @since 3.1
 	 */
-	public virtual RefFilter GetRefFilter() {
-		if (hideRefs.Length == 0) {
-			return RefFilter.DEFAULT;
+	public virtual global::NGit.Transport.RefFilter RefFilter {
+		get {
+			if (hideRefs.Length == 0) {
+				return global::NGit.Transport.RefFilter.DEFAULT;
+			}
+			return new RefFilter_1(this);
 		}
-		return new RefFilter_1(this);
 	}
 
 	/*

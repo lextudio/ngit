@@ -132,7 +132,7 @@ public class HistogramDiff : LowLevelDiffAlgorithm {
 			if (lcs != null) {
 				// If we were given an edit, we can prove a result here.
 				//
-				if (lcs.IsEmpty()) {
+				if (lcs.IsEmpty) {
 					// An empty edit indicates there is nothing in common.
 					// Replace the entire region.
 					//
@@ -166,7 +166,7 @@ public class HistogramDiff : LowLevelDiffAlgorithm {
 				edits.Add(r);
 				break;
 			case 2 /* REPLACE */:
-				if (r.GetLengthA() == 1 && r.GetLengthB() == 1) {
+				if (r.LengthA == 1 && r.LengthB == 1) {
 					edits.Add(r);
 				}
 				else {

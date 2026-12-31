@@ -15,15 +15,15 @@ using Sharpen;
  * Active network client of {@link org.eclipse.jgit.transport.Daemon}.
  */
 public class DaemonClient {
-	private readonly Daemon daemon;
+	private readonly global::NGit.Transport.Daemon daemon;
 
 	private InetAddress peer;
 
-	private InputStream rawIn;
+	private global::Sharpen.InputStream rawIn;
 
-	private OutputStream rawOut;
+	private global::Sharpen.OutputStream rawOut;
 
-	internal DaemonClient(Daemon d) {
+	internal DaemonClient(global::NGit.Transport.Daemon d) {
 		daemon = d;
 	}
 
@@ -36,42 +36,34 @@ public class DaemonClient {
 	 *
 	 * @return the daemon which spawned this client.
 	 */
-	public virtual Daemon GetDaemon() {
-		return daemon;
-	}
+	public virtual global::NGit.Transport.Daemon Daemon => daemon;
 
 	/*
 	 * Get Internet address of the remote client.
 	 *
 	 * @return Internet address of the remote client.
 	 */
-	public virtual InetAddress GetRemoteAddress() {
-		return peer;
-	}
+	public virtual InetAddress RemoteAddress => peer;
 
 	/*
 	 * Get input stream to read from the connected client.
 	 *
 	 * @return input stream to read from the connected client.
 	 */
-	public virtual InputStream GetInputStream() {
-		return rawIn;
-	}
+	public virtual global::Sharpen.InputStream InputStream => rawIn;
 
 	/*
 	 * Get output stream to send data to the connected client.
 	 *
 	 * @return output stream to send data to the connected client.
 	 */
-	public virtual OutputStream GetOutputStream() {
-		return rawOut;
-	}
+	public virtual global::Sharpen.OutputStream OutputStream => rawOut;
 
 	internal virtual void Execute(Socket sock) {
 		rawIn = new BufferedInputStream(sock.GetInputStream());
 		rawOut = new BufferedOutputStream(sock.GetOutputStream());
-		if (0 < daemon.GetTimeout()) {
-			sock.SetSoTimeout(daemon.GetTimeout() * 1000);
+		if (0 < daemon.Timeout) {
+			sock.SetSoTimeout(daemon.Timeout * 1000);
 		}
 		string cmd = (new PacketLineIn(rawIn)).ReadStringRaw();
 		Collection<string> extraParameters = null;
@@ -89,7 +81,7 @@ public class DaemonClient {
 			//
 			cmd = cmd.SubstringTo(0, nul);
 		}
-		DaemonService srv = GetDaemon().MatchService(cmd);
+		DaemonService srv = Daemon.MatchService(cmd);
 		if (srv == null) {
 			return;
 		}

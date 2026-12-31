@@ -97,7 +97,7 @@ public sealed class AbbrevConfig {
 	 *         packed objects in a repository
 	 */
 	private static AbbrevConfig Auto(Repository repo) {
-		long count = repo.GetObjectDatabase().GetApproximateObjectCount();
+		long count = repo.ObjectDatabase.ApproximateObjectCount;
 		if (count == -1) {
 			return new AbbrevConfig(Constants.OBJECT_ID_ABBREV_STRING_LENGTH);
 		}

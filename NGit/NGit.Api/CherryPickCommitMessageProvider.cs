@@ -25,7 +25,7 @@ public interface CherryPickCommitMessageProvider {
 	/*
 	 * This provider returns the original commit message
 	 */
-	public static readonly CherryPickCommitMessageProvider ORIGINAL = new CherryPickCommitMessageProviderLambda((a0_) => a0_.GetFullMessage());
+	public static readonly CherryPickCommitMessageProvider ORIGINAL = new CherryPickCommitMessageProviderLambda((a0_) => a0_.FullMessage);
 
 	/*
 	 * This provider returns the original commit message with original commit
@@ -42,7 +42,7 @@ public interface CherryPickCommitMessageProvider {
 	 * "https://git-scm.com/docs/git-cherry-pick#_options">https://git-scm.com/docs/git-cherry-pick#_options</a>)
 	 */
 	public static readonly CherryPickCommitMessageProvider ORIGINAL_WITH_REFERENCE = new CherryPickCommitMessageProviderLambda((srcCommit) => {
-		string fullMessage = srcCommit.GetFullMessage();
+		string fullMessage = srcCommit.FullMessage;
 		// Don't add extra new line after footer (aka trailer)
 		// https://stackoverflow.com/questions/70007405/git-log-exclude-cherry-pick-messages-for-trailers
 		// https://lore.kernel.org/git/7vmx136cdc.fsf@alter.siamese.dyndns.org
@@ -60,9 +60,9 @@ public interface CherryPickCommitMessageProvider {
 	string GetCherryPickedCommitMessage(RevCommit srcCommit);
 
 	private static bool MessageEndsWithFooter(RevCommit srcCommit) {
-		byte[] rawBuffer = srcCommit.GetRawBuffer();
-		List<FooterLine> footers = srcCommit.GetFooterLines();
-		int maxFooterEnd = footers.Stream().MapToInt(new ToIntFunctionLambda<FooterLine>((a0_) => a0_.GetEndOffset())).Max().OrElse(-1);
+		byte[] rawBuffer = srcCommit.RawBuffer;
+		List<FooterLine> footers = srcCommit.FooterLines;
+		int maxFooterEnd = footers.Stream().MapToInt(new ToIntFunctionLambda<FooterLine>((a0_) => a0_.EndOffset)).Max().OrElse(-1);
 		return rawBuffer.Length == maxFooterEnd;
 	}
 }

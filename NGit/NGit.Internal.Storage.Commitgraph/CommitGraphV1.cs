@@ -36,7 +36,7 @@ internal class CommitGraphV1 : CommitGraph {
 	}
 
 	public virtual CommitGraph.CommitData GetCommitData(int graphPos) {
-		if (graphPos < 0 || graphPos >= GetCommitCnt()) {
+		if (graphPos < 0 || graphPos >= CommitCnt) {
 			return null;
 		}
 		return commitData.GetCommitData(graphPos);
@@ -50,7 +50,5 @@ internal class CommitGraphV1 : CommitGraph {
 		return cpfData.GetChangedPathFilter(graphPos);
 	}
 
-	public virtual long GetCommitCnt() {
-		return idx.GetCommitCnt();
-	}
+	public virtual long CommitCnt => idx.CommitCnt;
 }

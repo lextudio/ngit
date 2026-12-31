@@ -34,7 +34,7 @@ public class DirCacheEditor : BaseDirCacheEditor {
 	private static readonly Comparator<DirCacheEditor.PathEdit> EDIT_CMP = new ComparatorLambda<DirCacheEditor.PathEdit>((o1, o2) => {
 		byte[] a = o1.path;
 		byte[] b = o2.path;
-		return DirCache.Cmp(a, a.Length, b, b.Length);
+		return global::NGit.Dircache.DirCache.Cmp(a, a.Length, b, b.Length);
 	});
 
 	private readonly List<DirCacheEditor.PathEdit> edits;
@@ -50,7 +50,7 @@ public class DirCacheEditor : BaseDirCacheEditor {
 	 *            estimated number of entries the editor will have upon
 	 *            completion. This sizes the initial entry table.
 	 */
-	protected internal DirCacheEditor(DirCache dc, int ecnt) : base(dc, ecnt) {
+	protected internal DirCacheEditor(global::NGit.Dircache.DirCache dc, int ecnt) : base(dc, ecnt) {
 		edits = new ArrayList<DirCacheEditor.PathEdit>();
 	}
 
@@ -88,7 +88,7 @@ public class DirCacheEditor : BaseDirCacheEditor {
 	private void ApplyEdits() {
 		Collections.Sort<DirCacheEditor.PathEdit>(edits, EDIT_CMP);
 		editIdx = 0;
-		int maxIdx = cache.GetEntryCount();
+		int maxIdx = cache.EntryCount;
 		int lastIdx = 0;
 		while (editIdx < edits.Size()) {
 			DirCacheEditor.PathEdit e = edits.Get(editIdx++);
@@ -112,8 +112,8 @@ public class DirCacheEditor : BaseDirCacheEditor {
 			if (missing) {
 				DirCacheEntry ent = new DirCacheEntry(e.path);
 				e.Apply(ent);
-				if (ent.GetRawMode() == 0) {
-					throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().fileModeNotSetForPath, ent.GetPathString()));
+				if (ent.RawMode == 0) {
+					throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().fileModeNotSetForPath, ent.PathString));
 				}
 				lastIdx = e.replace ? DeleteOverlappingSubtree(ent, eIdx) : eIdx;
 				FastAdd(ent);
@@ -129,7 +129,7 @@ public class DirCacheEditor : BaseDirCacheEditor {
 					for (int i = eIdx; i < lastIdx; i++) {
 						DirCacheEntry ent = cache.GetEntry(i);
 						e.Apply(ent);
-						if (ent.GetStage() == DirCacheEntry.STAGE_0) {
+						if (ent.Stage == DirCacheEntry.STAGE_0) {
 							FastAdd(ent);
 							n = 0;
 							break;
@@ -177,7 +177,7 @@ public class DirCacheEditor : BaseDirCacheEditor {
 				break;
 			}
 		}
-		int maxEnt = cache.GetEntryCount();
+		int maxEnt = cache.EntryCount;
 		if (eIdx >= maxEnt) {
 			return maxEnt;
 		}
@@ -201,12 +201,12 @@ public class DirCacheEditor : BaseDirCacheEditor {
 		int high = entryCnt;
 		while (low < high) {
 			int mid = (low + high) >>> 1;
-			int cmp = DirCache.Cmp(p, pLen, entries[mid]);
+			int cmp = global::NGit.Dircache.DirCache.Cmp(p, pLen, entries[mid]);
 			if (cmp < 0) {
 				high = mid;
 			}
 			else if (cmp == 0) {
-				while (mid > 0 && DirCache.Cmp(p, pLen, entries[mid - 1]) == 0) {
+				while (mid > 0 && global::NGit.Dircache.DirCache.Cmp(p, pLen, entries[mid - 1]) == 0) {
 					mid--;
 				}
 				return mid;

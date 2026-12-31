@@ -56,36 +56,28 @@ public class CacheRegion : Comparable<CacheRegion> {
 	 *
 	 * @return first line of this region.
 	 */
-	public virtual int GetStart() {
-		return start;
-	}
+	public virtual int Start => start;
 
 	/*
 	 * One after last line in this region (or: last line non-inclusive)
 	 *
 	 * @return one after last line in this region.
 	 */
-	public virtual int GetEnd() {
-		return end;
-	}
+	public virtual int End => end;
 
 	/*
 	 * Path of the file this region belongs to
 	 *
 	 * @return path in the repo/commit
 	 */
-	public virtual string GetSourcePath() {
-		return sourcePath;
-	}
+	public virtual string SourcePath => sourcePath;
 
 	/*
 	 * Commit this region belongs to
 	 *
 	 * @return commit for this region
 	 */
-	public virtual ObjectId GetSourceCommit() {
-		return sourceCommit;
-	}
+	public virtual ObjectId SourceCommit => sourceCommit;
 
 	public virtual int CompareTo(CacheRegion o) {
 		return start - o.start;

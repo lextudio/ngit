@@ -44,7 +44,7 @@ public class DirCacheBuilder : BaseDirCacheEditor {
 	 *            estimated number of entries the builder will have upon
 	 *            completion. This sizes the initial entry table.
 	 */
-	protected internal DirCacheBuilder(DirCache dc, int ecnt) : base(dc, ecnt) {
+	protected internal DirCacheBuilder(global::NGit.Dircache.DirCache dc, int ecnt) : base(dc, ecnt) {
 	}
 
 	/*
@@ -63,8 +63,8 @@ public class DirCacheBuilder : BaseDirCacheEditor {
 	 *             If the FileMode of the entry was not set by the caller.
 	 */
 	public virtual void Add(DirCacheEntry newEntry) {
-		if (newEntry.GetRawMode() == 0) {
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().fileModeNotSetForPath, newEntry.GetPathString()));
+		if (newEntry.RawMode == 0) {
+			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().fileModeNotSetForPath, newEntry.PathString));
 		}
 		BeforeAdd(newEntry);
 		FastAdd(newEntry);
@@ -154,7 +154,7 @@ public class DirCacheBuilder : BaseDirCacheEditor {
 	}
 
 	private static bool IsTree(CanonicalTreeParser p) {
-		return (p.GetEntryRawMode() & FileMode.TYPE_MASK) == FileMode.TYPE_TREE;
+		return (p.EntryRawMode & FileMode.TYPE_MASK) == FileMode.TYPE_TREE;
 	}
 
 	private static CanonicalTreeParser EnterTree(CanonicalTreeParser p, ObjectReader reader) {
@@ -163,12 +163,12 @@ public class DirCacheBuilder : BaseDirCacheEditor {
 	}
 
 	private static DirCacheEntry ToEntry(int stage, CanonicalTreeParser i) {
-		byte[] buf = i.GetEntryPathBuffer();
-		int len = i.GetEntryPathLength();
+		byte[] buf = i.EntryPathBuffer;
+		int len = i.EntryPathLength;
 		byte[] path = new byte[len];
 		JavaSystem.Arraycopy(buf, 0, path, 0, len);
 		DirCacheEntry e = new DirCacheEntry(path, stage);
-		e.SetFileMode(i.GetEntryRawMode());
+		e.SetFileMode(i.EntryRawMode);
 		e.SetObjectIdFromRaw(i.IdBuffer(), i.IdOffset());
 		return e;
 	}
@@ -183,7 +183,7 @@ public class DirCacheBuilder : BaseDirCacheEditor {
 	private void BeforeAdd(DirCacheEntry newEntry) {
 		if (sorted && entryCnt > 0) {
 			DirCacheEntry lastEntry = entries[entryCnt - 1];
-			int cr = DirCache.Cmp(lastEntry, newEntry);
+			int cr = global::NGit.Dircache.DirCache.Cmp(lastEntry, newEntry);
 			if (cr > 0) {
 				// The new entry sorts before the old entry; we are
 				// no longer sorted correctly. We'll need to redo
@@ -195,8 +195,8 @@ public class DirCacheBuilder : BaseDirCacheEditor {
 				// Same file path; we can only insert this if the
 				// stages won't be violated.
 				//
-				int peStage = lastEntry.GetStage();
-				int dceStage = newEntry.GetStage();
+				int peStage = lastEntry.Stage;
+				int dceStage = newEntry.Stage;
 				if (peStage == dceStage) {
 					throw Bad(newEntry, JGitText.Get().duplicateStagesNotAllowed);
 				}
@@ -211,17 +211,17 @@ public class DirCacheBuilder : BaseDirCacheEditor {
 	}
 
 	private void Resort() {
-		Arrays.Sort<DirCacheEntry>(entries, 0, entryCnt, DirCache.ENT_CMP);
+		Arrays.Sort<DirCacheEntry>(entries, 0, entryCnt, global::NGit.Dircache.DirCache.ENT_CMP);
 		for (int entryIdx = 1; entryIdx < entryCnt; entryIdx++) {
 			DirCacheEntry pe = entries[entryIdx - 1];
 			DirCacheEntry ce = entries[entryIdx];
-			int cr = DirCache.Cmp(pe, ce);
+			int cr = global::NGit.Dircache.DirCache.Cmp(pe, ce);
 			if (cr == 0) {
 				// Same file path; we can only allow this if the stages
 				// are 1-3 and no 0 exists.
 				//
-				int peStage = pe.GetStage();
-				int ceStage = ce.GetStage();
+				int peStage = pe.Stage;
+				int ceStage = ce.Stage;
 				if (peStage == ceStage) {
 					throw Bad(ce, JGitText.Get().duplicateStagesNotAllowed);
 				}
@@ -234,6 +234,6 @@ public class DirCacheBuilder : BaseDirCacheEditor {
 	}
 
 	private static System.InvalidOperationException Bad(DirCacheEntry a, string msg) {
-		return new System.InvalidOperationException(Strings.Format("%s: %d %s", msg, Integer.ValueOf(a.GetStage()), a.GetPathString()));
+		return new System.InvalidOperationException(Strings.Format("%s: %d %s", msg, Integer.ValueOf(a.Stage), a.PathString));
 	}
 }

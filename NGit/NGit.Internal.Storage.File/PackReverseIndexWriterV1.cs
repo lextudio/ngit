@@ -52,7 +52,7 @@ internal sealed class PackReverseIndexWriterV1 : PackReverseIndexWriter {
 		}
 
 		internal long GetOffset(int indexPosition) {
-			return objectsByIndexPos.Get(indexPosition).GetOffset();
+			return objectsByIndexPos.Get(indexPosition).Offset;
 		}
 	}
 }

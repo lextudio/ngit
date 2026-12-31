@@ -76,7 +76,7 @@ public abstract class CredentialsProvider {
 	 *
 	 * @return {@code true} if the provider is interactive with the end-user.
 	 */
-	public abstract bool IsInteractive();
+	public abstract bool IsInteractive { get; }
 
 	/*
 	 * Check if the provider can supply the necessary

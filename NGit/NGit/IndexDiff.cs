@@ -108,9 +108,7 @@ public class IndexDiff {
 			this.stageMask = stageMask;
 		}
 
-		internal virtual int GetStageMask() {
-			return stageMask;
-		}
+		internal virtual int StageMask => stageMask;
 
 		/*
 		 * Whether there is a "base" stage entry
@@ -197,7 +195,7 @@ public class IndexDiff {
 				if (count <= total) {
 					monitor.Update(stepSize);
 				}
-				if (monitor.IsCancelled()) {
+				if (monitor.IsCancelled) {
 					throw StopWalkException.INSTANCE;
 				}
 			}
@@ -455,7 +453,7 @@ public class IndexDiff {
 		using (TreeWalk treeWalk = new TreeWalk(repository))
 		{
 			treeWalk.SetOperationType(TreeWalk.OperationType.CHECKIN_OP);
-			treeWalk.SetRecursive(true);
+			treeWalk.IsRecursive = true;
 			// add the trees (tree, dirchache, workdir)
 			if (tree != null) {
 				treeWalk.AddTree(tree);
@@ -471,7 +469,7 @@ public class IndexDiff {
 				// Get the maximum size of the work tree and index
 				// and add some (quite arbitrary)
 				if (estIndexSize == 0) {
-					estIndexSize = dirCache.GetEntryCount();
+					estIndexSize = dirCache.EntryCount;
 				}
 				int total = JavaMath.Max(estIndexSize * 10 / 9, estWorkTreeSize * 10 / 9);
 				monitor.BeginTask(title, total);
@@ -483,18 +481,18 @@ public class IndexDiff {
 			filters.Add(new SkipWorkTreeFilter(INDEX));
 			indexDiffFilter = new IndexDiffFilter(INDEX, WORKDIR);
 			filters.Add(indexDiffFilter);
-			treeWalk.SetFilter(AndTreeFilter.Create(filters));
+			treeWalk.Filter = AndTreeFilter.Create(filters);
 			fileModes.Clear();
 			while (treeWalk.Next()) {
 				AbstractTreeIterator treeIterator = treeWalk.GetTree<AbstractTreeIterator>(TREE, typeof(AbstractTreeIterator));
 				DirCacheIterator dirCacheIterator = treeWalk.GetTree<DirCacheIterator>(INDEX, typeof(DirCacheIterator));
 				WorkingTreeIterator workingTreeIterator = treeWalk.GetTree<WorkingTreeIterator>(WORKDIR, typeof(WorkingTreeIterator));
 				if (dirCacheIterator != null) {
-					DirCacheEntry dirCacheEntry = dirCacheIterator.GetDirCacheEntry();
+					DirCacheEntry dirCacheEntry = dirCacheIterator.DirCacheEntry;
 					if (dirCacheEntry != null) {
-						int stage = dirCacheEntry.GetStage();
+						int stage = dirCacheEntry.Stage;
 						if (stage > 0) {
-							string path = treeWalk.GetPathString();
+							string path = treeWalk.PathString;
 							AddConflict(path, stage);
 							continue;
 						}
@@ -502,20 +500,20 @@ public class IndexDiff {
 				}
 				if (treeIterator != null) {
 					if (dirCacheIterator != null) {
-						if (!treeIterator.IdEqual(dirCacheIterator) || treeIterator.GetEntryRawMode() != dirCacheIterator.GetEntryRawMode()) {
+						if (!treeIterator.IdEqual(dirCacheIterator) || treeIterator.EntryRawMode != dirCacheIterator.EntryRawMode) {
 							// in repo, in index, content diff => changed
 							if (!IsEntryGitLink(treeIterator) || !IsEntryGitLink(dirCacheIterator) || ignoreSubmoduleMode != SubmoduleWalk.IgnoreSubmoduleMode.ALL) {
-								changed.Add(treeWalk.GetPathString());
+								changed.Add(treeWalk.PathString);
 							}
 						}
 					}
 					else {
 						// in repo, not in index => removed
 						if (!IsEntryGitLink(treeIterator) || ignoreSubmoduleMode != SubmoduleWalk.IgnoreSubmoduleMode.ALL) {
-							removed.Add(treeWalk.GetPathString());
+							removed.Add(treeWalk.PathString);
 						}
 						if (workingTreeIterator != null) {
-							untracked.Add(treeWalk.GetPathString());
+							untracked.Add(treeWalk.PathString);
 						}
 					}
 				}
@@ -523,13 +521,13 @@ public class IndexDiff {
 					if (dirCacheIterator != null) {
 						// not in repo, in index => added
 						if (!IsEntryGitLink(dirCacheIterator) || ignoreSubmoduleMode != SubmoduleWalk.IgnoreSubmoduleMode.ALL) {
-							added.Add(treeWalk.GetPathString());
+							added.Add(treeWalk.PathString);
 						}
 					}
 					else {
 						// not in repo, not in index => untracked
 						if (workingTreeIterator != null && !workingTreeIterator.IsEntryIgnored()) {
-							untracked.Add(treeWalk.GetPathString());
+							untracked.Add(treeWalk.PathString);
 						}
 					}
 				}
@@ -538,7 +536,7 @@ public class IndexDiff {
 						// in index, not in workdir => missing
 						bool isGitLink = IsEntryGitLink(dirCacheIterator);
 						if (!isGitLink || ignoreSubmoduleMode != SubmoduleWalk.IgnoreSubmoduleMode.ALL) {
-							string path = treeWalk.GetPathString();
+							string path = treeWalk.PathString;
 							missing.Add(path);
 							if (isGitLink) {
 								missingSubmodules.Add(path);
@@ -546,17 +544,17 @@ public class IndexDiff {
 						}
 					}
 					else {
-						if (workingTreeIterator.IsModified(dirCacheIterator.GetDirCacheEntry(), true, treeWalk.GetObjectReader())) {
+						if (workingTreeIterator.IsModified(dirCacheIterator.DirCacheEntry, true, treeWalk.ObjectReader)) {
 							// in index, in workdir, content differs => modified
 							if (!IsEntryGitLink(dirCacheIterator) || !IsEntryGitLink(workingTreeIterator) || (ignoreSubmoduleMode != SubmoduleWalk.IgnoreSubmoduleMode.ALL && ignoreSubmoduleMode != SubmoduleWalk.IgnoreSubmoduleMode.DIRTY)) {
-								modified.Add(treeWalk.GetPathString());
+								modified.Add(treeWalk.PathString);
 							}
 						}
 					}
 				}
-				string path_1 = treeWalk.GetPathString();
+				string path_1 = treeWalk.PathString;
 				if (path_1 != null) {
-					for (int i = 0; i < treeWalk.GetTreeCount(); i++) {
+					for (int i = 0; i < treeWalk.TreeCount; i++) {
 						RecordFileMode(path_1, treeWalk.GetFileMode(i));
 					}
 				}
@@ -581,26 +579,26 @@ public class IndexDiff {
 						}
 					}
 					catch (ConfigInvalidException e) {
-						throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().invalidIgnoreParamSubmodule, smw.GetPath()), e);
+						throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().invalidIgnoreParamSubmodule, smw.Path), e);
 					}
-					using (Repository subRepo = smw.GetRepository())
+					using (Repository subRepo = smw.Repository)
 					{
-						string subRepoPath = smw.GetPath();
+						string subRepoPath = smw.Path;
 						if (subRepo != null) {
 							ObjectId subHead = subRepo.Resolve("HEAD");
 							//$NON-NLS-1$
-							if (subHead != null && !subHead.Equals(smw.GetObjectId())) {
+							if (subHead != null && !subHead.Equals(smw.ObjectId)) {
 								modified.Add(subRepoPath);
 								RecordFileMode(subRepoPath, FileMode.GITLINK);
 							}
 							else if (localIgnoreSubmoduleMode != SubmoduleWalk.IgnoreSubmoduleMode.DIRTY) {
-								IndexDiff smid = submoduleIndexDiffs.Get(smw.GetPath());
+								IndexDiff smid = submoduleIndexDiffs.Get(smw.Path);
 								if (smid == null) {
-									smid = new IndexDiff(subRepo, smw.GetObjectId(), wTreeIt.GetWorkingTreeIterator(subRepo));
+									smid = new IndexDiff(subRepo, smw.ObjectId, wTreeIt.GetWorkingTreeIterator(subRepo));
 									submoduleIndexDiffs.Put(subRepoPath, smid);
 								}
 								if (smid.Diff(factory)) {
-									if (localIgnoreSubmoduleMode == SubmoduleWalk.IgnoreSubmoduleMode.UNTRACKED && smid.GetAdded().IsEmpty() && smid.GetChanged().IsEmpty() && smid.GetConflicting().IsEmpty() && smid.GetMissing().IsEmpty() && smid.GetModified().IsEmpty() && smid.GetRemoved().IsEmpty()) {
+									if (localIgnoreSubmoduleMode == SubmoduleWalk.IgnoreSubmoduleMode.UNTRACKED && smid.Added.IsEmpty() && smid.Changed.IsEmpty() && smid.Conflicting.IsEmpty() && smid.Missing.IsEmpty() && smid.Modified.IsEmpty() && smid.Removed.IsEmpty()) {
 										continue;
 									}
 									modified.Add(subRepoPath);
@@ -612,7 +610,7 @@ public class IndexDiff {
 							// If the directory is there and empty but the
 							// submodule repository in .git/modules doesn't
 							// exist yet it isn't "missing".
-							File gitDir = new File(new File(repository.GetCommonDirectory(), Constants.MODULES), subRepoPath);
+							File gitDir = new File(new File(repository.CommonDirectory, Constants.MODULES), subRepoPath);
 							if (!gitDir.IsDirectory()) {
 								File dir = SubmoduleWalk.GetSubmoduleDirectory(repository, subRepoPath);
 								if (dir.IsDirectory() && !HasFiles(dir)) {
@@ -628,7 +626,7 @@ public class IndexDiff {
 		if (monitor != null) {
 			monitor.EndTask();
 		}
-		ignored = indexDiffFilter.GetIgnoredPaths();
+		ignored = indexDiffFilter.IgnoredPaths;
 		if (added.IsEmpty() && changed.IsEmpty() && removed.IsEmpty() && missing.IsEmpty() && modified.IsEmpty() && untracked.IsEmpty()) {
 			return false;
 		}
@@ -662,14 +660,14 @@ public class IndexDiff {
 	}
 
 	private bool IsEntryGitLink(AbstractTreeIterator ti) {
-		return ((ti != null) && (ti.GetEntryRawMode() == FileMode.GITLINK.GetBits()));
+		return ((ti != null) && (ti.EntryRawMode == FileMode.GITLINK.Bits));
 	}
 
 	private void AddConflict(string path, int stage) {
 		IndexDiff.StageState existingStageStates = conflicts.Get(path);
 		byte stageMask = 0;
 		if (existingStageStates != null) {
-			stageMask |= (byte)existingStageStates.GetStageMask();
+			stageMask |= (byte)existingStageStates.StageMask;
 		}
 		// stage 1 (base) should be shifted 0 times
 		int shifts = stage - 1;
@@ -683,54 +681,42 @@ public class IndexDiff {
 	 *
 	 * @return list of files added to the index, not in the tree
 	 */
-	public virtual Set<string> GetAdded() {
-		return added;
-	}
+	public virtual Set<string> Added => added;
 
 	/*
 	 * Get list of files changed from tree to index
 	 *
 	 * @return list of files changed from tree to index
 	 */
-	public virtual Set<string> GetChanged() {
-		return changed;
-	}
+	public virtual Set<string> Changed => changed;
 
 	/*
 	 * Get list of files removed from index, but in tree
 	 *
 	 * @return list of files removed from index, but in tree
 	 */
-	public virtual Set<string> GetRemoved() {
-		return removed;
-	}
+	public virtual Set<string> Removed => removed;
 
 	/*
 	 * Get list of files in index, but not filesystem
 	 *
 	 * @return list of files in index, but not filesystem
 	 */
-	public virtual Set<string> GetMissing() {
-		return missing;
-	}
+	public virtual Set<string> Missing => missing;
 
 	/*
 	 * Get list of files modified on disk relative to the index
 	 *
 	 * @return list of files modified on disk relative to the index
 	 */
-	public virtual Set<string> GetModified() {
-		return modified;
-	}
+	public virtual Set<string> Modified => modified;
 
 	/*
 	 * Get list of files that are not ignored, and not in the index.
 	 *
 	 * @return list of files that are not ignored, and not in the index.
 	 */
-	public virtual Set<string> GetUntracked() {
-		return untracked;
-	}
+	public virtual Set<string> Untracked => untracked;
 
 	/*
 	 * Get list of files that are in conflict, corresponds to the keys of
@@ -739,9 +725,7 @@ public class IndexDiff {
 	 * @return list of files that are in conflict, corresponds to the keys of
 	 *         {@link #getConflictingStageStates()}
 	 */
-	public virtual Set<string> GetConflicting() {
-		return conflicts.KeySet();
-	}
+	public virtual Set<string> Conflicting => conflicts.KeySet();
 
 	/*
 	 * Get the map from each path of {@link #getConflicting()} to its
@@ -751,9 +735,7 @@ public class IndexDiff {
 	 *         corresponding {@link org.eclipse.jgit.lib.IndexDiff.StageState}
 	 * @since 3.0
 	 */
-	public virtual Map<string, IndexDiff.StageState> GetConflictingStageStates() {
-		return conflicts;
-	}
+	public virtual Map<string, IndexDiff.StageState> ConflictingStageStates => conflicts;
 
 	/*
 	 * The method returns the list of ignored files and folders. Only the root
@@ -764,26 +746,26 @@ public class IndexDiff {
 	 *
 	 * @return list of files / folders that are ignored
 	 */
-	public virtual Set<string> GetIgnoredNotInIndex() {
-		return ignored;
-	}
+	public virtual Set<string> IgnoredNotInIndex => ignored;
 
 	/*
 	 * Get list of files with the flag assume-unchanged
 	 *
 	 * @return list of files with the flag assume-unchanged
 	 */
-	public virtual Set<string> GetAssumeUnchanged() {
-		if (assumeUnchanged == null) {
-			HashSet<string> unchanged = new HashSet<string>();
-			for (int i = 0; i < dirCache.GetEntryCount(); i++) {
-				if (dirCache.GetEntry(i).IsAssumeValid()) {
-					unchanged.Add(dirCache.GetEntry(i).GetPathString());
+	public virtual Set<string> AssumeUnchanged {
+		get {
+			if (assumeUnchanged == null) {
+				HashSet<string> unchanged = new HashSet<string>();
+				for (int i = 0; i < dirCache.EntryCount; i++) {
+					if (dirCache.GetEntry(i).IsAssumeValid) {
+						unchanged.Add(dirCache.GetEntry(i).PathString);
+					}
 				}
+				assumeUnchanged = unchanged;
 			}
-			assumeUnchanged = unchanged;
+			return assumeUnchanged;
 		}
-		return assumeUnchanged;
 	}
 
 	/*
@@ -791,9 +773,7 @@ public class IndexDiff {
 	 *
 	 * @return list of folders containing only untracked files/folders
 	 */
-	public virtual Set<string> GetUntrackedFolders() {
-		return ((indexDiffFilter == null) ? Collections.EmptySet<string>() : new HashSet<string>(indexDiffFilter.GetUntrackedFolders()));
-	}
+	public virtual Set<string> UntrackedFolders => ((indexDiffFilter == null) ? Collections.EmptySet<string>() : new HashSet<string>(indexDiffFilter.UntrackedFolders));
 
 	/*
 	 * Get the file mode of the given path in the index
@@ -803,7 +783,7 @@ public class IndexDiff {
 	 */
 	public virtual FileMode GetIndexMode(string path) {
 		DirCacheEntry entry = dirCache.GetEntry(path);
-		return entry != null ? entry.GetFileMode() : FileMode.MISSING;
+		return entry != null ? entry.FileMode : FileMode.MISSING;
 	}
 
 	/*

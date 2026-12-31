@@ -18,9 +18,7 @@ using Constants = NGit.Constants;
 using Hooks = NGit.Hooks.Hooks;
 using JGitText = NGit.Internal.JGitText;
 using NotSupportedException = NGit.Errors.NotSupportedException;
-using ObjectChecker = NGit.ObjectChecker;
 using ObjectId = NGit.ObjectId;
-using PackConfig = NGit.Storage.Pack.PackConfig;
 using PrePushHook = NGit.Hooks.PrePushHook;
 using ProgressMonitor = NGit.ProgressMonitor;
 using Ref = NGit.Ref;
@@ -367,9 +365,9 @@ public abstract class Transport : AutoCloseable {
 	public static Transport Open(Repository local, RemoteConfig cfg, Transport.Operation op) {
 		List<URIish> uris = GetURIs(cfg, op);
 		if (uris.IsEmpty()) {
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().remoteConfigHasNoURIAssociated, cfg.GetName()));
+			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().remoteConfigHasNoURIAssociated, cfg.Name));
 		}
-		Transport tn = Open(local, uris.Get(0), cfg.GetName());
+		Transport tn = Open(local, uris.Get(0), cfg.Name);
 		tn.ApplyConfig(cfg);
 		return tn;
 	}
@@ -418,7 +416,7 @@ public abstract class Transport : AutoCloseable {
 		List<URIish> uris = GetURIs(cfg, op);
 		List<Transport> transports = new ArrayList<Transport>(uris.Size());
 		foreach (URIish uri in uris) {
-			Transport tn = Open(local, uri, cfg.GetName());
+			Transport tn = Open(local, uri, cfg.Name);
 			tn.ApplyConfig(cfg);
 			transports.Add(tn);
 		}
@@ -428,12 +426,12 @@ public abstract class Transport : AutoCloseable {
 	private static List<URIish> GetURIs(RemoteConfig cfg, Transport.Operation op) {
 		switch (op.Ordinal()) {
 		case 0 /* FETCH */:
-			return cfg.GetURIs();
+			return cfg.URIs;
 		case 1 /* PUSH */:
 			{
-				List<URIish> uris = cfg.GetPushURIs();
+				List<URIish> uris = cfg.PushURIs;
 				if (uris.IsEmpty()) {
-					uris = cfg.GetURIs();
+					uris = cfg.URIs;
 				}
 				return uris;
 			}
@@ -443,7 +441,7 @@ public abstract class Transport : AutoCloseable {
 	}
 
 	private static bool DoesNotExist(RemoteConfig cfg) {
-		return cfg.GetURIs().IsEmpty() && cfg.GetPushURIs().IsEmpty();
+		return cfg.URIs.IsEmpty() && cfg.PushURIs.IsEmpty();
 	}
 
 	/*
@@ -555,16 +553,16 @@ public abstract class Transport : AutoCloseable {
 		List<RemoteRefUpdate> result = new ArrayList<RemoteRefUpdate>();
 		Collection<RefSpec> procRefs = ExpandPushWildcardsFor(db, specs);
 		foreach (RefSpec spec in procRefs) {
-			if (spec.IsMatching()) {
-				result.Add(new RemoteRefUpdate(db, spec.IsForceUpdate(), fetchSpecs));
+			if (spec.IsMatching) {
+				result.Add(new RemoteRefUpdate(db, spec.IsForceUpdate, fetchSpecs));
 				continue;
 			}
-			string srcSpec = spec.GetSource();
+			string srcSpec = spec.Source;
 			Ref srcRef = db.FindRef(srcSpec);
 			if (srcRef != null) {
-				srcSpec = srcRef.GetName();
+				srcSpec = srcRef.Name;
 			}
-			string destSpec = spec.GetDestination();
+			string destSpec = spec.Destination;
 			if (destSpec == null) {
 				// No destination (no-colon in ref-spec), DWIMery assumes src
 				//
@@ -575,14 +573,14 @@ public abstract class Transport : AutoCloseable {
 				// "refs/heads/foo:master", DWIMery assumes master is also
 				// under "refs/heads/".
 				//
-				string n = srcRef.GetName();
+				string n = srcRef.Name;
 				int kindEnd = n.IndexOfOrdinal('/', Constants.R_REFS.Length);
 				destSpec = n.SubstringTo(0, kindEnd + 1) + destSpec;
 			}
-			bool forceUpdate = spec.IsForceUpdate();
+			bool forceUpdate = spec.IsForceUpdate;
 			string localName = FindTrackingRefName(destSpec, fetchSpecs);
 			RefLeaseSpec leaseSpec = leases.Get(destSpec);
-			ObjectId expected = leaseSpec == null ? null : db.Resolve(leaseSpec.GetExpected());
+			ObjectId expected = leaseSpec == null ? null : db.Resolve(leaseSpec.Expected);
 			RemoteRefUpdate rru = new RemoteRefUpdate(db, srcSpec, destSpec, forceUpdate, localName, expected);
 			result.Add(rru);
 		}
@@ -619,9 +617,9 @@ public abstract class Transport : AutoCloseable {
 		Collection<RefSpec> procRefs = new LinkedHashSet<RefSpec>();
 		List<Ref> localRefs = null;
 		foreach (RefSpec spec in specs) {
-			if (!spec.IsMatching() && spec.IsWildcard()) {
+			if (!spec.IsMatching && spec.IsWildcard()) {
 				if (localRefs == null) {
-					localRefs = db.GetRefDatabase().GetRefs();
+					localRefs = db.RefDatabase.GetRefs();
 				}
 				foreach (Ref localRef in localRefs) {
 					if (spec.MatchSource(localRef)) {
@@ -641,9 +639,9 @@ public abstract class Transport : AutoCloseable {
 		foreach (RefSpec fetchSpec in fetchSpecs) {
 			if (fetchSpec.MatchSource(remoteName)) {
 				if (fetchSpec.IsWildcard()) {
-					return fetchSpec.ExpandFromSource(remoteName).GetDestination();
+					return fetchSpec.ExpandFromSource(remoteName).Destination;
 				}
-				return fetchSpec.GetDestination();
+				return fetchSpec.Destination;
 			}
 		}
 		return null;
@@ -701,7 +699,7 @@ public abstract class Transport : AutoCloseable {
 	 * tracking branches for. If we do not track the source repository, we most
 	 * likely do not care about any tags it publishes.
 	 */
-	private TagOpt tagopt = TagOpt.NO_TAGS;
+	private global::NGit.Transport.TagOpt tagopt = global::NGit.Transport.TagOpt.NO_TAGS;
 
 	/* Should fetch request thin-pack if remote repository can produce it. */
 	private bool fetchThin = DEFAULT_FETCH_THIN;
@@ -725,21 +723,21 @@ public abstract class Transport : AutoCloseable {
 	private bool dryRun;
 
 	/* Should an incoming (fetch) transfer validate objects? */
-	private ObjectChecker objectChecker;
+	private global::NGit.ObjectChecker objectChecker;
 
 	/* Should refs no longer on the source be pruned from the destination? */
 	private bool removeDeletedRefs;
 
-	private FilterSpec filterSpec = FilterSpec.NO_FILTER;
+	private global::NGit.Transport.FilterSpec filterSpec = global::NGit.Transport.FilterSpec.NO_FILTER;
 
 	/* Timeout in seconds to wait before aborting an IO read or write. */
 	private int timeout;
 
 	/* Pack configuration used by this transport to make pack file. */
-	private PackConfig packConfig;
+	private global::NGit.Storage.Pack.PackConfig packConfig;
 
 	/* Assists with authentication the connection. */
-	private CredentialsProvider credentialsProvider;
+	private global::NGit.Transport.CredentialsProvider credentialsProvider;
 
 	/* The option strings associated with the push operation. */
 	private List<string> pushOptions;
@@ -775,7 +773,7 @@ public abstract class Transport : AutoCloseable {
 		this.uri = uri;
 		this.protocol = tc.protocolVersion;
 		this.objectChecker = tc.NewObjectChecker();
-		this.credentialsProvider = CredentialsProvider.GetDefault();
+		this.credentialsProvider = global::NGit.Transport.CredentialsProvider.GetDefault();
 	}
 
 	/*
@@ -787,8 +785,8 @@ public abstract class Transport : AutoCloseable {
 	protected internal Transport(URIish uri) {
 		this.uri = uri;
 		this.local = null;
-		this.objectChecker = new ObjectChecker();
-		this.credentialsProvider = CredentialsProvider.GetDefault();
+		this.objectChecker = new global::NGit.ObjectChecker();
+		this.credentialsProvider = global::NGit.Transport.CredentialsProvider.GetDefault();
 	}
 
 	/*
@@ -798,31 +796,30 @@ public abstract class Transport : AutoCloseable {
 	 *
 	 * @return the URI describing the location of the remote repository.
 	 */
-	public virtual URIish GetURI() {
-		return uri;
-	}
+	public virtual URIish URI => uri;
 
 	/*
 	 * Get the name of the remote executable providing upload-pack service.
 	 *
 	 * @return typically "git-upload-pack".
 	 */
-	public virtual string GetOptionUploadPack() {
-		return optionUploadPack;
-	}
-
-	/*
-	 * Set the name of the remote executable providing upload-pack services.
-	 *
-	 * @param where
-	 *            name of the executable.
-	 */
-	public virtual void SetOptionUploadPack(string where) {
-		if (where != null && where.Length > 0) {
-			optionUploadPack = where;
+	public virtual string OptionUploadPack {
+		get {
+			return optionUploadPack;
 		}
-		else {
-			optionUploadPack = RemoteConfig.DEFAULT_UPLOAD_PACK;
+		/*
+		 * Set the name of the remote executable providing upload-pack services.
+		 *
+		 * @param where
+		 *            name of the executable.
+		 */
+		set {
+			if (value != null && value.Length > 0) {
+				optionUploadPack = value;
+			}
+			else {
+				optionUploadPack = RemoteConfig.DEFAULT_UPLOAD_PACK;
+			}
 		}
 	}
 
@@ -857,18 +854,19 @@ public abstract class Transport : AutoCloseable {
 	 *
 	 * @return option indicating the behavior of annotated tags in fetch.
 	 */
-	public virtual TagOpt GetTagOpt() {
-		return tagopt;
-	}
-
-	/*
-	 * Set the description of how annotated tags should be treated on fetch.
-	 *
-	 * @param option
-	 *            method to use when handling annotated tags.
-	 */
-	public virtual void SetTagOpt(TagOpt option) {
-		tagopt = option != null ? option : TagOpt.AUTO_FOLLOW;
+	public virtual global::NGit.Transport.TagOpt TagOpt {
+		get {
+			return tagopt;
+		}
+		/*
+		 * Set the description of how annotated tags should be treated on fetch.
+		 *
+		 * @param option
+		 *            method to use when handling annotated tags.
+		 */
+		set {
+			tagopt = value != null ? value : global::NGit.Transport.TagOpt.AUTO_FOLLOW;
+		}
 	}
 
 	/*
@@ -878,21 +876,22 @@ public abstract class Transport : AutoCloseable {
 	 *         otherwise
 	 * @see PackTransport
 	 */
-	public virtual bool IsFetchThin() {
-		return fetchThin;
-	}
-
-	/*
-	 * Set the thin-pack preference for fetch operation. Default setting is:
-	 * {@link #DEFAULT_FETCH_THIN}
-	 *
-	 * @param fetchThin
-	 *            true when fetch should request thin-pack when possible; false
-	 *            when it shouldn't
-	 * @see PackTransport
-	 */
-	public virtual void SetFetchThin(bool fetchThin) {
-		this.fetchThin = fetchThin;
+	public virtual bool FetchThin {
+		get {
+			return fetchThin;
+		}
+		/*
+		 * Set the thin-pack preference for fetch operation. Default setting is:
+		 * {@link #DEFAULT_FETCH_THIN}
+		 *
+		 * @param fetchThin
+		 *            true when fetch should request thin-pack when possible; false
+		 *            when it shouldn't
+		 * @see PackTransport
+		 */
+		set {
+			this.fetchThin = value;
+		}
 	}
 
 	/*
@@ -902,24 +901,25 @@ public abstract class Transport : AutoCloseable {
 	 *         correctly. Validating objects requires more CPU time on the
 	 *         client side of the connection.
 	 */
-	public virtual bool IsCheckFetchedObjects() {
-		return GetObjectChecker() != null;
-	}
-
-	/*
-	 * Configure if checking received objects is enabled
-	 *
-	 * @param check
-	 *            true to enable checking received objects; false to assume all
-	 *            received objects are valid.
-	 * @see #setObjectChecker(ObjectChecker)
-	 */
-	public virtual void SetCheckFetchedObjects(bool check) {
-		if (check && objectChecker == null) {
-			SetObjectChecker(new ObjectChecker());
+	public virtual bool CheckFetchedObjects {
+		get {
+			return ObjectChecker != null;
 		}
-		else if (!check && objectChecker != null) {
-			SetObjectChecker(null);
+		/*
+		 * Configure if checking received objects is enabled
+		 *
+		 * @param check
+		 *            true to enable checking received objects; false to assume all
+		 *            received objects are valid.
+		 * @see #setObjectChecker(ObjectChecker)
+		 */
+		set {
+			if (value && objectChecker == null) {
+				ObjectChecker = new global::NGit.ObjectChecker();
+			}
+			else if (!value && objectChecker != null) {
+				ObjectChecker = null;
+			}
 		}
 	}
 
@@ -929,20 +929,21 @@ public abstract class Transport : AutoCloseable {
 	 * @return configured object checker for received objects, or null.
 	 * @since 3.6
 	 */
-	public virtual ObjectChecker GetObjectChecker() {
-		return objectChecker;
-	}
-
-	/*
-	 * Set the object checker to verify each received object with
-	 *
-	 * @param impl
-	 *            if non-null the object checking instance to verify each
-	 *            received object with; null to disable object checking.
-	 * @since 3.6
-	 */
-	public virtual void SetObjectChecker(ObjectChecker impl) {
-		objectChecker = impl;
+	public virtual global::NGit.ObjectChecker ObjectChecker {
+		get {
+			return objectChecker;
+		}
+		/*
+		 * Set the object checker to verify each received object with
+		 *
+		 * @param impl
+		 *            if non-null the object checking instance to verify each
+		 *            received object with; null to disable object checking.
+		 * @since 3.6
+		 */
+		set {
+			objectChecker = value;
+		}
 	}
 
 	/*
@@ -953,24 +954,25 @@ public abstract class Transport : AutoCloseable {
 	 *         transports.
 	 * @see PackTransport
 	 */
-	public virtual string GetOptionReceivePack() {
-		return optionReceivePack;
-	}
-
-	/*
-	 * Set remote executable providing receive-pack service for pack transports.
-	 * Default setting is:
-	 * {@link org.eclipse.jgit.transport.RemoteConfig#DEFAULT_RECEIVE_PACK}
-	 *
-	 * @param optionReceivePack
-	 *            remote executable, if null or empty default one is set;
-	 */
-	public virtual void SetOptionReceivePack(string optionReceivePack) {
-		if (optionReceivePack != null && optionReceivePack.Length > 0) {
-			this.optionReceivePack = optionReceivePack;
+	public virtual string OptionReceivePack {
+		get {
+			return optionReceivePack;
 		}
-		else {
-			this.optionReceivePack = RemoteConfig.DEFAULT_RECEIVE_PACK;
+		/*
+		 * Set remote executable providing receive-pack service for pack transports.
+		 * Default setting is:
+		 * {@link org.eclipse.jgit.transport.RemoteConfig#DEFAULT_RECEIVE_PACK}
+		 *
+		 * @param optionReceivePack
+		 *            remote executable, if null or empty default one is set;
+		 */
+		set {
+			if (value != null && value.Length > 0) {
+				this.optionReceivePack = value;
+			}
+			else {
+				this.optionReceivePack = RemoteConfig.DEFAULT_RECEIVE_PACK;
+			}
 		}
 	}
 
@@ -980,21 +982,22 @@ public abstract class Transport : AutoCloseable {
 	 * @return true if push should produce thin-pack in pack transports
 	 * @see PackTransport
 	 */
-	public virtual bool IsPushThin() {
-		return pushThin;
-	}
-
-	/*
-	 * Set thin-pack preference for push operation. Default setting is:
-	 * {@value #DEFAULT_PUSH_THIN}
-	 *
-	 * @param pushThin
-	 *            true when push should produce thin-pack in pack transports;
-	 *            false when it shouldn't
-	 * @see PackTransport
-	 */
-	public virtual void SetPushThin(bool pushThin) {
-		this.pushThin = pushThin;
+	public virtual bool IsPushThin {
+		get {
+			return pushThin;
+		}
+		/*
+		 * Set thin-pack preference for push operation. Default setting is:
+		 * {@value #DEFAULT_PUSH_THIN}
+		 *
+		 * @param pushThin
+		 *            true when push should produce thin-pack in pack transports;
+		 *            false when it shouldn't
+		 * @see PackTransport
+		 */
+		set {
+			this.pushThin = value;
+		}
 	}
 
 	/*
@@ -1003,23 +1006,24 @@ public abstract class Transport : AutoCloseable {
 	 * @return true if push requires all-or-nothing atomic behavior.
 	 * @since 4.2
 	 */
-	public virtual bool IsPushAtomic() {
-		return pushAtomic;
-	}
-
-	/*
-	 * Request atomic push (all references succeed, or none do).
-	 * <p>
-	 * Server must also support atomic push. If the server does not support the
-	 * feature the push will abort without making changes.
-	 *
-	 * @param atomic
-	 *            true when push should be an all-or-nothing operation.
-	 * @see PackTransport
-	 * @since 4.2
-	 */
-	public virtual void SetPushAtomic(bool atomic) {
-		this.pushAtomic = atomic;
+	public virtual bool IsPushAtomic {
+		get {
+			return pushAtomic;
+		}
+		/*
+		 * Request atomic push (all references succeed, or none do).
+		 * <p>
+		 * Server must also support atomic push. If the server does not support the
+		 * feature the push will abort without making changes.
+		 *
+		 * @param atomic
+		 *            true when push should be an all-or-nothing operation.
+		 * @see PackTransport
+		 * @since 4.2
+		 */
+		set {
+			this.pushAtomic = value;
+		}
 	}
 
 	/*
@@ -1028,20 +1032,21 @@ public abstract class Transport : AutoCloseable {
 	 * @return true if push use bitmaps.
 	 * @since 6.4
 	 */
-	public virtual bool IsPushUseBitmaps() {
-		return pushUseBitmaps;
-	}
-
-	/*
-	 * Set whether to use bitmaps for push. Default setting is:
-	 * {@value #DEFAULT_PUSH_USE_BITMAPS}
-	 *
-	 * @param useBitmaps
-	 *            false to disable use of bitmaps for push, true otherwise.
-	 * @since 6.4
-	 */
-	public virtual void SetPushUseBitmaps(bool useBitmaps) {
-		this.pushUseBitmaps = useBitmaps;
+	public virtual bool IsPushUseBitmaps {
+		get {
+			return pushUseBitmaps;
+		}
+		/*
+		 * Set whether to use bitmaps for push. Default setting is:
+		 * {@value #DEFAULT_PUSH_USE_BITMAPS}
+		 *
+		 * @param useBitmaps
+		 *            false to disable use of bitmaps for push, true otherwise.
+		 * @since 6.4
+		 */
+		set {
+			this.pushUseBitmaps = value;
+		}
 	}
 
 	/*
@@ -1051,24 +1056,25 @@ public abstract class Transport : AutoCloseable {
 	 * @return true if destination refs should be removed if they no longer
 	 *         exist at the source repository.
 	 */
-	public virtual bool IsRemoveDeletedRefs() {
-		return removeDeletedRefs;
-	}
-
-	/*
-	 * Set whether or not to remove refs which no longer exist in the source.
-	 * <p>
-	 * If true, refs at the destination repository (local for fetch, remote for
-	 * push) are deleted if they no longer exist on the source side (remote for
-	 * fetch, local for push).
-	 * <p>
-	 * False by default, as this may cause data to become unreachable, and
-	 * eventually be deleted on the next GC.
-	 *
-	 * @param remove true to remove refs that no longer exist.
-	 */
-	public virtual void SetRemoveDeletedRefs(bool remove) {
-		removeDeletedRefs = remove;
+	public virtual bool RemoveDeletedRefs {
+		get {
+			return removeDeletedRefs;
+		}
+		/*
+		 * Set whether or not to remove refs which no longer exist in the source.
+		 * <p>
+		 * If true, refs at the destination repository (local for fetch, remote for
+		 * push) are deleted if they no longer exist on the source side (remote for
+		 * fetch, local for push).
+		 * <p>
+		 * False by default, as this may cause data to become unreachable, and
+		 * eventually be deleted on the next GC.
+		 *
+		 * @param remove true to remove refs that no longer exist.
+		 */
+		set {
+			removeDeletedRefs = value;
+		}
 	}
 
 	/*
@@ -1078,19 +1084,20 @@ public abstract class Transport : AutoCloseable {
 	 *         or {@link FilterSpec#NO_FILTER} if it was never invoked.
 	 * @since 5.4
 	 */
-	public FilterSpec GetFilterSpec() {
-		return filterSpec;
-	}
-
-	/*
-	 * Set filter spec
-	 *
-	 * @param filter
-	 *            a new filter to use for this transport
-	 * @since 5.4
-	 */
-	public void SetFilterSpec(FilterSpec filter) {
-		filterSpec = Objects.RequireNonNull<FilterSpec>(filter);
+	public global::NGit.Transport.FilterSpec FilterSpec {
+		get {
+			return filterSpec;
+		}
+		/*
+		 * Set filter spec
+		 *
+		 * @param filter
+		 *            a new filter to use for this transport
+		 * @since 5.4
+		 */
+		set {
+			filterSpec = Objects.RequireNonNull<global::NGit.Transport.FilterSpec>(value);
+		}
 	}
 
 	/*
@@ -1099,8 +1106,24 @@ public abstract class Transport : AutoCloseable {
 	 * @return the depth, or {@code null} if none set
 	 * @since 6.3
 	 */
-	public int? GetDepth() {
-		return depth;
+	public int? Depth {
+		get {
+			return depth;
+		}
+		/*
+		 * Limits fetching to the specified number of commits from the tip of each
+		 * remote branch history.
+		 *
+		 * @param depth
+		 *            the depth, or {@code null} to unset the depth
+		 * @since 6.3
+		 */
+		set {
+			if (value != null && value.IntValue() < 1) {
+				throw new System.ArgumentException(JGitText.Get().depthMustBeAt1);
+			}
+			this.depth = value;
+		}
 	}
 
 	/*
@@ -1119,38 +1142,24 @@ public abstract class Transport : AutoCloseable {
 	}
 
 	/*
-	 * Limits fetching to the specified number of commits from the tip of each
-	 * remote branch history.
-	 *
-	 * @param depth
-	 *            the depth, or {@code null} to unset the depth
-	 * @since 6.3
-	 */
-	public void SetDepth(int? depth) {
-		if (depth != null && depth.IntValue() < 1) {
-			throw new System.ArgumentException(JGitText.Get().depthMustBeAt1);
-		}
-		this.depth = depth;
-	}
-
-	/*
 	 * Get deepen-since
 	 *
 	 * @return the deepen-since for a shallow clone
 	 * @since 6.3
 	 */
-	public Instant GetDeepenSince() {
-		return deepenSince;
-	}
-
-	/*
-	 * Deepen or shorten the history of a shallow repository to include all reachable commits after a specified time.
-	 *
-	 * @param deepenSince the deepen-since. Must not be {@code null}
-	 * @since 6.3
-	 */
-	public void SetDeepenSince(Instant deepenSince) {
-		this.deepenSince = deepenSince;
+	public Instant DeepenSince {
+		get {
+			return deepenSince;
+		}
+		/*
+		 * Deepen or shorten the history of a shallow repository to include all reachable commits after a specified time.
+		 *
+		 * @param deepenSince the deepen-since. Must not be {@code null}
+		 * @since 6.3
+		 */
+		set {
+			this.deepenSince = value;
+		}
 	}
 
 	/*
@@ -1159,18 +1168,19 @@ public abstract class Transport : AutoCloseable {
 	 * @return the list of deepen-not for a shallow clone
 	 * @since 6.3
 	 */
-	public List<string> GetDeepenNots() {
-		return deepenNots;
-	}
-
-	/*
-	 * Deepen or shorten the history of a shallow repository to exclude commits reachable from a specified remote branch or tag.
-	 *
-	 * @param deepenNots the deepen-not. Must not be {@code null}
-	 * @since 6.3
-	 */
-	public void SetDeepenNots(List<string> deepenNots) {
-		this.deepenNots = deepenNots;
+	public List<string> DeepenNots {
+		get {
+			return deepenNots;
+		}
+		/*
+		 * Deepen or shorten the history of a shallow repository to exclude commits reachable from a specified remote branch or tag.
+		 *
+		 * @param deepenNots the deepen-not. Must not be {@code null}
+		 * @since 6.3
+		 */
+		set {
+			this.deepenNots = value;
+		}
 	}
 
 	/*
@@ -1180,12 +1190,12 @@ public abstract class Transport : AutoCloseable {
 	 *            configuration to apply on this transport.
 	 */
 	public virtual void ApplyConfig(RemoteConfig cfg) {
-		SetOptionUploadPack(cfg.GetUploadPack());
-		SetOptionReceivePack(cfg.GetReceivePack());
-		SetTagOpt(cfg.GetTagOpt());
-		fetch = cfg.GetFetchRefSpecs();
-		push = cfg.GetPushRefSpecs();
-		timeout = cfg.GetTimeout();
+		OptionUploadPack = cfg.UploadPack;
+		OptionReceivePack = cfg.ReceivePack;
+		TagOpt = cfg.TagOpt;
+		fetch = cfg.FetchRefSpecs;
+		push = cfg.PushRefSpecs;
+		timeout = cfg.Timeout;
 	}
 
 	/*
@@ -1196,20 +1206,21 @@ public abstract class Transport : AutoCloseable {
 	 *         not really update remote refs, false otherwise - when push should
 	 *         act normally.
 	 */
-	public virtual bool IsDryRun() {
-		return dryRun;
-	}
-
-	/*
-	 * Set dry run option for push operation.
-	 *
-	 * @param dryRun
-	 *            true if push operation should just check for possible result
-	 *            and not really update remote refs, false otherwise - when push
-	 *            should act normally.
-	 */
-	public virtual void SetDryRun(bool dryRun) {
-		this.dryRun = dryRun;
+	public virtual bool IsDryRun {
+		get {
+			return dryRun;
+		}
+		/*
+		 * Set dry run option for push operation.
+		 *
+		 * @param dryRun
+		 *            true if push operation should just check for possible result
+		 *            and not really update remote refs, false otherwise - when push
+		 *            should act normally.
+		 */
+		set {
+			this.dryRun = value;
+		}
 	}
 
 	/*
@@ -1217,20 +1228,21 @@ public abstract class Transport : AutoCloseable {
 	 *
 	 * @return timeout (in seconds) before aborting an IO operation.
 	 */
-	public virtual int GetTimeout() {
-		return timeout;
-	}
-
-	/*
-	 * Set the timeout before willing to abort an IO call.
-	 *
-	 * @param seconds
-	 *            number of seconds to wait (with no data transfer occurring)
-	 *            before aborting an IO read or write operation with this
-	 *            remote.
-	 */
-	public virtual void SetTimeout(int seconds) {
-		timeout = seconds;
+	public virtual int Timeout {
+		get {
+			return timeout;
+		}
+		/*
+		 * Set the timeout before willing to abort an IO call.
+		 *
+		 * @param seconds
+		 *            number of seconds to wait (with no data transfer occurring)
+		 *            before aborting an IO read or write operation with this
+		 *            remote.
+		 */
+		set {
+			timeout = value;
+		}
 	}
 
 	/*
@@ -1242,32 +1254,23 @@ public abstract class Transport : AutoCloseable {
 	 *
 	 * @return the pack configuration. Never null.
 	 */
-	public virtual PackConfig GetPackConfig() {
-		if (packConfig == null) {
-			packConfig = new PackConfig(local);
+	public virtual global::NGit.Storage.Pack.PackConfig PackConfig {
+		get {
+			if (packConfig == null) {
+				packConfig = new global::NGit.Storage.Pack.PackConfig(local);
+			}
+			return packConfig;
 		}
-		return packConfig;
-	}
-
-	/*
-	 * Set the configuration used by the pack generator.
-	 *
-	 * @param pc
-	 *            configuration controlling packing parameters. If null the
-	 *            source repository's settings will be used.
-	 */
-	public virtual void SetPackConfig(PackConfig pc) {
-		packConfig = pc;
-	}
-
-	/*
-	 * A credentials provider to assist with authentication connections..
-	 *
-	 * @param credentialsProvider
-	 *            the credentials provider, or null if there is none
-	 */
-	public virtual void SetCredentialsProvider(CredentialsProvider credentialsProvider) {
-		this.credentialsProvider = credentialsProvider;
+		/*
+		 * Set the configuration used by the pack generator.
+		 *
+		 * @param pc
+		 *            configuration controlling packing parameters. If null the
+		 *            source repository's settings will be used.
+		 */
+		set {
+			packConfig = value;
+		}
 	}
 
 	/*
@@ -1276,8 +1279,19 @@ public abstract class Transport : AutoCloseable {
 	 * @return the credentials provider, or null if no credentials provider is
 	 *         associated with this transport.
 	 */
-	public virtual CredentialsProvider GetCredentialsProvider() {
-		return credentialsProvider;
+	public virtual global::NGit.Transport.CredentialsProvider CredentialsProvider {
+		get {
+			return credentialsProvider;
+		}
+		/*
+		 * A credentials provider to assist with authentication connections..
+		 *
+		 * @param credentialsProvider
+		 *            the credentials provider, or null if there is none
+		 */
+		set {
+			this.credentialsProvider = value;
+		}
 	}
 
 	/*
@@ -1286,19 +1300,20 @@ public abstract class Transport : AutoCloseable {
 	 * @return the option strings associated with the push operation
 	 * @since 4.5
 	 */
-	public virtual List<string> GetPushOptions() {
-		return pushOptions;
-	}
-
-	/*
-	 * Sets the option strings associated with the push operation.
-	 *
-	 * @param pushOptions
-	 *            null if push options are unsupported
-	 * @since 4.5
-	 */
-	public virtual void SetPushOptions(List<string> pushOptions) {
-		this.pushOptions = pushOptions;
+	public virtual List<string> PushOptions {
+		get {
+			return pushOptions;
+		}
+		/*
+		 * Sets the option strings associated with the push operation.
+		 *
+		 * @param pushOptions
+		 *            null if push options are unsupported
+		 * @since 4.5
+		 */
+		set {
+			this.pushOptions = value;
+		}
 	}
 
 	/*
@@ -1389,10 +1404,10 @@ public abstract class Transport : AutoCloseable {
 			//
 			Collection<RefSpec> tmp = new ArrayList<RefSpec>(toFetch);
 			foreach (RefSpec requested in toFetch) {
-				string reqSrc = requested.GetSource();
+				string reqSrc = requested.Source;
 				foreach (RefSpec configured in fetch) {
-					string cfgSrc = configured.GetSource();
-					string cfgDst = configured.GetDestination();
+					string cfgSrc = configured.Source;
+					string cfgDst = configured.Destination;
 					if (cfgSrc.Equals(reqSrc) && cfgDst != null) {
 						tmp.Add(configured);
 						break;

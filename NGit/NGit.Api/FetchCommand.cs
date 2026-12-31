@@ -22,9 +22,7 @@ using NoRemoteRepositoryException = NGit.Errors.NoRemoteRepositoryException;
 using NotSupportedException = NGit.Errors.NotSupportedException;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ObjectId = NGit.ObjectId;
-using ProgressMonitor = NGit.ProgressMonitor;
 using RefSpec = NGit.Transport.RefSpec;
-using Repository = NGit.Repository;
 using RevWalk = NGit.Revwalk.RevWalk;
 using StoredConfig = NGit.StoredConfig;
 using SubmoduleConfig = NGit.SubmoduleConfig;
@@ -46,7 +44,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 
 	private List<RefSpec> refSpecs;
 
-	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private global::NGit.ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
 
 	private bool checkFetchedObjects;
 
@@ -102,7 +100,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	 * @param repo
 	 *            a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	protected internal FetchCommand(Repository repo) : base(repo) {
+	protected internal FetchCommand(global::NGit.Repository repo) : base(repo) {
 		refSpecs = new ArrayList<RefSpec>(3);
 	}
 
@@ -135,12 +133,12 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 				if (fetchHead == null) {
 					return;
 				}
-				if (revWalk.ParseAny(fetchHead).GetType() == Constants.OBJ_BLOB) {
+				if (revWalk.ParseAny(fetchHead).Type == Constants.OBJ_BLOB) {
 					return;
 				}
 				walk.SetTree(revWalk.ParseTree(fetchHead));
 				while (walk.Next()) {
-					using (Repository submoduleRepo = walk.GetRepository())
+					using (global::NGit.Repository submoduleRepo = walk.Repository)
 					{
 						// Skip submodules that don't exist locally (have not been
 						// cloned), are not registered in the .gitmodules file, or
@@ -148,18 +146,18 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 						if (submoduleRepo == null || walk.GetModulesPath() == null || walk.GetConfigUrl() == null) {
 							continue;
 						}
-						SubmoduleConfig.FetchRecurseSubmodulesMode recurseMode = GetRecurseMode(walk.GetPath());
+						SubmoduleConfig.FetchRecurseSubmodulesMode recurseMode = GetRecurseMode(walk.Path);
 						// When the fetch mode is "yes" we always fetch. When the
 						// mode is "on demand", we only fetch if the submodule's
 						// revision was updated to an object that is not currently
 						// present in the submodule.
-						if ((recurseMode == SubmoduleConfig.FetchRecurseSubmodulesMode.ON_DEMAND && !submoduleRepo.GetObjectDatabase().Has(walk.GetObjectId())) || recurseMode == SubmoduleConfig.FetchRecurseSubmodulesMode.YES) {
+						if ((recurseMode == SubmoduleConfig.FetchRecurseSubmodulesMode.ON_DEMAND && !submoduleRepo.ObjectDatabase.Has(walk.ObjectId)) || recurseMode == SubmoduleConfig.FetchRecurseSubmodulesMode.YES) {
 							FetchCommand f = (new FetchCommand(submoduleRepo)).SetProgressMonitor(monitor).SetTagOpt(tagOption).SetCheckFetchedObjects(checkFetchedObjects).SetRemoveDeletedRefs(IsRemoveDeletedRefs()).SetThin(thin).SetRefSpecs(ApplyOptions(refSpecs)).SetDryRun(dryRun).SetRecurseSubmodules(recurseMode);
 							Configure<FetchCommand, FetchResult>(f);
 							if (callback != null) {
-								callback.FetchingSubmodule(walk.GetPath());
+								callback.FetchingSubmodule(walk.Path);
 							}
-							results.AddSubmodule(walk.GetPath(), f.Call());
+							results.AddSubmodule(walk.Path, f.Call());
 						}
 					}
 				}
@@ -186,15 +184,15 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 		try {
 			using (Transport transport = Transport.Open(repo, remote))
 			{
-				transport.SetCheckFetchedObjects(checkFetchedObjects);
-				transport.SetRemoveDeletedRefs(IsRemoveDeletedRefs());
-				transport.SetDryRun(dryRun);
+				transport.CheckFetchedObjects = checkFetchedObjects;
+				transport.RemoveDeletedRefs = IsRemoveDeletedRefs();
+				transport.IsDryRun = dryRun;
 				if (tagOption != null) {
-					transport.SetTagOpt(tagOption);
+					transport.TagOpt = tagOption;
 				}
-				transport.SetFetchThin(thin);
+				transport.FetchThin = thin;
 				if (depth != null) {
-					transport.SetDepth(depth);
+					transport.Depth = depth;
 				}
 				if (unshallow) {
 					if (depth != null) {
@@ -203,12 +201,12 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 					transport.SetDepth(Constants.INFINITE_DEPTH);
 				}
 				if (deepenSince != null) {
-					transport.SetDeepenSince(deepenSince);
+					transport.DeepenSince = deepenSince;
 				}
-				transport.SetDeepenNots(shallowExcludes);
+				transport.DeepenNots = shallowExcludes;
 				Configure(transport);
 				FetchResult result = transport.Fetch(monitor, ApplyOptions(refSpecs), initialBranch);
-				if (!repo.IsBare()) {
+				if (!repo.IsBare) {
 					FetchSubmodules(result);
 				}
 				return result;
@@ -229,7 +227,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	}
 
 	private List<RefSpec> ApplyOptions(List<RefSpec> refSpecs2) {
-		if (!IsForceUpdate()) {
+		if (!IsForceUpdate) {
 			return refSpecs2;
 		}
 		List<RefSpec> updated = new ArrayList<RefSpec>(3);
@@ -281,27 +279,21 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	 *
 	 * @return the remote used for the remote operation
 	 */
-	public virtual string GetRemote() {
-		return remote;
-	}
+	public virtual string Remote => remote;
 
 	/*
 	 * Get timeout
 	 *
 	 * @return the timeout used for the fetch operation
 	 */
-	public virtual int GetTimeout() {
-		return timeout;
-	}
+	public virtual int Timeout => timeout;
 
 	/*
 	 * Whether to check received objects for validity
 	 *
 	 * @return whether to check received objects for validity
 	 */
-	public virtual bool IsCheckFetchedObjects() {
-		return checkFetchedObjects;
-	}
+	public virtual bool IsCheckFetchedObjects => checkFetchedObjects;
 
 	/*
 	 * If set to {@code true}, objects received will be checked for validity
@@ -352,9 +344,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	 *
 	 * @return the progress monitor for the fetch operation
 	 */
-	public virtual ProgressMonitor GetProgressMonitor() {
-		return monitor;
-	}
+	public virtual global::NGit.ProgressMonitor ProgressMonitor => monitor;
 
 	/*
 	 * The progress monitor associated with the fetch operation. By default,
@@ -365,7 +355,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	 *            a {@link org.eclipse.jgit.lib.ProgressMonitor}
 	 * @return {@code this}
 	 */
-	public virtual FetchCommand SetProgressMonitor(ProgressMonitor monitor) {
+	public virtual FetchCommand SetProgressMonitor(global::NGit.ProgressMonitor monitor) {
 		CheckCallable();
 		if (monitor == null) {
 			monitor = NullProgressMonitor.INSTANCE;
@@ -379,9 +369,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	 *
 	 * @return the ref specs
 	 */
-	public virtual List<RefSpec> GetRefSpecs() {
-		return refSpecs;
-	}
+	public virtual List<RefSpec> RefSpecs => refSpecs;
 
 	/*
 	 * The ref specs to be used in the fetch operation
@@ -425,9 +413,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	 *
 	 * @return the dry run preference for the fetch operation
 	 */
-	public virtual bool IsDryRun() {
-		return dryRun;
-	}
+	public virtual bool IsDryRun => dryRun;
 
 	/*
 	 * Sets whether the fetch operation should be a dry run
@@ -447,9 +433,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	 *
 	 * @return the thin-pack preference for fetch operation
 	 */
-	public virtual bool IsThin() {
-		return thin;
-	}
+	public virtual bool IsThin => thin;
 
 	/*
 	 * Sets the thin-pack preference for fetch operation.
@@ -516,9 +500,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	 * @return whether refs affected by the fetch are updated forcefully
 	 * @since 5.0
 	 */
-	public virtual bool IsForceUpdate() {
-		return this.isForceUpdate;
-	}
+	public virtual bool IsForceUpdate => this.isForceUpdate;
 
 	/*
 	 * Set fetch --force option

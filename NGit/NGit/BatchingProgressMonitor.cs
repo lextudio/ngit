@@ -17,7 +17,7 @@ using WorkQueue = NGit.Internal.WorkQueue;
  * ProgressMonitor that batches update events.
  */
 public abstract class BatchingProgressMonitor : ProgressMonitor {
-	private static bool performanceTrace = SystemReader.GetInstance().IsPerformanceTraceEnabled();
+	private static bool performanceTrace = SystemReader.GetInstance().IsPerformanceTraceEnabled;
 
 	private long delayStartTime;
 
@@ -66,9 +66,7 @@ public abstract class BatchingProgressMonitor : ProgressMonitor {
 		}
 	}
 
-	public virtual bool IsCancelled() {
-		return false;
-	}
+	public virtual bool IsCancelled => false;
 
 	public virtual void ShowDuration(bool enabled) {
 		showDuration = Boolean.ValueOf(enabled);

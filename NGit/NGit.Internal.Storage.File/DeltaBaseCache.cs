@@ -34,7 +34,7 @@ internal class DeltaBaseCache {
 	private int openByteCount;
 
 	internal static void Reconfigure(WindowCacheConfig cfg) {
-		defaultMaxByteCount = cfg.GetDeltaBaseCacheLimit();
+		defaultMaxByteCount = cfg.DeltaBaseCacheLimit;
 	}
 
 	internal DeltaBaseCache() {

@@ -26,16 +26,14 @@ public class CombinedHunkHeader : HunkHeader {
 	private CombinedHunkHeader.CombinedOldImage[] old;
 
 	internal CombinedHunkHeader(CombinedFileHeader fh, int offset) : base(fh, offset, null) {
-		old = new CombinedHunkHeader.CombinedOldImage[fh.GetParentCount()];
+		old = new CombinedHunkHeader.CombinedOldImage[fh.ParentCount];
 		for (int i = 0; i < old.Length; i++) {
 			int imagePos = i;
 			old[i] = new CombinedOldImage_1(this, fh, imagePos);
 		}
 	}
 
-	public override CombinedFileHeader GetFileHeader() {
-		return (CombinedFileHeader)base.GetFileHeader();
-	}
+	public override CombinedFileHeader FileHeader => (CombinedFileHeader)base.FileHeader;
 
 	public override HunkHeader.OldImage GetOldImage() {
 		return GetOldImage(0);
@@ -261,9 +259,7 @@ public class CombinedHunkHeader : HunkHeader {
 			this.val_imagePos = val_imagePos;
 		}
 
-		public override AbbreviatedObjectId GetId() {
-			return val_fh.GetOldId(val_imagePos);
-		}
+		public override AbbreviatedObjectId Id => val_fh.GetOldId(val_imagePos);
 
 		internal readonly CombinedFileHeader val_fh;
 

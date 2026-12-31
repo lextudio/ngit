@@ -47,9 +47,7 @@ public class CheckoutConflictException : System.IO.IOException {
 	 *         working directory root).
 	 * @since 4.4
 	 */
-	public virtual string[] GetConflictingFiles() {
-		return conflicting;
-	}
+	public virtual string[] ConflictingFiles => conflicting;
 
 	private static string BuildList(string[] files) {
 		StringBuilder builder = new StringBuilder();

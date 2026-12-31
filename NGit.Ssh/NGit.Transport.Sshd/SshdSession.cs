@@ -18,7 +18,6 @@ using ClientChannelEvent = SshdSharp.Client.Channel.ClientChannelEvent;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using ConnectFuture = SshdSharp.Client.Future.ConnectFuture;
-using FtpChannel = NGit.Transport.FtpChannel;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using JGitSshClient = NGit.Internal.Transport.Sshd.JGitSshClient;
@@ -82,10 +81,10 @@ public class SshdSession : RemoteSession2 {
 		if (--depth < 0) {
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxyJumpAbort, target));
 		}
-		HostConfigEntry hostConfig = GetHostConfig(target.GetUser(), target.GetHost(), target.GetPort());
+		HostConfigEntry hostConfig = GetHostConfig(target.User, target.Host, target.Port);
 		string host = hostConfig.HostName;
 		int port = hostConfig.Port;
-		List<URIish> hops = DetermineHops(jumps, hostConfig, target.GetHost());
+		List<URIish> hops = DetermineHops(jumps, hostConfig, target.Host);
 		ClientSession resultSession = null;
 		ClientSession proxySession = null;
 		PortForwardingTracker portForward = null;
@@ -156,7 +155,7 @@ public class SshdSession : RemoteSession2 {
 
 	private string WithAuthLog(string message, AuthenticationLogger authLog) {
 		if (authLog != null) {
-			string log = Strings.Join(JavaSystem.LineSeparator(), authLog.GetLog());
+			string log = Strings.Join(JavaSystem.LineSeparator(), authLog.Log);
 			if (!log.IsEmpty()) {
 				return message + JavaSystem.LineSeparator() + log;
 			}
@@ -229,10 +228,10 @@ public class SshdSession : RemoteSession2 {
 				//$NON-NLS-1$
 			}
 			URIish to = new URIish(hop);
-			if (!SshConstants.SSH_SCHEME.EqualsIgnoreCase(to.GetScheme())) {
+			if (!SshConstants.SSH_SCHEME.EqualsIgnoreCase(to.Scheme)) {
 				throw new URISyntaxException(hop, SshdText.Get().configProxyJumpNotSsh);
 			}
-			else if (!StringUtils.IsEmptyOrNull(to.GetPath())) {
+			else if (!StringUtils.IsEmptyOrNull(to.Path)) {
 				throw new URISyntaxException(hop, SshdText.Get().configProxyJumpWithPath);
 			}
 			result.Add(to);
@@ -316,9 +315,7 @@ public class SshdSession : RemoteSession2 {
 	 * Obtain an {@link FtpChannel} to perform SFTP operations in this
 	 * {@link SshdSession}.
 	 */
-	public virtual FtpChannel GetFtpChannel() {
-		return new SshdSession.SshdFtpChannel(this);
-	}
+	public virtual global::NGit.Transport.FtpChannel FtpChannel => new SshdSession.SshdFtpChannel(this);
 
 	public virtual void Disconnect() {
 		Disconnect(null);
@@ -394,7 +391,7 @@ public class SshdSession : RemoteSession2 {
 		}
 	}
 
-	internal class SshdFtpChannel : FtpChannel {
+	internal class SshdFtpChannel : global::NGit.Transport.FtpChannel {
 		internal SftpClient ftp;
 
 		/* Current working directory. */
@@ -424,9 +421,7 @@ public class SshdSession : RemoteSession2 {
 			}
 		}
 
-		public virtual bool IsConnected() {
-			return outer_.session.IsAuthenticated && ftp.IsOpen();
-		}
+		public virtual bool IsConnected => outer_.session.IsAuthenticated && ftp.IsOpen();
 
 		internal string Absolute(string path) {
 			if (path.IsEmpty()) {
@@ -450,7 +445,7 @@ public class SshdSession : RemoteSession2 {
 			}
 			catch (System.IO.IOException e) {
 				if (e is SftpException) {
-					throw new FtpChannel.FtpException(e.Message, ((SftpException)e).Status, e);
+					throw new global::NGit.Transport.FtpChannel.FtpException(e.Message, ((SftpException)e).Status, e);
 				}
 				throw e;
 			}
@@ -467,32 +462,26 @@ public class SshdSession : RemoteSession2 {
 			return cwd;
 		}
 
-		internal sealed class DirEntry_1 : FtpChannel.DirEntry {
+		internal sealed class DirEntry_1 : global::NGit.Transport.FtpChannel.DirEntry {
 			internal DirEntry_1(SshdSession.SshdFtpChannel outer_, SftpClient.DirEntry val_remote) {
 				this.outer_ = outer_;
 				this.val_remote = val_remote;
 			}
 
-			public string GetFilename() {
-				return val_remote.Filename;
-			}
+			public string Filename => val_remote.Filename;
 
-			public long GetModifiedTime() {
-				return val_remote.Attributes.GetModifyTime().ToMillis();
-			}
+			public long ModifiedTime => val_remote.Attributes.GetModifyTime().ToMillis();
 
-			public bool IsDirectory() {
-				return val_remote.Attributes.IsDirectory;
-			}
+			public bool IsDirectory => val_remote.Attributes.IsDirectory;
 
 			internal readonly SftpClient.DirEntry val_remote;
 
 			internal readonly SshdSession.SshdFtpChannel outer_;
 		}
 
-		public virtual Collection<FtpChannel.DirEntry> Ls(string path) {
-			return Map<List<FtpChannel.DirEntry>>(new global::SshdSharp.Common.Util.Io.Functors.IOFunctionLambda<object, List<FtpChannel.DirEntry>>((_) => {
-				List<FtpChannel.DirEntry> result = new ArrayList<FtpChannel.DirEntry>();
+		public virtual Collection<global::NGit.Transport.FtpChannel.DirEntry> Ls(string path) {
+			return Map<List<global::NGit.Transport.FtpChannel.DirEntry>>(new global::SshdSharp.Common.Util.Io.Functors.IOFunctionLambda<object, List<global::NGit.Transport.FtpChannel.DirEntry>>((_) => {
+				List<global::NGit.Transport.FtpChannel.DirEntry> result = new ArrayList<global::NGit.Transport.FtpChannel.DirEntry>();
 				foreach (SftpClient.DirEntry remote in ftp.ReadDir(Absolute(path))) {
 					result.Add(new DirEntry_1(this, remote));
 				}
@@ -539,7 +528,7 @@ public class SshdSession : RemoteSession2 {
 				catch (System.NotSupportedException e) {
 					// Older server cannot do POSIX rename...
 					if (!src.Equals(dest)) {
-						((FtpChannel)this).Delete(dest);
+						((global::NGit.Transport.FtpChannel)this).Delete(dest);
 						ftp.Rename(src, dest);
 					}
 				}

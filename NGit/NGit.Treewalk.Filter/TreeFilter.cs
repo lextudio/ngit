@@ -93,7 +93,7 @@ public abstract class TreeFilter {
 		internal const int baseTree = 0;
 
 		public override bool Include(TreeWalk walker) {
-			int n = walker.GetTreeCount();
+			int n = walker.TreeCount;
 			if (n == 1) {
 				return true;
 			}
@@ -227,9 +227,7 @@ public abstract class TreeFilter {
 	 * @return a set of paths, or empty
 	 * @deprecated use {@code shouldTreeWalk} instead.
 	 */
-	public virtual Optional<Set<byte[]>> GetPathsBestEffort() {
-		return Optional.Empty<Set<byte[]>>();
-	}
+	public virtual Optional<Set<byte[]>> PathsBestEffort => Optional.Empty<Set<byte[]>>();
 
 	/*
 	 * {@inheritDoc}

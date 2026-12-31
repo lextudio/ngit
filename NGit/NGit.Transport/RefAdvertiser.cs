@@ -253,40 +253,40 @@ public abstract class RefAdvertiser {
 			Ref @ref = @ref_each;
 			// TODO(jrn) revive the SortedMap optimization e.g. by introducing
 			// SortedList
-			ObjectId objectId = @ref.GetObjectId();
+			ObjectId objectId = @ref.ObjectId;
 			if (objectId == null) {
 				continue;
 			}
 			if (useProtocolV2) {
-				string symrefPart = symrefs.ContainsKey(@ref.GetName()) ? (' ' + GitProtocolConstants.REF_ATTR_SYMREF_TARGET + symrefs.Get(@ref.GetName())) : "";
+				string symrefPart = symrefs.ContainsKey(@ref.Name) ? (' ' + GitProtocolConstants.REF_ATTR_SYMREF_TARGET + symrefs.Get(@ref.Name)) : "";
 				//$NON-NLS-1$
 				string peelPart = "";
 				//$NON-NLS-1$
 				if (derefTags) {
-					if (!@ref.IsPeeled() && repository != null) {
-						@ref = repository.GetRefDatabase().Peel(@ref);
+					if (!@ref.IsPeeled && repository != null) {
+						@ref = repository.RefDatabase.Peel(@ref);
 					}
-					ObjectId peeledObjectId = @ref.GetPeeledObjectId();
+					ObjectId peeledObjectId = @ref.PeeledObjectId;
 					if (peeledObjectId != null) {
 						peelPart = ' ' + GitProtocolConstants.REF_ATTR_PEELED + peeledObjectId.GetName();
 					}
 				}
-				WriteOne(Strings.Chars(objectId.GetName() + " " + @ref.GetName() + symrefPart + peelPart + "\n"));
+				WriteOne(Strings.Chars(objectId.GetName() + " " + @ref.Name + symrefPart + peelPart + "\n"));
 				//$NON-NLS-1$
 				continue;
 			}
-			AdvertiseAny(objectId, @ref.GetName());
+			AdvertiseAny(objectId, @ref.Name);
 			if (!derefTags) {
 				continue;
 			}
-			if (!@ref.IsPeeled()) {
+			if (!@ref.IsPeeled) {
 				if (repository == null) {
 					continue;
 				}
-				@ref = repository.GetRefDatabase().Peel(@ref);
+				@ref = repository.RefDatabase.Peel(@ref);
 			}
-			if (@ref.GetPeeledObjectId() != null) {
-				AdvertiseAny(@ref.GetPeeledObjectId(), @ref.GetName() + "^{}");
+			if (@ref.PeeledObjectId != null) {
+				AdvertiseAny(@ref.PeeledObjectId, @ref.Name + "^{}");
 			}
 			//$NON-NLS-1$
 		}
@@ -317,9 +317,7 @@ public abstract class RefAdvertiser {
 	 *
 	 * @return true if no advertisements have been sent yet.
 	 */
-	public virtual bool IsEmpty() {
-		return first;
-	}
+	public virtual bool IsEmpty => first;
 
 	private void AdvertiseAnyOnce(AnyObjectId obj, string refName) {
 		if (!sent.Contains(obj)) {

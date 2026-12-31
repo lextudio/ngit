@@ -108,9 +108,7 @@ public class PushCertificate {
 	 * @return the certificate version string.
 	 * @since 4.1
 	 */
-	public virtual string GetVersion() {
-		return version;
-	}
+	public virtual string Version => version;
 
 	/*
 	 * Get the raw line that signed the cert, as a string.
@@ -118,9 +116,7 @@ public class PushCertificate {
 	 * @return the raw line that signed the cert, as a string.
 	 * @since 4.0
 	 */
-	public virtual string GetPusher() {
-		return pusher.GetRaw();
-	}
+	public virtual string Pusher => pusher.Raw;
 
 	/*
 	 * Get identity of the pusher who signed the cert.
@@ -128,9 +124,7 @@ public class PushCertificate {
 	 * @return identity of the pusher who signed the cert.
 	 * @since 4.1
 	 */
-	public virtual PushCertificateIdent GetPusherIdent() {
-		return pusher;
-	}
+	public virtual PushCertificateIdent PusherIdent => pusher;
 
 	/*
 	 * Get URL of the repository the push was originally sent to.
@@ -138,9 +132,7 @@ public class PushCertificate {
 	 * @return URL of the repository the push was originally sent to.
 	 * @since 4.0
 	 */
-	public virtual string GetPushee() {
-		return pushee;
-	}
+	public virtual string Pushee => pushee;
 
 	/*
 	 * Get the raw nonce value that was presented by the pusher.
@@ -148,9 +140,7 @@ public class PushCertificate {
 	 * @return the raw nonce value that was presented by the pusher.
 	 * @since 4.1
 	 */
-	public virtual string GetNonce() {
-		return nonce;
-	}
+	public virtual string Nonce => nonce;
 
 	/*
 	 * Get verification status of the nonce embedded in the certificate.
@@ -170,9 +160,7 @@ public class PushCertificate {
 	 *         verifier.
 	 * @since 4.1
 	 */
-	public virtual List<ReceiveCommand> GetCommands() {
-		return commands;
-	}
+	public virtual List<ReceiveCommand> Commands => commands;
 
 	/*
 	 * Get the list of push options that were included in the push certificate.
@@ -180,9 +168,7 @@ public class PushCertificate {
 	 * @return the push options, or an empty list if none.
 	 * @since 7.5
 	 */
-	public virtual List<string> GetPushOptions() {
-		return pushOptions;
-	}
+	public virtual List<string> PushOptions => pushOptions;
 
 	/*
 	 * Get the raw signature
@@ -192,9 +178,7 @@ public class PushCertificate {
 	 *         {@code "----END GPG SIGNATURE-----\n}", inclusive.
 	 * @since 4.0
 	 */
-	public virtual string GetSignature() {
-		return signature;
-	}
+	public virtual string Signature => signature;
 
 	/*
 	 * Get text payload of the certificate for the signature verifier.
@@ -219,7 +203,7 @@ public class PushCertificate {
 	}
 
 	private StringBuilder ToStringBuilder() {
-		StringBuilder sb = (new StringBuilder()).Append(PushCertificateParser.VERSION).Append(' ').Append(version).Append('\n').Append(PushCertificateParser.PUSHER).Append(' ').Append(GetPusher()).Append('\n');
+		StringBuilder sb = (new StringBuilder()).Append(PushCertificateParser.VERSION).Append(' ').Append(version).Append('\n').Append(PushCertificateParser.PUSHER).Append(' ').Append(Pusher).Append('\n');
 		if (pushee != null) {
 			sb.Append(PushCertificateParser.PUSHEE).Append(' ').Append(pushee).Append('\n');
 		}
@@ -229,7 +213,7 @@ public class PushCertificate {
 		}
 		sb.Append('\n');
 		foreach (ReceiveCommand cmd in commands) {
-			sb.Append(cmd.GetOldId().Name()).Append(' ').Append(cmd.GetNewId().Name()).Append(' ').Append(cmd.GetRefName()).Append('\n');
+			sb.Append(cmd.OldId.Name()).Append(' ').Append(cmd.NewId.Name()).Append(' ').Append(cmd.RefName).Append('\n');
 		}
 		return sb;
 	}
@@ -253,7 +237,7 @@ public class PushCertificate {
 		for (int i = 0; i < c1.commands.Size(); i++) {
 			ReceiveCommand cmd1 = c1.commands.Get(i);
 			ReceiveCommand cmd2 = c2.commands.Get(i);
-			if (!cmd1.GetOldId().Equals(cmd2.GetOldId()) || !cmd1.GetNewId().Equals(cmd2.GetNewId()) || !cmd1.GetRefName().Equals(cmd2.GetRefName())) {
+			if (!cmd1.OldId.Equals(cmd2.OldId) || !cmd1.NewId.Equals(cmd2.NewId) || !cmd1.RefName.Equals(cmd2.RefName)) {
 				return false;
 			}
 		}

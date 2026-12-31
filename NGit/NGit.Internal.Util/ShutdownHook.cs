@@ -158,7 +158,5 @@ public class ShutdownHook : Sharpen.Enum {
 	 *
 	 * @return {@code true} if a JGit shutdown is in progress
 	 */
-	public virtual bool IsShutdownInProgress() {
-		return shutdownInProgress.Get();
-	}
+	public virtual bool IsShutdownInProgress => shutdownInProgress.Get();
 }

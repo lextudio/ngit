@@ -236,10 +236,10 @@ public class HttpSupport {
 	 */
 	public static int Response(HttpConnection c) {
 		try {
-			return c.GetResponseCode();
+			return c.ResponseCode;
 		}
 		catch (ConnectException ce) {
-			URL url = c.GetURL();
+			URL url = c.URL;
 			string host = (url == null) ? "<null>" : url.GetHost();
 			//$NON-NLS-1$
 			// The standard J2SE error message is not very useful.

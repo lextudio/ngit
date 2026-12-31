@@ -18,7 +18,6 @@ using ReceiveCommand = NGit.Transport.ReceiveCommand;
 using Ref = NGit.Ref;
 using RefMap = NGit.Util.RefMap;
 using ReflogReader = NGit.ReflogReader;
-using ReftableConfig = NGit.Internal.Storage.Reftable.ReftableConfig;
 using ReftableDatabase = NGit.Internal.Storage.Reftable.ReftableDatabase;
 using ReftableReader = NGit.Internal.Storage.Reftable.ReftableReader;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -63,7 +62,7 @@ public class DfsReftableDatabase : DfsRefDatabase {
 	}
 
 	public override BatchRefUpdate NewBatchUpdate() {
-		DfsObjDatabase odb = GetRepository().GetObjectDatabase();
+		DfsObjDatabase odb = Repository.ObjectDatabase;
 		return new DfsReftableBatchRefUpdate(this, odb);
 	}
 
@@ -72,18 +71,14 @@ public class DfsReftableDatabase : DfsRefDatabase {
 	 *
 	 * @return configuration to write new reftables with.
 	 */
-	public virtual ReftableConfig GetReftableConfig() {
-		return new ReftableConfig(GetRepository());
-	}
+	public virtual global::NGit.Internal.Storage.Reftable.ReftableConfig ReftableConfig => new global::NGit.Internal.Storage.Reftable.ReftableConfig(Repository);
 
 	/*
 	 * Get the lock protecting this instance's state.
 	 *
 	 * @return the lock protecting this instance's state.
 	 */
-	protected internal virtual ReentrantLock GetLock() {
-		return reftableDatabase.GetLock();
-	}
+	protected internal virtual ReentrantLock Lock => reftableDatabase.Lock;
 
 	/*
 	 * Whether to compact reftable instead of extending the stack depth.
@@ -104,16 +99,16 @@ public class DfsReftableDatabase : DfsRefDatabase {
 	 *             if tables cannot be opened.
 	 */
 	protected internal virtual DfsReftableStack Stack() {
-		if (!GetLock().IsLocked()) {
+		if (!Lock.IsLocked()) {
 			throw new System.InvalidOperationException("most hold lock to access stack");
 			//$NON-NLS-1$
 		}
-		DfsObjDatabase odb = GetRepository().GetObjectDatabase();
+		DfsObjDatabase odb = Repository.ObjectDatabase;
 		if (ctx == null) {
 			ctx = odb.NewReader();
 		}
 		if (stack == null) {
-			stack = DfsReftableStack.Open(ctx, Arrays.AsList<DfsReftable>(odb.GetReftables()));
+			stack = DfsReftableStack.Open(ctx, Arrays.AsList<DfsReftable>(odb.Reftables));
 		}
 		return stack;
 	}
@@ -144,11 +139,11 @@ public class DfsReftableDatabase : DfsRefDatabase {
 	}
 
 	public override ReflogReader GetReflogReader(Ref @ref) {
-		return reftableDatabase.GetReflogReader(@ref.GetName());
+		return reftableDatabase.GetReflogReader(@ref.Name);
 	}
 
 	public override Set<Ref> GetTipsWithSha1(ObjectId id) {
-		if (!GetReftableConfig().IsIndexObjects()) {
+		if (!ReftableConfig.IsIndexObjects) {
 			return base.GetTipsWithSha1(id);
 		}
 		return reftableDatabase.GetTipsWithSha1(id);
@@ -159,20 +154,20 @@ public class DfsReftableDatabase : DfsRefDatabase {
 	}
 
 	public override Ref Peel(Ref @ref) {
-		Ref oldLeaf = @ref.GetLeaf();
-		if (oldLeaf.IsPeeled() || oldLeaf.GetObjectId() == null) {
+		Ref oldLeaf = @ref.Leaf;
+		if (oldLeaf.IsPeeled || oldLeaf.ObjectId == null) {
 			return @ref;
 		}
 		return DfsRefDatabase.Recreate(@ref, DoPeel(oldLeaf), HasVersioning());
 	}
 
 	internal override bool Exists() {
-		DfsObjDatabase odb = GetRepository().GetObjectDatabase();
-		return odb.GetReftables().Length > 0;
+		DfsObjDatabase odb = Repository.ObjectDatabase;
+		return odb.Reftables.Length > 0;
 	}
 
 	internal override void ClearCache() {
-		ReentrantLock l = GetLock();
+		ReentrantLock l = Lock;
 		l.Lock();
 		try {
 			if (ctx != null) {
@@ -192,16 +187,16 @@ public class DfsReftableDatabase : DfsRefDatabase {
 
 	protected internal override bool CompareAndPut(Ref oldRef, Ref newRef) {
 		ReceiveCommand cmd = ReftableDatabase.ToCommand(oldRef, newRef);
-		using (RevWalk rw = new RevWalk(GetRepository()))
+		using (RevWalk rw = new RevWalk(Repository))
 		{
-			rw.SetRetainBody(false);
+			rw.RetainBody = false;
 			NewBatchUpdate().SetAllowNonFastForwards(true).AddCommand(cmd).Execute(rw, NullProgressMonitor.INSTANCE);
 		}
 		switch (cmd.GetResult().Ordinal()) {
 		case 8 /* OK */:
 			return true;
 		case 6 /* REJECTED_OTHER_REASON */:
-			throw new System.IO.IOException(cmd.GetMessage());
+			throw new System.IO.IOException(cmd.Message);
 		case 7 /* LOCK_FAILURE */:
 		default:
 			return false;
@@ -234,7 +229,7 @@ public class DfsReftableDatabase : DfsRefDatabase {
 		}
 
 		public override MergedReftable OpenMergedReftable() {
-			Lock l = this.outer_.GetLock();
+			global::Sharpen.Lock l = this.outer_.Lock;
 			l.Lock();
 			try {
 				return new MergedReftable(outer_.Stack().Readers());

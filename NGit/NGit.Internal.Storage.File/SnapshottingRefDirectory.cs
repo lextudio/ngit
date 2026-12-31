@@ -196,31 +196,31 @@ public class SnapshottingRefDirectory : RefDirectory {
 	}
 
 	internal class SnapshotRefDirectoryUpdate : RefDirectoryUpdate {
-		internal SnapshotRefDirectoryUpdate(RefDirectory r, Ref @ref) : base(r, @ref) {
+		internal SnapshotRefDirectoryUpdate(RefDirectory r, global::NGit.Ref @ref) : base(r, @ref) {
 		}
 
 		public override RefUpdate.Result ForceUpdate() {
-			return SnapshottingRefDirectory.InvalidateSnapshotOnError<RefUpdate.Result>(new SnapshottingRefDirectory.SupplierThrowsExceptionLambda<RefUpdate.Result, System.IO.IOException>(() => this.SuperForceUpdate()), GetRefDatabase());
+			return SnapshottingRefDirectory.InvalidateSnapshotOnError<RefUpdate.Result>(new SnapshottingRefDirectory.SupplierThrowsExceptionLambda<RefUpdate.Result, System.IO.IOException>(() => this.SuperForceUpdate()), RefDatabase);
 		}
 
 		public override RefUpdate.Result Update() {
-			return SnapshottingRefDirectory.InvalidateSnapshotOnError<RefUpdate.Result>(new SnapshottingRefDirectory.SupplierThrowsExceptionLambda<RefUpdate.Result, System.IO.IOException>(() => this.SuperUpdate()), GetRefDatabase());
+			return SnapshottingRefDirectory.InvalidateSnapshotOnError<RefUpdate.Result>(new SnapshottingRefDirectory.SupplierThrowsExceptionLambda<RefUpdate.Result, System.IO.IOException>(() => this.SuperUpdate()), RefDatabase);
 		}
 
 		public override RefUpdate.Result Update(RevWalk walk) {
-			return SnapshottingRefDirectory.InvalidateSnapshotOnError<RevWalk, RefUpdate.Result>(new SnapshottingRefDirectory.FunctionThrowsExceptionLambda<RevWalk, RefUpdate.Result, System.IO.IOException>((a0_) => this.SuperUpdate(a0_)), walk, GetRefDatabase());
+			return SnapshottingRefDirectory.InvalidateSnapshotOnError<RevWalk, RefUpdate.Result>(new SnapshottingRefDirectory.FunctionThrowsExceptionLambda<RevWalk, RefUpdate.Result, System.IO.IOException>((a0_) => this.SuperUpdate(a0_)), walk, RefDatabase);
 		}
 
 		public override RefUpdate.Result Delete() {
-			return SnapshottingRefDirectory.InvalidateSnapshotOnError<RefUpdate.Result>(new SnapshottingRefDirectory.SupplierThrowsExceptionLambda<RefUpdate.Result, System.IO.IOException>(() => this.SuperDelete()), GetRefDatabase());
+			return SnapshottingRefDirectory.InvalidateSnapshotOnError<RefUpdate.Result>(new SnapshottingRefDirectory.SupplierThrowsExceptionLambda<RefUpdate.Result, System.IO.IOException>(() => this.SuperDelete()), RefDatabase);
 		}
 
 		public override RefUpdate.Result Delete(RevWalk walk) {
-			return SnapshottingRefDirectory.InvalidateSnapshotOnError<RevWalk, RefUpdate.Result>(new SnapshottingRefDirectory.FunctionThrowsExceptionLambda<RevWalk, RefUpdate.Result, System.IO.IOException>((a0_) => this.SuperDelete(a0_)), walk, GetRefDatabase());
+			return SnapshottingRefDirectory.InvalidateSnapshotOnError<RevWalk, RefUpdate.Result>(new SnapshottingRefDirectory.FunctionThrowsExceptionLambda<RevWalk, RefUpdate.Result, System.IO.IOException>((a0_) => this.SuperDelete(a0_)), walk, RefDatabase);
 		}
 
 		public override RefUpdate.Result Link(string target) {
-			return SnapshottingRefDirectory.InvalidateSnapshotOnError<string, RefUpdate.Result>(new SnapshottingRefDirectory.FunctionThrowsExceptionLambda<string, RefUpdate.Result, System.IO.IOException>((a0_) => this.SuperLink(a0_)), target, GetRefDatabase());
+			return SnapshottingRefDirectory.InvalidateSnapshotOnError<string, RefUpdate.Result>(new SnapshottingRefDirectory.FunctionThrowsExceptionLambda<string, RefUpdate.Result, System.IO.IOException>((a0_) => this.SuperLink(a0_)), target, RefDatabase);
 		}
 
 		/*
@@ -234,12 +234,10 @@ public class SnapshottingRefDirectory : RefDirectory {
 		 *            the name of the reference.
 		 */
 		protected internal override void DoAfterLocking(string name) {
-			GetRefDatabase().InvalidateSnapshot();
+			RefDatabase.InvalidateSnapshot();
 		}
 
-		public override SnapshottingRefDirectory GetRefDatabase() {
-			return (SnapshottingRefDirectory)base.GetRefDatabase();
-		}
+		public override SnapshottingRefDirectory RefDatabase => (SnapshottingRefDirectory)base.RefDatabase;
 
 		internal RefUpdate.Result SuperDelete() {
 			return base.Delete();
@@ -271,12 +269,10 @@ public class SnapshottingRefDirectory : RefDirectory {
 		}
 
 		public override RefUpdate.Result Rename() {
-			return SnapshottingRefDirectory.InvalidateSnapshotOnError<RefUpdate.Result>(new SnapshottingRefDirectory.SupplierThrowsExceptionLambda<RefUpdate.Result, System.IO.IOException>(() => this.SuperRename()), GetRefDirectory());
+			return SnapshottingRefDirectory.InvalidateSnapshotOnError<RefUpdate.Result>(new SnapshottingRefDirectory.SupplierThrowsExceptionLambda<RefUpdate.Result, System.IO.IOException>(() => this.SuperRename()), RefDirectory);
 		}
 
-		public override SnapshottingRefDirectory GetRefDirectory() {
-			return (SnapshottingRefDirectory)base.GetRefDirectory();
-		}
+		public override SnapshottingRefDirectory RefDirectory => (SnapshottingRefDirectory)base.RefDirectory;
 
 		internal RefUpdate.Result SuperRename() {
 			return base.Rename();
@@ -291,7 +287,7 @@ public class SnapshottingRefDirectory : RefDirectory {
 		}
 
 		public override void Execute(RevWalk walk, ProgressMonitor monitor, List<string> options) {
-			SnapshottingRefDirectory.InvalidateSnapshotOnError<RevWalk, ProgressMonitor, List<string>>(new SnapshottingRefDirectory.TriConsumerThrowsExceptionLambda<RevWalk, ProgressMonitor, List<string>, System.IO.IOException>((a0_, a1_, a2_) => this.SuperExecute(a0_, a1_, a2_)), walk, monitor, options, GetRefDatabase());
+			SnapshottingRefDirectory.InvalidateSnapshotOnError<RevWalk, ProgressMonitor, List<string>>(new SnapshottingRefDirectory.TriConsumerThrowsExceptionLambda<RevWalk, ProgressMonitor, List<string>, System.IO.IOException>((a0_, a1_, a2_) => this.SuperExecute(a0_, a1_, a2_)), walk, monitor, options, RefDatabase);
 		}
 
 		internal void SuperExecute(RevWalk walk, ProgressMonitor monitor, List<string> options) {
@@ -299,11 +295,9 @@ public class SnapshottingRefDirectory : RefDirectory {
 		}
 
 		public override void Execute(RevWalk walk, ProgressMonitor monitor) {
-			SnapshottingRefDirectory.InvalidateSnapshotOnError<RevWalk, ProgressMonitor, object>(new SnapshottingRefDirectory.TriConsumerThrowsExceptionLambda<RevWalk, ProgressMonitor, object, System.IO.IOException>((rw, m, a3) => base.Execute(rw, m)), walk, monitor, null, GetRefDatabase());
+			SnapshottingRefDirectory.InvalidateSnapshotOnError<RevWalk, ProgressMonitor, object>(new SnapshottingRefDirectory.TriConsumerThrowsExceptionLambda<RevWalk, ProgressMonitor, object, System.IO.IOException>((rw, m, a3) => base.Execute(rw, m)), walk, monitor, null, RefDatabase);
 		}
 
-		public override SnapshottingRefDirectory GetRefDatabase() {
-			return (SnapshottingRefDirectory)base.GetRefDatabase();
-		}
+		public override SnapshottingRefDirectory RefDatabase => (SnapshottingRefDirectory)base.RefDatabase;
 	}
 }

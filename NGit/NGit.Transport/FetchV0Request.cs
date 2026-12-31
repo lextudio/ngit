@@ -16,7 +16,7 @@ using ObjectId = NGit.ObjectId;
  * Fetch request in the V0/V1 protocol.
  */
 internal sealed class FetchV0Request : FetchRequest {
-	internal FetchV0Request(Set<ObjectId> wantIds, int depth, Set<ObjectId> clientShallowCommits, FilterSpec filterSpec, Set<string> clientCapabilities, int deepenSince, List<string> deepenNotRefs, string agent, string clientSID) : base(wantIds, depth, clientShallowCommits, filterSpec, clientCapabilities, deepenSince, deepenNotRefs, agent, clientSID) {
+	internal FetchV0Request(Set<ObjectId> wantIds, int depth, Set<ObjectId> clientShallowCommits, global::NGit.Transport.FilterSpec filterSpec, Set<string> clientCapabilities, int deepenSince, List<string> deepenNotRefs, string agent, string clientSID) : base(wantIds, depth, clientShallowCommits, filterSpec, clientCapabilities, deepenSince, deepenNotRefs, agent, clientSID) {
 	}
 
 	internal sealed class Builder {
@@ -30,7 +30,7 @@ internal sealed class FetchV0Request : FetchRequest {
 
 		internal readonly Set<ObjectId> clientShallowCommits = new HashSet<ObjectId>();
 
-		internal FilterSpec filterSpec = FilterSpec.NO_FILTER;
+		internal global::NGit.Transport.FilterSpec filterSpec = global::NGit.Transport.FilterSpec.NO_FILTER;
 
 		internal readonly Set<string> clientCaps = new HashSet<string>();
 
@@ -68,9 +68,7 @@ internal sealed class FetchV0Request : FetchRequest {
 		 * @return depth set in the request (via a "deepen" line). Defaulting to
 		 *         0 if not set.
 		 */
-		internal int GetDepth() {
-			return depth;
-		}
+		internal int Depth => depth;
 
 		/*
 		 * Whether there's at least one "deepen not" line
@@ -112,9 +110,7 @@ internal sealed class FetchV0Request : FetchRequest {
 		 * @return shallow since value, sent before in a "deepen since" line. 0
 		 *         by default.
 		 */
-		internal int GetDeepenSince() {
-			return deepenSince;
-		}
+		internal int DeepenSince => deepenSince;
 
 		/*
 		 * Add client shallow commit
@@ -172,8 +168,8 @@ internal sealed class FetchV0Request : FetchRequest {
 		 *            the filter set in a filter line
 		 * @return this builder
 		 */
-		internal FetchV0Request.Builder SetFilterSpec(FilterSpec filter) {
-			filterSpec = Objects.RequireNonNull<FilterSpec>(filter);
+		internal FetchV0Request.Builder SetFilterSpec(global::NGit.Transport.FilterSpec filter) {
+			filterSpec = Objects.RequireNonNull<global::NGit.Transport.FilterSpec>(filter);
 			return this;
 		}
 

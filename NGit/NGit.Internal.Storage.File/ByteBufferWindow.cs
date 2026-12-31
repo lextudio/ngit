@@ -38,7 +38,7 @@ internal sealed class ByteBufferWindow : ByteWindow {
 		ByteBuffer s = buffer.Slice();
 		s.Position((int)(pos - start));
 		while (0 < cnt) {
-			byte[] buf = @out.GetCopyBuffer();
+			byte[] buf = @out.CopyBuffer;
 			int n = JavaMath.Min(cnt, buf.Length);
 			s.Get(buf, 0, n);
 			@out.Write(buf, 0, n);

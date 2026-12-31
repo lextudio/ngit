@@ -108,7 +108,7 @@ internal sealed class HistogramDiffIndex<S> where S : Sequence {
 		if (region.endA >= HistogramDiffIndex.MAX_PTR) {
 			throw new System.ArgumentException(JGitText.Get().sequenceTooLargeForDiffAlgorithm);
 		}
-		int sz = r.GetLengthA();
+		int sz = r.LengthA;
 		int tableBits = HistogramDiffIndex.TableBits(sz);
 		table = new int[1 << tableBits];
 		keyShift = 32 - tableBits;
@@ -165,7 +165,7 @@ internal sealed class HistogramDiffIndex<S> where S : Sequence {
 			//
 			int rIdx_1 = ++recCnt;
 			if (rIdx_1 == recs.Length) {
-				int sz = JavaMath.Min(recs.Length << 1, 1 + region.GetLengthA());
+				int sz = JavaMath.Min(recs.Length << 1, 1 + region.LengthA);
 				long[] n = new long[sz];
 				JavaSystem.Arraycopy(recs, 0, n, 0, recs.Length);
 				recs = n;
@@ -218,7 +218,7 @@ internal sealed class HistogramDiffIndex<S> where S : Sequence {
 				if (bNext < be) {
 					bNext = be;
 				}
-				if (lcs.GetLengthA() < ae - @as || rc < cnt) {
+				if (lcs.LengthA < ae - @as || rc < cnt) {
 					// If this region is the longest, or there are less
 					// occurrences of it in A, its now our LCS.
 					//

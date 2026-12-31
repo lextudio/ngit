@@ -85,9 +85,7 @@ public sealed class BitmapWalker {
 	 * @return the number of objects that had to be walked because they were not covered by a
 	 *     bitmap.
 	 */
-	public long GetCountOfBitmapIndexMisses() {
-		return countOfBitmapIndexMisses;
-	}
+	public long CountOfBitmapIndexMisses => countOfBitmapIndexMisses;
 
 	/*
 	 * Return, as a bitmap, the objects reachable from the objects in start.
@@ -186,15 +184,15 @@ public sealed class BitmapWalker {
 		}
 		if (marked) {
 			if (prevCommit != null) {
-				walker.SetRevFilter(new AddToBitmapWithCacheFilter(prevCommit, prevBitmap, bitmapResult));
+				walker.RevFilter = new AddToBitmapWithCacheFilter(prevCommit, prevBitmap, bitmapResult);
 			}
 			else if (seen == null) {
-				walker.SetRevFilter(new AddToBitmapFilter(bitmapResult));
+				walker.RevFilter = new AddToBitmapFilter(bitmapResult);
 			}
 			else {
-				walker.SetRevFilter(new AddUnseenToBitmapFilter(seen, bitmapResult));
+				walker.RevFilter = new AddUnseenToBitmapFilter(seen, bitmapResult);
 			}
-			walker.SetObjectFilter(new BitmapWalker.BitmapObjectFilter(bitmapResult));
+			walker.ObjectFilter = new BitmapWalker.BitmapObjectFilter(bitmapResult);
 			while (walker.Next() != null) {
 				// Iterate through all of the commits. The BitmapRevFilter does
 				// the work.
@@ -210,7 +208,7 @@ public sealed class BitmapWalker {
 			}
 			RevObject ro;
 			while ((ro = walker.NextObject()) != null) {
-				bitmapResult.AddObject(ro, ro.GetType());
+				bitmapResult.AddObject(ro, ro.Type);
 				pm.Update(1);
 			}
 		}

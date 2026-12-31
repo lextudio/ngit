@@ -34,9 +34,7 @@ public class CountingOutputStream : OutputStream {
 	 *
 	 * @return current number of bytes written.
 	 */
-	public virtual long GetCount() {
-		return cnt;
-	}
+	public virtual long Count => cnt;
 
 	public override void Write(int val) {
 		@out.Write(val);

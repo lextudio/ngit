@@ -32,18 +32,16 @@ public class LfsPointerFilter : TreeFilter {
 	 *
 	 * @return {@link org.eclipse.jgit.lfs.LfsPointer} or {@code null}
 	 */
-	public virtual LfsPointer GetPointer() {
-		return pointer;
-	}
+	public virtual LfsPointer Pointer => pointer;
 
 	public override bool Include(TreeWalk walk) {
 		pointer = null;
-		if (walk.IsSubtree()) {
-			return walk.IsRecursive();
+		if (walk.IsSubtree) {
+			return walk.IsRecursive;
 		}
 		ObjectId objectId = walk.GetObjectId(0);
-		ObjectLoader @object = walk.GetObjectReader().Open(objectId);
-		if (@object.GetSize() > 1024) {
+		ObjectLoader @object = walk.ObjectReader.Open(objectId);
+		if (@object.Size > 1024) {
 			return false;
 		}
 		try {

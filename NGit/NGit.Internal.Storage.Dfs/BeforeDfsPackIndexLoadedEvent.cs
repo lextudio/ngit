@@ -35,13 +35,9 @@ public class BeforeDfsPackIndexLoadedEvent : global::NGit.Events.RepositoryEvent
 	 *
 	 * @return the PackFile containing the index that will be loaded.
 	 */
-	public virtual DfsPackFile GetPackFile() {
-		return pack;
-	}
+	public virtual DfsPackFile PackFile => pack;
 
-	public override System.Type GetListenerType() {
-		return typeof(BeforeDfsPackIndexLoadedListener);
-	}
+	public override System.Type ListenerType => typeof(BeforeDfsPackIndexLoadedListener);
 
 	public override void Dispatch(BeforeDfsPackIndexLoadedListener listener) {
 		listener.OnBeforeDfsPackIndexLoaded(this);

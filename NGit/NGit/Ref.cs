@@ -90,18 +90,14 @@ public interface Ref {
 		 *
 		 * @return true if this storage has a loose file.
 		 */
-		public virtual bool IsLoose() {
-			return loose;
-		}
+		public virtual bool IsLoose => loose;
 
 		/*
 		 * Whether this storage is inside the packed file
 		 *
 		 * @return true if this storage is inside the packed file.
 		 */
-		public virtual bool IsPacked() {
-			return packed;
-		}
+		public virtual bool IsPacked => packed;
 	}
 
 	/*
@@ -116,7 +112,7 @@ public interface Ref {
 	 *
 	 * @return name of this ref.
 	 */
-	string GetName();
+	string Name { get; }
 
 	/*
 	 * Test if this reference is a symbolic reference.
@@ -129,7 +125,7 @@ public interface Ref {
 	 * @return true if this is a symbolic reference; false if this reference
 	 *         contains its own ObjectId.
 	 */
-	bool IsSymbolic();
+	bool IsSymbolic { get; }
 
 	/*
 	 * Traverse target references until {@link #isSymbolic()} is false.
@@ -147,7 +143,7 @@ public interface Ref {
 	 *
 	 * @return the reference that actually stores the ObjectId value.
 	 */
-	Ref GetLeaf();
+	Ref Leaf { get; }
 
 	/*
 	 * Get the reference this reference points to, or {@code this}.
@@ -161,7 +157,7 @@ public interface Ref {
 	 *
 	 * @return the target reference, or {@code this}.
 	 */
-	Ref GetTarget();
+	Ref Target { get; }
 
 	/*
 	 * Cached value of this ref.
@@ -170,7 +166,7 @@ public interface Ref {
 	 *         {@code null} to indicate a ref that does not exist yet or a
 	 *         symbolic ref pointing to an unborn branch.
 	 */
-	ObjectId GetObjectId();
+	global::NGit.ObjectId ObjectId { get; }
 
 	/*
 	 * Cached value of <code>ref^{}</code> (the ref peeled to commit).
@@ -179,14 +175,14 @@ public interface Ref {
 	 *         blob) that the annotated tag refers to; {@code null} if this ref
 	 *         does not refer to an annotated tag.
 	 */
-	ObjectId GetPeeledObjectId();
+	global::NGit.ObjectId PeeledObjectId { get; }
 
 	/*
 	 * Whether the Ref represents a peeled tag.
 	 *
 	 * @return whether the Ref represents a peeled tag.
 	 */
-	bool IsPeeled();
+	bool IsPeeled { get; }
 
 	/*
 	 * How was this ref obtained?
@@ -217,7 +213,9 @@ public interface Ref {
 	 *             doesn't support versioning and doesn't override this method
 	 * @since 5.3
 	 */
-	long GetUpdateIndex() {
-		throw new System.NotSupportedException();
+	long UpdateIndex {
+		get {
+			throw new System.NotSupportedException();
+		}
 	}
 }

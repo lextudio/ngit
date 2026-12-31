@@ -49,7 +49,5 @@ public class RefAlreadyExistsException : GitAPIException {
 	 *         RefUpdate.Result} or {@code null} if unknown
 	 * @since 5.11
 	 */
-	public virtual RefUpdate.Result GetUpdateResult() {
-		return updateResult;
-	}
+	public virtual RefUpdate.Result UpdateResult => updateResult;
 }

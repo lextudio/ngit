@@ -21,7 +21,6 @@ using Ref = NGit.Ref;
 using RefAlreadyExistsException = NGit.Api.Errors.RefAlreadyExistsException;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using RefUpdate = NGit.RefUpdate;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
 using StoredConfig = NGit.StoredConfig;
@@ -82,7 +81,7 @@ public class CreateBranchCommand : GitCommand<Ref> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal CreateBranchCommand(Repository repo) : base(repo) {
+	protected internal CreateBranchCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	public override Ref Call() {
@@ -100,7 +99,7 @@ public class CreateBranchCommand : GitCommand<Ref> {
 				if (startPoint != null) {
 					Ref baseRef = repo.FindRef(startPoint);
 					if (baseRef != null) {
-						startPointFullName = baseRef.GetName();
+						startPointFullName = baseRef.Name;
 					}
 				}
 				// determine whether we are based on a commit,
@@ -111,11 +110,11 @@ public class CreateBranchCommand : GitCommand<Ref> {
 				if (startPointFullName == null) {
 					string baseCommit;
 					if (startCommit != null) {
-						baseCommit = startCommit.GetShortMessage();
+						baseCommit = startCommit.ShortMessage;
 					}
 					else {
-						RevCommit commit = revWalk.ParseCommit(repo.Resolve(GetStartPointOrHead()));
-						baseCommit = commit.GetShortMessage();
+						RevCommit commit = revWalk.ParseCommit(repo.Resolve(StartPointOrHead));
+						baseCommit = commit.ShortMessage;
 					}
 					if (exists) {
 						refLogMessage = "branch: Reset start-point to commit " + baseCommit;
@@ -231,9 +230,9 @@ public class CreateBranchCommand : GitCommand<Ref> {
 
 	private ObjectId GetStartPointObjectId() {
 		if (startCommit != null) {
-			return startCommit.GetId();
+			return startCommit.Id;
 		}
-		string startPointOrHead = GetStartPointOrHead();
+		string startPointOrHead = StartPointOrHead;
 		ObjectId result = repo.Resolve(startPointOrHead);
 		if (result == null) {
 			throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, startPointOrHead));
@@ -241,12 +240,10 @@ public class CreateBranchCommand : GitCommand<Ref> {
 		return result;
 	}
 
-	private string GetStartPointOrHead() {
-		return startPoint != null ? startPoint : Constants.HEAD;
-	}
+	private string StartPointOrHead => startPoint != null ? startPoint : Constants.HEAD;
 
 	private void ProcessOptions() {
-		if (name == null || !Repository.IsValidRefName(Constants.R_HEADS + name) || !IsValidBranchName(name)) {
+		if (name == null || !global::NGit.Repository.IsValidRefName(Constants.R_HEADS + name) || !IsValidBranchName(name)) {
 			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().branchNameInvalid, name == null ? "<null>" : name));
 		}
 		//$NON-NLS-1$

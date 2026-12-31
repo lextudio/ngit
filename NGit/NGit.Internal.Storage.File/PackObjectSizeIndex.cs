@@ -32,7 +32,7 @@ public interface PackObjectSizeIndex {
 	 *
 	 * @return number of objects in the index
 	 */
-	long GetObjectCount();
+	long ObjectCount { get; }
 
 	/*
 	 * Minimal size of an object to be included in this index
@@ -41,5 +41,5 @@ public interface PackObjectSizeIndex {
 	 *
 	 * @return size in bytes
 	 */
-	int GetThreshold();
+	int Threshold { get; }
 }

@@ -32,7 +32,7 @@ public interface Connection : AutoCloseable {
 	 *         modifiable. The collection can be empty if the remote side has no
 	 *         refs (it is an empty/newly created repository).
 	 */
-	Map<string, Ref> GetRefsMap();
+	Map<string, Ref> RefsMap { get; }
 
 	/*
 	 * Get the complete list of refs advertised as available for fetching or
@@ -46,7 +46,7 @@ public interface Connection : AutoCloseable {
 	 *         collection can be empty if the remote side has no refs (it is an
 	 *         empty/newly created repository).
 	 */
-	Collection<Ref> GetRefs();
+	Collection<Ref> Refs { get; }
 
 	/*
 	 * Get a single advertised ref by name.
@@ -85,5 +85,5 @@ public interface Connection : AutoCloseable {
 	 *         server does not advertise this version.
 	 * @since 4.0
 	 */
-	string GetPeerUserAgent();
+	string PeerUserAgent { get; }
 }

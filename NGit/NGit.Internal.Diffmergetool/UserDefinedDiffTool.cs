@@ -51,9 +51,7 @@ public class UserDefinedDiffTool : ExternalDiffTool {
 	/*
 	 * @return the diff tool name
 	 */
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	/*
 	 * The path of the diff tool.
@@ -72,9 +70,7 @@ public class UserDefinedDiffTool : ExternalDiffTool {
 	 * @see <a href=
 	 *      "https://git-scm.com/docs/git-difftool">https://git-scm.com/docs/git-difftool</a>
 	 */
-	public virtual string GetPath() {
-		return path;
-	}
+	public virtual string Path => path;
 
 	/*
 	 * The command of the diff tool.
@@ -93,17 +89,13 @@ public class UserDefinedDiffTool : ExternalDiffTool {
 	 * @see <a href=
 	 *      "https://git-scm.com/docs/git-difftool">https://git-scm.com/docs/git-difftool</a>
 	 */
-	public virtual string GetCommand() {
-		return cmd;
-	}
+	public virtual string Command => cmd;
 
 	/*
 	 * @return availability of the tool: true if tool can be executed and false
 	 *         if not
 	 */
-	public virtual bool IsAvailable() {
-		return available;
-	}
+	public virtual bool IsAvailable => available;
 
 	/*
 	 * Set whether tool is available

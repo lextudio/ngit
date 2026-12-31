@@ -53,20 +53,20 @@ public class HashedSequencePair<S> where S : Sequence {
 	 *
 	 * @return obtain a comparator that uses the cached hash codes
 	 */
-	public virtual HashedSequenceComparator<S> GetComparator() {
-		return new HashedSequenceComparator<S>(cmp);
-	}
+	public virtual HashedSequenceComparator<S> Comparator => new HashedSequenceComparator<S>(cmp);
 
 	/*
 	 * Get A
 	 *
 	 * @return wrapper around A that includes cached hash codes
 	 */
-	public virtual HashedSequence<S> GetA() {
-		if (cachedA == null) {
-			cachedA = Wrap(baseA);
+	public virtual HashedSequence<S> A {
+		get {
+			if (cachedA == null) {
+				cachedA = Wrap(baseA);
+			}
+			return cachedA;
 		}
-		return cachedA;
 	}
 
 	/*
@@ -74,11 +74,13 @@ public class HashedSequencePair<S> where S : Sequence {
 	 *
 	 * @return wrapper around B that includes cached hash codes
 	 */
-	public virtual HashedSequence<S> GetB() {
-		if (cachedB == null) {
-			cachedB = Wrap(baseB);
+	public virtual HashedSequence<S> B {
+		get {
+			if (cachedB == null) {
+				cachedB = Wrap(baseB);
+			}
+			return cachedB;
 		}
-		return cachedB;
 	}
 
 	internal HashedSequence<S> Wrap(S @base) {

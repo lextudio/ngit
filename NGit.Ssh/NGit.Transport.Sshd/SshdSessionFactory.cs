@@ -17,7 +17,6 @@ using BuiltinSignatures = SshdSharp.Common.Signature.BuiltinSignatures;
 using CachingKeyPairProvider = NGit.Internal.Transport.Sshd.CachingKeyPairProvider;
 using ClientBuilder = SshdSharp.Client.ClientBuilder;
 using Compression = SshdSharp.Common.Compression.Compression;
-using ConnectorFactory = NGit.Transport.Sshd.Agent.ConnectorFactory;
 using CredentialsProvider = NGit.Transport.CredentialsProvider;
 using FS = NGit.Util.FS;
 using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
@@ -67,7 +66,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 
 	private readonly Map<SshdSessionFactory.Tuple, Iterable<KeyPair>> defaultKeys = new ConcurrentHashMap<SshdSessionFactory.Tuple, Iterable<KeyPair>>();
 
-	private readonly KeyCache keyCache;
+	private readonly global::NGit.Transport.Sshd.KeyCache keyCache;
 
 	private readonly ProxyDataFactory proxies;
 
@@ -120,7 +119,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	 *            proxy database (in which case connections through proxies will
 	 *            not be possible)
 	 */
-	public SshdSessionFactory(KeyCache keyCache, ProxyDataFactory proxies) {
+	public SshdSessionFactory(global::NGit.Transport.Sshd.KeyCache keyCache, ProxyDataFactory proxies) {
 		this.keyCache = keyCache;
 		this.proxies = proxies;
 		// sshd limits the number of BCrypt KDF rounds to 255 by default.
@@ -130,9 +129,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 		BCryptKdfOptions.SetMaxAllowedRounds(16384);
 	}
 
-	public override string GetType() {
-		return MINA_SSHD;
-	}
+	public override string Type => MINA_SSHD;
 
 	/* A simple general map key. */
 	internal sealed class Tuple {
@@ -166,7 +163,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 		SshdSession session = null;
 		try {
 			session = new SshdSession(uri, new SupplierLambda<SshClient>(() => {
-				File home = GetHomeDirectory();
+				File home = HomeDirectory;
 				if (home == null) {
 					// Always use the detected filesystem for the user home!
 					// It makes no sense to have different "user home"
@@ -174,7 +171,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 					// is.
 					home = FS.DETECTED.UserHome();
 				}
-				File sshDir = GetSshDirectory();
+				File sshDir = SshDirectory;
 				if (sshDir == null) {
 					sshDir = new File(home, SshConstants.SSH_DIR);
 				}
@@ -183,19 +180,19 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 				Supplier<KeyPasswordProvider> keyPasswordProvider = NewKeyPasswordProvider(credentialsProvider);
 				SshClient client = ClientBuilder.Builder().Factory(new global::SshdSharp.Common.FactoryLambda<SshClient>(() => new JGitSshClient())).FilePasswordProvider(CreateFilePasswordProvider(keyPasswordProvider)).HostConfigEntryResolver(configFile).ServerKeyVerifier(new JGitServerKeyVerifier(GetServerKeyDatabase(home, sshDir))).SignatureFactories(GetSignatureFactories()).CompressionFactories(new ArrayList<global::SshdSharp.Common.NamedFactory<Compression>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Compression>>(BuiltinCompressions.VALUES))).Build();
 				client.UserInteraction = new JGitUserInteraction(credentialsProvider);
-				client.UserAuthFactories = GetUserAuthFactories();
+				client.UserAuthFactories = UserAuthFactories;
 				client.KeyIdentityProvider = defaultKeysProvider;
-				ConnectorFactory connectors = GetConnectorFactory();
+				global::NGit.Transport.Sshd.Agent.ConnectorFactory connectors = ConnectorFactory;
 				if (connectors != null) {
 					client.SetAgentFactory(new JGitSshAgentFactory(connectors, home));
 				}
 				// JGit-specific things:
 				JGitSshClient jgitClient = (JGitSshClient)client;
-				jgitClient.SetKeyCache(GetKeyCache());
-				jgitClient.SetCredentialsProvider(credentialsProvider);
+				jgitClient.SetKeyCache(KeyCache);
+				jgitClient.CredentialsProvider = credentialsProvider;
 				jgitClient.SetProxyDatabase(proxies);
-				jgitClient.SetKeyPasswordProviderFactory(keyPasswordProvider);
-				string defaultAuths = GetDefaultPreferredAuthentications();
+				jgitClient.KeyPasswordProviderFactory = keyPasswordProvider;
+				string defaultAuths = DefaultPreferredAuthentications;
 				if (defaultAuths != null) {
 					jgitClient.SetAttribute<string>(JGitSshClient.PREFERRED_AUTHENTICATIONS, defaultAuths);
 				}
@@ -235,7 +232,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 			cleanKeys = sessions.IsEmpty();
 		}
 		if (cleanKeys) {
-			KeyCache cache = GetKeyCache();
+			global::NGit.Transport.Sshd.KeyCache cache = KeyCache;
 			if (cache != null) {
 				cache.Close();
 			}
@@ -243,7 +240,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	}
 
 	private void AddSessionListeners(SshClient client) {
-		foreach (SshdSessionListener listener in GetSessionListeners()) {
+		foreach (SshdSessionListener listener in SessionListeners) {
 			if (listener != null) {
 				client.AddSessionListener(new SshdSessionListenerAdapter(listener));
 			}
@@ -269,25 +266,10 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 			cleanKeys = closing.Get() && sessions.IsEmpty();
 		}
 		if (cleanKeys) {
-			KeyCache cache = GetKeyCache();
+			global::NGit.Transport.Sshd.KeyCache cache = KeyCache;
 			if (cache != null) {
 				cache.Close();
 			}
-		}
-	}
-
-	/*
-	 * Set a global directory to use as the user's home directory
-	 *
-	 * @param homeDir
-	 *            to use
-	 */
-	public virtual void SetHomeDirectory(File homeDir) {
-		if (homeDir.IsAbsolute()) {
-			homeDirectory = homeDir;
-		}
-		else {
-			homeDirectory = homeDir.GetAbsoluteFile();
 		}
 	}
 
@@ -296,22 +278,23 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	 *
 	 * @return the directory, or {@code null} if not set
 	 */
-	public virtual File GetHomeDirectory() {
-		return homeDirectory;
-	}
-
-	/*
-	 * Set a global directory to use as the .ssh directory
-	 *
-	 * @param sshDir
-	 *            to use
-	 */
-	public virtual void SetSshDirectory(File sshDir) {
-		if (sshDir.IsAbsolute()) {
-			sshDirectory = sshDir;
+	public virtual File HomeDirectory {
+		get {
+			return homeDirectory;
 		}
-		else {
-			sshDirectory = sshDir.GetAbsoluteFile();
+		/*
+		 * Set a global directory to use as the user's home directory
+		 *
+		 * @param homeDir
+		 *            to use
+		 */
+		set {
+			if (value.IsAbsolute()) {
+				homeDirectory = value;
+			}
+			else {
+				homeDirectory = value.GetAbsoluteFile();
+			}
 		}
 	}
 
@@ -320,8 +303,24 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	 *
 	 * @return the directory, or {@code null} if not set
 	 */
-	public virtual File GetSshDirectory() {
-		return sshDirectory;
+	public virtual File SshDirectory {
+		get {
+			return sshDirectory;
+		}
+		/*
+		 * Set a global directory to use as the .ssh directory
+		 *
+		 * @param sshDir
+		 *            to use
+		 */
+		set {
+			if (value.IsAbsolute()) {
+				sshDirectory = value;
+			}
+			else {
+				sshDirectory = value.GetAbsoluteFile();
+			}
+		}
 	}
 
 	/*
@@ -419,9 +418,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	 * @return the factory, or {@code null} if no SSH agent support is desired
 	 * @since 6.0
 	 */
-	protected internal virtual ConnectorFactory GetConnectorFactory() {
-		return ConnectorFactory.GetDefault();
-	}
+	protected internal virtual global::NGit.Transport.Sshd.Agent.ConnectorFactory ConnectorFactory => global::NGit.Transport.Sshd.Agent.ConnectorFactory.GetDefault();
 
 	/*
 	 * Gets the list of default user known hosts files. The default returns
@@ -469,7 +466,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	 */
 	protected internal virtual Iterable<KeyPair> GetDefaultKeys(File sshDir) {
 		List<Path> defaultIdentities = GetDefaultIdentities(sshDir);
-		return defaultKeys.ComputeIfAbsent(new SshdSessionFactory.Tuple(defaultIdentities.ToArray<Path>(new Path[0])), new FunctionLambda<SshdSessionFactory.Tuple, Iterable<KeyPair>>((_) => new CachingKeyPairProvider(defaultIdentities, GetKeyCache())));
+		return defaultKeys.ComputeIfAbsent(new SshdSessionFactory.Tuple(defaultIdentities.ToArray<Path>(new Path[0])), new FunctionLambda<SshdSessionFactory.Tuple, Iterable<KeyPair>>((_) => new CachingKeyPairProvider(defaultIdentities, KeyCache)));
 	}
 
 	/*
@@ -508,9 +505,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	 *
 	 * @return the {@link KeyCache}, or {@code null} if none.
 	 */
-	protected internal KeyCache GetKeyCache() {
-		return keyCache;
-	}
+	protected internal global::NGit.Transport.Sshd.KeyCache KeyCache => keyCache;
 
 	/*
 	 * Creates a {@link KeyPasswordProvider} for a new session.
@@ -555,11 +550,13 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	 *
 	 * @return the non-empty list of factories.
 	 */
-	private List<UserAuthFactory> GetUserAuthFactories() {
-		// About the order of password and keyboard-interactive, see upstream
-		// bug https://issues.apache.org/jira/projects/SSHD/issues/SSHD-866 .
-		// Password auth doesn't have this problem.
-		return Collections.UnmodifiableList<UserAuthFactory>(Collections.ListOf<UserAuthFactory>(Arrays.AsList<AbstractUserAuthFactory>(JGitPublicKeyAuthFactory.FACTORY, UserAuthPasswordFactory.INSTANCE, UserAuthKeyboardInteractiveFactory.INSTANCE)));
+	private List<UserAuthFactory> UserAuthFactories {
+		get {
+			// About the order of password and keyboard-interactive, see upstream
+			// bug https://issues.apache.org/jira/projects/SSHD/issues/SSHD-866 .
+			// Password auth doesn't have this problem.
+			return Collections.UnmodifiableList<UserAuthFactory>(Collections.ListOf<UserAuthFactory>(Arrays.AsList<AbstractUserAuthFactory>(JGitPublicKeyAuthFactory.FACTORY, UserAuthPasswordFactory.INSTANCE, UserAuthKeyboardInteractiveFactory.INSTANCE)));
+		}
 	}
 
 	/*
@@ -571,9 +568,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	 * @return a comma-separated list of mechanism names, or {@code null} if
 	 *         none
 	 */
-	protected internal virtual string GetDefaultPreferredAuthentications() {
-		return null;
-	}
+	protected internal virtual string DefaultPreferredAuthentications => null;
 
 	/*
 	 * Returns listeners to be notified of lifecycle, negotiation, disconnect,
@@ -582,9 +577,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	 * @return a non-null list of {@link SshdSessionListener} instances
 	 * @since 8.1
 	 */
-	protected internal virtual List<SshdSessionListener> GetSessionListeners() {
-		return Collections.EmptyList<SshdSessionListener>();
-	}
+	protected internal virtual List<SshdSessionListener> SessionListeners => Collections.EmptyList<SshdSessionListener>();
 
 	/*
 	 * Apache MINA sshd 2.6.0 has removed DSA, DSA_CERT and RSA_CERT. We have to

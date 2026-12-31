@@ -36,7 +36,5 @@ public class PatchFormatException : GitAPIException {
 	 *
 	 * @return all the errors where unresolved conflicts have been detected
 	 */
-	public virtual List<FormatError> GetErrors() {
-		return errors;
-	}
+	public virtual List<FormatError> Errors => errors;
 }

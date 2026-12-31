@@ -112,12 +112,12 @@ public class BlobBasedConfig : Config {
 		if (treeish is RevTree) {
 			return treeish;
 		}
-		if (treeish is RevCommit && ((RevCommit)treeish).GetTree() != null) {
-			return ((RevCommit)treeish).GetTree();
+		if (treeish is RevCommit && ((RevCommit)treeish).Tree != null) {
+			return ((RevCommit)treeish).Tree;
 		}
 		using (RevWalk rw = new RevWalk(or))
 		{
-			return rw.ParseTree(treeish).GetId();
+			return rw.ParseTree(treeish).Id;
 		}
 	}
 }

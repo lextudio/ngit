@@ -208,14 +208,14 @@ public class PathFilterGroup {
 		}
 
 		public override bool Include(TreeWalk walker) {
-			byte[] rp = walker.GetRawPath();
-			ByteArraySet.Hasher hasher = new ByteArraySet.Hasher(rp, walker.GetPathLength());
+			byte[] rp = walker.RawPath;
+			ByteArraySet.Hasher hasher = new ByteArraySet.Hasher(rp, walker.PathLength);
 			while (hasher.HasNext()) {
 				int hash = hasher.NextHash();
 				if (fullpaths.Contains(rp, hasher.Length(), hash)) {
 					return true;
 				}
-				if (!hasher.HasNext() && walker.IsSubtree() && prefixes.Contains(rp, hasher.Length(), hash)) {
+				if (!hasher.HasNext() && walker.IsSubtree && prefixes.Contains(rp, hasher.Length(), hash)) {
 					return true;
 				}
 			}
@@ -227,15 +227,17 @@ public class PathFilterGroup {
 		}
 
 		public override bool ShouldBeRecursive() {
-			return !prefixes.IsEmpty();
+			return !prefixes.IsEmpty;
 		}
 
-		public override Optional<Set<byte[]>> GetPathsBestEffort() {
-			Set<byte[]> result = fullpaths.ToSet();
-			if (result.IsEmpty()) {
-				return Optional.Empty<Set<byte[]>>();
+		public override Optional<Set<byte[]>> PathsBestEffort {
+			get {
+				Set<byte[]> result = fullpaths.ToSet();
+				if (result.IsEmpty()) {
+					return Optional.Empty<Set<byte[]>>();
+				}
+				return Optional.Of<Set<byte[]>>(result);
 			}
-			return Optional.Of<Set<byte[]>>(result);
 		}
 
 		public override TreeFilter Clone() {

@@ -15,7 +15,6 @@ using Constants = NGit.Constants;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using ObjectId = NGit.ObjectId;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
-using Repository = NGit.Repository;
 using SubmoduleStatus = NGit.Submodule.SubmoduleStatus;
 using SubmoduleStatusType = NGit.Submodule.SubmoduleStatusType;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
@@ -36,7 +35,7 @@ public class SubmoduleStatusCommand : GitCommand<Map<string, SubmoduleStatus>> {
 	 * @param repo
 	 *            a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	public SubmoduleStatusCommand(Repository repo) : base(repo) {
+	public SubmoduleStatusCommand(global::NGit.Repository repo) : base(repo) {
 		paths = new ArrayList<string>();
 	}
 
@@ -63,7 +62,7 @@ public class SubmoduleStatusCommand : GitCommand<Map<string, SubmoduleStatus>> {
 				Map<string, SubmoduleStatus> statuses = new HashMap<string, SubmoduleStatus>();
 				while (generator.Next()) {
 					SubmoduleStatus status = GetStatus(generator);
-					statuses.Put(status.GetPath(), status);
+					statuses.Put(status.Path, status);
 				}
 				return statuses;
 			}
@@ -77,8 +76,8 @@ public class SubmoduleStatusCommand : GitCommand<Map<string, SubmoduleStatus>> {
 	}
 
 	private SubmoduleStatus GetStatus(SubmoduleWalk generator) {
-		ObjectId id = generator.GetObjectId();
-		string path = generator.GetPath();
+		ObjectId id = generator.ObjectId;
+		string path = generator.Path;
 		// Report missing if no path in .gitmodules file
 		if (generator.GetModulesPath() == null) {
 			return new SubmoduleStatus(SubmoduleStatusType.MISSING, path, id);
@@ -89,7 +88,7 @@ public class SubmoduleStatusCommand : GitCommand<Map<string, SubmoduleStatus>> {
 		}
 		// Report uninitialized if no submodule repository
 		ObjectId headId = null;
-		using (Repository subRepo = generator.GetRepository())
+		using (global::NGit.Repository subRepo = generator.Repository)
 		{
 			if (subRepo == null) {
 				return new SubmoduleStatus(SubmoduleStatusType.UNINITIALIZED, path, id);

@@ -88,33 +88,33 @@ public abstract class ReftableDatabase {
 	public static ReceiveCommand ToCommand(Ref oldRef, Ref newRef) {
 		ObjectId oldId = ToId(oldRef);
 		ObjectId newId = ToId(newRef);
-		string name = oldRef != null ? oldRef.GetName() : newRef.GetName();
-		if (oldRef != null && oldRef.IsSymbolic()) {
+		string name = oldRef != null ? oldRef.Name : newRef.Name;
+		if (oldRef != null && oldRef.IsSymbolic) {
 			if (newRef != null) {
-				if (newRef.IsSymbolic()) {
-					return ReceiveCommand.Link(oldRef.GetTarget().GetName(), newRef.GetTarget().GetName(), name);
+				if (newRef.IsSymbolic) {
+					return ReceiveCommand.Link(oldRef.Target.Name, newRef.Target.Name, name);
 				}
 				// This should pass in oldId for compat with
 				// RefDirectoryUpdate
-				return ReceiveCommand.Unlink(oldRef.GetTarget().GetName(), newId, name);
+				return ReceiveCommand.Unlink(oldRef.Target.Name, newId, name);
 			}
-			return ReceiveCommand.Unlink(oldRef.GetTarget().GetName(), ObjectId.ZeroId(), name);
+			return ReceiveCommand.Unlink(oldRef.Target.Name, ObjectId.ZeroId(), name);
 		}
-		if (newRef != null && newRef.IsSymbolic()) {
+		if (newRef != null && newRef.IsSymbolic) {
 			if (oldRef != null) {
-				if (oldRef.IsSymbolic()) {
-					return ReceiveCommand.Link(oldRef.GetTarget().GetName(), newRef.GetTarget().GetName(), name);
+				if (oldRef.IsSymbolic) {
+					return ReceiveCommand.Link(oldRef.Target.Name, newRef.Target.Name, name);
 				}
-				return ReceiveCommand.Link(oldId, newRef.GetTarget().GetName(), name);
+				return ReceiveCommand.Link(oldId, newRef.Target.Name, name);
 			}
-			return ReceiveCommand.Link(ObjectId.ZeroId(), newRef.GetTarget().GetName(), name);
+			return ReceiveCommand.Link(ObjectId.ZeroId(), newRef.Target.Name, name);
 		}
 		return new ReceiveCommand(oldId, newId, name);
 	}
 
 	private static ObjectId ToId(Ref @ref) {
 		if (@ref != null) {
-			ObjectId id = @ref.GetObjectId();
+			ObjectId id = @ref.ObjectId;
 			if (id != null) {
 				return id;
 			}
@@ -128,9 +128,7 @@ public abstract class ReftableDatabase {
 	 * @return the lock protecting underlying ReftableReaders against concurrent
 	 *         reads.
 	 */
-	public virtual ReentrantLock GetLock() {
-		return @lock;
-	}
+	public virtual ReentrantLock Lock => @lock;
 
 	/*
 	 * Get reader for merged reftable
@@ -183,7 +181,7 @@ public abstract class ReftableDatabase {
 			string prefix_1 = refName + '/';
 			RefCursor c = table.SeekRefsWithPrefix(prefix_1);
 			while (c.Next()) {
-				if (!deleted.Contains(c.GetRef().GetName())) {
+				if (!deleted.Contains(c.Ref.Name)) {
 					return true;
 				}
 			}
@@ -215,7 +213,7 @@ public abstract class ReftableDatabase {
 		try {
 			Reftable table = Reader();
 			Ref @ref = table.ExactRef(name);
-			if (@ref != null && @ref.IsSymbolic()) {
+			if (@ref != null && @ref.IsSymbolic) {
 				return table.Resolve(@ref);
 			}
 			return @ref;
@@ -243,8 +241,8 @@ public abstract class ReftableDatabase {
 			using (RefCursor rc = RefDatabase.ALL.Equals(prefix) ? table.AllRefs() : table.SeekRefsWithPrefix(prefix))
 			{
 				while (rc.Next()) {
-					Ref @ref = table.Resolve(rc.GetRef());
-					if (@ref != null && @ref.GetObjectId() != null) {
+					Ref @ref = table.Resolve(rc.Ref);
+					if (@ref != null && @ref.ObjectId != null) {
 						all.Add(@ref);
 					}
 				}
@@ -282,16 +280,16 @@ public abstract class ReftableDatabase {
 			using (RefCursor rc = RefDatabase.ALL.Equals(include) ? table.AllRefs() : table.SeekRefsWithPrefix(include))
 			{
 				while (rc.Next()) {
-					Ref @ref = table.Resolve(rc.GetRef());
-					if (@ref == null || @ref.GetObjectId() == null) {
+					Ref @ref = table.Resolve(rc.Ref);
+					if (@ref == null || @ref.ObjectId == null) {
 						continue;
 					}
 					// Skip prefixes that will never see since we are already further than those
 					// prefixes lexicographically.
-					while (excludeIterator.HasNext() && !@ref.GetName().StartsWithOrdinal(currentExclusion) && @ref.GetName().CompareToOrdinal(currentExclusion) > 0) {
+					while (excludeIterator.HasNext() && !@ref.Name.StartsWithOrdinal(currentExclusion) && @ref.Name.CompareToOrdinal(currentExclusion) > 0) {
 						currentExclusion = excludeIterator.Next();
 					}
-					if (currentExclusion != null && @ref.GetName().StartsWithOrdinal(currentExclusion)) {
+					if (currentExclusion != null && @ref.Name.StartsWithOrdinal(currentExclusion)) {
 						rc.SeekPastPrefix(currentExclusion);
 						continue;
 					}
@@ -339,7 +337,7 @@ public abstract class ReftableDatabase {
 			RefCursor cursor = Reader().ByObjectId(id);
 			Set<Ref> refs = new HashSet<Ref>();
 			while (cursor.Next()) {
-				refs.Add(cursor.GetRef());
+				refs.Add(cursor.Ref);
 			}
 			return refs;
 		}

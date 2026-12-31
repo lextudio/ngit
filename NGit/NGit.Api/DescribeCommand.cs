@@ -18,7 +18,6 @@ using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
 using Ref = NGit.Ref;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevFlag = NGit.Revwalk.RevFlag;
 using RevFlagSet = NGit.Revwalk.RevFlagSet;
@@ -87,10 +86,10 @@ public class DescribeCommand : GitCommand<string> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal DescribeCommand(Repository repo) : base(repo) {
+	protected internal DescribeCommand(global::NGit.Repository repo) : base(repo) {
 		Init_();
 		w = new RevWalk(repo);
-		w.SetRetainBody(false);
+		w.RetainBody = false;
 	}
 
 	/*
@@ -220,9 +219,9 @@ public class DescribeCommand : GitCommand<string> {
 
 	private string LongDescription(Ref tag, int depth, ObjectId tip) {
 		if (abbrev == 0) {
-			return FormatRefName(tag.GetName());
+			return FormatRefName(tag.Name);
 		}
-		return Strings.Format("%s-%d-g%s", FormatRefName(tag.GetName()), Integer.ValueOf(depth), w.GetObjectReader().Abbreviate(tip, abbrev).Name());
+		return Strings.Format("%s-%d-g%s", FormatRefName(tag.Name), Integer.ValueOf(depth), w.ObjectReader.Abbreviate(tip, abbrev).Name());
 	}
 
 	/*
@@ -283,9 +282,9 @@ public class DescribeCommand : GitCommand<string> {
 		}
 
 		internal Instant TagDate(Ref tag) {
-			RevTag t = outer_.w.ParseTag(tag.GetObjectId());
+			RevTag t = outer_.w.ParseTag(tag.ObjectId);
 			outer_.w.ParseBody(t);
-			return t.GetTaggerIdent().GetWhenAsInstant();
+			return t.TaggerIdent.WhenAsInstant;
 		}
 
 		internal readonly DescribeCommand outer_;
@@ -308,7 +307,7 @@ public class DescribeCommand : GitCommand<string> {
 			matchingTags = Stream.Empty<Ref>();
 			foreach (FileNameMatcher matcher in matchers) {
 				Stream<Ref> m = tags.Stream().Filter(new PredicateLambda<Ref>((tag) => {
-					matcher.Append(FormatRefName(tag.GetName()));
+					matcher.Append(FormatRefName(tag.Name));
 					bool result = matcher.IsMatch();
 					matcher.Reset();
 					return result;
@@ -323,7 +322,7 @@ public class DescribeCommand : GitCommand<string> {
 		}
 		foreach (FileNameMatcher matcher in excludeMatchers) {
 			matchingTags = matchingTags.Filter(new PredicateLambda<Ref>((tag) => {
-				matcher.Append(FormatRefName(tag.GetName()));
+				matcher.Append(FormatRefName(tag.Name));
 				bool result = matcher.IsMatch();
 				matcher.Reset();
 				return !result;
@@ -334,9 +333,9 @@ public class DescribeCommand : GitCommand<string> {
 
 	private ObjectId GetObjectIdFromRef(Ref r) {
 		try {
-			ObjectId key = repo.GetRefDatabase().Peel(r).GetPeeledObjectId();
+			ObjectId key = repo.RefDatabase.Peel(r).PeeledObjectId;
 			if (key == null) {
-				key = r.GetObjectId();
+				key = r.ObjectId;
 			}
 			return key;
 		}
@@ -360,7 +359,7 @@ public class DescribeCommand : GitCommand<string> {
 			this.outer_ = outer_;
 			this.val_allFlags = val_allFlags;
 			this.tag = tag;
-			this.flag = outer_.w.NewFlag(tag.GetName());
+			this.flag = outer_.w.NewFlag(tag.Name);
 			// we'll mark all the nodes reachable from this tag accordingly
 			val_allFlags.Add(flag);
 			outer_.w.Carry(flag);
@@ -403,7 +402,7 @@ public class DescribeCommand : GitCommand<string> {
 			if (abbrev == TypedConfigGetter.UNSET_INT) {
 				abbrev = AbbrevConfig.ParseFromConfig(repo).Get();
 			}
-			Collection<Ref> tagList = repo.GetRefDatabase().GetRefsByPrefix(useAll ? Constants.R_REFS : Constants.R_TAGS);
+			Collection<Ref> tagList = repo.RefDatabase.GetRefsByPrefix(useAll ? Constants.R_REFS : Constants.R_TAGS);
 			Map<ObjectId, List<Ref>> tags = tagList.Stream().Filter(new PredicateLambda<Ref>((a0_) => this.FilterLightweightTags(a0_))).Collect<Map<ObjectId, List<Ref>>, object>(Collectors.GroupingBy<Ref, ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => this.GetObjectIdFromRef(a0_))));
 			// combined flags of all the candidate instances
 			RevFlagSet allFlags = new RevFlagSet();
@@ -412,7 +411,7 @@ public class DescribeCommand : GitCommand<string> {
 			// is the target already pointing to a suitable tag? if so, we are done!
 			Optional<Ref> bestMatch = GetBestMatch(tags.Get(target));
 			if (bestMatch.IsPresent()) {
-				return longDesc ? LongDescription(bestMatch.Get(), 0, target) : FormatRefName(bestMatch.Get().GetName());
+				return longDesc ? LongDescription(bestMatch.Get(), 0, target) : FormatRefName(bestMatch.Get().Name);
 			}
 			w.MarkStart(target);
 			int seen = 0;
@@ -453,7 +452,7 @@ public class DescribeCommand : GitCommand<string> {
 			while ((c = w.Next()) != null) {
 				if (c.HasAll(allFlags)) {
 					// no point in visiting further from here, so cut the search here
-					foreach (RevCommit p in c.GetParents()) {
+					foreach (RevCommit p in c.Parents) {
 						p.Add(RevFlag.SEEN);
 					}
 				}
@@ -467,7 +466,7 @@ public class DescribeCommand : GitCommand<string> {
 			}
 			// if all the nodes are dominated by all the tags, the walk stops
 			if (candidates.IsEmpty()) {
-				return always ? w.GetObjectReader().Abbreviate(target, AbbrevConfig.CapAbbrev(abbrev)).Name() : null;
+				return always ? w.ObjectReader.Abbreviate(target, AbbrevConfig.CapAbbrev(abbrev)).Name() : null;
 			}
 			Candidate_2 best = Collections.Min<Candidate_2>(candidates, new ComparatorLambda<Candidate_2>((o1, o2) => o1.depth - o2.depth));
 			return best.Describe(target);
@@ -499,7 +498,7 @@ public class DescribeCommand : GitCommand<string> {
 	 *         {@link org.eclipse.jgit.api.DescribeCommand#useTags}
 	 */
 	private bool FilterLightweightTags(Ref @ref) {
-		ObjectId id = @ref.GetObjectId();
+		ObjectId id = @ref.ObjectId;
 		try {
 			return this.useAll || this.useTags || (id != null && (w.ParseTag(id) != null));
 		}

@@ -79,23 +79,24 @@ public abstract class ObjectDatabase : AutoCloseable {
 	 *
 	 * @since 6.3
 	 */
-	public virtual Set<ObjectId> GetShallowCommits() {
-		return shallowCommits;
-	}
-
-	/*
-	 * Update the shallow commits of the current repository
-	 *
-	 * @param shallowCommits the new shallow commits
-	 *
-	 * @throws IOException the database could not be updated
-	 *
-	 * @since 6.3
-	 */
-	public virtual void SetShallowCommits(Set<ObjectId> shallowCommits) {
-		if (!shallowCommits.IsEmpty()) {
-			throw new System.NotSupportedException("Shallow commits expected to be empty.");
-			//$NON-NLS-1$
+	public virtual Set<ObjectId> ShallowCommits {
+		get {
+			return shallowCommits;
+		}
+		/*
+		 * Update the shallow commits of the current repository
+		 *
+		 * @param shallowCommits the new shallow commits
+		 *
+		 * @throws IOException the database could not be updated
+		 *
+		 * @since 6.3
+		 */
+		set {
+			if (!value.IsEmpty()) {
+				throw new System.NotSupportedException("Shallow commits expected to be empty.");
+				//$NON-NLS-1$
+			}
 		}
 	}
 
@@ -190,5 +191,5 @@ public abstract class ObjectDatabase : AutoCloseable {
 	 *         an exception occurs
 	 * @since 6.1
 	 */
-	public abstract long GetApproximateObjectCount();
+	public abstract long ApproximateObjectCount { get; }
 }

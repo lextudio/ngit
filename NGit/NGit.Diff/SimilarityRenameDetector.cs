@@ -114,7 +114,7 @@ internal class SimilarityRenameDetector {
 		// we have looked at everything that is above our minimum score.
 		//
 		for (--mNext; mNext >= 0; mNext--) {
-			if (pm.IsCancelled()) {
+			if (pm.IsCancelled) {
 				throw new CanceledException(JGitText.Get().renameCancelled);
 			}
 			long ent = matrix[mNext];
@@ -149,21 +149,13 @@ internal class SimilarityRenameDetector {
 		pm.EndTask();
 	}
 
-	internal virtual List<DiffEntry> GetMatches() {
-		return @out;
-	}
+	internal virtual List<DiffEntry> Matches => @out;
 
-	internal virtual List<DiffEntry> GetLeftOverSources() {
-		return srcs;
-	}
+	internal virtual List<DiffEntry> LeftOverSources => srcs;
 
-	internal virtual List<DiffEntry> GetLeftOverDestinations() {
-		return dsts;
-	}
+	internal virtual List<DiffEntry> LeftOverDestinations => dsts;
 
-	internal virtual bool IsTableOverflow() {
-		return tableOverflow;
-	}
+	internal virtual bool IsTableOverflow => tableOverflow;
 
 	private static List<DiffEntry> CompactSrcList(List<DiffEntry> @in) {
 		ArrayList<DiffEntry> r = new ArrayList<DiffEntry>(@in.Size());
@@ -206,7 +198,7 @@ internal class SimilarityRenameDetector {
 			}
 			SimilarityIndex s = null;
 			for (int dstIdx = 0; dstIdx < dsts.Size(); dstIdx++) {
-				if (pm.IsCancelled()) {
+				if (pm.IsCancelled) {
 					throw new CanceledException(JGitText.Get().renameCancelled);
 				}
 				DiffEntry dstEnt = dsts.Get(dstIdx);
@@ -381,6 +373,6 @@ internal class SimilarityRenameDetector {
 	}
 
 	private static bool IsFile(FileMode mode) {
-		return (mode.GetBits() & FileMode.TYPE_MASK) == FileMode.TYPE_FILE;
+		return (mode.Bits & FileMode.TYPE_MASK) == FileMode.TYPE_FILE;
 	}
 }

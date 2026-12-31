@@ -33,13 +33,15 @@ public class ChainingCredentialsProvider : CredentialsProvider {
 		this.credentialProviders = new ArrayList<CredentialsProvider>(Arrays.AsList<CredentialsProvider>(providers));
 	}
 
-	public override bool IsInteractive() {
-		foreach (CredentialsProvider p in credentialProviders) {
-			if (p.IsInteractive()) {
-				return true;
+	public override bool IsInteractive {
+		get {
+			foreach (CredentialsProvider p in credentialProviders) {
+				if (p.IsInteractive) {
+					return true;
+				}
 			}
+			return false;
 		}
-		return false;
 	}
 
 	public override bool Supports(params CredentialItem[] items) {
@@ -63,7 +65,7 @@ public class ChainingCredentialsProvider : CredentialsProvider {
 		foreach (CredentialsProvider p in credentialProviders) {
 			if (p.Supports(items)) {
 				if (!p.Get(uri, items)) {
-					if (p.IsInteractive()) {
+					if (p.IsInteractive) {
 						return false;
 						// user cancelled the request
 					}

@@ -125,7 +125,7 @@ public class LockFile {
 			LOG.Error(JGitText.Get().failedCreateLockFile, lck, e);
 			throw e;
 		}
-		bool obtainedLock = token.IsCreated();
+		bool obtainedLock = token.IsCreated;
 		if (obtainedLock) {
 			ShutdownHook.INSTANCE.Register(shutdownListener);
 			haveLck = true;
@@ -171,13 +171,9 @@ public class LockFile {
 		return true;
 	}
 
-	internal virtual bool IsLocked() {
-		return haveLck;
-	}
+	internal virtual bool IsLocked => haveLck;
 
-	private FileOutputStream GetStream() {
-		return new FileOutputStream(lck, isAppend);
-	}
+	private FileOutputStream Stream => new FileOutputStream(lck, isAppend);
 
 	/*
 	 * Copy the current file content into the temporary file.
@@ -201,7 +197,7 @@ public class LockFile {
 	public virtual void CopyCurrentContent() {
 		RequireLock();
 		try {
-			using (FileOutputStream @out = GetStream())
+			using (FileOutputStream @out = Stream)
 			{
 				try {
 					using (FileInputStream fis = new FileInputStream(@ref))
@@ -285,7 +281,7 @@ public class LockFile {
 	public virtual void Write(byte[] content) {
 		RequireLock();
 		try {
-			using (FileOutputStream @out = GetStream())
+			using (FileOutputStream @out = Stream)
 			{
 				if (written) {
 					throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().lockStreamClosed, @ref));
@@ -332,7 +328,7 @@ public class LockFile {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().lockStreamMultiple, outer_.@ref));
 			}
 			if (@out == null) {
-				outer_.os = outer_.GetStream();
+				outer_.os = outer_.Stream;
 				if (outer_.fsync) {
 					@out = Channels.NewOutputStream(outer_.os.GetChannel());
 				}
@@ -477,7 +473,7 @@ public class LockFile {
 	public virtual void WaitForStatChange() {
 		FileSnapshot o = FileSnapshot.Save(@ref);
 		FileSnapshot n = FileSnapshot.Save(lck);
-		long fsTimeResolution = FS.GetFileStoreAttributes(lck.ToPath()).GetFsTimestampResolution().ToNanos();
+		long fsTimeResolution = FS.GetFileStoreAttributes(lck.ToPath()).FsTimestampResolution.ToNanos();
 		while (o.Equals(n)) {
 			TimeUnit.NANOSECONDS.Sleep(fsTimeResolution);
 			try {
@@ -540,18 +536,14 @@ public class LockFile {
 	 *
 	 * @return modification time of the lock file right before we committed it.
 	 */
-	public virtual Instant GetCommitLastModifiedInstant() {
-		return commitSnapshot.LastModifiedInstant();
-	}
+	public virtual Instant CommitLastModifiedInstant => commitSnapshot.LastModifiedInstant();
 
 	/*
 	 * Get the {@link FileSnapshot} just before commit.
 	 *
 	 * @return get the {@link FileSnapshot} just before commit.
 	 */
-	public virtual FileSnapshot GetCommitSnapshot() {
-		return commitSnapshot;
-	}
+	public virtual FileSnapshot CommitSnapshot => commitSnapshot;
 
 	/*
 	 * Update the commit snapshot {@link #getCommitSnapshot()} before commit.

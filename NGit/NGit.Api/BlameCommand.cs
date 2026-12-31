@@ -17,7 +17,6 @@ using DiffAlgorithm = NGit.Diff.DiffAlgorithm;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using ObjectId = NGit.ObjectId;
 using RawTextComparator = NGit.Diff.RawTextComparator;
-using Repository = NGit.Repository;
 
 /*
  * Blame command for building a {@link org.eclipse.jgit.blame.BlameResult} for a
@@ -42,7 +41,7 @@ public class BlameCommand : GitCommand<BlameResult> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	public BlameCommand(Repository repo) : base(repo) {
+	public BlameCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*

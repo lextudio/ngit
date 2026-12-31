@@ -49,7 +49,7 @@ public class AuthorRevFilter {
 	}
 
 	internal static RawCharSequence TextFor(RevCommit cmit) {
-		byte[] raw = cmit.GetRawBuffer();
+		byte[] raw = cmit.RawBuffer;
 		int b = RawParseUtils.Author(raw, 0);
 		if (b < 0) {
 			return RawCharSequence.EMPTY;

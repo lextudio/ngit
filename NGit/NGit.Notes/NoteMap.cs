@@ -76,7 +76,7 @@ public class NoteMap : Iterable<Note> {
 	 *             a reference tree object doesn't exist.
 	 */
 	public static NoteMap Read(ObjectReader reader, RevCommit commit) {
-		return Read(reader, commit.GetTree());
+		return Read(reader, commit.Tree);
 	}
 
 	/*
@@ -174,7 +174,7 @@ public class NoteMap : Iterable<Note> {
 	 */
 	public virtual ObjectId Get(AnyObjectId id) {
 		Note n = root.GetNote(id, reader);
-		return n == null ? null : n.GetData();
+		return n == null ? null : n.Data;
 	}
 
 	/*
@@ -340,9 +340,7 @@ public class NoteMap : Iterable<Note> {
 	 *
 	 * @return the root note bucket
 	 */
-	internal virtual InMemoryNoteBucket GetRoot() {
-		return root;
-	}
+	internal virtual InMemoryNoteBucket Root => root;
 
 	private void Load(ObjectId rootTree) {
 		AbbreviatedObjectId none = AbbreviatedObjectId.FromString("");

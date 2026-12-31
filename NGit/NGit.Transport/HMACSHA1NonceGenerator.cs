@@ -45,7 +45,7 @@ public class HMACSHA1NonceGenerator : NonceGenerator {
 
 	public virtual string CreateNonce(Repository repo, long timestamp) {
 		lock (this) {
-			string input = repo.GetIdentifier() + ":" + Strings.ValueOf(timestamp);
+			string input = repo.Identifier + ":" + Strings.ValueOf(timestamp);
 			//$NON-NLS-1$
 			byte[] rawHmac = mac.DoFinal(input.GetBytes(StandardCharsets.UTF_8));
 			return Long.ToString(timestamp) + "-" + ToHex(rawHmac);

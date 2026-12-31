@@ -57,10 +57,10 @@ internal class DepthGenerator : Generator {
 	internal DepthGenerator(DepthWalk w, Generator s) : base(s.firstParent) {
 		pending = new FIFORevQueue(firstParent);
 		walk = (RevWalk)w;
-		this.depth = w.GetDepth();
-		this.deepenSince = w.GetDeepenSince();
-		this.REINTERESTING = w.GetReinterestingFlag();
-		this.DEEPEN_NOT = w.GetDeepenNotFlag();
+		this.depth = w.Depth;
+		this.deepenSince = w.DeepenSince;
+		this.REINTERESTING = w.ReinterestingFlag;
+		this.DEEPEN_NOT = w.DeepenNotFlag;
 		s.ShareFreeList(pending);
 		// Begin by sucking out all of the source's commits, and
 		// adding them to the pending queue
@@ -73,7 +73,7 @@ internal class DepthGenerator : Generator {
 			if (c.Has(RevFlag.UNSHALLOW)) {
 				unshallowCommits.Add(c);
 			}
-			else if (((DepthWalk.Commit)c).GetDepth() == 0) {
+			else if (((DepthWalk.Commit)c).Depth == 0) {
 				pending.Add(c);
 			}
 		}
@@ -92,7 +92,7 @@ internal class DepthGenerator : Generator {
 		// results in all commits reachable from that ref being parsed
 		// and marked, even if the commit topology is such that it is
 		// not necessary.
-		foreach (ObjectId oid in w.GetDeepenNots()) {
+		foreach (ObjectId oid in w.DeepenNots) {
 			RevCommit c;
 			try {
 				c = walk.ParseCommit(oid);
@@ -110,7 +110,7 @@ internal class DepthGenerator : Generator {
 				}
 				walk.ParseHeaders(c);
 				c.Add(DEEPEN_NOT);
-				foreach (RevCommit p in c.GetParents()) {
+				foreach (RevCommit p in c.Parents) {
 					queue.Add(p);
 				}
 			}
@@ -138,14 +138,14 @@ internal class DepthGenerator : Generator {
 			if ((c.flags & RevWalk.PARSED) == 0) {
 				c.ParseHeaders(walk);
 			}
-			if (c.GetCommitTime() < deepenSince) {
+			if (c.CommitTime < deepenSince) {
 				continue;
 			}
 			if (c.Has(DEEPEN_NOT)) {
 				continue;
 			}
 			int newDepth = c.depth + 1;
-			int n = c.GetParentCount();
+			int n = c.ParentCount;
 			for (int i = 0; i < n; i++) {
 				if (firstParent && i > 0) {
 					break;
@@ -162,7 +162,7 @@ internal class DepthGenerator : Generator {
 						if ((p.flags & RevWalk.PARSED) == 0) {
 							p.ParseHeaders(walk);
 						}
-						failsDeepenSince = p.GetCommitTime() < deepenSince;
+						failsDeepenSince = p.CommitTime < deepenSince;
 					}
 					dp.depth = newDepth;
 					// If the parent is not too deep and was not excluded, add
@@ -193,7 +193,7 @@ internal class DepthGenerator : Generator {
 			if ((c.flags & RevWalk.UNINTERESTING) != 0 && !c.Has(RevFlag.UNSHALLOW)) {
 				produce = false;
 			}
-			if (c.GetCommitTime() < deepenSince) {
+			if (c.CommitTime < deepenSince) {
 				produce = false;
 			}
 			if (produce) {

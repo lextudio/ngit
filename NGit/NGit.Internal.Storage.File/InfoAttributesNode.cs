@@ -41,9 +41,9 @@ public class InfoAttributesNode : AttributesNode {
 	 */
 	public virtual AttributesNode Load() {
 		AttributesNode r = new AttributesNode();
-		FS fs = repository.GetFS();
-		File attributes = fs.Resolve(repository.GetCommonDirectory(), Constants.INFO_ATTRIBUTES);
+		FS fs = repository.FS;
+		File attributes = fs.Resolve(repository.CommonDirectory, Constants.INFO_ATTRIBUTES);
 		FileRepository.AttributesNodeProviderImpl.LoadRulesFromFile(r, attributes);
-		return r.GetRules().IsEmpty() ? null : r;
+		return r.Rules.IsEmpty() ? null : r;
 	}
 }

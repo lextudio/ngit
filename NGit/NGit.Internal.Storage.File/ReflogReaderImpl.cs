@@ -30,7 +30,7 @@ internal class ReflogReaderImpl : ReflogReader {
 	 *            {@code Ref} name
 	 */
 	internal ReflogReaderImpl(Repository db, string refname) {
-		File logBaseDir = refname.Equals(Constants.HEAD) ? db.GetDirectory() : db.GetCommonDirectory();
+		File logBaseDir = refname.Equals(Constants.HEAD) ? db.Directory : db.CommonDirectory;
 		logName = new File(logBaseDir, Constants.L_LOGS + refname);
 	}
 

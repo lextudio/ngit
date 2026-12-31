@@ -67,7 +67,7 @@ internal sealed class ProtocolV0Parser {
 				if (depth <= 0) {
 					throw new PackProtocolException(MessageFormat.Format(JGitText.Get().invalidDepth, Integer.ValueOf(depth)));
 				}
-				if (reqBuilder.GetDeepenSince() != 0) {
+				if (reqBuilder.DeepenSince != 0) {
 					throw new PackProtocolException(JGitText.Get().deepenSinceWithDeepen);
 				}
 				if (reqBuilder.HasDeepenNots()) {
@@ -78,7 +78,7 @@ internal sealed class ProtocolV0Parser {
 			}
 			if (line.StartsWithOrdinal(GitProtocolConstants.PACKET_DEEPEN_NOT)) {
 				reqBuilder.AddDeepenNot(line.Substring(GitProtocolConstants.PACKET_DEEPEN_NOT.Length));
-				if (reqBuilder.GetDepth() != 0) {
+				if (reqBuilder.Depth != 0) {
 					throw new PackProtocolException(JGitText.Get().deepenNotWithDeepen);
 				}
 				continue;
@@ -89,7 +89,7 @@ internal sealed class ProtocolV0Parser {
 				if (ts <= 0) {
 					throw new PackProtocolException(MessageFormat.Format(JGitText.Get().invalidTimestamp, line));
 				}
-				if (reqBuilder.GetDepth() != 0) {
+				if (reqBuilder.Depth != 0) {
 					throw new PackProtocolException(JGitText.Get().deepenSinceWithDeepen);
 				}
 				reqBuilder.SetDeepenSince(ts);
@@ -99,7 +99,7 @@ internal sealed class ProtocolV0Parser {
 				reqBuilder.AddClientShallowCommit(ObjectId.FromString(line.Substring(GitProtocolConstants.PACKET_SHALLOW.Length)));
 				continue;
 			}
-			if (transferConfig.IsAllowFilter() && line.StartsWithOrdinal(GitProtocolConstants.OPTION_FILTER + " ")) {
+			if (transferConfig.IsAllowFilter && line.StartsWithOrdinal(GitProtocolConstants.OPTION_FILTER + " ")) {
 				//$NON-NLS-1$
 				string arg = line.Substring(GitProtocolConstants.OPTION_FILTER.Length + 1);
 				if (filterReceived) {
@@ -116,10 +116,10 @@ internal sealed class ProtocolV0Parser {
 			if (isFirst) {
 				if (line.Length > 45) {
 					FirstWant firstLine = FirstWant.FromLine(line);
-					reqBuilder.AddClientCapabilities(firstLine.GetCapabilities());
-					reqBuilder.SetAgent(firstLine.GetAgent());
-					reqBuilder.SetClientSID(firstLine.GetClientSID());
-					line = firstLine.GetLine();
+					reqBuilder.AddClientCapabilities(firstLine.Capabilities);
+					reqBuilder.SetAgent(firstLine.Agent);
+					reqBuilder.SetClientSID(firstLine.ClientSID);
+					line = firstLine.Line;
 				}
 			}
 			reqBuilder.AddWantId(ObjectId.FromString(line.Substring(GitProtocolConstants.PACKET_WANT.Length)));

@@ -65,7 +65,7 @@ public class JGitServerKeyVerifier : ServerKeyVerifier, ServerKeyLookup {
 		JGitServerKeyVerifier.SessionConfig config = new JGitServerKeyVerifier.SessionConfig((JGitClientSession)session);
 		SshdSocketAddress connectAddress = SshdSocketAddress.ToSshdSocketAddress(session.ConnectAddress);
 		string connect = KnownHostHashValue.CreateHostPattern(connectAddress.HostName, connectAddress.Port);
-		CredentialsProvider provider = ((JGitClientSession)session).GetCredentialsProvider();
+		CredentialsProvider provider = ((JGitClientSession)session).CredentialsProvider;
 		return database.Accept(connect, (InetSocketAddress)remoteAddress, serverKey, config, provider);
 	}
 
@@ -77,24 +77,20 @@ public class JGitServerKeyVerifier : ServerKeyVerifier, ServerKeyLookup {
 		}
 
 		internal List<string> Get(string key) {
-			HostConfigEntry entry = session.GetHostConfigEntry();
+			HostConfigEntry entry = session.HostConfigEntry;
 			if (entry is JGitHostConfigEntry) {
 				// Always true!
-				return ((JGitHostConfigEntry)entry).GetMultiValuedOptions().Get(key);
+				return ((JGitHostConfigEntry)entry).MultiValuedOptions.Get(key);
 			}
 			return Collections.EmptyList<string>();
 		}
 
-		public virtual List<string> GetUserKnownHostsFiles() {
-			return Get(SshConstants.USER_KNOWN_HOSTS_FILE);
-		}
+		public virtual List<string> UserKnownHostsFiles => Get(SshConstants.USER_KNOWN_HOSTS_FILE);
 
-		public virtual List<string> GetGlobalKnownHostsFiles() {
-			return Get(SshConstants.GLOBAL_KNOWN_HOSTS_FILE);
-		}
+		public virtual List<string> GlobalKnownHostsFiles => Get(SshConstants.GLOBAL_KNOWN_HOSTS_FILE);
 
 		public virtual ServerKeyDatabase.Configuration.StrictHostKeyChecking GetStrictHostKeyChecking() {
-			HostConfigEntry entry = session.GetHostConfigEntry();
+			HostConfigEntry entry = session.HostConfigEntry;
 			string value = entry.GetProperty(SshConstants.STRICT_HOST_KEY_CHECKING, "ask");
 			//$NON-NLS-1$
 			switch (value.ToLowerCase(Locale.ROOT)) {
@@ -112,13 +108,13 @@ public class JGitServerKeyVerifier : ServerKeyVerifier, ServerKeyLookup {
 			}
 		}
 
-		public virtual bool GetHashKnownHosts() {
-			HostConfigEntry entry = session.GetHostConfigEntry();
-			return OpenSshConfigFile.Flag(entry.GetProperty(SshConstants.HASH_KNOWN_HOSTS));
+		public virtual bool HashKnownHosts {
+			get {
+				HostConfigEntry entry = session.HostConfigEntry;
+				return OpenSshConfigFile.Flag(entry.GetProperty(SshConstants.HASH_KNOWN_HOSTS));
+			}
 		}
 
-		public virtual string GetUsername() {
-			return session.Username;
-		}
+		public virtual string Username => session.Username;
 	}
 }

@@ -1233,7 +1233,7 @@ public sealed class RawParseUtils {
 		}
 		// Try the default character set. A small group of people
 		// might actually use the same (or very similar) locale.
-		Charset defcs = SystemReader.GetInstance().GetDefaultCharset();
+		Charset defcs = SystemReader.GetInstance().DefaultCharset;
 		if (!defcs.Equals(cs) && !defcs.Equals(StandardCharsets.UTF_8)) {
 			try {
 				return Decode(b, defcs);

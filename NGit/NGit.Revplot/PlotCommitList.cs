@@ -78,11 +78,11 @@ public class PlotCommitList<L> : global::NGit.Revwalk.RevCommitList<PlotCommit> 
 
 	protected internal override void Enter(int index, PlotCommit currCommit) {
 		SetupChildren(currCommit);
-		int nChildren = currCommit.GetChildCount();
+		int nChildren = currCommit.ChildCount;
 		if (nChildren == 0) {
 			currCommit.lane = NextFreeLane();
 		}
-		else if (nChildren == 1 && currCommit.children[0].GetParentCount() < 2) {
+		else if (nChildren == 1 && currCommit.children[0].ParentCount < 2) {
 			// Only one child, child has only us as their parent.
 			// Stay in the same lane as the child.
 			PlotCommit c = currCommit.children[0];
@@ -139,7 +139,7 @@ public class PlotCommitList<L> : global::NGit.Revwalk.RevCommitList<PlotCommit> 
 			}
 		}
 		ContinueActiveLanes(currCommit);
-		if (currCommit.GetParentCount() == 0) {
+		if (currCommit.ParentCount == 0) {
 			CloseLane(currCommit.lane);
 		}
 	}
@@ -206,7 +206,7 @@ public class PlotCommitList<L> : global::NGit.Revwalk.RevCommitList<PlotCommit> 
 			PlotCommitList.AddBlockedPosition(blockedPositions, rObj);
 		}
 		// handle blockades
-		if (blockedPositions.Get(laneToUse.GetPosition())) {
+		if (blockedPositions.Get(laneToUse.Position)) {
 			// We want to draw a merging arc in our lane to the child,
 			// which is on another lane, but our lane is blocked.
 			// Check if childOnLane is beetween commit and the child we
@@ -240,7 +240,7 @@ public class PlotCommitList<L> : global::NGit.Revwalk.RevCommitList<PlotCommit> 
 				// kept other lanes from blocking us. Since we are the
 				// first commit, we can freely reposition.
 				int newPos = GetFreePosition(blockedPositions);
-				freePositions.Add(Integer.ValueOf(laneToUse.GetPosition()));
+				freePositions.Add(Integer.ValueOf(laneToUse.Position));
 				laneToUse.position = newPos;
 			}
 		}
@@ -276,12 +276,12 @@ public class PlotCommitList<L> : global::NGit.Revwalk.RevCommitList<PlotCommit> 
 		if (activeLanes.Remove(lane)) {
 			RecycleLane((L)(object)lane);
 			laneLength.Remove(lane);
-			freePositions.Add(Integer.ValueOf(lane.GetPosition()));
+			freePositions.Add(Integer.ValueOf(lane.Position));
 		}
 	}
 
 	internal void SetupChildren(PlotCommit currCommit) {
-		int nParents = currCommit.GetParentCount();
+		int nParents = currCommit.ParentCount;
 		for (int i = 0; i < nParents; i++) {
 			((PlotCommit)currCommit.GetParent(i)).AddChild(currCommit);
 		}
@@ -350,19 +350,19 @@ public static class PlotCommitList {
 
 	internal static void AddBlockedPosition(BitSet blockedPositions, PlotCommit rObj) {
 		if (rObj != null) {
-			PlotLane lane = rObj.GetLane();
+			PlotLane lane = rObj.Lane;
 			// Positions may be blocked by a commit on a lane.
 			if (lane != null) {
-				blockedPositions.Set(lane.GetPosition());
+				blockedPositions.Set(lane.Position);
 			}
 			// Positions may also be blocked by forking off and merging lanes.
 			// We don't consider passing lanes, because every passing lane forks
 			// off and merges at it ends.
 			foreach (PlotLane l in rObj.forkingOffLanes) {
-				blockedPositions.Set(l.GetPosition());
+				blockedPositions.Set(l.Position);
 			}
 			foreach (PlotLane l in rObj.mergingLanes) {
-				blockedPositions.Set(l.GetPosition());
+				blockedPositions.Set(l.Position);
 			}
 		}
 	}

@@ -137,7 +137,7 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 	 * @return number of objects in this index using a 64 bit offset; that is an
 	 *         object positioned after the 2 GB position within the file.
 	 */
-	long GetOffset64Count();
+	long Offset64Count { get; }
 
 	/*
 	 * Get ObjectId for the n-th object entry returned by {@link #iterator()}.
@@ -270,7 +270,7 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 	 * @return the checksum of the pack; caller must not modify it
 	 * @since 5.5
 	 */
-	byte[] GetChecksum();
+	byte[] Checksum { get; }
 
 	/*
 	 * Estimate the size of the in-memory representation of this index.
@@ -278,7 +278,7 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 	 * @return estimated size of this pack index in memory, in bytes
 	 */
 	long GetMemorySize() {
-		return (Constants.OBJECT_ID_LENGTH + 8L) * GetObjectCount() + 8L * GetOffset64Count();
+		return (Constants.OBJECT_ID_LENGTH + 8L) * GetObjectCount() + 8L * Offset64Count;
 	}
 
 	/*
@@ -298,9 +298,7 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 		 *
 		 * @return offset of this object in a pack file
 		 */
-		public virtual long GetOffset() {
-			return offset;
-		}
+		public virtual long Offset => offset;
 
 		/*
 		 * Get hex string representation of the entry's object id

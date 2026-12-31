@@ -11,7 +11,6 @@ namespace NGit.Internal.Storage.Dfs;
 
 using Sharpen;
 using ObjectIdRef = NGit.ObjectIdRef;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 using RevObject = NGit.Revwalk.RevObject;
 using RevTag = NGit.Revwalk.RevTag;
@@ -21,32 +20,28 @@ using SymbolicRef = NGit.SymbolicRef;
 internal sealed class DfsRefUpdate : RefUpdate {
 	private readonly DfsRefDatabase refdb;
 
-	private Ref dstRef;
+	private global::NGit.Ref dstRef;
 
 	private RevWalk rw;
 
-	internal DfsRefUpdate(DfsRefDatabase refdb, Ref @ref) : base(@ref) {
+	internal DfsRefUpdate(DfsRefDatabase refdb, global::NGit.Ref @ref) : base(@ref) {
 		this.refdb = refdb;
 	}
 
-	public override DfsRefDatabase GetRefDatabase() {
-		return refdb;
-	}
+	public override DfsRefDatabase RefDatabase => refdb;
 
-	protected internal override DfsRepository GetRepository() {
-		return refdb.GetRepository();
-	}
+	protected internal override DfsRepository Repository => refdb.Repository;
 
 	protected internal override bool TryLock(bool deref) {
-		dstRef = GetRef();
+		dstRef = Ref;
 		if (deref) {
-			dstRef = dstRef.GetLeaf();
+			dstRef = dstRef.Leaf;
 		}
-		if (dstRef.IsSymbolic()) {
+		if (dstRef.IsSymbolic) {
 			SetOldObjectId(null);
 		}
 		else {
-			SetOldObjectId(dstRef.GetObjectId());
+			SetOldObjectId(dstRef.ObjectId);
 		}
 		return true;
 	}
@@ -67,33 +62,33 @@ internal sealed class DfsRefUpdate : RefUpdate {
 
 	protected internal override RefUpdate.Result DoUpdate(RefUpdate.Result desiredResult) {
 		ObjectIdRef newRef;
-		RevObject obj = rw.ParseAny(GetNewObjectId());
+		RevObject obj = rw.ParseAny(NewObjectId);
 		if (obj is RevTag) {
-			newRef = new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, dstRef.GetName(), GetNewObjectId(), rw.Peel(obj).Copy());
+			newRef = new ObjectIdRef.PeeledTag(global::NGit.Ref.Storage.PACKED, dstRef.Name, NewObjectId, rw.Peel(obj).Copy());
 		}
 		else {
-			newRef = new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, dstRef.GetName(), GetNewObjectId());
+			newRef = new ObjectIdRef.PeeledNonTag(global::NGit.Ref.Storage.PACKED, dstRef.Name, NewObjectId);
 		}
-		if (GetRefDatabase().CompareAndPut(dstRef, newRef)) {
-			GetRefDatabase().Stored(newRef);
+		if (RefDatabase.CompareAndPut(dstRef, newRef)) {
+			RefDatabase.Stored(newRef);
 			return desiredResult;
 		}
 		return RefUpdate.Result.LOCK_FAILURE;
 	}
 
 	protected internal override RefUpdate.Result DoDelete(RefUpdate.Result desiredResult) {
-		if (GetRefDatabase().CompareAndRemove(dstRef)) {
-			GetRefDatabase().Removed(dstRef.GetName());
+		if (RefDatabase.CompareAndRemove(dstRef)) {
+			RefDatabase.Removed(dstRef.Name);
 			return desiredResult;
 		}
 		return RefUpdate.Result.LOCK_FAILURE;
 	}
 
 	protected internal override RefUpdate.Result DoLink(string target) {
-		SymbolicRef newRef = new SymbolicRef(dstRef.GetName(), new ObjectIdRef.Unpeeled(Ref.Storage.NEW, target, null));
-		if (GetRefDatabase().CompareAndPut(dstRef, newRef)) {
-			GetRefDatabase().Stored(newRef);
-			if (dstRef.GetStorage() == Ref.Storage.NEW) {
+		SymbolicRef newRef = new SymbolicRef(dstRef.Name, new ObjectIdRef.Unpeeled(global::NGit.Ref.Storage.NEW, target, null));
+		if (RefDatabase.CompareAndPut(dstRef, newRef)) {
+			RefDatabase.Stored(newRef);
+			if (dstRef.GetStorage() == global::NGit.Ref.Storage.NEW) {
 				return RefUpdate.Result.NEW;
 			}
 			return RefUpdate.Result.FORCED;

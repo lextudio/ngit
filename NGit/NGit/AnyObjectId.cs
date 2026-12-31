@@ -64,9 +64,7 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 	 *         are unsigned and thus are in the range [0,255] rather than the
 	 *         signed byte range of [-128, 127].
 	 */
-	public int GetFirstByte() {
-		return w1 >>> 24;
-	}
+	public int FirstByte => w1 >>> 24;
 
 	/*
 	 * Get any byte from the ObjectId.

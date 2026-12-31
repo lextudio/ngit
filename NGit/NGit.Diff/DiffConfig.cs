@@ -61,18 +61,14 @@ public class DiffConfig {
 	 *
 	 * @return true if the prefix "a/" and "b/" should be suppressed
 	 */
-	public virtual bool IsNoPrefix() {
-		return noPrefix;
-	}
+	public virtual bool IsNoPrefix => noPrefix;
 
 	/*
 	 * If rename detection is enabled
 	 *
 	 * @return true if rename detection is enabled by default
 	 */
-	public virtual bool IsRenameDetectionEnabled() {
-		return renameDetectionType != DiffConfig.RenameDetectionType.FALSE;
-	}
+	public virtual bool IsRenameDetectionEnabled => renameDetectionType != DiffConfig.RenameDetectionType.FALSE;
 
 	/*
 	 * Get the rename detection type
@@ -88,9 +84,7 @@ public class DiffConfig {
 	 *
 	 * @return limit on number of paths to perform inexact rename detection
 	 */
-	public virtual int GetRenameLimit() {
-		return renameLimit;
-	}
+	public virtual int RenameLimit => renameLimit;
 
 	private static DiffConfig.RenameDetectionType ParseRenameDetectionType(string renameString) {
 		if (renameString == null) {

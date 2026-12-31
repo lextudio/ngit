@@ -72,7 +72,7 @@ public interface ServerKeyDatabase {
 		 *
 		 * @return the list as configured, with ~ already replaced
 		 */
-		List<string> GetUserKnownHostsFiles();
+		List<string> UserKnownHostsFiles { get; }
 
 		/*
 		 * Retrieves the list of file names from the "GlobalKnownHostsFile" ssh
@@ -80,7 +80,7 @@ public interface ServerKeyDatabase {
 		 *
 		 * @return the list as configured, with ~ already replaced
 		 */
-		List<string> GetGlobalKnownHostsFiles();
+		List<string> GlobalKnownHostsFiles { get; }
 
 		/*
 		 * The possible values for the "StrictHostKeyChecking" ssh config.
@@ -131,13 +131,13 @@ public interface ServerKeyDatabase {
 		 * @return {@code true} if new entries should be stored with hashed host
 		 *         information, {@code false} otherwise
 		 */
-		bool GetHashKnownHosts();
+		bool HashKnownHosts { get; }
 
 		/*
 		 * Obtains the user name used in the connection attempt.
 		 *
 		 * @return the user name
 		 */
-		string GetUsername();
+		string Username { get; }
 	}
 }

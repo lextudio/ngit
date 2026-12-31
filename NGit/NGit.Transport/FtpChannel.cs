@@ -47,9 +47,7 @@ public interface FtpChannel {
 			this.status = status;
 		}
 
-		public virtual int GetStatus() {
-			return status;
-		}
+		public virtual int Status => status;
 	}
 
 	/*
@@ -74,7 +72,7 @@ public interface FtpChannel {
 	 *
 	 * @return whether the {@link FtpChannel} is connected
 	 */
-	bool IsConnected();
+	bool IsConnected { get; }
 
 	/*
 	 * Changes the current remote directory.
@@ -99,11 +97,11 @@ public interface FtpChannel {
 	 * Simplified remote directory entry.
 	 */
 	public interface DirEntry {
-		string GetFilename();
+		string Filename { get; }
 
-		long GetModifiedTime();
+		long ModifiedTime { get; }
 
-		bool IsDirectory();
+		bool IsDirectory { get; }
 	}
 
 	/*
@@ -190,7 +188,7 @@ public interface FtpChannel {
 			// Ignore; it's OK if the file doesn't exist
 		}
 		catch (FtpChannel.FtpException f) {
-			if (f.GetStatus() == FtpChannel.FtpException.NO_SUCH_FILE) {
+			if (f.Status == FtpChannel.FtpException.NO_SUCH_FILE) {
 				return;
 			}
 			throw f;

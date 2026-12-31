@@ -101,7 +101,7 @@ public class FS_POSIX : FS {
 	private static int ReadUmask() {
 		try {
 			Process p = Runtime.GetRuntime().Exec(new string[] { "sh", "-c", "umask" }, null, null);
-			using (BufferedReader lineRead = new BufferedReader(new InputStreamReader(p.GetInputStream(), SystemReader.GetInstance().GetDefaultCharset())))
+			using (BufferedReader lineRead = new BufferedReader(new InputStreamReader(p.GetInputStream(), SystemReader.GetInstance().DefaultCharset)))
 			{
 				if (p.WaitFor() == 0) {
 					string s = lineRead.ReadLine();
@@ -124,7 +124,7 @@ public class FS_POSIX : FS {
 		//$NON-NLS-1$
 		File gitExe = FS.SearchPath(path, "git");
 		//$NON-NLS-1$
-		if (SystemReader.GetInstance().IsMacOS()) {
+		if (SystemReader.GetInstance().IsMacOS) {
 			if (gitExe == null || DEFAULT_GIT_LOCATION.Equals(gitExe.GetPath())) {
 				if (FS.SearchPath(path, "bash") != null) {
 					//$NON-NLS-1$
@@ -132,7 +132,7 @@ public class FS_POSIX : FS {
 					// Finder than from a terminal. Therefore try to launch bash as a
 					// login shell and search using that.
 					try {
-						string w = FS.ReadPipe(UserHome(), new string[] { "bash", "--login", "-c", "which git" }, SystemReader.GetInstance().GetDefaultCharset().Name());
+						string w = FS.ReadPipe(UserHome(), new string[] { "bash", "--login", "-c", "which git" }, SystemReader.GetInstance().DefaultCharset.Name());
 						if (!StringUtils.IsEmptyOrNull(w)) {
 							gitExe = new File(w);
 						}
@@ -148,7 +148,7 @@ public class FS_POSIX : FS {
 				// tools if not already present. Avoid the prompt by returning
 				// null if no XCode git is there.
 				try {
-					string w = FS.ReadPipe(UserHome(), new string[] { "xcode-select", "-p" }, SystemReader.GetInstance().GetDefaultCharset().Name());
+					string w = FS.ReadPipe(UserHome(), new string[] { "xcode-select", "-p" }, SystemReader.GetInstance().DefaultCharset.Name());
 					if (StringUtils.IsEmptyOrNull(w)) {
 						gitExe = null;
 					}
@@ -168,9 +168,7 @@ public class FS_POSIX : FS {
 	}
 
 	/* {@inheritDoc} */
-	public override bool IsCaseSensitive() {
-		return !SystemReader.GetInstance().IsMacOS();
-	}
+	public override bool IsCaseSensitive => !SystemReader.GetInstance().IsMacOS;
 
 	/* {@inheritDoc} */
 	public override bool SupportsExecute() {
@@ -238,7 +236,7 @@ public class FS_POSIX : FS {
 		global::Sharpen.List<string> argv = new ArrayList<string>(5 + args.Length);
 		argv.Add("sh");
 		//$NON-NLS-1$
-		if (SystemReader.GetInstance().IsMacOS()) {
+		if (SystemReader.GetInstance().IsMacOS) {
 			// Use a login shell to get the full normal $PATH
 			argv.Add("-l");
 			//$NON-NLS-1$
@@ -292,7 +290,7 @@ public class FS_POSIX : FS {
 	public override bool SupportsAtomicCreateNewFile() {
 		if (supportsAtomicFileCreation == FS_POSIX.AtomicFileCreation.UNDEFINED) {
 			try {
-				StoredConfig config = SystemReader.GetInstance().GetUserConfig();
+				StoredConfig config = SystemReader.GetInstance().UserConfig;
 				string value = config.GetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_SUPPORTSATOMICFILECREATION);
 				if (value != null) {
 					supportsAtomicFileCreation = StringUtils.ToBoolean(value) ? FS_POSIX.AtomicFileCreation.SUPPORTED : FS_POSIX.AtomicFileCreation.NOT_SUPPORTED;

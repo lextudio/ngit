@@ -59,7 +59,7 @@ public interface Signer {
 	 */
 	void SignObject(Repository repository, GpgConfig config, ObjectBuilder @object, PersonIdent committer, string signingKey, CredentialsProvider credentialsProvider) {
 		try {
-			@object.SetGpgSignature(Sign(repository, config, @object.Build(), committer, signingKey, credentialsProvider));
+			@object.GpgSignature = Sign(repository, config, @object.Build(), committer, signingKey, credentialsProvider);
 		}
 		catch (UnsupportedEncodingException e) {
 			throw new JGitInternalException(e.Message, e);

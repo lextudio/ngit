@@ -48,9 +48,7 @@ public sealed class FooterKey {
 	 *
 	 * @return name of this footer line.
 	 */
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
 	public override string ToString() {
 		return "FooterKey[" + name + "]";

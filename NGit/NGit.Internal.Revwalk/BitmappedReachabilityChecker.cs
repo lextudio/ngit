@@ -37,7 +37,7 @@ public class BitmappedReachabilityChecker : ReachabilityChecker {
 	 */
 	public BitmappedReachabilityChecker(RevWalk walk) {
 		this.walk = walk;
-		if (walk.GetObjectReader().GetBitmapIndex() == null) {
+		if (walk.ObjectReader.BitmapIndex == null) {
 			throw new AssertionError("Trying to use bitmapped reachability check " + "on a repository without bitmaps");
 			//$NON-NLS-1$
 		}
@@ -56,9 +56,9 @@ public class BitmappedReachabilityChecker : ReachabilityChecker {
 		// Filter emits only commits that are unreachable from previously
 		// visited commits. Internally it keeps a bitmap of everything
 		// reachable so far, which we use to discard reachable targets.
-		BitmapIndex repoBitmaps = walk.GetObjectReader().GetBitmapIndex();
+		BitmapIndex repoBitmaps = walk.ObjectReader.BitmapIndex;
 		BitmappedReachabilityChecker.ReachedFilter reachedFilter = new BitmappedReachabilityChecker.ReachedFilter(repoBitmaps);
-		walk.SetRevFilter(reachedFilter);
+		walk.RevFilter = reachedFilter;
 		Iterator<RevCommit> startersIter = starters.Iterator();
 		while (startersIter.HasNext()) {
 			walk.MarkStart(startersIter.Next());
@@ -116,7 +116,7 @@ public class BitmappedReachabilityChecker : ReachabilityChecker {
 		}
 
 		internal static void DontFollow(RevCommit cmit) {
-			foreach (RevCommit p in cmit.GetParents()) {
+			foreach (RevCommit p in cmit.Parents) {
 				p.Add(RevFlag.SEEN);
 			}
 		}

@@ -89,7 +89,7 @@ internal class Candidate {
 	}
 
 	internal virtual int GetParentCount() {
-		return sourceCommit.GetParentCount();
+		return sourceCommit.ParentCount;
 	}
 
 	internal virtual RevCommit GetParent(int idx) {
@@ -112,13 +112,9 @@ internal class Candidate {
 		sourceCommit.Remove(flag);
 	}
 
-	internal virtual int GetTime() {
-		return sourceCommit.GetCommitTime();
-	}
+	internal virtual int Time => sourceCommit.CommitTime;
 
-	internal virtual PersonIdent GetAuthor() {
-		return sourceCommit.GetAuthorIdent();
-	}
+	internal virtual PersonIdent Author => sourceCommit.AuthorIdent;
 
 	internal virtual Candidate Create(Repository repo, RevCommit commit, PathFilter path) {
 		return new Candidate(repo, commit, path);
@@ -134,7 +130,7 @@ internal class Candidate {
 	}
 
 	internal virtual void LoadText(ObjectReader reader) {
-		ObjectLoader ldr = LfsFactory.GetInstance().ApplySmudgeFilter(sourceRepository, reader.Open(sourceBlob, Constants.OBJ_BLOB), LfsFactory.GetAttributesForPath(sourceRepository, sourcePath.GetPath(), sourceCommit).Get(Constants.ATTR_DIFF));
+		ObjectLoader ldr = LfsFactory.GetInstance().ApplySmudgeFilter(sourceRepository, reader.Open(sourceBlob, Constants.OBJ_BLOB), LfsFactory.GetAttributesForPath(sourceRepository, sourcePath.Path, sourceCommit).Get(Constants.ATTR_DIFF));
 		sourceText = new RawText(ldr.GetCachedBytes(Integer.MAX_VALUE));
 	}
 
@@ -166,7 +162,7 @@ internal class Candidate {
 			// regions across merge branches, so rewinding can emit the same
 			// deletion twice.
 			if (!(b is Candidate.ReverseCandidate)) {
-				while (eIdx > 0 && r.sourceStart < editList.Get(eIdx - 1).GetEndB()) {
+				while (eIdx > 0 && r.sourceStart < editList.Get(eIdx - 1).EndB) {
 					eIdx--;
 				}
 			}
@@ -176,8 +172,8 @@ internal class Candidate {
 				// ReverseCandidate can reach here without rewinding).
 				Edit last = editList.Get(eCnt - 1);
 				Region next = r.next;
-				if (last.GetEndB() <= r.sourceStart) {
-					r.sourceStart -= last.GetEndB() - last.GetEndA();
+				if (last.EndB <= r.sourceStart) {
+					r.sourceStart -= last.EndB - last.EndA;
 				}
 				r.next = null;
 				if (aTail == null) {
@@ -192,36 +188,36 @@ internal class Candidate {
 			}
 			Edit e = editList.Get(eIdx);
 			// Edit ends before the next candidate region. Skip the edit.
-			if (e.GetEndB() <= r.sourceStart) {
+			if (e.EndB <= r.sourceStart) {
 				eIdx++;
 				continue;
 			}
 			// Next candidate region starts before the edit. Assign some
 			// of the blame onto A, but possibly split and also on B.
-			if (r.sourceStart < e.GetBeginB()) {
-				int d = e.GetBeginB() - r.sourceStart;
+			if (r.sourceStart < e.BeginB) {
+				int d = e.BeginB - r.sourceStart;
 				if (r.length <= d) {
 					// Pass the blame for this region onto A.
 					Region next = r.next;
-					r.sourceStart = e.GetBeginA() - d;
+					r.sourceStart = e.BeginA - d;
 					aTail = Add(aTail, a, r);
 					r = next;
 					continue;
 				}
 				// Split the region and assign some to A, some to B.
-				aTail = Add(aTail, a, r.SplitFirst(e.GetBeginA() - d, d));
+				aTail = Add(aTail, a, r.SplitFirst(e.BeginA - d, d));
 				r.SlideAndShrink(d);
 			}
 			// At this point e.getBeginB() <= r.sourceStart.
 			// An empty edit on the B side isn't relevant to this split,
 			// as it does not overlap any candidate region.
-			if (e.GetLengthB() == 0) {
+			if (e.LengthB == 0) {
 				eIdx++;
 				continue;
 			}
 			// If the region ends before the edit, blame on B (or pass to A if B is ignored).
 			int rEnd = r.sourceStart + r.length;
-			if (rEnd <= e.GetEndB()) {
+			if (rEnd <= e.EndB) {
 				Region next = r.next;
 				if (ignoreB) {
 					aTail = AddIgnoredEdit(aTail, a, r, e);
@@ -230,14 +226,14 @@ internal class Candidate {
 					bTail = Add(bTail, b, r);
 				}
 				r = next;
-				if (rEnd == e.GetEndB()) {
+				if (rEnd == e.EndB) {
 					eIdx++;
 				}
 				continue;
 			}
 			// This region extends beyond the edit. Blame the first
 			// half of the region on B (or pass to A if B is ignored), and process the rest after.
-			int len = e.GetEndB() - r.sourceStart;
+			int len = e.EndB - r.sourceStart;
 			Region firstHalf = r.SplitFirst(r.sourceStart, len);
 			if (ignoreB) {
 				aTail = AddIgnoredEdit(aTail, a, firstHalf, e);
@@ -273,11 +269,11 @@ internal class Candidate {
 	 */
 	private static Region AddIgnoredEdit(Region aTail, Candidate a, Region r, Edit e) {
 		int maxA = (a.sourceText != null && a.sourceText.Size() > 0) ? a.sourceText.Size() - 1 : 0;
-		int offset = r.sourceStart - e.GetBeginB();
+		int offset = r.sourceStart - e.BeginB;
 		// Fast path: contiguous 1:1 mapping (e.g. reformatting/re-indentation)
 		// where all lines in region r fit within parent edit length A.
-		if (e.GetLengthA() > 0 && offset >= 0 && offset + r.length <= e.GetLengthA()) {
-			int aStart = JavaMath.Min(JavaMath.Max(0, e.GetBeginA() + offset), maxA);
+		if (e.LengthA > 0 && offset >= 0 && offset + r.length <= e.LengthA) {
+			int aStart = JavaMath.Min(JavaMath.Max(0, e.BeginA + offset), maxA);
 			if (aStart + r.length - 1 <= maxA) {
 				return Add(aTail, a, new Region(r.resultStart, aStart, r.length));
 			}
@@ -295,17 +291,17 @@ internal class Candidate {
 	}
 
 	private static int TranslateBIntoA(int bLine, Edit e, int maxA) {
-		int curOffset = bLine - e.GetBeginB();
-		if (e.GetLengthA() == 0) {
+		int curOffset = bLine - e.BeginB;
+		if (e.LengthA == 0) {
 			// Pure insertion: anchor to the insertion point in parent
-			return Clamp(e.GetBeginA(), 0, maxA);
+			return Clamp(e.BeginA, 0, maxA);
 		}
-		if (curOffset < e.GetLengthA()) {
+		if (curOffset < e.LengthA) {
 			// 1:1 line mapping (e.g. reformatting/re-indentation)
-			return Clamp(e.GetBeginA() + curOffset, 0, maxA);
+			return Clamp(e.BeginA + curOffset, 0, maxA);
 		}
 		// Hunk expansion: clamp trailing lines to last parent line in edit
-		return Clamp(e.GetBeginA() + e.GetLengthA() - 1, 0, maxA);
+		return Clamp(e.BeginA + e.LengthA - 1, 0, maxA);
 	}
 
 	private static int Clamp(int val, int min, int max) {
@@ -342,7 +338,7 @@ internal class Candidate {
 	}
 
 	internal virtual bool CanMergeRegions(Candidate other) {
-		return Objects.Equals(sourceCommit, other.sourceCommit) && sourcePath.GetPath().Equals(other.sourcePath.GetPath());
+		return Objects.Equals(sourceCommit, other.sourceCommit) && sourcePath.Path.Equals(other.sourcePath.Path);
 	}
 
 	internal virtual void MergeRegions(Candidate other) {
@@ -379,7 +375,7 @@ internal class Candidate {
 	public override string ToString() {
 		StringBuilder r = new StringBuilder();
 		r.Append("Candidate[");
-		r.Append(sourcePath.GetPath());
+		r.Append(sourcePath.Path);
 		if (sourceCommit != null) {
 			r.Append(" @ ").Append(sourceCommit.Abbreviate(6).Name());
 		}
@@ -403,16 +399,18 @@ internal class Candidate {
 		}
 
 		internal override int GetParentCount() {
-			return ((ReverseWalk.ReverseCommit)sourceCommit).GetChildCount();
+			return ((ReverseWalk.ReverseCommit)sourceCommit).ChildCount;
 		}
 
 		internal override RevCommit GetParent(int idx) {
 			return ((ReverseWalk.ReverseCommit)sourceCommit).GetChild(idx);
 		}
 
-		internal override int GetTime() {
-			// Invert the timestamp so newer dates sort older.
-			return -sourceCommit.GetCommitTime();
+		internal override int Time {
+			get {
+				// Invert the timestamp so newer dates sort older.
+				return -sourceCommit.CommitTime;
+			}
 		}
 
 		internal override Candidate Create(Repository repo, RevCommit commit, PathFilter path) {
@@ -466,13 +464,13 @@ internal class Candidate {
 			// Do nothing, sourceCommit is null.
 		}
 
-		internal override int GetTime() {
-			return Integer.MAX_VALUE;
-		}
+		internal override int Time => Integer.MAX_VALUE;
 
-		internal override PersonIdent GetAuthor() {
-			return new PersonIdent(JGitText.Get().blameNotCommittedYet, "");
-			//$NON-NLS-1$
+		internal override PersonIdent Author {
+			get {
+				return new PersonIdent(JGitText.Get().blameNotCommittedYet, "");
+				//$NON-NLS-1$
+			}
 		}
 	}
 
@@ -529,13 +527,13 @@ internal class Candidate {
 			// Do nothing, sourceCommit is null.
 		}
 
-		internal override int GetTime() {
-			return Integer.MAX_VALUE;
-		}
+		internal override int Time => Integer.MAX_VALUE;
 
-		internal override PersonIdent GetAuthor() {
-			return new PersonIdent(description, "");
-			//$NON-NLS-1$
+		internal override PersonIdent Author {
+			get {
+				return new PersonIdent(description, "");
+				//$NON-NLS-1$
+			}
 		}
 	}
 }

@@ -16,7 +16,6 @@ using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
-using Repository = NGit.Repository;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
 using SignatureVerifier = NGit.SignatureVerifier;
@@ -74,7 +73,7 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 	 * @param repo
 	 *            to operate on
 	 */
-	public VerifySignatureCommand(Repository repo) : base(repo) {
+	public VerifySignatureCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -203,7 +202,7 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 	}
 
 	private VerificationResult VerifyOne(RevObject @object) {
-		int type = @object.GetType();
+		int type = @object.Type;
 		if (VerifySignatureCommand.VerifyMode.TAGS.Equals(mode) && type != Constants.OBJ_TAG) {
 			throw new WrongObjectTypeException(@object, Constants.OBJ_TAG);
 		}
@@ -240,16 +239,10 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 			this.throwable = throwable;
 		}
 
-		public virtual System.Exception GetException() {
-			return throwable;
-		}
+		public virtual System.Exception Exception => throwable;
 
-		public virtual SignatureVerifier.SignatureVerification GetVerification() {
-			return verification;
-		}
+		public virtual SignatureVerifier.SignatureVerification Verification => verification;
 
-		public virtual RevObject GetObject() {
-			return @object;
-		}
+		public virtual RevObject Object => @object;
 	}
 }

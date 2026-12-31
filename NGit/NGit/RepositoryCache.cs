@@ -88,8 +88,8 @@ public class RepositoryCache {
 	 *            repository to register.
 	 */
 	public static void Register(Repository db) {
-		if (db.GetDirectory() != null) {
-			RepositoryCache.FileKey key = RepositoryCache.FileKey.Exact(db.GetDirectory(), db.GetFS());
+		if (db.Directory != null) {
+			RepositoryCache.FileKey key = RepositoryCache.FileKey.Exact(db.Directory, db.FS);
 			cache.RegisterRepository(key, db);
 		}
 	}
@@ -104,8 +104,8 @@ public class RepositoryCache {
 	 *            repository to unregister.
 	 */
 	public static void Close(Repository db) {
-		if (db.GetDirectory() != null) {
-			RepositoryCache.FileKey key = RepositoryCache.FileKey.Exact(db.GetDirectory(), db.GetFS());
+		if (db.Directory != null) {
+			RepositoryCache.FileKey key = RepositoryCache.FileKey.Exact(db.Directory, db.FS);
 			cache.UnregisterAndCloseRepository(key);
 		}
 	}
@@ -123,8 +123,8 @@ public class RepositoryCache {
 	 * @since 4.3
 	 */
 	public static void Unregister(Repository db) {
-		if (db.GetDirectory() != null) {
-			Unregister(RepositoryCache.FileKey.Exact(db.GetDirectory(), db.GetFS()));
+		if (db.Directory != null) {
+			Unregister(RepositoryCache.FileKey.Exact(db.Directory, db.FS));
 		}
 	}
 
@@ -151,15 +151,15 @@ public class RepositoryCache {
 	 * @since 4.1
 	 */
 	public static Collection<RepositoryCache.Key> GetRegisteredKeys() {
-		return cache.GetKeys();
+		return cache.Keys;
 	}
 
 	internal static bool IsCached(Repository repo) {
-		File gitDir = repo.GetDirectory();
+		File gitDir = repo.Directory;
 		if (gitDir == null) {
 			return false;
 		}
-		RepositoryCache.FileKey key = new RepositoryCache.FileKey(gitDir, repo.GetFS());
+		RepositoryCache.FileKey key = new RepositoryCache.FileKey(gitDir, repo.FS);
 		return cache.cacheMap.Get(key) == repo;
 	}
 
@@ -198,13 +198,13 @@ public class RepositoryCache {
 	}
 
 	private void ConfigureEviction(RepositoryCacheConfig repositoryCacheConfig) {
-		expireAfter = repositoryCacheConfig.GetExpireAfter();
+		expireAfter = repositoryCacheConfig.ExpireAfter;
 		ScheduledThreadPoolExecutor scheduler = WorkQueue.GetExecutor();
 		lock (schedulerLock) {
 			if (cleanupTask != null) {
 				cleanupTask.Cancel(false);
 			}
-			long delay = repositoryCacheConfig.GetCleanupDelay();
+			long delay = repositoryCacheConfig.CleanupDelay;
 			if (delay == RepositoryCacheConfig.NO_CLEANUP) {
 				return;
 			}
@@ -263,9 +263,7 @@ public class RepositoryCache {
 		}
 	}
 
-	private Collection<RepositoryCache.Key> GetKeys() {
-		return new ArrayList<RepositoryCache.Key>(cacheMap.KeySet());
-	}
+	private Collection<RepositoryCache.Key> Keys => new ArrayList<RepositoryCache.Key>(cacheMap.KeySet());
 
 	private void ClearAllExpired() {
 		foreach (Repository db in cacheMap.Values()) {
@@ -339,7 +337,7 @@ public class RepositoryCache {
 		 * @return a key for the given directory.
 		 * @see #lenient(File, FS)
 		 */
-		public static RepositoryCache.FileKey Exact(File directory, FS fs) {
+		public static RepositoryCache.FileKey Exact(global::Sharpen.File directory, FS fs) {
 			return new RepositoryCache.FileKey(directory, fs);
 		}
 
@@ -362,12 +360,12 @@ public class RepositoryCache {
 		 * @return a key for the given directory.
 		 * @see #exact(File, FS)
 		 */
-		public static RepositoryCache.FileKey Lenient(File directory, FS fs) {
-			File gitdir = Resolve(directory, fs);
+		public static RepositoryCache.FileKey Lenient(global::Sharpen.File directory, FS fs) {
+			global::Sharpen.File gitdir = Resolve(directory, fs);
 			return new RepositoryCache.FileKey(gitdir != null ? gitdir : directory, fs);
 		}
 
-		internal readonly File path;
+		internal readonly global::Sharpen.File path;
 
 		internal readonly FS fs;
 
@@ -380,12 +378,12 @@ public class RepositoryCache {
 		 *            the file system abstraction which will be necessary to
 		 *            perform certain file system operations.
 		 */
-		protected internal FileKey(File directory, FS fs) {
+		protected internal FileKey(global::Sharpen.File directory, FS fs) {
 			path = Canonical(directory);
 			this.fs = fs;
 		}
 
-		internal static File Canonical(File path) {
+		internal static global::Sharpen.File Canonical(global::Sharpen.File path) {
 			try {
 				return path.GetCanonicalFile();
 			}
@@ -399,9 +397,7 @@ public class RepositoryCache {
 		 *
 		 * @return directory containing the repository database.
 		 */
-		public File GetFile() {
-			return path;
-		}
+		public global::Sharpen.File File => path;
 
 		public virtual Repository Open(bool mustExist) {
 			if (mustExist && !IsGitRepository(path, fs)) {
@@ -437,9 +433,9 @@ public class RepositoryCache {
 		 *         it doesn't look enough like a Git directory to really be a
 		 *         Git directory.
 		 */
-		public static bool IsGitRepository(File dir, FS fs) {
+		public static bool IsGitRepository(global::Sharpen.File dir, FS fs) {
 			// check if common-dir available or fallback to git-dir
-			File commonDir;
+			global::Sharpen.File commonDir;
 			try {
 				commonDir = fs.GetCommonDir(dir);
 			}
@@ -449,16 +445,16 @@ public class RepositoryCache {
 			if (commonDir == null) {
 				commonDir = dir;
 			}
-			return fs.Resolve(commonDir, Constants.OBJECTS).Exists() && fs.Resolve(commonDir, "refs").Exists() && (fs.Resolve(commonDir, Constants.REFTABLE).Exists() || IsValidHead(new File(commonDir, Constants.HEAD)));
+			return fs.Resolve(commonDir, Constants.OBJECTS).Exists() && fs.Resolve(commonDir, "refs").Exists() && (fs.Resolve(commonDir, Constants.REFTABLE).Exists() || IsValidHead(new global::Sharpen.File(commonDir, Constants.HEAD)));
 		}
 
-		internal static bool IsValidHead(File head) {
+		internal static bool IsValidHead(global::Sharpen.File head) {
 			string @ref = ReadFirstLine(head);
 			return @ref != null && (@ref.StartsWithOrdinal("ref: refs/") || ObjectId.IsId(@ref));
 			//$NON-NLS-1$
 		}
 
-		internal static string ReadFirstLine(File head) {
+		internal static string ReadFirstLine(global::Sharpen.File head) {
 			try {
 				byte[] buf = IO.ReadFully(head, 4096);
 				int n = buf.Length;
@@ -494,16 +490,16 @@ public class RepositoryCache {
 		 * @return the actual directory location if a better match is found;
 		 *         null if there is no suitable match.
 		 */
-		public static File Resolve(File directory, FS fs) {
+		public static global::Sharpen.File Resolve(global::Sharpen.File directory, FS fs) {
 			// the folder itself
 			if (IsGitRepository(directory, fs)) {
 				return directory;
 			}
 			// the .git subfolder or file (reference)
-			File dotDir = new File(directory, Constants.DOT_GIT);
+			global::Sharpen.File dotDir = new global::Sharpen.File(directory, Constants.DOT_GIT);
 			if (dotDir.IsFile()) {
 				try {
-					File refDir = BaseRepositoryBuilder.GetSymRef(directory, dotDir, fs);
+					global::Sharpen.File refDir = BaseRepositoryBuilder.GetSymRef(directory, dotDir, fs);
 					if (refDir != null && IsGitRepository(refDir, fs)) {
 						return refDir;
 					}
@@ -516,7 +512,7 @@ public class RepositoryCache {
 				return dotDir;
 			}
 			// the folder extended with .git (bare)
-			File bareDir = new File(directory.GetParentFile(), directory.GetName() + Constants.DOT_GIT_EXT);
+			global::Sharpen.File bareDir = new global::Sharpen.File(directory.GetParentFile(), directory.GetName() + Constants.DOT_GIT_EXT);
 			if (IsGitRepository(bareDir, fs)) {
 				return bareDir;
 			}

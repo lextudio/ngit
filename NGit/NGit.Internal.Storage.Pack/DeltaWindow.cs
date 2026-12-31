@@ -71,9 +71,9 @@ internal sealed class DeltaWindow {
 		toSearch = @in;
 		cur = beginIndex;
 		end = endIndex;
-		maxMemory = JavaMath.Max(0, config.GetDeltaSearchMemoryLimit());
-		maxDepth = config.GetMaxDeltaDepth();
-		res = DeltaWindowEntry.CreateWindow(config.GetDeltaSearchWindowSize());
+		maxMemory = JavaMath.Max(0, config.DeltaSearchMemoryLimit);
+		maxDepth = config.MaxDeltaDepth;
+		res = DeltaWindowEntry.CreateWindow(config.DeltaSearchWindowSize);
 	}
 
 	internal DeltaTask.Slice Remaining() {
@@ -84,18 +84,18 @@ internal sealed class DeltaWindow {
 				return null;
 			}
 			int split = e - halfRemaining;
-			int h = toSearch[split].GetPathHash();
+			int h = toSearch[split].PathHash;
 			// Attempt to split on the next path after the 50% split point.
 			for (int n = split + 1; n < e; n++) {
-				if (h != toSearch[n].GetPathHash()) {
+				if (h != toSearch[n].PathHash) {
 					return new DeltaTask.Slice(n, e);
 				}
 			}
-			if (h != toSearch[cur].GetPathHash()) {
+			if (h != toSearch[cur].PathHash) {
 				// Try to split on the path before the 50% split point.
 				// Do not split the path currently being processed.
 				for (int p = split - 1; cur < p; p--) {
-					if (h != toSearch[p].GetPathHash()) {
+					if (h != toSearch[p].PathHash) {
 						return new DeltaTask.Slice(p + 1, e);
 					}
 				}
@@ -134,7 +134,7 @@ internal sealed class DeltaWindow {
 				}
 				res.Set(next);
 				ClearWindowOnTypeSwitch();
-				if (res.@object.IsEdge() || res.@object.DoNotAttemptDelta()) {
+				if (res.@object.IsEdge || res.@object.DoNotAttemptDelta()) {
 					// We don't actually want to make a delta for
 					// them, just need to push them into the window
 					// so they can be read by other objects.
@@ -142,7 +142,7 @@ internal sealed class DeltaWindow {
 				}
 				else {
 					// Search for a delta for the current window slot.
-					if (bytesPerUnit <= (bytesProcessed += next.GetWeight())) {
+					if (bytesPerUnit <= (bytesProcessed += next.Weight)) {
 						int d = (int)(bytesProcessed / bytesPerUnit);
 						monitor.Update(d);
 						bytesProcessed -= d * bytesPerUnit;
@@ -159,7 +159,7 @@ internal sealed class DeltaWindow {
 	}
 
 	private static long EstimateSize(ObjectToPack ent) {
-		return DeltaIndex.EstimateIndexSize(ent.GetWeight());
+		return DeltaIndex.EstimateIndexSize(ent.Weight);
 	}
 
 	private static long EstimateIndexSize(DeltaWindowEntry ent) {
@@ -181,7 +181,7 @@ internal sealed class DeltaWindow {
 
 	private void Clear(DeltaWindowEntry ent) {
 		if (ent.index != null) {
-			loaded -= ent.index.GetIndexSize();
+			loaded -= ent.index.IndexSize;
 		}
 		else if (ent.buffer != null) {
 			loaded -= ent.buffer.Length;
@@ -213,7 +213,7 @@ internal sealed class DeltaWindow {
 		//
 		ObjectToPack srcObj = bestBase.@object;
 		ObjectToPack resObj = res.@object;
-		if (srcObj.IsEdge()) {
+		if (srcObj.IsEdge) {
 			// The source (the delta base) is an edge object outside of the
 			// pack. Its part of the common base set that the peer already
 			// has on hand, so we don't want to send it. We have to store
@@ -226,8 +226,8 @@ internal sealed class DeltaWindow {
 			// a direct pointer to the base.
 			resObj.SetDeltaBase(srcObj);
 		}
-		int depth = srcObj.GetDeltaDepth() + 1;
-		resObj.SetDeltaDepth(depth);
+		int depth = srcObj.DeltaDepth + 1;
+		resObj.DeltaDepth = depth;
 		resObj.ClearReuseAsIs();
 		CacheDelta(srcObj, resObj);
 		if (depth < maxDepth) {
@@ -263,7 +263,7 @@ internal sealed class DeltaWindow {
 			return NEXT_SRC;
 		}
 		catch (System.IO.IOException notAvailable) {
-			if (src.@object.IsEdge()) {
+			if (src.@object.IsEdge) {
 				return NEXT_SRC;
 			}
 			throw notAvailable;
@@ -338,7 +338,7 @@ internal sealed class DeltaWindow {
 				deltaBuf = null;
 				int len = zs.Finish();
 				resObj.SetCachedDelta(deltaCache.Cache(zbuf, len, deltaLen));
-				resObj.SetCachedSize(deltaLen);
+				resObj.CachedSize = deltaLen;
 			}
 			catch (System.IO.IOException err) {
 				deltaCache.Credit(deltaLen);
@@ -371,7 +371,7 @@ internal sealed class DeltaWindow {
 				throw e;
 			}
 			if (maxMemory != 0) {
-				loaded += idx.GetIndexSize() - idx.GetSourceSize();
+				loaded += idx.IndexSize - idx.SourceSize;
 			}
 			ent.index = idx;
 		}
@@ -406,7 +406,7 @@ internal sealed class DeltaWindow {
 
 	private global::Sharpen.Deflater Deflater() {
 		if (deflater == null) {
-			deflater = new global::Sharpen.Deflater(config.GetCompressionLevel());
+			deflater = new global::Sharpen.Deflater(config.CompressionLevel);
 		}
 		else {
 			deflater.Reset();

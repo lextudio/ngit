@@ -41,13 +41,11 @@ using LfsFactory = NGit.Util.LfsFactory;
 using MergeCommand = NGit.Api.MergeCommand;
 using NameConflictTreeWalk = NGit.Treewalk.NameConflictTreeWalk;
 using ObjectId = NGit.ObjectId;
-using ObjectInserter = NGit.ObjectInserter;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
 using PackConfig = NGit.Storage.Pack.PackConfig;
 using RawText = NGit.Diff.RawText;
 using RawTextComparator = NGit.Diff.RawTextComparator;
-using Repository = NGit.Repository;
 using RevTree = NGit.Revwalk.RevTree;
 using Sequence = NGit.Diff.Sequence;
 using SubmoduleConflict = NGit.Submodule.SubmoduleConflict;
@@ -86,27 +84,21 @@ public class ResolveMerger : ThreeWayMerger {
 			 *
 			 * @return Modified tree ID if any, or null otherwise.
 			 */
-			public virtual ObjectId GetTreeId() {
-				return treeId;
-			}
+			public virtual ObjectId TreeId => treeId;
 
 			/*
 			 * Get path of files that couldn't be deleted
 			 *
 			 * @return Files that couldn't be deleted.
 			 */
-			public virtual List<string> GetFailedToDelete() {
-				return failedToDelete;
-			}
+			public virtual List<string> FailedToDelete => failedToDelete;
 
 			/*
 			 * Get path of modified files
 			 *
 			 * @return Files modified during this operation.
 			 */
-			public virtual List<string> GetModifiedFiles() {
-				return modifiedFiles;
-			}
+			public virtual List<string> ModifiedFiles => modifiedFiles;
 		}
 
 		internal ResolveMerger.WorkTreeUpdater.Result result = new ResolveMerger.WorkTreeUpdater.Result();
@@ -114,7 +106,7 @@ public class ResolveMerger : ThreeWayMerger {
 		/*
 		 * The repository this handler operates on.
 		 */
-		internal readonly Repository repo;
+		internal readonly global::NGit.Repository repo;
 
 		/*
 		 * Set to true if this operation should work in-memory. The repo's
@@ -126,7 +118,7 @@ public class ResolveMerger : ThreeWayMerger {
 		 */
 		internal readonly bool inCore;
 
-		internal readonly ObjectInserter inserter;
+		internal readonly global::NGit.ObjectInserter inserter;
 
 		internal readonly ObjectReader reader;
 
@@ -191,7 +183,7 @@ public class ResolveMerger : ThreeWayMerger {
 		 *            if set, use the provided dir cache. Otherwise, use the
 		 *            default repository one
 		 */
-		internal WorkTreeUpdater(Repository repo, DirCache dirCache) {
+		internal WorkTreeUpdater(global::NGit.Repository repo, DirCache dirCache) {
 			this.repo = repo;
 			this.dirCache = dirCache;
 			this.inCore = false;
@@ -214,7 +206,7 @@ public class ResolveMerger : ThreeWayMerger {
 		 * @param oi
 		 *            to use for writing the modified objects with.
 		 */
-		internal WorkTreeUpdater(Repository repo, DirCache dirCache, ObjectInserter oi) {
+		internal WorkTreeUpdater(global::NGit.Repository repo, DirCache dirCache, global::NGit.ObjectInserter oi) {
 			this.repo = repo;
 			this.dirCache = dirCache;
 			this.inserter = oi;
@@ -235,7 +227,7 @@ public class ResolveMerger : ThreeWayMerger {
 		 *            default repository one
 		 * @return the {@link WorkTreeUpdater}.
 		 */
-		public static ResolveMerger.WorkTreeUpdater CreateWorkTreeUpdater(Repository repo, DirCache dirCache) {
+		public static ResolveMerger.WorkTreeUpdater CreateWorkTreeUpdater(global::NGit.Repository repo, DirCache dirCache) {
 			return new ResolveMerger.WorkTreeUpdater(repo, dirCache);
 		}
 
@@ -251,7 +243,7 @@ public class ResolveMerger : ThreeWayMerger {
 		 *            to use for writing the modified objects with.
 		 * @return the {@link WorkTreeUpdater}
 		 */
-		public static ResolveMerger.WorkTreeUpdater CreateInCoreWorkTreeUpdater(Repository repo, DirCache dirCache, ObjectInserter oi) {
+		public static ResolveMerger.WorkTreeUpdater CreateInCoreWorkTreeUpdater(global::NGit.Repository repo, DirCache dirCache, global::NGit.ObjectInserter oi) {
 			return new ResolveMerger.WorkTreeUpdater(repo, dirCache, oi);
 		}
 
@@ -264,9 +256,7 @@ public class ResolveMerger : ThreeWayMerger {
 		 *
 		 * @return the size
 		 */
-		public virtual int GetInCoreFileSizeLimit() {
-			return inCoreFileSizeLimit;
-		}
+		public virtual int InCoreFileSizeLimit => inCoreFileSizeLimit;
 
 		/*
 		 * Gets dir cache for the repo. Locked if not inCore.
@@ -275,20 +265,22 @@ public class ResolveMerger : ThreeWayMerger {
 		 * @throws IOException
 		 *             is case the dir cache cannot be read
 		 */
-		public virtual DirCache GetLockedDirCache() {
-			if (dirCache == null) {
-				implicitDirCache = true;
-				if (inCore) {
-					dirCache = DirCache.NewInCore();
+		public virtual DirCache LockedDirCache {
+			get {
+				if (dirCache == null) {
+					implicitDirCache = true;
+					if (inCore) {
+						dirCache = DirCache.NewInCore();
+					}
+					else {
+						dirCache = NonNullRepo().LockDirCache();
+					}
 				}
-				else {
-					dirCache = NonNullRepo().LockDirCache();
+				if (builder == null) {
+					builder = dirCache.Builder();
 				}
+				return dirCache;
 			}
-			if (builder == null) {
-				builder = dirCache.Builder();
-			}
-			return dirCache;
 		}
 
 		/*
@@ -339,7 +331,7 @@ public class ResolveMerger : ThreeWayMerger {
 		 *             if any of the writes fail
 		 */
 		public virtual ResolveMerger.WorkTreeUpdater.Result WriteIndexChanges() {
-			result.treeId = GetLockedDirCache().WriteTree(inserter);
+			result.treeId = LockedDirCache.WriteTree(inserter);
 			indexChangesWritten = true;
 			return result;
 		}
@@ -380,9 +372,7 @@ public class ResolveMerger : ThreeWayMerger {
 		 *
 		 * @return the map
 		 */
-		public virtual Map<string, DirCacheEntry> GetToBeCheckedOut() {
-			return toBeCheckedOut;
-		}
+		public virtual Map<string, DirCacheEntry> ToBeCheckedOut => toBeCheckedOut;
 
 		/*
 		 * Remembers the given file to be deleted.
@@ -471,15 +461,13 @@ public class ResolveMerger : ThreeWayMerger {
 		 *
 		 * @return the list
 		 */
-		public virtual List<string> GetModifiedFiles() {
-			return result.modifiedFiles;
-		}
+		public virtual List<string> ModifiedFiles => result.modifiedFiles;
 
 		internal void Checkout() {
 			foreach (Map.Entry<string, DirCacheEntry> entry in toBeCheckedOut.EntrySet()) {
 				DirCacheEntry dirCacheEntry = entry.GetValue();
 				string gitPath = entry.GetKey();
-				if (dirCacheEntry.GetFileMode() == FileMode.GITLINK) {
+				if (dirCacheEntry.FileMode == FileMode.GITLINK) {
 					checkout.CheckoutGitlink(dirCacheEntry, gitPath);
 				}
 				else {
@@ -622,11 +610,11 @@ public class ResolveMerger : ThreeWayMerger {
 		 */
 		public virtual DirCacheEntry AddExistingToIndex(ObjectId objectId, byte[] path, FileMode fileMode, int entryStage, Instant lastModified, int len) {
 			DirCacheEntry dce = new DirCacheEntry(path, entryStage);
-			dce.SetFileMode(fileMode);
+			dce.FileMode = fileMode;
 			if (lastModified != null) {
 				dce.SetLastModified(lastModified);
 			}
-			dce.SetLength(inCore ? 0 : len);
+			dce.Length = inCore ? 0 : len;
 			dce.SetObjectId(objectId);
 			builder.Add(dce);
 			return dce;
@@ -635,7 +623,7 @@ public class ResolveMerger : ThreeWayMerger {
 		internal ObjectId InsertResult(InputStream input, Attribute lfsAttribute, long length) {
 			using (LfsFactory.LfsInputStream @is = LfsFactory.GetInstance().ApplyCleanFilter(repo, input, length, lfsAttribute))
 			{
-				return inserter.Insert(Constants.OBJ_BLOB, @is.GetLength(), @is);
+				return inserter.Insert(Constants.OBJ_BLOB, @is.Length, @is);
 			}
 		}
 
@@ -647,8 +635,8 @@ public class ResolveMerger : ThreeWayMerger {
 		 * @throws NullPointerException
 		 *             if the handler was constructed without a repository.
 		 */
-		internal Repository NonNullRepo() {
-			return Objects.RequireNonNull<Repository>(repo, new SupplierLambda<string>(() => JGitText.Get().repositoryIsRequired));
+		internal global::NGit.Repository NonNullRepo() {
+			return Objects.RequireNonNull<global::NGit.Repository>(repo, new SupplierLambda<string>(() => JGitText.Get().repositoryIsRequired));
 		}
 	}
 
@@ -813,7 +801,7 @@ public class ResolveMerger : ThreeWayMerger {
 	 * The {@link ContentMergeStrategy} to use for "resolve" and "recursive"
 	 * merges.
 	 */
-	private ContentMergeStrategy contentStrategy = ContentMergeStrategy.CONFLICT;
+	private global::NGit.Merge.ContentMergeStrategy contentStrategy = global::NGit.Merge.ContentMergeStrategy.CONFLICT;
 
 	/*
 	 * The {@link AttributesNodeProvider} to use while merging trees.
@@ -840,13 +828,13 @@ public class ResolveMerger : ThreeWayMerger {
 	 * @param inCore
 	 *            a boolean.
 	 */
-	protected internal ResolveMerger(Repository local, bool inCore) : base(local) {
+	protected internal ResolveMerger(global::NGit.Repository local, bool inCore) : base(local) {
 		Config config = local.GetConfig();
 		mergeAlgorithm = GetMergeAlgorithm(config);
 		conflictStyle = GetConflictStyle(config);
 		commitNames = DefaultCommitNames();
 		this.inCore = inCore;
-		mergeBufferLimiter = CheckoutLimiter.Create(local.GetCheckoutLimits());
+		mergeBufferLimiter = CheckoutLimiter.Create(local.CheckoutLimits);
 	}
 
 	/*
@@ -855,7 +843,7 @@ public class ResolveMerger : ThreeWayMerger {
 	 * @param local
 	 *            the {@link org.eclipse.jgit.lib.Repository}.
 	 */
-	protected internal ResolveMerger(Repository local) : this(local, false) {
+	protected internal ResolveMerger(global::NGit.Repository local) : this(local, false) {
 	}
 
 	/*
@@ -867,7 +855,7 @@ public class ResolveMerger : ThreeWayMerger {
 	 *            the repository configuration
 	 * @since 4.8
 	 */
-	protected internal ResolveMerger(ObjectInserter inserter, Config config) : base(inserter) {
+	protected internal ResolveMerger(global::NGit.ObjectInserter inserter, Config config) : base(inserter) {
 		mergeAlgorithm = GetMergeAlgorithm(config);
 		conflictStyle = GetConflictStyle(config);
 		commitNames = DefaultCommitNames();
@@ -881,19 +869,20 @@ public class ResolveMerger : ThreeWayMerger {
 	 * @return the {@link ContentMergeStrategy} in effect
 	 * @since 5.12
 	 */
-	public virtual ContentMergeStrategy GetContentMergeStrategy() {
-		return contentStrategy;
-	}
-
-	/*
-	 * Sets the content merge strategy for content conflicts.
-	 *
-	 * @param strategy
-	 *            {@link ContentMergeStrategy} to use
-	 * @since 5.12
-	 */
-	public virtual void SetContentMergeStrategy(ContentMergeStrategy strategy) {
-		contentStrategy = strategy == null ? ContentMergeStrategy.CONFLICT : strategy;
+	public virtual global::NGit.Merge.ContentMergeStrategy ContentMergeStrategy {
+		get {
+			return contentStrategy;
+		}
+		/*
+		 * Sets the content merge strategy for content conflicts.
+		 *
+		 * @param strategy
+		 *            {@link ContentMergeStrategy} to use
+		 * @since 5.12
+		 */
+		set {
+			contentStrategy = value == null ? global::NGit.Merge.ContentMergeStrategy.CONFLICT : value;
+		}
 	}
 
 	/*
@@ -931,8 +920,8 @@ public class ResolveMerger : ThreeWayMerger {
 	 * @return the entry which was added to the index
 	 */
 	private DirCacheEntry Add(byte[] path, CanonicalTreeParser p, int stage, Instant lastModified, long len) {
-		if (p != null && !p.GetEntryFileMode().Equals(FileMode.TREE)) {
-			return workTreeUpdater.AddExistingToIndex(p.GetEntryObjectId(), path, p.GetEntryFileMode(), stage, lastModified, (int)len);
+		if (p != null && !p.EntryFileMode.Equals(FileMode.TREE)) {
+			return workTreeUpdater.AddExistingToIndex(p.GetEntryObjectId(), path, p.EntryFileMode, stage, lastModified, (int)len);
 		}
 		return null;
 	}
@@ -950,9 +939,9 @@ public class ResolveMerger : ThreeWayMerger {
 	 * @return the {@link DirCacheEntry} for the "theirs" stage, or {@code null}
 	 */
 	private DirCacheEntry AddConflict(CanonicalTreeParser @base, CanonicalTreeParser ours, CanonicalTreeParser theirs) {
-		Add(tw.GetRawPath(), @base, DirCacheEntry.STAGE_1, Instant.EPOCH, 0);
-		Add(tw.GetRawPath(), ours, DirCacheEntry.STAGE_2, Instant.EPOCH, 0);
-		return Add(tw.GetRawPath(), theirs, DirCacheEntry.STAGE_3, Instant.EPOCH, 0);
+		Add(tw.RawPath, @base, DirCacheEntry.STAGE_1, Instant.EPOCH, 0);
+		Add(tw.RawPath, ours, DirCacheEntry.STAGE_2, Instant.EPOCH, 0);
+		return Add(tw.RawPath, theirs, DirCacheEntry.STAGE_3, Instant.EPOCH, 0);
 	}
 
 	/*
@@ -965,7 +954,7 @@ public class ResolveMerger : ThreeWayMerger {
 	 * @return the entry which was added to the index
 	 */
 	private DirCacheEntry Keep(DirCacheEntry e) {
-		return workTreeUpdater.AddExistingToIndex(e.GetObjectId(), e.GetRawPath(), e.GetFileMode(), e.GetStage(), e.GetLastModifiedInstant(), e.GetLength());
+		return workTreeUpdater.AddExistingToIndex(e.ObjectId, e.RawPath, e.FileMode, e.Stage, e.LastModifiedInstant, e.Length);
 	}
 
 	/*
@@ -1006,10 +995,10 @@ public class ResolveMerger : ThreeWayMerger {
 	 * @since 5.1
 	 */
 	protected internal virtual void AddDeletion(string path, bool isFile, Attributes attributes) {
-		if (db == null || NonNullRepo().IsBare() || !isFile) {
+		if (db == null || NonNullRepo().IsBare || !isFile) {
 			return;
 		}
-		File file = new File(NonNullRepo().GetWorkTree(), path);
+		File file = new File(NonNullRepo().WorkTree, path);
 		CoreConfig.EolStreamType streamType = workTreeUpdater.DetectCheckoutStreamType(attributes);
 		string smudgeCommand = tw.GetSmudgeCommand(attributes);
 		workTreeUpdater.DeleteFile(path, file, streamType, smudgeCommand);
@@ -1071,21 +1060,21 @@ public class ResolveMerger : ThreeWayMerger {
 			// File is either untracked or new, staged but uncommitted
 			return true;
 		}
-		if (IsIndexDirty()) {
+		if (IsIndexDirty) {
 			return false;
 		}
 		DirCacheEntry ourDce = null;
-		if (index == null || index.GetDirCacheEntry() == null) {
+		if (index == null || index.DirCacheEntry == null) {
 			// create a fake DCE, but only if ours is valid. ours is kept only
 			// in case it is valid, so a null ourDce is ok in all other cases.
 			if (NonTree(modeO)) {
-				ourDce = new DirCacheEntry(tw.GetRawPath());
+				ourDce = new DirCacheEntry(tw.RawPath);
 				ourDce.SetObjectId(tw.GetObjectId(T_OURS));
-				ourDce.SetFileMode(tw.GetFileMode(T_OURS));
+				ourDce.FileMode = tw.GetFileMode(T_OURS);
 			}
 		}
 		else {
-			ourDce = index.GetDirCacheEntry();
+			ourDce = index.DirCacheEntry;
 		}
 		if (NonTree(modeO) && NonTree(modeT) && tw.IdEqual(T_OURS, T_THEIRS)) {
 			// OURS and THEIRS have equal content. Check the file mode
@@ -1101,7 +1090,7 @@ public class ResolveMerger : ThreeWayMerger {
 			// Try to merge the mode and report an error if this is
 			// not possible.
 			int newMode = MergeFileModes(modeB, modeO, modeT);
-			if (newMode != FileMode.MISSING.GetBits()) {
+			if (newMode != FileMode.MISSING.Bits) {
 				if (newMode == modeO) {
 					// ours version is preferred
 					Keep(ourDce);
@@ -1115,8 +1104,8 @@ public class ResolveMerger : ThreeWayMerger {
 					// we know about length and lastMod only after we have
 					// written the new content.
 					// This will happen later. Set these values to 0 for know.
-					DirCacheEntry e = Add(tw.GetRawPath(), theirs, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
-					AddToCheckout(tw.GetPathString(), e, attributes);
+					DirCacheEntry e = Add(tw.RawPath, theirs, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
+					AddToCheckout(tw.PathString, e, attributes);
 				}
 				return true;
 			}
@@ -1127,8 +1116,8 @@ public class ResolveMerger : ThreeWayMerger {
 				// This path can be skipped on ignoreConflicts, so the caller
 				// could use virtual commit.
 				AddConflict(@base, ours, theirs);
-				unmergedPaths.Add(tw.GetPathString());
-				mergeResults.Put(tw.GetPathString(), new MergeResult(Collections.EmptyList<Sequence>()));
+				unmergedPaths.Add(tw.PathString);
+				mergeResults.Put(tw.PathString, new MergeResult(Collections.EmptyList<Sequence>()));
 			}
 			return true;
 		}
@@ -1152,16 +1141,16 @@ public class ResolveMerger : ThreeWayMerger {
 				// we know about length and lastMod only after we have written
 				// the new content.
 				// This will happen later. Set these values to 0 for know.
-				DirCacheEntry e = Add(tw.GetRawPath(), theirs, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
+				DirCacheEntry e = Add(tw.RawPath, theirs, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
 				if (e != null) {
-					AddToCheckout(tw.GetPathString(), e, attributes);
+					AddToCheckout(tw.PathString, e, attributes);
 				}
 				return true;
 			}
 			// we want THEIRS ... but THEIRS contains a folder or the
 			// deletion of the path. Delete what's in the working tree,
 			// which we know to be clean.
-			if (tw.GetTreeCount() > T_FILE && tw.GetRawMode(T_FILE) == 0) {
+			if (tw.TreeCount > T_FILE && tw.GetRawMode(T_FILE) == 0) {
 				// Not present in working tree, so nothing to delete
 				return true;
 			}
@@ -1169,10 +1158,10 @@ public class ResolveMerger : ThreeWayMerger {
 				// Base, ours, and theirs all contain a folder: don't delete
 				return true;
 			}
-			AddDeletion(tw.GetPathString(), NonTree(modeO), attributes.Ours());
+			AddDeletion(tw.PathString, NonTree(modeO), attributes.Ours());
 			return true;
 		}
-		if (tw.IsSubtree()) {
+		if (tw.IsSubtree) {
 			// file/folder conflicts: here I want to detect only file/folder
 			// conflict between ours and theirs. file/folder conflicts between
 			// base/index/workingTree and something else are not relevant or
@@ -1187,15 +1176,15 @@ public class ResolveMerger : ThreeWayMerger {
 					return true;
 				}
 				if (NonTree(modeB)) {
-					Add(tw.GetRawPath(), @base, DirCacheEntry.STAGE_1, Instant.EPOCH, 0);
+					Add(tw.RawPath, @base, DirCacheEntry.STAGE_1, Instant.EPOCH, 0);
 				}
 				if (NonTree(modeO)) {
-					Add(tw.GetRawPath(), ours, DirCacheEntry.STAGE_2, Instant.EPOCH, 0);
+					Add(tw.RawPath, ours, DirCacheEntry.STAGE_2, Instant.EPOCH, 0);
 				}
 				if (NonTree(modeT)) {
-					Add(tw.GetRawPath(), theirs, DirCacheEntry.STAGE_3, Instant.EPOCH, 0);
+					Add(tw.RawPath, theirs, DirCacheEntry.STAGE_3, Instant.EPOCH, 0);
 				}
-				unmergedPaths.Add(tw.GetPathString());
+				unmergedPaths.Add(tw.PathString);
 				enterSubtree = false;
 				return true;
 			}
@@ -1218,26 +1207,26 @@ public class ResolveMerger : ThreeWayMerger {
 			if (gitLinkMerging && ignoreConflicts) {
 				// Always select 'ours' in case of GITLINK merge failures so
 				// a caller can use virtual commit.
-				Add(tw.GetRawPath(), ours, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
+				Add(tw.RawPath, ours, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
 				return true;
 			}
 			else if (gitLinkMerging) {
 				AddConflict(@base, ours, theirs);
 				MergeResult result = CreateGitLinksMergeResult(@base, ours, theirs);
 				result.SetContainsConflicts(true);
-				mergeResults.Put(tw.GetPathString(), result);
-				unmergedPaths.Add(tw.GetPathString());
+				mergeResults.Put(tw.PathString, result);
+				unmergedPaths.Add(tw.PathString);
 				return true;
 			}
 			else if (!attributes.Ours().CanBeContentMerged()) {
 				// File marked as binary
-				switch (GetContentMergeStrategy().Ordinal()) {
+				switch (ContentMergeStrategy.Ordinal()) {
 				case 1 /* OURS */:
 					Keep(ourDce);
 					return true;
 				case 2 /* THEIRS */:
-					DirCacheEntry theirEntry = Add(tw.GetRawPath(), theirs, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
-					AddToCheckout(tw.GetPathString(), theirEntry, attributes);
+					DirCacheEntry theirEntry = Add(tw.RawPath, theirs, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
+					AddToCheckout(tw.PathString, theirEntry, attributes);
 					return true;
 				default:
 					break;
@@ -1250,7 +1239,7 @@ public class ResolveMerger : ThreeWayMerger {
 					return true;
 				}
 				// add the conflicting path to merge result
-				string currentPath = tw.GetPathString();
+				string currentPath = tw.PathString;
 				MergeResult result = new MergeResult(Collections.EmptyList<Sequence>());
 				result.SetContainsConflicts(true);
 				mergeResults.Put(currentPath, result);
@@ -1265,11 +1254,11 @@ public class ResolveMerger : ThreeWayMerger {
 			}
 			MergeResult result_1 = null;
 			bool hasSymlink = FileMode.SYMLINK.Equals(modeO) || FileMode.SYMLINK.Equals(modeT);
-			string currentPath_1 = tw.GetPathString();
+			string currentPath_1 = tw.PathString;
 			// if the path is not a symlink in ours and theirs
 			if (!hasSymlink) {
 				try {
-					result_1 = ContentMerge(@base, ours, theirs, attributes, GetContentMergeStrategy());
+					result_1 = ContentMerge(@base, ours, theirs, attributes, ContentMergeStrategy);
 					if (result_1.ContainsConflicts() && !ignoreConflicts) {
 						result_1.SetContainsConflicts(true);
 						unmergedPaths.Add(currentPath_1);
@@ -1292,12 +1281,12 @@ public class ResolveMerger : ThreeWayMerger {
 					}
 				}
 			}
-			switch (GetContentMergeStrategy().Ordinal()) {
+			switch (ContentMergeStrategy.Ordinal()) {
 			case 1 /* OURS */:
 				Keep(ourDce);
 				return true;
 			case 2 /* THEIRS */:
-				DirCacheEntry e = Add(tw.GetRawPath(), theirs, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
+				DirCacheEntry e = Add(tw.RawPath, theirs, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
 				if (e != null) {
 					AddToCheckout(currentPath_1, e, attributes);
 				}
@@ -1311,7 +1300,7 @@ public class ResolveMerger : ThreeWayMerger {
 				if (ignoreConflicts) {
 					result_1.SetContainsConflicts(false);
 					if (((modeT & FileMode.TYPE_MASK) == FileMode.TYPE_FILE)) {
-						DirCacheEntry e = Add(tw.GetRawPath(), theirs, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
+						DirCacheEntry e = Add(tw.RawPath, theirs, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
 						AddToCheckout(currentPath_1, e, attributes);
 					}
 					else {
@@ -1343,14 +1332,14 @@ public class ResolveMerger : ThreeWayMerger {
 			// OURS or THEIRS has been deleted
 			if (((modeO != 0 && !tw.IdEqual(T_BASE, T_OURS)) || (modeT != 0 && !tw.IdEqual(T_BASE, T_THEIRS)))) {
 				if (gitLinkMerging && ignoreConflicts) {
-					Add(tw.GetRawPath(), ours, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
+					Add(tw.RawPath, ours, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
 				}
 				else if (gitLinkMerging) {
 					AddConflict(@base, ours, theirs);
 					MergeResult result = CreateGitLinksMergeResult(@base, ours, theirs);
 					result.SetContainsConflicts(true);
-					mergeResults.Put(tw.GetPathString(), result);
-					unmergedPaths.Add(tw.GetPathString());
+					mergeResults.Put(tw.PathString, result);
+					unmergedPaths.Add(tw.PathString);
 				}
 				else {
 					bool isSymLink = ((modeO | modeT) & FileMode.TYPE_MASK) == FileMode.TYPE_SYMLINK;
@@ -1364,7 +1353,7 @@ public class ResolveMerger : ThreeWayMerger {
 					}
 					else {
 						try {
-							result = ContentMerge(@base, ours, theirs, attributes, ContentMergeStrategy.CONFLICT);
+							result = ContentMerge(@base, ours, theirs, attributes, global::NGit.Merge.ContentMergeStrategy.CONFLICT);
 						}
 						catch (BinaryBlobException e) {
 							result = new MergeResult(Collections.EmptyList<Sequence>());
@@ -1382,9 +1371,9 @@ public class ResolveMerger : ThreeWayMerger {
 								if (IsWorktreeDirty(work, ourDce)) {
 									return false;
 								}
-								DirCacheEntry e = Add(tw.GetRawPath(), theirs, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
+								DirCacheEntry e = Add(tw.RawPath, theirs, DirCacheEntry.STAGE_0, Instant.EPOCH, 0);
 								if (e != null) {
-									AddToCheckout(tw.GetPathString(), e, attributes);
+									AddToCheckout(tw.PathString, e, attributes);
 								}
 							}
 						}
@@ -1405,12 +1394,12 @@ public class ResolveMerger : ThreeWayMerger {
 								return false;
 							}
 							if (NonTree(modeT) && e != null) {
-								AddToCheckout(tw.GetPathString(), e, attributes);
+								AddToCheckout(tw.PathString, e, attributes);
 							}
 						}
-						unmergedPaths.Add(tw.GetPathString());
+						unmergedPaths.Add(tw.PathString);
 						// generate a MergeResult for the deleted file
-						mergeResults.Put(tw.GetPathString(), result);
+						mergeResults.Put(tw.PathString, result);
 					}
 				}
 			}
@@ -1445,39 +1434,41 @@ public class ResolveMerger : ThreeWayMerger {
 	 * @throws IOException
 	 *             if an IO error occurred
 	 */
-	private MergeResult ContentMerge(CanonicalTreeParser @base, CanonicalTreeParser ours, CanonicalTreeParser theirs, MergeAttributes attributes, ContentMergeStrategy strategy) {
+	private MergeResult ContentMerge(CanonicalTreeParser @base, CanonicalTreeParser ours, CanonicalTreeParser theirs, MergeAttributes attributes, global::NGit.Merge.ContentMergeStrategy strategy) {
 		// TW: The attributes here are used to determine the LFS smudge filter.
 		// Is doing a content merge on LFS items really a good idea??
 		RawText baseText = @base == null ? RawText.EMPTY_TEXT : GetRawText(@base.GetEntryObjectId(), attributes.Base());
 		RawText ourText = ours == null ? RawText.EMPTY_TEXT : GetRawText(ours.GetEntryObjectId(), attributes.Ours());
 		RawText theirsText = theirs == null ? RawText.EMPTY_TEXT : GetRawText(theirs.GetEntryObjectId(), attributes.Theirs());
-		mergeAlgorithm.SetContentMergeStrategy(GetAttributesContentMergeStrategy(attributes.Ours(), strategy));
+		mergeAlgorithm.ContentMergeStrategy = GetAttributesContentMergeStrategy(attributes.Ours(), strategy);
 		return mergeAlgorithm.Merge<RawText>(RawTextComparator.DEFAULT, baseText, ourText, theirsText);
 	}
 
-	private ContentMergeStrategy GetAttributesContentMergeStrategy(Attributes attributes, ContentMergeStrategy strategy) {
+	private global::NGit.Merge.ContentMergeStrategy GetAttributesContentMergeStrategy(Attributes attributes, global::NGit.Merge.ContentMergeStrategy strategy) {
 		Attribute attr = attributes.Get(Constants.ATTR_MERGE);
 		if (attr != null) {
-			string attrValue = attr.GetValue();
+			string attrValue = attr.Value;
 			if (attrValue != null && attrValue.Equals(Constants.ATTR_BUILTIN_UNION_MERGE_DRIVER)) {
-				return ContentMergeStrategy.UNION;
+				return global::NGit.Merge.ContentMergeStrategy.UNION;
 			}
 		}
 		return strategy;
 	}
 
-	private bool IsIndexDirty() {
-		if (inCore) {
-			return false;
+	private bool IsIndexDirty {
+		get {
+			if (inCore) {
+				return false;
+			}
+			int modeI = tw.GetRawMode(T_INDEX);
+			int modeO = tw.GetRawMode(T_OURS);
+			// Index entry has to match ours to be considered clean
+			bool isDirty = NonTree(modeI) && !(modeO == modeI && tw.IdEqual(T_INDEX, T_OURS));
+			if (isDirty) {
+				failingPaths.Put(tw.PathString, ResolveMerger.MergeFailureReason.DIRTY_INDEX);
+			}
+			return isDirty;
 		}
-		int modeI = tw.GetRawMode(T_INDEX);
-		int modeO = tw.GetRawMode(T_OURS);
-		// Index entry has to match ours to be considered clean
-		bool isDirty = NonTree(modeI) && !(modeO == modeI && tw.IdEqual(T_INDEX, T_OURS));
-		if (isDirty) {
-			failingPaths.Put(tw.GetPathString(), ResolveMerger.MergeFailureReason.DIRTY_INDEX);
-		}
-		return isDirty;
 	}
 
 	private bool IsWorktreeDirty(WorkingTreeIterator work, DirCacheEntry ourDce) {
@@ -1502,7 +1493,7 @@ public class ResolveMerger : ThreeWayMerger {
 			isDirty = false;
 		}
 		if (isDirty) {
-			failingPaths.Put(tw.GetPathString(), ResolveMerger.MergeFailureReason.DIRTY_WORKTREE);
+			failingPaths.Put(tw.PathString, ResolveMerger.MergeFailureReason.DIRTY_WORKTREE);
 		}
 		return isDirty;
 	}
@@ -1536,17 +1527,17 @@ public class ResolveMerger : ThreeWayMerger {
 				// the index will be populated with the three stages and the
 				// workdir (if used) contains the halfway merged content.
 				AddConflict(@base, ours, theirs);
-				mergeResults.Put(tw.GetPathString(), result);
+				mergeResults.Put(tw.PathString, result);
 				return;
 			}
 			// No conflict occurred, the file will contain fully merged content.
 			// The index will be populated with the new merged version.
-			Instant lastModified = mergedFile == null ? null : NonNullRepo().GetFS().LastModifiedInstant(mergedFile);
+			Instant lastModified = mergedFile == null ? null : NonNullRepo().FS.LastModifiedInstant(mergedFile);
 			// Set the mode for the new content. Fall back to REGULAR_FILE if
 			// we can't merge modes of OURS and THEIRS.
 			int newMode = MergeFileModes(tw.GetRawMode(0), tw.GetRawMode(1), tw.GetRawMode(2));
-			FileMode mode = newMode == FileMode.MISSING.GetBits() ? FileMode.REGULAR_FILE : FileMode.FromBits(newMode);
-			workTreeUpdater.InsertToIndex(rawMerged.OpenInputStream(), tw.GetPathString().GetBytes(StandardCharsets.UTF_8), mode, DirCacheEntry.STAGE_0, lastModified, (int)rawMerged.Length(), attributes.Get(Constants.ATTR_MERGE));
+			FileMode mode = newMode == FileMode.MISSING.Bits ? FileMode.REGULAR_FILE : FileMode.FromBits(newMode);
+			workTreeUpdater.InsertToIndex(rawMerged.OpenInputStream(), tw.PathString.GetBytes(StandardCharsets.UTF_8), mode, DirCacheEntry.STAGE_0, lastModified, (int)rawMerged.Length(), attributes.Get(Constants.ATTR_MERGE));
 		}
 		finally {
 			if (rawMerged != null) {
@@ -1567,8 +1558,8 @@ public class ResolveMerger : ThreeWayMerger {
 	 *             if an IO error occurred
 	 */
 	private File WriteMergedFile(TemporaryBuffer rawMerged, Attributes attributes) {
-		File workTree = NonNullRepo().GetWorkTree();
-		string gitPath = tw.GetPathString();
+		File workTree = NonNullRepo().WorkTree;
+		string gitPath = tw.PathString;
 		File of = new File(workTree, gitPath);
 		CoreConfig.EolStreamType eol = workTreeUpdater.DetectCheckoutStreamType(attributes);
 		workTreeUpdater.UpdateFileWithContent(new DirCacheCheckout.StreamSupplierLambda(() => rawMerged.OpenInputStream()), eol, tw.GetSmudgeCommand(attributes), gitPath);
@@ -1576,7 +1567,7 @@ public class ResolveMerger : ThreeWayMerger {
 	}
 
 	private TemporaryBuffer DoMerge(MergeResult result) {
-		TemporaryBuffer.LocalFile buf = new TemporaryBuffer.LocalFile(db != null ? NonNullRepo().GetDirectory() : null, workTreeUpdater.GetInCoreFileSizeLimit());
+		TemporaryBuffer.LocalFile buf = new TemporaryBuffer.LocalFile(db != null ? NonNullRepo().Directory : null, workTreeUpdater.InCoreFileSizeLimit);
 		bool success = false;
 		try {
 			using (OutputStream @out = mergeBufferLimiter.WrapOutputStream(buf))
@@ -1622,20 +1613,20 @@ public class ResolveMerger : ThreeWayMerger {
 		}
 		if (modeB == modeO) {
 			// Base equal to Ours -> chooses Theirs if that is not missing
-			return (modeT == FileMode.MISSING.GetBits()) ? modeO : modeT;
+			return (modeT == FileMode.MISSING.Bits) ? modeO : modeT;
 		}
 		if (modeB == modeT) {
 			// Base equal to Theirs -> chooses Ours if that is not missing
-			return (modeO == FileMode.MISSING.GetBits()) ? modeT : modeO;
+			return (modeO == FileMode.MISSING.Bits) ? modeT : modeO;
 		}
-		return FileMode.MISSING.GetBits();
+		return FileMode.MISSING.Bits;
 	}
 
 	private RawText GetRawText(ObjectId id, Attributes attributes) {
 		if (id.Equals(ObjectId.ZeroId())) {
 			return new RawText(new byte[] {  });
 		}
-		ObjectLoader loader = LfsFactory.GetInstance().ApplySmudgeFilter(GetRepository(), reader.Open(id, Constants.OBJ_BLOB), attributes.Get(Constants.ATTR_MERGE));
+		ObjectLoader loader = LfsFactory.GetInstance().ApplySmudgeFilter(Repository, reader.Open(id, Constants.OBJ_BLOB), attributes.Get(Constants.ATTR_MERGE));
 		int threshold = PackConfig.DEFAULT_BIG_FILE_THRESHOLD;
 		return RawText.Load(loader, threshold);
 	}
@@ -1648,20 +1639,7 @@ public class ResolveMerger : ThreeWayMerger {
 		return FileMode.GITLINK.Equals(mode);
 	}
 
-	public override ObjectId GetResultTreeId() {
-		return (resultTree == null) ? null : resultTree.ToObjectId();
-	}
-
-	/*
-	 * Set the names of the commits as they would appear in conflict markers
-	 *
-	 * @param commitNames
-	 *            the names of the commits as they would appear in conflict
-	 *            markers
-	 */
-	public virtual void SetCommitNames(string[] commitNames) {
-		this.commitNames = commitNames;
-	}
+	public override ObjectId ResultTreeId => (resultTree == null) ? null : resultTree.ToObjectId();
 
 	/*
 	 * Get the names of the commits as they would appear in conflict markers.
@@ -1669,8 +1647,20 @@ public class ResolveMerger : ThreeWayMerger {
 	 * @return the names of the commits as they would appear in conflict
 	 *         markers.
 	 */
-	public virtual string[] GetCommitNames() {
-		return commitNames;
+	public virtual string[] CommitNames {
+		get {
+			return commitNames;
+		}
+		/*
+		 * Set the names of the commits as they would appear in conflict markers
+		 *
+		 * @param commitNames
+		 *            the names of the commits as they would appear in conflict
+		 *            markers
+		 */
+		set {
+			this.commitNames = value;
+		}
 	}
 
 	/*
@@ -1680,9 +1670,7 @@ public class ResolveMerger : ThreeWayMerger {
 	 * @return the paths with conflicts. This is a subset of the files listed by
 	 *         {@link #getModifiedFiles()}
 	 */
-	public virtual List<string> GetUnmergedPaths() {
-		return unmergedPaths;
-	}
+	public virtual List<string> UnmergedPaths => unmergedPaths;
 
 	/*
 	 * Get the paths of files which have been modified by this merge.
@@ -1692,9 +1680,7 @@ public class ResolveMerger : ThreeWayMerger {
 	 *         merge algorithm decides to take the theirs-version. This is a
 	 *         superset of the files listed by {@link #getUnmergedPaths()}.
 	 */
-	public virtual List<string> GetModifiedFiles() {
-		return workTreeUpdater != null ? workTreeUpdater.GetModifiedFiles() : modifiedFiles;
-	}
+	public virtual List<string> ModifiedFiles => workTreeUpdater != null ? workTreeUpdater.ModifiedFiles : modifiedFiles;
 
 	/*
 	 * Get a map which maps the paths of files which have to be checked out
@@ -1706,18 +1692,14 @@ public class ResolveMerger : ThreeWayMerger {
 	 *         into the index. This means: the merge wrote a new stage 0 entry
 	 *         for this path.
 	 */
-	public virtual Map<string, DirCacheEntry> GetToBeCheckedOut() {
-		return workTreeUpdater.GetToBeCheckedOut();
-	}
+	public virtual Map<string, DirCacheEntry> ToBeCheckedOut => workTreeUpdater.ToBeCheckedOut;
 
 	/*
 	 * Get the mergeResults
 	 *
 	 * @return the mergeResults
 	 */
-	public virtual Map<string, MergeResult> GetMergeResults() {
-		return mergeResults;
-	}
+	public virtual Map<string, MergeResult> MergeResults => mergeResults;
 
 	/*
 	 * Get list of paths causing this merge to fail (not stopped because of a
@@ -1821,11 +1803,11 @@ public class ResolveMerger : ThreeWayMerger {
 	 */
 	protected internal virtual bool MergeTrees(AbstractTreeIterator baseTree, RevTree headTree, RevTree mergeTree, bool ignoreConflicts) {
 		try {
-			workTreeUpdater = inCore ? ResolveMerger.WorkTreeUpdater.CreateInCoreWorkTreeUpdater(db, dircache, GetObjectInserter()) : ResolveMerger.WorkTreeUpdater.CreateWorkTreeUpdater(db, dircache);
-			dircache = workTreeUpdater.GetLockedDirCache();
+			workTreeUpdater = inCore ? ResolveMerger.WorkTreeUpdater.CreateInCoreWorkTreeUpdater(db, dircache, ObjectInserter) : ResolveMerger.WorkTreeUpdater.CreateWorkTreeUpdater(db, dircache);
+			dircache = workTreeUpdater.LockedDirCache;
 			tw = new NameConflictTreeWalk(db, reader);
 			if (attributesNodeProvider != null) {
-				tw.SetAttributesNodeProvider(attributesNodeProvider);
+				tw.AttributesNodeProvider = attributesNodeProvider;
 			}
 			tw.AddTree(baseTree);
 			tw.SetHead(tw.AddTree(headTree));
@@ -1837,7 +1819,7 @@ public class ResolveMerger : ThreeWayMerger {
 				workingTreeIterator.SetDirCacheIterator(tw, dciPos);
 			}
 			else {
-				tw.SetFilter(TreeFilter.ANY_DIFF);
+				tw.Filter = TreeFilter.ANY_DIFF;
 			}
 			try {
 				if (!MergeTreeWalk(tw, ignoreConflicts)) {
@@ -1854,21 +1836,21 @@ public class ResolveMerger : ThreeWayMerger {
 				}
 				throw e;
 			}
-			if (GetUnmergedPaths().IsEmpty() && !Failed()) {
+			if (UnmergedPaths.IsEmpty() && !Failed()) {
 				ResolveMerger.WorkTreeUpdater.Result result = workTreeUpdater.WriteIndexChanges();
-				resultTree = result.GetTreeId();
-				modifiedFiles = result.GetModifiedFiles();
-				foreach (string f in result.GetFailedToDelete()) {
+				resultTree = result.TreeId;
+				modifiedFiles = result.ModifiedFiles;
+				foreach (string f in result.FailedToDelete) {
 					failingPaths.Put(f, ResolveMerger.MergeFailureReason.COULD_NOT_DELETE);
 				}
-				return result.GetFailedToDelete().IsEmpty();
+				return result.FailedToDelete.IsEmpty();
 			}
 			resultTree = null;
 			return false;
 		}
 		finally {
 			if (modifiedFiles.IsEmpty()) {
-				modifiedFiles = workTreeUpdater.GetModifiedFiles();
+				modifiedFiles = workTreeUpdater.ModifiedFiles;
 			}
 			workTreeUpdater.Close();
 			workTreeUpdater = null;
@@ -1889,15 +1871,15 @@ public class ResolveMerger : ThreeWayMerger {
 	 * @since 3.5
 	 */
 	protected internal virtual bool MergeTreeWalk(TreeWalk treeWalk, bool ignoreConflicts) {
-		bool hasWorkingTreeIterator = tw.GetTreeCount() > T_FILE;
-		bool hasAttributeNodeProvider = treeWalk.GetAttributesNodeProvider() != null;
+		bool hasWorkingTreeIterator = tw.TreeCount > T_FILE;
+		bool hasAttributeNodeProvider = treeWalk.AttributesNodeProvider != null;
 		MergeAttributes attributes = hasAttributeNodeProvider ? new ResolveMerger.CurrentTreeWalkEntryMergeAttributes(treeWalk) : MergeAttributes.NO_ATTRIBUTES;
 		while (treeWalk.Next()) {
 			if (!ProcessEntry(treeWalk.GetTree<CanonicalTreeParser>(T_BASE, typeof(CanonicalTreeParser)), treeWalk.GetTree<CanonicalTreeParser>(T_OURS, typeof(CanonicalTreeParser)), treeWalk.GetTree<CanonicalTreeParser>(T_THEIRS, typeof(CanonicalTreeParser)), treeWalk.GetTree<DirCacheBuildIterator>(T_INDEX, typeof(DirCacheBuildIterator)), hasWorkingTreeIterator ? treeWalk.GetTree<WorkingTreeIterator>(T_FILE, typeof(WorkingTreeIterator)) : null, ignoreConflicts, attributes)) {
 				workTreeUpdater.RevertModifiedFiles();
 				return false;
 			}
-			if (treeWalk.IsSubtree() && enterSubtree) {
+			if (treeWalk.IsSubtree && enterSubtree) {
 				treeWalk.EnterSubtree();
 			}
 		}

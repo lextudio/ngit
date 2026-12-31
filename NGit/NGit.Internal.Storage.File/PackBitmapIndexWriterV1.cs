@@ -54,7 +54,7 @@ public class PackBitmapIndexWriterV1 : PackBitmapIndexWriter {
 		if (bitmaps == null || packDataChecksum.Length != 20) {
 			throw new System.InvalidOperationException();
 		}
-		WriteHeader(bitmaps.GetOptions(), bitmaps.GetBitmapCount(), packDataChecksum);
+		WriteHeader(bitmaps.Options, bitmaps.GetBitmapCount(), packDataChecksum);
 		WriteBody(bitmaps);
 		WriteFooter();
 		@out.Flush();
@@ -69,10 +69,10 @@ public class PackBitmapIndexWriterV1 : PackBitmapIndexWriter {
 	}
 
 	private void WriteBody(PackBitmapIndexBuilder bitmaps) {
-		WriteBitmap(bitmaps.GetCommits());
-		WriteBitmap(bitmaps.GetTrees());
-		WriteBitmap(bitmaps.GetBlobs());
-		WriteBitmap(bitmaps.GetTags());
+		WriteBitmap(bitmaps.Commits);
+		WriteBitmap(bitmaps.Trees);
+		WriteBitmap(bitmaps.Blobs);
+		WriteBitmap(bitmaps.Tags);
 		WriteBitmaps(bitmaps);
 	}
 
@@ -94,10 +94,10 @@ public class PackBitmapIndexWriterV1 : PackBitmapIndexWriter {
 
 	private void WriteBitmapEntry(PackBitmapIndexBuilder.StoredEntry entry) {
 		// Write object, XOR offset, and bitmap
-		dataOutput.WriteInt((int)entry.GetIdxPosition());
-		@out.Write(entry.GetXorOffset());
-		@out.Write(entry.GetFlags());
-		WriteBitmap(entry.GetBitmap());
+		dataOutput.WriteInt((int)entry.IdxPosition);
+		@out.Write(entry.XorOffset);
+		@out.Write(entry.Flags);
+		WriteBitmap(entry.Bitmap);
 	}
 
 	private void WriteFooter() {

@@ -101,9 +101,9 @@ public class RepoProject : Comparable<RepoProject> {
 		 *             if an IO error occurred
 		 */
 		public virtual void Copy() {
-			File srcFile = new File(repo.GetWorkTree(), path + "/" + src);
+			File srcFile = new File(repo.WorkTree, path + "/" + src);
 			//$NON-NLS-1$
-			File destFile = new File(repo.GetWorkTree(), dest);
+			File destFile = new File(repo.WorkTree, dest);
 			using (FileInputStream input = new FileInputStream(srcFile))
 			using (FileOutputStream output = new FileOutputStream(destFile))
 			{
@@ -234,36 +234,28 @@ public class RepoProject : Comparable<RepoProject> {
 	 *
 	 * @return {@code name}
 	 */
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	/*
 	 * Get the path (relative path to the super project) of this sub repo.
 	 *
 	 * @return {@code path}
 	 */
-	public virtual string GetPath() {
-		return path;
-	}
+	public virtual string Path => path;
 
 	/*
 	 * Get the revision of the sub repo.
 	 *
 	 * @return {@code revision} if set, or {@code defaultRevision}.
 	 */
-	public virtual string GetRevision() {
-		return revision == null ? defaultRevision : revision;
-	}
+	public virtual string Revision => revision == null ? defaultRevision : revision;
 
 	/*
 	 * Getter for the copyfile configurations.
 	 *
 	 * @return Immutable copy of {@code copyfiles}
 	 */
-	public virtual List<RepoProject.CopyFile> GetCopyFiles() {
-		return Collections.UnmodifiableList<RepoProject.CopyFile>(copyfiles);
-	}
+	public virtual List<RepoProject.CopyFile> CopyFiles => Collections.UnmodifiableList<RepoProject.CopyFile>(copyfiles);
 
 	/*
 	 * Getter for the linkfile configurations.
@@ -271,27 +263,21 @@ public class RepoProject : Comparable<RepoProject> {
 	 * @return Immutable copy of {@code linkfiles}
 	 * @since 4.8
 	 */
-	public virtual List<RepoProject.LinkFile> GetLinkFiles() {
-		return Collections.UnmodifiableList<RepoProject.LinkFile>(linkfiles);
-	}
+	public virtual List<RepoProject.LinkFile> LinkFiles => Collections.UnmodifiableList<RepoProject.LinkFile>(linkfiles);
 
 	/*
 	 * Get the url of the sub repo.
 	 *
 	 * @return {@code url}
 	 */
-	public virtual string GetUrl() {
-		return url;
-	}
+	public virtual string Url => url;
 
 	/*
 	 * Get the name of the remote definition of the sub repo.
 	 *
 	 * @return {@code remote}
 	 */
-	public virtual string GetRemote() {
-		return remote;
-	}
+	public virtual string Remote => remote;
 
 	/*
 	 * Test whether this sub repo belongs to a specified group.
@@ -310,9 +296,7 @@ public class RepoProject : Comparable<RepoProject> {
 	 * @return a Set of groups.
 	 * @since 4.4
 	 */
-	public virtual Set<string> GetGroups() {
-		return groups;
-	}
+	public virtual Set<string> Groups => groups;
 
 	/*
 	 * Return the recommendation for shallowness.
@@ -320,19 +304,20 @@ public class RepoProject : Comparable<RepoProject> {
 	 * @return the String of "clone-depth"
 	 * @since 4.4
 	 */
-	public virtual string GetRecommendShallow() {
-		return recommendShallow;
-	}
-
-	/*
-	 * Sets the recommendation for shallowness.
-	 *
-	 * @param recommendShallow
-	 *            recommendation for shallowness
-	 * @since 4.4
-	 */
-	public virtual void SetRecommendShallow(string recommendShallow) {
-		this.recommendShallow = recommendShallow;
+	public virtual string RecommendShallow {
+		get {
+			return recommendShallow;
+		}
+		/*
+		 * Sets the recommendation for shallowness.
+		 *
+		 * @param recommendShallow
+		 *            recommendation for shallowness
+		 * @since 4.4
+		 */
+		set {
+			this.recommendShallow = value;
+		}
 	}
 
 	/*
@@ -341,18 +326,19 @@ public class RepoProject : Comparable<RepoProject> {
 	 * @return the review server URL
 	 * @since 7.8
 	 */
-	public virtual string GetReview() {
-		return review;
-	}
-
-	/*
-	 * Sets the Gerrit review server URL.
-	 *
-	 * @param review the review server URL
-	 * @since 7.8
-	 */
-	public virtual void SetReview(string review) {
-		this.review = review;
+	public virtual string Review {
+		get {
+			return review;
+		}
+		/*
+		 * Sets the Gerrit review server URL.
+		 *
+		 * @param review the review server URL
+		 * @since 7.8
+		 */
+		set {
+			this.review = value;
+		}
 	}
 
 	/*
@@ -421,8 +407,24 @@ public class RepoProject : Comparable<RepoProject> {
 	 *
 	 * @since 6.10
 	 */
-	public virtual string GetUpstream() {
-		return this.upstream;
+	public virtual string Upstream {
+		get {
+			return this.upstream;
+		}
+		/*
+		 * Set the upstream attribute of the project
+		 *
+		 * Name of the git ref in which a sha1 can be found, when the revision is a
+		 * sha1.
+		 *
+		 * @param upstream
+		 *            value of the attribute in the manifest
+		 *
+		 * @since 6.10
+		 */
+		set {
+			this.upstream = value;
+		}
 	}
 
 	/*
@@ -432,46 +434,34 @@ public class RepoProject : Comparable<RepoProject> {
 	 *
 	 * @since 6.10
 	 */
-	public virtual string GetDestBranch() {
-		return this.destBranch;
-	}
-
-	/*
-	 * Set the upstream attribute of the project
-	 *
-	 * Name of the git ref in which a sha1 can be found, when the revision is a
-	 * sha1.
-	 *
-	 * @param upstream
-	 *            value of the attribute in the manifest
-	 *
-	 * @since 6.10
-	 */
-	public virtual void SetUpstream(string upstream) {
-		this.upstream = upstream;
-	}
-
-	/*
-	 * Set the dest-branch attribute of the project
-	 *
-	 * Name of a Git branch.
-	 *
-	 * @param destBranch
-	 *            value of the attribute in the manifest
-	 *
-	 * @since 6.10
-	 */
-	public virtual void SetDestBranch(string destBranch) {
-		this.destBranch = destBranch;
-	}
-
-	private string GetPathWithSlash() {
-		if (path.EndsWithOrdinal("/")) {
-			//$NON-NLS-1$
-			return path;
+	public virtual string DestBranch {
+		get {
+			return this.destBranch;
 		}
-		return path + "/";
-		//$NON-NLS-1$
+		/*
+		 * Set the dest-branch attribute of the project
+		 *
+		 * Name of a Git branch.
+		 *
+		 * @param destBranch
+		 *            value of the attribute in the manifest
+		 *
+		 * @since 6.10
+		 */
+		set {
+			this.destBranch = value;
+		}
+	}
+
+	private string PathWithSlash {
+		get {
+			if (path.EndsWithOrdinal("/")) {
+				//$NON-NLS-1$
+				return path;
+			}
+			return path + "/";
+			//$NON-NLS-1$
+		}
 	}
 
 	/*
@@ -482,7 +472,7 @@ public class RepoProject : Comparable<RepoProject> {
 	 * @return true if this sub repo is the ancestor of given sub repo.
 	 */
 	public virtual bool IsAncestorOf(RepoProject that) {
-		return IsAncestorOf(that.GetPathWithSlash());
+		return IsAncestorOf(that.PathWithSlash);
 	}
 
 	/*
@@ -494,22 +484,22 @@ public class RepoProject : Comparable<RepoProject> {
 	 * @since 4.2
 	 */
 	public virtual bool IsAncestorOf(string thatPath) {
-		return thatPath.StartsWithOrdinal(GetPathWithSlash());
+		return thatPath.StartsWithOrdinal(PathWithSlash);
 	}
 
 	public override bool Equals(object o) {
 		if (o is RepoProject) {
 			RepoProject that = (RepoProject)o;
-			return this.GetPathWithSlash().Equals(that.GetPathWithSlash());
+			return this.PathWithSlash.Equals(that.PathWithSlash);
 		}
 		return false;
 	}
 
 	public override int GetHashCode() {
-		return this.GetPathWithSlash().GetHashCode();
+		return this.PathWithSlash.GetHashCode();
 	}
 
 	public virtual int CompareTo(RepoProject that) {
-		return this.GetPathWithSlash().CompareToOrdinal(that.GetPathWithSlash());
+		return this.PathWithSlash.CompareToOrdinal(that.PathWithSlash);
 	}
 }

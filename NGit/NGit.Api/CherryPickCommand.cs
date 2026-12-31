@@ -29,7 +29,6 @@ using ObjectId = NGit.ObjectId;
 using ObjectIdRef = NGit.ObjectIdRef;
 using ProgressMonitor = NGit.ProgressMonitor;
 using Ref = NGit.Ref;
-using Repository = NGit.Repository;
 using ResolveMerger = NGit.Merge.ResolveMerger;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -74,7 +73,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal CherryPickCommand(Repository repo) : base(repo) {
+	protected internal CherryPickCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -97,20 +96,20 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 				if (headRef == null) {
 					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}
-				newHead = revWalk.ParseCommit(headRef.GetObjectId());
+				newHead = revWalk.ParseCommit(headRef.ObjectId);
 				// loop through all refs to be cherry-picked
 				foreach (Ref src in commits) {
 					// get the commit to be cherry-picked
 					// handle annotated tags
-					ObjectId srcObjectId = src.GetPeeledObjectId();
+					ObjectId srcObjectId = src.PeeledObjectId;
 					if (srcObjectId == null) {
-						srcObjectId = src.GetObjectId();
+						srcObjectId = src.ObjectId;
 					}
 					RevCommit srcCommit = revWalk.ParseCommit(srcObjectId);
 					// get the parent of the commit to cherry-pick
 					RevCommit srcParent = GetParentCommit(srcCommit, revWalk);
 					string ourName = CalculateOurName(headRef);
-					string cherryPickName = srcCommit.GetId().Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name() + " " + srcCommit.GetShortMessage();
+					string cherryPickName = srcCommit.Id.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name() + " " + srcCommit.ShortMessage;
 					//$NON-NLS-1$
 					Merger merger = strategy.NewMerger(repo);
 					merger.SetProgressMonitor(monitor);
@@ -118,37 +117,37 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 					Map<string, ResolveMerger.MergeFailureReason> failingPaths = null;
 					List<string> unmergedPaths = null;
 					if (merger is ResolveMerger resolveMerger) {
-						resolveMerger.SetContentMergeStrategy(contentStrategy);
+						resolveMerger.ContentMergeStrategy = contentStrategy;
 						resolveMerger.SetConflictStyle(GetConflictStyle());
-						resolveMerger.SetCommitNames(new string[] { "BASE", ourName, cherryPickName });
+						resolveMerger.CommitNames = new string[] { "BASE", ourName, cherryPickName };
 						//$NON-NLS-1$
 						resolveMerger.SetWorkingTreeIterator(new FileTreeIterator(repo));
 						if (srcParent != null) {
-							resolveMerger.SetBase(srcParent.GetTree());
+							resolveMerger.SetBase(srcParent.Tree);
 						}
 						noProblems = merger.Merge(newHead, srcCommit);
 						failingPaths = resolveMerger.GetFailingPaths();
-						unmergedPaths = resolveMerger.GetUnmergedPaths();
-						if (!resolveMerger.GetModifiedFiles().IsEmpty()) {
-							repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(resolveMerger.GetModifiedFiles(), null));
+						unmergedPaths = resolveMerger.UnmergedPaths;
+						if (!resolveMerger.ModifiedFiles.IsEmpty()) {
+							repo.FireEvent<WorkingTreeModifiedListener>(new WorkingTreeModifiedEvent(resolveMerger.ModifiedFiles, null));
 						}
 					}
 					else {
 						noProblems = merger.Merge(newHead, srcCommit);
 					}
 					if (noProblems) {
-						if (AnyObjectId.IsEqual(newHead.GetTree().GetId(), merger.GetResultTreeId())) {
+						if (AnyObjectId.IsEqual(newHead.Tree.Id, merger.ResultTreeId)) {
 							continue;
 						}
-						DirCacheCheckout dco = new DirCacheCheckout(repo, newHead.GetTree(), repo.LockDirCache(), merger.GetResultTreeId());
+						DirCacheCheckout dco = new DirCacheCheckout(repo, newHead.Tree, repo.LockDirCache(), merger.ResultTreeId);
 						dco.SetFailOnConflict(true);
 						dco.SetProgressMonitor(monitor);
 						dco.Checkout();
 						if (!noCommit) {
-							using (Git git = new Git(GetRepository()))
+							using (Git git = new Git(Repository))
 							{
 								string commitMessage = messageProvider.GetCherryPickedCommitMessage(srcCommit);
-								newHead = git.Commit().SetMessage(commitMessage).SetReflogComment(reflogPrefix + " " + srcCommit.GetShortMessage()).SetAuthor(srcCommit.GetAuthorIdent()).SetNoVerify(true).SkipPrepareCommitMsgHook().Call();
+								newHead = git.Commit().SetMessage(commitMessage).SetReflogComment(reflogPrefix + " " + srcCommit.ShortMessage).SetAuthor(srcCommit.AuthorIdent).SetNoVerify(true).SkipPrepareCommitMsgHook().Call();
 							}
 						}
 						cherryPickedRefs.Add(src);
@@ -161,15 +160,15 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 						string message;
 						if (unmergedPaths != null) {
 							CommitConfig cfg = repo.GetConfig().Get<CommitConfig>(CommitConfig.KEY);
-							message = srcCommit.GetFullMessage();
+							message = srcCommit.FullMessage;
 							char commentChar = cfg.GetCommentChar(message);
 							message = (new MergeMessageFormatter()).FormatWithConflicts(message, unmergedPaths, commentChar);
 						}
 						else {
-							message = srcCommit.GetFullMessage();
+							message = srcCommit.FullMessage;
 						}
 						if (!noCommit) {
-							repo.WriteCherryPickHead(srcCommit.GetId());
+							repo.WriteCherryPickHead(srcCommit.Id);
 						}
 						repo.WriteMergeCommitMsg(message);
 						return CherryPickResult.CONFLICT;
@@ -186,17 +185,17 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 	private RevCommit GetParentCommit(RevCommit srcCommit, RevWalk revWalk) {
 		RevCommit srcParent;
 		if (mainlineParentNumber == null) {
-			int nOfParents = srcCommit.GetParentCount();
+			int nOfParents = srcCommit.ParentCount;
 			if (nOfParents == 0) {
 				return null;
 			}
 			else if (nOfParents != 1) {
-				throw new MultipleParentsNotAllowedException(MessageFormat.Format(JGitText.Get().canOnlyCherryPickCommitsWithOneParent, srcCommit.Name(), Integer.ValueOf(srcCommit.GetParentCount())));
+				throw new MultipleParentsNotAllowedException(MessageFormat.Format(JGitText.Get().canOnlyCherryPickCommitsWithOneParent, srcCommit.Name(), Integer.ValueOf(srcCommit.ParentCount)));
 			}
 			srcParent = srcCommit.GetParent(0);
 		}
 		else {
-			if (mainlineParentNumber.IntValue() > srcCommit.GetParentCount()) {
+			if (mainlineParentNumber.IntValue() > srcCommit.ParentCount) {
 				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().commitDoesNotHaveGivenParent, srcCommit, mainlineParentNumber));
 			}
 			srcParent = srcCommit.GetParent(mainlineParentNumber.IntValue() - 1);
@@ -385,8 +384,8 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 		if (ourCommitName != null) {
 			return ourCommitName;
 		}
-		string targetRefName = headRef.GetTarget().GetName();
-		string headName = Repository.ShortenRefName(targetRefName);
+		string targetRefName = headRef.Target.Name;
+		string headName = global::NGit.Repository.ShortenRefName(targetRefName);
 		return headName;
 	}
 

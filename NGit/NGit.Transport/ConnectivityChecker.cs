@@ -12,7 +12,6 @@ namespace NGit.Transport;
 using Sharpen;
 using ObjectId = NGit.ObjectId;
 using ProgressMonitor = NGit.ProgressMonitor;
-using Repository = NGit.Repository;
 using RevWalk = NGit.Revwalk.RevWalk;
 
 /*
@@ -42,7 +41,7 @@ public interface ConnectivityChecker {
 	 * connectivity check.
 	 */
 	public class ConnectivityCheckInfo {
-		internal Repository repository;
+		internal global::NGit.Repository repository;
 
 		internal PackParser parser;
 
@@ -57,18 +56,19 @@ public interface ConnectivityChecker {
 		 *
 		 * @return database we write the stored objects into.
 		 */
-		public virtual Repository GetRepository() {
-			return repository;
-		}
-
-		/*
-		 * Set database we write the stored objects into
-		 *
-		 * @param repository
-		 *            set database we write the stored objects into.
-		 */
-		public virtual void SetRepository(Repository repository) {
-			this.repository = repository;
+		public virtual global::NGit.Repository Repository {
+			get {
+				return repository;
+			}
+			/*
+			 * Set database we write the stored objects into
+			 *
+			 * @param repository
+			 *            set database we write the stored objects into.
+			 */
+			set {
+				this.repository = value;
+			}
 		}
 
 		/*
@@ -76,18 +76,19 @@ public interface ConnectivityChecker {
 		 *
 		 * @return the parser used to parse pack.
 		 */
-		public virtual PackParser GetParser() {
-			return parser;
-		}
-
-		/*
-		 * Set the parser
-		 *
-		 * @param parser
-		 *            the parser to set
-		 */
-		public virtual void SetParser(PackParser parser) {
-			this.parser = parser;
+		public virtual PackParser Parser {
+			get {
+				return parser;
+			}
+			/*
+			 * Set the parser
+			 *
+			 * @param parser
+			 *            the parser to set
+			 */
+			set {
+				this.parser = value;
+			}
 		}
 
 		/*
@@ -95,19 +96,20 @@ public interface ConnectivityChecker {
 		 *
 		 * @return if checker should check objects.
 		 */
-		public virtual bool IsCheckObjects() {
-			return checkObjects;
-		}
-
-		/*
-		 * Set whether objects should be checked
-		 *
-		 * @param checkObjects
-		 *            set if checker should check referenced objects outside of
-		 *            the received pack are reachable.
-		 */
-		public virtual void SetCheckObjects(bool checkObjects) {
-			this.checkObjects = checkObjects;
+		public virtual bool CheckObjects {
+			get {
+				return checkObjects;
+			}
+			/*
+			 * Set whether objects should be checked
+			 *
+			 * @param checkObjects
+			 *            set if checker should check referenced objects outside of
+			 *            the received pack are reachable.
+			 */
+			set {
+				this.checkObjects = value;
+			}
 		}
 
 		/*
@@ -115,28 +117,19 @@ public interface ConnectivityChecker {
 		 *
 		 * @return commands received by the current request.
 		 */
-		public virtual List<ReceiveCommand> GetCommands() {
-			return commands;
-		}
-
-		/*
-		 * Set commands received by the current request
-		 *
-		 * @param commands
-		 *            commands received by the current request.
-		 */
-		public virtual void SetCommands(List<ReceiveCommand> commands) {
-			this.commands = commands;
-		}
-
-		/*
-		 * Set the walk to parse commits
-		 *
-		 * @param walk
-		 *            the walk to parse commits
-		 */
-		public virtual void SetWalk(RevWalk walk) {
-			this.walk = walk;
+		public virtual List<ReceiveCommand> Commands {
+			get {
+				return commands;
+			}
+			/*
+			 * Set commands received by the current request
+			 *
+			 * @param commands
+			 *            commands received by the current request.
+			 */
+			set {
+				this.commands = value;
+			}
 		}
 
 		/*
@@ -144,8 +137,19 @@ public interface ConnectivityChecker {
 		 *
 		 * @return the walk to parse commits
 		 */
-		public virtual RevWalk GetWalk() {
-			return walk;
+		public virtual RevWalk Walk {
+			get {
+				return walk;
+			}
+			/*
+			 * Set the walk to parse commits
+			 *
+			 * @param walk
+			 *            the walk to parse commits
+			 */
+			set {
+				this.walk = value;
+			}
 		}
 	}
 }

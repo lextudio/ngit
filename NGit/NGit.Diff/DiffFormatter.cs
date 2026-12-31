@@ -37,7 +37,6 @@ using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
 using PackConfig = NGit.Storage.Pack.PackConfig;
-using PathFilter = NGit.Treewalk.Filter.PathFilter;
 using ProgressMonitor = NGit.ProgressMonitor;
 using QuotedString = NGit.Util.QuotedString;
 using Repository = NGit.Repository;
@@ -59,7 +58,7 @@ public class DiffFormatter : AutoCloseable {
 	/* Magic return content indicating it is empty or no content present. */
 	private static readonly byte[] EMPTY = new byte[] {  };
 
-	private readonly OutputStream @out;
+	private readonly global::Sharpen.OutputStream @out;
 
 	private ObjectReader reader;
 
@@ -85,7 +84,7 @@ public class DiffFormatter : AutoCloseable {
 	//$NON-NLS-1$
 	private TreeFilter pathFilter = TreeFilter.ALL;
 
-	private RenameDetector renameDetector;
+	private global::NGit.Diff.RenameDetector renameDetector;
 
 	private ProgressMonitor progressMonitor;
 
@@ -103,7 +102,7 @@ public class DiffFormatter : AutoCloseable {
 	 *            should have buffering arranged by the caller, as many small
 	 *            writes are performed to it.
 	 */
-	public DiffFormatter(OutputStream @out) {
+	public DiffFormatter(global::Sharpen.OutputStream @out) {
 		this.@out = @out;
 	}
 
@@ -112,9 +111,7 @@ public class DiffFormatter : AutoCloseable {
 	 *
 	 * @return the stream we are outputting data to
 	 */
-	protected internal virtual OutputStream GetOutputStream() {
-		return @out;
-	}
+	protected internal virtual global::Sharpen.OutputStream OutputStream => @out;
 
 	/*
 	 * Set the repository the formatter can load object contents from.
@@ -154,13 +151,13 @@ public class DiffFormatter : AutoCloseable {
 		}
 		ContentSource cs = ContentSource.Create(reader);
 		source = new ContentSource.Pair(cs, cs);
-		if (diffCfg.IsNoPrefix()) {
-			SetOldPrefix("");
+		if (diffCfg.IsNoPrefix) {
+			OldPrefix = "";
 			//$NON-NLS-1$
-			SetNewPrefix("");
+			NewPrefix = "";
 			//$NON-NLS-1$
 		}
-		SetDetectRenames(diffCfg.IsRenameDetectionEnabled());
+		IsDetectRenames = diffCfg.IsRenameDetectionEnabled;
 		diffAlgorithm = DiffAlgorithm.GetAlgorithm(cfg.GetEnum<DiffAlgorithm.SupportedAlgorithm>(ConfigConstants.CONFIG_DIFF_SECTION, null, ConfigConstants.CONFIG_KEY_ALGORITHM, DiffAlgorithm.SupportedAlgorithm.HISTOGRAM));
 	}
 
@@ -235,39 +232,27 @@ public class DiffFormatter : AutoCloseable {
 	}
 
 	/*
-	 * Set the prefix applied in front of old file paths.
-	 *
-	 * @param prefix
-	 *            the prefix in front of old paths. Typically this is the
-	 *            standard string {@code "a/"}, but may be any prefix desired by
-	 *            the caller. Must not be null. Use the empty string to have no
-	 *            prefix at all.
-	 */
-	public virtual void SetOldPrefix(string prefix) {
-		oldPrefix = prefix;
-	}
-
-	/*
 	 * Get the prefix applied in front of old file paths.
 	 *
 	 * @return the prefix
 	 * @since 2.0
 	 */
-	public virtual string GetOldPrefix() {
-		return this.oldPrefix;
-	}
-
-	/*
-	 * Set the prefix applied in front of new file paths.
-	 *
-	 * @param prefix
-	 *            the prefix in front of new paths. Typically this is the
-	 *            standard string {@code "b/"}, but may be any prefix desired by
-	 *            the caller. Must not be null. Use the empty string to have no
-	 *            prefix at all.
-	 */
-	public virtual void SetNewPrefix(string prefix) {
-		newPrefix = prefix;
+	public virtual string OldPrefix {
+		get {
+			return this.oldPrefix;
+		}
+		/*
+		 * Set the prefix applied in front of old file paths.
+		 *
+		 * @param prefix
+		 *            the prefix in front of old paths. Typically this is the
+		 *            standard string {@code "a/"}, but may be any prefix desired by
+		 *            the caller. Must not be null. Use the empty string to have no
+		 *            prefix at all.
+		 */
+		set {
+			oldPrefix = value;
+		}
 	}
 
 	/*
@@ -276,8 +261,22 @@ public class DiffFormatter : AutoCloseable {
 	 * @return the prefix
 	 * @since 2.0
 	 */
-	public virtual string GetNewPrefix() {
-		return this.newPrefix;
+	public virtual string NewPrefix {
+		get {
+			return this.newPrefix;
+		}
+		/*
+		 * Set the prefix applied in front of new file paths.
+		 *
+		 * @param prefix
+		 *            the prefix in front of new paths. Typically this is the
+		 *            standard string {@code "b/"}, but may be any prefix desired by
+		 *            the caller. Must not be null. Use the empty string to have no
+		 *            prefix at all.
+		 */
+		set {
+			newPrefix = value;
+		}
 	}
 
 	/*
@@ -285,28 +284,29 @@ public class DiffFormatter : AutoCloseable {
 	 *
 	 * @return true if rename detection is enabled
 	 */
-	public virtual bool IsDetectRenames() {
-		return renameDetector != null;
-	}
-
-	/*
-	 * Enable or disable rename detection.
-	 *
-	 * Before enabling rename detection the repository must be set with
-	 * {@link #setRepository(Repository)}. Once enabled the detector can be
-	 * configured away from its defaults by obtaining the instance directly from
-	 * {@link #getRenameDetector()} and invoking configuration.
-	 *
-	 * @param on
-	 *            if rename detection should be enabled.
-	 */
-	public virtual void SetDetectRenames(bool on) {
-		if (on && renameDetector == null) {
-			AssertHaveReader();
-			renameDetector = new RenameDetector(reader, diffCfg);
+	public virtual bool IsDetectRenames {
+		get {
+			return renameDetector != null;
 		}
-		else if (!on) {
-			renameDetector = null;
+		/*
+		 * Enable or disable rename detection.
+		 *
+		 * Before enabling rename detection the repository must be set with
+		 * {@link #setRepository(Repository)}. Once enabled the detector can be
+		 * configured away from its defaults by obtaining the instance directly from
+		 * {@link #getRenameDetector()} and invoking configuration.
+		 *
+		 * @param on
+		 *            if rename detection should be enabled.
+		 */
+		set {
+			if (value && renameDetector == null) {
+				AssertHaveReader();
+				renameDetector = new global::NGit.Diff.RenameDetector(reader, diffCfg);
+			}
+			else if (!value) {
+				renameDetector = null;
+			}
 		}
 	}
 
@@ -315,9 +315,7 @@ public class DiffFormatter : AutoCloseable {
 	 *
 	 * @return the rename detector if rename detection is enabled
 	 */
-	public virtual RenameDetector GetRenameDetector() {
-		return renameDetector;
-	}
+	public virtual global::NGit.Diff.RenameDetector RenameDetector => renameDetector;
 
 	/*
 	 * Set the progress monitor for long running rename detection.
@@ -345,27 +343,28 @@ public class DiffFormatter : AutoCloseable {
 	}
 
 	/*
-	 * Set the filter to produce only specific paths.
-	 *
-	 * If the filter is an instance of
-	 * {@link org.eclipse.jgit.revwalk.FollowFilter}, the filter path will be
-	 * updated during successive scan or format invocations. The updated path
-	 * can be obtained from {@link #getPathFilter()}.
-	 *
-	 * @param filter
-	 *            the tree filter to apply.
-	 */
-	public virtual void SetPathFilter(TreeFilter filter) {
-		pathFilter = filter != null ? filter : TreeFilter.ALL;
-	}
-
-	/*
 	 * Get path filter
 	 *
 	 * @return the current path filter
 	 */
-	public virtual TreeFilter GetPathFilter() {
-		return pathFilter;
+	public virtual TreeFilter PathFilter {
+		get {
+			return pathFilter;
+		}
+		/*
+		 * Set the filter to produce only specific paths.
+		 *
+		 * If the filter is an instance of
+		 * {@link org.eclipse.jgit.revwalk.FollowFilter}, the filter path will be
+		 * updated during successive scan or format invocations. The updated path
+		 * can be obtained from {@link #getPathFilter()}.
+		 *
+		 * @param filter
+		 *            the tree filter to apply.
+		 */
+		set {
+			pathFilter = value != null ? value : TreeFilter.ALL;
+		}
 	}
 
 	/*
@@ -484,13 +483,13 @@ public class DiffFormatter : AutoCloseable {
 				((WorkingTreeIterator)b).SetDirCacheIterator(walk, aIndex);
 			}
 		}
-		walk.SetRecursive(true);
+		walk.IsRecursive = true;
 		TreeFilter filter = GetDiffTreeFilterFor(a, b);
 		if (pathFilter is FollowFilter) {
-			walk.SetFilter(AndTreeFilter.Create(PathFilter.Create(((FollowFilter)pathFilter).GetPath()), filter));
+			walk.Filter = AndTreeFilter.Create(global::NGit.Treewalk.Filter.PathFilter.Create(((FollowFilter)pathFilter).Path), filter);
 		}
 		else {
-			walk.SetFilter(AndTreeFilter.Create(pathFilter, filter));
+			walk.Filter = AndTreeFilter.Create(pathFilter, filter);
 		}
 		source = new ContentSource.Pair(Source(a), Source(b));
 		List<DiffEntry> files = DiffEntry.Scan(walk);
@@ -504,9 +503,9 @@ public class DiffFormatter : AutoCloseable {
 			walk.Reset();
 			walk.AddTree(a);
 			walk.AddTree(b);
-			walk.SetFilter(filter);
+			walk.Filter = filter;
 			if (renameDetector == null) {
-				SetDetectRenames(true);
+				IsDetectRenames = true;
 			}
 			files = UpdateFollowFilter(DetectRenames(DiffEntry.Scan(walk)));
 		}
@@ -555,9 +554,9 @@ public class DiffFormatter : AutoCloseable {
 	}
 
 	private bool IsAdd(List<DiffEntry> files) {
-		string oldPath = ((FollowFilter)pathFilter).GetPath();
+		string oldPath = ((FollowFilter)pathFilter).Path;
 		foreach (DiffEntry ent in files) {
-			if (ent.GetChangeType() == DiffEntry.ChangeType.ADD && ent.GetNewPath().Equals(oldPath)) {
+			if (ent.GetChangeType() == DiffEntry.ChangeType.ADD && ent.NewPath.Equals(oldPath)) {
 				return true;
 			}
 		}
@@ -565,10 +564,10 @@ public class DiffFormatter : AutoCloseable {
 	}
 
 	private List<DiffEntry> UpdateFollowFilter(List<DiffEntry> files) {
-		string oldPath = ((FollowFilter)pathFilter).GetPath();
+		string oldPath = ((FollowFilter)pathFilter).Path;
 		foreach (DiffEntry ent in files) {
-			if (IsRename(ent) && ent.GetNewPath().Equals(oldPath)) {
-				pathFilter = FollowFilter.Create(ent.GetOldPath(), diffCfg);
+			if (IsRename(ent) && ent.NewPath.Equals(oldPath)) {
+				pathFilter = FollowFilter.Create(ent.OldPath, diffCfg);
 				return Collections.SingletonList<DiffEntry>(ent);
 			}
 		}
@@ -683,7 +682,7 @@ public class DiffFormatter : AutoCloseable {
 	}
 
 	private string Format(AbbreviatedObjectId id) {
-		if (id.IsComplete() && reader != null) {
+		if (id.IsComplete && reader != null) {
 			try {
 				id = reader.Abbreviate(id.ToObjectId(), abbreviationLength);
 			}
@@ -729,12 +728,12 @@ public class DiffFormatter : AutoCloseable {
 		// header lines, but avoiding its hunks. Instead we recreate
 		// the hunks from the text instances we have been supplied.
 		//
-		int start = head.GetStartOffset();
-		int end = head.GetEndOffset();
-		if (!head.GetHunks().IsEmpty()) {
-			end = head.GetHunks().Get(0).GetStartOffset();
+		int start = head.StartOffset;
+		int end = head.EndOffset;
+		if (!head.Hunks.IsEmpty()) {
+			end = head.Hunks.Get(0).StartOffset;
 		}
-		@out.Write(head.GetBuffer(), start, end - start);
+		@out.Write(head.Buffer, start, end - start);
 		if (head.GetPatchType() == FileHeader.PatchType.UNIFIED) {
 			Format(head.ToEditList(), a, b, diffDriver);
 		}
@@ -798,13 +797,13 @@ public class DiffFormatter : AutoCloseable {
 			Edit curEdit = edits.Get(curIdx);
 			int endIdx = FindCombinedEnd(edits, curIdx);
 			Edit endEdit = edits.Get(endIdx);
-			int aCur = (int)JavaMath.Max(0, (long)curEdit.GetBeginA() - context);
-			int bCur = (int)JavaMath.Max(0, (long)curEdit.GetBeginB() - context);
-			int aEnd = (int)JavaMath.Min(a.Size(), (long)endEdit.GetEndA() + context);
-			int bEnd = (int)JavaMath.Min(b.Size(), (long)endEdit.GetEndB() + context);
+			int aCur = (int)JavaMath.Max(0, (long)curEdit.BeginA - context);
+			int bCur = (int)JavaMath.Max(0, (long)curEdit.BeginB - context);
+			int aEnd = (int)JavaMath.Min(a.Size(), (long)endEdit.EndA + context);
+			int bEnd = (int)JavaMath.Min(b.Size(), (long)endEdit.EndB + context);
 			WriteHunkHeader(aCur, aEnd, bCur, bEnd, GetFuncName(a, aCur - 1, diffDriver));
 			while (aCur < aEnd || bCur < bEnd) {
-				if (aCur < curEdit.GetBeginA() || endIdx + 1 < curIdx) {
+				if (aCur < curEdit.BeginA || endIdx + 1 < curIdx) {
 					WriteContextLine(a, aCur);
 					if (IsEndOfLineMissing(a, aCur)) {
 						@out.Write(noNewLine);
@@ -812,14 +811,14 @@ public class DiffFormatter : AutoCloseable {
 					aCur++;
 					bCur++;
 				}
-				else if (aCur < curEdit.GetEndA()) {
+				else if (aCur < curEdit.EndA) {
 					WriteRemovedLine(a, aCur);
 					if (IsEndOfLineMissing(a, aCur)) {
 						@out.Write(noNewLine);
 					}
 					aCur++;
 				}
-				else if (bCur < curEdit.GetEndB()) {
+				else if (bCur < curEdit.EndB) {
 					WriteAddedLine(b, bCur);
 					if (IsEndOfLineMissing(b, bCur)) {
 						@out.Write(noNewLine);
@@ -848,7 +847,7 @@ public class DiffFormatter : AutoCloseable {
 	}
 
 	private static bool IsEndOfLineMissing(RawText text, int line) {
-		return line + 1 == text.Size() && text.IsMissingNewlineAtEnd();
+		return line + 1 == text.Size() && text.IsMissingNewlineAtEnd;
 	}
 
 	/*
@@ -1015,7 +1014,7 @@ public class DiffFormatter : AutoCloseable {
 		EditList editList;
 		FileHeader.PatchType type;
 		FormatHeader(buf, ent);
-		if (ent.GetOldId() == null || ent.GetNewId() == null) {
+		if (ent.OldId == null || ent.NewId == null) {
 			// Content not changed (e.g. only mode, pure rename)
 			editList = new EditList();
 			type = FileHeader.PatchType.UNIFIED;
@@ -1025,9 +1024,9 @@ public class DiffFormatter : AutoCloseable {
 		AssertHaveReader();
 		RawText aRaw = null;
 		RawText bRaw = null;
-		if (ent.GetOldMode() == FileMode.GITLINK || ent.GetNewMode() == FileMode.GITLINK) {
-			aRaw = new RawText(WriteGitLinkText(ent.GetOldId()));
-			bRaw = new RawText(WriteGitLinkText(ent.GetNewId()));
+		if (ent.OldMode == FileMode.GITLINK || ent.NewMode == FileMode.GITLINK) {
+			aRaw = new RawText(WriteGitLinkText(ent.OldId));
+			bRaw = new RawText(WriteGitLinkText(ent.NewId));
 		}
 		else {
 			try {
@@ -1078,11 +1077,11 @@ public class DiffFormatter : AutoCloseable {
 		if (entry.GetMode(side) == FileMode.MISSING) {
 			return RawText.EMPTY_TEXT;
 		}
-		if (entry.GetMode(side).GetObjectType() != Constants.OBJ_BLOB) {
+		if (entry.GetMode(side).ObjectType != Constants.OBJ_BLOB) {
 			return RawText.EMPTY_TEXT;
 		}
 		AbbreviatedObjectId id = entry.GetId(side);
-		if (!id.IsComplete()) {
+		if (!id.IsComplete) {
 			Collection<ObjectId> ids = reader.Resolve(id);
 			if (ids.Size() == 1) {
 				id = AbbreviatedObjectId.FromObjectId(ids.Iterator().Next());
@@ -1102,7 +1101,7 @@ public class DiffFormatter : AutoCloseable {
 				throw new AmbiguousObjectException(id, ids);
 			}
 		}
-		ObjectLoader ldr = LfsFactory.GetInstance().ApplySmudgeFilter(repository, source.Open(side, entry), entry.GetDiffAttribute());
+		ObjectLoader ldr = LfsFactory.GetInstance().ApplySmudgeFilter(repository, source.Open(side, entry), entry.DiffAttribute);
 		return RawText.Load(ldr, binaryFileThreshold);
 	}
 
@@ -1131,10 +1130,10 @@ public class DiffFormatter : AutoCloseable {
 
 	private void FormatHeader(ByteArrayOutputStream o, DiffEntry ent) {
 		DiffEntry.ChangeType type = ent.GetChangeType();
-		string oldp = ent.GetOldPath();
-		string newp = ent.GetNewPath();
-		FileMode oldMode = ent.GetOldMode();
-		FileMode newMode = ent.GetNewMode();
+		string oldp = ent.OldPath;
+		string newp = ent.NewPath;
+		FileMode oldMode = ent.OldMode;
+		FileMode newMode = ent.NewMode;
 		FormatGitDiffFirstHeaderLine(o, type, oldp, newp);
 		if ((type == DiffEntry.ChangeType.MODIFY || type == DiffEntry.ChangeType.COPY || type == DiffEntry.ChangeType.RENAME) && !oldMode.Equals(newMode)) {
 			o.Write(Constants.EncodeASCII("old mode "));
@@ -1160,7 +1159,7 @@ public class DiffFormatter : AutoCloseable {
 			o.Write('\n');
 			break;
 		case 3 /* RENAME */:
-			o.Write(Constants.EncodeASCII("similarity index " + ent.GetScore() + "%"));
+			o.Write(Constants.EncodeASCII("similarity index " + ent.Score + "%"));
 			//$NON-NLS-1$ //$NON-NLS-2$
 			o.Write('\n');
 			o.Write(Constants.Encode("rename from " + QuotePath(oldp)));
@@ -1171,7 +1170,7 @@ public class DiffFormatter : AutoCloseable {
 			o.Write('\n');
 			break;
 		case 4 /* COPY */:
-			o.Write(Constants.EncodeASCII("similarity index " + ent.GetScore() + "%"));
+			o.Write(Constants.EncodeASCII("similarity index " + ent.Score + "%"));
 			//$NON-NLS-1$ //$NON-NLS-2$
 			o.Write('\n');
 			o.Write(Constants.Encode("copy from " + QuotePath(oldp)));
@@ -1182,14 +1181,14 @@ public class DiffFormatter : AutoCloseable {
 			o.Write('\n');
 			break;
 		case 1 /* MODIFY */:
-			if (0 < ent.GetScore()) {
-				o.Write(Constants.EncodeASCII("dissimilarity index " + (100 - ent.GetScore()) + "%"));
+			if (0 < ent.Score) {
+				o.Write(Constants.EncodeASCII("dissimilarity index " + (100 - ent.Score) + "%"));
 				//$NON-NLS-1$
 				o.Write('\n');
 			}
 			break;
 		}
-		if (ent.GetOldId() != null && !ent.GetOldId().Equals(ent.GetNewId())) {
+		if (ent.OldId != null && !ent.OldId.Equals(ent.NewId)) {
 			FormatIndexLine(o, ent);
 		}
 	}
@@ -1204,11 +1203,11 @@ public class DiffFormatter : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             writing to the supplied stream failed.
 	 */
-	protected internal virtual void FormatIndexLine(OutputStream o, DiffEntry ent) {
-		o.Write(Constants.EncodeASCII("index " + Format(ent.GetOldId()) + ".." + Format(ent.GetNewId())));
-		if (ent.GetOldMode().Equals(ent.GetNewMode())) {
+	protected internal virtual void FormatIndexLine(global::Sharpen.OutputStream o, DiffEntry ent) {
+		o.Write(Constants.EncodeASCII("index " + Format(ent.OldId) + ".." + Format(ent.NewId)));
+		if (ent.OldMode.Equals(ent.NewMode)) {
 			o.Write(' ');
-			ent.GetNewMode().CopyTo(o);
+			ent.NewMode.CopyTo(o);
 		}
 		o.Write('\n');
 	}
@@ -1222,15 +1221,15 @@ public class DiffFormatter : AutoCloseable {
 		switch (ent.GetChangeType().Ordinal()) {
 		case 0 /* ADD */:
 			oldp = DiffEntry.DEV_NULL;
-			newp = QuotePath(newPrefix + ent.GetNewPath());
+			newp = QuotePath(newPrefix + ent.NewPath);
 			break;
 		case 2 /* DELETE */:
-			oldp = QuotePath(oldPrefix + ent.GetOldPath());
+			oldp = QuotePath(oldPrefix + ent.OldPath);
 			newp = DiffEntry.DEV_NULL;
 			break;
 		default:
-			oldp = QuotePath(oldPrefix + ent.GetOldPath());
-			newp = QuotePath(newPrefix + ent.GetNewPath());
+			oldp = QuotePath(oldPrefix + ent.OldPath);
+			newp = QuotePath(newPrefix + ent.NewPath);
 			break;
 		}
 		o.Write(Constants.Encode("--- " + oldp + "\n"));
@@ -1248,15 +1247,15 @@ public class DiffFormatter : AutoCloseable {
 	}
 
 	private bool CombineA(List<Edit> e, int i) {
-		return e.Get(i).GetBeginA() - e.Get(i - 1).GetEndA() <= 2 * context;
+		return e.Get(i).BeginA - e.Get(i - 1).EndA <= 2 * context;
 	}
 
 	private bool CombineB(List<Edit> e, int i) {
-		return e.Get(i).GetBeginB() - e.Get(i - 1).GetEndB() <= 2 * context;
+		return e.Get(i).BeginB - e.Get(i - 1).EndB <= 2 * context;
 	}
 
 	private static bool End(Edit edit, int a, int b) {
-		return edit.GetEndA() <= a && edit.GetEndB() <= b;
+		return edit.EndA <= a && edit.EndB <= b;
 	}
 
 	private string GetFuncName(RawText text, int startAt, DiffDriver diffDriver) {
@@ -1264,10 +1263,10 @@ public class DiffFormatter : AutoCloseable {
 			while (startAt > 0) {
 				string line = text.GetString(startAt);
 				startAt--;
-				if (MatchesAny(diffDriver.GetNegatePatterns(), line)) {
+				if (MatchesAny(diffDriver.NegatePatterns, line)) {
 					continue;
 				}
-				if (MatchesAny(diffDriver.GetMatchPatterns(), line)) {
+				if (MatchesAny(diffDriver.MatchPatterns, line)) {
 					string funcName = line.ReplaceAll("^[ \\t]+", "");
 					//$NON-NLS-1$//$NON-NLS-2$
 					return funcName.SubstringTo(0, JavaMath.Min(funcName.Length, 80)).TrimAscii();
@@ -1289,11 +1288,11 @@ public class DiffFormatter : AutoCloseable {
 	}
 
 	private DiffDriver GetDiffDriver(DiffEntry entry) {
-		Attribute diffAttr = entry.GetDiffAttribute();
+		Attribute diffAttr = entry.DiffAttribute;
 		if (diffAttr == null) {
 			return null;
 		}
-		string diffAttrValue = diffAttr.GetValue();
+		string diffAttrValue = diffAttr.Value;
 		if (diffAttrValue == null) {
 			return null;
 		}

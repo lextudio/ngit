@@ -23,7 +23,7 @@ using Paths = NGit.Util.Paths;
  */
 public abstract class BaseDirCacheEditor {
 	/* The cache instance this editor updates during {@link #finish()}. */
-	protected internal DirCache cache;
+	protected internal global::NGit.Dircache.DirCache cache;
 
 	/*
 	 * Entry table this builder will eventually replace into {@link #cache}.
@@ -49,7 +49,7 @@ public abstract class BaseDirCacheEditor {
 	 *            estimated number of entries the editor will have upon
 	 *            completion. This sizes the initial entry table.
 	 */
-	protected internal BaseDirCacheEditor(DirCache dc, int ecnt) {
+	protected internal BaseDirCacheEditor(global::NGit.Dircache.DirCache dc, int ecnt) {
 		cache = dc;
 		entries = new DirCacheEntry[ecnt];
 	}
@@ -59,9 +59,7 @@ public abstract class BaseDirCacheEditor {
 	 *
 	 * @return the cache we will update on {@link #finish()}.
 	 */
-	public virtual DirCache GetDirCache() {
-		return cache;
-	}
+	public virtual global::NGit.Dircache.DirCache DirCache => cache;
 
 	/*
 	 * Append one entry into the resulting entry list.
@@ -153,14 +151,14 @@ public abstract class BaseDirCacheEditor {
 		int end = entryCnt - 1;
 		for (int eIdx = 0; eIdx < end; eIdx++) {
 			DirCacheEntry e = entries[eIdx];
-			if (e.GetStage() != 0) {
+			if (e.Stage != 0) {
 				continue;
 			}
 			byte[] ePath = e.path;
 			int prefixLen = LastSlash(ePath) + 1;
 			for (int nIdx = eIdx + 1; nIdx < entryCnt; nIdx++) {
 				DirCacheEntry n = entries[nIdx];
-				if (n.GetStage() != 0) {
+				if (n.Stage != 0) {
 					continue;
 				}
 				byte[] nPath = n.path;
@@ -169,13 +167,13 @@ public abstract class BaseDirCacheEditor {
 					break;
 				}
 				int s = NextSlash(nPath, prefixLen);
-				int m = s < nPath.Length ? FileMode.TYPE_TREE : n.GetRawMode();
+				int m = s < nPath.Length ? FileMode.TYPE_TREE : n.RawMode;
 				int cmp = Paths.CompareSameName(ePath, prefixLen, ePath.Length, nPath, prefixLen, s, m);
 				if (cmp < 0) {
 					break;
 				}
 				else if (cmp == 0) {
-					throw new DirCacheNameConflictException(e.GetPathString(), n.GetPathString());
+					throw new DirCacheNameConflictException(e.PathString, n.PathString);
 				}
 			}
 		}

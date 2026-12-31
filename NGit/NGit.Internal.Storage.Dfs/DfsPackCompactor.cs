@@ -256,7 +256,7 @@ public class DfsPackCompactor {
 	 * @return {@code this}
 	 */
 	public virtual DfsPackCompactor Prune(DfsPackFile pack) {
-		prune.Add(pack.GetPackDescription());
+		prune.Add(pack.PackDescription);
 		return this;
 	}
 
@@ -273,7 +273,7 @@ public class DfsPackCompactor {
 		if (pm == null) {
 			pm = NullProgressMonitor.INSTANCE;
 		}
-		DfsObjDatabase objdb = repo.GetObjectDatabase();
+		DfsObjDatabase objdb = repo.ObjectDatabase;
 		try {
 			using (DfsReader ctx = objdb.NewReader())
 			{
@@ -281,7 +281,7 @@ public class DfsPackCompactor {
 					CompactReftables(ctx);
 				}
 				CompactPacks(ctx, pm);
-				List<DfsPackDescription> commit = new ArrayList<DfsPackDescription>(GetNewPacks());
+				List<DfsPackDescription> commit = new ArrayList<DfsPackDescription>(NewPacks);
 				Set<DfsPackDescription> remove = ToPrune();
 				if (preCommitHook != null) {
 					DfsPackCompactor.PreCommitHook.Packs extra = preCommitHook.Apply(commit, remove);
@@ -301,18 +301,18 @@ public class DfsPackCompactor {
 	}
 
 	private void CompactPacks(DfsReader ctx, ProgressMonitor pm) {
-		DfsObjDatabase objdb = repo.GetObjectDatabase();
+		DfsObjDatabase objdb = repo.ObjectDatabase;
 		PackConfig pc = new PackConfig(repo);
-		pc.SetIndexVersion(2);
-		pc.SetDeltaCompress(false);
-		pc.SetReuseDeltas(true);
-		pc.SetReuseObjects(true);
+		pc.IndexVersion = 2;
+		pc.IsDeltaCompress = false;
+		pc.IsReuseDeltas = true;
+		pc.IsReuseObjects = true;
 		using (PackWriter pw = new PackWriter(pc, ctx))
 		{
-			pw.SetDeltaBaseAsOffset(true);
-			pw.SetReuseDeltaCommits(false);
+			pw.IsDeltaBaseAsOffset = true;
+			pw.IsReuseDeltaCommits = false;
 			AddObjectsToPack(pw, ctx, pm);
-			if (pw.GetObjectCount() == 0) {
+			if (pw.ObjectCount == 0) {
 				return;
 			}
 			bool rollback = true;
@@ -321,7 +321,7 @@ public class DfsPackCompactor {
 				WritePack(objdb, outDesc, pw, pm);
 				WriteIndex(objdb, outDesc, pw);
 				WriteObjectSizeIndex(objdb, outDesc, pw);
-				PackStatistics stats = pw.GetStatistics();
+				PackStatistics stats = pw.Statistics;
 				outDesc.SetPackStats(stats);
 				newStats = stats;
 				rollback = false;
@@ -340,13 +340,13 @@ public class DfsPackCompactor {
 		// the same from individual pack files.
 		long size = 32;
 		foreach (DfsPackFile pack in srcPacks) {
-			size += pack.GetPackDescription().GetFileSize(PackExt.PACK) - 32;
+			size += pack.PackDescription.GetFileSize(PackExt.PACK) - 32;
 		}
 		return size;
 	}
 
 	private void CompactReftables(DfsReader ctx) {
-		DfsObjDatabase objdb = repo.GetObjectDatabase();
+		DfsObjDatabase objdb = repo.ObjectDatabase;
 		Collections.Sort<DfsReftable>(srcReftables, objdb.ReftableComparator());
 		InitOutDesc(objdb);
 		using (DfsReftableStack stack = DfsReftableStack.Open(ctx, srcReftables))
@@ -358,7 +358,7 @@ public class DfsPackCompactor {
 			compact.SetConfig(ConfigureReftable(reftableConfig, @out));
 			compact.Compact();
 			outDesc.AddFileExt(PackExt.REFTABLE);
-			outDesc.SetReftableStats(compact.GetStats());
+			outDesc.SetReftableStats(compact.Stats);
 		}
 	}
 
@@ -373,15 +373,17 @@ public class DfsPackCompactor {
 	 *
 	 * @return all of the source packs that fed into this compaction.
 	 */
-	public virtual Collection<DfsPackDescription> GetSourcePacks() {
-		Set<DfsPackDescription> src = new HashSet<DfsPackDescription>();
-		foreach (DfsPackFile pack in srcPacks) {
-			src.Add(pack.GetPackDescription());
+	public virtual Collection<DfsPackDescription> SourcePacks {
+		get {
+			Set<DfsPackDescription> src = new HashSet<DfsPackDescription>();
+			foreach (DfsPackFile pack in srcPacks) {
+				src.Add(pack.PackDescription);
+			}
+			foreach (DfsReftable table in srcReftables) {
+				src.Add(table.PackDescription);
+			}
+			return src;
 		}
-		foreach (DfsReftable table in srcReftables) {
-			src.Add(table.GetPackDescription());
-		}
-		return src;
 	}
 
 	/*
@@ -389,9 +391,7 @@ public class DfsPackCompactor {
 	 *
 	 * @return new packs created by this compaction.
 	 */
-	public virtual List<DfsPackDescription> GetNewPacks() {
-		return outDesc != null ? Collections.SingletonList<DfsPackDescription>(outDesc) : Collections.EmptyList<DfsPackDescription>();
-	}
+	public virtual List<DfsPackDescription> NewPacks => outDesc != null ? Collections.SingletonList<DfsPackDescription>(outDesc) : Collections.EmptyList<DfsPackDescription>();
 
 	/*
 	 * Get statistics corresponding to the {@link #getNewPacks()}.
@@ -400,18 +400,16 @@ public class DfsPackCompactor {
 	 * @return statistics corresponding to the {@link #getNewPacks()}.
 	 *
 	 */
-	public virtual List<PackStatistics> GetNewPackStatistics() {
-		return outDesc != null ? Collections.SingletonList<PackStatistics>(newStats) : Collections.EmptyList<PackStatistics>();
-	}
+	public virtual List<PackStatistics> NewPackStatistics => outDesc != null ? Collections.SingletonList<PackStatistics>(newStats) : Collections.EmptyList<PackStatistics>();
 
 	private Set<DfsPackDescription> ToPrune() {
 		Set<DfsPackDescription> packs = new HashSet<DfsPackDescription>();
 		foreach (DfsPackFile pack in srcPacks) {
-			packs.Add(pack.GetPackDescription());
+			packs.Add(pack.PackDescription);
 		}
 		Set<DfsPackDescription> reftables = new HashSet<DfsPackDescription>();
 		foreach (DfsReftable table in srcReftables) {
-			reftables.Add(table.GetPackDescription());
+			reftables.Add(table.PackDescription);
 		}
 		for (Iterator<DfsPackDescription> i = packs.Iterator(); i.HasNext(); ) {
 			DfsPackDescription d = i.Next();
@@ -436,7 +434,7 @@ public class DfsPackCompactor {
 		// Sort packs by description ordering, this places newer packs before
 		// older packs, allowing the PackWriter to be handed newer objects
 		// first and older objects last.
-		Collections.Sort<DfsPackFile>(srcPacks, Comparator.Comparing<DfsPackFile, DfsPackDescription>(new FunctionLambda<DfsPackFile, DfsPackDescription>((a0_) => a0_.GetPackDescription()), DfsPackDescription.ObjectLookupComparator()));
+		Collections.Sort<DfsPackFile>(srcPacks, Comparator.Comparing<DfsPackFile, DfsPackDescription>(new FunctionLambda<DfsPackFile, DfsPackDescription>((a0_) => a0_.PackDescription), DfsPackDescription.ObjectLookupComparator()));
 		rw = new RevWalk(ctx);
 		added = rw.NewFlag("ADDED");
 		//$NON-NLS-1$
@@ -461,10 +459,10 @@ public class DfsPackCompactor {
 				pw.AddObject(obj);
 				obj.Add(added);
 				src.FillRepresentation(rep, id.offset, ctx, rev);
-				if (rep.GetFormat() != StoredObjectRepresentation.PACK_DELTA) {
+				if (rep.Format != StoredObjectRepresentation.PACK_DELTA) {
 					continue;
 				}
-				RevObject @base = rw.LookupAny(rep.GetDeltaBase(), type);
+				RevObject @base = rw.LookupAny(rep.DeltaBase, type);
 				if (!@base.Has(added) && !@base.Has(isBase)) {
 					baseObjects.Add(@base);
 					@base.Add(isBase);
@@ -495,7 +493,7 @@ public class DfsPackCompactor {
 					goto SCAN_continue;
 				}
 			}
-			want.Add(new DfsPackCompactor.ObjectIdWithOffset(id, ent.GetOffset()));
+			want.Add(new DfsPackCompactor.ObjectIdWithOffset(id, ent.Offset));
 			SCAN_continue: ;
 		}
 		Collections.Sort<DfsPackCompactor.ObjectIdWithOffset>(want, new ComparatorLambda<DfsPackCompactor.ObjectIdWithOffset>((a, b) => Long.Signum(a.offset - b.offset)));
@@ -512,7 +510,7 @@ public class DfsPackCompactor {
 	}
 
 	private static void WriteIndex(DfsObjDatabase objdb, DfsPackDescription pack, PackWriter pw) {
-		pw.WriteIndex(objdb.GetPackIndexWriter(pack, pw.GetIndexVersion()));
+		pw.WriteIndex(objdb.GetPackIndexWriter(pack, pw.IndexVersion));
 	}
 
 	private static void WriteObjectSizeIndex(DfsObjDatabase objdb, DfsPackDescription pack, PackWriter pw) {
@@ -520,9 +518,9 @@ public class DfsPackCompactor {
 		{
 			CountingOutputStream cnt = new CountingOutputStream(@out);
 			pw.WriteObjectSizeIndex(cnt);
-			if (cnt.GetCount() > 0) {
+			if (cnt.Count > 0) {
 				pack.AddFileExt(PackExt.OBJECT_SIZE_INDEX);
-				pack.SetFileSize(PackExt.OBJECT_SIZE_INDEX, cnt.GetCount());
+				pack.SetFileSize(PackExt.OBJECT_SIZE_INDEX, cnt.Count);
 				pack.SetBlockSize(PackExt.OBJECT_SIZE_INDEX, @out.BlockSize());
 			}
 		}
@@ -532,8 +530,8 @@ public class DfsPackCompactor {
 		int bs = @out.BlockSize();
 		if (bs > 0) {
 			cfg = new ReftableConfig(cfg);
-			cfg.SetRefBlockSize(bs);
-			cfg.SetAlignBlocks(true);
+			cfg.RefBlockSize = bs;
+			cfg.IsAlignBlocks = true;
 		}
 		return cfg;
 	}

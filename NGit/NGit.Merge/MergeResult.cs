@@ -88,9 +88,7 @@ public class MergeResult : Iterable<MergeChunk> {
 	 * @return the common predecessor at position 0 followed by the merged
 	 *         sequences.
 	 */
-	public virtual List<Sequence> GetSequences() {
-		return sequences;
-	}
+	public virtual List<Sequence> Sequences => sequences;
 
 	internal static readonly MergeChunk.ConflictState[] states = MergeChunk.ConflictState.Values();
 

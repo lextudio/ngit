@@ -30,26 +30,20 @@ internal class TransportGitAnon : TcpTransport, PackTransport {
 		internal TransportProtocol_1() {
 		}
 
-		public override string GetName() {
-			return JGitText.Get().transportProtoGitAnon;
+		public override string Name => JGitText.Get().transportProtoGitAnon;
+
+		public override Set<string> Schemes {
+			get {
+				return Collections.Singleton<string>("git");
+				//$NON-NLS-1$
+			}
 		}
 
-		public override Set<string> GetSchemes() {
-			return Collections.Singleton<string>("git");
-			//$NON-NLS-1$
-		}
+		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
 
-		public override Set<TransportProtocol.URIishField> GetRequiredFields() {
-			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
-		}
+		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.PORT));
 
-		public override Set<TransportProtocol.URIishField> GetOptionalFields() {
-			return Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.PORT));
-		}
-
-		public override int GetDefaultPort() {
-			return GIT_PORT;
-		}
+		public override int DefaultPort => GIT_PORT;
 
 		public override Transport Open(URIish uri, Repository local, string remoteName) {
 			return new TransportGitAnon(local, uri);
@@ -85,11 +79,11 @@ internal class TransportGitAnon : TcpTransport, PackTransport {
 	}
 
 	internal virtual Socket OpenConnection() {
-		int tms = GetTimeout() > 0 ? GetTimeout() * 1000 : 0;
-		int port = uri.GetPort() > 0 ? uri.GetPort() : GIT_PORT;
+		int tms = Timeout > 0 ? Timeout * 1000 : 0;
+		int port = uri.Port > 0 ? uri.Port : GIT_PORT;
 		Socket s = new Socket();
 		try {
-			InetAddress host = InetAddress.GetByName(uri.GetHost());
+			InetAddress host = InetAddress.GetByName(uri.Host);
 			s.Connect(new InetSocketAddress(host, port), tms);
 		}
 		catch (System.IO.IOException c) {
@@ -114,15 +108,15 @@ internal class TransportGitAnon : TcpTransport, PackTransport {
 		StringBuilder cmd = new StringBuilder();
 		cmd.Append(name);
 		cmd.Append(' ');
-		cmd.Append(uri.GetPath());
+		cmd.Append(uri.Path);
 		cmd.Append('\u0000');
 		cmd.Append("host=");
 		//$NON-NLS-1$
-		cmd.Append(uri.GetHost());
-		if (uri.GetPort() > 0 && uri.GetPort() != GIT_PORT) {
+		cmd.Append(uri.Host);
+		if (uri.Port > 0 && uri.Port != GIT_PORT) {
 			cmd.Append(":");
 			//$NON-NLS-1$
-			cmd.Append(uri.GetPort());
+			cmd.Append(uri.Port);
 		}
 		cmd.Append('\u0000');
 		if (TransferConfig.ProtocolVersion.V2.Equals(gitProtocol)) {

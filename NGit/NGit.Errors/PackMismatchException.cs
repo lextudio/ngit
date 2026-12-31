@@ -27,24 +27,25 @@ public class PackMismatchException : System.IO.IOException {
 	}
 
 	/*
-	 * Set the type of the exception
-	 *
-	 * @param permanent
-	 *            whether the exception is considered permanent
-	 * @since 5.9.1
-	 */
-	public virtual void SetPermanent(bool permanent) {
-		this.permanent = permanent;
-	}
-
-	/*
 	 * Check if this is a permanent problem
 	 *
 	 * @return if this is a permanent problem and repeatedly scanning the
 	 *         packlist couldn't fix it
 	 * @since 5.9.1
 	 */
-	public virtual bool IsPermanent() {
-		return permanent;
+	public virtual bool IsPermanent {
+		get {
+			return permanent;
+		}
+		/*
+		 * Set the type of the exception
+		 *
+		 * @param permanent
+		 *            whether the exception is considered permanent
+		 * @since 5.9.1
+		 */
+		set {
+			this.permanent = value;
+		}
 	}
 }

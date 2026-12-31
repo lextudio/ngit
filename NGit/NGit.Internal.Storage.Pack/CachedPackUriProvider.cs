@@ -66,27 +66,21 @@ public interface CachedPackUriProvider {
 		 *
 		 * @return the hash of the packfile as a hexadecimal string
 		 */
-		public virtual string GetHash() {
-			return hash;
-		}
+		public virtual string Hash => hash;
 
 		/*
 		 * Get the URI corresponding to the packfile
 		 *
 		 * @return the URI corresponding to the packfile
 		 */
-		public virtual string GetUri() {
-			return uri;
-		}
+		public virtual string Uri => uri;
 
 		/*
 		 * Get the size of the packfile in bytes
 		 *
 		 * @return the size of the packfile in bytes (-1 if unknown)
 		 */
-		public virtual long GetSize() {
-			return size;
-		}
+		public virtual long Size => size;
 	}
 }
 

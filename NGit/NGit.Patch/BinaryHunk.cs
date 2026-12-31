@@ -43,7 +43,7 @@ public class BinaryHunk {
 		}
 	}
 
-	private readonly FileHeader file;
+	private readonly global::NGit.Patch.FileHeader file;
 
 	/* Offset within {@link #file}.buf to the "literal" or "delta " line. */
 	internal readonly int startOffset;
@@ -57,7 +57,7 @@ public class BinaryHunk {
 	/* Inflated length of the data. */
 	private int length;
 
-	internal BinaryHunk(FileHeader fh, int offset) {
+	internal BinaryHunk(global::NGit.Patch.FileHeader fh, int offset) {
 		file = fh;
 		startOffset = offset;
 	}
@@ -67,36 +67,28 @@ public class BinaryHunk {
 	 *
 	 * @return header for the file this hunk applies to.
 	 */
-	public virtual FileHeader GetFileHeader() {
-		return file;
-	}
+	public virtual global::NGit.Patch.FileHeader FileHeader => file;
 
 	/*
 	 * Get the byte array holding this hunk's patch script.
 	 *
 	 * @return the byte array holding this hunk's patch script.
 	 */
-	public virtual byte[] GetBuffer() {
-		return file.buf;
-	}
+	public virtual byte[] Buffer => file.buf;
 
 	/*
 	 * Get offset the start of this hunk in {@link #getBuffer()}.
 	 *
 	 * @return offset the start of this hunk in {@link #getBuffer()}.
 	 */
-	public virtual int GetStartOffset() {
-		return startOffset;
-	}
+	public virtual int StartOffset => startOffset;
 
 	/*
 	 * Get offset one past the end of the hunk in {@link #getBuffer()}.
 	 *
 	 * @return offset one past the end of the hunk in {@link #getBuffer()}.
 	 */
-	public virtual int GetEndOffset() {
-		return endOffset;
-	}
+	public virtual int EndOffset => endOffset;
 
 	/*
 	 * Get type of this binary hunk.
@@ -112,9 +104,7 @@ public class BinaryHunk {
 	 *
 	 * @return inflated size of this hunk's data.
 	 */
-	public virtual int GetSize() {
-		return length;
-	}
+	public virtual int Size => length;
 
 	internal virtual int ParseHunk(int ptr, int end) {
 		byte[] buf = file.buf;

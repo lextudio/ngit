@@ -34,7 +34,6 @@ using ReflogReader = NGit.ReflogReader;
 using RefsChangedEvent = NGit.Events.RefsChangedEvent;
 using RefsChangedListener = NGit.Events.RefsChangedListener;
 using ReftableBatchRefUpdate = NGit.Internal.Storage.Reftable.ReftableBatchRefUpdate;
-using ReftableDatabase = NGit.Internal.Storage.Reftable.ReftableDatabase;
 using ReftableWriter = NGit.Internal.Storage.Reftable.ReftableWriter;
 using Repository = NGit.Repository;
 using RevObject = NGit.Revwalk.RevObject;
@@ -48,7 +47,7 @@ using SymbolicRef = NGit.SymbolicRef;
  * This class is threadsafe.
  */
 public class FileReftableDatabase : RefDatabase {
-	private readonly ReftableDatabase reftableDatabase;
+	private readonly global::NGit.Internal.Storage.Reftable.ReftableDatabase reftableDatabase;
 
 	private readonly FileRepository fileRepository;
 
@@ -59,12 +58,12 @@ public class FileReftableDatabase : RefDatabase {
 	internal FileReftableDatabase(FileRepository repo) {
 		this.fileRepository = repo;
 		this.autoRefresh = repo.GetConfig().GetBoolean(ConfigConstants.CONFIG_REFTABLE_SECTION, ConfigConstants.CONFIG_KEY_AUTOREFRESH, false);
-		this.reftableStack = new FileReftableStack(new File(fileRepository.GetCommonDirectory(), Constants.REFTABLE), new RunnableLambda(() => fileRepository.FireEvent<RefsChangedListener>(new RefsChangedEvent())), new SupplierLambda<Config>(() => fileRepository.GetConfig()));
+		this.reftableStack = new FileReftableStack(new File(fileRepository.CommonDirectory, Constants.REFTABLE), new RunnableLambda(() => fileRepository.FireEvent<RefsChangedListener>(new RefsChangedEvent())), new SupplierLambda<Config>(() => fileRepository.GetConfig()));
 		this.reftableDatabase = new ReftableDatabase_1(this);
 	}
 
 	public override ReflogReader GetReflogReader(Ref @ref) {
-		return reftableDatabase.GetReflogReader(@ref.GetName());
+		return reftableDatabase.GetReflogReader(@ref.Name);
 	}
 
 	public override ReflogReader GetReflogReader(string refname) {
@@ -106,7 +105,7 @@ public class FileReftableDatabase : RefDatabase {
 	 * @throws IOException on I/O errors
 	 */
 	public virtual void CompactFully() {
-		Lock l = reftableDatabase.GetLock();
+		global::Sharpen.Lock l = reftableDatabase.Lock;
 		l.Lock();
 		try {
 			reftableStack.CompactFully();
@@ -117,9 +116,7 @@ public class FileReftableDatabase : RefDatabase {
 		}
 	}
 
-	private ReentrantLock GetLock() {
-		return reftableDatabase.GetLock();
-	}
+	private ReentrantLock Lock => reftableDatabase.Lock;
 
 	public override bool PerformsAtomicTransactions() {
 		return true;
@@ -136,7 +133,7 @@ public class FileReftableDatabase : RefDatabase {
 			@ref = new ObjectIdRef.Unpeeled(Ref.Storage.NEW, refName, null);
 		}
 		else {
-			detachingSymbolicRef = detach && @ref.IsSymbolic();
+			detachingSymbolicRef = detach && @ref.IsSymbolic;
 		}
 		RefUpdate update = new FileReftableDatabase.FileReftableRefUpdate(this, @ref);
 		if (detachingSymbolicRef) {
@@ -179,22 +176,11 @@ public class FileReftableDatabase : RefDatabase {
 	}
 
 	public override Ref Peel(Ref @ref) {
-		Ref oldLeaf = @ref.GetLeaf();
-		if (oldLeaf.IsPeeled() || oldLeaf.GetObjectId() == null) {
+		Ref oldLeaf = @ref.Leaf;
+		if (oldLeaf.IsPeeled || oldLeaf.ObjectId == null) {
 			return @ref;
 		}
 		return Recreate(@ref, DoPeel(oldLeaf), HasVersioning());
-	}
-
-	/*
-	 * Whether to auto-refresh the reftable stack if it is out of date.
-	 *
-	 * @param autoRefresh
-	 *            whether to auto-refresh the reftable stack if it is out of
-	 *            date.
-	 */
-	public virtual void SetAutoRefresh(bool autoRefresh) {
-		this.autoRefresh = autoRefresh;
 	}
 
 	/*
@@ -203,8 +189,20 @@ public class FileReftableDatabase : RefDatabase {
 	 * @return whether the reftable stack is auto-refreshed if it is out of
 	 *         date.
 	 */
-	public virtual bool IsAutoRefresh() {
-		return autoRefresh;
+	public virtual bool IsAutoRefresh {
+		get {
+			return autoRefresh;
+		}
+		/*
+		 * Whether to auto-refresh the reftable stack if it is out of date.
+		 *
+		 * @param autoRefresh
+		 *            whether to auto-refresh the reftable stack if it is out of
+		 *            date.
+		 */
+		set {
+			this.autoRefresh = value;
+		}
 	}
 
 	private void AutoRefresh() {
@@ -221,7 +219,7 @@ public class FileReftableDatabase : RefDatabase {
 	public override void Refresh() {
 		try {
 			if (!reftableStack.IsUpToDate()) {
-				ReentrantLock @lock = GetLock();
+				ReentrantLock @lock = Lock;
 				@lock.Lock();
 				try {
 					reftableDatabase.ClearCache();
@@ -240,18 +238,18 @@ public class FileReftableDatabase : RefDatabase {
 	private Ref DoPeel(Ref leaf) {
 		using (RevWalk rw = new RevWalk(fileRepository))
 		{
-			RevObject obj = rw.ParseAny(leaf.GetObjectId());
+			RevObject obj = rw.ParseAny(leaf.ObjectId);
 			if (obj is RevTag) {
-				return new ObjectIdRef.PeeledTag(leaf.GetStorage(), leaf.GetName(), leaf.GetObjectId(), rw.Peel(obj).Copy(), HasVersioning() ? leaf.GetUpdateIndex() : Ref.UNDEFINED_UPDATE_INDEX);
+				return new ObjectIdRef.PeeledTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, rw.Peel(obj).Copy(), HasVersioning() ? leaf.UpdateIndex : Ref.UNDEFINED_UPDATE_INDEX);
 			}
-			return new ObjectIdRef.PeeledNonTag(leaf.GetStorage(), leaf.GetName(), leaf.GetObjectId(), HasVersioning() ? leaf.GetUpdateIndex() : Ref.UNDEFINED_UPDATE_INDEX);
+			return new ObjectIdRef.PeeledNonTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, HasVersioning() ? leaf.UpdateIndex : Ref.UNDEFINED_UPDATE_INDEX);
 		}
 	}
 
 	private static Ref Recreate(Ref old, Ref leaf, bool hasVersioning) {
-		if (old.IsSymbolic()) {
-			Ref dst = Recreate(old.GetTarget(), leaf, hasVersioning);
-			return new SymbolicRef(old.GetName(), dst, hasVersioning ? old.GetUpdateIndex() : Ref.UNDEFINED_UPDATE_INDEX);
+		if (old.IsSymbolic) {
+			Ref dst = Recreate(old.Target, leaf, hasVersioning);
+			return new SymbolicRef(old.Name, dst, hasVersioning ? old.UpdateIndex : Ref.UNDEFINED_UPDATE_INDEX);
 		}
 		return leaf;
 	}
@@ -265,38 +263,38 @@ public class FileReftableDatabase : RefDatabase {
 			long idx = outer_.reftableDatabase.NextUpdateIndex();
 			w.SetMinUpdateIndex(idx).SetMaxUpdateIndex(idx).Begin();
 			List<Ref> refs = new ArrayList<Ref>(3);
-			Ref dest = destination.GetRef();
+			Ref dest = destination.Ref;
 			Ref head = outer_.ExactRef(Constants.HEAD);
-			if (head != null && head.IsSymbolic() && head.GetLeaf().GetName().Equals(source.GetName())) {
+			if (head != null && head.IsSymbolic && head.Leaf.Name.Equals(source.Name)) {
 				head = new SymbolicRef(Constants.HEAD, dest, idx);
 				refs.Add(head);
 			}
-			ObjectId objId = source.GetRef().GetObjectId();
+			ObjectId objId = source.Ref.ObjectId;
 			// XXX should we check if the source is a Tag vs. NonTag?
-			refs.Add(new ObjectIdRef.PeeledNonTag(Ref.Storage.NEW, destination.GetName(), objId));
-			refs.Add(new ObjectIdRef.Unpeeled(Ref.Storage.NEW, source.GetName(), null));
+			refs.Add(new ObjectIdRef.PeeledNonTag(Ref.Storage.NEW, destination.Name, objId));
+			refs.Add(new ObjectIdRef.Unpeeled(Ref.Storage.NEW, source.Name, null));
 			w.SortAndWriteRefs(refs);
-			PersonIdent who = destination.GetRefLogIdent();
+			PersonIdent who = destination.RefLogIdent;
 			if (who == null) {
 				who = new PersonIdent(outer_.fileRepository);
 			}
-			if (!destination.GetRefLogMessage().IsEmpty()) {
-				List<string> refnames = refs.Stream().Map<string>(new FunctionLambda<Ref, string>((r) => r.GetName())).Collect<List<string>, object>(Collectors.ToList<string>());
+			if (!destination.RefLogMessage.IsEmpty()) {
+				List<string> refnames = refs.Stream().Map<string>(new FunctionLambda<Ref, string>((r) => r.Name)).Collect<List<string>, object>(Collectors.ToList<string>());
 				Collections.Sort<string>(refnames);
 				foreach (string s in refnames) {
-					ObjectId old = (Constants.HEAD.Equals(s) || s.Equals(source.GetName())) ? objId : ObjectId.ZeroId();
-					ObjectId newId = (Constants.HEAD.Equals(s) || s.Equals(destination.GetName())) ? objId : ObjectId.ZeroId();
-					w.WriteLog(s, idx, who, old, newId, destination.GetRefLogMessage());
+					ObjectId old = (Constants.HEAD.Equals(s) || s.Equals(source.Name)) ? objId : ObjectId.ZeroId();
+					ObjectId newId = (Constants.HEAD.Equals(s) || s.Equals(destination.Name)) ? objId : ObjectId.ZeroId();
+					w.WriteLog(s, idx, who, old, newId, destination.RefLogMessage);
 				}
 			}
 		}
 
 		protected internal override RefUpdate.Result DoRename() {
-			Ref src = outer_.ExactRef(source.GetName());
-			if (outer_.ExactRef(destination.GetName()) != null || src == null || !source.GetOldObjectId().Equals(src.GetObjectId())) {
+			Ref src = outer_.ExactRef(source.Name);
+			if (outer_.ExactRef(destination.Name) != null || src == null || !source.OldObjectId.Equals(src.ObjectId)) {
 				return RefUpdate.Result.LOCK_FAILURE;
 			}
-			if (src.IsSymbolic()) {
+			if (src.IsSymbolic) {
 				// We could support this, but this is easier and compatible.
 				return RefUpdate.Result.IO_FAILURE;
 			}
@@ -324,7 +322,7 @@ public class FileReftableDatabase : RefDatabase {
 	}
 
 	public override void Create() {
-		FileUtils.Mkdir(new File(fileRepository.GetCommonDirectory(), Constants.REFTABLE), true);
+		FileUtils.Mkdir(new File(fileRepository.CommonDirectory, Constants.REFTABLE), true);
 	}
 
 	// Visible for testing
@@ -332,7 +330,7 @@ public class FileReftableDatabase : RefDatabase {
 		// reload() can close a table reader used by reftableDatabase's cached
 		// merged table. Hold its reader lock so a ref lookup cannot use that table
 		// while reload() runs.
-		ReentrantLock @lock = GetLock();
+		ReentrantLock @lock = Lock;
 		@lock.Lock();
 		try {
 			if (!reftableStack.AddReftable(w)) {
@@ -348,12 +346,10 @@ public class FileReftableDatabase : RefDatabase {
 	}
 
 	// Visible for testing
-	internal virtual ReftableDatabase GetReftableDatabase() {
-		return reftableDatabase;
-	}
+	internal virtual global::NGit.Internal.Storage.Reftable.ReftableDatabase ReftableDatabase => reftableDatabase;
 
 	internal class FileReftableBatchRefUpdate : ReftableBatchRefUpdate {
-		internal FileReftableBatchRefUpdate(FileReftableDatabase outer_, FileReftableDatabase db, Repository repository) : base(db, db.reftableDatabase, db.GetLock(), repository) {
+		internal FileReftableBatchRefUpdate(FileReftableDatabase outer_, FileReftableDatabase db, Repository repository) : base(db, db.reftableDatabase, db.Lock, repository) {
 			this.outer_ = outer_;
 		}
 
@@ -371,17 +367,13 @@ public class FileReftableDatabase : RefDatabase {
 	}
 
 	internal class FileReftableRefUpdate : RefUpdate {
-		internal FileReftableRefUpdate(FileReftableDatabase outer_, Ref @ref) : base(@ref) {
+		internal FileReftableRefUpdate(FileReftableDatabase outer_, global::NGit.Ref @ref) : base(@ref) {
 			this.outer_ = outer_;
 		}
 
-		public override RefDatabase GetRefDatabase() {
-			return this.outer_;
-		}
+		public override global::NGit.RefDatabase RefDatabase => this.outer_;
 
-		protected internal override Repository GetRepository() {
-			return this.outer_.fileRepository;
-		}
+		protected internal override global::NGit.Repository Repository => this.outer_.fileRepository;
 
 		protected internal override void Unlock() {
 			// nop.
@@ -389,7 +381,7 @@ public class FileReftableDatabase : RefDatabase {
 
 		internal RevWalk rw;
 
-		internal Ref dstRef;
+		internal global::NGit.Ref dstRef;
 
 		public override RefUpdate.Result Update(RevWalk walk) {
 			try {
@@ -402,63 +394,65 @@ public class FileReftableDatabase : RefDatabase {
 		}
 
 		protected internal override bool TryLock(bool deref) {
-			dstRef = GetRef();
+			dstRef = Ref;
 			if (deref) {
-				dstRef = dstRef.GetLeaf();
+				dstRef = dstRef.Leaf;
 			}
-			Ref derefed = outer_.ExactRef(dstRef.GetName());
+			global::NGit.Ref derefed = outer_.ExactRef(dstRef.Name);
 			if (derefed != null) {
-				SetOldObjectId(derefed.GetObjectId());
+				SetOldObjectId(derefed.ObjectId);
 			}
 			return true;
 		}
 
 		internal virtual void WriteUpdate(ReftableWriter w) {
-			Ref newRef = null;
-			if (rw != null && !ObjectId.ZeroId().Equals(GetNewObjectId())) {
-				RevObject obj = rw.ParseAny(GetNewObjectId());
+			global::NGit.Ref newRef = null;
+			if (rw != null && !ObjectId.ZeroId().Equals(NewObjectId)) {
+				RevObject obj = rw.ParseAny(NewObjectId);
 				if (obj is RevTag) {
-					newRef = new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, dstRef.GetName(), GetNewObjectId(), rw.Peel(obj).Copy());
+					newRef = new ObjectIdRef.PeeledTag(global::NGit.Ref.Storage.PACKED, dstRef.Name, NewObjectId, rw.Peel(obj).Copy());
 				}
 			}
 			if (newRef == null) {
-				newRef = new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, dstRef.GetName(), GetNewObjectId());
+				newRef = new ObjectIdRef.PeeledNonTag(global::NGit.Ref.Storage.PACKED, dstRef.Name, NewObjectId);
 			}
 			long idx = outer_.reftableDatabase.NextUpdateIndex();
 			w.SetMinUpdateIndex(idx).SetMaxUpdateIndex(idx).Begin().WriteRef(newRef);
-			ObjectId oldId = GetOldObjectId();
+			ObjectId oldId = OldObjectId;
 			if (oldId == null) {
 				oldId = ObjectId.ZeroId();
 			}
-			w.WriteLog(dstRef.GetName(), idx, GetRefLogIdent(), oldId, GetNewObjectId(), GetRefLogMessage());
+			w.WriteLog(dstRef.Name, idx, RefLogIdent, oldId, NewObjectId, RefLogMessage);
 		}
 
-		public override PersonIdent GetRefLogIdent() {
-			PersonIdent who = base.GetRefLogIdent();
-			if (who == null) {
-				who = new PersonIdent(GetRepository());
+		public override PersonIdent RefLogIdent {
+			get {
+				PersonIdent who = base.RefLogIdent;
+				if (who == null) {
+					who = new PersonIdent(Repository);
+				}
+				return who;
 			}
-			return who;
 		}
 
 		internal virtual void WriteDelete(ReftableWriter w) {
-			Ref newRef = new ObjectIdRef.Unpeeled(Ref.Storage.NEW, dstRef.GetName(), null);
+			global::NGit.Ref newRef = new ObjectIdRef.Unpeeled(global::NGit.Ref.Storage.NEW, dstRef.Name, null);
 			long idx = outer_.reftableDatabase.NextUpdateIndex();
 			w.SetMinUpdateIndex(idx).SetMaxUpdateIndex(idx).Begin().WriteRef(newRef);
 			ObjectId oldId = ObjectId.ZeroId();
-			Ref old = outer_.ExactRef(dstRef.GetName());
+			global::NGit.Ref old = outer_.ExactRef(dstRef.Name);
 			if (old != null) {
-				old = old.GetLeaf();
-				if (old.GetObjectId() != null) {
-					oldId = old.GetObjectId();
+				old = old.Leaf;
+				if (old.ObjectId != null) {
+					oldId = old.ObjectId;
 				}
 			}
-			w.WriteLog(dstRef.GetName(), idx, GetRefLogIdent(), oldId, ObjectId.ZeroId(), GetRefLogMessage());
+			w.WriteLog(dstRef.Name, idx, RefLogIdent, oldId, ObjectId.ZeroId(), RefLogMessage);
 		}
 
 		protected internal override RefUpdate.Result DoUpdate(RefUpdate.Result desiredResult) {
-			if (IsRefLogIncludingResult()) {
-				SetRefLogMessage(GetRefLogMessage() + ": " + desiredResult.ToString(), false);
+			if (IsRefLogIncludingResult) {
+				SetRefLogMessage(RefLogMessage + ": " + desiredResult.ToString(), false);
 			}
 			if (!outer_.AddReftable(new FileReftableStack.WriterLambda((a0_) => this.WriteUpdate(a0_)))) {
 				return RefUpdate.Result.LOCK_FAILURE;
@@ -467,8 +461,8 @@ public class FileReftableDatabase : RefDatabase {
 		}
 
 		protected internal override RefUpdate.Result DoDelete(RefUpdate.Result desiredResult) {
-			if (IsRefLogIncludingResult()) {
-				SetRefLogMessage(GetRefLogMessage() + ": " + desiredResult.ToString(), false);
+			if (IsRefLogIncludingResult) {
+				SetRefLogMessage(RefLogMessage + ": " + desiredResult.ToString(), false);
 			}
 			if (!outer_.AddReftable(new FileReftableStack.WriterLambda((a0_) => this.WriteDelete(a0_)))) {
 				return RefUpdate.Result.LOCK_FAILURE;
@@ -480,27 +474,27 @@ public class FileReftableDatabase : RefDatabase {
 			long idx = outer_.reftableDatabase.NextUpdateIndex();
 			w.SetMinUpdateIndex(idx).SetMaxUpdateIndex(idx).Begin().WriteRef(dstRef);
 			ObjectId beforeId = ObjectId.ZeroId();
-			Ref before = outer_.ExactRef(dstRef.GetName());
+			global::NGit.Ref before = outer_.ExactRef(dstRef.Name);
 			if (before != null) {
-				before = before.GetLeaf();
-				if (before.GetObjectId() != null) {
-					beforeId = before.GetObjectId();
+				before = before.Leaf;
+				if (before.ObjectId != null) {
+					beforeId = before.ObjectId;
 				}
 			}
-			Ref after = dstRef.GetLeaf();
+			global::NGit.Ref after = dstRef.Leaf;
 			ObjectId afterId = ObjectId.ZeroId();
-			if (after.GetObjectId() != null) {
-				afterId = after.GetObjectId();
+			if (after.ObjectId != null) {
+				afterId = after.ObjectId;
 			}
-			w.WriteLog(dstRef.GetName(), idx, GetRefLogIdent(), beforeId, afterId, GetRefLogMessage());
+			w.WriteLog(dstRef.Name, idx, RefLogIdent, beforeId, afterId, RefLogMessage);
 		}
 
 		protected internal override RefUpdate.Result DoLink(string target) {
-			if (IsRefLogIncludingResult()) {
-				SetRefLogMessage(GetRefLogMessage() + ": " + RefUpdate.Result.FORCED.ToString(), false);
+			if (IsRefLogIncludingResult) {
+				SetRefLogMessage(RefLogMessage + ": " + RefUpdate.Result.FORCED.ToString(), false);
 			}
-			bool exists = outer_.ExactRef(GetName()) != null;
-			dstRef = new SymbolicRef(GetName(), new ObjectIdRef.Unpeeled(Ref.Storage.NEW, target, null), outer_.reftableDatabase.NextUpdateIndex());
+			bool exists = outer_.ExactRef(Name) != null;
+			dstRef = new SymbolicRef(Name, new ObjectIdRef.Unpeeled(global::NGit.Ref.Storage.NEW, target, null), outer_.reftableDatabase.NextUpdateIndex());
 			if (!outer_.AddReftable(new FileReftableStack.WriterLambda((a0_) => this.WriteLink(a0_)))) {
 				return RefUpdate.Result.LOCK_FAILURE;
 			}
@@ -517,7 +511,7 @@ public class FileReftableDatabase : RefDatabase {
 		// getRefs() omits an unresolved symbolic HEAD. Include it first so
 		// reflogs (written in list order) keep "HEAD" before "refs/".
 		Ref head = refDb.ExactRef(Constants.HEAD);
-		if (head != null && head.IsSymbolic() && head.GetTarget().GetObjectId() == null) {
+		if (head != null && head.IsSymbolic && head.Target.ObjectId == null) {
 			refs.Add(0, head);
 		}
 		return refs;
@@ -525,7 +519,7 @@ public class FileReftableDatabase : RefDatabase {
 
 	private static void WriteConvertTable(Repository repo, ReftableWriter w, bool writeLogs) {
 		int size = 0;
-		RefDatabase refDb = repo.GetRefDatabase();
+		RefDatabase refDb = repo.RefDatabase;
 		List<Ref> refs = GetRefsForConversion(refDb);
 		if (writeLogs) {
 			foreach (Ref r in refs) {
@@ -551,7 +545,7 @@ public class FileReftableDatabase : RefDatabase {
 				long idx = size;
 				ReflogReader reader = refDb.GetReflogReader(r);
 				foreach (ReflogEntry e in reader.GetReverseEntries()) {
-					w.WriteLog(r.GetName(), idx, e.GetWho(), e.GetOldId(), e.GetNewId(), e.GetComment());
+					w.WriteLog(r.Name, idx, e.Who, e.OldId, e.NewId, e.Comment);
 					idx--;
 				}
 			}
@@ -559,10 +553,10 @@ public class FileReftableDatabase : RefDatabase {
 	}
 
 	private static Ref RefForWrite(RevWalk rw, Ref r) {
-		if (r.IsSymbolic()) {
-			return new SymbolicRef(r.GetName(), new ObjectIdRef.Unpeeled(Ref.Storage.NEW, r.GetTarget().GetName(), null));
+		if (r.IsSymbolic) {
+			return new SymbolicRef(r.Name, new ObjectIdRef.Unpeeled(Ref.Storage.NEW, r.Target.Name, null));
 		}
-		ObjectId newId = r.GetObjectId();
+		ObjectId newId = r.ObjectId;
 		RevObject peel = null;
 		try {
 			RevObject obj = rw.ParseAny(newId);
@@ -574,9 +568,9 @@ public class FileReftableDatabase : RefDatabase {
 			/* ignore this error and copy the dangling object ID into reftable too. */
 		}
 		if (peel != null) {
-			return new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, r.GetName(), newId, peel.Copy());
+			return new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, r.Name, newId, peel.Copy());
 		}
-		return new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, r.GetName(), newId);
+		return new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, r.Name, newId);
 	}
 
 	/*
@@ -590,7 +584,7 @@ public class FileReftableDatabase : RefDatabase {
 	 *             on IO error
 	 */
 	public static void ConvertFrom(FileRepository repo, bool writeLogs) {
-		File reftableDir = new File(repo.GetCommonDirectory(), Constants.REFTABLE);
+		File reftableDir = new File(repo.CommonDirectory, Constants.REFTABLE);
 		if (!reftableDir.IsDirectory()) {
 			reftableDir.Mkdir();
 		}
@@ -600,13 +594,13 @@ public class FileReftableDatabase : RefDatabase {
 		}
 	}
 
-	internal sealed class ReftableDatabase_1 : ReftableDatabase {
+	internal sealed class ReftableDatabase_1 : global::NGit.Internal.Storage.Reftable.ReftableDatabase {
 		internal ReftableDatabase_1(FileReftableDatabase outer_) {
 			this.outer_ = outer_;
 		}
 
 		public override MergedReftable OpenMergedReftable() {
-			return outer_.reftableStack.GetMergedReftable();
+			return outer_.reftableStack.MergedReftable;
 		}
 
 		internal readonly FileReftableDatabase outer_;

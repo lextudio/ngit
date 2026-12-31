@@ -35,7 +35,7 @@ internal sealed class DeltaBaseCache {
 
 	private DeltaBaseCache.Entry lruTail;
 
-	internal DeltaBaseCache(DfsReader reader) : this(reader.GetOptions().GetDeltaBaseCacheLimit()) {
+	internal DeltaBaseCache(DfsReader reader) : this(reader.Options.DeltaBaseCacheLimit) {
 	}
 
 	internal DeltaBaseCache(int maxBytes) {
@@ -130,26 +130,28 @@ internal sealed class DeltaBaseCache {
 		lruHead = e;
 	}
 
-	internal int GetMemoryUsed() {
-		return curByteCount;
-	}
+	internal int MemoryUsed => curByteCount;
 
-	internal int GetMemoryUsedByLruChainForTest() {
-		int r = 0;
-		for (DeltaBaseCache.Entry e = lruHead; e != null; e = e.lruNext) {
-			r += e.data.Length;
-		}
-		return r;
-	}
-
-	internal int GetMemoryUsedByTableForTest() {
-		int r = 0;
-		foreach (DeltaBaseCache.Entry t in table) {
-			for (DeltaBaseCache.Entry e = t; e != null; e = e.tableNext) {
+	internal int MemoryUsedByLruChainForTest {
+		get {
+			int r = 0;
+			for (DeltaBaseCache.Entry e = lruHead; e != null; e = e.lruNext) {
 				r += e.data.Length;
 			}
+			return r;
 		}
-		return r;
+	}
+
+	internal int MemoryUsedByTableForTest {
+		get {
+			int r = 0;
+			foreach (DeltaBaseCache.Entry t in table) {
+				for (DeltaBaseCache.Entry e = t; e != null; e = e.tableNext) {
+					r += e.data.Length;
+				}
+			}
+			return r;
+		}
 	}
 
 	internal class Entry {

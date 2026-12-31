@@ -56,65 +56,57 @@ public class SymbolicRef : Ref {
 		this.updateIndex = updateIndex;
 	}
 
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
-	public virtual bool IsSymbolic() {
-		return true;
-	}
+	public virtual bool IsSymbolic => true;
 
-	public virtual Ref GetLeaf() {
-		Ref dst = GetTarget();
-		while (dst.IsSymbolic()) {
-			dst = dst.GetTarget();
+	public virtual Ref Leaf {
+		get {
+			Ref dst = Target;
+			while (dst.IsSymbolic) {
+				dst = dst.Target;
+			}
+			return dst;
 		}
-		return dst;
 	}
 
-	public virtual Ref GetTarget() {
-		return target;
-	}
+	public virtual Ref Target => target;
 
-	public virtual ObjectId GetObjectId() {
-		return GetLeaf().GetObjectId();
-	}
+	public virtual global::NGit.ObjectId ObjectId => Leaf.ObjectId;
 
 	public virtual Ref.Storage GetStorage() {
 		return Ref.Storage.LOOSE;
 	}
 
-	public virtual ObjectId GetPeeledObjectId() {
-		return GetLeaf().GetPeeledObjectId();
-	}
+	public virtual global::NGit.ObjectId PeeledObjectId => Leaf.PeeledObjectId;
 
-	public virtual bool IsPeeled() {
-		return GetLeaf().IsPeeled();
-	}
+	public virtual bool IsPeeled => Leaf.IsPeeled;
 
 	/*
 	 * {@inheritDoc}
 	 * @since 5.3
 	 */
-	public virtual long GetUpdateIndex() {
-		if (updateIndex == Ref.UNDEFINED_UPDATE_INDEX) {
-			throw new System.NotSupportedException();
+	public virtual long UpdateIndex {
+		get {
+			if (updateIndex == Ref.UNDEFINED_UPDATE_INDEX) {
+				throw new System.NotSupportedException();
+			}
+			return updateIndex;
 		}
-		return updateIndex;
 	}
 
 	public override string ToString() {
 		StringBuilder r = new StringBuilder();
 		r.Append("SymbolicRef[");
 		Ref cur = this;
-		while (cur.IsSymbolic()) {
-			r.Append(cur.GetName());
+		while (cur.IsSymbolic) {
+			r.Append(cur.Name);
 			r.Append(" -> ");
-			cur = cur.GetTarget();
+			cur = cur.Target;
 		}
-		r.Append(cur.GetName());
+		r.Append(cur.Name);
 		r.Append('=');
-		r.Append(ObjectId.ToString(cur.GetObjectId()));
+		r.Append(global::NGit.ObjectId.ToString(cur.ObjectId));
 		r.Append("(");
 		r.Append(updateIndex);
 		// Print value, even if -1

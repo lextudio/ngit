@@ -40,9 +40,7 @@ public class UserDefinedMergeTool : UserDefinedDiffTool, ExternalMergeTool {
 	/*
 	 * @return the "trust exit code" flag
 	 */
-	public virtual BooleanTriState GetTrustExitCode() {
-		return trustExitCode;
-	}
+	public virtual BooleanTriState TrustExitCode => trustExitCode;
 
 	/*
 	 * Set "trust exit code" flag
@@ -63,6 +61,6 @@ public class UserDefinedMergeTool : UserDefinedDiffTool, ExternalMergeTool {
 	 * @return the tool command
 	 */
 	public virtual string GetCommand(bool withBase) {
-		return GetCommand();
+		return Command;
 	}
 }

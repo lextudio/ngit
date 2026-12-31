@@ -79,9 +79,7 @@ internal class EolAwareOutputStream : OutputStream {
 	 *
 	 * @return true if a new line has just begun.
 	 */
-	internal virtual bool IsBeginln() {
-		return bol;
-	}
+	internal virtual bool IsBeginln => bol;
 
 	public override void Write(int val) {
 		@out.Write(val);

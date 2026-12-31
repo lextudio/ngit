@@ -66,7 +66,7 @@ internal class PackDirectory {
 		this.config = config;
 		this.directory = directory;
 		packList = new AtomicReference<PackDirectory.PackList>(NO_PACKS);
-		trustPackStat = config.Get<CoreConfig>(CoreConfig.KEY).GetTrustPackStat();
+		trustPackStat = config.Get<CoreConfig>(CoreConfig.KEY).TrustPackStat;
 		useMidx = config.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_MULTIPACKINDEX, true);
 	}
 
@@ -75,9 +75,7 @@ internal class PackDirectory {
 	 *
 	 * @return the location of the {@code pack} directory.
 	 */
-	internal virtual File GetDirectory() {
-		return directory;
-	}
+	internal virtual File Directory => directory;
 
 	internal virtual void Create() {
 		FileUtils.Mkdir(directory);
@@ -90,19 +88,21 @@ internal class PackDirectory {
 		}
 	}
 
-	internal virtual Collection<Pack> GetPacks() {
-		PackDirectory.PackList list;
-		do {
-			list = packList.Get();
-			if (list == NO_PACKS) {
-				list = ScanPacks(list);
-			}
-		} while (SearchPacksAgain(list));
-		return Collections.UnmodifiableCollection<Pack>(Arrays.AsList<Pack>(list.packs));
+	internal virtual Collection<Pack> Packs {
+		get {
+			PackDirectory.PackList list;
+			do {
+				list = packList.Get();
+				if (list == NO_PACKS) {
+					list = ScanPacks(list);
+				}
+			} while (SearchPacksAgain(list));
+			return Collections.UnmodifiableCollection<Pack>(Arrays.AsList<Pack>(list.packs));
+		}
 	}
 
 	public override string ToString() {
-		return "PackDirectory[" + GetDirectory() + "]";
+		return "PackDirectory[" + Directory + "]";
 		//$NON-NLS-1$ //$NON-NLS-2$
 	}
 
@@ -286,7 +286,7 @@ internal class PackDirectory {
 
 	private int CheckRescanPackThreshold(int retries, PackMismatchException e) {
 		if (retries++ > MAX_PACKLIST_RESCAN_ATTEMPTS) {
-			e.SetPermanent(true);
+			e.IsPermanent = true;
 			throw e;
 		}
 		return retries;
@@ -309,32 +309,32 @@ internal class PackDirectory {
 	}
 
 	private void HandleFileNotFound(System.IO.IOException e, Pack p) {
-		if (p.GetPackFile().Exists()) {
+		if (p.PackFile.Exists()) {
 			HandleTransientError(e, p, JGitText.Get().packInaccessible);
 		}
 		else {
 			if (LOG.IsDebugEnabled()) {
-				LOG.Debug(MessageFormat.Format(JGitText.Get().packWasDeleted, p.GetPackFile().GetAbsolutePath()), e);
+				LOG.Debug(MessageFormat.Format(JGitText.Get().packWasDeleted, p.PackFile.GetAbsolutePath()), e);
 			}
 			Remove(p);
 		}
 	}
 
 	private void HandleCorruptPack(System.IO.IOException e, Pack p) {
-		LOG.Warn(MessageFormat.Format(JGitText.Get().corruptPack, p.GetPackFile().GetAbsolutePath()), e);
+		LOG.Warn(MessageFormat.Format(JGitText.Get().corruptPack, p.PackFile.GetAbsolutePath()), e);
 		// Assume the pack is corrupted, and remove it from the list.
 		Remove(p);
 	}
 
 	private void HandleStaleFileHandle(System.IO.IOException e, Pack p) {
-		LOG.Warn(MessageFormat.Format(JGitText.Get().packHandleIsStale, p.GetPackFile().GetAbsolutePath()), e);
+		LOG.Warn(MessageFormat.Format(JGitText.Get().packHandleIsStale, p.PackFile.GetAbsolutePath()), e);
 		Remove(p);
 	}
 
 	private void HandleTransientError(System.IO.IOException e, Pack p, string errorTemplate) {
 		int transientErrorCount = p.IncrementTransientErrorCount();
 		if (DoLogExponentialBackoff(transientErrorCount)) {
-			LOG.Error(MessageFormat.Format(errorTemplate, p.GetPackFile().GetAbsolutePath(), Integer.ValueOf(transientErrorCount)), e);
+			LOG.Error(MessageFormat.Format(errorTemplate, p.PackFile.GetAbsolutePath(), Integer.ValueOf(transientErrorCount)), e);
 		}
 	}
 
@@ -386,9 +386,9 @@ internal class PackDirectory {
 			// do not want to insert it a second time.
 			//
 			Pack[] oldList = o.packs;
-			string name = pack.GetPackFile().GetName();
+			string name = pack.PackFile.GetName();
 			foreach (Pack p in oldList) {
-				if (name.Equals(p.GetPackFile().GetName())) {
+				if (name.Equals(p.PackFile.GetName())) {
 					return;
 				}
 			}
@@ -450,7 +450,7 @@ internal class PackDirectory {
 	private PackDirectory.PackList ScanPacksImpl(PackDirectory.PackList old) {
 		Map<string, Pack> forReuse = ReuseMap(old);
 		FileSnapshot snapshot = FileSnapshot.Save(directory);
-		Map<string, Map<PackExt, PackFile>> packFilesByExtById = GetPackFilesByExtById();
+		Map<string, Map<PackExt, PackFile>> packFilesByExtById = PackFilesByExtById;
 		List<Pack> list = new ArrayList<Pack>(packFilesByExtById.Size());
 		bool foundNew = false;
 		foreach (Map<PackExt, PackFile> packFilesByExt in packFilesByExtById.Values()) {
@@ -463,7 +463,7 @@ internal class PackDirectory {
 				continue;
 			}
 			Pack oldPack = forReuse.Get(packFile.GetName());
-			if (oldPack != null && !oldPack.GetFileSnapshot().IsModified(packFile)) {
+			if (oldPack != null && !oldPack.FileSnapshot.IsModified(packFile)) {
 				forReuse.Remove(packFile.GetName());
 				list.Add(oldPack);
 				PackFile bitMaps = packFilesByExt.Get(PackExt.BITMAP_INDEX);
@@ -479,7 +479,7 @@ internal class PackDirectory {
 		File midx = new File(directory, Constants.MIDX_FILE);
 		if (useMidx && midx.Exists()) {
 			Pack oldMidx = forReuse.Get(midx.GetName());
-			if (oldMidx != null && !oldMidx.GetFileSnapshot().IsModified(midx)) {
+			if (oldMidx != null && !oldMidx.FileSnapshot.IsModified(midx)) {
 				// Reuse the previous instance
 				forReuse.Remove(midx.GetName());
 				theMidx = (PackMidx)oldMidx;
@@ -510,9 +510,9 @@ internal class PackDirectory {
 		}
 		if (useMidx && theMidx != null) {
 			// Replace the covered packs with the midx in the list
-			Set<string> coveredPackNames = theMidx.GetCoveredPacks().Stream().Map<string>(new FunctionLambda<Pack, string>((p) => p.GetPackName())).Collect<Set<string>, object>(Collectors.ToUnmodifiableSet<string>());
+			Set<string> coveredPackNames = theMidx.CoveredPacks.Stream().Map<string>(new FunctionLambda<Pack, string>((p) => p.PackName)).Collect<Set<string>, object>(Collectors.ToUnmodifiableSet<string>());
 			int packsBefore = list.Size();
-			list = list.Stream().Filter(new PredicateLambda<Pack>((p) => !coveredPackNames.Contains(p.GetPackName()))).Collect<ArrayList<Pack>, object>(Collectors.ToCollection<Pack, ArrayList<Pack>>(new SupplierLambda<ArrayList<Pack>>(() => new ArrayList<Pack>())));
+			list = list.Stream().Filter(new PredicateLambda<Pack>((p) => !coveredPackNames.Contains(p.PackName))).Collect<ArrayList<Pack>, object>(Collectors.ToCollection<Pack, ArrayList<Pack>>(new SupplierLambda<ArrayList<Pack>>(() => new ArrayList<Pack>())));
 			int packsAfter = list.Size();
 			LOG.Debug(Strings.Format("Mangling packlist: midx replaces %d packs (list went from %d to %d packs)", coveredPackNames.Size(), packsBefore, packsAfter));
 			list.Add(theMidx);
@@ -534,8 +534,8 @@ internal class PackDirectory {
 				p.Close();
 				continue;
 			}
-			queue.AddAll(p.GetCoveredPacks());
-			Pack prior = forReuse.Put(p.GetPackFile().GetName(), p);
+			queue.AddAll(p.CoveredPacks);
+			Pack prior = forReuse.Put(p.PackFile.GetName(), p);
 			if (prior != null) {
 				// This should never occur. It should be impossible for us
 				// to have two pack files with the same name, as all of them
@@ -543,7 +543,7 @@ internal class PackDirectory {
 				// close any PackFiles we did not reuse, so close the second,
 				// readers are likely to be actively using the first.
 				//
-				forReuse.Put(prior.GetPackFile().GetName(), prior);
+				forReuse.Put(prior.PackFile.GetName(), prior);
 				p.Close();
 			}
 		}
@@ -562,30 +562,32 @@ internal class PackDirectory {
 	 *         and {@link org.eclipse.jgit.internal.storage.pack.PackExt}s keyed
 	 *         by pack ids
 	 */
-	private Map<string, Map<PackExt, PackFile>> GetPackFilesByExtById() {
-		string[] nameList = directory.List();
-		if (nameList == null) {
-			return Collections.EmptyMap<string, Map<PackExt, PackFile>>();
-		}
-		Map<string, Map<PackExt, PackFile>> packFilesByExtById = new HashMap<string, Map<PackExt, PackFile>>(nameList.Length / 2);
-		// assume roughly 2 files per id
-		foreach (string name in nameList) {
-			try {
-				PackFile pack = new PackFile(directory, name);
-				if (pack.GetPackExt() != null && !pack.IsTmpGCFile()) {
-					Map<PackExt, PackFile> packByExt = packFilesByExtById.Get(pack.GetId());
-					if (packByExt == null) {
-						packByExt = new EnumMap<PackExt, PackFile>(typeof(PackExt));
-						packFilesByExtById.Put(pack.GetId(), packByExt);
+	private Map<string, Map<PackExt, PackFile>> PackFilesByExtById {
+		get {
+			string[] nameList = directory.List();
+			if (nameList == null) {
+				return Collections.EmptyMap<string, Map<PackExt, PackFile>>();
+			}
+			Map<string, Map<PackExt, PackFile>> packFilesByExtById = new HashMap<string, Map<PackExt, PackFile>>(nameList.Length / 2);
+			// assume roughly 2 files per id
+			foreach (string name in nameList) {
+				try {
+					PackFile pack = new PackFile(directory, name);
+					if (pack.PackExt != null && !pack.IsTmpGCFile) {
+						Map<PackExt, PackFile> packByExt = packFilesByExtById.Get(pack.Id);
+						if (packByExt == null) {
+							packByExt = new EnumMap<PackExt, PackFile>(typeof(PackExt));
+							packFilesByExtById.Put(pack.Id, packByExt);
+						}
+						packByExt.Put(pack.PackExt, pack);
 					}
-					packByExt.Put(pack.GetPackExt(), pack);
+				}
+				catch (System.ArgumentException e) {
+					continue;
 				}
 			}
-			catch (System.ArgumentException e) {
-				continue;
-			}
+			return packFilesByExtById;
 		}
-		return packFilesByExtById;
 	}
 
 	internal sealed class PackList {

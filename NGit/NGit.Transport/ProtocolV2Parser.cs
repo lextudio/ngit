@@ -91,7 +91,7 @@ internal sealed class ProtocolV2Parser {
 			if (line2.StartsWithOrdinal(GitProtocolConstants.PACKET_WANT)) {
 				reqBuilder.AddWantId(ObjectId.FromString(line2.Substring(GitProtocolConstants.PACKET_WANT.Length)));
 			}
-			else if (transferConfig.IsAllowRefInWant() && line2.StartsWithOrdinal(GitProtocolConstants.PACKET_WANT_REF)) {
+			else if (transferConfig.IsAllowRefInWant && line2.StartsWithOrdinal(GitProtocolConstants.PACKET_WANT_REF)) {
 				string refName = line2.Substring(GitProtocolConstants.PACKET_WANT_REF.Length);
 				if (!IsValidRefName(refName)) {
 					throw new PackProtocolException(MessageFormat.Format(JGitText.Get().invalidRefName, refName));
@@ -127,7 +127,7 @@ internal sealed class ProtocolV2Parser {
 				if (parsedDepth <= 0) {
 					throw new PackProtocolException(MessageFormat.Format(JGitText.Get().invalidDepth, Integer.ValueOf(parsedDepth)));
 				}
-				if (reqBuilder.GetDeepenSince() != 0) {
+				if (reqBuilder.DeepenSince != 0) {
 					throw new PackProtocolException(JGitText.Get().deepenSinceWithDeepen);
 				}
 				if (reqBuilder.HasDeepenNots()) {
@@ -137,7 +137,7 @@ internal sealed class ProtocolV2Parser {
 			}
 			else if (line2.StartsWithOrdinal(GitProtocolConstants.PACKET_DEEPEN_NOT)) {
 				reqBuilder.AddDeepenNot(line2.Substring(GitProtocolConstants.PACKET_DEEPEN_NOT.Length));
-				if (reqBuilder.GetDepth() != 0) {
+				if (reqBuilder.Depth != 0) {
 					throw new PackProtocolException(JGitText.Get().deepenNotWithDeepen);
 				}
 			}
@@ -149,19 +149,19 @@ internal sealed class ProtocolV2Parser {
 				if (ts <= 0) {
 					throw new PackProtocolException(MessageFormat.Format(JGitText.Get().invalidTimestamp, line2));
 				}
-				if (reqBuilder.GetDepth() != 0) {
+				if (reqBuilder.Depth != 0) {
 					throw new PackProtocolException(JGitText.Get().deepenSinceWithDeepen);
 				}
 				reqBuilder.SetDeepenSince(ts);
 			}
-			else if (transferConfig.IsAllowFilter() && line2.StartsWithOrdinal(GitProtocolConstants.OPTION_FILTER + ' ')) {
+			else if (transferConfig.IsAllowFilter && line2.StartsWithOrdinal(GitProtocolConstants.OPTION_FILTER + ' ')) {
 				if (filterReceived) {
 					throw new PackProtocolException(JGitText.Get().tooManyFilters);
 				}
 				filterReceived = true;
 				reqBuilder.SetFilterSpec(FilterSpec.FromFilterLine(line2.Substring(GitProtocolConstants.OPTION_FILTER.Length + 1)));
 			}
-			else if (transferConfig.IsAllowSidebandAll() && line2.Equals(GitProtocolConstants.OPTION_SIDEBAND_ALL)) {
+			else if (transferConfig.IsAllowSidebandAll && line2.Equals(GitProtocolConstants.OPTION_SIDEBAND_ALL)) {
 				reqBuilder.SetSidebandAll(true);
 			}
 			else if (line2.StartsWithOrdinal("packfile-uris ")) {

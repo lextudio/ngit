@@ -138,7 +138,7 @@ public interface DfsBlockCacheTable {
 	 *
 	 * @return this table's name.
 	 */
-	string GetName();
+	string Name { get; }
 
 	/*
 	 * Provides methods used with Block Cache statistics.
@@ -149,14 +149,14 @@ public interface DfsBlockCacheTable {
 		 *
 		 * @return this cache's name.
 		 */
-		string GetName();
+		string Name { get; }
 
 		/*
 		 * Get total number of bytes in the cache, per pack file extension.
 		 *
 		 * @return total number of bytes in the cache, per pack file extension.
 		 */
-		long[] GetCurrentSize();
+		long[] CurrentSize { get; }
 
 		/*
 		 * Get number of requests for items in the cache, per pack file
@@ -165,7 +165,7 @@ public interface DfsBlockCacheTable {
 		 * @return the number of requests for items in the cache, per pack file
 		 *         extension.
 		 */
-		long[] GetHitCount();
+		long[] HitCount { get; }
 
 		/*
 		 * Get number of requests for items not in the cache, per pack file
@@ -174,7 +174,7 @@ public interface DfsBlockCacheTable {
 		 * @return the number of requests for items not in the cache, per pack
 		 *         file extension.
 		 */
-		long[] GetMissCount();
+		long[] MissCount { get; }
 
 		/*
 		 * Get total number of requests (hit + miss), per pack file extension.
@@ -182,14 +182,14 @@ public interface DfsBlockCacheTable {
 		 * @return total number of requests (hit + miss), per pack file
 		 *         extension.
 		 */
-		long[] GetTotalRequestCount();
+		long[] TotalRequestCount { get; }
 
 		/*
 		 * Get hit ratios.
 		 *
 		 * @return hit ratios.
 		 */
-		long[] GetHitRatio();
+		long[] HitRatio { get; }
 
 		/*
 		 * Get number of evictions performed due to cache being full, per pack
@@ -198,6 +198,6 @@ public interface DfsBlockCacheTable {
 		 * @return the number of evictions performed due to cache being full,
 		 *         per pack file extension.
 		 */
-		long[] GetEvictions();
+		long[] Evictions { get; }
 	}
 }

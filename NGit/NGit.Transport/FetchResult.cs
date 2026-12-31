@@ -68,7 +68,7 @@ public class FetchResult : OperationResult {
 			sb.Append("submodules: ");
 			sb.Append(submodules.Size());
 		}
-		string messages = GetMessages();
+		string messages = Messages;
 		if (!messages.IsEmpty()) {
 			sb.Append(",");
 			sb.Append("messages: ");

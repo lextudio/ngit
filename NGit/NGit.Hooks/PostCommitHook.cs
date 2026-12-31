@@ -11,7 +11,6 @@ namespace NGit.Hooks;
 
 using Sharpen;
 using ProcessResult = NGit.Util.ProcessResult;
-using Repository = NGit.Repository;
 
 /*
  * The <code>post-commit</code> hook implementation. This hook is run after the
@@ -36,7 +35,7 @@ public class PostCommitHook : GitHook<object> {
 	 *            The output stream the hook must use. {@code null} is allowed,
 	 *            in which case the hook will use {@code System.out}.
 	 */
-	protected internal PostCommitHook(Repository repo, PrintStream outputStream) : base(repo, outputStream) {
+	protected internal PostCommitHook(global::NGit.Repository repo, PrintStream outputStream) : base(repo, outputStream) {
 	}
 
 	/*
@@ -52,7 +51,7 @@ public class PostCommitHook : GitHook<object> {
 	 *            in which case the hook will use {@code System.err}.
 	 * @since 5.6
 	 */
-	protected internal PostCommitHook(Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
+	protected internal PostCommitHook(global::NGit.Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
 	}
 
 	public override object Call() {
@@ -60,9 +59,7 @@ public class PostCommitHook : GitHook<object> {
 		return null;
 	}
 
-	public override string GetHookName() {
-		return NAME;
-	}
+	public override string HookName => NAME;
 
 	/*
 	 * Overwrites the default implementation to never throw an

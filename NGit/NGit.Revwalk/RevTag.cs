@@ -131,15 +131,13 @@ public class RevTag : RevObject {
 		// "tag "
 		int nameEnd = RawParseUtils.NextLF(rawTag, p) - 1;
 		tagName = RawParseUtils.Decode(StandardCharsets.UTF_8, rawTag, p, nameEnd);
-		if (walk.IsRetainBody()) {
+		if (walk.RetainBody) {
 			buffer = rawTag;
 		}
 		flags |= RevObject.PARSED;
 	}
 
-	public sealed override int GetType() {
-		return Constants.OBJ_TAG;
-	}
+	public sealed override int Type => Constants.OBJ_TAG;
 
 	/*
 	 * Parse the tagger identity from the raw buffer.
@@ -155,13 +153,15 @@ public class RevTag : RevObject {
 	 * @return identity of the tagger (name, email) and the time the tag
 	 *         was made by the tagger; null if no tagger line was found.
 	 */
-	public PersonIdent GetTaggerIdent() {
-		byte[] raw = buffer;
-		int nameB = RawParseUtils.Tagger(raw, 0);
-		if (nameB < 0) {
-			return null;
+	public PersonIdent TaggerIdent {
+		get {
+			byte[] raw = buffer;
+			int nameB = RawParseUtils.Tagger(raw, 0);
+			if (nameB < 0) {
+				return null;
+			}
+			return RawParseUtils.ParsePersonIdent(raw, nameB);
 		}
-		return RawParseUtils.ParsePersonIdent(raw, nameB);
 	}
 
 	private static int NextStart(byte[] prefix, byte[] buffer, int from) {
@@ -189,32 +189,34 @@ public class RevTag : RevObject {
 		return -1;
 	}
 
-	private int GetSignatureStart() {
-		byte[] raw = buffer;
-		int msgB = RawParseUtils.TagMessage(raw, 0);
-		if (msgB < 0) {
-			return msgB;
-		}
-		// Find the last signature start and return the rest
-		int start = NextStart(SIGNATURE_START, raw, msgB);
-		if (start < 0) {
-			return start;
-		}
-		int next = RawParseUtils.NextLF(raw, start);
-		while (next < raw.Length) {
-			int newStart = NextStart(SIGNATURE_START, raw, next);
-			if (newStart < 0) {
-				break;
+	private int SignatureStart {
+		get {
+			byte[] raw = buffer;
+			int msgB = RawParseUtils.TagMessage(raw, 0);
+			if (msgB < 0) {
+				return msgB;
 			}
-			start = newStart;
-			next = RawParseUtils.NextLF(raw, start);
+			// Find the last signature start and return the rest
+			int start = NextStart(SIGNATURE_START, raw, msgB);
+			if (start < 0) {
+				return start;
+			}
+			int next = RawParseUtils.NextLF(raw, start);
+			while (next < raw.Length) {
+				int newStart = NextStart(SIGNATURE_START, raw, next);
+				if (newStart < 0) {
+					break;
+				}
+				start = newStart;
+				next = RawParseUtils.NextLF(raw, start);
+			}
+			// SIGNATURE_START is just a prefix. Check that it is one of the known
+			// full signature start tags.
+			if (RawParseUtils.Match(raw, start, GPG_SIGNATURE_START) > 0 || RawParseUtils.Match(raw, start, CMS_SIGNATURE_START) > 0 || RawParseUtils.Match(raw, start, SSH_SIGNATURE_START) > 0) {
+				return start;
+			}
+			return -1;
 		}
-		// SIGNATURE_START is just a prefix. Check that it is one of the known
-		// full signature start tags.
-		if (RawParseUtils.Match(raw, start, GPG_SIGNATURE_START) > 0 || RawParseUtils.Match(raw, start, CMS_SIGNATURE_START) > 0 || RawParseUtils.Match(raw, start, SSH_SIGNATURE_START) > 0) {
-			return start;
-		}
-		return -1;
 	}
 
 	/*
@@ -224,13 +226,15 @@ public class RevTag : RevObject {
 	 *         signed.
 	 * @since 5.11
 	 */
-	public byte[] GetRawGpgSignature() {
-		byte[] raw = buffer;
-		int start = GetSignatureStart();
-		if (start < 0) {
-			return null;
+	public byte[] RawGpgSignature {
+		get {
+			byte[] raw = buffer;
+			int start = SignatureStart;
+			if (start < 0) {
+				return null;
+			}
+			return Arrays.CopyOfRange(raw, start, raw.Length);
 		}
-		return Arrays.CopyOfRange(raw, start, raw.Length);
 	}
 
 	/*
@@ -243,20 +247,22 @@ public class RevTag : RevObject {
 	 *
 	 * @return decoded tag message as a string. Never null.
 	 */
-	public string GetFullMessage() {
-		byte[] raw = buffer;
-		int msgB = RawParseUtils.TagMessage(raw, 0);
-		if (msgB < 0) {
-			return "";
-			//$NON-NLS-1$
+	public string FullMessage {
+		get {
+			byte[] raw = buffer;
+			int msgB = RawParseUtils.TagMessage(raw, 0);
+			if (msgB < 0) {
+				return "";
+				//$NON-NLS-1$
+			}
+			int signatureStart = SignatureStart;
+			int end = signatureStart < 0 ? raw.Length : signatureStart;
+			if (end == msgB) {
+				return "";
+				//$NON-NLS-1$
+			}
+			return RawParseUtils.Decode(GuessEncoding(), raw, msgB, end);
 		}
-		int signatureStart = GetSignatureStart();
-		int end = signatureStart < 0 ? raw.Length : signatureStart;
-		if (end == msgB) {
-			return "";
-			//$NON-NLS-1$
-		}
-		return RawParseUtils.Decode(GuessEncoding(), raw, msgB, end);
 	}
 
 	/*
@@ -274,30 +280,32 @@ public class RevTag : RevObject {
 	 *         does not contain any LFs, even if the first paragraph spanned
 	 *         multiple lines. Embedded LFs are converted to spaces.
 	 */
-	public string GetShortMessage() {
-		byte[] raw = buffer;
-		int msgB = RawParseUtils.TagMessage(raw, 0);
-		if (msgB < 0) {
-			return "";
-			//$NON-NLS-1$
-		}
-		int msgE = RawParseUtils.EndOfParagraph(raw, msgB);
-		int signatureStart = GetSignatureStart();
-		if (signatureStart >= msgB && msgE > signatureStart) {
-			msgE = signatureStart;
-			if (msgE > msgB) {
-				msgE--;
-			}
-			if (msgB == msgE) {
+	public string ShortMessage {
+		get {
+			byte[] raw = buffer;
+			int msgB = RawParseUtils.TagMessage(raw, 0);
+			if (msgB < 0) {
 				return "";
 				//$NON-NLS-1$
 			}
+			int msgE = RawParseUtils.EndOfParagraph(raw, msgB);
+			int signatureStart = SignatureStart;
+			if (signatureStart >= msgB && msgE > signatureStart) {
+				msgE = signatureStart;
+				if (msgE > msgB) {
+					msgE--;
+				}
+				if (msgB == msgE) {
+					return "";
+					//$NON-NLS-1$
+				}
+			}
+			string str = RawParseUtils.Decode(GuessEncoding(), raw, msgB, msgE);
+			if (RevCommit.HasLF(raw, msgB, msgE)) {
+				str = StringUtils.ReplaceLineBreaksWithSpace(str);
+			}
+			return str;
 		}
-		string str = RawParseUtils.Decode(GuessEncoding(), raw, msgB, msgE);
-		if (RevCommit.HasLF(raw, msgB, msgE)) {
-			str = StringUtils.ReplaceLineBreaksWithSpace(str);
-		}
-		return str;
 	}
 
 	private Charset GuessEncoding() {
@@ -328,18 +336,14 @@ public class RevTag : RevObject {
 	 *
 	 * @return object this tag refers to (only looked up, not parsed)
 	 */
-	public RevObject GetObject() {
-		return @object;
-	}
+	public RevObject Object => @object;
 
 	/*
 	 * Get the name of this tag, from the tag header.
 	 *
 	 * @return name of the tag, according to the tag header.
 	 */
-	public string GetTagName() {
-		return tagName;
-	}
+	public string TagName => tagName;
 
 	/*
 	 * Obtain the raw unparsed tag body (<b>NOTE - THIS IS NOT A COPY</b>).
@@ -353,9 +357,7 @@ public class RevTag : RevObject {
 	 *         alter the returned array.
 	 * @since 5.11
 	 */
-	public byte[] GetRawBuffer() {
-		return buffer;
-	}
+	public byte[] RawBuffer => buffer;
 
 	/*
 	 * Discard the message buffer to reduce memory usage.

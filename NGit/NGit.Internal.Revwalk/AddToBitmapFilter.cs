@@ -44,14 +44,14 @@ public class AddToBitmapFilter : RevFilter {
 		if (bitmap.Contains(cmit)) {
 			// already included
 		}
-		else if ((visitedBitmap = bitmap.GetBitmapIndex().GetBitmap(cmit)) != null) {
+		else if ((visitedBitmap = bitmap.BitmapIndex.GetBitmap(cmit)) != null) {
 			bitmap.Or(visitedBitmap);
 		}
 		else {
 			bitmap.AddObject(cmit, Constants.OBJ_COMMIT);
 			return true;
 		}
-		foreach (RevCommit p in cmit.GetParents()) {
+		foreach (RevCommit p in cmit.Parents) {
 			p.Add(RevFlag.SEEN);
 		}
 		return false;

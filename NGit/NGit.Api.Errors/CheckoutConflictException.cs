@@ -78,9 +78,7 @@ public class CheckoutConflictException : GitAPIException {
 	 *
 	 * @return all the paths where unresolved conflicts have been detected
 	 */
-	public virtual List<string> GetConflictingPaths() {
-		return conflictingPaths;
-	}
+	public virtual List<string> ConflictingPaths => conflictingPaths;
 
 	/*
 	 * Adds a new conflicting path

@@ -71,14 +71,16 @@ internal class PackIndexV1 : PackIndex {
 		return objectCnt;
 	}
 
-	public virtual long GetOffset64Count() {
-		long n64 = 0;
-		foreach (PackIndex.MutableEntry e in this) {
-			if (e.GetOffset() >= Integer.MAX_VALUE) {
-				n64++;
+	public virtual long Offset64Count {
+		get {
+			long n64 = 0;
+			foreach (PackIndex.MutableEntry e in this) {
+				if (e.Offset >= Integer.MAX_VALUE) {
+					n64++;
+				}
 			}
+			return n64;
 		}
-		return n64;
 	}
 
 	private int FindLevelOne(long nthPosition) {
@@ -120,7 +122,7 @@ internal class PackIndexV1 : PackIndex {
 	}
 
 	public virtual long FindOffset(AnyObjectId objId) {
-		int levelOne = objId.GetFirstByte();
+		int levelOne = objId.FirstByte;
 		byte[] data = idxdata[levelOne];
 		int pos = LevelTwoPosition(objId, data);
 		if (pos < 0) {
@@ -135,7 +137,7 @@ internal class PackIndexV1 : PackIndex {
 	}
 
 	public virtual int FindPosition(AnyObjectId objId) {
-		int levelOne = objId.GetFirstByte();
+		int levelOne = objId.FirstByte;
 		int levelTwo = LevelTwoPosition(objId, idxdata[levelOne]);
 		if (levelTwo < 0) {
 			return -1;
@@ -195,7 +197,7 @@ internal class PackIndexV1 : PackIndex {
 	}
 
 	public virtual void Resolve(Set<ObjectId> matches, AbbreviatedObjectId id, int matchLimit) {
-		byte[] data = idxdata[id.GetFirstByte()];
+		byte[] data = idxdata[id.FirstByte];
 		if (data == null) {
 			return;
 		}
@@ -233,9 +235,7 @@ internal class PackIndexV1 : PackIndex {
 		return (RECORD_SIZE * mid) + 4;
 	}
 
-	public virtual byte[] GetChecksum() {
-		return packChecksum;
-	}
+	public virtual byte[] Checksum => packChecksum;
 
 	public virtual long GetMemorySize() {
 		return RECORD_SIZE * objectCnt;

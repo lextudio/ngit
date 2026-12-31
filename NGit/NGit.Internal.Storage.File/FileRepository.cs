@@ -38,7 +38,6 @@ using ProgressMonitor = NGit.ProgressMonitor;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
 using Ref = NGit.Ref;
-using RefDatabase = NGit.RefDatabase;
 using RefStorageFormat = NGit.RefStorageFormat;
 using RefUpdate = NGit.RefUpdate;
 using ReflogEntry = NGit.ReflogEntry;
@@ -81,7 +80,7 @@ public class FileRepository : Repository {
 	//$NON-NLS-1$
 	private readonly FileBasedConfig repoConfig;
 
-	private RefDatabase refs;
+	private global::NGit.RefDatabase refs;
 
 	private readonly ObjectDirectory objectDatabase;
 
@@ -138,19 +137,19 @@ public class FileRepository : Repository {
 	public FileRepository(BaseRepositoryBuilder options) : base(options) {
 		StoredConfig userConfig = null;
 		try {
-			userConfig = SystemReader.GetInstance().GetUserConfig();
+			userConfig = SystemReader.GetInstance().UserConfig;
 		}
 		catch (ConfigInvalidException e) {
 			LOG.Error(e.Message, e);
 			throw new System.IO.IOException(e.Message, e);
 		}
-		repoConfig = new FileBasedConfig(userConfig, GetFS().Resolve(GetCommonDirectory(), Constants.CONFIG), GetFS());
+		repoConfig = new FileBasedConfig(userConfig, FS.Resolve(CommonDirectory, Constants.CONFIG), FS);
 		LoadRepoConfig();
 		repoConfig.AddChangeListener(new ConfigChangedListenerLambda((a0_) => this.FireEvent<ConfigChangedListener>(a0_)));
 		long repositoryFormatVersion = GetConfig().GetLong(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_REPO_FORMAT_VERSION, 0);
 		string reftype = repoConfig.GetString(ConfigConstants.CONFIG_EXTENSIONS_SECTION, null, ConfigConstants.CONFIG_KEY_REF_STORAGE);
-		bool creating = !repoConfig.GetFile().Exists();
-		string requestedFormat = options.GetRefStorageFormat();
+		bool creating = !repoConfig.File.Exists();
+		string requestedFormat = options.RefStorageFormat;
 		if (creating && requestedFormat == null) {
 			requestedFormat = DefaultRefStorageFormat(userConfig);
 		}
@@ -179,14 +178,14 @@ public class FileRepository : Repository {
 		else {
 			refs = new RefDirectory(this);
 		}
-		objectDatabase = new ObjectDirectory(repoConfig, options.GetObjectDirectory(), options.GetAlternateObjectDirectories(), GetFS(), new File(GetCommonDirectory(), Constants.SHALLOW));
+		objectDatabase = new ObjectDirectory(repoConfig, options.ObjectDirectory, options.AlternateObjectDirectories, FS, new File(CommonDirectory, Constants.SHALLOW));
 		if (objectDatabase.Exists()) {
 			if (repositoryFormatVersion > 1) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unknownRepositoryFormat2, Long.ValueOf(repositoryFormatVersion)));
 			}
 		}
-		if (!IsBare()) {
-			snapshot = FileSnapshot.Save(GetIndexFile());
+		if (!IsBare) {
+			snapshot = FileSnapshot.Save(IndexFile);
 		}
 	}
 
@@ -258,36 +257,36 @@ public class FileRepository : Repository {
 	 */
 	public virtual void Create(bool bare, bool relativePaths) {
 		FileBasedConfig cfg = GetConfig();
-		if (cfg.GetFile().Exists()) {
-			throw new System.InvalidOperationException(MessageFormat.Format(JGitText.Get().repositoryAlreadyExists, GetDirectory()));
+		if (cfg.File.Exists()) {
+			throw new System.InvalidOperationException(MessageFormat.Format(JGitText.Get().repositoryAlreadyExists, Directory));
 		}
-		FileUtils.Mkdirs(GetDirectory(), true);
+		FileUtils.Mkdirs(Directory, true);
 		CoreConfig.HideDotFiles hideDotFiles = GetConfig().GetEnum<CoreConfig.HideDotFiles>(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_HIDEDOTFILES, CoreConfig.HideDotFiles.DOTGITONLY);
-		if (hideDotFiles != CoreConfig.HideDotFiles.FALSE && !IsBare() && GetDirectory().GetName().StartsWithOrdinal(".")) {
-			GetFS().SetHidden(GetDirectory(), true);
+		if (hideDotFiles != CoreConfig.HideDotFiles.FALSE && !IsBare && Directory.GetName().StartsWithOrdinal(".")) {
+			FS.SetHidden(Directory, true);
 		}
 		refs.Create();
 		objectDatabase.Create();
-		FileUtils.Mkdir(new File(GetDirectory(), "branches"));
+		FileUtils.Mkdir(new File(Directory, "branches"));
 		//$NON-NLS-1$
-		FileUtils.Mkdir(new File(GetDirectory(), "hooks"));
+		FileUtils.Mkdir(new File(Directory, "hooks"));
 		//$NON-NLS-1$
 		RefUpdate head = UpdateRef(Constants.HEAD);
 		head.DisableRefLog();
-		head.Link(Constants.R_HEADS + GetInitialBranch());
+		head.Link(Constants.R_HEADS + InitialBranch);
 		// The active backend, not the config, decides the layout.
 		bool reftable = refs is FileReftableDatabase;
 		if (reftable) {
 			CreateReftableCompatLayout();
 		}
 		bool fileMode;
-		if (GetFS().SupportsExecute()) {
-			File tmp = File.CreateTempFile("try", "execute", GetDirectory());
+		if (FS.SupportsExecute()) {
+			File tmp = File.CreateTempFile("try", "execute", Directory);
 			//$NON-NLS-1$ //$NON-NLS-2$
-			GetFS().SetExecute(tmp, true);
-			bool on = GetFS().CanExecute(tmp);
-			GetFS().SetExecute(tmp, false);
-			bool off = GetFS().CanExecute(tmp);
+			FS.SetExecute(tmp, true);
+			bool on = FS.CanExecute(tmp);
+			FS.SetExecute(tmp, false);
+			bool off = FS.CanExecute(tmp);
 			FileUtils.Delete(tmp);
 			fileMode = on && !off;
 		}
@@ -295,11 +294,11 @@ public class FileRepository : Repository {
 			fileMode = false;
 		}
 		CoreConfig.SymLinks symLinks = CoreConfig.SymLinks.FALSE;
-		if (GetFS().SupportsSymlinks()) {
-			File tmp = new File(GetDirectory(), "tmplink");
+		if (FS.SupportsSymlinks()) {
+			File tmp = new File(Directory, "tmplink");
 			//$NON-NLS-1$
 			try {
-				GetFS().CreateSymLink(tmp, "target");
+				FS.CreateSymLink(tmp, "target");
 				//$NON-NLS-1$
 				symLinks = null;
 				FileUtils.Delete(tmp);
@@ -321,11 +320,11 @@ public class FileRepository : Repository {
 		}
 		cfg.SetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_LOGALLREFUPDATES, !bare);
 		// Like C git, probe the file system instead of guessing from the OS
-		File caseProbe = File.CreateTempFile("try", "case", GetDirectory());
+		File caseProbe = File.CreateTempFile("try", "case", Directory);
 		//$NON-NLS-1$ //$NON-NLS-2$
 		bool ignoreCase;
 		try {
-			ignoreCase = GetFS().Exists(new File(GetDirectory(), caseProbe.GetName().ToUpperCase(Locale.ROOT)));
+			ignoreCase = FS.Exists(new File(Directory, caseProbe.GetName().ToUpperCase(Locale.ROOT)));
 		}
 		finally {
 			FileUtils.Delete(caseProbe, FileUtils.RETRY);
@@ -333,23 +332,23 @@ public class FileRepository : Repository {
 		if (ignoreCase) {
 			cfg.SetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_IGNORECASE, true);
 		}
-		if (SystemReader.GetInstance().IsMacOS()) {
+		if (SystemReader.GetInstance().IsMacOS) {
 			cfg.SetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PRECOMPOSEUNICODE, true);
 		}
 		if (!bare) {
-			File workTree = GetWorkTree();
-			if (!GetDirectory().GetParentFile().Equals(workTree)) {
+			File workTree = WorkTree;
+			if (!Directory.GetParentFile().Equals(workTree)) {
 				string workTreePath;
 				string gitDirPath;
 				if (relativePaths) {
-					File canonGitDir = GetDirectory().GetCanonicalFile();
-					File canonWorkTree = GetWorkTree().GetCanonicalFile();
+					File canonGitDir = Directory.GetCanonicalFile();
+					File canonWorkTree = WorkTree.GetCanonicalFile();
 					workTreePath = GetRelativeDir(canonGitDir, canonWorkTree);
 					gitDirPath = GetRelativeDir(canonWorkTree, canonGitDir);
 				}
 				else {
-					workTreePath = GetWorkTree().GetAbsolutePath();
-					gitDirPath = GetDirectory().GetAbsolutePath();
+					workTreePath = WorkTree.GetAbsolutePath();
+					gitDirPath = Directory.GetAbsolutePath();
 				}
 				cfg.SetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_WORKTREE, workTreePath);
 				LockFile dotGitLockFile = new LockFile(new File(workTree, Constants.DOT_GIT));
@@ -372,30 +371,26 @@ public class FileRepository : Repository {
 	 *
 	 * @return the directory containing the objects owned by this repository.
 	 */
-	public virtual File GetObjectsDirectory() {
-		return objectDatabase.GetDirectory();
-	}
+	public virtual File ObjectsDirectory => objectDatabase.Directory;
 
-	public override ObjectDirectory GetObjectDatabase() {
-		return objectDatabase;
-	}
+	public override ObjectDirectory ObjectDatabase => objectDatabase;
 
-	public override RefDatabase GetRefDatabase() {
-		return refs;
-	}
+	public override global::NGit.RefDatabase RefDatabase => refs;
 
-	public override string GetIdentifier() {
-		File directory = GetDirectory();
-		if (directory != null) {
-			return directory.GetPath();
+	public override string Identifier {
+		get {
+			File directory = Directory;
+			if (directory != null) {
+				return directory.GetPath();
+			}
+			throw new System.InvalidOperationException();
 		}
-		throw new System.InvalidOperationException();
 	}
 
 	public override FileBasedConfig GetConfig() {
 		try {
-			SystemReader.GetInstance().GetUserConfig();
-			if (repoConfig.IsOutdated()) {
+			_ = SystemReader.GetInstance().UserConfig;
+			if (repoConfig.IsOutdated) {
 				LoadRepoConfig();
 			}
 		}
@@ -408,55 +403,56 @@ public class FileRepository : Repository {
 		return repoConfig;
 	}
 
-	public override string GetGitwebDescription() {
-		string d;
-		try {
-			d = RawParseUtils.Decode(IO.ReadFully(DescriptionFile()));
-		}
-		catch (System.IO.FileNotFoundException err) {
-			return null;
-		}
-		if (d != null) {
-			d = d.TrimAscii();
-			if (d.IsEmpty() || UNNAMED.Equals(d)) {
+	public override string GitwebDescription {
+		get {
+			string d;
+			try {
+				d = RawParseUtils.Decode(IO.ReadFully(DescriptionFile()));
+			}
+			catch (System.IO.FileNotFoundException err) {
 				return null;
 			}
-		}
-		return d;
-	}
-
-	public override void SetGitwebDescription(string description) {
-		string old = GetGitwebDescription();
-		if (Objects.Equals(old, description)) {
-			return;
-		}
-		File path = DescriptionFile();
-		LockFile @lock = new LockFile(path);
-		if (!@lock.Lock()) {
-			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().lockError, path.GetAbsolutePath()));
-		}
-		try {
-			string d = description;
 			if (d != null) {
 				d = d.TrimAscii();
-				if (!d.IsEmpty()) {
-					d += '\n';
+				if (d.IsEmpty() || UNNAMED.Equals(d)) {
+					return null;
 				}
 			}
-			else {
-				d = "";
-				//$NON-NLS-1$
-			}
-			@lock.Write(Constants.Encode(d));
-			@lock.Commit();
+			return d;
 		}
-		finally {
-			@lock.Unlock();
+		set {
+			string old = GitwebDescription;
+			if (Objects.Equals(old, value)) {
+				return;
+			}
+			File path = DescriptionFile();
+			LockFile @lock = new LockFile(path);
+			if (!@lock.Lock()) {
+				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().lockError, path.GetAbsolutePath()));
+			}
+			try {
+				string d = value;
+				if (d != null) {
+					d = d.TrimAscii();
+					if (!d.IsEmpty()) {
+						d += '\n';
+					}
+				}
+				else {
+					d = "";
+					//$NON-NLS-1$
+				}
+				@lock.Write(Constants.Encode(d));
+				@lock.Commit();
+			}
+			finally {
+				@lock.Unlock();
+			}
 		}
 	}
 
 	private File DescriptionFile() {
-		return new File(GetDirectory(), "description");
+		return new File(Directory, "description");
 		//$NON-NLS-1$
 	}
 
@@ -499,12 +495,12 @@ public class FileRepository : Repository {
 			if (d is ObjectDirectory.AlternateRepository && !skips.Contains(d.GetId())) {
 				FileRepository repo;
 				repo = ((ObjectDirectory.AlternateRepository)d).repository;
-				foreach (Ref @ref in repo.GetRefDatabase().GetRefs()) {
-					if (@ref.GetObjectId() != null) {
-						r.Add(@ref.GetObjectId());
+				foreach (Ref @ref in repo.RefDatabase.GetRefs()) {
+					if (@ref.ObjectId != null) {
+						r.Add(@ref.ObjectId);
 					}
-					if (@ref.GetPeeledObjectId() != null) {
-						r.Add(@ref.GetPeeledObjectId());
+					if (@ref.PeeledObjectId != null) {
+						r.Add(@ref.PeeledObjectId);
 					}
 				}
 				r.AddAll(repo.GetAdditionalHaves(skips));
@@ -527,17 +523,17 @@ public class FileRepository : Repository {
 	}
 
 	public override void ScanForRepoChanges() {
-		GetRefDatabase().GetRefs();
+		RefDatabase.GetRefs();
 		// This will look for changes to refs
 		DetectIndexChanges();
 	}
 
 	/* Detect index changes. */
 	private void DetectIndexChanges() {
-		if (IsBare()) {
+		if (IsBare) {
 			return;
 		}
-		File indexFile = GetIndexFile();
+		File indexFile = IndexFile;
 		lock (snapshotLock) {
 			if (snapshot == null) {
 				snapshot = FileSnapshot.Save(indexFile);
@@ -552,7 +548,7 @@ public class FileRepository : Repository {
 
 	public override void NotifyIndexChanged(bool @internal) {
 		lock (snapshotLock) {
-			snapshot = FileSnapshot.Save(GetIndexFile());
+			snapshot = FileSnapshot.Save(IndexFile);
 		}
 		FireEvent<IndexChangedListener>(new IndexChangedEvent(@internal));
 	}
@@ -580,22 +576,26 @@ public class FileRepository : Repository {
 		 *            {@link Repository} that will provide the attribute nodes.
 		 */
 		protected internal AttributesNodeProviderImpl(Repository repo) {
-			infoAttributesNode = new InfoAttributesNode(repo);
-			globalAttributesNode = new GlobalAttributesNode(repo);
+			infoAttributesNode = new global::NGit.Internal.Storage.File.InfoAttributesNode(repo);
+			globalAttributesNode = new global::NGit.Internal.Storage.File.GlobalAttributesNode(repo);
 		}
 
-		public virtual AttributesNode GetInfoAttributesNode() {
-			if (infoAttributesNode is InfoAttributesNode) {
-				infoAttributesNode = ((InfoAttributesNode)infoAttributesNode).Load();
+		public virtual AttributesNode InfoAttributesNode {
+			get {
+				if (infoAttributesNode is global::NGit.Internal.Storage.File.InfoAttributesNode) {
+					infoAttributesNode = ((global::NGit.Internal.Storage.File.InfoAttributesNode)infoAttributesNode).Load();
+				}
+				return infoAttributesNode;
 			}
-			return infoAttributesNode;
 		}
 
-		public virtual AttributesNode GetGlobalAttributesNode() {
-			if (globalAttributesNode is GlobalAttributesNode) {
-				globalAttributesNode = ((GlobalAttributesNode)globalAttributesNode).Load();
+		public virtual AttributesNode GlobalAttributesNode {
+			get {
+				if (globalAttributesNode is global::NGit.Internal.Storage.File.GlobalAttributesNode) {
+					globalAttributesNode = ((global::NGit.Internal.Storage.File.GlobalAttributesNode)globalAttributesNode).Load();
+				}
+				return globalAttributesNode;
 			}
-			return globalAttributesNode;
 		}
 
 		internal static void LoadRulesFromFile(AttributesNode r, File attrs) {
@@ -647,7 +647,7 @@ public class FileRepository : Repository {
 	 *             on IO problem
 	 */
 	internal virtual void ConvertToPackedRefs(bool writeLogs, bool backup) {
-		File commonDirectory = GetCommonDirectory();
+		File commonDirectory = CommonDirectory;
 		List<Ref> all = FileReftableDatabase.GetRefsForConversion(refs);
 		File packedRefs = new File(commonDirectory, Constants.PACKED_REFS);
 		if (packedRefs.Exists()) {
@@ -676,18 +676,18 @@ public class FileRepository : Repository {
 		List<Ref> symrefs = new ArrayList<Ref>();
 		BatchRefUpdate bru = refs.NewBatchUpdate();
 		foreach (Ref r in all) {
-			if (r.IsSymbolic()) {
+			if (r.IsSymbolic) {
 				symrefs.Add(r);
 			}
 			else {
-				bru.AddCommand(new ReceiveCommand(ObjectId.ZeroId(), r.GetObjectId(), r.GetName()));
+				bru.AddCommand(new ReceiveCommand(ObjectId.ZeroId(), r.ObjectId, r.Name));
 			}
 			if (writeLogs) {
 				ReflogReader reflogReader = oldDb.GetReflogReader(r);
 				List<ReflogEntry> logs = reflogReader.GetReverseEntries();
 				Collections.Reverse(logs);
 				foreach (ReflogEntry e in logs) {
-					logWriter.Log(r.GetName(), e);
+					logWriter.Log(r.Name, e);
 				}
 			}
 		}
@@ -697,9 +697,9 @@ public class FileRepository : Repository {
 		}
 		oldDb.Close();
 		List<string> failed = new ArrayList<string>();
-		foreach (ReceiveCommand cmd in bru.GetCommands()) {
+		foreach (ReceiveCommand cmd in bru.Commands) {
 			if (cmd.GetResult() != ReceiveCommand.Result.OK) {
-				failed.Add(cmd.GetRefName() + ": " + cmd.GetResult());
+				failed.Add(cmd.RefName + ": " + cmd.GetResult());
 				//$NON-NLS-1$
 			}
 		}
@@ -708,12 +708,12 @@ public class FileRepository : Repository {
 			//$NON-NLS-1$
 		}
 		foreach (Ref s in symrefs) {
-			RefUpdate up = refs.NewUpdate(s.GetName(), false);
+			RefUpdate up = refs.NewUpdate(s.Name, false);
 			up.DisableRefLog();
-			up.SetForceUpdate(true);
-			RefUpdate.Result res = up.Link(s.GetTarget().GetName());
+			up.IsForceUpdate = true;
+			RefUpdate.Result res = up.Link(s.Target.Name);
 			if (res != RefUpdate.Result.NEW && res != RefUpdate.Result.NO_CHANGE) {
-				throw new System.IO.IOException(Strings.Format("ref %s: %s", s.GetName(), res));
+				throw new System.IO.IOException(Strings.Format("ref %s: %s", s.Name, res));
 				//$NON-NLS-1$
 			}
 		}
@@ -744,8 +744,8 @@ public class FileRepository : Repository {
 	 *             on IO problem
 	 */
 	internal virtual void ConvertToReftable(bool writeLogs, bool backup) {
-		File commonDirectory = GetCommonDirectory();
-		File directory = GetDirectory();
+		File commonDirectory = CommonDirectory;
+		File directory = Directory;
 		File reftableDir = new File(commonDirectory, Constants.REFTABLE);
 		File headFile = new File(directory, Constants.HEAD);
 		if (reftableDir.Exists() && FileUtils.HasFiles(reftableDir.ToPath())) {
@@ -757,7 +757,7 @@ public class FileRepository : Repository {
 		// non-atomic: remove old data.
 		File packedRefs = new File(commonDirectory, Constants.PACKED_REFS);
 		File logsDir = new File(commonDirectory, Constants.LOGS);
-		List<string> additional = GetRefDatabase().GetAdditionalRefs().Stream().Map<string>(new FunctionLambda<Ref, string>((a0_) => a0_.GetName())).Collect<List<string>, object>(Collectors.ToList<string>());
+		List<string> additional = RefDatabase.GetAdditionalRefs().Stream().Map<string>(new FunctionLambda<Ref, string>((a0_) => a0_.Name)).Collect<List<string>, object>(Collectors.ToList<string>());
 		additional.Add(Constants.HEAD);
 		if (backup) {
 			FileUtils.Rename(refsFile, new File(commonDirectory, "refs.old"));
@@ -797,9 +797,9 @@ public class FileRepository : Repository {
 	 *             on IO problem
 	 */
 	private void CreateReftableCompatLayout() {
-		File commonDirectory = GetCommonDirectory();
+		File commonDirectory = CommonDirectory;
 		File refsFile = new File(commonDirectory, "refs");
-		File headFile = new File(GetDirectory(), Constants.HEAD);
+		File headFile = new File(Directory, Constants.HEAD);
 		FileUtils.Mkdir(refsFile, true);
 		// By putting in a dummy HEAD, old versions of Git still detect a repo
 		// (that they can't read).

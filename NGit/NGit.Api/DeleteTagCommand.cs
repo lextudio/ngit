@@ -14,7 +14,6 @@ using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
-using Repository = NGit.Repository;
 
 /*
  * Used to delete one or several tags.
@@ -34,7 +33,7 @@ public class DeleteTagCommand : GitCommand<List<string>> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal DeleteTagCommand(Repository repo) : base(repo) {
+	protected internal DeleteTagCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	public override List<string> Call() {
@@ -53,9 +52,9 @@ public class DeleteTagCommand : GitCommand<List<string>> {
 				if (currentRef == null) {
 					continue;
 				}
-				string fullName = currentRef.GetName();
+				string fullName = currentRef.Name;
 				RefUpdate update = repo.UpdateRef(fullName);
-				update.SetForceUpdate(true);
+				update.IsForceUpdate = true;
 				RefUpdate.Result deleteResult = update.Delete();
 				bool ok = true;
 				switch (deleteResult.Ordinal()) {

@@ -10,7 +10,6 @@
 namespace NGit.Hooks;
 
 using Sharpen;
-using Repository = NGit.Repository;
 
 /*
  * The <code>commit-msg</code> hook implementation. This hook is run before the
@@ -44,7 +43,7 @@ public class CommitMsgHook : GitHook<string> {
 	 *            The output stream the hook must use. {@code null} is allowed,
 	 *            in which case the hook will use {@code System.out}.
 	 */
-	protected internal CommitMsgHook(Repository repo, PrintStream outputStream) : base(repo, outputStream) {
+	protected internal CommitMsgHook(global::NGit.Repository repo, PrintStream outputStream) : base(repo, outputStream) {
 	}
 
 	/*
@@ -60,7 +59,7 @@ public class CommitMsgHook : GitHook<string> {
 	 *            in which case the hook will use {@code System.err}.
 	 * @since 5.6
 	 */
-	protected internal CommitMsgHook(Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
+	protected internal CommitMsgHook(global::NGit.Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
 	}
 
 	public override string Call() {
@@ -68,9 +67,9 @@ public class CommitMsgHook : GitHook<string> {
 			throw new System.InvalidOperationException();
 		}
 		if (CanRun()) {
-			GetRepository().WriteCommitEditMsg(commitMessage);
+			Repository.WriteCommitEditMsg(commitMessage);
 			DoRun();
-			commitMessage = GetRepository().ReadCommitEditMsg();
+			commitMessage = Repository.ReadCommitEditMsg();
 		}
 		return commitMessage;
 	}
@@ -81,12 +80,10 @@ public class CommitMsgHook : GitHook<string> {
 	 *         commit message is also not null.
 	 */
 	private bool CanRun() {
-		return GetCommitEditMessageFilePath() != null && commitMessage != null;
+		return CommitEditMessageFilePath != null && commitMessage != null;
 	}
 
-	public override string GetHookName() {
-		return NAME;
-	}
+	public override string HookName => NAME;
 
 	/*
 	 * {@inheritDoc}
@@ -95,18 +92,14 @@ public class CommitMsgHook : GitHook<string> {
 	 * the current commit-msg, relative to the repository's work tree, or
 	 * absolute if the file is outside the work tree.
 	 */
-	protected internal override string[] GetParameters() {
-		return new string[] { GetCommitEditMessageFilePath() };
-	}
+	protected internal override string[] Parameters => new string[] { CommitEditMessageFilePath };
 
 	/*
 	 * @return The path to the commit edit message file relative to the
 	 *         repository's work tree (absolute if outside of it), or null if
 	 *         the repository is bare.
 	 */
-	private string GetCommitEditMessageFilePath() {
-		return GitHook.GetCommitEditMessageFilePath(GetRepository());
-	}
+	private string CommitEditMessageFilePath => GitHook.GetCommitEditMessageFilePath(Repository);
 
 	/*
 	 * It is mandatory to call this method with a non-null value before actually

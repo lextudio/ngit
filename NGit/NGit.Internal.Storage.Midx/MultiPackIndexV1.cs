@@ -41,9 +41,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		this.checksum = checksum;
 	}
 
-	public virtual string[] GetPackNames() {
-		return packNames;
-	}
+	public virtual string[] PackNames => packNames;
 
 	public virtual bool HasObject(AnyObjectId oid) {
 		return idx.FindMultiPackIndexPosition(oid) != -1;
@@ -73,21 +71,19 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		return offsets.GetOffset(position);
 	}
 
-	public virtual int GetObjectCount() {
-		return idx.GetObjectCount();
-	}
+	public virtual int ObjectCount => idx.ObjectCount;
 
 	public virtual void Resolve(Set<ObjectId> matches, AbbreviatedObjectId id, int matchLimit) {
 		idx.Resolve(matches, id, matchLimit);
 	}
 
-	public virtual byte[] GetChecksum() {
-		return checksum;
-	}
+	public virtual byte[] Checksum => checksum;
 
-	public virtual long GetMemorySize() {
-		int packNamesSize = Arrays.Stream<string>(packNames).MapToInt(new ToIntFunctionLambda<string>((s) => s.GetBytes(StandardCharsets.UTF_8).Length)).Sum();
-		return packNamesSize + ridx.GetMemorySize() + idx.GetMemorySize() + offsets.GetMemorySize() + checksum.Length;
+	public virtual long MemorySize {
+		get {
+			int packNamesSize = Arrays.Stream<string>(packNames).MapToInt(new ToIntFunctionLambda<string>((s) => s.GetBytes(StandardCharsets.UTF_8).Length)).Sum();
+			return packNamesSize + ridx.MemorySize + idx.MemorySize + offsets.MemorySize + checksum.Length;
+		}
 	}
 
 	public override string ToString() {
@@ -159,9 +155,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 			result.SetValues(GetPackId(position), GetOffset(position));
 		}
 
-		internal virtual long GetMemorySize() {
-			return (long)MultiPackIndexV1.ByteArrayLengh(offsets) + MultiPackIndexV1.ByteArrayLengh(largeOffsets);
-		}
+		internal virtual long MemorySize => (long)MultiPackIndexV1.ByteArrayLengh(offsets) + MultiPackIndexV1.ByteArrayLengh(largeOffsets);
 	}
 
 	internal static readonly byte[] EMPTY_BUCKET = new byte[0];
@@ -218,7 +212,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		 *         found.
 		 */
 		internal virtual int FindMultiPackIndexPosition(AnyObjectId id) {
-			int levelOne = id.GetFirstByte();
+			int levelOne = id.FirstByte;
 			int bucketStart = levelOne == 0 ? 0 : fanoutTable[levelOne - 1];
 			int count = fanoutTable[levelOne] - bucketStart;
 			byte[] bucket = oidBuckets[levelOne];
@@ -241,7 +235,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		}
 
 		internal int FindBucket(int midxPosition) {
-			if (midxPosition < 0 || midxPosition >= GetObjectCount()) {
+			if (midxPosition < 0 || midxPosition >= ObjectCount) {
 				throw new System.IndexOutOfRangeException(Throwables.TextOf(midxPosition));
 			}
 			int low = 0;
@@ -268,10 +262,10 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 			if (matches.Size() >= matchLimit) {
 				return;
 			}
-			if (GetObjectCount() == 0) {
+			if (ObjectCount == 0) {
 				return;
 			}
-			int levelOne = id.GetFirstByte();
+			int levelOne = id.FirstByte;
 			int bucketStart = levelOne == 0 ? 0 : fanoutTable[levelOne - 1];
 			int count = fanoutTable[levelOne] - bucketStart;
 			if (count == 0) {
@@ -311,17 +305,17 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 			}
 		}
 
-		internal virtual long GetMemorySize() {
-			long oidBytes = 0;
-			foreach (byte[] bucket in oidBuckets) {
-				oidBytes += MultiPackIndexV1.ByteArrayLengh(bucket);
+		internal virtual long MemorySize {
+			get {
+				long oidBytes = 0;
+				foreach (byte[] bucket in oidBuckets) {
+					oidBytes += MultiPackIndexV1.ByteArrayLengh(bucket);
+				}
+				return 4L + oidBytes + (FANOUT * 4L);
 			}
-			return 4L + oidBytes + (FANOUT * 4L);
 		}
 
-		internal virtual int GetObjectCount() {
-			return fanoutTable[FANOUT - 1];
-		}
+		internal virtual int ObjectCount => fanoutTable[FANOUT - 1];
 
 		internal virtual void ReadOidAt(int position, MutableObjectId output) {
 			int b = FindBucket(position);
@@ -352,7 +346,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		}
 
 		public virtual bool HasNext() {
-			return position < midx.idx.GetObjectCount();
+			return position < midx.idx.ObjectCount;
 		}
 
 		public virtual MultiPackIndex.MutableEntry Next() {
@@ -367,9 +361,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 			return entry;
 		}
 
-		public virtual List<string> GetPackNames() {
-			return Arrays.AsList<string>(midx.GetPackNames());
-		}
+		public virtual List<string> PackNames => Arrays.AsList<string>(midx.PackNames);
 
 		public virtual void Reset() {
 			position = 0;
@@ -405,8 +397,8 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 			 * below) to contain an object from that pack. - The number of bits
 			 * whose objects are selected from that pack.
 			 */
-			int packStartBit = NB.DecodeInt32(bitmappedPackfiles, po.GetPackId() * 8);
-			int packBitLength = NB.DecodeInt32(bitmappedPackfiles, (po.GetPackId() * 8) + 4);
+			int packStartBit = NB.DecodeInt32(bitmappedPackfiles, po.PackId * 8);
+			int packBitLength = NB.DecodeInt32(bitmappedPackfiles, (po.PackId * 8) + 4);
 			return BinarySearch(packStartBit, packStartBit + packBitLength, po);
 		}
 
@@ -440,9 +432,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 			return oids.GetObjectAt(midxPosition);
 		}
 
-		public virtual long GetMemorySize() {
-			return (long)MultiPackIndexV1.ByteArrayLengh(bitmapPackOrder) + MultiPackIndexV1.ByteArrayLengh(bitmappedPackfiles);
-		}
+		public virtual long MemorySize => (long)MultiPackIndexV1.ByteArrayLengh(bitmapPackOrder) + MultiPackIndexV1.ByteArrayLengh(bitmappedPackfiles);
 	}
 
 	global::Sharpen.Iterator<MultiPackIndex.MutableEntry> Iterable<MultiPackIndex.MutableEntry>.Iterator() {

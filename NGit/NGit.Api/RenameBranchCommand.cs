@@ -24,7 +24,6 @@ using RefAlreadyExistsException = NGit.Api.Errors.RefAlreadyExistsException;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using RefRename = NGit.RefRename;
 using RefUpdate = NGit.RefUpdate;
-using Repository = NGit.Repository;
 using StoredConfig = NGit.StoredConfig;
 
 /*
@@ -47,7 +46,7 @@ public class RenameBranchCommand : GitCommand<Ref> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal RenameBranchCommand(Repository repo) : base(repo) {
+	protected internal RenameBranchCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	public override Ref Call() {
@@ -72,7 +71,7 @@ public class RenameBranchCommand : GitCommand<Ref> {
 					@ref = repo.ExactRef(Constants.R_HEADS + oldName);
 					Ref ref2 = repo.ExactRef(Constants.R_REMOTES + oldName);
 					if (@ref != null && ref2 != null) {
-						throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().renameBranchFailedAmbiguous, oldName, @ref.GetName(), ref2.GetName()));
+						throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().renameBranchFailedAmbiguous, oldName, @ref.Name, ref2.Name));
 					}
 					else if (@ref == null) {
 						if (ref2 != null) {
@@ -83,10 +82,10 @@ public class RenameBranchCommand : GitCommand<Ref> {
 						}
 					}
 				}
-				fullOldName = @ref.GetName();
+				fullOldName = @ref.Name;
 			}
 			else {
-				fullOldName = repo.GetFullBranch();
+				fullOldName = repo.FullBranch;
 				if (fullOldName == null) {
 					throw new NoHeadException(JGitText.Get().invalidRepositoryStateNoHead);
 				}
@@ -103,7 +102,7 @@ public class RenameBranchCommand : GitCommand<Ref> {
 			else {
 				throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().renameBranchFailedNotABranch, fullOldName));
 			}
-			if (!Repository.IsValidRefName(fullNewName)) {
+			if (!global::NGit.Repository.IsValidRefName(fullNewName)) {
 				throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().branchNameInvalid, fullNewName));
 			}
 			if (repo.ExactRef(fullNewName) != null) {

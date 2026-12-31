@@ -49,9 +49,7 @@ public interface CommitGraph {
 			return null;
 		}
 
-		public long GetCommitCnt() {
-			return 0;
-		}
+		public long CommitCnt => 0;
 	}
 
 	/* Empty {@link CommitGraph} with no results. */
@@ -110,7 +108,7 @@ public interface CommitGraph {
 	 *
 	 * @return number of commits in this commit-graph.
 	 */
-	long GetCommitCnt();
+	long CommitCnt { get; }
 
 	/*
 	 * Metadata of a commit in commit data chunk.
@@ -121,7 +119,7 @@ public interface CommitGraph {
 		 *
 		 * @return tree of this commit.
 		 */
-		ObjectId GetTree();
+		ObjectId Tree { get; }
 
 		/*
 		 * Obtain an array of all parents.
@@ -132,14 +130,14 @@ public interface CommitGraph {
 		 *
 		 * @return the array of parents.
 		 */
-		int[] GetParents();
+		int[] Parents { get; }
 
 		/*
 		 * Time from the "committer" line.
 		 *
 		 * @return the commit time in seconds since EPOCH.
 		 */
-		long GetCommitTime();
+		long CommitTime { get; }
 
 		/*
 		 * Get the generation number (the distance from the root) of the commit.
@@ -148,6 +146,6 @@ public interface CommitGraph {
 		 *         {@link org.eclipse.jgit.lib.Constants#COMMIT_GENERATION_NOT_COMPUTED}
 		 *         if the writer didn't calculate it.
 		 */
-		int GetGeneration();
+		int Generation { get; }
 	}
 }

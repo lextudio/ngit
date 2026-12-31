@@ -84,18 +84,18 @@ public sealed class DfsBlockCache {
 	private readonly int[] cacheHotLimits = new int[PackExt.Values().Length];
 
 	private DfsBlockCache(DfsBlockCacheConfig cfg) {
-		maxBytes = cfg.GetBlockLimit();
-		blockSize = cfg.GetBlockSize();
-		double streamRatio = cfg.GetStreamRatio();
+		maxBytes = cfg.BlockLimit;
+		blockSize = cfg.BlockSize;
+		double streamRatio = cfg.StreamRatio;
 		maxStreamThroughCache = (long)(maxBytes * streamRatio);
-		if (!cfg.GetPackExtCacheConfigurations().IsEmpty()) {
+		if (!cfg.PackExtCacheConfigurations.IsEmpty()) {
 			dfsBlockCacheTable = PackExtBlockCacheTable.FromBlockCacheConfigs(cfg);
 		}
 		else {
 			dfsBlockCacheTable = new ClockBlockCacheTable(cfg);
 		}
 		for (int i = 0; i < PackExt.Values().Length; ++i) {
-			int? limit = cfg.GetCacheHotMap().Get(PackExt.Values()[i]);
+			int? limit = cfg.CacheHotMap.Get(PackExt.Values()[i]);
 			if (limit != null && limit.IntValue() > 0) {
 				cacheHotLimits[i] = limit.IntValue();
 			}
@@ -114,18 +114,14 @@ public sealed class DfsBlockCache {
 	 *
 	 * @return total number of bytes in the cache, per pack file extension.
 	 */
-	public long[] GetCurrentSize() {
-		return GetAggregatedBlockCacheStats().GetCurrentSize();
-	}
+	public long[] CurrentSize => AggregatedBlockCacheStats.CurrentSize;
 
 	/*
 	 * Get 0..100, defining how full the cache is.
 	 *
 	 * @return 0..100, defining how full the cache is.
 	 */
-	public long GetFillPercentage() {
-		return LongStream.Of(GetCurrentSize()).Sum() * 100 / maxBytes;
-	}
+	public long FillPercentage => LongStream.Of(CurrentSize).Sum() * 100 / maxBytes;
 
 	/*
 	 * Get number of requests for items in the cache, per pack file extension.
@@ -133,9 +129,7 @@ public sealed class DfsBlockCache {
 	 * @return number of requests for items in the cache, per pack file
 	 *         extension.
 	 */
-	public long[] GetHitCount() {
-		return GetAggregatedBlockCacheStats().GetHitCount();
-	}
+	public long[] HitCount => AggregatedBlockCacheStats.HitCount;
 
 	/*
 	 * Get number of requests for items not in the cache, per pack file
@@ -144,27 +138,21 @@ public sealed class DfsBlockCache {
 	 * @return number of requests for items not in the cache, per pack file
 	 *         extension.
 	 */
-	public long[] GetMissCount() {
-		return GetAggregatedBlockCacheStats().GetMissCount();
-	}
+	public long[] MissCount => AggregatedBlockCacheStats.MissCount;
 
 	/*
 	 * Get total number of requests (hit + miss), per pack file extension.
 	 *
 	 * @return total number of requests (hit + miss), per pack file extension.
 	 */
-	public long[] GetTotalRequestCount() {
-		return GetAggregatedBlockCacheStats().GetTotalRequestCount();
-	}
+	public long[] TotalRequestCount => AggregatedBlockCacheStats.TotalRequestCount;
 
 	/*
 	 * Get hit ratios
 	 *
 	 * @return hit ratios
 	 */
-	public long[] GetHitRatio() {
-		return GetAggregatedBlockCacheStats().GetHitRatio();
-	}
+	public long[] HitRatio => AggregatedBlockCacheStats.HitRatio;
 
 	/*
 	 * Get number of evictions performed due to cache being full, per pack file
@@ -173,9 +161,7 @@ public sealed class DfsBlockCache {
 	 * @return number of evictions performed due to cache being full, per pack
 	 *         file extension.
 	 */
-	public long[] GetEvictions() {
-		return GetAggregatedBlockCacheStats().GetEvictions();
-	}
+	public long[] Evictions => AggregatedBlockCacheStats.Evictions;
 
 	/*
 	 * Get the list of {@link BlockCacheStats} for all underlying caches.
@@ -184,9 +170,7 @@ public sealed class DfsBlockCache {
 	 *
 	 * @return the list of {@link BlockCacheStats} for all underlying caches.
 	 */
-	public List<DfsBlockCacheTable.BlockCacheStats> GetAllBlockCacheStats() {
-		return dfsBlockCacheTable.GetBlockCacheStats();
-	}
+	public List<DfsBlockCacheTable.BlockCacheStats> AllBlockCacheStats => dfsBlockCacheTable.GetBlockCacheStats();
 
 	/*
 	 * Quickly check if the cache contains block 0 of the given stream.
@@ -203,9 +187,7 @@ public sealed class DfsBlockCache {
 		return dfsBlockCacheTable.HasBlock0(key);
 	}
 
-	internal int GetBlockSize() {
-		return blockSize;
-	}
+	internal int BlockSize => blockSize;
 
 	/*
 	 * Look up a cached object, creating and loading it if it doesn't exist.
@@ -263,9 +245,7 @@ public sealed class DfsBlockCache {
 		return dfsBlockCacheTable.Get<T>(key, position);
 	}
 
-	private DfsBlockCacheTable.BlockCacheStats GetAggregatedBlockCacheStats() {
-		return AggregatedBlockCacheStats.FromStatsList(dfsBlockCacheTable.GetBlockCacheStats());
-	}
+	private DfsBlockCacheTable.BlockCacheStats AggregatedBlockCacheStats => global::NGit.Internal.Storage.Dfs.AggregatedBlockCacheStats.FromStatsList(dfsBlockCacheTable.GetBlockCacheStats());
 
 	public class AnyRef {
 		internal readonly DfsStreamKey key;
@@ -311,13 +291,9 @@ public sealed class DfsBlockCache {
 			hotCount = JavaMath.Max(0, hotCount - 1);
 		}
 
-		internal virtual bool IsHot() {
-			return hotCount > 0;
-		}
+		internal virtual bool IsHot => hotCount > 0;
 
-		internal virtual int GetTotalHitCount() {
-			return totalHitCount.Get();
-		}
+		internal virtual int TotalHitCount => totalHitCount.Get();
 	}
 
 	public sealed class Ref<T> : DfsBlockCache.AnyRef {

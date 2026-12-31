@@ -17,17 +17,14 @@ namespace NGit;
 using Sharpen;
 using AmbiguousObjectException = NGit.Errors.AmbiguousObjectException;
 using AttributesNodeProvider = NGit.Attributes.AttributesNodeProvider;
-using CheckoutLimits = NGit.Dircache.CheckoutLimits;
 using CorruptObjectException = NGit.Errors.CorruptObjectException;
 using DirCache = NGit.Dircache.DirCache;
-using FS = NGit.Util.FS;
 using FileUtils = NGit.Util.FileUtils;
 using IO = NGit.Util.IO;
 using IncorrectObjectTypeException = NGit.Errors.IncorrectObjectTypeException;
 using IndexChangedListener = NGit.Events.IndexChangedListener;
 using IndexChangedListenerLambda = NGit.Events.IndexChangedListenerLambda;
 using JGitText = NGit.Internal.JGitText;
-using ListenerList = NGit.Events.ListenerList;
 using NoWorkTreeException = NGit.Errors.NoWorkTreeException;
 using RawParseUtils = NGit.Util.RawParseUtils;
 using RefSpec = NGit.Transport.RefSpec;
@@ -59,7 +56,7 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 public abstract class Repository : AutoCloseable {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(Repository));
 
-	private static readonly ListenerList globalListeners = new ListenerList();
+	private static readonly global::NGit.Events.ListenerList globalListeners = new global::NGit.Events.ListenerList();
 
 	/*
 	 * Branch names containing slashes should not have a name component that is
@@ -74,7 +71,7 @@ public abstract class Repository : AutoCloseable {
 	 *
 	 * @return the global listener list observing all events in this JVM.
 	 */
-	public static ListenerList GetGlobalListenerList() {
+	public static global::NGit.Events.ListenerList GetGlobalListenerList() {
 		return globalListeners;
 	}
 
@@ -90,9 +87,9 @@ public abstract class Repository : AutoCloseable {
 	private readonly File gitCommonDir;
 
 	/* File abstraction used to resolve paths. */
-	private readonly FS fs;
+	private readonly global::NGit.Util.FS fs;
 
-	private readonly ListenerList myListeners = new ListenerList();
+	private readonly global::NGit.Events.ListenerList myListeners = new global::NGit.Events.ListenerList();
 
 	/* If not bare, the top level directory of the working files. */
 	private readonly File workTree;
@@ -111,12 +108,12 @@ public abstract class Repository : AutoCloseable {
 	 *            options to configure the repository.
 	 */
 	protected internal Repository(BaseRepositoryBuilder options) {
-		gitDir = options.GetGitDir();
-		gitCommonDir = options.GetGitCommonDir();
-		fs = options.GetFS();
-		workTree = options.GetWorkTree();
-		indexFile = options.GetIndexFile();
-		initialBranch = options.GetInitialBranch();
+		gitDir = options.GitDir;
+		gitCommonDir = options.GitCommonDir;
+		fs = options.FS;
+		workTree = options.WorkTree;
+		indexFile = options.IndexFile;
+		initialBranch = options.InitialBranch;
 	}
 
 	/*
@@ -124,9 +121,7 @@ public abstract class Repository : AutoCloseable {
 	 *
 	 * @return listeners observing only events on this repository.
 	 */
-	public virtual ListenerList GetListenerList() {
-		return myListeners;
-	}
+	public virtual global::NGit.Events.ListenerList ListenerList => myListeners;
 
 	/*
 	 * Fire an event to all registered listeners.
@@ -138,7 +133,7 @@ public abstract class Repository : AutoCloseable {
 	 *            the event to deliver.
 	 */
 	public virtual void FireEvent<T>(global::NGit.Events.RepositoryEvent<T> @event) where T : RepositoryListener {
-		@event.SetRepository(this);
+		@event.Repository = this;
 		myListeners.Dispatch<T>(@event);
 		globalListeners.Dispatch<T>(@event);
 	}
@@ -181,9 +176,7 @@ public abstract class Repository : AutoCloseable {
 	 * annotation would only cause compiler errors at places where the actual
 	 * directory can never be null.
 	 */
-	public virtual File GetDirectory() {
-		return gitDir;
-	}
+	public virtual File Directory => gitDir;
 
 	/*
 	 * Get repository identifier.
@@ -192,7 +185,7 @@ public abstract class Repository : AutoCloseable {
 	 *         within a given Git server.
 	 * @since 5.4
 	 */
-	public abstract string GetIdentifier();
+	public abstract string Identifier { get; }
 
 	/*
 	 * Get common dir.
@@ -200,16 +193,14 @@ public abstract class Repository : AutoCloseable {
 	 * @return $GIT_COMMON_DIR: local common metadata directory;
 	 * @since 7.0
 	 */
-	public virtual File GetCommonDirectory() {
-		return gitCommonDir;
-	}
+	public virtual File CommonDirectory => gitCommonDir;
 
 	/*
 	 * Get the object database which stores this repository's data.
 	 *
 	 * @return the object database which stores this repository's data.
 	 */
-	public abstract ObjectDatabase GetObjectDatabase();
+	public abstract global::NGit.ObjectDatabase ObjectDatabase { get; }
 
 	/*
 	 * Create a new inserter to create objects in {@link #getObjectDatabase()}.
@@ -217,7 +208,7 @@ public abstract class Repository : AutoCloseable {
 	 * @return a new inserter to create objects in {@link #getObjectDatabase()}.
 	 */
 	public virtual ObjectInserter NewObjectInserter() {
-		return GetObjectDatabase().NewInserter();
+		return ObjectDatabase.NewInserter();
 	}
 
 	/*
@@ -226,7 +217,7 @@ public abstract class Repository : AutoCloseable {
 	 * @return a new reader to read objects from {@link #getObjectDatabase()}.
 	 */
 	public virtual ObjectReader NewObjectReader() {
-		return GetObjectDatabase().NewReader();
+		return ObjectDatabase.NewReader();
 	}
 
 	/*
@@ -234,7 +225,7 @@ public abstract class Repository : AutoCloseable {
 	 *
 	 * @return the reference database which stores the reference namespace.
 	 */
-	public abstract RefDatabase GetRefDatabase();
+	public abstract global::NGit.RefDatabase RefDatabase { get; }
 
 	/*
 	 * Get the configuration of this repository.
@@ -267,9 +258,7 @@ public abstract class Repository : AutoCloseable {
 	 * annotation would only cause compiler errors at places where the actual
 	 * directory can never be null.
 	 */
-	public virtual FS GetFS() {
-		return fs;
-	}
+	public virtual global::NGit.Util.FS FS => fs;
 
 	/*
 	 * Open an object from this repository.
@@ -287,7 +276,7 @@ public abstract class Repository : AutoCloseable {
 	 *             the object store cannot be accessed.
 	 */
 	public virtual ObjectLoader Open(AnyObjectId objectId) {
-		return GetObjectDatabase().Open(objectId);
+		return ObjectDatabase.Open(objectId);
 	}
 
 	/*
@@ -314,7 +303,7 @@ public abstract class Repository : AutoCloseable {
 	 *             the object store cannot be accessed.
 	 */
 	public virtual ObjectLoader Open(AnyObjectId objectId, int typeHint) {
-		return GetObjectDatabase().Open(objectId, typeHint);
+		return ObjectDatabase.Open(objectId, typeHint);
 	}
 
 	/*
@@ -348,7 +337,7 @@ public abstract class Repository : AutoCloseable {
 	 *             to the base ref, as the symbolic ref could not be read.
 	 */
 	public virtual RefUpdate UpdateRef(string @ref, bool detach) {
-		return GetRefDatabase().NewUpdate(@ref, detach);
+		return RefDatabase.NewUpdate(@ref, detach);
 	}
 
 	/*
@@ -363,7 +352,7 @@ public abstract class Repository : AutoCloseable {
 	 *             the rename could not be performed.
 	 */
 	public virtual RefRename RenameRef(string fromRef, string toRef) {
-		return GetRefDatabase().NewRename(fromRef, toRef);
+		return RefDatabase.NewRename(fromRef, toRef);
 	}
 
 	/*
@@ -419,11 +408,11 @@ public abstract class Repository : AutoCloseable {
 	public virtual ObjectId Resolve(string revstr) {
 		using (RevWalk rw = new RevWalk(this))
 		{
-			rw.SetRetainBody(false);
+			rw.RetainBody = false;
 			object resolved = Resolve(rw, revstr);
 			if (resolved is string) {
 				Ref @ref = FindRef((string)resolved);
-				return @ref != null ? @ref.GetLeaf().GetObjectId() : null;
+				return @ref != null ? @ref.Leaf.ObjectId : null;
 			}
 			return (ObjectId)resolved;
 		}
@@ -447,7 +436,7 @@ public abstract class Repository : AutoCloseable {
 	public virtual string Simplify(string revstr) {
 		using (RevWalk rw = new RevWalk(this))
 		{
-			rw.SetRetainBody(true);
+			rw.RetainBody = true;
 			object resolved = Resolve(rw, revstr);
 			if (resolved != null) {
 				if (resolved is string) {
@@ -514,7 +503,7 @@ public abstract class Repository : AutoCloseable {
 						}
 						if (pnum != 0) {
 							RevCommit commit = (RevCommit)rev;
-							if (pnum > commit.GetParentCount()) {
+							if (pnum > commit.ParentCount) {
 								rev = null;
 							}
 							else {
@@ -566,7 +555,7 @@ public abstract class Repository : AutoCloseable {
 						rev = rw.Peel(rev);
 						if (rev is RevCommit) {
 							RevCommit commit = ((RevCommit)rev);
-							if (commit.GetParentCount() == 0) {
+							if (commit.ParentCount == 0) {
 								rev = null;
 							}
 							else {
@@ -583,7 +572,7 @@ public abstract class Repository : AutoCloseable {
 					rev = rw.Peel(rev);
 					if (rev is RevCommit) {
 						RevCommit commit = ((RevCommit)rev);
-						if (commit.GetParentCount() == 0) {
+						if (commit.ParentCount == 0) {
 							rev = null;
 						}
 						else {
@@ -640,7 +629,7 @@ public abstract class Repository : AutoCloseable {
 				}
 				while (dist > 0) {
 					RevCommit commit = (RevCommit)rev;
-					if (commit.GetParentCount() == 0) {
+					if (commit.ParentCount == 0) {
 						rev = null;
 						break;
 					}
@@ -687,10 +676,10 @@ public abstract class Repository : AutoCloseable {
 						if (@ref == null) {
 							return null;
 						}
-						if (@ref.IsSymbolic()) {
-							@ref = @ref.GetLeaf();
+						if (@ref.IsSymbolic) {
+							@ref = @ref.Leaf;
 						}
-						name = @ref.GetName();
+						name = @ref.Name;
 						RemoteConfig remoteConfig;
 						try {
 							remoteConfig = new RemoteConfig(GetConfig(), "origin");
@@ -701,12 +690,12 @@ public abstract class Repository : AutoCloseable {
 							rse.InitCause(e);
 							throw rse;
 						}
-						string remoteBranchName = GetConfig().GetString(ConfigConstants.CONFIG_BRANCH_SECTION, ShortenRefName(@ref.GetName()), ConfigConstants.CONFIG_KEY_MERGE);
-						List<RefSpec> fetchRefSpecs = remoteConfig.GetFetchRefSpecs();
+						string remoteBranchName = GetConfig().GetString(ConfigConstants.CONFIG_BRANCH_SECTION, ShortenRefName(@ref.Name), ConfigConstants.CONFIG_KEY_MERGE);
+						List<RefSpec> fetchRefSpecs = remoteConfig.FetchRefSpecs;
 						foreach (RefSpec refSpec in fetchRefSpecs) {
 							if (refSpec.MatchSource(remoteBranchName)) {
 								RefSpec expandFromSource = refSpec.ExpandFromSource(remoteBranchName);
-								name = expandFromSource.GetDestination();
+								name = expandFromSource.Destination;
 								break;
 							}
 						}
@@ -744,8 +733,8 @@ public abstract class Repository : AutoCloseable {
 						}
 						// @{n} means current branch, not HEAD@{1} unless
 						// detached
-						if (@ref.IsSymbolic()) {
-							@ref = @ref.GetLeaf();
+						if (@ref.IsSymbolic) {
+							@ref = @ref.Leaf;
 						}
 						rev = ResolveReflog(rw, @ref, time);
 					}
@@ -775,7 +764,7 @@ public abstract class Repository : AutoCloseable {
 					if (i == revChars.Length - 1) {
 						return tree.Copy();
 					}
-					TreeWalk tw = TreeWalk.ForPath(rw.GetObjectReader(), Strings.New(revChars, i + 1, revChars.Length - i - 1), tree);
+					TreeWalk tw = TreeWalk.ForPath(rw.ObjectReader, Strings.New(revChars, i + 1, revChars.Length - i - 1), tree);
 					return tw != null ? tw.GetObjectId(0) : null;
 				}
 			default:
@@ -828,9 +817,9 @@ public abstract class Repository : AutoCloseable {
 		}
 		if (IsValidRefName("x/" + revstr)) {
 			//$NON-NLS-1$
-			Ref r = GetRefDatabase().FindRef(revstr);
+			Ref r = RefDatabase.FindRef(revstr);
 			if (r != null) {
-				return r.GetObjectId();
+				return r.ObjectId;
 			}
 		}
 		if (AbbreviatedObjectId.IsId(revstr)) {
@@ -858,7 +847,7 @@ public abstract class Repository : AutoCloseable {
 			CheckoutEntry checkout = entry.ParseCheckout();
 			if (checkout != null) {
 				if (checkoutNo-- == 1) {
-					return checkout.GetFromBranch();
+					return checkout.FromBranch;
 				}
 			}
 		}
@@ -876,15 +865,15 @@ public abstract class Repository : AutoCloseable {
 			throw rse;
 		}
 		System.Diagnostics.Debug.Assert(number >= 0);
-		ReflogReader reader = GetReflogReader(@ref.GetName());
+		ReflogReader reader = GetReflogReader(@ref.Name);
 		if (reader == null) {
-			throw new RevisionSyntaxException(MessageFormat.Format(JGitText.Get().reflogEntryNotFound, Integer.ValueOf(number), @ref.GetName()));
+			throw new RevisionSyntaxException(MessageFormat.Format(JGitText.Get().reflogEntryNotFound, Integer.ValueOf(number), @ref.Name));
 		}
 		ReflogEntry entry = reader.GetReverseEntry(number);
 		if (entry == null) {
-			throw new RevisionSyntaxException(MessageFormat.Format(JGitText.Get().reflogEntryNotFound, Integer.ValueOf(number), @ref.GetName()));
+			throw new RevisionSyntaxException(MessageFormat.Format(JGitText.Get().reflogEntryNotFound, Integer.ValueOf(number), @ref.Name));
 		}
-		return rw.ParseCommit(entry.GetNewId());
+		return rw.ParseCommit(entry.NewId);
 	}
 
 	private ObjectId ResolveAbbreviation(string revstr) {
@@ -948,13 +937,13 @@ public abstract class Repository : AutoCloseable {
 	 * The default implementation closes the object and ref databases.
 	 */
 	protected internal virtual void DoClose() {
-		GetObjectDatabase().Close();
-		GetRefDatabase().Close();
+		ObjectDatabase.Close();
+		RefDatabase.Close();
 	}
 
 	public override string ToString() {
 		string desc;
-		File directory = GetDirectory();
+		File directory = Directory;
 		if (directory != null) {
 			desc = directory.GetPath();
 		}
@@ -984,19 +973,21 @@ public abstract class Repository : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public virtual string GetFullBranch() {
-		Ref head = ExactRef(Constants.HEAD);
-		if (head == null) {
+	public virtual string FullBranch {
+		get {
+			Ref head = ExactRef(Constants.HEAD);
+			if (head == null) {
+				return null;
+			}
+			if (head.IsSymbolic) {
+				return head.Target.Name;
+			}
+			ObjectId objectId = head.ObjectId;
+			if (objectId != null) {
+				return objectId.Name();
+			}
 			return null;
 		}
-		if (head.IsSymbolic()) {
-			return head.GetTarget().GetName();
-		}
-		ObjectId objectId = head.GetObjectId();
-		if (objectId != null) {
-			return objectId.Name();
-		}
-		return null;
 	}
 
 	/*
@@ -1012,12 +1003,14 @@ public abstract class Repository : AutoCloseable {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public virtual string GetBranch() {
-		string name = GetFullBranch();
-		if (name != null) {
-			return ShortenRefName(name);
+	public virtual string Branch {
+		get {
+			string name = FullBranch;
+			if (name != null) {
+				return ShortenRefName(name);
+			}
+			return null;
 		}
-		return null;
 	}
 
 	/*
@@ -1026,9 +1019,7 @@ public abstract class Repository : AutoCloseable {
 	 * @return the initial branch name of a new repository
 	 * @since 5.11
 	 */
-	protected internal virtual string GetInitialBranch() {
-		return initialBranch;
-	}
+	protected internal virtual string InitialBranch => initialBranch;
 
 	/*
 	 * Objects known to exist but not expressed by {@link #getAllRefs()}.
@@ -1059,7 +1050,7 @@ public abstract class Repository : AutoCloseable {
 	 * @since 4.2
 	 */
 	public Ref ExactRef(string name) {
-		return GetRefDatabase().ExactRef(name);
+		return RefDatabase.ExactRef(name);
 	}
 
 	/*
@@ -1075,7 +1066,7 @@ public abstract class Repository : AutoCloseable {
 	 * @since 4.2
 	 */
 	public Ref FindRef(string name) {
-		return GetRefDatabase().FindRef(name);
+		return RefDatabase.FindRef(name);
 	}
 
 	/*
@@ -1085,12 +1076,14 @@ public abstract class Repository : AutoCloseable {
 	 * @return mutable map of all known refs (heads, tags, remotes).
 	 * @deprecated use {@code getRefDatabase().getRefs()} instead.
 	 */
-	public virtual Map<string, Ref> GetAllRefs() {
-		try {
-			return GetRefDatabase().GetRefs(RefDatabase.ALL);
-		}
-		catch (System.IO.IOException e) {
-			throw new UncheckedIOException(e);
+	public virtual Map<string, Ref> AllRefs {
+		get {
+			try {
+				return RefDatabase.GetRefs(global::NGit.RefDatabase.ALL);
+			}
+			catch (System.IO.IOException e) {
+				throw new UncheckedIOException(e);
+			}
 		}
 	}
 
@@ -1102,12 +1095,14 @@ public abstract class Repository : AutoCloseable {
 	 *         ("refs/tags/v1.0").
 	 * @deprecated use {@code getRefDatabase().getRefsByPrefix(R_TAGS)} instead
 	 */
-	public virtual Map<string, Ref> GetTags() {
-		try {
-			return GetRefDatabase().GetRefs(Constants.R_TAGS);
-		}
-		catch (System.IO.IOException e) {
-			throw new UncheckedIOException(e);
+	public virtual Map<string, Ref> Tags {
+		get {
+			try {
+				return RefDatabase.GetRefs(Constants.R_TAGS);
+			}
+			catch (System.IO.IOException e) {
+				throw new UncheckedIOException(e);
+			}
 		}
 	}
 
@@ -1127,7 +1122,7 @@ public abstract class Repository : AutoCloseable {
 	 */
 	private Ref Peel(Ref @ref) {
 		try {
-			return GetRefDatabase().Peel(@ref);
+			return RefDatabase.Peel(@ref);
 		}
 		catch (System.IO.IOException e) {
 			// Historical accident; if the reference cannot be peeled due
@@ -1144,29 +1139,31 @@ public abstract class Repository : AutoCloseable {
 	 * @throws IOException
 	 *             if an IO error occurred
 	 */
-	public virtual Map<AnyObjectId, Set<Ref>> GetAllRefsByPeeledObjectId() {
-		List<Ref> allRefs = GetRefDatabase().GetRefs();
-		Map<AnyObjectId, Set<Ref>> ret = new HashMap<AnyObjectId, Set<Ref>>(allRefs.Size());
-		foreach (Ref @ref_each in allRefs) {
-			Ref @ref = @ref_each;
-			@ref = Peel(@ref);
-			AnyObjectId target = @ref.GetPeeledObjectId();
-			if (target == null) {
-				target = @ref.GetObjectId();
-			}
-			// We assume most Sets here are singletons
-			Set<Ref> oset = ret.Put(target, Collections.Singleton<Ref>(@ref));
-			if (oset != null) {
-				// that was not the case (rare)
-				if (oset.Size() == 1) {
-					// Was a read-only singleton, we must copy to a new Set
-					oset = new HashSet<Ref>(oset);
+	public virtual Map<AnyObjectId, Set<Ref>> AllRefsByPeeledObjectId {
+		get {
+			List<Ref> allRefs = RefDatabase.GetRefs();
+			Map<AnyObjectId, Set<Ref>> ret = new HashMap<AnyObjectId, Set<Ref>>(allRefs.Size());
+			foreach (Ref @ref_each in allRefs) {
+				Ref @ref = @ref_each;
+				@ref = Peel(@ref);
+				AnyObjectId target = @ref.PeeledObjectId;
+				if (target == null) {
+					target = @ref.ObjectId;
 				}
-				ret.Put(target, oset);
-				oset.Add(@ref);
+				// We assume most Sets here are singletons
+				Set<Ref> oset = ret.Put(target, Collections.Singleton<Ref>(@ref));
+				if (oset != null) {
+					// that was not the case (rare)
+					if (oset.Size() == 1) {
+						// Was a read-only singleton, we must copy to a new Set
+						oset = new HashSet<Ref>(oset);
+					}
+					ret.Put(target, oset);
+					oset.Add(@ref);
+				}
 			}
+			return ret;
 		}
-		return ret;
 	}
 
 	/*
@@ -1178,11 +1175,13 @@ public abstract class Repository : AutoCloseable {
 	 *             if this is bare, which implies it has no working directory.
 	 *             See {@link #isBare()}.
 	 */
-	public virtual File GetIndexFile() {
-		if (IsBare()) {
-			throw new NoWorkTreeException();
+	public virtual File IndexFile {
+		get {
+			if (IsBare) {
+				throw new NoWorkTreeException();
+			}
+			return indexFile;
 		}
-		return indexFile;
 	}
 
 	/*
@@ -1203,7 +1202,7 @@ public abstract class Repository : AutoCloseable {
 	 * @since 4.8
 	 */
 	public virtual RevCommit ParseCommit(AnyObjectId id) {
-		if (id is RevCommit && ((RevCommit)id).GetRawBuffer() != null) {
+		if (id is RevCommit && ((RevCommit)id).RawBuffer != null) {
 			return (RevCommit)id;
 		}
 		using (RevWalk walk = new RevWalk(this))
@@ -1267,75 +1266,77 @@ public abstract class Repository : AutoCloseable {
 	 *
 	 * @return the repository state
 	 */
-	public virtual RepositoryState GetRepositoryState() {
-		if (IsBare() || GetDirectory() == null) {
-			return RepositoryState.BARE;
-		}
-		// Pre Git-1.6 logic
-		if ((new File(GetWorkTree(), ".dotest")).Exists()) {
-			return RepositoryState.REBASING;
-		}
-		if ((new File(GetDirectory(), ".dotest-merge")).Exists()) {
-			return RepositoryState.REBASING_INTERACTIVE;
-		}
-		// From 1.6 onwards
-		if ((new File(GetDirectory(), "rebase-apply/rebasing")).Exists()) {
-			return RepositoryState.REBASING_REBASING;
-		}
-		if ((new File(GetDirectory(), "rebase-apply/applying")).Exists()) {
-			return RepositoryState.APPLY;
-		}
-		if ((new File(GetDirectory(), "rebase-apply")).Exists()) {
-			return RepositoryState.REBASING;
-		}
-		if ((new File(GetDirectory(), "rebase-merge/interactive")).Exists()) {
-			return RepositoryState.REBASING_INTERACTIVE;
-		}
-		if ((new File(GetDirectory(), "rebase-merge")).Exists()) {
-			return RepositoryState.REBASING_MERGE;
-		}
-		// Both versions
-		if ((new File(GetDirectory(), Constants.MERGE_HEAD)).Exists()) {
-			// we are merging - now check whether we have unmerged paths
-			try {
-				if (!ReadDirCache().HasUnmergedPaths()) {
-					// no unmerged paths -> return the MERGING_RESOLVED state
-					return RepositoryState.MERGING_RESOLVED;
+	public virtual global::NGit.RepositoryState RepositoryState {
+		get {
+			if (IsBare || Directory == null) {
+				return global::NGit.RepositoryState.BARE;
+			}
+			// Pre Git-1.6 logic
+			if ((new File(WorkTree, ".dotest")).Exists()) {
+				return global::NGit.RepositoryState.REBASING;
+			}
+			if ((new File(Directory, ".dotest-merge")).Exists()) {
+				return global::NGit.RepositoryState.REBASING_INTERACTIVE;
+			}
+			// From 1.6 onwards
+			if ((new File(Directory, "rebase-apply/rebasing")).Exists()) {
+				return global::NGit.RepositoryState.REBASING_REBASING;
+			}
+			if ((new File(Directory, "rebase-apply/applying")).Exists()) {
+				return global::NGit.RepositoryState.APPLY;
+			}
+			if ((new File(Directory, "rebase-apply")).Exists()) {
+				return global::NGit.RepositoryState.REBASING;
+			}
+			if ((new File(Directory, "rebase-merge/interactive")).Exists()) {
+				return global::NGit.RepositoryState.REBASING_INTERACTIVE;
+			}
+			if ((new File(Directory, "rebase-merge")).Exists()) {
+				return global::NGit.RepositoryState.REBASING_MERGE;
+			}
+			// Both versions
+			if ((new File(Directory, Constants.MERGE_HEAD)).Exists()) {
+				// we are merging - now check whether we have unmerged paths
+				try {
+					if (!ReadDirCache().HasUnmergedPaths()) {
+						// no unmerged paths -> return the MERGING_RESOLVED state
+						return global::NGit.RepositoryState.MERGING_RESOLVED;
+					}
 				}
-			}
-			catch (System.IO.IOException e) {
-				throw new UncheckedIOException(e);
-			}
-			return RepositoryState.MERGING;
-		}
-		if ((new File(GetDirectory(), "BISECT_LOG")).Exists()) {
-			return RepositoryState.BISECTING;
-		}
-		if ((new File(GetDirectory(), Constants.CHERRY_PICK_HEAD)).Exists()) {
-			try {
-				if (!ReadDirCache().HasUnmergedPaths()) {
-					// no unmerged paths
-					return RepositoryState.CHERRY_PICKING_RESOLVED;
+				catch (System.IO.IOException e) {
+					throw new UncheckedIOException(e);
 				}
+				return global::NGit.RepositoryState.MERGING;
 			}
-			catch (System.IO.IOException e) {
-				throw new UncheckedIOException(e);
+			if ((new File(Directory, "BISECT_LOG")).Exists()) {
+				return global::NGit.RepositoryState.BISECTING;
 			}
-			return RepositoryState.CHERRY_PICKING;
-		}
-		if ((new File(GetDirectory(), Constants.REVERT_HEAD)).Exists()) {
-			try {
-				if (!ReadDirCache().HasUnmergedPaths()) {
-					// no unmerged paths
-					return RepositoryState.REVERTING_RESOLVED;
+			if ((new File(Directory, Constants.CHERRY_PICK_HEAD)).Exists()) {
+				try {
+					if (!ReadDirCache().HasUnmergedPaths()) {
+						// no unmerged paths
+						return global::NGit.RepositoryState.CHERRY_PICKING_RESOLVED;
+					}
 				}
+				catch (System.IO.IOException e) {
+					throw new UncheckedIOException(e);
+				}
+				return global::NGit.RepositoryState.CHERRY_PICKING;
 			}
-			catch (System.IO.IOException e) {
-				throw new UncheckedIOException(e);
+			if ((new File(Directory, Constants.REVERT_HEAD)).Exists()) {
+				try {
+					if (!ReadDirCache().HasUnmergedPaths()) {
+						// no unmerged paths
+						return global::NGit.RepositoryState.REVERTING_RESOLVED;
+					}
+				}
+				catch (System.IO.IOException e) {
+					throw new UncheckedIOException(e);
+				}
+				return global::NGit.RepositoryState.REVERTING;
 			}
-			return RepositoryState.REVERTING;
+			return global::NGit.RepositoryState.SAFE;
 		}
-		return RepositoryState.SAFE;
 	}
 
 	/*
@@ -1538,9 +1539,7 @@ public abstract class Repository : AutoCloseable {
 	 *
 	 * @return true if this is bare, which implies it has no working directory.
 	 */
-	public virtual bool IsBare() {
-		return workTree == null;
-	}
+	public virtual bool IsBare => workTree == null;
 
 	/*
 	 * Get the root directory of the working tree, where files are checked out
@@ -1552,11 +1551,13 @@ public abstract class Repository : AutoCloseable {
 	 *             if this is bare, which implies it has no working directory.
 	 *             See {@link #isBare()}.
 	 */
-	public virtual File GetWorkTree() {
-		if (IsBare()) {
-			throw new NoWorkTreeException();
+	public virtual File WorkTree {
+		get {
+			if (IsBare) {
+				throw new NoWorkTreeException();
+			}
+			return workTree;
 		}
-		return workTree;
 	}
 
 	/*
@@ -1566,9 +1567,7 @@ public abstract class Repository : AutoCloseable {
 	 *         {@link CheckoutLimits#UNLIMITED}
 	 * @since 8.1
 	 */
-	public virtual CheckoutLimits GetCheckoutLimits() {
-		return CheckoutLimits.UNLIMITED;
-	}
+	public virtual global::NGit.Dircache.CheckoutLimits CheckoutLimits => global::NGit.Dircache.CheckoutLimits.UNLIMITED;
 
 	/*
 	 * Tells whether the work tree is on a case-insensitive file system.
@@ -1579,28 +1578,30 @@ public abstract class Repository : AutoCloseable {
 	 *             if the repository is bare
 	 * @since 7.2
 	 */
-	public virtual bool IsWorkTreeCaseInsensitive() {
-		bool? flag = caseInsensitiveWorktree.Get();
-		if (flag == null) {
-			File directory = GetWorkTree();
-			// See if we can find ".git" also as ".GIT".
-			File dotGit = new File(directory, Constants.DOT_GIT);
-			if (Files.Exists(dotGit.ToPath(), LinkOption.NOFOLLOW_LINKS)) {
-				dotGit = new File(directory, Constants.DOT_GIT.ToUpperCase(Locale.ROOT));
-				flag = Boolean.ValueOf(Files.Exists(dotGit.ToPath(), LinkOption.NOFOLLOW_LINKS));
+	public virtual bool IsWorkTreeCaseInsensitive {
+		get {
+			bool? flag = caseInsensitiveWorktree.Get();
+			if (flag == null) {
+				File directory = WorkTree;
+				// See if we can find ".git" also as ".GIT".
+				File dotGit = new File(directory, Constants.DOT_GIT);
+				if (Files.Exists(dotGit.ToPath(), LinkOption.NOFOLLOW_LINKS)) {
+					dotGit = new File(directory, Constants.DOT_GIT.ToUpperCase(Locale.ROOT));
+					flag = Boolean.ValueOf(Files.Exists(dotGit.ToPath(), LinkOption.NOFOLLOW_LINKS));
+				}
+				else {
+					// Fall back to a mostly sane default. On Mac, HFS+ and APFS
+					// partitions are case-insensitive by default but can be
+					// configured to be case-sensitive.
+					SystemReader system = SystemReader.GetInstance();
+					flag = Boolean.ValueOf(system.IsWindows || system.IsMacOS);
+				}
+				if (!caseInsensitiveWorktree.CompareAndSet(null, flag)) {
+					flag = caseInsensitiveWorktree.Get();
+				}
 			}
-			else {
-				// Fall back to a mostly sane default. On Mac, HFS+ and APFS
-				// partitions are case-insensitive by default but can be
-				// configured to be case-sensitive.
-				SystemReader system = SystemReader.GetInstance();
-				flag = Boolean.ValueOf(system.IsWindows() || system.IsMacOS());
-			}
-			if (!caseInsensitiveWorktree.CompareAndSet(null, flag)) {
-				flag = caseInsensitiveWorktree.Get();
-			}
+			return flag.BooleanValue();
 		}
-		return flag.BooleanValue();
 	}
 
 	/*
@@ -1694,21 +1695,22 @@ public abstract class Repository : AutoCloseable {
 	 *             description cannot be accessed.
 	 * @since 4.6
 	 */
-	public virtual string GetGitwebDescription() {
-		return null;
-	}
-
-	/*
-	 * Set the {@code GIT_DIR/description} file for gitweb.
-	 *
-	 * @param description
-	 *            new description; null to clear the description.
-	 * @throws java.io.IOException
-	 *             description cannot be persisted.
-	 * @since 4.6
-	 */
-	public virtual void SetGitwebDescription(string description) {
-		throw new System.IO.IOException(JGitText.Get().unsupportedRepositoryDescription);
+	public virtual string GitwebDescription {
+		get {
+			return null;
+		}
+		/*
+		 * Set the {@code GIT_DIR/description} file for gitweb.
+		 *
+		 * @param description
+		 *            new description; null to clear the description.
+		 * @throws java.io.IOException
+		 *             description cannot be persisted.
+		 * @since 4.6
+		 */
+		set {
+			throw new System.IO.IOException(JGitText.Get().unsupportedRepositoryDescription);
+		}
 	}
 
 	/*
@@ -1724,7 +1726,7 @@ public abstract class Repository : AutoCloseable {
 	 * @deprecated use {@code #getRefDatabase().getReflogReader(String)} instead
 	 */
 	public virtual ReflogReader GetReflogReader(string refName) {
-		return GetRefDatabase().GetReflogReader(refName);
+		return RefDatabase.GetReflogReader(refName);
 	}
 
 	/*
@@ -1740,7 +1742,7 @@ public abstract class Repository : AutoCloseable {
 	 * @deprecated use {@code #getRefDatabase().getReflogReader(Ref)} instead
 	 */
 	public virtual ReflogReader GetReflogReader(Ref @ref) {
-		return GetRefDatabase().GetReflogReader(@ref);
+		return RefDatabase.GetReflogReader(@ref);
 	}
 
 	/*
@@ -1827,7 +1829,7 @@ public abstract class Repository : AutoCloseable {
 	 *             See {@link #isBare()}.
 	 */
 	public virtual List<ObjectId> ReadMergeHeads() {
-		if (IsBare() || GetDirectory() == null) {
+		if (IsBare || Directory == null) {
 			throw new NoWorkTreeException();
 		}
 		byte[] raw = ReadGitDirectoryFile(Constants.MERGE_HEAD);
@@ -1871,7 +1873,7 @@ public abstract class Repository : AutoCloseable {
 	 *             See {@link #isBare()}.
 	 */
 	public virtual ObjectId ReadCherryPickHead() {
-		if (IsBare() || GetDirectory() == null) {
+		if (IsBare || Directory == null) {
 			throw new NoWorkTreeException();
 		}
 		byte[] raw = ReadGitDirectoryFile(Constants.CHERRY_PICK_HEAD);
@@ -1894,7 +1896,7 @@ public abstract class Repository : AutoCloseable {
 	 *             See {@link #isBare()}.
 	 */
 	public virtual ObjectId ReadRevertHead() {
-		if (IsBare() || GetDirectory() == null) {
+		if (IsBare || Directory == null) {
 			throw new NoWorkTreeException();
 		}
 		byte[] raw = ReadGitDirectoryFile(Constants.REVERT_HEAD);
@@ -1961,7 +1963,7 @@ public abstract class Repository : AutoCloseable {
 	 *             See {@link #isBare()}.
 	 */
 	public virtual ObjectId ReadOrigHead() {
-		if (IsBare() || GetDirectory() == null) {
+		if (IsBare || Directory == null) {
 			throw new NoWorkTreeException();
 		}
 		byte[] raw = ReadGitDirectoryFile(Constants.ORIG_HEAD);
@@ -2003,10 +2005,10 @@ public abstract class Repository : AutoCloseable {
 	}
 
 	private string ReadCommitMsgFile(string msgFilename) {
-		if (IsBare() || GetDirectory() == null) {
+		if (IsBare || Directory == null) {
 			throw new NoWorkTreeException();
 		}
-		File mergeMsgFile = new File(GetDirectory(), msgFilename);
+		File mergeMsgFile = new File(Directory, msgFilename);
 		try {
 			return RawParseUtils.Decode(IO.ReadFully(mergeMsgFile));
 		}
@@ -2042,7 +2044,7 @@ public abstract class Repository : AutoCloseable {
 	 *             if an IO error occurred
 	 */
 	private byte[] ReadGitDirectoryFile(string filename) {
-		File file = new File(GetDirectory(), filename);
+		File file = new File(Directory, filename);
 		try {
 			byte[] raw = IO.ReadFully(file);
 			return raw.Length > 0 ? raw : null;
@@ -2069,7 +2071,7 @@ public abstract class Repository : AutoCloseable {
 	 *             if an IO error occurred
 	 */
 	private void WriteHeadsFile<T0_>(List<T0_> heads, string filename) where T0_ : ObjectId {
-		File headsFile = new File(GetDirectory(), filename);
+		File headsFile = new File(Directory, filename);
 		if (heads != null) {
 			using (OutputStream bos = new BufferedOutputStream(new FileOutputStream(headsFile)))
 			{

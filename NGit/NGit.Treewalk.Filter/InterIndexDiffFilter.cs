@@ -29,7 +29,7 @@ public sealed class InterIndexDiffFilter : TreeFilter {
 	public static readonly TreeFilter INSTANCE = new InterIndexDiffFilter();
 
 	public override bool Include(TreeWalk walker) {
-		int n = walker.GetTreeCount();
+		int n = walker.TreeCount;
 		if (n == 1) {
 			return true;
 		}
@@ -38,13 +38,13 @@ public sealed class InterIndexDiffFilter : TreeFilter {
 			DirCacheIterator baseDirCache = walker.GetTree<DirCacheIterator>(baseTree, typeof(DirCacheIterator));
 			DirCacheIterator newDirCache = walker.GetTree<DirCacheIterator>(i, typeof(DirCacheIterator));
 			if (baseDirCache != null && newDirCache != null) {
-				DirCacheEntry baseDci = baseDirCache.GetDirCacheEntry();
-				DirCacheEntry newDci = newDirCache.GetDirCacheEntry();
+				DirCacheEntry baseDci = baseDirCache.DirCacheEntry;
+				DirCacheEntry newDci = newDirCache.DirCacheEntry;
 				if (baseDci != null && newDci != null) {
-					if (baseDci.IsAssumeValid() != newDci.IsAssumeValid()) {
+					if (baseDci.IsAssumeValid != newDci.IsAssumeValid) {
 						return true;
 					}
-					if (baseDci.IsAssumeValid()) {
+					if (baseDci.IsAssumeValid) {
 						return false;
 					}
 				}

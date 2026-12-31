@@ -51,7 +51,7 @@ public class FastIgnoreRule {
 			Parse(pattern);
 		}
 		catch (InvalidPatternException e) {
-			LOG.Error(MessageFormat.Format(JGitText.Get().badIgnorePattern, e.GetPattern()), e);
+			LOG.Error(MessageFormat.Format(JGitText.Get().badIgnorePattern, e.Pattern), e);
 		}
 	}
 
@@ -147,9 +147,7 @@ public class FastIgnoreRule {
 	 *
 	 * @return {@code true} if the pattern is just a file name and not a path
 	 */
-	public virtual bool GetNameOnly() {
-		return !(matcher is PathMatcher);
-	}
+	public virtual bool NameOnly => !(matcher is PathMatcher);
 
 	/*
 	 * Whether the pattern should match directories only
@@ -165,18 +163,14 @@ public class FastIgnoreRule {
 	 *
 	 * @return True if the pattern had a "!" in front of it
 	 */
-	public virtual bool GetNegation() {
-		return inverse;
-	}
+	public virtual bool Negation => inverse;
 
 	/*
 	 * Indicates whether the rule is non-negation or negation.
 	 *
 	 * @return True if the target is to be ignored, false otherwise.
 	 */
-	public virtual bool GetResult() {
-		return !inverse;
-	}
+	public virtual bool Result => !inverse;
 
 	/*
 	 * Whether the rule never matches
@@ -185,9 +179,7 @@ public class FastIgnoreRule {
 	 *         pattern)
 	 * @since 4.1
 	 */
-	public virtual bool IsEmpty() {
-		return matcher == IMatcher.NO_MATCH;
-	}
+	public virtual bool IsEmpty => matcher == IMatcher.NO_MATCH;
 
 	public override string ToString() {
 		StringBuilder sb = new StringBuilder();

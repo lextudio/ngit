@@ -69,7 +69,7 @@ public class LfsConnectionFactory {
 		if (url.GetProtocol().Equals(SCHEME_HTTPS) && !config.GetBoolean(HttpConfig.HTTP, HttpConfig.SSL_VERIFY_KEY, true)) {
 			HttpSupport.DisableSslVerify(connection);
 		}
-		connection.SetRequestMethod(method);
+		connection.RequestMethod = method;
 		connection.SetRequestProperty(HttpSupport.HDR_ACCEPT, Protocol.CONTENTTYPE_VND_GIT_LFS_JSON);
 		connection.SetRequestProperty(HttpSupport.HDR_CONTENT_TYPE, Protocol.CONTENTTYPE_VND_GIT_LFS_JSON);
 		additionalHeaders.ForEach(new BiConsumerLambda<string, string>((k, v) => connection.SetRequestProperty(k, v)));
@@ -135,7 +135,7 @@ public class LfsConnectionFactory {
 
 	private static string DiscoverLfsUrl(Repository db, string purpose, Map<string, string> additionalHeaders, string remoteUrl) {
 		URIish u = new URIish(remoteUrl);
-		if (u.GetScheme() == null || SCHEME_SSH.Equals(u.GetScheme())) {
+		if (u.Scheme == null || SCHEME_SSH.Equals(u.Scheme)) {
 			Protocol.ExpiringAction action = GetSshAuthentication(db, purpose, remoteUrl, u);
 			additionalHeaders.PutAll(action.header);
 			return action.href;
@@ -153,7 +153,7 @@ public class LfsConnectionFactory {
 			// discover and authenticate; git-lfs does "ssh
 			// -p <port> -- <host> git-lfs-authenticate
 			// <project> <upload/download>"
-			string json = SshSupport.RunSshCommand(u.SetPath(""), null, db.GetFS(), "git-lfs-authenticate " + ExtractProjectName(u) + " " + purpose, SSH_AUTH_TIMEOUT_SECONDS);
+			string json = SshSupport.RunSshCommand(u.SetPath(""), null, db.FS, "git-lfs-authenticate " + ExtractProjectName(u) + " " + purpose, SSH_AUTH_TIMEOUT_SECONDS);
 			action = Protocol.Gson().FromJson<Protocol.ExpiringAction>(json, typeof(Protocol.ExpiringAction));
 			// cache the result as long as possible.
 			LfsConnectionFactory.AuthCache c = new LfsConnectionFactory.AuthCache(action);
@@ -179,7 +179,7 @@ public class LfsConnectionFactory {
 	public static HttpConnection GetLfsContentConnection(Repository repo, Protocol.Action action, string method) {
 		URL contentUrl = new URL(action.href);
 		HttpConnection contentServerConn = HttpTransport.GetConnectionFactory().Create(contentUrl, HttpSupport.ProxyFor(ProxySelector.GetDefault(), contentUrl));
-		contentServerConn.SetRequestMethod(method);
+		contentServerConn.RequestMethod = method;
 		if (action.header != null) {
 			action.header.ForEach(new BiConsumerLambda<string, string>((k, v) => contentServerConn.SetRequestProperty(k, v)));
 		}
@@ -191,7 +191,7 @@ public class LfsConnectionFactory {
 	}
 
 	private static string ExtractProjectName(URIish u) {
-		string path = u.GetPath();
+		string path = u.Path;
 		// begins with a slash if the url contains a port (gerrit vs. github).
 		if (path.StartsWithOrdinal("/")) {
 			//$NON-NLS-1$
@@ -219,8 +219,8 @@ public class LfsConnectionFactory {
 			req.objects = new ArrayList<Protocol.ObjectSpec>();
 			foreach (LfsPointer res in resources) {
 				Protocol.ObjectSpec o = new Protocol.ObjectSpec();
-				o.oid = res.GetOid().GetName();
-				o.size = res.GetSize();
+				o.oid = res.Oid.GetName();
+				o.size = res.Size;
 				req.objects.Add(o);
 			}
 		}

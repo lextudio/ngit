@@ -75,14 +75,14 @@ public interface ConnectorFactory {
 	 *
 	 * @return {@code true} if the factory can be used, {@code false} otherwise
 	 */
-	bool IsSupported();
+	bool IsSupported { get; }
 
 	/*
 	 * Retrieves a name for this factory.
 	 *
 	 * @return the name
 	 */
-	string GetName();
+	string Name { get; }
 
 	/*
 	 * {@link ConnectorDescriptor}s describe available {@link Connector}s a
@@ -127,7 +127,7 @@ public interface ConnectorFactory {
 		 *
 		 * @return the internal name; not empty
 		 */
-		string GetIdentityAgent();
+		string IdentityAgent { get; }
 
 		/*
 		 * Retrieves a display name for a {@link Connector}, suitable for
@@ -135,7 +135,7 @@ public interface ConnectorFactory {
 		 *
 		 * @return the display name; properly localized and not empty
 		 */
-		string GetDisplayName();
+		string DisplayName { get; }
 	}
 
 	/*
@@ -149,7 +149,7 @@ public interface ConnectorFactory {
 	 *         including {@link #getDefaultConnector()} and not including a
 	 *         descriptor for internal name "none"
 	 */
-	Collection<ConnectorFactory.ConnectorDescriptor> GetSupportedConnectors();
+	Collection<ConnectorFactory.ConnectorDescriptor> SupportedConnectors { get; }
 
 	/*
 	 * Tells what kind of {@link Connector} this {@link ConnectorFactory}
@@ -158,5 +158,5 @@ public interface ConnectorFactory {
 	 *
 	 * @return a {@link ConnectorDescriptor} for the default connector
 	 */
-	ConnectorFactory.ConnectorDescriptor GetDefaultConnector();
+	ConnectorFactory.ConnectorDescriptor DefaultConnector { get; }
 }

@@ -68,9 +68,9 @@ public class SshSupport {
 			if (timeout > 0) {
 				commandTimeout = CheckTimeout(command, timeout, start);
 			}
-			errorThread = new StreamCopyThread(process.GetErrorStream(), stderr.GetRawStream());
+			errorThread = new StreamCopyThread(process.GetErrorStream(), stderr.RawStream);
 			errorThread.Start();
-			outThread = new StreamCopyThread(process.GetInputStream(), stdout.GetRawStream());
+			outThread = new StreamCopyThread(process.GetInputStream(), stdout.RawStream);
 			outThread.Start();
 			try {
 				bool finished = false;

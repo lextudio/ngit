@@ -25,14 +25,14 @@ public class MidxPackFilter {
 	private MidxPackFilter() {
 	}
 
-	private static Comparator<DfsPackDescription> midxComparator = Comparator.ComparingLong<DfsPackDescription>(new ToLongFunctionLambda<DfsPackDescription>((a0_) => a0_.GetLastModified())).ThenComparingLong(new ToLongFunctionLambda<DfsPackDescription>((a0_) => GetTotalCoveredObjects(a0_))).Reversed();
+	private static Comparator<DfsPackDescription> midxComparator = Comparator.ComparingLong<DfsPackDescription>(new ToLongFunctionLambda<DfsPackDescription>((a0_) => a0_.LastModified)).ThenComparingLong(new ToLongFunctionLambda<DfsPackDescription>((a0_) => GetTotalCoveredObjects(a0_))).Reversed();
 
 	private static long GetTotalCoveredObjects(DfsPackDescription desc) {
 		long objCount = 0;
 		DfsPackDescription current = desc;
 		while (current != null) {
-			objCount += current.GetObjectCount();
-			current = current.GetMultiPackIndexBase();
+			objCount += current.ObjectCount;
+			current = current.MultiPackIndexBase;
 		}
 		return objCount;
 	}
@@ -68,7 +68,7 @@ public class MidxPackFilter {
 		}
 		// All midx in a chain have the same source (e.g. GC, or GC_REST).
 		Set<DfsPackDescription> packsSet = new HashSet<DfsPackDescription>(packs);
-		Map<DfsObjDatabase.PackSource, List<DfsPackDescription>> midxsBySource = midxs.Stream().Collect<Map<DfsObjDatabase.PackSource, List<DfsPackDescription>>, object>(Collectors.GroupingBy<DfsPackDescription, DfsObjDatabase.PackSource>(new FunctionLambda<DfsPackDescription, DfsObjDatabase.PackSource>((a0_) => a0_.GetPackSource())));
+		Map<DfsObjDatabase.PackSource, List<DfsPackDescription>> midxsBySource = midxs.Stream().Collect<Map<DfsObjDatabase.PackSource, List<DfsPackDescription>>, object>(Collectors.GroupingBy<DfsPackDescription, DfsObjDatabase.PackSource>(new FunctionLambda<DfsPackDescription, DfsObjDatabase.PackSource>((a0_) => a0_.PackSource)));
 		Set<DfsPackDescription> bestMidxs = new HashSet<DfsPackDescription>();
 		Set<DfsPackDescription> coveredPacksAndMidxs = new HashSet<DfsPackDescription>();
 		foreach (List<DfsPackDescription> sourceMidxs in midxsBySource.Values()) {
@@ -89,13 +89,13 @@ public class MidxPackFilter {
 	private static bool IsValid(DfsPackDescription midx, Set<DfsPackDescription> packs) {
 		DfsPackDescription tip = midx;
 		while (tip != null) {
-			if (tip.GetCoveredPacks().IsEmpty()) {
+			if (tip.CoveredPacks.IsEmpty()) {
 				return false;
 			}
-			if (!packs.ContainsAll(tip.GetCoveredPacks())) {
+			if (!packs.ContainsAll(tip.CoveredPacks)) {
 				return false;
 			}
-			DfsPackDescription @base = tip.GetMultiPackIndexBase();
+			DfsPackDescription @base = tip.MultiPackIndexBase;
 			if (@base != null && !packs.Contains(@base)) {
 				return false;
 			}
@@ -108,10 +108,10 @@ public class MidxPackFilter {
 		Set<DfsPackDescription> covered = new HashSet<DfsPackDescription>();
 		DfsPackDescription current = midx;
 		while (current != null) {
-			if (!current.GetCoveredPacks().IsEmpty()) {
-				covered.AddAll(current.GetCoveredPacks());
+			if (!current.CoveredPacks.IsEmpty()) {
+				covered.AddAll(current.CoveredPacks);
 			}
-			DfsPackDescription @base = current.GetMultiPackIndexBase();
+			DfsPackDescription @base = current.MultiPackIndexBase;
 			if (@base != null) {
 				covered.Add(@base);
 			}

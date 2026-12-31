@@ -79,20 +79,24 @@ internal class Accumulator {
 		return split >= 0;
 	}
 
-	internal virtual byte[] GetData() {
-		if (split < 0) {
-			throw new System.InvalidOperationException("Data not yet determined");
-			//$NON-NLS-1$
+	internal virtual byte[] Data {
+		get {
+			if (split < 0) {
+				throw new System.InvalidOperationException("Data not yet determined");
+				//$NON-NLS-1$
+			}
+			return Arrays.CopyOfRange(buf.Array(), buf.Rpos(), split + endOfData.Length);
 		}
-		return Arrays.CopyOfRange(buf.Array(), buf.Rpos(), split + endOfData.Length);
 	}
 
-	internal virtual byte[] GetRest() {
-		if (split < 0) {
-			throw new System.InvalidOperationException("Data not yet determined, so rest still unknown");
-			//$NON-NLS-1$
+	internal virtual byte[] Rest {
+		get {
+			if (split < 0) {
+				throw new System.InvalidOperationException("Data not yet determined, so rest still unknown");
+				//$NON-NLS-1$
+			}
+			return Arrays.CopyOfRange(buf.Array(), split + endOfData.Length, buf.Wpos());
 		}
-		return Arrays.CopyOfRange(buf.Array(), split + endOfData.Length, buf.Wpos());
 	}
 
 	internal virtual void Clear() {

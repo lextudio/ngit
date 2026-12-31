@@ -145,7 +145,7 @@ public class PushCertificateStore : AutoCloseable {
 					try {
 						RevCommit c = rw.Next();
 						if (c != null) {
-							using (TreeWalk tw = TreeWalk.ForPath(rw.GetObjectReader(), path, c.GetTree()))
+							using (TreeWalk tw = TreeWalk.ForPath(rw.ObjectReader, path, c.Tree))
 							{
 								next = PushCertificateStore.Read(tw);
 							}
@@ -190,7 +190,7 @@ public class PushCertificateStore : AutoCloseable {
 					}
 					if (outer_.commit != null) {
 						rw = new RevWalk(outer_.reader);
-						rw.SetTreeFilter(AndTreeFilter.Create(PathFilterGroup.Create(Collections.Singleton<PathFilter>(PathFilter.Create(path))), TreeFilter.ANY_DIFF));
+						rw.TreeFilter = AndTreeFilter.Create(PathFilterGroup.Create(Collections.Singleton<PathFilter>(PathFilter.Create(path))), TreeFilter.ANY_DIFF);
 						rw.SetRewriteParents(false);
 						rw.MarkStart(rw.ParseCommit(outer_.commit));
 					}
@@ -234,14 +234,14 @@ public class PushCertificateStore : AutoCloseable {
 	internal virtual void Load() {
 		Close();
 		reader = db.NewObjectReader();
-		Ref @ref = db.GetRefDatabase().ExactRef(REF_NAME);
+		Ref @ref = db.RefDatabase.ExactRef(REF_NAME);
 		if (@ref == null) {
 			// No ref, same as empty.
 			return;
 		}
 		using (RevWalk rw = new RevWalk(reader))
 		{
-			commit = rw.ParseCommit(@ref.GetObjectId());
+			commit = rw.ParseCommit(@ref.ObjectId);
 		}
 	}
 
@@ -249,7 +249,7 @@ public class PushCertificateStore : AutoCloseable {
 		if (tw == null || (tw.GetRawMode(0) & FileMode.TYPE_FILE) != FileMode.TYPE_FILE) {
 			return null;
 		}
-		ObjectLoader loader = tw.GetObjectReader().Open(tw.GetObjectId(0), Constants.OBJ_BLOB);
+		ObjectLoader loader = tw.ObjectReader.Open(tw.GetObjectId(0), Constants.OBJ_BLOB);
 		using (InputStream @in = loader.OpenStream())
 		using (Reader r = new BufferedReader(new InputStreamReader(@in, StandardCharsets.UTF_8)))
 		{
@@ -400,12 +400,12 @@ public class PushCertificateStore : AutoCloseable {
 	}
 
 	private static void SortPending(List<PushCertificateStore.PendingCert> pending) {
-		Collections.Sort<PushCertificateStore.PendingCert>(pending, Comparator.Comparing<PushCertificateStore.PendingCert, Instant>(new FunctionLambda<PushCertificateStore.PendingCert, Instant>((a) => a.ident.GetWhenAsInstant())));
+		Collections.Sort<PushCertificateStore.PendingCert>(pending, Comparator.Comparing<PushCertificateStore.PendingCert, Instant>(new FunctionLambda<PushCertificateStore.PendingCert, Instant>((a) => a.ident.WhenAsInstant)));
 	}
 
 	private DirCache NewDirCache() {
 		if (commit != null) {
-			return DirCache.Read(reader, commit.GetTree());
+			return DirCache.Read(reader, commit.Tree);
 		}
 		return DirCache.NewInCore();
 	}
@@ -417,7 +417,7 @@ public class PushCertificateStore : AutoCloseable {
 		}
 
 		public override void Apply(DirCacheEntry ent) {
-			ent.SetFileMode(FileMode.REGULAR_FILE);
+			ent.FileMode = FileMode.REGULAR_FILE;
 			ent.SetObjectId(val_certId);
 		}
 
@@ -431,7 +431,7 @@ public class PushCertificateStore : AutoCloseable {
 		if (pc.matching != null) {
 			byRef = new HashMap<string, ReceiveCommand>();
 			foreach (ReceiveCommand cmd in pc.matching) {
-				if (byRef.Put(cmd.GetRefName(), cmd) != null) {
+				if (byRef.Put(cmd.RefName, cmd) != null) {
 					throw new System.InvalidOperationException();
 				}
 			}
@@ -440,23 +440,23 @@ public class PushCertificateStore : AutoCloseable {
 			byRef = null;
 		}
 		DirCacheEditor editor = dc.Editor();
-		string certText = pc.cert.ToText() + pc.cert.GetSignature();
+		string certText = pc.cert.ToText() + pc.cert.Signature;
 		ObjectId certId = inserter.Insert(Constants.OBJ_BLOB, certText.GetBytes(StandardCharsets.UTF_8));
 		bool any = false;
-		foreach (ReceiveCommand cmd in pc.cert.GetCommands()) {
-			if (byRef != null && !CommandsEqual(cmd, byRef.Get(cmd.GetRefName()))) {
+		foreach (ReceiveCommand cmd in pc.cert.Commands) {
+			if (byRef != null && !CommandsEqual(cmd, byRef.Get(cmd.RefName))) {
 				continue;
 			}
 			any = true;
-			editor.Add(new PathEdit_2(this, certId, PathName(cmd.GetRefName())));
+			editor.Add(new PathEdit_2(this, certId, PathName(cmd.RefName)));
 		}
 		if (!any) {
 			return curr;
 		}
 		editor.Finish();
 		CommitBuilder cb = new CommitBuilder();
-		cb.SetAuthor(pc.ident);
-		cb.SetCommitter(pc.ident);
+		cb.Author = pc.ident;
+		cb.Committer = pc.ident;
 		cb.SetTreeId(dc.WriteTree(inserter));
 		if (curr != null) {
 			cb.SetParentId(curr);
@@ -464,7 +464,7 @@ public class PushCertificateStore : AutoCloseable {
 		else {
 			cb.SetParentIds(Collections.EmptyList<ObjectId>());
 		}
-		cb.SetMessage(BuildMessage(pc.cert));
+		cb.Message = BuildMessage(pc.cert);
 		return inserter.Insert(Constants.OBJ_COMMIT, cb.Build());
 	}
 
@@ -472,7 +472,7 @@ public class PushCertificateStore : AutoCloseable {
 		if (c1 == null || c2 == null) {
 			return c1 == c2;
 		}
-		return c1.GetRefName().Equals(c2.GetRefName()) && c1.GetOldId().Equals(c2.GetOldId()) && c1.GetNewId().Equals(c2.GetNewId());
+		return c1.RefName.Equals(c2.RefName) && c1.OldId.Equals(c2.OldId) && c1.NewId.Equals(c2.NewId);
 	}
 
 	private RefUpdate.Result UpdateRef(ObjectId newId) {
@@ -491,7 +491,7 @@ public class PushCertificateStore : AutoCloseable {
 		if (commit == null) {
 			return null;
 		}
-		return TreeWalk.ForPath(reader, PathName(refName), commit.GetTree());
+		return TreeWalk.ForPath(reader, PathName(refName), commit.Tree);
 	}
 
 	internal static string PathName(string refName) {
@@ -501,11 +501,11 @@ public class PushCertificateStore : AutoCloseable {
 
 	private static string BuildMessage(PushCertificate cert) {
 		StringBuilder sb = new StringBuilder();
-		if (cert.GetCommands().Size() == 1) {
-			sb.Append(MessageFormat.Format(JGitText.Get().storePushCertOneRef, cert.GetCommands().Get(0).GetRefName()));
+		if (cert.Commands.Size() == 1) {
+			sb.Append(MessageFormat.Format(JGitText.Get().storePushCertOneRef, cert.Commands.Get(0).RefName));
 		}
 		else {
-			sb.Append(MessageFormat.Format(JGitText.Get().storePushCertMultipleRefs, Integer.ValueOf(cert.GetCommands().Size())));
+			sb.Append(MessageFormat.Format(JGitText.Get().storePushCertMultipleRefs, Integer.ValueOf(cert.Commands.Size())));
 		}
 		return sb.Append('\n').ToString();
 	}

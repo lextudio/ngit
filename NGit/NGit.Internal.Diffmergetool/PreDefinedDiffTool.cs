@@ -36,7 +36,7 @@ public class PreDefinedDiffTool : UserDefinedDiffTool {
 	 *            the command line diff tool
 	 *
 	 */
-	public PreDefinedDiffTool(CommandLineDiffTool tool) : this(tool.Name(), tool.GetPath(), tool.GetParameters()) {
+	public PreDefinedDiffTool(CommandLineDiffTool tool) : this(tool.Name(), tool.Path, tool.Parameters) {
 	}
 
 	/*
@@ -52,8 +52,10 @@ public class PreDefinedDiffTool : UserDefinedDiffTool {
 	 *
 	 * @return the concatenated path and command of the pre-defined diff tool
 	 */
-	public override string GetCommand() {
-		return ExternalToolUtils.QuotePath(GetPath()) + " " + base.GetCommand();
-		//$NON-NLS-1$
+	public override string Command {
+		get {
+			return ExternalToolUtils.QuotePath(Path) + " " + base.Command;
+			//$NON-NLS-1$
+		}
 	}
 }

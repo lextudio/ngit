@@ -13,7 +13,6 @@ using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
 using JGitText = NGit.Internal.JGitText;
 using ObjectId = NGit.ObjectId;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
@@ -181,7 +180,7 @@ public class ReceiveCommand {
 	 * @since 4.9
 	 */
 	public static bool IsTransactionAborted(ReceiveCommand cmd) {
-		return cmd.GetResult() == ReceiveCommand.Result.REJECTED_OTHER_REASON && cmd.GetMessage().Equals(JGitText.Get().transactionAborted);
+		return cmd.GetResult() == ReceiveCommand.Result.REJECTED_OTHER_REASON && cmd.Message.Equals(JGitText.Get().transactionAborted);
 	}
 
 	/*
@@ -246,7 +245,7 @@ public class ReceiveCommand {
 
 	private bool typeIsCorrect;
 
-	private Ref @ref;
+	private global::NGit.Ref @ref;
 
 	private ReceiveCommand.Result status = ReceiveCommand.Result.NOT_ATTEMPTED;
 
@@ -475,9 +474,7 @@ public class ReceiveCommand {
 	 *
 	 * @return the old value the client thinks the ref has.
 	 */
-	public virtual ObjectId GetOldId() {
-		return oldId;
-	}
+	public virtual ObjectId OldId => oldId;
 
 	/*
 	 * Get expected old target for a symbolic reference.
@@ -485,18 +482,14 @@ public class ReceiveCommand {
 	 * @return expected old target for a symbolic reference.
 	 * @since 4.10
 	 */
-	public virtual string GetOldSymref() {
-		return oldSymref;
-	}
+	public virtual string OldSymref => oldSymref;
 
 	/*
 	 * Get the requested new value for this ref.
 	 *
 	 * @return the requested new value for this ref.
 	 */
-	public virtual ObjectId GetNewId() {
-		return newId;
-	}
+	public virtual ObjectId NewId => newId;
 
 	/*
 	 * Get requested new target for a symbolic reference.
@@ -504,18 +497,14 @@ public class ReceiveCommand {
 	 * @return requested new target for a symbolic reference.
 	 * @since 4.10
 	 */
-	public virtual string GetNewSymref() {
-		return newSymref;
-	}
+	public virtual string NewSymref => newSymref;
 
 	/*
 	 * Get the name of the ref being updated.
 	 *
 	 * @return the name of the ref being updated.
 	 */
-	public virtual string GetRefName() {
-		return name;
-	}
+	public virtual string RefName => name;
 
 	/*
 	 * Get the type of this command; see {@link Type}.
@@ -531,9 +520,7 @@ public class ReceiveCommand {
 	 *
 	 * @return the ref, if this was advertised by the connection.
 	 */
-	public virtual Ref GetRef() {
-		return @ref;
-	}
+	public virtual global::NGit.Ref Ref => @ref;
 
 	/*
 	 * Get the current status code of this command.
@@ -549,9 +536,7 @@ public class ReceiveCommand {
 	 *
 	 * @return the message associated with a failure status.
 	 */
-	public virtual string GetMessage() {
-		return message;
-	}
+	public virtual string Message => message;
 
 	/*
 	 * Set the message to include in the reflog.
@@ -627,9 +612,7 @@ public class ReceiveCommand {
 	 * @return true if disabled.
 	 * @since 4.9
 	 */
-	public virtual bool IsRefLogDisabled() {
-		return refLogMessage == null;
-	}
+	public virtual bool IsRefLogDisabled => refLogMessage == null;
 
 	/*
 	 * Get the message to include in the reflog.
@@ -638,9 +621,7 @@ public class ReceiveCommand {
 	 *         update should not be logged.
 	 * @since 4.9
 	 */
-	public virtual string GetRefLogMessage() {
-		return refLogMessage;
-	}
+	public virtual string RefLogMessage => refLogMessage;
 
 	/*
 	 * Check whether the reflog message should include the result of the update,
@@ -649,9 +630,7 @@ public class ReceiveCommand {
 	 * @return true if the message should include the result.
 	 * @since 4.9
 	 */
-	public virtual bool IsRefLogIncludingResult() {
-		return refLogIncludeResult;
-	}
+	public virtual bool IsRefLogIncludingResult => refLogIncludeResult;
 
 	/*
 	 * Check whether the reflog should be written regardless of repo defaults.
@@ -660,9 +639,7 @@ public class ReceiveCommand {
 	 *         {@code #setForceRefLog(boolean)} was never called.
 	 * @since 4.9
 	 */
-	public virtual bool? IsForceRefLog() {
-		return forceRefLog;
-	}
+	public virtual bool? IsForceRefLog => forceRefLog;
 
 	/*
 	 * Set the status of this command.
@@ -729,42 +706,42 @@ public class ReceiveCommand {
 	 */
 	public virtual void Execute(ReceivePack rp) {
 		try {
-			string expTarget = GetOldSymref();
-			bool detach = GetNewSymref() != null || (type == ReceiveCommand.Type.DELETE && expTarget != null);
-			RefUpdate ru = rp.GetRepository().UpdateRef(GetRefName(), detach);
+			string expTarget = OldSymref;
+			bool detach = NewSymref != null || (type == ReceiveCommand.Type.DELETE && expTarget != null);
+			RefUpdate ru = rp.Repository.UpdateRef(RefName, detach);
 			if (expTarget != null) {
-				if (!ru.GetRef().IsSymbolic() || !ru.GetRef().GetTarget().GetName().Equals(expTarget)) {
+				if (!ru.Ref.IsSymbolic || !ru.Ref.Target.Name.Equals(expTarget)) {
 					SetResult(ReceiveCommand.Result.LOCK_FAILURE);
 					return;
 				}
 			}
-			ru.SetRefLogIdent(rp.GetRefLogIdent());
+			ru.SetRefLogIdent(rp.RefLogIdent);
 			ru.SetRefLogMessage(refLogMessage, refLogIncludeResult);
 			switch (GetType().Ordinal()) {
 			case 3 /* DELETE */:
-				if (!ObjectId.ZeroId().Equals(GetOldId())) {
+				if (!ObjectId.ZeroId().Equals(OldId)) {
 					// We can only do a CAS style delete if the client
 					// didn't bork its delete request by sending the
 					// wrong zero id rather than the advertised one.
 					//
-					ru.SetExpectedOldObjectId(GetOldId());
+					ru.SetExpectedOldObjectId(OldId);
 				}
-				ru.SetForceUpdate(true);
-				SetResult(ru.Delete(rp.GetRevWalk()));
+				ru.IsForceUpdate = true;
+				SetResult(ru.Delete(rp.RevWalk));
 				break;
 			case 0 /* CREATE */:
 			case 1 /* UPDATE */:
 			case 2 /* UPDATE_NONFASTFORWARD */:
-				ru.SetForceUpdate(rp.IsAllowNonFastForwards());
-				ru.SetExpectedOldObjectId(GetOldId());
+				ru.IsForceUpdate = rp.AllowNonFastForwards;
+				ru.SetExpectedOldObjectId(OldId);
 				ru.SetRefLogMessage("push", true);
 				//$NON-NLS-1$
-				if (GetNewSymref() != null) {
-					SetResult(ru.Link(GetNewSymref()));
+				if (NewSymref != null) {
+					SetResult(ru.Link(NewSymref));
 				}
 				else {
-					ru.SetNewObjectId(GetNewId());
-					SetResult(ru.Update(rp.GetRevWalk()));
+					ru.SetNewObjectId(NewId);
+					SetResult(ru.Update(rp.RevWalk));
 				}
 				break;
 			}
@@ -774,7 +751,7 @@ public class ReceiveCommand {
 		}
 	}
 
-	internal virtual void SetRef(Ref r) {
+	internal virtual void SetRef(global::NGit.Ref r) {
 		@ref = r;
 	}
 
@@ -831,6 +808,6 @@ public class ReceiveCommand {
 	}
 
 	public override string ToString() {
-		return GetType().Name() + ": " + GetOldId().Name() + " " + GetNewId().Name() + " " + GetRefName();
+		return GetType().Name() + ": " + OldId.Name() + " " + NewId.Name() + " " + RefName;
 	}
 }

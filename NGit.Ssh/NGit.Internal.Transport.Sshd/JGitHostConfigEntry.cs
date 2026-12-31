@@ -21,25 +21,26 @@ public class JGitHostConfigEntry : HostConfigEntry {
 	private Map<string, List<string>> multiValuedOptions;
 
 	/*
-	 * Sets the multi-valued options.
-	 *
-	 * @param options
-	 *            to set, may be {@code null} to set an empty map
-	 */
-	public virtual void SetMultiValuedOptions(Map<string, List<string>> options) {
-		multiValuedOptions = options;
-	}
-
-	/*
 	 * Retrieves all multi-valued options.
 	 *
 	 * @return an unmodifiable map
 	 */
-	public virtual Map<string, List<string>> GetMultiValuedOptions() {
-		Map<string, List<string>> options = multiValuedOptions;
-		if (options == null) {
-			return Collections.EmptyMap<string, List<string>>();
+	public virtual Map<string, List<string>> MultiValuedOptions {
+		get {
+			Map<string, List<string>> options = multiValuedOptions;
+			if (options == null) {
+				return Collections.EmptyMap<string, List<string>>();
+			}
+			return Collections.UnmodifiableMap<string, List<string>>(options);
 		}
-		return Collections.UnmodifiableMap<string, List<string>>(options);
+		/*
+		 * Sets the multi-valued options.
+		 *
+		 * @param options
+		 *            to set, may be {@code null} to set an empty map
+		 */
+		set {
+			multiValuedOptions = value;
+		}
 	}
 }

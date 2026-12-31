@@ -97,7 +97,7 @@ public class PackInserter : ObjectInserter {
 
 	internal PackInserter(ObjectDirectory db) {
 		this.db = db;
-		this.pconfig = new PackConfig(db.GetConfig());
+		this.pconfig = new PackConfig(db.Config);
 	}
 
 	/*
@@ -122,9 +122,7 @@ public class PackInserter : ObjectInserter {
 		this.compression = compression;
 	}
 
-	internal virtual int GetBufferSize() {
-		return Buffer().Length;
-	}
+	internal virtual int BufferSize => Buffer().Length;
 
 	public override ObjectId Insert(int type, byte[] data, int off, int len) {
 		ObjectId id = IdFor(type, data, off, len);
@@ -170,7 +168,7 @@ public class PackInserter : ObjectInserter {
 		if (packOut == null) {
 			BeginPack();
 		}
-		long offset = packOut.GetOffset();
+		long offset = packOut.Offset;
 		packOut.BeginObject(type, len);
 		return offset;
 	}
@@ -178,9 +176,9 @@ public class PackInserter : ObjectInserter {
 	private ObjectId EndObject(ObjectId id, long offset, long len, int type) {
 		PackedObjectInfo obj = new PackedObjectInfo(id);
 		obj.SetType(type);
-		obj.SetOffset(offset);
-		obj.SetCRC((int)packOut.crc32.GetValue());
-		obj.SetFullSize(len);
+		obj.Offset = offset;
+		obj.CRC = (int)packOut.crc32.GetValue();
+		obj.FullSize = len;
 		objectList.Add(obj);
 		objectMap.AddIfAbsent<PackedObjectInfo>(obj);
 		return id;
@@ -194,14 +192,14 @@ public class PackInserter : ObjectInserter {
 
 	private static File GetFileFor(File packFile, PackExt ext) {
 		string p = packFile.GetName();
-		return new File(packFile.GetParentFile(), p.SubstringTo(0, p.LastIndexOfOrdinal('.')) + ext.GetExtension());
+		return new File(packFile.GetParentFile(), p.SubstringTo(0, p.LastIndexOfOrdinal('.')) + ext.Extension);
 	}
 
 	private void BeginPack() {
 		objectList = new global::NGit.Util.BlockList<PackedObjectInfo>();
 		objectMap = new global::NGit.ObjectIdOwnerMap<PackedObjectInfo>();
 		rollback = true;
-		tmpPack = File.CreateTempFile("insert_", ".pack", db.GetDirectory());
+		tmpPack = File.CreateTempFile("insert_", ".pack", db.Directory);
 		//$NON-NLS-1$ //$NON-NLS-2$
 		packOut = new PackInserter.PackStream(this, tmpPack);
 		// Write the header as though it were a single object pack.
@@ -243,11 +241,11 @@ public class PackInserter : ObjectInserter {
 		// TODO(nasserg) Use PackFile?
 		WritePackIndex(tmpIdx, packHash, objectList);
 		File tmpObjSizeIdx = null;
-		if (pconfig.IsWriteObjSizeIndex()) {
+		if (pconfig.IsWriteObjSizeIndex) {
 			tmpObjSizeIdx = GetFileFor(tmpPack, PackExt.OBJECT_SIZE_INDEX);
 			WriteObjectSizeIndex(tmpObjSizeIdx, objectList, pconfig);
 		}
-		PackFile realPack = new PackFile(db.GetPackDirectory(), ComputeName(objectList), PackExt.PACK);
+		PackFile realPack = new PackFile(db.PackDirectory, ComputeName(objectList), PackExt.PACK);
 		db.CloseAllPackHandles(realPack);
 		tmpPack.SetReadOnly();
 		FileUtils.Rename(tmpPack, realPack, StandardCopyOption.ATOMIC_MOVE);
@@ -307,7 +305,7 @@ public class PackInserter : ObjectInserter {
 	private static void WriteObjectSizeIndex(File objIdx, List<PackedObjectInfo> list, PackConfig cfg) {
 		using (OutputStream os = new FileOutputStream(objIdx))
 		{
-			PackObjectSizeIndexWriter w = PackObjectSizeIndexWriter.CreateWriter(os, cfg.GetMinBytesForObjSizeIndex());
+			PackObjectSizeIndexWriter w = PackObjectSizeIndexWriter.CreateWriter(os, cfg.MinBytesForObjSizeIndex);
 			w.Write(list);
 		}
 	}
@@ -417,13 +415,15 @@ public class PackInserter : ObjectInserter {
 			atEnd = true;
 		}
 
-		internal virtual long GetOffset() {
-			// This value is accurate as long as we only ever write to the end of the
-			// file, and don't seek back to overwrite any previous segments. Although
-			// this is subtle, storing the stream counter this way is still preferable
-			// to returning file.length() here, as it avoids a syscall and possible
-			// IOException.
-			return @out.GetCount();
+		internal virtual long Offset {
+			get {
+				// This value is accurate as long as we only ever write to the end of the
+				// file, and don't seek back to overwrite any previous segments. Although
+				// this is subtle, storing the stream counter this way is still preferable
+				// to returning file.length() here, as it avoids a syscall and possible
+				// IOException.
+				return @out.Count;
+			}
 		}
 
 		internal virtual void Seek(long offset) {
@@ -550,16 +550,14 @@ public class PackInserter : ObjectInserter {
 		internal Reader(PackInserter outer_) {
 			this.outer_ = outer_;
 			ctx = outer_.db.NewReader();
-			SetStreamFileThreshold(ctx.GetStreamFileThreshold());
+			StreamFileThreshold = ctx.StreamFileThreshold;
 		}
 
 		public override ObjectReader NewReader() {
 			return outer_.db.NewReader();
 		}
 
-		public override ObjectInserter GetCreatedFromInserter() {
-			return this.outer_;
-		}
+		public override ObjectInserter CreatedFromInserter => this.outer_;
 
 		public override Collection<ObjectId> Resolve(AbbreviatedObjectId id) {
 			Collection<ObjectId> stored = ctx.Resolve(id);
@@ -585,7 +583,7 @@ public class PackInserter : ObjectInserter {
 				return ctx.Open(objectId, typeHint);
 			}
 			byte[] buf = outer_.Buffer();
-			outer_.packOut.Seek(obj.GetOffset());
+			outer_.packOut.Seek(obj.Offset);
 			int cnt = outer_.packOut.file.Read(buf, 0, 20);
 			if (cnt <= 0) {
 				throw new System.IO.EndOfStreamException(JGitText.Get().unexpectedEofInPack);
@@ -609,8 +607,8 @@ public class PackInserter : ObjectInserter {
 				sz += ((long)(c & 0x7f)) << shift;
 				shift += 7;
 			}
-			long zpos = obj.GetOffset() + ptr;
-			if (sz < GetStreamFileThreshold()) {
+			long zpos = obj.Offset + ptr;
+			if (sz < StreamFileThreshold) {
 				byte[] data = Inflate(obj, zpos, (int)sz);
 				if (data != null) {
 					return new ObjectLoader.SmallObject(type, data);
@@ -624,13 +622,11 @@ public class PackInserter : ObjectInserter {
 				return outer_.packOut.Inflate(zpos, sz);
 			}
 			catch (DataFormatException dfe) {
-				throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(obj.GetOffset()), outer_.tmpPack.GetAbsolutePath()), dfe);
+				throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(obj.Offset), outer_.tmpPack.GetAbsolutePath()), dfe);
 			}
 		}
 
-		public override Set<ObjectId> GetShallowCommits() {
-			return ctx.GetShallowCommits();
-		}
+		public override Set<ObjectId> ShallowCommits => ctx.ShallowCommits;
 
 		public override void Close() {
 			ctx.Close();
@@ -691,16 +687,14 @@ public class PackInserter : ObjectInserter {
 				return new ObjectStream.Filter(type, size, new BufferedInputStream(new InflaterInputStream(fileStream, outer_.outer_.Inflater(), bufsz), bufsz));
 			}
 
-			public override int GetType() {
-				return type;
-			}
+			public override int Type => type;
 
-			public override long GetSize() {
-				return size;
-			}
+			public override long Size => size;
 
-			public override byte[] GetCachedBytes() {
-				throw new LargeObjectException.ExceedsLimit(outer_.GetStreamFileThreshold(), size);
+			public override byte[] CachedBytes {
+				get {
+					throw new LargeObjectException.ExceedsLimit(outer_.StreamFileThreshold, size);
+				}
 			}
 
 			internal readonly PackInserter.Reader outer_;

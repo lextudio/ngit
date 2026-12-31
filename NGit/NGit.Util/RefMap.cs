@@ -126,10 +126,10 @@ public class RefMap : AbstractMap<string, Ref> {
 
 	public override Ref Put(string keyName, Ref value) {
 		string name = ToRefName(keyName);
-		if (!name.Equals(value.GetName())) {
+		if (!name.Equals(value.Name)) {
 			throw new System.ArgumentException();
 		}
-		if (!resolved.IsEmpty()) {
+		if (!resolved.IsEmpty) {
 			// Collapse the resolved list into the loose list so we
 			// can discard it and stop joining the two together.
 			foreach (Ref @ref in resolved) {
@@ -259,7 +259,7 @@ public class RefMap : AbstractMap<string, Ref> {
 	}
 
 	internal virtual string ToMapKey(Ref @ref) {
-		string name = @ref.GetName();
+		string name = @ref.Name;
 		if (0 < prefix.Length) {
 			name = name.Substring(prefix.Length);
 		}
@@ -342,7 +342,7 @@ public class RefMap : AbstractMap<string, Ref> {
 		}
 
 		internal RefMap.Ent ToEntry(Ref p) {
-			if (p.GetName().StartsWithOrdinal(outer_.prefix)) {
+			if (p.Name.StartsWithOrdinal(outer_.prefix)) {
 				return new RefMap.Ent(this.outer_, p);
 			}
 			packedIdx = outer_.packed.Size();
@@ -390,9 +390,9 @@ public class RefMap : AbstractMap<string, Ref> {
 				object val = entry.GetValue();
 				if (key is string && val is Ref) {
 					Ref r = (Ref)val;
-					if (r.GetName().Equals(@ref.GetName())) {
-						ObjectId a = r.GetObjectId();
-						ObjectId b = @ref.GetObjectId();
+					if (r.Name.Equals(@ref.Name)) {
+						ObjectId a = r.ObjectId;
+						ObjectId b = @ref.ObjectId;
 						if (a != null && b != null && AnyObjectId.IsEqual(a, b)) {
 							return true;
 						}

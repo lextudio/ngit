@@ -15,7 +15,6 @@ using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
 using MissingObjectException = NGit.Errors.MissingObjectException;
 using ObjectId = NGit.ObjectId;
-using ObjectReader = NGit.ObjectReader;
 using ProgressMonitor = NGit.ProgressMonitor;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
@@ -52,7 +51,7 @@ public class GraphCommits : Iterable<RevCommit> {
 	public static GraphCommits FromWalk<T0_>(ProgressMonitor pm, Set<T0_> wants, RevWalk walk) where T0_ : ObjectId {
 		walk.Reset();
 		walk.Sort(RevSort.NONE);
-		walk.SetRetainBody(false);
+		walk.RetainBody = false;
 		foreach (ObjectId id in wants) {
 			RevObject o = walk.ParseAny(id);
 			if (o is RevCommit) {
@@ -67,7 +66,7 @@ public class GraphCommits : Iterable<RevCommit> {
 			commits.Add(c);
 		}
 		pm.EndTask();
-		return new GraphCommits(commits, walk.GetObjectReader());
+		return new GraphCommits(commits, walk.ObjectReader);
 	}
 
 	private readonly List<RevCommit> sortedCommits;
@@ -76,7 +75,7 @@ public class GraphCommits : Iterable<RevCommit> {
 
 	private readonly int extraEdgeCnt;
 
-	private readonly ObjectReader objectReader;
+	private readonly global::NGit.ObjectReader objectReader;
 
 	/*
 	 * Initialize the GraphCommits.
@@ -86,7 +85,7 @@ public class GraphCommits : Iterable<RevCommit> {
 	 * @param objectReader
 	 *            object reader
 	 */
-	private GraphCommits(List<RevCommit> commits, ObjectReader objectReader) {
+	private GraphCommits(List<RevCommit> commits, global::NGit.ObjectReader objectReader) {
 		Collections.Sort<RevCommit>(commits);
 		// sorted by name
 		sortedCommits = commits;
@@ -94,8 +93,8 @@ public class GraphCommits : Iterable<RevCommit> {
 		int cnt = 0;
 		for (int i = 0; i < commits.Size(); i++) {
 			RevCommit c = sortedCommits.Get(i);
-			if (c.GetParentCount() > 2) {
-				cnt += c.GetParentCount() - 1;
+			if (c.ParentCount > 2) {
+				cnt += c.ParentCount - 1;
 			}
 			commitPosMap.Add<GraphCommits.CommitWithPosition>(new GraphCommits.CommitWithPosition(c, i));
 		}
@@ -111,17 +110,13 @@ public class GraphCommits : Iterable<RevCommit> {
 		return commitWithPosition.position;
 	}
 
-	internal virtual int GetExtraEdgeCnt() {
-		return extraEdgeCnt;
-	}
+	internal virtual int ExtraEdgeCnt => extraEdgeCnt;
 
 	internal virtual int Size() {
 		return sortedCommits.Size();
 	}
 
-	internal virtual ObjectReader GetObjectReader() {
-		return objectReader;
-	}
+	internal virtual global::NGit.ObjectReader ObjectReader => objectReader;
 
 	public virtual global::Sharpen.Iterator<RevCommit> Iterator() {
 		return sortedCommits.Iterator();

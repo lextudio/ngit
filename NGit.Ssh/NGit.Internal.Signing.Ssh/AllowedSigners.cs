@@ -38,7 +38,7 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 	//$NON-NLS-1$
 	private static readonly DateTimeFormatter SSH_DATE_FORMAT = (new DateTimeFormatterBuilder()).AppendValue(ChronoField.YEAR, 4).AppendValue(ChronoField.MONTH_OF_YEAR, 2).AppendValue(ChronoField.DAY_OF_MONTH, 2).OptionalStart().AppendValue(ChronoField.HOUR_OF_DAY, 2).AppendValue(ChronoField.MINUTE_OF_HOUR, 2).OptionalStart().AppendValue(ChronoField.SECOND_OF_MINUTE, 2).ToFormatter(Locale.ROOT);
 
-	private static readonly Predicate<AllowedSigners.AllowedEntry> CERTIFICATES = new PredicateLambda<AllowedSigners.AllowedEntry>((a0_) => a0_.IsCA());
+	private static readonly Predicate<AllowedSigners.AllowedEntry> CERTIFICATES = new PredicateLambda<AllowedSigners.AllowedEntry>((a0_) => a0_.IsCA);
 
 	private static readonly Predicate<AllowedSigners.AllowedEntry> PLAIN_KEYS = Predicate.Not<AllowedSigners.AllowedEntry>(CERTIFICATES);
 
@@ -88,9 +88,7 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 		}
 
 		/* @return isCA */
-		public bool IsCA() {
-			return isCA;
-		}
+		public bool IsCA => isCA;
 
 		/* @return namespaces */
 		public string[] Namespaces() {
@@ -466,7 +464,7 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 		if (isUTC) {
 			return time.AtOffset(ZoneOffset.UTC).ToInstant();
 		}
-		ZoneId tz = SystemReader.GetInstance().GetTimeZoneId();
+		ZoneId tz = SystemReader.GetInstance().TimeZoneId;
 		return ((ChronoZonedDateTime<LocalDate>)time.AtZone(tz)).ToInstant();
 	}
 

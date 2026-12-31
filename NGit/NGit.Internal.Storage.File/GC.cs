@@ -20,7 +20,6 @@ using DirCacheIterator = NGit.Dircache.DirCacheIterator;
 using FS = NGit.Util.FS;
 using FileMode = NGit.FileMode;
 using FileUtils = NGit.Util.FileUtils;
-using GcConfig = NGit.GcConfig;
 using GitAPIException = NGit.Api.Errors.GitAPIException;
 using GitTimeParser = NGit.Util.GitTimeParser;
 using GraphCommits = NGit.Internal.Storage.Commitgraph.GraphCommits;
@@ -111,7 +110,7 @@ public class GC {
 
 	private PackConfig pconfig;
 
-	private GcConfig gcConfig;
+	private global::NGit.GcConfig gcConfig;
 
 	/*
 	 * the refs which existed during the last call to {@link #repack()}. This is
@@ -149,7 +148,7 @@ public class GC {
 		this.repo = repo;
 		this.pconfig = new PackConfig(repo);
 		this.pm = NullProgressMonitor.INSTANCE;
-		this.gcConfig = repo.GetConfig().Get<GcConfig>(GcConfig.KEY);
+		this.gcConfig = repo.GetConfig().Get<global::NGit.GcConfig>(global::NGit.GcConfig.KEY);
 	}
 
 	/*
@@ -259,7 +258,7 @@ public class GC {
 	 *            the gc configuration
 	 * @return this instance
 	 */
-	public virtual GC SetGcConfig(GcConfig gcConfig) {
+	public virtual GC SetGcConfig(global::NGit.GcConfig gcConfig) {
 		this.gcConfig = gcConfig;
 		return this;
 	}
@@ -274,7 +273,7 @@ public class GC {
 				return Collections.EmptyList<Pack>();
 			}
 			pm.Start(6);
-			bool packRefs = gcConfig.GetPackRefs() == GcConfig.PackRefsMode.TRUE || (gcConfig.GetPackRefs() == GcConfig.PackRefsMode.NOTBARE && !repo.IsBare());
+			bool packRefs = gcConfig.PackRefs == global::NGit.GcConfig.PackRefsMode.TRUE || (gcConfig.PackRefs == global::NGit.GcConfig.PackRefsMode.NOTBARE && !repo.IsBare);
 			if (packRefs) {
 				(new PackRefsCommand(repo)).SetProgressMonitor(pm).SetAll(true).Call();
 			}
@@ -283,7 +282,7 @@ public class GC {
 			Prune(Collections.EmptySet<ObjectId>());
 			// TODO: implement rerere_gc(pm);
 			if (ShouldWriteCommitGraphWhenGc()) {
-				WriteCommitGraph(RefsToObjectIds(GetAllRefs()));
+				WriteCommitGraph(RefsToObjectIds(AllRefs));
 			}
 			return newPacks;
 		}
@@ -312,7 +311,7 @@ public class GC {
 			}
 			existing.Add(oid);
 			ObjectLoader loader = reader.Open(oid);
-			inserter.Insert(loader.GetType(), loader.GetSize(), loader.OpenStream(), true);
+			inserter.Insert(loader.Type, loader.Size, loader.OpenStream(), true);
 		}
 	}
 
@@ -344,7 +343,7 @@ public class GC {
 			}
 		}
 		ObjectReader reader = repo.NewObjectReader();
-		ObjectDirectory dir = repo.GetObjectDatabase();
+		ObjectDirectory dir = repo.ObjectDatabase;
 		ObjectDirectoryInserter inserter = dir.NewInserter();
 		bool shouldLoosen = !"now".Equals(GetPruneExpireStr()) && GetExpireDate() < Long.MAX_VALUE;
 		PrunePreserved();
@@ -352,27 +351,27 @@ public class GC {
 		List<PackFile> packFilesToPrune = new ArrayList<PackFile>();
 		foreach (Pack oldPack in oldPacks) {
 			CheckCancelled();
-			string oldName = oldPack.GetPackName();
+			string oldName = oldPack.PackName;
 			// check whether an old pack file is also among the list of new
 			// pack files. Then we must not delete it.
 			foreach (Pack newPack in newPacks) {
-				if (oldName.Equals(newPack.GetPackName())) {
+				if (oldName.Equals(newPack.PackName)) {
 					goto oldPackLoop_continue;
 				}
 			}
-			if (!oldPack.ShouldBeKept() && repo.GetFS().LastModifiedInstant(oldPack.GetPackFile()).ToEpochMilli() < packExpireDate) {
+			if (!oldPack.ShouldBeKept() && repo.FS.LastModifiedInstant(oldPack.PackFile).ToEpochMilli() < packExpireDate) {
 				if (shouldLoosen) {
 					Loosen(inserter, reader, oldPack, ids);
 				}
 				oldPack.Close();
-				packFilesToPrune.Add(oldPack.GetPackFile());
+				packFilesToPrune.Add(oldPack.PackFile);
 			}
 			oldPackLoop_continue: ;
 		}
 		packFilesToPrune.ForEach(new ConsumerLambda<PackFile>((a0_) => this.PrunePack(a0_)));
 		// close the complete object database. That's my only chance to force
 		// rescanning and to detect that certain pack files are now deleted.
-		repo.GetObjectDatabase().Close();
+		repo.ObjectDatabase.Close();
 	}
 
 	/*
@@ -390,8 +389,8 @@ public class GC {
 		if (!packFile.Exists()) {
 			return;
 		}
-		if (pconfig.IsPreserveOldPacks()) {
-			File oldPackDir = repo.GetObjectDatabase().GetPreservedDirectory();
+		if (pconfig.IsPreserveOldPacks) {
+			File oldPackDir = repo.ObjectDatabase.PreservedDirectory;
 			FileUtils.Mkdir(oldPackDir, true);
 			PackFile oldPackFile = packFile.CreatePreservedForDirectory(oldPackDir);
 			FileUtils.Rename(packFile, oldPackFile);
@@ -405,9 +404,9 @@ public class GC {
 	 * Delete the preserved directory including all pack files within
 	 */
 	private void PrunePreserved() {
-		if (pconfig.IsPrunePreserved()) {
+		if (pconfig.PrunePreserved) {
 			try {
-				FileUtils.Delete(repo.GetObjectDatabase().GetPreservedDirectory(), FileUtils.RECURSIVE | FileUtils.RETRY | FileUtils.SKIP_MISSING);
+				FileUtils.Delete(repo.ObjectDatabase.PreservedDirectory, FileUtils.RECURSIVE | FileUtils.RETRY | FileUtils.SKIP_MISSING);
 			}
 			catch (System.IO.IOException e) {
 				// Deletion of the preserved pack files failed. Silently return.
@@ -455,9 +454,9 @@ public class GC {
 	 *             if an IO error occurred
 	 */
 	public virtual void PrunePacked() {
-		ObjectDirectory objdb = repo.GetObjectDatabase();
-		Collection<Pack> packs = objdb.GetPacks();
-		File objects = repo.GetObjectsDirectory();
+		ObjectDirectory objdb = repo.ObjectDatabase;
+		Collection<Pack> packs = objdb.Packs;
+		File objects = repo.ObjectsDirectory;
 		string[] fanout = objects.List();
 		if (fanout != null && fanout.Length > 0) {
 			pm.BeginTask(JGitText.Get().pruneLoosePackedObjects, fanout.Length);
@@ -525,7 +524,7 @@ public class GC {
 		// the index and not in objectsToKeep
 		Map<ObjectId, File> deletionCandidates = new HashMap<ObjectId, File>();
 		Set<ObjectId> indexObjects = null;
-		File objects = repo.GetObjectsDirectory();
+		File objects = repo.ObjectsDirectory;
 		string[] fanout = objects.List();
 		if (fanout == null || fanout.Length == 0) {
 			return;
@@ -550,7 +549,7 @@ public class GC {
 					if (fName.Length != Constants.OBJECT_ID_STRING_LENGTH - 2) {
 						continue;
 					}
-					if (repo.GetFS().LastModifiedInstant(f).ToEpochMilli() >= expireDate) {
+					if (repo.FS.LastModifiedInstant(f).ToEpochMilli() >= expireDate) {
 						continue;
 					}
 					try {
@@ -586,16 +585,16 @@ public class GC {
 		// loose refs from being pruned.
 		Collection<Ref> newRefs;
 		if (lastPackedRefs == null || lastPackedRefs.IsEmpty()) {
-			newRefs = GetAllRefs();
+			newRefs = AllRefs;
 		}
 		else {
 			Map<string, Ref> last = new HashMap<string, Ref>();
 			foreach (Ref r in lastPackedRefs) {
-				last.Put(r.GetName(), r);
+				last.Put(r.Name, r);
 			}
 			newRefs = new ArrayList<Ref>();
-			foreach (Ref r in GetAllRefs()) {
-				Ref old = last.Get(r.GetName());
+			foreach (Ref r in AllRefs) {
+				Ref old = last.Get(r.Name);
 				if (!Equals(r, old)) {
 					newRefs.Add(r);
 				}
@@ -611,11 +610,11 @@ public class GC {
 			try {
 				foreach (Ref cr in newRefs) {
 					CheckCancelled();
-					w.MarkStart(w.ParseAny(cr.GetObjectId()));
+					w.MarkStart(w.ParseAny(cr.ObjectId));
 				}
 				if (lastPackedRefs != null) {
 					foreach (Ref lpr in lastPackedRefs) {
-						w.MarkUninteresting(w.ParseAny(lpr.GetObjectId()));
+						w.MarkUninteresting(w.ParseAny(lpr.ObjectId));
 					}
 				}
 				RemoveReferenced(deletionCandidates, w);
@@ -634,7 +633,7 @@ public class GC {
 		// additional reflog entries not handled during last repack()
 		ObjectWalk w_1 = new ObjectWalk(repo);
 		try {
-			foreach (Ref ar in GetAllRefs()) {
+			foreach (Ref ar in AllRefs) {
 				foreach (ObjectId id in ListRefLogObjects(ar, lastRepackTime)) {
 					CheckCancelled();
 					w_1.MarkStart(w_1.ParseAny(id));
@@ -643,7 +642,7 @@ public class GC {
 			if (lastPackedRefs != null) {
 				foreach (Ref lpr in lastPackedRefs) {
 					CheckCancelled();
-					w_1.MarkUninteresting(w_1.ParseAny(lpr.GetObjectId()));
+					w_1.MarkUninteresting(w_1.ParseAny(lpr.ObjectId));
 				}
 			}
 			RemoveReferenced(deletionCandidates, w_1);
@@ -669,7 +668,7 @@ public class GC {
 		foreach (File f in touchedFanout) {
 			FileUtils.Delete(f, FileUtils.EMPTY_DIRECTORIES_ONLY | FileUtils.IGNORE_ERRORS);
 		}
-		repo.GetObjectDatabase().Close();
+		repo.ObjectDatabase.Close();
 	}
 
 	private long GetExpireDate() {
@@ -709,9 +708,7 @@ public class GC {
 	 *
 	 * @return the gc configuration.
 	 */
-	public virtual GcConfig GetGcConfig() {
-		return gcConfig;
-	}
+	public virtual global::NGit.GcConfig GcConfig => gcConfig;
 
 	/*
 	 * Remove all entries from a map which key is the id of an object referenced
@@ -732,7 +729,7 @@ public class GC {
 		RevObject ro = w.Next();
 		while (ro != null) {
 			CheckCancelled();
-			if (id2File.Remove(ro.GetId()) != null && id2File.IsEmpty()) {
+			if (id2File.Remove(ro.Id) != null && id2File.IsEmpty()) {
 				return;
 			}
 			ro = w.Next();
@@ -740,7 +737,7 @@ public class GC {
 		ro = w.NextObject();
 		while (ro != null) {
 			CheckCancelled();
-			if (id2File.Remove(ro.GetId()) != null && id2File.IsEmpty()) {
+			if (id2File.Remove(ro.Id) != null && id2File.IsEmpty()) {
 				return;
 			}
 			ro = w.NextObject();
@@ -751,10 +748,10 @@ public class GC {
 		if (r1 == null || r2 == null) {
 			return false;
 		}
-		if (r1.IsSymbolic()) {
-			return r2.IsSymbolic() && r1.GetTarget().GetName().Equals(r2.GetTarget().GetName());
+		if (r1.IsSymbolic) {
+			return r2.IsSymbolic && r1.Target.Name.Equals(r2.Target.Name);
 		}
-		return !r2.IsSymbolic() && Objects.Equals(r1.GetObjectId(), r2.GetObjectId());
+		return !r2.IsSymbolic && Objects.Equals(r1.ObjectId, r2.ObjectId);
 	}
 
 	/*
@@ -772,40 +769,40 @@ public class GC {
 	 *             {@link java.io.IOException} occurs
 	 */
 	public virtual Collection<Pack> Repack() {
-		Collection<Pack> toBeDeleted = repo.GetObjectDatabase().GetPacks();
+		Collection<Pack> toBeDeleted = repo.ObjectDatabase.Packs;
 		Instant time = SystemReader.GetInstance().Now();
-		Collection<Ref> refsBefore = GetAllRefs();
+		Collection<Ref> refsBefore = AllRefs;
 		Set<ObjectId> allHeadsAndTags = new HashSet<ObjectId>();
 		Set<ObjectId> allHeads = new HashSet<ObjectId>();
 		Set<ObjectId> allTags = new HashSet<ObjectId>();
 		Set<ObjectId> nonHeads = new HashSet<ObjectId>();
 		Set<ObjectId> tagTargets = new HashSet<ObjectId>();
 		Set<ObjectId> indexObjects = ListNonHEADIndexObjects();
-		Set<ObjectId> refsToExcludeFromBitmap = repo.GetRefDatabase().GetRefsByPrefix(pconfig.GetBitmapExcludedRefsPrefixes()).Stream().Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => a0_.GetObjectId())).Collect<Set<ObjectId>, object>(Collectors.ToSet<ObjectId>());
+		Set<ObjectId> refsToExcludeFromBitmap = repo.RefDatabase.GetRefsByPrefix(pconfig.BitmapExcludedRefsPrefixes).Stream().Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => a0_.ObjectId)).Collect<Set<ObjectId>, object>(Collectors.ToSet<ObjectId>());
 		foreach (Ref @ref in refsBefore) {
 			CheckCancelled();
 			nonHeads.AddAll(ListRefLogObjects(@ref, Instant.EPOCH));
-			if (@ref.IsSymbolic() || @ref.GetObjectId() == null) {
+			if (@ref.IsSymbolic || @ref.ObjectId == null) {
 				continue;
 			}
 			if (IsHead(@ref)) {
-				allHeads.Add(@ref.GetObjectId());
+				allHeads.Add(@ref.ObjectId);
 			}
 			else if (IsTag(@ref)) {
-				allTags.Add(@ref.GetObjectId());
+				allTags.Add(@ref.ObjectId);
 			}
 			else {
-				nonHeads.Add(@ref.GetObjectId());
+				nonHeads.Add(@ref.ObjectId);
 			}
-			if (@ref.GetPeeledObjectId() != null) {
-				tagTargets.Add(@ref.GetPeeledObjectId());
+			if (@ref.PeeledObjectId != null) {
+				tagTargets.Add(@ref.PeeledObjectId);
 			}
 		}
 		List<ObjectIdSet> excluded = new ArrayList<ObjectIdSet>();
-		foreach (Pack p in repo.GetObjectDatabase().GetPacks()) {
+		foreach (Pack p in repo.ObjectDatabase.Packs) {
 			CheckCancelled();
 			if (!ShouldPackKeptObjects() && p.ShouldBeKept()) {
-				excluded.Add(p.GetIndex());
+				excluded.Add(p.Index);
 			}
 		}
 		// Don't exclude tags that are also branch tips
@@ -816,7 +813,7 @@ public class GC {
 		tagTargets.AddAll(allHeadsAndTags);
 		nonHeads.AddAll(indexObjects);
 		// Combine the GC_REST objects into the GC pack if requested
-		if (pconfig.GetSinglePack()) {
+		if (pconfig.SinglePack) {
 			allHeadsAndTags.AddAll(nonHeads);
 			nonHeads.Clear();
 		}
@@ -826,7 +823,7 @@ public class GC {
 			heads = WritePack(allHeadsAndTags, PackWriter.NONE, allTags, refsToExcludeFromBitmap, tagTargets, excluded, true);
 			if (heads != null) {
 				ret.Add(heads);
-				excluded.Add(0, heads.GetIndex());
+				excluded.Add(0, heads.Index);
 			}
 		}
 		if (!nonHeads.IsEmpty()) {
@@ -845,7 +842,7 @@ public class GC {
 			throw new System.IO.IOException(Throwables.TextOf(e), e);
 		}
 		PrunePacked();
-		if (repo.GetRefDatabase() is RefDirectory) {
+		if (repo.RefDatabase is RefDirectory) {
 			// TODO: abstract this more cleanly.
 			DeleteEmptyRefsFolders();
 		}
@@ -860,12 +857,12 @@ public class GC {
 		Set<ObjectId> objectIds = new HashSet<ObjectId>();
 		foreach (Ref @ref in refs) {
 			CheckCancelled();
-			if (@ref.GetPeeledObjectId() != null) {
-				objectIds.Add(@ref.GetPeeledObjectId());
+			if (@ref.PeeledObjectId != null) {
+				objectIds.Add(@ref.PeeledObjectId);
 				continue;
 			}
-			if (@ref.GetObjectId() != null) {
-				objectIds.Add(@ref.GetObjectId());
+			if (@ref.ObjectId != null) {
+				objectIds.Add(@ref.ObjectId);
 			}
 		}
 		return objectIds;
@@ -884,7 +881,7 @@ public class GC {
 		if (!repo.GetConfig().Get<CoreConfig>(CoreConfig.KEY).EnableCommitGraph()) {
 			return;
 		}
-		if (repo.GetObjectDatabase().GetShallowCommits().Size() > 0) {
+		if (repo.ObjectDatabase.ShallowCommits.Size() > 0) {
 			return;
 		}
 		CheckCancelled();
@@ -896,14 +893,14 @@ public class GC {
 			using (RevWalk walk = new RevWalk(repo))
 			{
 				CommitGraphWriter writer = new CommitGraphWriter(GraphCommits.FromWalk(pm, wants, walk), ShouldWriteBloomFilter());
-				tmpFile = File.CreateTempFile("commit_", PackExt.COMMIT_GRAPH.GetTmpExtension(), repo.GetObjectDatabase().GetInfoDirectory());
+				tmpFile = File.CreateTempFile("commit_", PackExt.COMMIT_GRAPH.TmpExtension, repo.ObjectDatabase.InfoDirectory);
 				// write the commit-graph to temporary file
 				using (FileOutputStream fos = new FileOutputStream(tmpFile))
 				{
 					writer.Write(pm, fos);
 				}
 				// rename the temporary file to real file
-				File realFile = new File(repo.GetObjectsDirectory(), Constants.INFO_COMMIT_GRAPH);
+				File realFile = new File(repo.ObjectsDirectory, Constants.INFO_COMMIT_GRAPH);
 				FileUtils.Rename(tmpFile, realFile, StandardCopyOption.ATOMIC_MOVE);
 			}
 		}
@@ -916,7 +913,7 @@ public class GC {
 	}
 
 	private void DeleteTempCommitGraph() {
-		Path objectsDir = repo.GetObjectDatabase().GetInfoDirectory().ToPath();
+		Path objectsDir = repo.ObjectDatabase.InfoDirectory.ToPath();
 		Instant threshold = Instant.Now().Minus(1, ChronoUnit.DAYS);
 		if (!Files.Exists(objectsDir)) {
 			return;
@@ -962,15 +959,15 @@ public class GC {
 	}
 
 	private static bool IsHead(Ref @ref) {
-		return @ref.GetName().StartsWithOrdinal(Constants.R_HEADS);
+		return @ref.Name.StartsWithOrdinal(Constants.R_HEADS);
 	}
 
 	private static bool IsTag(Ref @ref) {
-		return @ref.GetName().StartsWithOrdinal(Constants.R_TAGS);
+		return @ref.Name.StartsWithOrdinal(Constants.R_TAGS);
 	}
 
 	private void DeleteEmptyRefsFolders() {
-		Path refs = repo.GetCommonDirectory().ToPath().Resolve(Constants.R_REFS);
+		Path refs = repo.CommonDirectory.ToPath().Resolve(Constants.R_REFS);
 		// Avoid deleting a folder that was created after the threshold so that concurrent
 		// operations trying to create a reference are not impacted
 		Instant threshold = Instant.Now().Minus(30, ChronoUnit.SECONDS);
@@ -1027,7 +1024,7 @@ public class GC {
 	private static Optional<PackFile> ToPackFileWithValidExt(Path packFilePath) {
 		try {
 			PackFile packFile = new PackFile(packFilePath.ToFile());
-			if (packFile.GetPackExt() == null) {
+			if (packFile.PackExt == null) {
 				return Optional.Empty<PackFile>();
 			}
 			return Optional.Of<PackFile>(packFile);
@@ -1045,16 +1042,16 @@ public class GC {
 	 * </p>
 	 */
 	private void DeleteOrphans() {
-		Path packDir = repo.GetObjectDatabase().GetPackDirectory().ToPath();
+		Path packDir = repo.ObjectDatabase.PackDirectory.ToPath();
 		List<PackFile> childFiles;
 		Set<string> seenParentIds = new HashSet<string>();
 		try {
 			using (Stream<Path> files = Files.List(packDir))
 			{
 				childFiles = files.Map<Optional<PackFile>>(new FunctionLambda<Path, Optional<PackFile>>((a0_) => ToPackFileWithValidExt(a0_))).Filter(new PredicateLambda<Optional<PackFile>>((a0_) => a0_.IsPresent())).Map<PackFile>(new FunctionLambda<Optional<PackFile>, PackFile>((a0_) => a0_.Get())).Filter(new PredicateLambda<PackFile>((packFile) => {
-					PackExt ext = packFile.GetPackExt();
+					PackExt ext = packFile.PackExt;
 					if (PARENT_EXTS.Contains(ext)) {
-						seenParentIds.Add(packFile.GetId());
+						seenParentIds.Add(packFile.Id);
 						return false;
 					}
 					return CHILD_EXTS.Contains(ext);
@@ -1066,7 +1063,7 @@ public class GC {
 			return;
 		}
 		foreach (PackFile child in childFiles) {
-			if (!seenParentIds.Contains(child.GetId())) {
+			if (!seenParentIds.Contains(child.Id)) {
 				try {
 					FileUtils.Delete(child, FileUtils.RETRY | FileUtils.SKIP_MISSING);
 					LOG.Warn(JGitText.Get().deletedOrphanInPackDir, child);
@@ -1079,7 +1076,7 @@ public class GC {
 	}
 
 	private void DeleteTempPacksIdx() {
-		Path packDir = repo.GetObjectDatabase().GetPackDirectory().ToPath();
+		Path packDir = repo.ObjectDatabase.PackDirectory.ToPath();
 		Instant threshold = Instant.Now().Minus(1, ChronoUnit.DAYS);
 		if (!Files.Exists(packDir)) {
 			return;
@@ -1117,21 +1114,21 @@ public class GC {
 	 *             if an IO error occurred
 	 */
 	private Set<ObjectId> ListRefLogObjects(Ref @ref, Instant minTime) {
-		ReflogReader reflogReader = repo.GetRefDatabase().GetReflogReader(@ref);
+		ReflogReader reflogReader = repo.RefDatabase.GetReflogReader(@ref);
 		List<ReflogEntry> rlEntries = reflogReader.GetReverseEntries();
 		if (rlEntries == null || rlEntries.IsEmpty()) {
 			return Collections.EmptySet<ObjectId>();
 		}
 		Set<ObjectId> ret = new HashSet<ObjectId>();
 		foreach (ReflogEntry e in rlEntries) {
-			if (e.GetWho().GetWhenAsInstant().IsBefore(minTime)) {
+			if (e.Who.WhenAsInstant.IsBefore(minTime)) {
 				break;
 			}
-			ObjectId newId = e.GetNewId();
+			ObjectId newId = e.NewId;
 			if (newId != null && !ObjectId.ZeroId().Equals(newId)) {
 				ret.Add(newId);
 			}
-			ObjectId oldId = e.GetOldId();
+			ObjectId oldId = e.OldId;
 			if (oldId != null && !ObjectId.ZeroId().Equals(oldId)) {
 				ret.Add(oldId);
 			}
@@ -1151,23 +1148,25 @@ public class GC {
 	 * @throws IOException
 	 *             if an IO error occurred
 	 */
-	private Collection<Ref> GetAllRefs() {
-		RefDatabase refdb = repo.GetRefDatabase();
-		Collection<Ref> refs = refdb.GetRefs();
-		List<Ref> addl = refdb.GetAdditionalRefs();
-		if (!addl.IsEmpty()) {
-			List<Ref> all = new ArrayList<Ref>(refs.Size() + addl.Size());
-			all.AddAll(refs);
-			// add additional refs which start with refs/
-			foreach (Ref r in addl) {
-				CheckCancelled();
-				if (r.GetName().StartsWithOrdinal(Constants.R_REFS)) {
-					all.Add(r);
+	private Collection<Ref> AllRefs {
+		get {
+			RefDatabase refdb = repo.RefDatabase;
+			Collection<Ref> refs = refdb.GetRefs();
+			List<Ref> addl = refdb.GetAdditionalRefs();
+			if (!addl.IsEmpty()) {
+				List<Ref> all = new ArrayList<Ref>(refs.Size() + addl.Size());
+				all.AddAll(refs);
+				// add additional refs which start with refs/
+				foreach (Ref r in addl) {
+					CheckCancelled();
+					if (r.Name.StartsWithOrdinal(Constants.R_REFS)) {
+						all.Add(r);
+					}
 				}
+				return all;
 			}
-			return all;
+			return refs;
 		}
-		return refs;
 	}
 
 	/*
@@ -1183,7 +1182,7 @@ public class GC {
 	 *             if the repository has no working directory
 	 */
 	private Set<ObjectId> ListNonHEADIndexObjects() {
-		if (repo.IsBare()) {
+		if (repo.IsBare) {
 			return Collections.EmptySet<ObjectId>();
 		}
 		using (TreeWalk treeWalk = new TreeWalk(repo))
@@ -1196,8 +1195,8 @@ public class GC {
 					treeWalk.AddTree(revWalk.ParseTree(headID));
 				}
 			}
-			treeWalk.SetFilter(TreeFilter.ANY_DIFF);
-			treeWalk.SetRecursive(true);
+			treeWalk.Filter = TreeFilter.ANY_DIFF;
+			treeWalk.IsRecursive = true;
 			Set<ObjectId> ret = new HashSet<ObjectId>();
 			while (treeWalk.Next()) {
 				CheckCancelled();
@@ -1212,7 +1211,7 @@ public class GC {
 					ret.Add(objectId);
 					continue;
 				default:
-					throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().corruptObjectInvalidMode3, Strings.Format("%o", Integer.ValueOf(treeWalk.GetRawMode(0))), (objectId == null) ? "null" : objectId.Name(), treeWalk.GetPathString(), repo.GetIndexFile()));
+					throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().corruptObjectInvalidMode3, Strings.Format("%o", Integer.ValueOf(treeWalk.GetRawMode(0))), (objectId == null) ? "null" : objectId.Name(), treeWalk.PathString, repo.IndexFile));
 				}
 			}
 			return ret;
@@ -1241,8 +1240,8 @@ public class GC {
 			using (PackWriter pw = new PackWriter(pconfig, repo.NewObjectReader()))
 			{
 				// prepare the PackWriter
-				pw.SetDeltaBaseAsOffset(true);
-				pw.SetReuseDeltaCommits(false);
+				pw.IsDeltaBaseAsOffset = true;
+				pw.IsReuseDeltaCommits = false;
 				if (tagTargets != null) {
 					pw.SetTagTargets(tagTargets);
 				}
@@ -1251,19 +1250,19 @@ public class GC {
 						pw.ExcludeObjects(idx);
 					}
 				}
-				pw.SetCreateBitmaps(createBitmap);
+				pw.CreateBitmaps = createBitmap;
 				pw.PreparePack(pm, want, have, PackWriter.NONE, Union(tags, excludedRefsTips));
-				if (pw.GetObjectCount() == 0) {
+				if (pw.ObjectCount == 0) {
 					return null;
 				}
 				CheckCancelled();
 				// create temporary files
 				ObjectId id = pw.ComputeName();
-				File packdir = repo.GetObjectDatabase().GetPackDirectory();
+				File packdir = repo.ObjectDatabase.PackDirectory;
 				packdir.Mkdirs();
-				tmpPack = File.CreateTempFile("gc_", PackExt.PACK.GetTmpExtension(), packdir);
+				tmpPack = File.CreateTempFile("gc_", PackExt.PACK.TmpExtension, packdir);
 				string tmpBase = tmpPack.GetName().SubstringTo(0, tmpPack.GetName().LastIndexOfOrdinal('.'));
-				File tmpIdx = new File(packdir, tmpBase + PackExt.INDEX.GetTmpExtension());
+				File tmpIdx = new File(packdir, tmpBase + PackExt.INDEX.TmpExtension);
 				tmpExts.Put(PackExt.INDEX, tmpIdx);
 				if (!tmpIdx.CreateNewFile()) {
 					throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotCreateIndexfile, tmpIdx.GetPath()));
@@ -1285,7 +1284,7 @@ public class GC {
 					idxChannel.Force(true);
 				}
 				if (pw.IsReverseIndexEnabled()) {
-					File tmpReverseIndexFile = new File(packdir, tmpBase + PackExt.REVERSE_INDEX.GetTmpExtension());
+					File tmpReverseIndexFile = new File(packdir, tmpBase + PackExt.REVERSE_INDEX.TmpExtension);
 					tmpExts.Put(PackExt.REVERSE_INDEX, tmpReverseIndexFile);
 					if (!tmpReverseIndexFile.CreateNewFile()) {
 						throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotCreateIndexfile, tmpReverseIndexFile.GetPath()));
@@ -1299,7 +1298,7 @@ public class GC {
 					}
 				}
 				// write the object size
-				if (pconfig.IsWriteObjSizeIndex()) {
+				if (pconfig.IsWriteObjSizeIndex) {
 					File tmpSizeIdx = new File(packdir, tmpBase + ".objsize_tmp");
 					//$NON-NLS-1$
 					tmpExts.Put(PackExt.OBJECT_SIZE_INDEX, tmpSizeIdx);
@@ -1312,7 +1311,7 @@ public class GC {
 					}
 				}
 				if (pw.PrepareBitmapIndex(pm)) {
-					File tmpBitmapIdx = new File(packdir, tmpBase + PackExt.BITMAP_INDEX.GetTmpExtension());
+					File tmpBitmapIdx = new File(packdir, tmpBase + PackExt.BITMAP_INDEX.TmpExtension);
 					tmpExts.Put(PackExt.BITMAP_INDEX, tmpBitmapIdx);
 					if (!tmpBitmapIdx.CreateNewFile()) {
 						throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotCreateIndexfile, tmpBitmapIdx.GetPath()));
@@ -1326,9 +1325,9 @@ public class GC {
 					}
 				}
 				// rename the temporary files to real files
-				File packDir = repo.GetObjectDatabase().GetPackDirectory();
+				File packDir = repo.ObjectDatabase.PackDirectory;
 				PackFile realPack = new PackFile(packDir, id, PackExt.PACK);
-				repo.GetObjectDatabase().CloseAllPackHandles(realPack);
+				repo.ObjectDatabase.CloseAllPackHandles(realPack);
 				tmpPack.SetReadOnly();
 				FileUtils.Rename(tmpPack, realPack, StandardCopyOption.ATOMIC_MOVE);
 				foreach (Map.Entry<PackExt, File> tmpEntry in tmpExts.EntrySet()) {
@@ -1362,7 +1361,7 @@ public class GC {
 					interrupted = true;
 				}
 				try {
-					return repo.GetObjectDatabase().OpenPack(realPack);
+					return repo.ObjectDatabase.OpenPack(realPack);
 				}
 				finally {
 					if (interrupted) {
@@ -1392,7 +1391,7 @@ public class GC {
 	}
 
 	private void CheckCancelled() {
-		if (pm.IsCancelled() || Thread.CurrentThread().IsInterrupted()) {
+		if (pm.IsCancelled || Thread.CurrentThread().IsInterrupted()) {
 			throw new CancelledException(JGitText.Get().operationCanceled);
 		}
 	}
@@ -1407,7 +1406,7 @@ public class GC {
 	}
 
 	private bool ShouldPackKeptObjects() {
-		return Optional.OfNullable<bool?>(packKeptObjects).OrElse(pconfig.IsPackKeptObjects()).Value;
+		return Optional.OfNullable<bool?>(packKeptObjects).OrElse(pconfig.IsPackKeptObjects).Value;
 	}
 
 	/*
@@ -1508,18 +1507,18 @@ public class GC {
 	 */
 	public virtual GC.RepoStatistics GetStatistics() {
 		GC.RepoStatistics ret = new GC.RepoStatistics();
-		Collection<Pack> packs = repo.GetObjectDatabase().GetPacks();
+		Collection<Pack> packs = repo.ObjectDatabase.Packs;
 		long latestBitmapTime = 0L;
 		foreach (Pack p in packs) {
-			long packedObjects = p.GetIndex().GetObjectCount();
+			long packedObjects = p.Index.GetObjectCount();
 			ret.numberOfPackedObjects += packedObjects;
 			ret.numberOfPackFiles++;
-			ret.sizeOfPackedObjects += p.GetPackFile().Length();
-			ret.numberOfSizeIndexedObjects += p.GetObjectSizeIndexCount();
-			if (p.GetBitmapIndex() != null) {
-				ret.numberOfBitmaps += p.GetBitmapIndex().GetBitmapCount();
+			ret.sizeOfPackedObjects += p.PackFile.Length();
+			ret.numberOfSizeIndexedObjects += p.ObjectSizeIndexCount;
+			if (p.BitmapIndex != null) {
+				ret.numberOfBitmaps += p.BitmapIndex.GetBitmapCount();
 				if (latestBitmapTime == 0L) {
-					latestBitmapTime = p.GetFileSnapshot().LastModifiedInstant().ToEpochMilli();
+					latestBitmapTime = p.FileSnapshot.LastModifiedInstant().ToEpochMilli();
 				}
 			}
 			else if (latestBitmapTime == 0L) {
@@ -1527,7 +1526,7 @@ public class GC {
 				ret.numberOfObjectsSinceBitmap += packedObjects;
 			}
 		}
-		File objDir = repo.GetObjectsDirectory();
+		File objDir = repo.ObjectsDirectory;
 		string[] fanout = objDir.List();
 		if (fanout != null && fanout.Length > 0) {
 			foreach (string d in fanout) {
@@ -1550,7 +1549,7 @@ public class GC {
 				}
 			}
 		}
-		RefDatabase refDb = repo.GetRefDatabase();
+		RefDatabase refDb = repo.RefDatabase;
 		foreach (Ref r in refDb.GetRefs()) {
 			Ref.Storage storage = r.GetStorage();
 			if (storage == Ref.Storage.LOOSE || storage == Ref.Storage.LOOSE_PACKED) {
@@ -1789,7 +1788,7 @@ public class GC {
 		}
 		// JGit always creates two packfiles, one for the objects reachable from
 		// branches, and another one for the rest
-		return repo.GetObjectDatabase().GetPacks().Size() > (autopacklimit + 1);
+		return repo.ObjectDatabase.Packs.Size() > (autopacklimit + 1);
 	}
 
 	/*
@@ -1806,7 +1805,7 @@ public class GC {
 		}
 		int n = 0;
 		int threshold = (auto + 255) / 256;
-		Path dir = repo.GetObjectsDirectory().ToPath().Resolve("17");
+		Path dir = repo.ObjectsDirectory.ToPath().Resolve("17");
 		//$NON-NLS-1$
 		if (!dir.ToFile().Exists()) {
 			return false;
@@ -1853,7 +1852,7 @@ public class GC {
 		internal PidLock(GC outer_) {
 			this.outer_ = outer_;
 			Init_();
-			pidFile = outer_.repo.GetDirectory().ToPath().Resolve(GC_PID);
+			pidFile = outer_.repo.Directory.ToPath().Resolve(GC_PID);
 		}
 
 		internal virtual bool Lock() {
@@ -1876,7 +1875,7 @@ public class GC {
 					GcAlreadyRunning();
 					return false;
 				}
-				channel.Write(ByteBuffer.Wrap(GetProcDesc().GetBytes(StandardCharsets.UTF_8)));
+				channel.Write(ByteBuffer.Wrap(ProcDesc.GetBytes(StandardCharsets.UTF_8)));
 				ShutdownHook.INSTANCE.Register(shutdownListener);
 			}
 			catch (System.IO.IOException e) {
@@ -1932,27 +1931,33 @@ public class GC {
 			LOG.Error(MessageFormat.Format(JGitText.Get().failedPidLock, pidFile));
 		}
 
-		internal string GetProcDesc() {
-			StringBuilder s = new StringBuilder(Long.ToString(GetPID()));
-			s.Append(' ');
-			s.Append(GetHostName());
-			return s.ToString();
+		internal string ProcDesc {
+			get {
+				StringBuilder s = new StringBuilder(Long.ToString(PID));
+				s.Append(' ');
+				s.Append(HostName);
+				return s.ToString();
+			}
 		}
 
-		internal long GetPID() {
-			if (SystemReader.GetInstance().IsAndroid()) {
-				return 0;
+		internal long PID {
+			get {
+				if (SystemReader.GetInstance().IsAndroid) {
+					return 0;
+				}
+				return ProcessHandle.Current().Pid();
 			}
-			return ProcessHandle.Current().Pid();
 		}
 
-		internal string GetHostName() {
-			try {
-				return InetAddress.GetLocalHost().GetHostName();
-			}
-			catch (UnknownHostException e) {
-				return "";
-				//$NON-NLS-1$
+		internal string HostName {
+			get {
+				try {
+					return InetAddress.GetLocalHost().GetHostName();
+				}
+				catch (UnknownHostException e) {
+					return "";
+					//$NON-NLS-1$
+				}
 			}
 		}
 

@@ -109,7 +109,7 @@ public class RebaseTodoLine {
 	 */
 	public RebaseTodoLine(string newComment) {
 		this.action = RebaseTodoLine.Action.COMMENT;
-		SetComment(newComment);
+		Comment = newComment;
 		this.commit = null;
 		this.shortMessage = null;
 	}
@@ -170,34 +170,47 @@ public class RebaseTodoLine {
 	}
 
 	/*
-	 * <p>
-	 * Set a comment for this line that is used if this line's
-	 * {@link org.eclipse.jgit.lib.RebaseTodoLine#action} is a {@link org.eclipse.jgit.lib.RebaseTodoLine.Action#COMMENT}
-	 * </p>
-	 * It's allowed to unset the comment by calling
-	 * <code>setComment(null)</code> <br>
-	 * A valid comment either starts with a hash (i.e. <code>'#'</code>), is an
-	 * empty string, or consists of only spaces and tabs.<br>
-	 * If the argument <code>newComment</code> doesn't match these requirements
-	 * an Exception is thrown.
+	 * Get a comment
 	 *
-	 * @param newComment
-	 *            the comment
+	 * @return a comment. If the line is a comment line then the comment is
+	 *         returned. Lines starting with # or blank lines or lines
+	 *         containing only spaces and tabs are considered as comment lines.
+	 *         The complete line is returned (e.g. including the '#')
 	 */
-	public virtual void SetComment(string newComment) {
-		if (newComment == null) {
-			this.comment = null;
-			return;
+	public virtual string Comment {
+		get {
+			return comment;
 		}
-		if (newComment.Contains("\n") || newComment.Contains("\r")) {
-			throw CreateInvalidCommentException(newComment);
+		/*
+		 * <p>
+		 * Set a comment for this line that is used if this line's
+		 * {@link org.eclipse.jgit.lib.RebaseTodoLine#action} is a {@link org.eclipse.jgit.lib.RebaseTodoLine.Action#COMMENT}
+		 * </p>
+		 * It's allowed to unset the comment by calling
+		 * <code>setComment(null)</code> <br>
+		 * A valid comment either starts with a hash (i.e. <code>'#'</code>), is an
+		 * empty string, or consists of only spaces and tabs.<br>
+		 * If the argument <code>newComment</code> doesn't match these requirements
+		 * an Exception is thrown.
+		 *
+		 * @param newComment
+		 *            the comment
+		 */
+		set {
+			if (value == null) {
+				this.comment = null;
+				return;
+			}
+			if (value.Contains("\n") || value.Contains("\r")) {
+				throw CreateInvalidCommentException(value);
+			}
+			if (value.TrimAscii().Length == 0 || value.StartsWithOrdinal("#")) {
+				//$NON-NLS-1$
+				this.comment = value;
+				return;
+			}
+			throw CreateInvalidCommentException(value);
 		}
-		if (newComment.TrimAscii().Length == 0 || newComment.StartsWithOrdinal("#")) {
-			//$NON-NLS-1$
-			this.comment = newComment;
-			return;
-		}
-		throw CreateInvalidCommentException(newComment);
 	}
 
 	private static System.ArgumentException CreateInvalidCommentException(string newComment) {
@@ -210,9 +223,7 @@ public class RebaseTodoLine {
 	 * @return abbreviated commit SHA-1 of commit that action will be performed
 	 *         on
 	 */
-	public virtual AbbreviatedObjectId GetCommit() {
-		return commit;
-	}
+	public virtual AbbreviatedObjectId Commit => commit;
 
 	/*
 	 * Get the first line of the commit message of the commit the action will be
@@ -221,30 +232,19 @@ public class RebaseTodoLine {
 	 * @return the first line of the commit message of the commit the action
 	 *         will be performed on.
 	 */
-	public virtual string GetShortMessage() {
-		return shortMessage;
-	}
-
-	/*
-	 * Set short message
-	 *
-	 * @param shortMessage
-	 *            a short message.
-	 */
-	public virtual void SetShortMessage(string shortMessage) {
-		this.shortMessage = shortMessage;
-	}
-
-	/*
-	 * Get a comment
-	 *
-	 * @return a comment. If the line is a comment line then the comment is
-	 *         returned. Lines starting with # or blank lines or lines
-	 *         containing only spaces and tabs are considered as comment lines.
-	 *         The complete line is returned (e.g. including the '#')
-	 */
-	public virtual string GetComment() {
-		return comment;
+	public virtual string ShortMessage {
+		get {
+			return shortMessage;
+		}
+		/*
+		 * Set short message
+		 *
+		 * @param shortMessage
+		 *            a short message.
+		 */
+		set {
+			this.shortMessage = value;
+		}
 	}
 
 	public override string ToString() {

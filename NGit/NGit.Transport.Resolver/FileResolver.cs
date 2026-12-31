@@ -48,7 +48,7 @@ public class FileResolver<C> : RepositoryResolver<C> {
 	 */
 	public FileResolver(File basePath, bool exportAll) : this() {
 		ExportDirectory(basePath);
-		SetExportAll(exportAll);
+		ExportAll = exportAll;
 	}
 
 	public virtual Repository Open(C req, string name) {
@@ -110,24 +110,25 @@ public class FileResolver<C> : RepositoryResolver<C> {
 	 *         ignored.
 	 * @see #setExportAll(boolean)
 	 */
-	public virtual bool IsExportAll() {
-		return exportAll;
-	}
-
-	/*
-	 * Set whether or not to export all repositories.
-	 * <p>
-	 * If false (the default), repositories must have a
-	 * <code>git-daemon-export-ok</code> file to be accessed through this
-	 * daemon.
-	 * <p>
-	 * If true, all repositories are available through the daemon, whether or
-	 * not <code>git-daemon-export-ok</code> exists.
-	 *
-	 * @param export a boolean.
-	 */
-	public virtual void SetExportAll(bool export) {
-		exportAll = export;
+	public virtual bool ExportAll {
+		get {
+			return exportAll;
+		}
+		/*
+		 * Set whether or not to export all repositories.
+		 * <p>
+		 * If false (the default), repositories must have a
+		 * <code>git-daemon-export-ok</code> file to be accessed through this
+		 * daemon.
+		 * <p>
+		 * If true, all repositories are available through the daemon, whether or
+		 * not <code>git-daemon-export-ok</code> exists.
+		 *
+		 * @param export a boolean.
+		 */
+		set {
+			exportAll = value;
+		}
 	}
 
 	/*
@@ -176,11 +177,11 @@ public class FileResolver<C> : RepositoryResolver<C> {
 	 *             the repository does not exist.
 	 */
 	protected internal virtual bool IsExportOk(C req, string repositoryName, Repository db) {
-		if (IsExportAll()) {
+		if (ExportAll) {
 			return true;
 		}
-		else if (db.GetDirectory() != null) {
-			return (new File(db.GetDirectory(), "git-daemon-export-ok")).Exists();
+		else if (db.Directory != null) {
+			return (new File(db.Directory, "git-daemon-export-ok")).Exists();
 		}
 		else {
 			return false;

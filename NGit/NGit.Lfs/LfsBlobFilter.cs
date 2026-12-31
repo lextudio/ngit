@@ -38,7 +38,7 @@ public class LfsBlobFilter {
 	 *             in case of an error
 	 */
 	public static ObjectLoader SmudgeLfsBlob(Repository db, ObjectLoader loader) {
-		if (loader.GetSize() > LfsPointer.FULL_SIZE_THRESHOLD) {
+		if (loader.Size > LfsPointer.FULL_SIZE_THRESHOLD) {
 			return loader;
 		}
 		using (InputStream @is = loader.OpenStream())
@@ -46,7 +46,7 @@ public class LfsBlobFilter {
 			LfsPointer ptr = LfsPointer.ParseLfsPointer(@is);
 			if (ptr != null) {
 				Lfs lfs = new Lfs(db);
-				AnyLongObjectId oid = ptr.GetOid();
+				AnyLongObjectId oid = ptr.Oid;
 				Path mediaFile = lfs.GetMediaFile(oid);
 				if (!Files.Exists(mediaFile)) {
 					SmudgeFilter.DownloadLfsResource(lfs, db, ptr);

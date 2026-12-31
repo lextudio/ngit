@@ -52,18 +52,19 @@ public class PackedObjectInfo : global::NGit.ObjectIdOwnerMap.Entry {
 	 * @return offset in pack when object has been already written, or 0 if it
 	 *         has not been written yet
 	 */
-	public virtual long GetOffset() {
-		return offset;
-	}
-
-	/*
-	 * Set the offset in pack when object has been written to.
-	 *
-	 * @param offset
-	 *            offset where written object starts
-	 */
-	public virtual void SetOffset(long offset) {
-		this.offset = offset;
+	public virtual long Offset {
+		get {
+			return offset;
+		}
+		/*
+		 * Set the offset in pack when object has been written to.
+		 *
+		 * @param offset
+		 *            offset where written object starts
+		 */
+		set {
+			this.offset = value;
+		}
 	}
 
 	/*
@@ -71,20 +72,21 @@ public class PackedObjectInfo : global::NGit.ObjectIdOwnerMap.Entry {
 	 *
 	 * @return the 32 bit CRC checksum for the packed data.
 	 */
-	public virtual int GetCRC() {
-		return crc;
-	}
-
-	/*
-	 * Record the 32 bit CRC checksum for the packed data.
-	 *
-	 * @param crc
-	 *            checksum of all packed data (including object type code,
-	 *            inflated length and delta base reference) as computed by
-	 *            {@link java.util.zip.CRC32}.
-	 */
-	public virtual void SetCRC(int crc) {
-		this.crc = crc;
+	public virtual int CRC {
+		get {
+			return crc;
+		}
+		/*
+		 * Record the 32 bit CRC checksum for the packed data.
+		 *
+		 * @param crc
+		 *            checksum of all packed data (including object type code,
+		 *            inflated length and delta base reference) as computed by
+		 *            {@link java.util.zip.CRC32}.
+		 */
+		set {
+			this.crc = value;
+		}
 	}
 
 	/*
@@ -94,9 +96,7 @@ public class PackedObjectInfo : global::NGit.ObjectIdOwnerMap.Entry {
 	 *         as unknown or invalid type.
 	 * @since 4.9
 	 */
-	public virtual int GetType() {
-		return type;
-	}
+	public virtual int Type => type;
 
 	/*
 	 * Record the object type if applicable.
@@ -110,16 +110,6 @@ public class PackedObjectInfo : global::NGit.ObjectIdOwnerMap.Entry {
 	}
 
 	/*
-	 * Size in storage
-	 *
-	 * @param sizeBeforeInflating
-	 *            size before inflating
-	 */
-	internal virtual void SetSize(long sizeBeforeInflating) {
-		this.sizeBeforeInflating = sizeBeforeInflating;
-	}
-
-	/*
 	 * Size in storage (maybe deflated and/or deltified).
 	 *
 	 * This is the size in storage. In packs, this is the bytes used by the
@@ -127,20 +117,19 @@ public class PackedObjectInfo : global::NGit.ObjectIdOwnerMap.Entry {
 	 *
 	 * @return size in storage
 	 */
-	internal virtual long GetSize() {
-		return sizeBeforeInflating;
-	}
-
-	/*
-	 * Real (materialized) size of the object (inflated, undeltified)
-	 *
-	 * @param size
-	 *            size of the object in bytes, without compressing nor
-	 *            deltifying
-	 * @since 6.4
-	 */
-	public virtual void SetFullSize(long size) {
-		this.fullSize = size;
+	internal virtual long Size {
+		get {
+			return sizeBeforeInflating;
+		}
+		/*
+		 * Size in storage
+		 *
+		 * @param sizeBeforeInflating
+		 *            size before inflating
+		 */
+		set {
+			this.sizeBeforeInflating = value;
+		}
 	}
 
 	/*
@@ -150,7 +139,20 @@ public class PackedObjectInfo : global::NGit.ObjectIdOwnerMap.Entry {
 	 *
 	 * @since 6.4
 	 */
-	public virtual long GetFullSize() {
-		return fullSize;
+	public virtual long FullSize {
+		get {
+			return fullSize;
+		}
+		/*
+		 * Real (materialized) size of the object (inflated, undeltified)
+		 *
+		 * @param size
+		 *            size of the object in bytes, without compressing nor
+		 *            deltifying
+		 * @since 6.4
+		 */
+		set {
+			this.fullSize = value;
+		}
 	}
 }

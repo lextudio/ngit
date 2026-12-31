@@ -67,7 +67,7 @@ public class InitCommand : Callable<Git> {
 				builder.SetGitDir(gitDir);
 			}
 			else {
-				gitDir = builder.GetGitDir();
+				gitDir = builder.GitDir;
 			}
 			if (directory != null) {
 				if (bare) {
@@ -80,7 +80,7 @@ public class InitCommand : Callable<Git> {
 					}
 				}
 			}
-			else if (builder.GetGitDir() == null) {
+			else if (builder.GitDir == null) {
 				string dStr = SystemReader.GetInstance().GetProperty("user.dir");
 				//$NON-NLS-1$
 				if (dStr == null) {
@@ -105,9 +105,9 @@ public class InitCommand : Callable<Git> {
 					builder.SetWorkTree(new File(dStr));
 				}
 			}
-			builder.SetInitialBranch(StringUtils.IsEmptyOrNull(initialBranch) ? SystemReader.GetInstance().GetUserConfig().GetString(ConfigConstants.CONFIG_INIT_SECTION, null, ConfigConstants.CONFIG_KEY_DEFAULT_BRANCH) : initialBranch);
+			builder.SetInitialBranch(StringUtils.IsEmptyOrNull(initialBranch) ? SystemReader.GetInstance().UserConfig.GetString(ConfigConstants.CONFIG_INIT_SECTION, null, ConfigConstants.CONFIG_KEY_DEFAULT_BRANCH) : initialBranch);
 			Repository repository = builder.Build();
-			if (!repository.GetObjectDatabase().Exists()) {
+			if (!repository.ObjectDatabase.Exists()) {
 				if (repository is FileRepository) {
 					((FileRepository)repository).Create(bare, relativePaths);
 				}

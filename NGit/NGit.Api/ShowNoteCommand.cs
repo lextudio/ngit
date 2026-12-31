@@ -15,7 +15,6 @@ using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using Note = NGit.Notes.Note;
 using NoteMap = NGit.Notes.NoteMap;
 using Ref = NGit.Ref;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevWalk = NGit.Revwalk.RevWalk;
@@ -37,7 +36,7 @@ public class ShowNoteCommand : GitCommand<Note> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal ShowNoteCommand(Repository repo) : base(repo) {
+	protected internal ShowNoteCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	public override Note Call() {
@@ -50,8 +49,8 @@ public class ShowNoteCommand : GitCommand<Note> {
 				Ref @ref = repo.ExactRef(notesRef);
 				// if we have a notes ref, use it
 				if (@ref != null) {
-					notesCommit = walk.ParseCommit(@ref.GetObjectId());
-					map = NoteMap.Read(walk.GetObjectReader(), notesCommit);
+					notesCommit = walk.ParseCommit(@ref.ObjectId);
+					map = NoteMap.Read(walk.ObjectReader, notesCommit);
 				}
 				return map.GetNote(id);
 			}

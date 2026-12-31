@@ -12,7 +12,6 @@ namespace NGit.Hooks;
 using Sharpen;
 using ProcessResult = NGit.Util.ProcessResult;
 using ReceiveCommand = NGit.Transport.ReceiveCommand;
-using Repository = NGit.Repository;
 
 /*
  * The <code>post-receive</code> hook implementation. This hook is run on the
@@ -43,7 +42,7 @@ public class PostReceiveHook : GitHook<object> {
 	 *            The error stream the hook must use. {@code null} is allowed,
 	 *            in which case the hook will use {@code System.err}.
 	 */
-	protected internal PostReceiveHook(Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
+	protected internal PostReceiveHook(global::NGit.Repository repo, PrintStream outputStream, PrintStream errorStream) : base(repo, outputStream, errorStream) {
 	}
 
 	public override object Call() {
@@ -54,13 +53,9 @@ public class PostReceiveHook : GitHook<object> {
 		return null;
 	}
 
-	public override string GetHookName() {
-		return NAME;
-	}
+	public override string HookName => NAME;
 
-	protected internal override string GetStdinArgs() {
-		return commands;
-	}
+	protected internal override string StdinArgs => commands;
 
 	/*
 	 * Set the ref updates to pass to the hook. The hook is not run if this is
@@ -72,11 +67,11 @@ public class PostReceiveHook : GitHook<object> {
 	public virtual void SetCommands(Collection<ReceiveCommand> cmds) {
 		StringBuilder b = new StringBuilder();
 		foreach (ReceiveCommand cmd in cmds) {
-			b.Append(cmd.GetOldId().Name());
+			b.Append(cmd.OldId.Name());
 			b.Append(' ');
-			b.Append(cmd.GetNewId().Name());
+			b.Append(cmd.NewId.Name());
 			b.Append(' ');
-			b.Append(cmd.GetRefName());
+			b.Append(cmd.RefName);
 			b.Append('\n');
 		}
 		commands = b.ToString();

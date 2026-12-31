@@ -23,7 +23,7 @@ internal sealed class RestrictedWildCardHead : AbstractHead {
 	}
 
 	public override string ToString() {
-		return IsStar() ? "*" : "?";
+		return IsStar ? "*" : "?";
 		//$NON-NLS-1$ //$NON-NLS-2$
 	}
 }

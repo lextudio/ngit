@@ -173,21 +173,13 @@ internal class BlockReader {
 			this.val_msg = val_msg;
 		}
 
-		public ObjectId GetOldId() {
-			return val_oldId;
-		}
+		public ObjectId OldId => val_oldId;
 
-		public ObjectId GetNewId() {
-			return val_newId;
-		}
+		public ObjectId NewId => val_newId;
 
-		public PersonIdent GetWho() {
-			return val_who;
-		}
+		public PersonIdent Who => val_who;
 
-		public string GetComment() {
-			return val_msg;
-		}
+		public string Comment => val_msg;
 
 		public CheckoutEntry ParseCheckout() {
 			return null;

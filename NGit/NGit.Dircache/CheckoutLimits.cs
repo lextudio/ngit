@@ -66,9 +66,7 @@ public sealed class CheckoutLimits {
 	 *
 	 * @return {@code true} if both byte and file-count limits are {@code 0}
 	 */
-	public bool IsUnlimited() {
-		return maxBytes == 0L && maxFiles == 0;
-	}
+	public bool IsUnlimited => maxBytes == 0L && maxFiles == 0;
 
 	/* @return maxBytes */
 	public long MaxBytes() {

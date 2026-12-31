@@ -72,39 +72,35 @@ public class PackExt : Sharpen.Enum {
 	 *
 	 * @return the file extension.
 	 */
-	public virtual string GetExtension() {
-		return ext;
-	}
+	public virtual string Extension => ext;
 
 	/*
 	 * Get the position of the extension in the enum declaration.
 	 *
 	 * @return the position of the extension in the enum declaration.
 	 */
-	public virtual int GetPosition() {
-		return Ordinal();
-	}
+	public virtual int Position => Ordinal();
 
 	/*
 	 * Get the bit mask of the extension e.g {@code 1 << getPosition()}.
 	 *
 	 * @return the bit mask of the extension e.g {@code 1 << getPosition()}.
 	 */
-	public virtual int GetBit() {
-		return 1 << GetPosition();
-	}
+	public virtual int Bit => 1 << Position;
 
 	/*
 	 * Format a temporary file extension for this PackExt.
 	 *
 	 * @return a temporary file extension
 	 */
-	public virtual string GetTmpExtension() {
-		return Strings.Format(".%s_tmp", ext);
-		//$NON-NLS-1$
+	public virtual string TmpExtension {
+		get {
+			return Strings.Format(".%s_tmp", ext);
+			//$NON-NLS-1$
+		}
 	}
 
 	public override string ToString() {
-		return Strings.Format("PackExt[%s, bit=0x%s]", GetExtension(), Integer.ToHexString(GetBit()));
+		return Strings.Format("PackExt[%s, bit=0x%s]", Extension, Integer.ToHexString(Bit));
 	}
 }

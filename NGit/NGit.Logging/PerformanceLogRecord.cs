@@ -41,16 +41,12 @@ public class PerformanceLogRecord {
 	 *
 	 * @return name of the recorded event.
 	 */
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	/*
 	 * Get the duration in milliseconds of the recorded event.
 	 *
 	 * @return duration in milliseconds of the recorded event.
 	 */
-	public virtual long GetDurationMs() {
-		return durationMs;
-	}
+	public virtual long DurationMs => durationMs;
 }

@@ -50,20 +50,21 @@ public class RepositoryCacheConfig {
 	 *         from the RepositoryCache in milliseconds. <b>Default is 1
 	 *         hour.</b>
 	 */
-	public virtual long GetExpireAfter() {
-		return expireAfterMillis;
-	}
-
-	/*
-	 * Set the time an unused repository should be expired and be evicted from
-	 * the RepositoryCache in milliseconds.
-	 *
-	 * @param expireAfterMillis
-	 *            the time an unused repository should be expired and be evicted
-	 *            from the RepositoryCache in milliseconds.
-	 */
-	public virtual void SetExpireAfter(long expireAfterMillis) {
-		this.expireAfterMillis = expireAfterMillis;
+	public virtual long ExpireAfter {
+		get {
+			return expireAfterMillis;
+		}
+		/*
+		 * Set the time an unused repository should be expired and be evicted from
+		 * the RepositoryCache in milliseconds.
+		 *
+		 * @param expireAfterMillis
+		 *            the time an unused repository should be expired and be evicted
+		 *            from the RepositoryCache in milliseconds.
+		 */
+		set {
+			this.expireAfterMillis = value;
+		}
 	}
 
 	/*
@@ -74,31 +75,32 @@ public class RepositoryCacheConfig {
 	 *         milliseconds. <b>Default is minimum of 1/10 of expireAfterMillis
 	 *         and 10 minutes</b>
 	 */
-	public virtual long GetCleanupDelay() {
-		if (cleanupDelayMillis < 0) {
-			return JavaMath.Min(expireAfterMillis / 10, TimeUnit.MINUTES.ToMillis(10));
+	public virtual long CleanupDelay {
+		get {
+			if (cleanupDelayMillis < 0) {
+				return JavaMath.Min(expireAfterMillis / 10, TimeUnit.MINUTES.ToMillis(10));
+			}
+			return cleanupDelayMillis;
 		}
-		return cleanupDelayMillis;
-	}
-
-	/*
-	 * Set the delay between the periodic cleanup of expired repository in
-	 * milliseconds.
-	 *
-	 * @param cleanupDelayMillis
-	 *            the delay between the periodic cleanup of expired repository
-	 *            in milliseconds. Set it to {@link #AUTO_CLEANUP_DELAY} to
-	 *            automatically derive cleanup delay from expireAfterMillis.
-	 *            <p>
-	 *            Set it to {@link #NO_CLEANUP} in order to switch off cache
-	 *            expiration.
-	 *            <p>
-	 *            If cache expiration is switched off the JVM still can evict
-	 *            cache entries when the JVM is running low on available heap
-	 *            memory.
-	 */
-	public virtual void SetCleanupDelay(long cleanupDelayMillis) {
-		this.cleanupDelayMillis = cleanupDelayMillis;
+		/*
+		 * Set the delay between the periodic cleanup of expired repository in
+		 * milliseconds.
+		 *
+		 * @param cleanupDelayMillis
+		 *            the delay between the periodic cleanup of expired repository
+		 *            in milliseconds. Set it to {@link #AUTO_CLEANUP_DELAY} to
+		 *            automatically derive cleanup delay from expireAfterMillis.
+		 *            <p>
+		 *            Set it to {@link #NO_CLEANUP} in order to switch off cache
+		 *            expiration.
+		 *            <p>
+		 *            If cache expiration is switched off the JVM still can evict
+		 *            cache entries when the JVM is running low on available heap
+		 *            memory.
+		 */
+		set {
+			this.cleanupDelayMillis = value;
+		}
 	}
 
 	/*
@@ -112,8 +114,8 @@ public class RepositoryCacheConfig {
 	 * @return {@code this}.
 	 */
 	public virtual RepositoryCacheConfig FromConfig(Config config) {
-		SetExpireAfter(config.GetTimeUnit("core", null, "repositoryCacheExpireAfter", GetExpireAfter(), TimeUnit.MILLISECONDS));
-		SetCleanupDelay(config.GetTimeUnit("core", null, "repositoryCacheCleanupDelay", AUTO_CLEANUP_DELAY, TimeUnit.MILLISECONDS));
+		ExpireAfter = config.GetTimeUnit("core", null, "repositoryCacheExpireAfter", ExpireAfter, TimeUnit.MILLISECONDS);
+		CleanupDelay = config.GetTimeUnit("core", null, "repositoryCacheCleanupDelay", AUTO_CLEANUP_DELAY, TimeUnit.MILLISECONDS);
 		return this;
 	}
 

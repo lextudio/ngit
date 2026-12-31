@@ -139,7 +139,7 @@ public class GitTimeParser {
 	 * @since 7.2
 	 */
 	public static Instant ParseInstant(string dateStr) {
-		return ((ChronoZonedDateTime<LocalDate>)Parse(dateStr).AtZone(SystemReader.GetInstance().GetTimeZoneId())).ToInstant();
+		return ((ChronoZonedDateTime<LocalDate>)Parse(dateStr).AtZone(SystemReader.GetInstance().TimeZoneId)).ToInstant();
 	}
 
 	// Only tests seem to use this method
@@ -174,7 +174,7 @@ public class GitTimeParser {
 
 	// tries to parse a string with the formats supported by DateTimeFormatter
 	private static LocalDateTime ParseSimple(string dateStr, GitTimeParser.ParseableSimpleDateFormat f) {
-		DateTimeFormatter dateFormat = formatCache.ComputeIfAbsent(f, new FunctionLambda<GitTimeParser.ParseableSimpleDateFormat, DateTimeFormatter>((format) => DateTimeFormatter.OfPattern(f.formatStr).WithLocale(SystemReader.GetInstance().GetLocale())));
+		DateTimeFormatter dateFormat = formatCache.ComputeIfAbsent(f, new FunctionLambda<GitTimeParser.ParseableSimpleDateFormat, DateTimeFormatter>((format) => DateTimeFormatter.OfPattern(f.formatStr).WithLocale(SystemReader.GetInstance().Locale)));
 		TemporalAccessor parsed = dateFormat.Parse(Strings.Chars(dateStr));
 		return parsed.IsSupported(ChronoField.HOUR_OF_DAY) ? LocalDateTime.From(parsed) : LocalDate.From(parsed).AtStartOfDay();
 	}

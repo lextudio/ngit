@@ -53,18 +53,14 @@ public class WorkingTreeOptions {
 	 * @return {@code true} if the execute bit on working files should be
 	 *         trusted.
 	 */
-	public virtual bool IsFileMode() {
-		return fileMode;
-	}
+	public virtual bool IsFileMode => fileMode;
 
 	/*
 	 * Get automatic CRLF conversion configuration.
 	 *
 	 * @return how automatic CRLF conversion has been configured.
 	 */
-	public virtual CoreConfig.AutoCRLF GetAutoCRLF() {
-		return autoCRLF;
-	}
+	public virtual CoreConfig.AutoCRLF AutoCRLF => autoCRLF;
 
 	/*
 	 * Get how text line endings should be normalized.
@@ -72,9 +68,7 @@ public class WorkingTreeOptions {
 	 * @return how text line endings should be normalized.
 	 * @since 4.3
 	 */
-	public virtual CoreConfig.EOL GetEOL() {
-		return eol;
-	}
+	public virtual CoreConfig.EOL EOL => eol;
 
 	/*
 	 * Get how stat data is compared.
@@ -82,9 +76,7 @@ public class WorkingTreeOptions {
 	 * @return how stat data is compared.
 	 * @since 3.0
 	 */
-	public virtual CoreConfig.CheckStat GetCheckStat() {
-		return checkStat;
-	}
+	public virtual CoreConfig.CheckStat CheckStat => checkStat;
 
 	/*
 	 * Get how we handle symbolic links
@@ -92,9 +84,7 @@ public class WorkingTreeOptions {
 	 * @return how we handle symbolic links
 	 * @since 3.3
 	 */
-	public virtual CoreConfig.SymLinks GetSymLinks() {
-		return symlinks;
-	}
+	public virtual CoreConfig.SymLinks SymLinks => symlinks;
 
 	/*
 	 * Get how we create '.'-files (on Windows)
@@ -102,9 +92,7 @@ public class WorkingTreeOptions {
 	 * @return how we create '.'-files (on Windows)
 	 * @since 3.5
 	 */
-	public virtual CoreConfig.HideDotFiles GetHideDotFiles() {
-		return hideDotFiles;
-	}
+	public virtual CoreConfig.HideDotFiles HideDotFiles => hideDotFiles;
 
 	/*
 	 * Whether or not we treat nested repos as directories.
@@ -113,7 +101,5 @@ public class WorkingTreeOptions {
 	 *         folders containing .git entries will not be treated as gitlinks.
 	 * @since 4.3
 	 */
-	public virtual bool IsDirNoGitLinks() {
-		return dirNoGitLinks;
-	}
+	public virtual bool IsDirNoGitLinks => dirNoGitLinks;
 }

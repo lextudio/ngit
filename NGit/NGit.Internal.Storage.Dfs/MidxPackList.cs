@@ -16,7 +16,7 @@ using PackExt = NGit.Internal.Storage.Pack.PackExt;
  * Helper class to manipulate a list of packs with (maybe) midxs.
  **/
 public sealed class MidxPackList {
-	private static readonly Comparator<DfsPackFile> PACK_NAME_COMPARATOR = Comparator.Comparing<DfsPackFile, string>(new FunctionLambda<DfsPackFile, string>((pack) => pack.GetPackDescription().GetPackName()));
+	private static readonly Comparator<DfsPackFile> PACK_NAME_COMPARATOR = Comparator.Comparing<DfsPackFile, string>(new FunctionLambda<DfsPackFile, string>((pack) => pack.PackDescription.PackName));
 
 	/*
 	 * Wrap the packs list into a MidxPackList
@@ -48,25 +48,27 @@ public sealed class MidxPackList {
 	 * @return a list of all "real" packs in this pack list, either top level or
 	 *         inside midxs.
 	 **/
-	public List<DfsPackFile> GetAllPlainPacks() {
-		List<DfsPackFile> plainPacks = new ArrayList<DfsPackFile>();
-		Queue<DfsPackFile> pending = new ArrayDeque<DfsPackFile>(packs);
-		while (!pending.IsEmpty()) {
-			DfsPackFile pack = pending.Poll();
-			if (pack is DfsPackFileMidx midxPack) {
-				// Midx order is the reverse of object lookup order
-				ArrayList<DfsPackFile> coveredPacks = new ArrayList<DfsPackFile>(midxPack.GetCoveredPacks());
-				Collections.Reverse(coveredPacks);
-				plainPacks.AddAll(coveredPacks);
-				if (midxPack.GetMultipackIndexBase() != null) {
-					pending.Add(midxPack.GetMultipackIndexBase());
+	public List<DfsPackFile> AllPlainPacks {
+		get {
+			List<DfsPackFile> plainPacks = new ArrayList<DfsPackFile>();
+			Queue<DfsPackFile> pending = new ArrayDeque<DfsPackFile>(packs);
+			while (!pending.IsEmpty()) {
+				DfsPackFile pack = pending.Poll();
+				if (pack is DfsPackFileMidx midxPack) {
+					// Midx order is the reverse of object lookup order
+					ArrayList<DfsPackFile> coveredPacks = new ArrayList<DfsPackFile>(midxPack.CoveredPacks);
+					Collections.Reverse(coveredPacks);
+					plainPacks.AddAll(coveredPacks);
+					if (midxPack.MultipackIndexBase != null) {
+						pending.Add(midxPack.MultipackIndexBase);
+					}
+				}
+				else {
+					plainPacks.Add(pack);
 				}
 			}
-			else {
-				plainPacks.Add(pack);
-			}
+			return plainPacks;
 		}
-		return plainPacks;
 	}
 
 	/*
@@ -75,18 +77,20 @@ public sealed class MidxPackList {
 	 * @return a list of all midxs in thist list, either top level or nested
 	 *         inside other midxs.
 	 **/
-	public List<DfsPackFileMidx> GetAllMidxPacks() {
-		List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.GetPackDescription().HasFileExt(PackExt.MULTI_PACK_INDEX))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
-		List<DfsPackFileMidx> midxPacks = new ArrayList<DfsPackFileMidx>();
-		Queue<DfsPackFileMidx> pending = new ArrayDeque<DfsPackFileMidx>(topLevelMidxs);
-		while (!pending.IsEmpty()) {
-			DfsPackFileMidx midx = pending.Poll();
-			midxPacks.Add(midx);
-			if (midx.GetMultipackIndexBase() != null) {
-				pending.Add(midx.GetMultipackIndexBase());
+	public List<DfsPackFileMidx> AllMidxPacks {
+		get {
+			List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.PackDescription.HasFileExt(PackExt.MULTI_PACK_INDEX))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
+			List<DfsPackFileMidx> midxPacks = new ArrayList<DfsPackFileMidx>();
+			Queue<DfsPackFileMidx> pending = new ArrayDeque<DfsPackFileMidx>(topLevelMidxs);
+			while (!pending.IsEmpty()) {
+				DfsPackFileMidx midx = pending.Poll();
+				midxPacks.Add(midx);
+				if (midx.MultipackIndexBase != null) {
+					pending.Add(midx.MultipackIndexBase);
+				}
 			}
+			return midxPacks;
 		}
-		return midxPacks;
 	}
 
 	/*
@@ -114,7 +118,7 @@ public sealed class MidxPackList {
 		if (queryPacks.IsEmpty()) {
 			return Collections.EmptySet<DfsPackFileMidx>();
 		}
-		List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.GetPackDescription().HasFileExt(PackExt.MULTI_PACK_INDEX))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
+		List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.PackDescription.HasFileExt(PackExt.MULTI_PACK_INDEX))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
 		if (topLevelMidxs.IsEmpty()) {
 			return Collections.EmptySet<DfsPackFileMidx>();
 		}
@@ -126,14 +130,14 @@ public sealed class MidxPackList {
 			DfsPackFileMidx current = midx;
 			while (current != null) {
 				visitedMidxs.Add(current);
-				if (ContainsAny(current.GetCoveredPacks(), queryPacks)) {
+				if (ContainsAny(current.CoveredPacks, queryPacks)) {
 					// Anything above in the chain is also covering this pack
 					impactedMidxs.AddAll(visitedMidxs);
 					// Reset the list and keep going, maybe something
 					// deeper in the chain is also affected
 					visitedMidxs.Clear();
 				}
-				current = current.GetMultipackIndexBase();
+				current = current.MultipackIndexBase;
 			}
 			visitedMidxs.Clear();
 		}
@@ -148,16 +152,18 @@ public sealed class MidxPackList {
 	 *
 	 * @return top midx
 	 */
-	public DfsPackFileMidx GetTopMidxPack() {
-		List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.GetPackDescription().HasFileExt(PackExt.MULTI_PACK_INDEX))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
-		if (topLevelMidxs.IsEmpty()) {
-			return null;
+	public DfsPackFileMidx TopMidxPack {
+		get {
+			List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.PackDescription.HasFileExt(PackExt.MULTI_PACK_INDEX))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
+			if (topLevelMidxs.IsEmpty()) {
+				return null;
+			}
+			if (topLevelMidxs.Size() == 1) {
+				return topLevelMidxs.Get(0);
+			}
+			Optional<DfsPackFileMidx> newest = topLevelMidxs.Stream().Max(Comparator.ComparingLong<DfsPackFileMidx>(new ToLongFunctionLambda<DfsPackFileMidx>((p) => p.PackDescription.LastModified)));
+			return newest.OrElse(null);
 		}
-		if (topLevelMidxs.Size() == 1) {
-			return topLevelMidxs.Get(0);
-		}
-		Optional<DfsPackFileMidx> newest = topLevelMidxs.Stream().Max(Comparator.ComparingLong<DfsPackFileMidx>(new ToLongFunctionLambda<DfsPackFileMidx>((p) => p.GetPackDescription().GetLastModified())));
-		return newest.OrElse(null);
 	}
 
 	/*
@@ -170,12 +176,12 @@ public sealed class MidxPackList {
 	 */
 	public List<DfsPackFile> GetPlainPacksNotCoveredBy(DfsPackFileMidx midx) {
 		if (midx == null) {
-			return GetAllPlainPacks();
+			return AllPlainPacks;
 		}
-		TreeSet<DfsPackFile> covered = AsSet<DfsPackFile>(midx.GetAllCoveredPacks());
+		TreeSet<DfsPackFile> covered = AsSet<DfsPackFile>(midx.AllCoveredPacks);
 		// We cannot just take "all packs that are not midx" from the list
 		// because this midx could be the middle in a chain.
-		return GetAllPlainPacks().Stream().Filter(new PredicateLambda<DfsPackFile>((p) => !covered.Contains(p))).ToList();
+		return AllPlainPacks.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => !covered.Contains(p))).ToList();
 	}
 
 	/*
@@ -224,9 +230,9 @@ public sealed class MidxPackList {
 		public MidxPackList.Builder Delete(DfsPackFile toDelete) {
 			// Check first top-level packs. In compact these are the most
 			// common packages being replaced.
-			DfsPackDescription toDeleteDesc = toDelete.GetPackDescription();
+			DfsPackDescription toDeleteDesc = toDelete.PackDescription;
 			for (int i = 0; i < packList.Size(); i++) {
-				if (packList.Get(i).GetPackDescription().Equals(toDeleteDesc)) {
+				if (packList.Get(i).PackDescription.Equals(toDeleteDesc)) {
 					packList.Remove(i);
 					return this;
 				}
@@ -237,11 +243,11 @@ public sealed class MidxPackList {
 			// e.g. in the chain midx3(E, F) -> midx2 (C, D), -> midx(A, B),
 			// deleting C from midx3 produces: [F, E, D, midx(A, B)]
 			for (int i = packList.Size() - 1; i >= 0; i--) {
-				if (!packList.Get(i).GetPackDescription().HasFileExt(PackExt.MULTI_PACK_INDEX)) {
+				if (!packList.Get(i).PackDescription.HasFileExt(PackExt.MULTI_PACK_INDEX)) {
 					continue;
 				}
 				DfsPackFileMidx midx = (DfsPackFileMidx)packList.Get(i);
-				if (!MidxPackList.ContainsAny(midx.GetAllCoveredPacks(), List.Of<DfsPackFile>(toDelete))) {
+				if (!MidxPackList.ContainsAny(midx.AllCoveredPacks, List.Of<DfsPackFile>(toDelete))) {
 					continue;
 				}
 				List<DfsPackFile> replacement = GetPacksToReplaceMidx(midx, toDelete);
@@ -274,22 +280,22 @@ public sealed class MidxPackList {
 			List<DfsPackFile> result = new ArrayList<DfsPackFile>();
 			DfsPackFileMidx current = midx;
 			while (current != null) {
-				if (MidxPackList.ContainsAny(current.GetCoveredPacks(), List.Of<DfsPackFile>(toDelete))) {
-					List<DfsPackFile> otherCovered = current.GetCoveredPacks().Stream().Filter(new PredicateLambda<DfsPackFile>((coveredPack) => !coveredPack.GetPackDescription().Equals(toDelete.GetPackDescription()))).Collect<ArrayList<DfsPackFile>, object>(Collectors.ToCollection<DfsPackFile, ArrayList<DfsPackFile>>(new SupplierLambda<ArrayList<DfsPackFile>>(() => new ArrayList<DfsPackFile>())));
+				if (MidxPackList.ContainsAny(current.CoveredPacks, List.Of<DfsPackFile>(toDelete))) {
+					List<DfsPackFile> otherCovered = current.CoveredPacks.Stream().Filter(new PredicateLambda<DfsPackFile>((coveredPack) => !coveredPack.PackDescription.Equals(toDelete.PackDescription))).Collect<ArrayList<DfsPackFile>, object>(Collectors.ToCollection<DfsPackFile, ArrayList<DfsPackFile>>(new SupplierLambda<ArrayList<DfsPackFile>>(() => new ArrayList<DfsPackFile>())));
 					Collections.Reverse(otherCovered);
 					result.AddAll(otherCovered);
-					if (current.GetMultipackIndexBase() != null) {
-						result.Add(current.GetMultipackIndexBase());
+					if (current.MultipackIndexBase != null) {
+						result.Add(current.MultipackIndexBase);
 					}
 					return result;
 				}
 				// The deleted pack must be in the base of this midx, and it
 				// wil invalidate this one. Add all its covered packs to the
 				// result.
-				List<DfsPackFile> tmp = new ArrayList<DfsPackFile>(current.GetCoveredPacks());
+				List<DfsPackFile> tmp = new ArrayList<DfsPackFile>(current.CoveredPacks);
 				Collections.Reverse(tmp);
 				result.AddAll(tmp);
-				current = current.GetMultipackIndexBase();
+				current = current.MultipackIndexBase;
 			}
 			// We didn't find the pack to delete in this midx chain
 			return null;

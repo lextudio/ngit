@@ -122,7 +122,7 @@ public abstract class SshSessionFactory {
 	 *
 	 * @since 5.8
 	 */
-	public abstract string GetType();
+	public abstract string Type { get; }
 
 	/*
 	 * Closes (or recycles) a session to a host.

@@ -14,7 +14,6 @@ using Constants = NGit.Constants;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using RefSpec = NGit.Transport.RefSpec;
 using RemoteConfig = NGit.Transport.RemoteConfig;
-using Repository = NGit.Repository;
 using StoredConfig = NGit.StoredConfig;
 using URIish = NGit.Transport.URIish;
 
@@ -40,7 +39,7 @@ public class RemoteAddCommand : GitCommand<RemoteConfig> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal RemoteAddCommand(Repository repo) : base(repo) {
+	protected internal RemoteAddCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*

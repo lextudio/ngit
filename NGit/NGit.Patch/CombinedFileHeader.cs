@@ -34,25 +34,19 @@ public class CombinedFileHeader : FileHeader {
 	internal CombinedFileHeader(byte[] b, int offset) : base(b, offset) {
 	}
 
-	public override List<HunkHeader> GetHunks() {
-		return base.GetHunks();
-	}
+	public override List<HunkHeader> Hunks => base.Hunks;
 
 	/*
 	 * @return number of ancestor revisions mentioned in this diff.
 	 */
-	public override int GetParentCount() {
-		return oldIds.Length;
-	}
+	public override int ParentCount => oldIds.Length;
 
 	/*
 	 * {@inheritDoc}
 	 *
 	 * @return get the file mode of the first parent.
 	 */
-	public override FileMode GetOldMode() {
-		return GetOldMode(0);
-	}
+	public override FileMode OldMode => GetOldMode(0);
 
 	/*
 	 * Get the file mode of the nth ancestor
@@ -70,9 +64,7 @@ public class CombinedFileHeader : FileHeader {
 	 *
 	 * @return get the object id of the first parent.
 	 */
-	public override AbbreviatedObjectId GetOldId() {
-		return GetOldId(0);
-	}
+	public override AbbreviatedObjectId OldId => GetOldId(0);
 
 	/*
 	 * Get the ObjectId of the nth ancestor
@@ -86,9 +78,9 @@ public class CombinedFileHeader : FileHeader {
 	}
 
 	public override string GetScriptText(Charset ocs, Charset ncs) {
-		Charset[] cs = new Charset[GetParentCount() + 1];
+		Charset[] cs = new Charset[ParentCount + 1];
 		Arrays.Fill(cs, ocs);
-		cs[GetParentCount()] = ncs;
+		cs[ParentCount] = ncs;
 		return GetScriptText(cs);
 	}
 

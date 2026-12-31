@@ -298,13 +298,13 @@ internal class BlockWriter {
 		}
 
 		internal override int ValueType() {
-			if (@ref.IsSymbolic()) {
+			if (@ref.IsSymbolic) {
 				return ReftableConstants.VALUE_SYMREF;
 			}
-			else if (@ref.GetStorage() == Ref.Storage.NEW && @ref.GetObjectId() == null) {
+			else if (@ref.GetStorage() == Ref.Storage.NEW && @ref.ObjectId == null) {
 				return ReftableConstants.VALUE_NONE;
 			}
-			else if (@ref.GetPeeledObjectId() != null) {
+			else if (@ref.PeeledObjectId != null) {
 				return ReftableConstants.VALUE_2ID;
 			}
 			else {
@@ -322,8 +322,8 @@ internal class BlockWriter {
 			case ReftableConstants.VALUE_2ID:
 				return n + 2 * Constants.OBJECT_ID_LENGTH;
 			case ReftableConstants.VALUE_SYMREF:
-				if (@ref.IsSymbolic()) {
-					int nameLen = NameUtf8(@ref.GetTarget()).Length;
+				if (@ref.IsSymbolic) {
+					int nameLen = NameUtf8(@ref.Target).Length;
 					return n + ReftableOutputStream.ComputeVarintSize(nameLen) + nameLen;
 				}
 				break;
@@ -338,8 +338,8 @@ internal class BlockWriter {
 				return;
 			case ReftableConstants.VALUE_1ID:
 				{
-					ObjectId id1 = @ref.GetObjectId();
-					if (!@ref.IsPeeled()) {
+					ObjectId id1 = @ref.ObjectId;
+					if (!@ref.IsPeeled) {
 						throw new System.IO.IOException(JGitText.Get().peeledRefIsRequired);
 					}
 					else if (id1 == null) {
@@ -350,9 +350,9 @@ internal class BlockWriter {
 				}
 			case ReftableConstants.VALUE_2ID:
 				{
-					ObjectId id1 = @ref.GetObjectId();
-					ObjectId id2 = @ref.GetPeeledObjectId();
-					if (!@ref.IsPeeled()) {
+					ObjectId id1 = @ref.ObjectId;
+					ObjectId id2 = @ref.PeeledObjectId;
+					if (!@ref.IsPeeled) {
 						throw new System.IO.IOException(JGitText.Get().peeledRefIsRequired);
 					}
 					else if (id1 == null || id2 == null) {
@@ -363,8 +363,8 @@ internal class BlockWriter {
 					return;
 				}
 			case ReftableConstants.VALUE_SYMREF:
-				if (@ref.IsSymbolic()) {
-					os.WriteVarintString(@ref.GetTarget().GetName());
+				if (@ref.IsSymbolic) {
+					os.WriteVarintString(@ref.Target.Name);
 					return;
 				}
 				break;
@@ -373,7 +373,7 @@ internal class BlockWriter {
 		}
 
 		internal static byte[] NameUtf8(Ref @ref) {
-			return @ref.GetName().GetBytes(StandardCharsets.UTF_8);
+			return @ref.Name.GetBytes(StandardCharsets.UTF_8);
 		}
 	}
 
@@ -481,10 +481,10 @@ internal class BlockWriter {
 		internal LogEntry(string refName, long updateIndex, PersonIdent who, ObjectId oldId, ObjectId newId, string message) : base(Key(refName, updateIndex)) {
 			this.oldId = oldId;
 			this.newId = newId;
-			this.timeSecs = who.GetWhenAsInstant().GetEpochSecond();
-			this.tz = (short)(who.GetZoneOffset().GetTotalSeconds() / 60);
-			this.name = who.GetName().GetBytes(StandardCharsets.UTF_8);
-			this.email = who.GetEmailAddress().GetBytes(StandardCharsets.UTF_8);
+			this.timeSecs = who.WhenAsInstant.GetEpochSecond();
+			this.tz = (short)(who.ZoneOffset.GetTotalSeconds() / 60);
+			this.name = who.Name.GetBytes(StandardCharsets.UTF_8);
+			this.email = who.EmailAddress.GetBytes(StandardCharsets.UTF_8);
 			this.msg = message.GetBytes(StandardCharsets.UTF_8);
 		}
 

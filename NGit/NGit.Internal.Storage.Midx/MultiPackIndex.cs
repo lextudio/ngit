@@ -26,7 +26,7 @@ public interface MultiPackIndex : Iterable<MultiPackIndex.MutableEntry> {
 	 *
 	 * @return array of packnames refered in this multipack index
 	 */
-	string[] GetPackNames();
+	string[] PackNames { get; }
 
 	/*
 	 * Does this index contains the object
@@ -106,7 +106,7 @@ public interface MultiPackIndex : Iterable<MultiPackIndex.MutableEntry> {
 	 *
 	 * @return number of objects in this midx
 	 */
-	int GetObjectCount();
+	int ObjectCount { get; }
 
 	/*
 	 * Find objects matching the prefix abbreviation.
@@ -127,14 +127,14 @@ public interface MultiPackIndex : Iterable<MultiPackIndex.MutableEntry> {
 	 *
 	 * @return checksum of the contents of this midx file
 	 */
-	byte[] GetChecksum();
+	byte[] Checksum { get; }
 
 	/*
 	 * Memory size of this multipack index
 	 *
 	 * @return size of this multipack index in memory, in bytes
 	 */
-	long GetMemorySize();
+	long MemorySize { get; }
 
 	/*
 	 * Return an iterator over the <em>local</em> objects in this midx.
@@ -161,7 +161,7 @@ public interface MultiPackIndex : Iterable<MultiPackIndex.MutableEntry> {
 		 *
 		 * @return pack names
 		 */
-		List<string> GetPackNames();
+		List<string> PackNames { get; }
 
 		/*
 		 * Restart the iteration from the beginning
@@ -204,13 +204,9 @@ public interface MultiPackIndex : Iterable<MultiPackIndex.MutableEntry> {
 			return this;
 		}
 
-		public virtual int GetPackId() {
-			return packId;
-		}
+		public virtual int PackId => packId;
 
-		public virtual long GetOffset() {
-			return offset;
-		}
+		public virtual long Offset => offset;
 
 		public virtual MultiPackIndex.PackOffset Copy() {
 			MultiPackIndex.PackOffset copy = new MultiPackIndex.PackOffset();
@@ -252,21 +248,15 @@ public interface MultiPackIndex : Iterable<MultiPackIndex.MutableEntry> {
 		 */
 		public virtual MultiPackIndex.MutableEntry Fill(MultiPackIndex.MutableEntry other, int shift) {
 			oid.FromObjectId(other.oid);
-			packOffset.SetValues(other.GetPackId() + shift, other.GetOffset());
+			packOffset.SetValues(other.PackId + shift, other.Offset);
 			return this;
 		}
 
-		public virtual MutableObjectId GetObjectId() {
-			return oid;
-		}
+		public virtual MutableObjectId ObjectId => oid;
 
-		public virtual int GetPackId() {
-			return packOffset.GetPackId();
-		}
+		public virtual int PackId => packOffset.PackId;
 
-		public virtual long GetOffset() {
-			return packOffset.GetOffset();
-		}
+		public virtual long Offset => packOffset.Offset;
 
 		public virtual void Clear() {
 			oid.Clear();

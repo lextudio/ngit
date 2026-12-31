@@ -88,7 +88,7 @@ public class ListenerList {
 	 *            the event to deliver.
 	 */
 	public virtual void Dispatch<T>(RepositoryEvent<T> @event) where T : RepositoryListener {
-		List<ListenerHandle> list = lists.Get(@event.GetListenerType());
+		List<ListenerHandle> list = lists.Get(@event.ListenerType);
 		if (list != null) {
 			foreach (ListenerHandle handle in list) {
 				@event.Dispatch((T)(object)handle.listener);

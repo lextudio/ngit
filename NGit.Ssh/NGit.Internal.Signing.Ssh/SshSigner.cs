@@ -80,7 +80,7 @@ public class SshSigner : Signer {
 		toSign.PutBytes(hash);
 		string key = signingKey;
 		if (StringUtils.IsEmptyOrNull(key)) {
-			key = config.GetSigningKey();
+			key = config.SigningKey;
 		}
 		if (StringUtils.IsEmptyOrNull(key)) {
 			key = DefaultKeyCommand(repository, config);
@@ -135,11 +135,11 @@ public class SshSigner : Signer {
 	}
 
 	private static string DefaultKeyCommand(Repository repository, GpgConfig config) {
-		string command = config.GetSshDefaultKeyCommand();
+		string command = config.SshDefaultKeyCommand;
 		if (StringUtils.IsEmptyOrNull(command)) {
 			return null;
 		}
-		FS fileSystem = repository.GetFS();
+		FS fileSystem = repository.FS;
 		if (fileSystem == null) {
 			fileSystem = FS.DETECTED;
 		}
@@ -147,11 +147,11 @@ public class SshSigner : Signer {
 		FS.ExecutionResult result = null;
 		try {
 			result = fileSystem.Execute(builder, null);
-			int exitCode = result.GetRc();
+			int exitCode = result.Rc;
 			if (exitCode == 0) {
 				// The command is supposed to return a public key in its first
 				// line on stdout.
-				using (BufferedReader r = new BufferedReader(new InputStreamReader(result.GetStdout().OpenInputStream(), SystemReader.GetInstance().GetDefaultCharset())))
+				using (BufferedReader r = new BufferedReader(new InputStreamReader(result.Stdout.OpenInputStream(), SystemReader.GetInstance().DefaultCharset)))
 				{
 					string line = r.ReadLine();
 					if (line != null) {
@@ -163,7 +163,7 @@ public class SshSigner : Signer {
 					return line;
 				}
 			}
-			TemporaryBuffer stderr = result.GetStderr();
+			TemporaryBuffer stderr = result.Stderr;
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().signDefaultKeyFailed, command, Integer.ToString(exitCode), ToString(stderr)));
 		}
 		catch (System.Threading.ThreadInterruptedException e) {
@@ -172,11 +172,11 @@ public class SshSigner : Signer {
 		}
 		finally {
 			if (result != null) {
-				if (result.GetStderr() != null) {
-					result.GetStderr().Destroy();
+				if (result.Stderr != null) {
+					result.Stderr.Destroy();
 				}
-				if (result.GetStdout() != null) {
-					result.GetStdout().Destroy();
+				if (result.Stdout != null) {
+					result.Stdout.Destroy();
 				}
 			}
 		}
@@ -185,7 +185,7 @@ public class SshSigner : Signer {
 	private static string ToString(TemporaryBuffer b) {
 		if (b != null) {
 			try {
-				return Strings.New(b.ToByteArray(4000), SystemReader.GetInstance().GetDefaultCharset());
+				return Strings.New(b.ToByteArray(4000), SystemReader.GetInstance().DefaultCharset);
 			}
 			catch (System.IO.IOException e) {
 				LOG.Warn("{}", SshdText.Get().signStderr, e);
@@ -265,7 +265,7 @@ public class SshSigner : Signer {
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().signNoPublicKey, signingKey));
 		}
 		if (publicKey is OpenSshCertificate cert_1) {
-			string message = SshCertificateUtils.Verify(cert_1, committer.GetWhenAsInstant());
+			string message = SshCertificateUtils.Verify(cert_1, committer.WhenAsInstant);
 			if (message != null) {
 				throw new System.IO.IOException(message);
 			}
@@ -363,9 +363,9 @@ public class SshSigner : Signer {
 	public virtual bool CanLocateSigningKey(Repository repository, GpgConfig config, PersonIdent committer, string signingKey, CredentialsProvider credentialsProvider) {
 		string key = signingKey;
 		if (key == null) {
-			key = config.GetSigningKey();
+			key = config.SigningKey;
 		}
-		return !(StringUtils.IsEmptyOrNull(key) && StringUtils.IsEmptyOrNull(config.GetSshDefaultKeyCommand()));
+		return !(StringUtils.IsEmptyOrNull(key) && StringUtils.IsEmptyOrNull(config.SshDefaultKeyCommand));
 	}
 
 	internal class KeyPairIdentity : PublicKeyIdentity {

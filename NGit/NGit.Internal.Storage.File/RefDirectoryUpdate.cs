@@ -12,10 +12,8 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 using Constants = NGit.Constants;
-using Ref = NGit.Ref;
 using RefUpdate = NGit.RefUpdate;
 using ReflogEntry = NGit.ReflogEntry;
-using Repository = NGit.Repository;
 
 /* Updates any reference stored by {@link RefDirectory}. */
 public class RefDirectoryUpdate : RefUpdate {
@@ -29,32 +27,28 @@ public class RefDirectoryUpdate : RefUpdate {
 
 	private bool lockedRefIsLoose;
 
-	internal RefDirectoryUpdate(RefDirectory r, Ref @ref) : base(@ref) {
+	internal RefDirectoryUpdate(RefDirectory r, global::NGit.Ref @ref) : base(@ref) {
 		database = r;
 	}
 
-	public override RefDirectory GetRefDatabase() {
-		return database;
-	}
+	public override RefDirectory RefDatabase => database;
 
-	protected internal override Repository GetRepository() {
-		return database.GetRepository();
-	}
+	protected internal override global::NGit.Repository Repository => database.Repository;
 
 	protected internal override bool TryLock(bool deref) {
 		shouldDeref = deref;
-		Ref dst = GetRef();
+		global::NGit.Ref dst = Ref;
 		if (deref) {
-			dst = dst.GetLeaf();
+			dst = dst.Leaf;
 		}
-		string name = dst.GetName();
+		string name = dst.Name;
 		@lock = new LockFile(database.FileFor(name));
 		lockedName = name;
 		if (@lock.Lock()) {
 			DoAfterLocking(name);
 			dst = database.FindRef(name);
-			lockedRefIsLoose = dst != null && dst.GetStorage().IsLoose();
-			SetOldObjectId(dst != null ? dst.GetObjectId() : null);
+			lockedRefIsLoose = dst != null && dst.GetStorage().IsLoose;
+			SetOldObjectId(dst != null ? dst.ObjectId : null);
 			return true;
 		}
 		return false;
@@ -62,7 +56,7 @@ public class RefDirectoryUpdate : RefUpdate {
 
 	protected internal override void Unlock() {
 		if (@lock != null) {
-			bool abandoned = @lock.IsLocked() && !lockedRefIsLoose;
+			bool abandoned = @lock.IsLocked && !lockedRefIsLoose;
 			@lock.Unlock();
 			@lock = null;
 			if (abandoned) {
@@ -75,13 +69,13 @@ public class RefDirectoryUpdate : RefUpdate {
 	}
 
 	protected internal override RefUpdate.Result DoUpdate(RefUpdate.Result status) {
-		WriteConfig wc = database.GetRepository().GetConfig().Get<WriteConfig>(WriteConfig.KEY);
-		@lock.SetFSync(wc.GetFSyncRefFiles());
+		WriteConfig wc = database.Repository.GetConfig().Get<WriteConfig>(WriteConfig.KEY);
+		@lock.SetFSync(wc.FSyncRefFiles);
 		@lock.SetNeedStatInformation(true);
-		@lock.Write(GetNewObjectId());
-		string msg = GetRefLogMessage();
+		@lock.Write(NewObjectId);
+		string msg = RefLogMessage;
 		if (msg != null) {
-			if (IsRefLogIncludingResult()) {
+			if (IsRefLogIncludingResult) {
 				string strResult = ToResultString(status);
 				if (strResult != null) {
 					if (msg.Length > 0) {
@@ -92,12 +86,12 @@ public class RefDirectoryUpdate : RefUpdate {
 					}
 				}
 			}
-			database.Log(IsForceRefLog(), this, msg, shouldDeref);
+			database.Log(IsForceRefLog, this, msg, shouldDeref);
 		}
 		if (!@lock.Commit()) {
 			return RefUpdate.Result.LOCK_FAILURE;
 		}
-		database.Stored(this, @lock.GetCommitSnapshot());
+		database.Stored(this, @lock.CommitSnapshot);
 		return status;
 	}
 
@@ -115,26 +109,26 @@ public class RefDirectoryUpdate : RefUpdate {
 	}
 
 	protected internal override RefUpdate.Result DoDelete(RefUpdate.Result status) {
-		if (GetRef().GetStorage() != Ref.Storage.NEW) {
+		if (Ref.GetStorage() != global::NGit.Ref.Storage.NEW) {
 			database.Delete(this);
 		}
 		return status;
 	}
 
 	protected internal override RefUpdate.Result DoLink(string target) {
-		WriteConfig wc = database.GetRepository().GetConfig().Get<WriteConfig>(WriteConfig.KEY);
-		@lock.SetFSync(wc.GetFSyncRefFiles());
+		WriteConfig wc = database.Repository.GetConfig().Get<WriteConfig>(WriteConfig.KEY);
+		@lock.SetFSync(wc.FSyncRefFiles);
 		@lock.SetNeedStatInformation(true);
 		@lock.Write(Constants.Encode(RefDirectory.SYMREF + target + '\n'));
-		string msg = GetRefLogMessage();
+		string msg = RefLogMessage;
 		if (msg != null) {
-			database.Log(IsForceRefLog(), this, msg, false);
+			database.Log(IsForceRefLog, this, msg, false);
 		}
 		if (!@lock.Commit()) {
 			return RefUpdate.Result.LOCK_FAILURE;
 		}
-		database.StoredSymbolicRef(this, @lock.GetCommitSnapshot(), target);
-		if (GetRef().GetStorage() == Ref.Storage.NEW) {
+		database.StoredSymbolicRef(this, @lock.CommitSnapshot, target);
+		if (Ref.GetStorage() == global::NGit.Ref.Storage.NEW) {
 			return RefUpdate.Result.NEW;
 		}
 		return RefUpdate.Result.FORCED;

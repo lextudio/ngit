@@ -38,7 +38,7 @@ public sealed class SignatureVerifiers {
 		Map<GpgConfig.GpgFormat, SignatureVerifierFactory> result = new EnumMap<GpgConfig.GpgFormat, SignatureVerifierFactory>(typeof(GpgConfig.GpgFormat));
 		try {
 			foreach (SignatureVerifierFactory factory in ServiceLoader.Load<SignatureVerifierFactory>(typeof(SignatureVerifierFactory))) {
-				GpgConfig.GpgFormat format = factory.GetType();
+				GpgConfig.GpgFormat format = factory.Type;
 				SignatureVerifierFactory existing = result.Get(format);
 				if (existing != null) {
 					LOG.Warn("{}", MessageFormat.Format(JGitText.Get().signatureServiceConflict, "SignatureVerifierFactory", format, ((object)existing).GetType().GetCanonicalName(), ((object)factory).GetType().GetCanonicalName()));
@@ -119,11 +119,11 @@ public sealed class SignatureVerifiers {
 	public static SignatureVerifier.SignatureVerification Verify(Repository repository, GpgConfig config, RevObject @object) {
 		if (@object is RevCommit) {
 			RevCommit commit = (RevCommit)@object;
-			byte[] signatureData = commit.GetRawGpgSignature();
+			byte[] signatureData = commit.RawGpgSignature;
 			if (signatureData == null) {
 				return null;
 			}
-			byte[] raw = commit.GetRawBuffer();
+			byte[] raw = commit.RawBuffer;
 			// Now remove the GPG signature
 			byte[] header = new byte[] { unchecked((byte)('g')), unchecked((byte)('p')), unchecked((byte)('g')), unchecked((byte)('s')), unchecked((byte)('i')), unchecked((byte)('g')) };
 			int start = RawParseUtils.HeaderStart(header, raw, 0);
@@ -144,11 +144,11 @@ public sealed class SignatureVerifiers {
 		}
 		else if (@object is RevTag) {
 			RevTag tag = (RevTag)@object;
-			byte[] signatureData = tag.GetRawGpgSignature();
+			byte[] signatureData = tag.RawGpgSignature;
 			if (signatureData == null) {
 				return null;
 			}
-			byte[] raw = tag.GetRawBuffer();
+			byte[] raw = tag.RawBuffer;
 			// The signature is just tacked onto the end of the message, which
 			// is last in the buffer.
 			byte[] data = Arrays.CopyOfRange(raw, 0, raw.Length - signatureData.Length);

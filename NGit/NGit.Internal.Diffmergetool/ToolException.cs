@@ -83,47 +83,43 @@ public class ToolException : System.Exception {
 	 *
 	 * @return true if result is valid, false else
 	 */
-	public virtual bool IsResult() {
-		return result != null;
-	}
+	public virtual bool IsResult => result != null;
 
 	/*
 	 * Get execution result
 	 *
 	 * @return the execution result
 	 */
-	public virtual FS.ExecutionResult GetResult() {
-		return result;
-	}
+	public virtual FS.ExecutionResult Result => result;
 
 	/*
 	 * Whether execution failed with an error
 	 *
 	 * @return true if command execution error appears, false otherwise
 	 */
-	public virtual bool IsCommandExecutionError() {
-		return commandExecutionError;
-	}
+	public virtual bool IsCommandExecutionError => commandExecutionError;
 
 	/*
 	 * Get buffered stderr as a String
 	 *
 	 * @return the result Stderr
 	 */
-	public virtual string GetResultStderr() {
-		if (result == null) {
+	public virtual string ResultStderr {
+		get {
+			if (result == null) {
+				return "";
+				//$NON-NLS-1$
+			}
+			try {
+				return Strings.New(result.Stderr.ToByteArray(), SystemReader.GetInstance().DefaultCharset);
+			}
+			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+				LOG.Warn("Failed to retrieve standard error output", e);
+				//$NON-NLS-1$
+			}
 			return "";
 			//$NON-NLS-1$
 		}
-		try {
-			return Strings.New(result.GetStderr().ToByteArray(), SystemReader.GetInstance().GetDefaultCharset());
-		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-			LOG.Warn("Failed to retrieve standard error output", e);
-			//$NON-NLS-1$
-		}
-		return "";
-		//$NON-NLS-1$
 	}
 
 	/*
@@ -131,19 +127,21 @@ public class ToolException : System.Exception {
 	 *
 	 * @return the result Stdout
 	 */
-	public virtual string GetResultStdout() {
-		if (result == null) {
+	public virtual string ResultStdout {
+		get {
+			if (result == null) {
+				return "";
+				//$NON-NLS-1$
+			}
+			try {
+				return Strings.New(result.Stdout.ToByteArray(), SystemReader.GetInstance().DefaultCharset);
+			}
+			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+				LOG.Warn("Failed to retrieve standard output", e);
+				//$NON-NLS-1$
+			}
 			return "";
 			//$NON-NLS-1$
 		}
-		try {
-			return Strings.New(result.GetStdout().ToByteArray(), SystemReader.GetInstance().GetDefaultCharset());
-		}
-		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-			LOG.Warn("Failed to retrieve standard output", e);
-			//$NON-NLS-1$
-		}
-		return "";
-		//$NON-NLS-1$
 	}
 }

@@ -158,9 +158,7 @@ public class CheckoutResult {
 	 *         list if {@link #getStatus()} is not
 	 *         {@link org.eclipse.jgit.api.CheckoutResult.Status#CONFLICTS};
 	 */
-	public virtual List<string> GetConflictList() {
-		return conflictList;
-	}
+	public virtual List<string> ConflictList => conflictList;
 
 	/*
 	 * Get the list of files that could not be deleted during checkout
@@ -169,9 +167,7 @@ public class CheckoutResult {
 	 *         an empty list if {@link #getStatus()} is not
 	 *         {@link org.eclipse.jgit.api.CheckoutResult.Status#NONDELETED};
 	 */
-	public virtual List<string> GetUndeletedList() {
-		return undeletedList;
-	}
+	public virtual List<string> UndeletedList => undeletedList;
 
 	/*
 	 * Get the list of files that where modified during checkout
@@ -180,9 +176,7 @@ public class CheckoutResult {
 	 *         empty list if {@link #getStatus()} is not
 	 *         {@link org.eclipse.jgit.api.CheckoutResult.Status#OK}
 	 */
-	public virtual List<string> GetModifiedList() {
-		return modifiedList;
-	}
+	public virtual List<string> ModifiedList => modifiedList;
 
 	/*
 	 * Get the list of files that where removed during checkout
@@ -191,7 +185,5 @@ public class CheckoutResult {
 	 *         list if {@link #getStatus()} is not
 	 *         {@link org.eclipse.jgit.api.CheckoutResult.Status#OK}
 	 */
-	public virtual List<string> GetRemovedList() {
-		return removedList;
-	}
+	public virtual List<string> RemovedList => removedList;
 }

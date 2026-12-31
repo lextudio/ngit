@@ -21,7 +21,6 @@ using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectReader = NGit.ObjectReader;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
-using Repository = NGit.Repository;
 using RevCommit = NGit.Revwalk.RevCommit;
 using RevObject = NGit.Revwalk.RevObject;
 using RevTree = NGit.Revwalk.RevTree;
@@ -166,9 +165,7 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 		 *
 		 * @return the problematic format name
 		 */
-		public virtual string GetFormat() {
-			return format;
-		}
+		public virtual string Format => format;
 	}
 
 	internal class FormatEntry {
@@ -330,7 +327,7 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	public ArchiveCommand(Repository repo) : base(repo) {
+	public ArchiveCommand(global::NGit.Repository repo) : base(repo) {
 		SetCallable(false);
 	}
 
@@ -338,17 +335,17 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 		try {
 			try {
 				using (TreeWalk walk = new TreeWalk(repo))
-				using (RevWalk rw = new RevWalk(walk.GetObjectReader()))
+				using (RevWalk rw = new RevWalk(walk.ObjectReader))
 				using (Closeable outa = fmt.CreateArchiveOutputStream(@out, formatOptions))
 				{
 					string pfx = prefix == null ? "" : prefix;
 					//$NON-NLS-1$
 					MutableObjectId idBuf = new MutableObjectId();
-					ObjectReader reader = walk.GetObjectReader();
+					ObjectReader reader = walk.ObjectReader;
 					RevObject o = rw.Peel(rw.ParseAny(tree));
 					walk.Reset(GetTree(o));
 					if (!paths.IsEmpty()) {
-						walk.SetFilter(PathFilterGroup.CreateFromStrings(paths));
+						walk.Filter = PathFilterGroup.CreateFromStrings(paths);
 					}
 					// Put base directory into archive
 					if (pfx.EndsWithOrdinal("/")) {
@@ -356,9 +353,9 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 						fmt.PutEntry(outa, o, pfx.ReplaceAll("[/]+$", "/"), FileMode.TREE, null);
 					}
 					while (walk.Next()) {
-						string name = pfx + walk.GetPathString();
+						string name = pfx + walk.PathString;
 						FileMode mode = walk.GetFileMode(0);
-						if (walk.IsSubtree()) {
+						if (walk.IsSubtree) {
 							walk.EnterSubtree();
 						}
 						if (mode == FileMode.GITLINK) {
@@ -510,7 +507,7 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 	private RevTree GetTree(RevObject o) {
 		RevTree t;
 		if (o is RevCommit) {
-			t = ((RevCommit)o).GetTree();
+			t = ((RevCommit)o).Tree;
 		}
 		else if (!(o is RevTree)) {
 			throw new IncorrectObjectTypeException(tree.ToObjectId(), Constants.TYPE_TREE);

@@ -37,20 +37,16 @@ internal sealed class LargePackedWholeObject : ObjectLoader {
 		this.db = db;
 	}
 
-	public override int GetType() {
-		return type;
-	}
+	public override int Type => type;
 
-	public override long GetSize() {
-		return size;
-	}
+	public override long Size => size;
 
-	public override bool IsLarge() {
-		return true;
-	}
+	public override bool IsLarge => true;
 
-	public override byte[] GetCachedBytes() {
-		throw new LargeObjectException();
+	public override byte[] CachedBytes {
+		get {
+			throw new LargeObjectException();
+		}
 	}
 
 	public override ObjectStream OpenStream() {

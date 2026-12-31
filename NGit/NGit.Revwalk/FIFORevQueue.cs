@@ -38,7 +38,7 @@ public class FIFORevQueue : BlockRevQueue {
 			tail = b;
 			return;
 		}
-		else if (b.IsFull()) {
+		else if (b.IsFull) {
 			b = free.NewBlock();
 			tail.next = b;
 			tail = b;
@@ -79,7 +79,7 @@ public class FIFORevQueue : BlockRevQueue {
 			return null;
 		}
 		RevCommit c = b.Pop();
-		if (b.IsEmpty()) {
+		if (b.IsEmpty) {
 			head = b.next;
 			if (head == null) {
 				tail = null;

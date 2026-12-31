@@ -40,8 +40,8 @@ public class SkipWorkTreeFilter : TreeFilter {
 		if (i == null) {
 			return true;
 		}
-		DirCacheEntry e = i.GetDirCacheEntry();
-		return e == null || !e.IsSkipWorkTree();
+		DirCacheEntry e = i.DirCacheEntry;
+		return e == null || !e.IsSkipWorkTree;
 	}
 
 	public override bool ShouldBeRecursive() {

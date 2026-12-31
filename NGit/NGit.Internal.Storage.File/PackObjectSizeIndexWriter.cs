@@ -198,14 +198,14 @@ public abstract class PackObjectSizeIndexWriter {
 			int s64 = 0;
 			for (int i = 0; i < indexablePositions.Length; i++) {
 				PackedObjectInfo info = allObjects.Get(indexablePositions[i]);
-				if (info.GetFullSize() < Integer.MAX_VALUE) {
-					WriteInt32((int)info.GetFullSize());
+				if (info.FullSize < Integer.MAX_VALUE) {
+					WriteInt32((int)info.FullSize);
 				}
 				else {
 					// Size needs more than 32 bits. Store -1 * offset in the
 					// next table as size.
 					WriteInt32(-1 * (s64 + 1));
-					NB.EncodeInt64(sizes64bits, s64 * 8, info.GetFullSize());
+					NB.EncodeInt64(sizes64bits, s64 * 8, info.FullSize);
 					s64++;
 				}
 			}
@@ -237,7 +237,7 @@ public abstract class PackObjectSizeIndexWriter {
 					continue;
 				}
 				stats.indexableObjs++;
-				if (o.GetFullSize() > Integer.MAX_VALUE) {
+				if (o.FullSize > Integer.MAX_VALUE) {
 					stats.sizeOver2GB++;
 				}
 				if (i <= MAX_24BITS_UINT) {
@@ -252,7 +252,7 @@ public abstract class PackObjectSizeIndexWriter {
 		}
 
 		internal bool ShouldIndex(PackedObjectInfo o) {
-			return (o.GetType() == Constants.OBJ_BLOB) && (o.GetFullSize() >= minObjSize);
+			return (o.Type == Constants.OBJ_BLOB) && (o.FullSize >= minObjSize);
 		}
 
 		internal class PackedObjectStats {

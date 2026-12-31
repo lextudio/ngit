@@ -15,7 +15,6 @@ using Sharpen;
 using AbbreviatedObjectId = NGit.AbbreviatedObjectId;
 using AnyObjectId = NGit.AnyObjectId;
 using BinaryDelta = NGit.Internal.Storage.Pack.BinaryDelta;
-using BitmapIndex = NGit.BitmapIndex;
 using Config = NGit.Config;
 using ConfigConstants = NGit.ConfigConstants;
 using Constants = NGit.Constants;
@@ -55,9 +54,9 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 
 	private bool useStrongRefs;
 
-	private readonly PackFile packFile;
+	private readonly global::NGit.Internal.Storage.File.PackFile packFile;
 
-	private PackFile keepFile;
+	private global::NGit.Internal.Storage.File.PackFile keepFile;
 
 	internal readonly int hash;
 
@@ -83,7 +82,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 
 	private volatile System.Exception invalidatingCause;
 
-	private volatile PackFile bitmapIdxFile;
+	private volatile global::NGit.Internal.Storage.File.PackFile bitmapIdxFile;
 
 	private AtomicInteger transientErrorCount = new AtomicInteger();
 
@@ -118,9 +117,9 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	 * @param bitmapIdxFile
 	 *            existing bitmap index file with the same base as the pack
 	 */
-	public Pack(Config cfg, File packFile, PackFile bitmapIdxFile) {
-		useStrongRefs = cfg.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_PACKED_INDEX_GIT_USE_STRONGREFS, WindowCache.GetInstance().IsPackedIndexGitUseStrongRefs());
-		this.packFile = new PackFile(packFile);
+	public Pack(Config cfg, File packFile, global::NGit.Internal.Storage.File.PackFile bitmapIdxFile) {
+		useStrongRefs = cfg.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_PACKED_INDEX_GIT_USE_STRONGREFS, WindowCache.GetInstance().IsPackedIndexGitUseStrongRefs);
+		this.packFile = new global::NGit.Internal.Storage.File.PackFile(packFile);
 		this.fileSnapshot = PackFileSnapshot.Save(packFile);
 		this.packLastModified = fileSnapshot.LastModifiedInstant();
 		this.bitmapIdxFile = bitmapIdxFile;
@@ -149,12 +148,10 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	 *
 	 * @return list of packs covered by this pack.
 	 */
-	public virtual List<Pack> GetCoveredPacks() {
-		return Collections.EmptyList<Pack>();
-	}
+	public virtual List<Pack> CoveredPacks => Collections.EmptyList<Pack>();
 
 	private PackIndex Idx() {
-		Optional<PackIndex> optional = loadedIdx.GetOptional();
+		Optional<PackIndex> optional = loadedIdx.Optional;
 		if (optional.IsPresent()) {
 			return optional.Get();
 		}
@@ -163,7 +160,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 
 	private PackIndex MemoizeIdxIfNeeded() {
 		lock (this) {
-			Optional<PackIndex> optional = loadedIdx.GetOptional();
+			Optional<PackIndex> optional = loadedIdx.Optional;
 			if (optional.IsPresent()) {
 				return optional.Get();
 			}
@@ -172,17 +169,17 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 			}
 			try {
 				long start = JavaSystem.CurrentTimeMillis();
-				PackFile idxFile = packFile.Create(PackExt.INDEX);
+				global::NGit.Internal.Storage.File.PackFile idxFile = packFile.Create(PackExt.INDEX);
 				PackIndex idx = PackIndex.Open(idxFile);
 				if (LOG.IsDebugEnabled()) {
 					LOG.Debug(Strings.Format("Opening pack index %s, size %.3f MB took %d ms", idxFile.GetAbsolutePath(), Float.ValueOf(idxFile.Length() / (1024f * 1024)), Long.ValueOf(JavaSystem.CurrentTimeMillis() - start)));
 				}
 				if (packChecksum == null) {
-					packChecksum = idx.GetChecksum();
+					packChecksum = idx.Checksum;
 					fileSnapshot.SetChecksum(ObjectId.FromRaw(packChecksum));
 				}
-				else if (!Arrays.Equals(packChecksum, idx.GetChecksum())) {
-					throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packChecksumMismatch, packFile.GetPath(), PackExt.PACK.GetExtension(), Hex.ToHexString(packChecksum), PackExt.INDEX.GetExtension(), Hex.ToHexString(idx.GetChecksum())));
+				else if (!Arrays.Equals(packChecksum, idx.Checksum)) {
+					throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packChecksumMismatch, packFile.GetPath(), PackExt.PACK.Extension, Hex.ToHexString(packChecksum), PackExt.INDEX.Extension, Hex.ToHexString(idx.Checksum)));
 				}
 				loadedIdx = Optionally<PackIndex>(idx);
 				return idx;
@@ -214,7 +211,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 			PackObjectSizeIndex sizeIdx;
 			try {
 				long start = JavaSystem.CurrentTimeMillis();
-				PackFile sizeIdxFile = packFile.Create(PackExt.OBJECT_SIZE_INDEX);
+				global::NGit.Internal.Storage.File.PackFile sizeIdxFile = packFile.Create(PackExt.OBJECT_SIZE_INDEX);
 				if (attemptLoadObjSizeIdx || !sizeIdxFile.Exists()) {
 					attemptLoadObjSizeIdx = true;
 					return null;
@@ -246,9 +243,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	 *
 	 * @return the File object which locates this pack on disk.
 	 */
-	public virtual PackFile GetPackFile() {
-		return packFile;
-	}
+	public virtual global::NGit.Internal.Storage.File.PackFile PackFile => packFile;
 
 	/*
 	 * Get the index for this pack file.
@@ -257,9 +252,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	public virtual PackIndex GetIndex() {
-		return Idx();
-	}
+	public virtual PackIndex Index => Idx();
 
 	/*
 	 * Get the object size index for this pack file
@@ -281,11 +274,13 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	 * @throws IOException
 	 *             if an IO error occurred while reading the index
 	 */
-	public virtual long GetObjectSizeIndexCount() {
-		if (!HasObjectSizeIndex()) {
-			return 0;
+	public virtual long ObjectSizeIndexCount {
+		get {
+			if (!HasObjectSizeIndex()) {
+				return 0;
+			}
+			return ObjectSizeIndex().ObjectCount;
 		}
-		return ObjectSizeIndex().GetObjectCount();
 	}
 
 	/*
@@ -319,9 +314,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	 *
 	 * @return name extracted from {@code pack-*.pack} pattern.
 	 */
-	public virtual string GetPackName() {
-		return packFile.GetId();
-	}
+	public virtual string PackName => packFile.Id;
 
 	/*
 	 * Determine if an object is contained within the pack file.
@@ -382,7 +375,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	 */
 	public static void Close(Set<Pack> packs) {
 		Set<Pack> toPurge = new HashSet<Pack>(packs);
-		packs.ForEach(new ConsumerLambda<Pack>((p) => toPurge.AddAll(p.GetCoveredPacks())));
+		packs.ForEach(new ConsumerLambda<Pack>((p) => toPurge.AddAll(p.CoveredPacks)));
 		WindowCache.Purge(toPurge);
 		packs.ForEach(new ConsumerLambda<Pack>((p) => p.CloseIndices()));
 	}
@@ -437,9 +430,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	 * @throws IOException
 	 *             the index file cannot be loaded into memory.
 	 */
-	internal virtual long GetObjectCount() {
-		return Idx().GetObjectCount();
-	}
+	internal virtual long ObjectCount => Idx().GetObjectCount();
 
 	/*
 	 * Search for object id with the specified start offset in associated pack
@@ -452,7 +443,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	 *             the index file cannot be loaded into memory.
 	 */
 	internal virtual ObjectId FindObjectForOffset(long offset) {
-		return GetReverseIdx().FindObject(offset);
+		return ReverseIdx.FindObject(offset);
 	}
 
 	/*
@@ -461,13 +452,9 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	 *
 	 * @return the packfile @{@link FileSnapshot} that the object is loaded from.
 	 */
-	internal virtual PackFileSnapshot GetFileSnapshot() {
-		return fileSnapshot;
-	}
+	internal virtual PackFileSnapshot FileSnapshot => fileSnapshot;
 
-	internal virtual AnyObjectId GetPackChecksum() {
-		return ObjectId.FromRaw(packChecksum);
-	}
+	internal virtual AnyObjectId PackChecksum => ObjectId.FromRaw(packChecksum);
 
 	private byte[] Decompress(long position, int sz, WindowCursor curs) {
 		byte[] dstbuf;
@@ -509,7 +496,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	private void CopyAsIs2(PackOutputStream @out, LocalObjectToPack src, bool validate, WindowCursor curs) {
 		CRC32 crc1 = validate ? new CRC32() : null;
 		CRC32 crc2 = validate ? new CRC32() : null;
-		byte[] buf = @out.GetCopyBuffer();
+		byte[] buf = @out.CopyBuffer;
 		// Set before the first write to out.
 		// A failure after this point is an output-stream error,
 		// not a missing object, and must not be retried.
@@ -587,7 +574,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 					}
 					if (crc1.GetValue() != expectedCRC) {
 						SetCorrupt(src.offset);
-						throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(src.offset), GetPackFile()));
+						throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(src.offset), PackFile));
 					}
 				}
 				else if (validate) {
@@ -629,7 +616,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 			}
 			catch (DataFormatException dataFormat) {
 				SetCorrupt(src.offset);
-				CorruptObjectException corruptObject = new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(src.offset), GetPackFile()), dataFormat);
+				CorruptObjectException corruptObject = new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(src.offset), PackFile), dataFormat);
 				throw new StoredObjectRepresentationNotAvailableException(corruptObject);
 			}
 			if (quickCopy != null) {
@@ -689,7 +676,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 				if (validate) {
 					System.Diagnostics.Debug.Assert((crc2 != null));
 					if (crc2.GetValue() != expectedCRC) {
-						throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(src.offset), GetPackFile()));
+						throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(src.offset), PackFile));
 					}
 				}
 			}
@@ -945,12 +932,12 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 			throw new UnsupportedPackVersionException(vers);
 		}
 		if (packCnt != idx.GetObjectCount()) {
-			throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packObjectCountMismatch, Long.ValueOf(packCnt), Long.ValueOf(idx.GetObjectCount()), GetPackFile()));
+			throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packObjectCountMismatch, Long.ValueOf(packCnt), Long.ValueOf(idx.GetObjectCount()), PackFile));
 		}
 		fd.Seek(length - 20);
 		fd.ReadFully(buf, 0, 20);
 		if (!Arrays.Equals(buf, packChecksum)) {
-			throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packChecksumMismatch, GetPackFile(), PackExt.PACK.GetExtension(), Hex.ToHexString(buf), PackExt.INDEX.GetExtension(), Hex.ToHexString(idx.GetChecksum())));
+			throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packChecksumMismatch, PackFile, PackExt.PACK.Extension, Hex.ToHexString(buf), PackExt.INDEX.Extension, Hex.ToHexString(idx.Checksum)));
 		}
 	}
 
@@ -979,7 +966,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 				case Constants.OBJ_BLOB:
 				case Constants.OBJ_TAG:
 					{
-						if (delta != null || sz < curs.GetStreamFileThreshold()) {
+						if (delta != null || sz < curs.StreamFileThreshold) {
 							data = Decompress(pos + p, (int)sz, curs);
 						}
 						if (delta != null) {
@@ -1006,7 +993,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 						if (sz != delta.deltaSize) {
 							goto SEARCH_break;
 						}
-						DeltaBaseCache.Entry e = curs.GetDeltaBaseCache().Get(this, @base);
+						DeltaBaseCache.Entry e = curs.DeltaBaseCache.Get(this, @base);
 						if (e != null) {
 							type = e.type;
 							data = e.data;
@@ -1024,7 +1011,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 						if (sz != delta.deltaSize) {
 							goto SEARCH_break;
 						}
-						DeltaBaseCache.Entry e = curs.GetDeltaBaseCache().Get(this, @base);
+						DeltaBaseCache.Entry e = curs.DeltaBaseCache.Get(this, @base);
 						if (e != null) {
 							type = e.type;
 							data = e.data;
@@ -1052,7 +1039,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 					cached = false;
 				}
 				else if (delta.next == null) {
-					curs.GetDeltaBaseCache().Store(this, delta.basePos, data, type);
+					curs.DeltaBaseCache.Store(this, delta.basePos, data, type);
 				}
 				pos = delta.deltaPos;
 				byte[] cmds = Decompress(pos + delta.hdrLen, delta.deltaSize, curs);
@@ -1081,7 +1068,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 			return new ObjectLoader.SmallObject(type, data);
 		}
 		catch (DataFormatException dfe) {
-			throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(pos), GetPackFile()), dfe);
+			throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(pos), PackFile), dfe);
 		}
 	}
 
@@ -1216,7 +1203,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 			return BinaryDelta.GetResultSize(GetDeltaHeader(curs, deltaAt));
 		}
 		catch (DataFormatException e) {
-			throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(pos), GetPackFile()), e);
+			throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(pos), PackFile), e);
 		}
 	}
 
@@ -1268,15 +1255,17 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 
 	private long FindEndOffset(long startOffset) {
 		long maxOffset = length - 20;
-		return GetReverseIdx().FindNextOffset(startOffset, maxOffset);
+		return ReverseIdx.FindNextOffset(startOffset, maxOffset);
 	}
 
-	internal virtual PackBitmapIndex GetBitmapIndex() {
-		Optional<PackBitmapIndex> optional = bitmapIdx.GetOptional();
-		if (optional.IsPresent()) {
-			return optional.Get();
+	internal virtual PackBitmapIndex BitmapIndex {
+		get {
+			Optional<PackBitmapIndex> optional = bitmapIdx.Optional;
+			if (optional.IsPresent()) {
+				return optional.Get();
+			}
+			return MemoizeBitmapIndexIfNeeded();
 		}
-		return MemoizeBitmapIndexIfNeeded();
 	}
 
 	private PackBitmapIndex MemoizeBitmapIndexIfNeeded() {
@@ -1284,14 +1273,14 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 			if (invalid || bitmapIdxFile == null) {
 				return null;
 			}
-			Optional<PackBitmapIndex> optional = bitmapIdx.GetOptional();
+			Optional<PackBitmapIndex> optional = bitmapIdx.Optional;
 			if (optional.IsPresent()) {
 				return optional.Get();
 			}
 			try {
-				PackBitmapIndex idx = PackBitmapIndex.Open(bitmapIdxFile, GetIndex(), GetReverseIdx());
+				PackBitmapIndex idx = PackBitmapIndex.Open(bitmapIdxFile, Index, ReverseIdx);
 				// At this point, idx() will have set packChecksum.
-				if (Arrays.Equals(packChecksum, idx.GetPackChecksum())) {
+				if (Arrays.Equals(packChecksum, idx.PackChecksum)) {
 					bitmapIdx = Optionally<PackBitmapIndex>(idx);
 					return idx;
 				}
@@ -1313,7 +1302,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		}
 	}
 
-	internal virtual void SetBitmapIndexFile(PackFile bitmapIndexFile) {
+	internal virtual void SetBitmapIndexFile(global::NGit.Internal.Storage.File.PackFile bitmapIndexFile) {
 		this.bitmapIdxFile = bitmapIndexFile;
 	}
 
@@ -1328,8 +1317,8 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	 * @throws IOException
 	 *             an error reading the bitmap index of this pack
 	 */
-	protected internal virtual List<Pack> FullyIncludedIn(BitmapIndex.BitmapBuilder needBitmaps) {
-		PackBitmapIndex bitmapIndex = GetBitmapIndex();
+	protected internal virtual List<Pack> FullyIncludedIn(global::NGit.BitmapIndex.BitmapBuilder needBitmaps) {
+		PackBitmapIndex bitmapIndex = BitmapIndex;
 		if (needBitmaps.RemoveAllOrNone(bitmapIndex)) {
 			return Collections.SingletonList<Pack>(this);
 		}
@@ -1343,12 +1332,14 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	 * @throws IOException
 	 *             an error loading or calculating the reverse index.
 	 */
-	public virtual PackReverseIndex GetReverseIdx() {
-		Optional<PackReverseIndex> optional = reverseIdx.GetOptional();
-		if (optional.IsPresent()) {
-			return optional.Get();
+	public virtual PackReverseIndex ReverseIdx {
+		get {
+			Optional<PackReverseIndex> optional = reverseIdx.Optional;
+			if (optional.IsPresent()) {
+				return optional.Get();
+			}
+			return MemoizeReverseIdxIfNeeded();
 		}
-		return MemoizeReverseIdxIfNeeded();
 	}
 
 	private PackReverseIndex MemoizeReverseIdxIfNeeded() {
@@ -1356,13 +1347,13 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 			if (invalid) {
 				throw new PackInvalidException(packFile, invalidatingCause);
 			}
-			Optional<PackReverseIndex> optional = reverseIdx.GetOptional();
+			Optional<PackReverseIndex> optional = reverseIdx.Optional;
 			if (optional.IsPresent()) {
 				return optional.Get();
 			}
-			PackFile reverseIndexFile = packFile.Create(PackExt.REVERSE_INDEX);
-			PackReverseIndex revIdx = PackReverseIndexFactory.OpenOrCompute(reverseIndexFile, GetObjectCount(), new PackBitmapIndex.SupplierWithIOExceptionLambda<PackIndex>(() => GetIndex()));
-			revIdx.VerifyPackChecksum(GetPackFile().GetPath());
+			global::NGit.Internal.Storage.File.PackFile reverseIndexFile = packFile.Create(PackExt.REVERSE_INDEX);
+			PackReverseIndex revIdx = PackReverseIndexFactory.OpenOrCompute(reverseIndexFile, ObjectCount, new PackBitmapIndex.SupplierWithIOExceptionLambda<PackIndex>(() => Index));
+			revIdx.VerifyPackChecksum(PackFile.GetPath());
 			reverseIdx = Optionally<PackReverseIndex>(revIdx);
 			return revIdx;
 		}

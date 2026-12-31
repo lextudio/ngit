@@ -105,9 +105,7 @@ internal sealed class InflatingBitSet {
 		return 1L << position;
 	}
 
-	private bool IsEmpty() {
-		return sizeInBits == 0;
-	}
+	private bool IsEmpty => sizeInBits == 0;
 
 	internal InflatingBitSet Or(EWAHCompressedBitmap other) {
 		if (other.SizeInBits() == 0) {
@@ -117,14 +115,14 @@ internal sealed class InflatingBitSet {
 	}
 
 	internal InflatingBitSet AndNot(EWAHCompressedBitmap other) {
-		if (IsEmpty()) {
+		if (IsEmpty) {
 			return this;
 		}
 		return new InflatingBitSet(bitmap.AndNot(other));
 	}
 
 	internal InflatingBitSet Xor(EWAHCompressedBitmap other) {
-		if (IsEmpty()) {
+		if (IsEmpty) {
 			if (other.SizeInBits() == 0) {
 				return this;
 			}
@@ -133,7 +131,5 @@ internal sealed class InflatingBitSet {
 		return new InflatingBitSet(bitmap.Xor(other));
 	}
 
-	internal EWAHCompressedBitmap GetBitmap() {
-		return bitmap;
-	}
+	internal EWAHCompressedBitmap Bitmap => bitmap;
 }

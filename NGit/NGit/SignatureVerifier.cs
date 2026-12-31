@@ -43,7 +43,7 @@ public interface SignatureVerifier {
 	 *
 	 * @return the name
 	 */
-	string GetName();
+	string Name { get; }
 
 	/*
 	 * A {@link SignatureVerifier} may cache public keys to speed up

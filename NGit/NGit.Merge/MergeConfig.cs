@@ -21,7 +21,7 @@ public class MergeConfig {
 	 */
 	public static MergeConfig GetConfigForCurrentBranch(Repository repo) {
 		try {
-			string branch = repo.GetBranch();
+			string branch = repo.Branch;
 			if (branch != null) {
 				return repo.GetConfig().Get<MergeConfig>(GetParser(branch));
 			}
@@ -77,9 +77,7 @@ public class MergeConfig {
 	 *
 	 * @return the fast forward mode configured for this branch
 	 */
-	public virtual MergeCommand.FastForwardMode GetFastForwardMode() {
-		return fastForwardMode;
-	}
+	public virtual MergeCommand.FastForwardMode FastForwardMode => fastForwardMode;
 
 	/*
 	 * Get the configured conflict style
@@ -87,9 +85,7 @@ public class MergeConfig {
 	 * @return the configured conflict style
 	 * @since 7.6
 	 */
-	public virtual MergeCommand.ConflictStyle GetConflictStyle() {
-		return conflictStyle;
-	}
+	public virtual MergeCommand.ConflictStyle ConflictStyle => conflictStyle;
 
 	/*
 	 * Whether merges into this branch are configured to be squash merges, false
@@ -98,9 +94,7 @@ public class MergeConfig {
 	 * @return true if merges into this branch are configured to be squash
 	 *         merges, false otherwise
 	 */
-	public virtual bool IsSquash() {
-		return squash;
-	}
+	public virtual bool IsSquash => squash;
 
 	/*
 	 * Whether {@code --no-commit} option is not set.
@@ -108,9 +102,7 @@ public class MergeConfig {
 	 * @return {@code false} if --no-commit is configured for this branch,
 	 *         {@code true} otherwise (even if --squash is configured)
 	 */
-	public virtual bool IsCommit() {
-		return commit;
-	}
+	public virtual bool IsCommit => commit;
 
 	private static MergeCommand.FastForwardMode GetFastForwardMode(Config config, string[] mergeOptions) {
 		foreach (string option in mergeOptions) {

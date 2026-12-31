@@ -317,7 +317,7 @@ public class FileSnapshot {
 	 *             if sleep was interrupted
 	 */
 	public virtual void WaitUntilNotRacy() {
-		long timestampResolution = FileStoreAttributeCache().GetFsTimestampResolution().ToNanos();
+		long timestampResolution = FileStoreAttributeCache().FsTimestampResolution.ToNanos();
 		while (IsRacyClean(Instant.Now())) {
 			TimeUnit.NANOSECONDS.Sleep(timestampResolution);
 		}
@@ -423,7 +423,7 @@ public class FileSnapshot {
 	}
 
 	private bool IsRacyClean(Instant read) {
-		racyThreshold = GetEffectiveRacyThreshold();
+		racyThreshold = EffectiveRacyThreshold;
 		delta = Duration.Between(lastModified, read).ToNanos();
 		wasRacyClean = delta <= racyThreshold;
 		if (LOG.IsDebugEnabled()) {
@@ -432,12 +432,14 @@ public class FileSnapshot {
 		return wasRacyClean;
 	}
 
-	private long GetEffectiveRacyThreshold() {
-		long timestampResolution = FileStoreAttributeCache().GetFsTimestampResolution().ToNanos();
-		long minRacyInterval = FileStoreAttributeCache().GetMinimalRacyInterval().ToNanos();
-		long max = JavaMath.Max(timestampResolution, minRacyInterval);
-		// safety margin: factor 2.5 below 100ms otherwise 1.25
-		return max < 100_000_000L ? max * 5 / 2 : max * 5 / 4;
+	private long EffectiveRacyThreshold {
+		get {
+			long timestampResolution = FileStoreAttributeCache().FsTimestampResolution.ToNanos();
+			long minRacyInterval = FileStoreAttributeCache().MinimalRacyInterval.ToNanos();
+			long max = JavaMath.Max(timestampResolution, minRacyInterval);
+			// safety margin: factor 2.5 below 100ms otherwise 1.25
+			return max < 100_000_000L ? max * 5 / 2 : max * 5 / 4;
+		}
 	}
 
 	private bool IsModified(Instant currLastModified) {

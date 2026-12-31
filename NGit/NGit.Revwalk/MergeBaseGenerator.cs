@@ -53,7 +53,7 @@ internal class MergeBaseGenerator : Generator {
 
 	private MergeBaseGenerator.CarryStack stack;
 
-	internal MergeBaseGenerator(RevWalk w) : base(w.IsFirstParent()) {
+	internal MergeBaseGenerator(RevWalk w) : base(w.IsFirstParent) {
 		walker = w;
 		pending = new DateRevQueue(firstParent);
 	}
@@ -113,7 +113,7 @@ internal class MergeBaseGenerator : Generator {
 			if (c == null) {
 				return null;
 			}
-			foreach (RevCommit p in c.GetParents()) {
+			foreach (RevCommit p in c.Parents) {
 				if ((p.flags & IN_PENDING) != 0) {
 					continue;
 				}
@@ -177,7 +177,7 @@ internal class MergeBaseGenerator : Generator {
 
 	private void CarryOntoHistoryInnerLoop(RevCommit c, int carry) {
 		for (; ; ) {
-			RevCommit[] parents = c.GetParents();
+			RevCommit[] parents = c.Parents;
 			if (parents == null || parents.Length == 0) {
 				break;
 			}

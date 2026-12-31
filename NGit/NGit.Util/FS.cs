@@ -69,7 +69,7 @@ public abstract class FS {
 		 * @return FS instance
 		 */
 		public virtual FS Detect(bool? cygwinUsed) {
-			if (SystemReader.GetInstance().IsWindows()) {
+			if (SystemReader.GetInstance().IsWindows) {
 				if (cygwinUsed == null) {
 					cygwinUsed = Boolean.ValueOf(FS_Win32_Cygwin.IsCygwin());
 				}
@@ -114,27 +114,21 @@ public abstract class FS {
 		 *
 		 * @return buffered standard output stream
 		 */
-		public virtual TemporaryBuffer GetStdout() {
-			return stdout;
-		}
+		public virtual TemporaryBuffer Stdout => stdout;
 
 		/*
 		 * Get buffered standard error stream
 		 *
 		 * @return buffered standard error stream
 		 */
-		public virtual TemporaryBuffer GetStderr() {
-			return stderr;
-		}
+		public virtual TemporaryBuffer Stderr => stderr;
 
 		/*
 		 * Get the return code of the process
 		 *
 		 * @return the return code of the process
 		 */
-		public virtual int GetRc() {
-			return rc;
-		}
+		public virtual int Rc => rc;
 	}
 
 	/*
@@ -608,7 +602,7 @@ public abstract class FS {
 		internal static Optional<FS.FileStoreAttributes> ReadFromConfig(FileStore s) {
 			StoredConfig userConfig;
 			try {
-				userConfig = SystemReader.GetInstance().GetUserConfig();
+				userConfig = SystemReader.GetInstance().UserConfig;
 			}
 			catch (System.IO.IOException e) {
 				LOG.Error(JGitText.Get().readFileStoreAttributesFailed, e);
@@ -634,7 +628,7 @@ public abstract class FS {
 		internal static void SaveToConfig(FileStore s, FS.FileStoreAttributes c) {
 			StoredConfig jgitConfig;
 			try {
-				jgitConfig = SystemReader.GetInstance().GetJGitConfig();
+				jgitConfig = SystemReader.GetInstance().JGitConfig;
 			}
 			catch (System.IO.IOException e) {
 				LOG.Error(JGitText.Get().saveFileStoreAttributesFailed, e);
@@ -644,10 +638,10 @@ public abstract class FS {
 				LOG.Error(JGitText.Get().saveFileStoreAttributesFailed, e);
 				return;
 			}
-			long resolution = c.GetFsTimestampResolution().ToNanos();
+			long resolution = c.FsTimestampResolution.ToNanos();
 			TimeUnit resolutionUnit = GetUnit(resolution);
 			long resolutionValue = resolutionUnit.Convert(resolution, TimeUnit.NANOSECONDS);
-			long minRacyThreshold = c.GetMinimalRacyInterval().ToNanos();
+			long minRacyThreshold = c.MinimalRacyInterval.ToNanos();
 			TimeUnit minRacyThresholdUnit = GetUnit(minRacyThreshold);
 			long minRacyThresholdValue = minRacyThresholdUnit.Convert(minRacyThreshold, TimeUnit.NANOSECONDS);
 			int max_retries = 5;
@@ -687,7 +681,7 @@ public abstract class FS {
 
 		internal static string GetConfigKey(FileStore s) {
 			string storeKey;
-			if (SystemReader.GetInstance().IsWindows()) {
+			if (SystemReader.GetInstance().IsWindows) {
 				object attribute = null;
 				try {
 					attribute = s.GetAttribute("volume:vsn");
@@ -734,18 +728,14 @@ public abstract class FS {
 		 *         in which we cannot rely on lastModified to detect
 		 *         modifications
 		 */
-		public Duration GetMinimalRacyInterval() {
-			return minimalRacyInterval;
-		}
+		public Duration MinimalRacyInterval => minimalRacyInterval;
 
 		/*
 		 * Get the measured filesystem timestamp resolution
 		 *
 		 * @return the measured filesystem timestamp resolution
 		 */
-		public Duration GetFsTimestampResolution() {
-			return fsTimestampResolution;
-		}
+		public Duration FsTimestampResolution => fsTimestampResolution;
 
 		/*
 		 * Construct a FileStoreAttributeCache entry for the given filesystem
@@ -952,7 +942,7 @@ public abstract class FS {
 	 *
 	 * @return true if this implementation is case sensitive
 	 */
-	public abstract bool IsCaseSensitive();
+	public abstract bool IsCaseSensitive { get; }
 
 	/*
 	 * Determine if the file is executable (or not).
@@ -1424,7 +1414,7 @@ public abstract class FS {
 		// Bug 480782: Check if the discovered git executable is JGit CLI
 		string v;
 		try {
-			v = ReadPipe(gitExe.GetParentFile(), new string[] { gitExe.GetPath(), "--version" }, SystemReader.GetInstance().GetDefaultCharset().Name());
+			v = ReadPipe(gitExe.GetParentFile(), new string[] { gitExe.GetPath(), "--version" }, SystemReader.GetInstance().DefaultCharset.Name());
 		}
 		catch (CommandFailedException e) {
 			LOG.Warn(e.Message);
@@ -1444,7 +1434,7 @@ public abstract class FS {
 			string w;
 			try {
 				// This command prints the path even if it doesn't exist
-				w = ReadPipe(gitExe.GetParentFile(), new string[] { gitExe.GetPath(), "config", "--system", "--edit" }, SystemReader.GetInstance().GetDefaultCharset().Name(), env);
+				w = ReadPipe(gitExe.GetParentFile(), new string[] { gitExe.GetPath(), "config", "--system", "--edit" }, SystemReader.GetInstance().DefaultCharset.Name(), env);
 			}
 			catch (CommandFailedException e) {
 				LOG.Warn(e.Message);
@@ -1457,7 +1447,7 @@ public abstract class FS {
 		}
 		string w_1;
 		try {
-			w_1 = ReadPipe(gitExe.GetParentFile(), new string[] { gitExe.GetPath(), "config", "--system", "--show-origin", "--list", "-z" }, SystemReader.GetInstance().GetDefaultCharset().Name());
+			w_1 = ReadPipe(gitExe.GetParentFile(), new string[] { gitExe.GetPath(), "config", "--system", "--show-origin", "--list", "-z" }, SystemReader.GetInstance().DefaultCharset.Name());
 		}
 		catch (CommandFailedException e) {
 			// This command fails if the system config doesn't exist
@@ -1509,11 +1499,13 @@ public abstract class FS {
 	 *         or {@code null} if none has been set.
 	 * @since 4.0
 	 */
-	public virtual File GetGitSystemConfig() {
-		if (gitSystemConfig == null) {
-			gitSystemConfig = new FS.Holder<File>(DiscoverGitSystemConfig());
+	public virtual File GitSystemConfig {
+		get {
+			if (gitSystemConfig == null) {
+				gitSystemConfig = new FS.Holder<File>(DiscoverGitSystemConfig());
+			}
+			return gitSystemConfig.value;
 		}
-		return gitSystemConfig.value;
 	}
 
 	/*
@@ -1685,9 +1677,7 @@ public abstract class FS {
 		 *
 		 * @return {@code true} if the file was created successfully
 		 */
-		public virtual bool IsCreated() {
-			return isCreated;
-		}
+		public virtual bool IsCreated => isCreated;
 
 		public virtual void Close() {
 			if (!link.IsPresent()) {
@@ -1743,7 +1733,7 @@ public abstract class FS {
 	 * @since 3.7
 	 */
 	public virtual string Relativize(string @base, string other) {
-		return FileUtils.RelativizePath(@base, other, File.separator, this.IsCaseSensitive());
+		return FileUtils.RelativizePath(@base, other, File.separator, this.IsCaseSensitive);
 	}
 
 	/*
@@ -1869,10 +1859,10 @@ public abstract class FS {
 		ProcessBuilder hookProcess = RunInShell(ShellQuote(cmd), args);
 		hookProcess.Directory(runDirectory.GetAbsoluteFile());
 		Map<string, string> environment = hookProcess.Environment();
-		environment.Put(Constants.GIT_DIR_KEY, repository.GetDirectory().GetAbsolutePath());
-		if (!repository.IsBare()) {
-			environment.Put(Constants.GIT_COMMON_DIR_KEY, repository.GetCommonDirectory().GetAbsolutePath());
-			environment.Put(Constants.GIT_WORK_TREE_KEY, repository.GetWorkTree().GetAbsolutePath());
+		environment.Put(Constants.GIT_DIR_KEY, repository.Directory.GetAbsolutePath());
+		if (!repository.IsBare) {
+			environment.Put(Constants.GIT_COMMON_DIR_KEY, repository.CommonDirectory.GetAbsolutePath());
+			environment.Put(Constants.GIT_WORK_TREE_KEY, repository.WorkTree.GetAbsolutePath());
 		}
 		try {
 			return new ProcessResult(RunProcess(hookProcess, outRedirect, errRedirect, stdinArgs), ProcessResult.Status.OK);
@@ -1933,7 +1923,7 @@ public abstract class FS {
 					return null;
 				}
 				Path hookPath = runDirectory.GetAbsoluteFile().ToPath().Resolve(hookFile.ToPath());
-				FS fs = repository.GetFS();
+				FS fs = repository.FS;
 				if (fs == null) {
 					fs = DETECTED;
 				}
@@ -1951,8 +1941,8 @@ public abstract class FS {
 	}
 
 	private File GetRunDirectory(Repository repository, string hookName) {
-		if (repository.IsBare()) {
-			return repository.GetDirectory();
+		if (repository.IsBare) {
+			return repository.Directory;
 		}
 		switch (hookName) {
 		case "pre-receive":
@@ -1965,9 +1955,9 @@ public abstract class FS {
 		//$NON-NLS-1$
 		case "push-to-checkout":
 			//$NON-NLS-1$
-			return repository.GetCommonDirectory();
+			return repository.CommonDirectory;
 		default:
-			return repository.GetWorkTree();
+			return repository.WorkTree;
 		}
 	}
 
@@ -1977,7 +1967,7 @@ public abstract class FS {
 		if (hooksDir != null) {
 			return new File(hooksDir);
 		}
-		File dir = repository.GetCommonDirectory();
+		File dir = repository.CommonDirectory;
 		return dir == null ? null : new File(dir, Constants.HOOKS);
 	}
 
@@ -2211,45 +2201,35 @@ public abstract class FS {
 		 *
 		 * @return true if this are the attributes of a directory
 		 */
-		public virtual bool IsDirectory() {
-			return isDirectory;
-		}
+		public virtual bool IsDirectory => isDirectory;
 
 		/*
 		 * Whether this are attributes of an executable file
 		 *
 		 * @return true if this are the attributes of an executable file
 		 */
-		public virtual bool IsExecutable() {
-			return isExecutable;
-		}
+		public virtual bool IsExecutable => isExecutable;
 
 		/*
 		 * Whether this are the attributes of a symbolic link
 		 *
 		 * @return true if this are the attributes of a symbolic link
 		 */
-		public virtual bool IsSymbolicLink() {
-			return isSymbolicLink;
-		}
+		public virtual bool IsSymbolicLink => isSymbolicLink;
 
 		/*
 		 * Whether this are the attributes of a regular file
 		 *
 		 * @return true if this are the attributes of a regular file
 		 */
-		public virtual bool IsRegularFile() {
-			return isRegularFile;
-		}
+		public virtual bool IsRegularFile => isRegularFile;
 
 		/*
 		 * Get the file creation time
 		 *
 		 * @return the time when the file was created
 		 */
-		public virtual long GetCreationTime() {
-			return creationTime;
-		}
+		public virtual long CreationTime => creationTime;
 
 		/*
 		 * Get the time when this object was last modified
@@ -2257,9 +2237,7 @@ public abstract class FS {
 		 * @return the time when this object was last modified
 		 * @since 5.1.9
 		 */
-		public virtual Instant GetLastModifiedInstant() {
-			return lastModifiedInstant;
-		}
+		public virtual Instant LastModifiedInstant => lastModifiedInstant;
 
 		internal readonly bool isDirectory;
 
@@ -2273,7 +2251,7 @@ public abstract class FS {
 
 		internal readonly bool isExecutable;
 
-		internal readonly File file;
+		internal readonly global::Sharpen.File file;
 
 		internal readonly bool exists;
 
@@ -2284,7 +2262,7 @@ public abstract class FS {
 
 		internal readonly FS fs;
 
-		internal Attributes(FS fs, File file, bool exists, bool isDirectory, bool isExecutable, bool isSymbolicLink, bool isRegularFile, long creationTime, Instant lastModifiedInstant, long length) {
+		internal Attributes(FS fs, global::Sharpen.File file, bool exists, bool isDirectory, bool isExecutable, bool isSymbolicLink, bool isRegularFile, long creationTime, Instant lastModifiedInstant, long length) {
 			this.fs = fs;
 			this.file = file;
 			this.exists = exists;
@@ -2306,7 +2284,7 @@ public abstract class FS {
 		 * @param fs
 		 *            FS to use
 		 */
-		public Attributes(File path, FS fs) : this(fs, path, false, false, false, false, false, 0L, Instant.EPOCH, 0L) {
+		public Attributes(global::Sharpen.File path, FS fs) : this(fs, path, false, false, false, false, false, 0L, Instant.EPOCH, 0L) {
 		}
 
 		/*
@@ -2314,11 +2292,13 @@ public abstract class FS {
 		 *
 		 * @return length of this file object
 		 */
-		public virtual long GetLength() {
-			if (length == -1) {
-				return length = file.Length();
+		public virtual long Length {
+			get {
+				if (length == -1) {
+					return length = file.Length();
+				}
+				return length;
 			}
-			return length;
 		}
 
 		/*
@@ -2326,18 +2306,14 @@ public abstract class FS {
 		 *
 		 * @return the filename
 		 */
-		public virtual string GetName() {
-			return file.GetName();
-		}
+		public virtual string Name => file.GetName();
 
 		/*
 		 * Get the file the attributes apply to
 		 *
 		 * @return the file the attributes apply to
 		 */
-		public virtual File GetFile() {
-			return file;
-		}
+		public virtual global::Sharpen.File File => file;
 
 		internal virtual bool Exists() {
 			return exists;

@@ -13,7 +13,6 @@ using Sharpen;
 using ConfigConstants = NGit.ConfigConstants;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using RemoteConfig = NGit.Transport.RemoteConfig;
-using Repository = NGit.Repository;
 using StoredConfig = NGit.StoredConfig;
 
 /*
@@ -38,7 +37,7 @@ public class RemoteRemoveCommand : GitCommand<RemoteConfig> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal RemoteRemoveCommand(Repository repo) : base(repo) {
+	protected internal RemoteRemoveCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*

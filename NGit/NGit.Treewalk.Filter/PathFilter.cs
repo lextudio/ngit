@@ -65,9 +65,7 @@ public class PathFilter : TreeFilter {
 	 *
 	 * @return the path this filter matches.
 	 */
-	public virtual string GetPath() {
-		return pathStr;
-	}
+	public virtual string Path => pathStr;
 
 	public override bool Include(TreeWalk walker) {
 		return MatchFilter(walker) <= 0;
@@ -86,9 +84,11 @@ public class PathFilter : TreeFilter {
 		return false;
 	}
 
-	public override Optional<Set<byte[]>> GetPathsBestEffort() {
-		Set<byte[]> s = Collections.Singleton<byte[]>(pathRaw);
-		return Optional.Of<Set<byte[]>>(s);
+	public override Optional<Set<byte[]>> PathsBestEffort {
+		get {
+			Set<byte[]> s = Collections.Singleton<byte[]>(pathRaw);
+			return Optional.Of<Set<byte[]>>(s);
+		}
 	}
 
 	/* {@inheritDoc} */
@@ -110,6 +110,6 @@ public class PathFilter : TreeFilter {
 	 *         of the current path of the supplied TreeWalk.
 	 */
 	public virtual bool IsDone(TreeWalk walker) {
-		return pathRaw.Length == walker.GetPathLength();
+		return pathRaw.Length == walker.PathLength;
 	}
 }

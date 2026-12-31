@@ -157,9 +157,7 @@ public class PushConfig {
 	 * @return the value
 	 * @since 6.1
 	 */
-	public virtual PushConfig.PushRecurseSubmodulesMode GetRecurseSubmodules() {
-		return recurseSubmodules;
-	}
+	public virtual PushConfig.PushRecurseSubmodulesMode RecurseSubmodules => recurseSubmodules;
 
 	/*
 	 * Retrieves the value of git config {@code push.default}.

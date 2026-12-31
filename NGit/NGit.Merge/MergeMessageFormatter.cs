@@ -42,26 +42,26 @@ public class MergeMessageFormatter {
 		List<string> commits = new ArrayList<string>();
 		List<string> others = new ArrayList<string>();
 		foreach (Ref @ref in refsToMerge) {
-			if (@ref.GetName().StartsWithOrdinal(Constants.R_HEADS)) {
-				branches.Add("'" + Repository.ShortenRefName(@ref.GetName()) + "'");
+			if (@ref.Name.StartsWithOrdinal(Constants.R_HEADS)) {
+				branches.Add("'" + Repository.ShortenRefName(@ref.Name) + "'");
 				//$NON-NLS-1$
 			}
-			else if (@ref.GetName().StartsWithOrdinal(Constants.R_REMOTES)) {
-				remoteBranches.Add("'" + Repository.ShortenRefName(@ref.GetName()) + "'");
+			else if (@ref.Name.StartsWithOrdinal(Constants.R_REMOTES)) {
+				remoteBranches.Add("'" + Repository.ShortenRefName(@ref.Name) + "'");
 				//$NON-NLS-1$
 			}
-			else if (@ref.GetName().StartsWithOrdinal(Constants.R_TAGS)) {
-				tags.Add("'" + Repository.ShortenRefName(@ref.GetName()) + "'");
+			else if (@ref.Name.StartsWithOrdinal(Constants.R_TAGS)) {
+				tags.Add("'" + Repository.ShortenRefName(@ref.Name) + "'");
 				//$NON-NLS-1$ //$NON-NLS-2$
 			}
 			else {
-				ObjectId objectId = @ref.GetObjectId();
-				if (objectId != null && @ref.GetName().Equals(objectId.GetName())) {
-					commits.Add("'" + @ref.GetName() + "'");
+				ObjectId objectId = @ref.ObjectId;
+				if (objectId != null && @ref.Name.Equals(objectId.GetName())) {
+					commits.Add("'" + @ref.Name + "'");
 					//$NON-NLS-1$ //$NON-NLS-2$
 				}
 				else {
-					others.Add(@ref.GetName());
+					others.Add(@ref.Name);
 				}
 			}
 		}
@@ -88,7 +88,7 @@ public class MergeMessageFormatter {
 		//$NON-NLS-1$ //$NON-NLS-2$
 		sb.Append(StringUtils.Join(listings, ", "));
 		//$NON-NLS-1$
-		string targetName = target.GetLeaf().GetName();
+		string targetName = target.Leaf.Name;
 		if (!targetName.Equals(Constants.R_HEADS + Constants.MASTER)) {
 			string targetShortName = Repository.ShortenRefName(targetName);
 			sb.Append(" into " + targetShortName);

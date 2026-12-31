@@ -43,25 +43,19 @@ public class StatusLine {
 	 *
 	 * @return the version string
 	 */
-	public virtual string GetVersion() {
-		return version;
-	}
+	public virtual string Version => version;
 
 	/*
 	 * Retrieves the HTTP response code.
 	 *
 	 * @return the code
 	 */
-	public virtual int GetResultCode() {
-		return resultCode;
-	}
+	public virtual int ResultCode => resultCode;
 
 	/*
 	 * Retrieves the HTTP reason phrase.
 	 *
 	 * @return the reason
 	 */
-	public virtual string GetReason() {
-		return reason;
-	}
+	public virtual string Reason => reason;
 }

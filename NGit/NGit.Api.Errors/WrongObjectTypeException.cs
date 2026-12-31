@@ -12,7 +12,6 @@ namespace NGit.Api.Errors;
 using Sharpen;
 using Constants = NGit.Constants;
 using JGitText = NGit.Internal.JGitText;
-using ObjectId = NGit.ObjectId;
 
 /*
  * A given object is not of an expected object type.
@@ -34,7 +33,7 @@ public class WrongObjectTypeException : GitAPIException {
 	 *            expected object type code; see
 	 *            {@link Constants}{@code .OBJ_*}.
 	 */
-	public WrongObjectTypeException(ObjectId id, int type) : base(MessageFormat.Format(JGitText.Get().objectIsNotA, id.Name(), Constants.TypeString(type))) {
+	public WrongObjectTypeException(global::NGit.ObjectId id, int type) : base(MessageFormat.Format(JGitText.Get().objectIsNotA, id.Name(), Constants.TypeString(type))) {
 		this.name = id.Name();
 		this.type = type;
 	}
@@ -44,16 +43,12 @@ public class WrongObjectTypeException : GitAPIException {
 	 *
 	 * @return the name
 	 */
-	public virtual string GetObjectId() {
-		return name;
-	}
+	public virtual string ObjectId => name;
 
 	/*
 	 * Retrieves the expected type code. See {@link Constants}{@code .OBJ_*}.
 	 *
 	 * @return the type code
 	 */
-	public virtual int GetExpectedType() {
-		return type;
-	}
+	public virtual int ExpectedType => type;
 }

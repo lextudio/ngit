@@ -77,7 +77,7 @@ internal class RewriteGenerator : Generator {
 		 *             if an IO error occurred
 		 */
 		internal override void ApplyFilterToParents(RevCommit c) {
-			foreach (RevCommit parent in c.GetParents()) {
+			foreach (RevCommit parent in c.Parents) {
 				while ((parent.flags & RevWalk.TREE_REV_FILTER_APPLIED) == 0) {
 					RevCommit n = outer_.source.Next();
 					if (n != null) {

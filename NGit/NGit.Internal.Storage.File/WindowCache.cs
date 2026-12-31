@@ -160,7 +160,7 @@ public class WindowCache {
 		 *
 		 * @return a snapshot of this recorder's stats
 		 */
-		WindowCacheStats GetStats();
+		WindowCacheStats Stats { get; }
 	}
 
 	internal class StatsRecorderImpl : WindowCache.StatsRecorder, WindowCacheStats {
@@ -235,44 +235,26 @@ public class WindowCache {
 
 		internal static string RepositoryId(Pack pack) {
 			// use repository's gitdir since Pack doesn't know its repository
-			return pack.GetPackFile().GetParentFile().GetParentFile().GetParent();
+			return pack.PackFile.GetParentFile().GetParentFile().GetParent();
 		}
 
-		public virtual WindowCacheStats GetStats() {
-			return this;
-		}
+		public virtual WindowCacheStats Stats => this;
 
-		public virtual long GetHitCount() {
-			return hitCount.Sum();
-		}
+		public virtual long HitCount => hitCount.Sum();
 
-		public virtual long GetMissCount() {
-			return missCount.Sum();
-		}
+		public virtual long MissCount => missCount.Sum();
 
-		public virtual long GetLoadSuccessCount() {
-			return loadSuccessCount.Sum();
-		}
+		public virtual long LoadSuccessCount => loadSuccessCount.Sum();
 
-		public virtual long GetLoadFailureCount() {
-			return loadFailureCount.Sum();
-		}
+		public virtual long LoadFailureCount => loadFailureCount.Sum();
 
-		public virtual long GetEvictionCount() {
-			return evictionCount.Sum();
-		}
+		public virtual long EvictionCount => evictionCount.Sum();
 
-		public virtual long GetTotalLoadTime() {
-			return totalLoadTime.Sum();
-		}
+		public virtual long TotalLoadTime => totalLoadTime.Sum();
 
-		public virtual long GetOpenFileCount() {
-			return openFileCount.Sum();
-		}
+		public virtual long OpenFileCount => openFileCount.Sum();
 
-		public virtual long GetOpenByteCount() {
-			return openByteCount.Sum();
-		}
+		public virtual long OpenByteCount => openByteCount.Sum();
 
 		public virtual void ResetCounters() {
 			hitCount.Reset();
@@ -325,7 +307,7 @@ public class WindowCache {
 			oc.RemoveAll();
 		}
 		cache = nc;
-		streamFileThreshold = cfg.GetStreamFileThreshold();
+		streamFileThreshold = cfg.StreamFileThreshold;
 		DeltaBaseCache.Reconfigure(cfg);
 	}
 
@@ -455,17 +437,17 @@ public class WindowCache {
 			eb = tableSize;
 		}
 		evictBatch = eb;
-		maxFiles = cfg.GetPackedGitOpenFiles();
-		maxBytes = cfg.GetPackedGitLimit();
-		mmap = cfg.IsPackedGitMMAP();
-		windowSizeShift = Bits(cfg.GetPackedGitWindowSize());
+		maxFiles = cfg.PackedGitOpenFiles;
+		maxBytes = cfg.PackedGitLimit;
+		mmap = cfg.IsPackedGitMMAP;
+		windowSizeShift = Bits(cfg.PackedGitWindowSize);
 		windowSize = 1 << windowSizeShift;
-		useStrongRefs = cfg.IsPackedGitUseStrongRefs();
-		useStrongIndexRefs = cfg.IsPackedIndexGitUseStrongRefs();
+		useStrongRefs = cfg.IsPackedGitUseStrongRefs;
+		useStrongIndexRefs = cfg.IsPackedIndexGitUseStrongRefs;
 		queue = useStrongRefs ? new WindowCache.StrongCleanupQueue(this) : new WindowCache.SoftCleanupQueue(this);
 		mbean = new WindowCache.StatsRecorderImpl();
 		statsRecorder = mbean;
-		publishMBean.Set(cfg.GetExposeStatsViaJmx());
+		publishMBean.Set(cfg.ExposeStatsViaJmx);
 		/* Since each worker will only process up to one full set of blocks, at least 2
 		 * workers are needed anytime there are queued removals to ensure that all the
 		 * blocks will get processed. However, if workers are maxed out at only 2, then
@@ -498,9 +480,7 @@ public class WindowCache {
 	 *
 	 * @return cache statistics for the WindowCache
 	 */
-	public virtual WindowCacheStats GetStats() {
-		return statsRecorder.GetStats();
-	}
+	public virtual WindowCacheStats Stats => statsRecorder.Stats;
 
 	/*
 	 * Reset stats. Does not reset open bytes and open files stats.
@@ -548,14 +528,14 @@ public class WindowCache {
 
 	private WindowCache.PageRef<ByteWindow> CreateRef(Pack p, long o, ByteWindow v) {
 		WindowCache.PageRef<ByteWindow> @ref = useStrongRefs ? new WindowCache.StrongRef(p, o, v, queue) : new WindowCache.SoftRef(p, o, v, (WindowCache.SoftCleanupQueue)queue);
-		statsRecorder.RecordOpenBytes(@ref.GetPack(), @ref.GetSize());
+		statsRecorder.RecordOpenBytes(@ref.Pack, @ref.Size);
 		return @ref;
 	}
 
 	private void Clear(WindowCache.PageRef<ByteWindow> @ref) {
-		statsRecorder.RecordOpenBytes(@ref.GetPack(), -@ref.GetSize());
+		statsRecorder.RecordOpenBytes(@ref.Pack, -@ref.Size);
 		statsRecorder.RecordEvictions(1);
-		Close(@ref.GetPack());
+		Close(@ref.Pack);
 	}
 
 	private void Close(Pack pack) {
@@ -564,17 +544,15 @@ public class WindowCache {
 		}
 	}
 
-	private bool IsFull() {
-		return maxFiles < mbean.GetOpenFileCount() || maxBytes < mbean.GetOpenByteCount();
-	}
+	private bool IsFull => maxFiles < mbean.OpenFileCount || maxBytes < mbean.OpenByteCount;
 
 	private long ToStart(long offset) {
 		return (offset >>> windowSizeShift) << windowSizeShift;
 	}
 
 	private static int TableSize(WindowCacheConfig cfg) {
-		int wsz = cfg.GetPackedGitWindowSize();
-		long limit = cfg.GetPackedGitLimit();
+		int wsz = cfg.PackedGitWindowSize;
+		long limit = cfg.PackedGitLimit;
 		if (wsz <= 0) {
 			throw new System.ArgumentException(JGitText.Get().invalidWindowSize);
 		}
@@ -585,7 +563,7 @@ public class WindowCache {
 	}
 
 	private static int LockCount(WindowCacheConfig cfg) {
-		return JavaMath.Max(cfg.GetPackedGitOpenFiles(), 32);
+		return JavaMath.Max(cfg.PackedGitOpenFiles, 32);
 	}
 
 	/*
@@ -643,7 +621,7 @@ public class WindowCache {
 	private ByteWindow Scan(WindowCache.Entry n, Pack pack, long position) {
 		for (; n != null; n = n.next) {
 			WindowCache.PageRef<ByteWindow> r = n.@ref;
-			if (r.GetPack() == pack && r.GetPosition() == position) {
+			if (r.Pack == pack && r.Position == position) {
 				ByteWindow v = r.Get();
 				if (v != null) {
 					Hit<ByteWindow>(r);
@@ -666,11 +644,11 @@ public class WindowCache {
 		//
 		long c = clock.Get();
 		clock.CompareAndSet(c, c + 1);
-		r.SetLastAccess(c);
+		r.LastAccess = c;
 	}
 
 	private void Evict() {
-		while (IsFull()) {
+		while (IsFull) {
 			int ptr = rng.NextInt(tableSize);
 			WindowCache.Entry old = null;
 			int slot = 0;
@@ -682,7 +660,7 @@ public class WindowCache {
 					if (e.dead) {
 						continue;
 					}
-					if (old == null || e.@ref.GetLastAccess() < old.@ref.GetLastAccess()) {
+					if (old == null || e.@ref.LastAccess < old.@ref.LastAccess) {
 						old = e;
 						slot = ptr;
 					}
@@ -816,7 +794,7 @@ public class WindowCache {
 			WindowCache.Entry e1 = table.Get(s);
 			bool hasDead = false;
 			for (WindowCache.Entry e = e1; e != null; e = e.next) {
-				if (packs.Contains(e.@ref.GetPack())) {
+				if (packs.Contains(e.@ref.Pack)) {
 					e.Kill();
 					hasDead = true;
 				}
@@ -855,9 +833,7 @@ public class WindowCache {
 		return n == top.next ? top : new WindowCache.Entry(n, top.@ref);
 	}
 
-	internal virtual bool IsPackedIndexGitUseStrongRefs() {
-		return useStrongIndexRefs;
-	}
+	internal virtual bool IsPackedIndexGitUseStrongRefs => useStrongIndexRefs;
 
 	internal class Entry {
 		/* Next entry in the hash table's chain list. */
@@ -912,7 +888,7 @@ public class WindowCache {
 		 * @return the {@link org.eclipse.jgit.internal.storage.file.Pack} the
 		 *         referenced cache page is allocated for
 		 */
-		Pack GetPack();
+		global::NGit.Internal.Storage.File.Pack Pack { get; }
 
 		/*
 		 * Get the position of the referenced cache page in the
@@ -921,40 +897,41 @@ public class WindowCache {
 		 * @return the position of the referenced cache page in the
 		 *         {@link org.eclipse.jgit.internal.storage.file.Pack}
 		 */
-		long GetPosition();
+		long Position { get; }
 
 		/*
 		 * Get size of cache page
 		 *
 		 * @return size of cache page
 		 */
-		int GetSize();
+		int Size { get; }
 
 		/*
 		 * Get pseudo time of last access to this cache page
 		 *
 		 * @return pseudo time of last access to this cache page
 		 */
-		long GetLastAccess();
-
-		/*
-		 * Set pseudo time of last access to this cache page
-		 *
-		 * @param time
-		 *            pseudo time of last access to this cache page
-		 */
-		void SetLastAccess(long time);
+		long LastAccess {
+			get;
+			/*
+			 * Set pseudo time of last access to this cache page
+			 *
+			 * @param time
+			 *            pseudo time of last access to this cache page
+			 */
+			set;
+		}
 
 		/*
 		 * Whether this is a strong reference.
 		 * @return {@code true} if this is a strong reference
 		 */
-		bool IsStrongRef();
+		bool IsStrongRef { get; }
 	}
 
 	/* A soft reference wrapped around a cached object. */
 	internal class SoftRef : SoftReference<ByteWindow>, WindowCache.PageRef<ByteWindow> {
-		internal readonly Pack pack;
+		internal readonly global::NGit.Internal.Storage.File.Pack pack;
 
 		internal readonly long position;
 
@@ -962,46 +939,39 @@ public class WindowCache {
 
 		internal long lastAccess;
 
-		protected internal SoftRef(Pack pack, long position, ByteWindow v, WindowCache.SoftCleanupQueue queue) : base(v, queue) {
+		protected internal SoftRef(global::NGit.Internal.Storage.File.Pack pack, long position, ByteWindow v, WindowCache.SoftCleanupQueue queue) : base(v, queue) {
 			this.pack = pack;
 			this.position = position;
 			this.size = v.Size();
 		}
 
-		public virtual Pack GetPack() {
-			return pack;
-		}
+		public virtual global::NGit.Internal.Storage.File.Pack Pack => pack;
 
-		public virtual long GetPosition() {
-			return position;
-		}
+		public virtual long Position => position;
 
-		public virtual int GetSize() {
-			return size;
-		}
+		public virtual int Size => size;
 
-		public virtual long GetLastAccess() {
-			return lastAccess;
-		}
-
-		public virtual void SetLastAccess(long time) {
-			this.lastAccess = time;
+		public virtual long LastAccess {
+			get {
+				return lastAccess;
+			}
+			set {
+				this.lastAccess = value;
+			}
 		}
 
 		public virtual bool Kill() {
 			return Enqueue();
 		}
 
-		public virtual bool IsStrongRef() {
-			return false;
-		}
+		public virtual bool IsStrongRef => false;
 	}
 
 	/* A strong reference wrapped around a cached object. */
 	internal class StrongRef : WindowCache.PageRef<ByteWindow> {
 		internal ByteWindow referent;
 
-		internal readonly Pack pack;
+		internal readonly global::NGit.Internal.Storage.File.Pack pack;
 
 		internal readonly long position;
 
@@ -1011,7 +981,7 @@ public class WindowCache {
 
 		internal WindowCache.CleanupQueue queue;
 
-		protected internal StrongRef(Pack pack, long position, ByteWindow v, WindowCache.CleanupQueue queue) {
+		protected internal StrongRef(global::NGit.Internal.Storage.File.Pack pack, long position, ByteWindow v, WindowCache.CleanupQueue queue) {
 			this.pack = pack;
 			this.position = position;
 			this.referent = v;
@@ -1019,24 +989,19 @@ public class WindowCache {
 			this.queue = queue;
 		}
 
-		public virtual Pack GetPack() {
-			return pack;
-		}
+		public virtual global::NGit.Internal.Storage.File.Pack Pack => pack;
 
-		public virtual long GetPosition() {
-			return position;
-		}
+		public virtual long Position => position;
 
-		public virtual int GetSize() {
-			return size;
-		}
+		public virtual int Size => size;
 
-		public virtual long GetLastAccess() {
-			return lastAccess;
-		}
-
-		public virtual void SetLastAccess(long time) {
-			this.lastAccess = time;
+		public virtual long LastAccess {
+			get {
+				return lastAccess;
+			}
+			set {
+				this.lastAccess = value;
+			}
 		}
 
 		public virtual ByteWindow Get() {
@@ -1051,9 +1016,7 @@ public class WindowCache {
 			return queue.Enqueue(this);
 		}
 
-		public virtual bool IsStrongRef() {
-			return true;
-		}
+		public virtual bool IsStrongRef => true;
 	}
 
 	internal interface CleanupQueue {
@@ -1079,7 +1042,7 @@ public class WindowCache {
 			WindowCache.SoftRef r;
 			while ((r = (WindowCache.SoftRef)(object)Poll()) != null) {
 				wc.Clear(r);
-				int s = wc.Slot(r.GetPack(), r.GetPosition());
+				int s = wc.Slot(r.Pack, r.Position);
 				WindowCache.Entry e1 = wc.table.Get(s);
 				for (WindowCache.Entry n = e1; n != null; n = n.next) {
 					if ((object)n.@ref == (object)r) {
@@ -1112,7 +1075,7 @@ public class WindowCache {
 			WindowCache.PageRef<ByteWindow> r;
 			while ((r = queue.Poll()) != null) {
 				wc.Clear(r);
-				int s = wc.Slot(r.GetPack(), r.GetPosition());
+				int s = wc.Slot(r.Pack, r.Position);
 				WindowCache.Entry e1 = wc.table.Get(s);
 				for (WindowCache.Entry n = e1; n != null; n = n.next) {
 					if (n.@ref == r) {

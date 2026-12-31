@@ -36,7 +36,7 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 	public void CheckConnectivity(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, ProgressMonitor pm) {
 		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.UNKNOWN);
 		try {
-			using (ObjectWalk ow = new ObjectWalk(connectivityCheckInfo.GetRepository()))
+			using (ObjectWalk ow = new ObjectWalk(connectivityCheckInfo.Repository))
 			{
 				if (!MarkStartAndKnownNodes(connectivityCheckInfo, ow, haves, pm)) {
 					return;
@@ -64,25 +64,25 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 	 *             an error occurred during connectivity checking.
 	 */
 	private bool MarkStartAndKnownNodes(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, ObjectWalk ow, Set<ObjectId> haves, ProgressMonitor pm) {
-		bool markTrees = connectivityCheckInfo.IsCheckObjects() && !connectivityCheckInfo.GetParser().GetBaseObjectIds().IsEmpty();
-		if (connectivityCheckInfo.IsCheckObjects()) {
+		bool markTrees = connectivityCheckInfo.CheckObjects && !connectivityCheckInfo.Parser.BaseObjectIds.IsEmpty;
+		if (connectivityCheckInfo.CheckObjects) {
 			ow.Sort(RevSort.TOPO);
-			if (!connectivityCheckInfo.GetParser().GetBaseObjectIds().IsEmpty()) {
+			if (!connectivityCheckInfo.Parser.BaseObjectIds.IsEmpty) {
 				ow.Sort(RevSort.BOUNDARY, true);
 			}
 		}
 		bool hasInteresting = false;
-		foreach (ReceiveCommand cmd in connectivityCheckInfo.GetCommands()) {
+		foreach (ReceiveCommand cmd in connectivityCheckInfo.Commands) {
 			if (cmd.GetResult() != ReceiveCommand.Result.NOT_ATTEMPTED) {
 				continue;
 			}
 			if (cmd.GetType() == ReceiveCommand.Type.DELETE) {
 				continue;
 			}
-			if (haves.Contains(cmd.GetNewId())) {
+			if (haves.Contains(cmd.NewId)) {
 				continue;
 			}
-			ow.MarkStart(ow.ParseAny(cmd.GetNewId()));
+			ow.MarkStart(ow.ParseAny(cmd.NewId));
 			pm.Update(1);
 			hasInteresting = true;
 		}
@@ -98,7 +98,7 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 				if (markTrees) {
 					o = ow.Peel(o);
 					if (o is RevCommit) {
-						o = ((RevCommit)o).GetTree();
+						o = ((RevCommit)o).Tree;
 					}
 					if (o is RevTree) {
 						ow.MarkUninteresting(o);
@@ -124,10 +124,10 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 	 */
 	private void CheckCommitTree(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, ObjectWalk ow, ProgressMonitor pm) {
 		RevCommit c;
-		global::NGit.ObjectIdSubclassMap<ObjectId> newObjectIds = connectivityCheckInfo.GetParser().GetNewObjectIds();
+		global::NGit.ObjectIdSubclassMap<ObjectId> newObjectIds = connectivityCheckInfo.Parser.NewObjectIds;
 		while ((c = ow.Next()) != null) {
 			pm.Update(1);
-			if (connectivityCheckInfo.IsCheckObjects() && !c.Has(RevFlag.UNINTERESTING) && !newObjectIds.Contains(c)) {
+			if (connectivityCheckInfo.CheckObjects && !c.Has(RevFlag.UNINTERESTING) && !newObjectIds.Contains(c)) {
 				throw new MissingObjectException(c, Constants.TYPE_COMMIT);
 			}
 		}
@@ -146,27 +146,27 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 	 */
 	private void CheckObjects(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, ObjectWalk ow, ProgressMonitor pm) {
 		RevObject o;
-		global::NGit.ObjectIdSubclassMap<ObjectId> newObjectIds = connectivityCheckInfo.GetParser().GetNewObjectIds();
+		global::NGit.ObjectIdSubclassMap<ObjectId> newObjectIds = connectivityCheckInfo.Parser.NewObjectIds;
 		while ((o = ow.NextObject()) != null) {
 			pm.Update(1);
 			if (o.Has(RevFlag.UNINTERESTING)) {
 				continue;
 			}
-			if (connectivityCheckInfo.IsCheckObjects()) {
+			if (connectivityCheckInfo.CheckObjects) {
 				if (newObjectIds.Contains(o)) {
 					continue;
 				}
-				throw new MissingObjectException(o, o.GetType());
+				throw new MissingObjectException(o, o.Type);
 			}
-			if (o is RevBlob && !connectivityCheckInfo.GetRepository().GetObjectDatabase().Has(o)) {
+			if (o is RevBlob && !connectivityCheckInfo.Repository.ObjectDatabase.Has(o)) {
 				throw new MissingObjectException(o, Constants.TYPE_BLOB);
 			}
 		}
-		if (connectivityCheckInfo.IsCheckObjects()) {
-			foreach (ObjectId id in connectivityCheckInfo.GetParser().GetBaseObjectIds()) {
+		if (connectivityCheckInfo.CheckObjects) {
+			foreach (ObjectId id in connectivityCheckInfo.Parser.BaseObjectIds) {
 				o = ow.ParseAny(id);
 				if (!o.Has(RevFlag.UNINTERESTING)) {
-					throw new MissingObjectException(o, o.GetType());
+					throw new MissingObjectException(o, o.Type);
 				}
 			}
 		}

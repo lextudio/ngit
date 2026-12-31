@@ -16,7 +16,6 @@ using FS = NGit.Util.FS;
 using FileUtils = NGit.Util.FileUtils;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using Paths = NGit.Util.Paths;
-using Repository = NGit.Repository;
 using WorkingTreeModifiedEvent = NGit.Events.WorkingTreeModifiedEvent;
 using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 
@@ -44,7 +43,7 @@ public class CleanCommand : GitCommand<Set<string>> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	protected internal CleanCommand(Repository repo) : base(repo) {
+	protected internal CleanCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -60,11 +59,11 @@ public class CleanCommand : GitCommand<Set<string>> {
 		try {
 			StatusCommand command = new StatusCommand(repo);
 			Status status = command.Call();
-			Set<string> untrackedFiles = new TreeSet<string>(status.GetUntracked());
-			Set<string> untrackedDirs = new TreeSet<string>(status.GetUntrackedFolders());
-			FS fs = GetRepository().GetFS();
-			foreach (string p in status.GetIgnoredNotInIndex()) {
-				File f = new File(repo.GetWorkTree(), p);
+			Set<string> untrackedFiles = new TreeSet<string>(status.Untracked);
+			Set<string> untrackedDirs = new TreeSet<string>(status.UntrackedFolders);
+			FS fs = Repository.FS;
+			foreach (string p in status.IgnoredNotInIndex) {
+				File f = new File(repo.WorkTree, p);
 				if (fs.IsFile(f) || fs.IsSymLink(f)) {
 					untrackedFiles.Add(p);
 				}
@@ -73,8 +72,8 @@ public class CleanCommand : GitCommand<Set<string>> {
 				}
 			}
 			Set<string> filtered = FilterFolders(untrackedFiles, untrackedDirs);
-			Set<string> notIgnoredFiles = FilterIgnorePaths(filtered, status.GetIgnoredNotInIndex(), true);
-			Set<string> notIgnoredDirs = FilterIgnorePaths(untrackedDirs, status.GetIgnoredNotInIndex(), false);
+			Set<string> notIgnoredFiles = FilterIgnorePaths(filtered, status.IgnoredNotInIndex, true);
+			Set<string> notIgnoredDirs = FilterIgnorePaths(untrackedDirs, status.IgnoredNotInIndex, false);
 			foreach (string file in notIgnoredFiles) {
 				if (paths.IsEmpty() || paths.Contains(file)) {
 					files = CleanPath(file, files);
@@ -119,7 +118,7 @@ public class CleanCommand : GitCommand<Set<string>> {
 	 *             if an IO error occurred
 	 */
 	private Set<string> CleanPath(string path, Set<string> inFiles) {
-		File curFile = new File(repo.GetWorkTree(), path);
+		File curFile = new File(repo.WorkTree, path);
 		if (curFile.IsDirectory()) {
 			if (directories) {
 				// Is this directory a git repository?

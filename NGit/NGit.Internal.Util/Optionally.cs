@@ -31,7 +31,7 @@ public interface Optionally<T> {
 	 *
 	 * @return the mutable optional object
 	 */
-	Optional<T> GetOptional();
+	global::Sharpen.Optional<T> Optional { get; }
 }
 
 public static class Optionally {
@@ -47,9 +47,7 @@ public static class Optionally {
 			// empty
 		}
 
-		public virtual Optional<T> GetOptional() {
-			return Optional.Empty<T>();
-		}
+		public virtual global::Sharpen.Optional<T> Optional => global::Sharpen.Optional.Empty<T>();
 	}
 
 	/*
@@ -63,23 +61,21 @@ public static class Optionally {
 		/*
 		 * The mutable optional object
 		 */
-		protected internal Optional<T> optional;
+		protected internal global::Sharpen.Optional<T> optional;
 
 		/*
 		 * @param element
 		 *            the mutable optional object
 		 */
 		public Hard(T element) {
-			optional = Optional.OfNullable<T>(element);
+			optional = global::Sharpen.Optional.OfNullable<T>(element);
 		}
 
 		public virtual void Clear() {
-			optional = Optional.Empty<T>();
+			optional = global::Sharpen.Optional.Empty<T>();
 		}
 
-		public virtual Optional<T> GetOptional() {
-			return optional;
-		}
+		public virtual global::Sharpen.Optional<T> Optional => optional;
 	}
 
 	/*
@@ -97,9 +93,7 @@ public static class Optionally {
 		public Soft(T t) : base(t) {
 		}
 
-		public virtual Optional<T> GetOptional() {
-			return Optional.OfNullable<T>(Get());
-		}
+		public virtual global::Sharpen.Optional<T> Optional => global::Sharpen.Optional.OfNullable<T>(Get());
 	}
 
 	/*

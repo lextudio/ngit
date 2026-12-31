@@ -44,9 +44,9 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 	 * @return a midx pack
 	 */
 	public static DfsPackFileMidx Create(DfsBlockCache cache, DfsPackDescription desc, List<DfsPackFile> requiredPacks, DfsPackFileMidx @base) {
-		if (desc.GetCoveredPacks().Size() == 1) {
-			string coveredPackName = desc.GetCoveredPacks().Get(0).GetPackName();
-			DfsPackFile coveredPack = requiredPacks.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.GetPackDescription().GetPackName().Equals(coveredPackName))).FindFirst().OrElseThrow();
+		if (desc.CoveredPacks.Size() == 1) {
+			string coveredPackName = desc.CoveredPacks.Get(0).PackName;
+			DfsPackFile coveredPack = requiredPacks.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.PackDescription.PackName.Equals(coveredPackName))).FindFirst().OrElseThrow();
 			return new DfsPackFileMidxSingle(cache, desc, coveredPack, @base);
 		}
 		return new DfsPackFileMidxNPacks(cache, desc, requiredPacks, @base);
@@ -70,7 +70,7 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 	 *
 	 * @return the base of this multipack index
 	 */
-	public abstract DfsPackFileMidx GetMultipackIndexBase();
+	public abstract DfsPackFileMidx MultipackIndexBase { get; }
 
 	/*
 	 * Packs indexed by this multipack index (base NOT included) in midx order.
@@ -78,7 +78,7 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 	 * @return packs indexed by this multipack index in the order used inside
 	 *         the midx.
 	 */
-	public abstract List<DfsPackFile> GetCoveredPacks();
+	public abstract List<DfsPackFile> CoveredPacks { get; }
 
 	/*
 	 * All packs indexed by this multipack index and its chain
@@ -88,14 +88,16 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 	 *
 	 * @return packs indexed by this multipack index and its parents.
 	 */
-	public virtual List<DfsPackFile> GetAllCoveredPacks() {
-		List<DfsPackFile> coveredPacks = new ArrayList<DfsPackFile>(GetCoveredPacks());
-		DfsPackFileMidx @base = GetMultipackIndexBase();
-		while (@base != null) {
-			coveredPacks.AddAll(@base.GetCoveredPacks());
-			@base = @base.GetMultipackIndexBase();
+	public virtual List<DfsPackFile> AllCoveredPacks {
+		get {
+			List<DfsPackFile> coveredPacks = new ArrayList<DfsPackFile>(CoveredPacks);
+			DfsPackFileMidx @base = MultipackIndexBase;
+			while (@base != null) {
+				coveredPacks.AddAll(@base.CoveredPacks);
+				@base = @base.MultipackIndexBase;
+			}
+			return coveredPacks;
 		}
-		return coveredPacks;
 	}
 
 	/*
@@ -126,7 +128,7 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 	 *             an error reading a midx in the chain
 	 */
 	protected internal virtual int GetObjectCount(DfsReader ctx) {
-		return (int)GetPackDescription().GetObjectCount();
+		return (int)PackDescription.ObjectCount;
 	}
 
 	/*
@@ -174,11 +176,11 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 	public abstract override PackReverseIndex GetReverseIdx(DfsReader ctx);
 
 	internal override ObjectLoader Load(DfsReader ctx, long midxOffset) {
-		DfsPackFileMidx.DfsPackOffset location = GetOffsetCalculator().Decode(midxOffset);
+		DfsPackFileMidx.DfsPackOffset location = OffsetCalculator.Decode(midxOffset);
 		if (location == null) {
 			return null;
 		}
-		return location.GetPack().Load(ctx, location.GetPackOffset());
+		return location.Pack.Load(ctx, location.PackOffset);
 	}
 
 	internal override void CopyAsIs(PackOutputStream @out, DfsObjectToPack src, bool validate, DfsReader ctx) {
@@ -186,34 +188,34 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 			throw new System.ArgumentException("pack mismatch in object description");
 			//$NON-NLS-1$
 		}
-		DfsPackFileMidx.DfsPackOffset location = GetOffsetCalculator().Decode(src.offset);
+		DfsPackFileMidx.DfsPackOffset location = OffsetCalculator.Decode(src.offset);
 		// The real pack requires the real offset
-		src.offset = location.GetPackOffset();
-		location.GetPack().CopyAsIs(@out, src, validate, ctx);
+		src.offset = location.PackOffset;
+		location.Pack.CopyAsIs(@out, src, validate, ctx);
 		// Restore, just in case
-		src.offset = location.GetPackStart() + location.GetPackOffset();
+		src.offset = location.PackStart + location.PackOffset;
 	}
 
 	internal sealed override byte[] GetDeltaHeader(DfsReader ctx, long pos) {
-		DfsPackFileMidx.DfsPackOffset location = GetOffsetCalculator().Decode(pos);
-		return location.GetPack().GetDeltaHeader(ctx, location.GetPackOffset());
+		DfsPackFileMidx.DfsPackOffset location = OffsetCalculator.Decode(pos);
+		return location.Pack.GetDeltaHeader(ctx, location.PackOffset);
 	}
 
 	internal sealed override int GetObjectType(DfsReader ctx, long pos) {
-		DfsPackFileMidx.DfsPackOffset location = GetOffsetCalculator().Decode(pos);
-		return location.GetPack().GetObjectType(ctx, location.GetPackOffset());
+		DfsPackFileMidx.DfsPackOffset location = OffsetCalculator.Decode(pos);
+		return location.Pack.GetObjectType(ctx, location.PackOffset);
 	}
 
 	internal sealed override long GetObjectSize(DfsReader ctx, long pos) {
 		if (pos < 0) {
 			return -1;
 		}
-		DfsPackFileMidx.DfsPackOffset location = GetOffsetCalculator().Decode(pos);
-		return location.GetPack().GetObjectSize(ctx, location.GetPackOffset());
+		DfsPackFileMidx.DfsPackOffset location = OffsetCalculator.Decode(pos);
+		return location.Pack.GetObjectSize(ctx, location.PackOffset);
 	}
 
 	internal sealed override void FillRepresentation(DfsObjectRepresentation r, long offset, DfsReader ctx) {
-		DfsPackFileMidx.DfsPackOffset location = GetOffsetCalculator().Decode(offset);
+		DfsPackFileMidx.DfsPackOffset location = OffsetCalculator.Decode(offset);
 		if (location == null) {
 			throw new System.ArgumentException("Invalid offset in midx");
 			//$NON-NLS-1$
@@ -221,7 +223,7 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 		// This will load the reverse index. The multipack index removes
 		// duplicated objects, so next offset in midx is not necessarily the
 		// following object in pack.
-		location.GetPack().FillRepresentation(r, location.GetPackOffset(), ctx);
+		location.Pack.FillRepresentation(r, location.PackOffset, ctx);
 		// We return *our* midx offset, not the one in the pack
 		r.offset = offset;
 	}
@@ -233,24 +235,24 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 
 	internal sealed override bool IsCorrupt(long offset) {
 		// The index must have been loaded before to have this offset
-		DfsPackFileMidx.DfsPackOffset location = GetOffsetCalculator().Decode(offset);
+		DfsPackFileMidx.DfsPackOffset location = OffsetCalculator.Decode(offset);
 		if (location == null) {
 			throw new System.ArgumentException("Invalid offset in midx");
 			//$NON-NLS-1$
 		}
-		return location.GetPack().IsCorrupt(location.GetPackOffset());
+		return location.Pack.IsCorrupt(location.PackOffset);
 	}
 
 	internal sealed override DfsBlock ReadOneBlock(long pos, DfsReader ctx, ReadableChannel rc) {
 		// The index must have been loaded before to have this offset
-		DfsPackFileMidx.DfsPackOffset location = GetOffsetCalculator().Decode(pos);
-		return new DfsBlockMidx(location.GetPack().ReadOneBlock(location.GetPackOffset(), ctx, rc), location.GetPackStart());
+		DfsPackFileMidx.DfsPackOffset location = OffsetCalculator.Decode(pos);
+		return new DfsBlockMidx(location.Pack.ReadOneBlock(location.PackOffset, ctx, rc), location.PackStart);
 	}
 
 	internal sealed override DfsBlock GetOrLoadBlock(long pos, DfsReader ctx) {
 		// The index must have been loaded before to have this offset
-		DfsPackFileMidx.DfsPackOffset location = GetOffsetCalculator().Decode(pos);
-		return new DfsBlockMidx(location.GetPack().GetOrLoadBlock(location.GetPackOffset(), ctx), location.GetPackStart());
+		DfsPackFileMidx.DfsPackOffset location = OffsetCalculator.Decode(pos);
+		return new DfsBlockMidx(location.Pack.GetOrLoadBlock(location.PackOffset, ctx), location.PackStart);
 	}
 
 	/*
@@ -258,7 +260,7 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 	 *
 	 * @return an offset calculator for this midx (including its chain)
 	 */
-	protected internal abstract DfsPackFileMidx.VOffsetCalculator GetOffsetCalculator();
+	protected internal abstract DfsPackFileMidx.VOffsetCalculator OffsetCalculator { get; }
 
 	/*
 	 * Translates from midx-offset (considering all packs concatenated in midx
@@ -282,7 +284,7 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 		 *
 		 * @return max offset for this pack (including its parents)
 		 */
-		long GetMaxOffset();
+		long MaxOffset { get; }
 	}
 
 	/*
@@ -335,9 +337,7 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 		 *
 		 * @return the pack
 		 */
-		internal DfsPackFile GetPack() {
-			return pack;
-		}
+		internal DfsPackFile Pack => pack;
 
 		/*
 		 * Where the pack starts in the total midx concat of packs
@@ -348,18 +348,14 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 		 * @return offset where the pack starts, when all packs are concatenated
 		 *         in midx order.
 		 */
-		internal long GetPackStart() {
-			return packStart;
-		}
+		internal long PackStart => packStart;
 
 		/*
 		 * Offset inside the pack (regular offset)
 		 *
 		 * @return offset inside the pack
 		 */
-		internal long GetPackOffset() {
-			return midxOffset - packStart;
-		}
+		internal long PackOffset => midxOffset - packStart;
 	}
 
 	internal class MidxPackIndex : PackIndex {
@@ -385,10 +381,12 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 			}
 		}
 
-		public virtual long GetOffset64Count() {
-			// TODO(ifrade): This method seems to be used only for stats.
-			// Maybe we can just remove it.
-			return 0;
+		public virtual long Offset64Count {
+			get {
+				// TODO(ifrade): This method seems to be used only for stats.
+				// Maybe we can just remove it.
+				return 0;
+			}
 		}
 
 		public virtual ObjectId GetObjectId(long nthPosition) {
@@ -444,8 +442,10 @@ public abstract class DfsPackFileMidx : DfsPackFile {
 			pack.Resolve(ctx, matches, id, matchLimit);
 		}
 
-		public virtual byte[] GetChecksum() {
-			throw new System.NotSupportedException();
+		public virtual byte[] Checksum {
+			get {
+				throw new System.NotSupportedException();
+			}
 		}
 	}
 }

@@ -34,7 +34,7 @@ using StoredConfig = NGit.StoredConfig;
  * The configuration file that is stored in the file of the file system.
  */
 public class FileBasedConfig : StoredConfig {
-	private readonly File configFile;
+	private readonly global::Sharpen.File configFile;
 
 	private readonly FS fs;
 
@@ -58,7 +58,7 @@ public class FileBasedConfig : StoredConfig {
 	 *            the file system abstraction which will be necessary to perform
 	 *            certain file system operations.
 	 */
-	public FileBasedConfig(File cfgLocation, FS fs) : this(null, cfgLocation, fs) {
+	public FileBasedConfig(global::Sharpen.File cfgLocation, FS fs) : this(null, cfgLocation, fs) {
 	}
 
 	/*
@@ -72,7 +72,7 @@ public class FileBasedConfig : StoredConfig {
 	 *            the file system abstraction which will be necessary to perform
 	 *            certain file system operations.
 	 */
-	public FileBasedConfig(Config @base, File cfgLocation, FS fs) : base(@base) {
+	public FileBasedConfig(Config @base, global::Sharpen.File cfgLocation, FS fs) : base(@base) {
 		configFile = cfgLocation;
 		this.fs = fs;
 		this.snapshot = FileSnapshot.DIRTY;
@@ -90,9 +90,7 @@ public class FileBasedConfig : StoredConfig {
 	 *
 	 * @return location of the configuration file on disk
 	 */
-	public File GetFile() {
-		return configFile;
-	}
+	public global::Sharpen.File File => configFile;
 
 	internal virtual bool Exists() {
 		return exists.Get();
@@ -109,7 +107,7 @@ public class FileBasedConfig : StoredConfig {
 	public override void Load() {
 		@lock.ReadLock().Lock();
 		try {
-			bool? wasRead = FileUtils.ReadWithRetries<bool?>(GetFile(), new FileUtils.IOFunctionLambda<File, bool?>((a0_) => this.Load(a0_)));
+			bool? wasRead = FileUtils.ReadWithRetries<bool?>(File, new FileUtils.IOFunctionLambda<global::Sharpen.File, bool?>((a0_) => this.Load(a0_)));
 			if (wasRead == null) {
 				Clear();
 				snapshot = FileSnapshot.MISSING_FILE;
@@ -120,14 +118,14 @@ public class FileBasedConfig : StoredConfig {
 			throw e;
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-			throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().cannotReadFile, GetFile()), e);
+			throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().cannotReadFile, File), e);
 		}
 		finally {
 			@lock.ReadLock().Unlock();
 		}
 	}
 
-	private bool? Load(File f) {
+	private bool? Load(global::Sharpen.File f) {
 		FileSnapshot oldSnapshot = snapshot;
 		// don't use config in this snapshot to avoid endless recursion
 		FileSnapshot newSnapshot = FileSnapshot.SaveNoConfig(f);
@@ -184,21 +182,21 @@ public class FileBasedConfig : StoredConfig {
 			else {
 				@out = Constants.Encode(text);
 			}
-			LockFile lf = new LockFile(GetFile());
+			LockFile lf = new LockFile(File);
 			try {
 				if (!lf.Lock()) {
-					throw new LockFailedException(GetFile());
+					throw new LockFailedException(File);
 				}
 				lf.SetNeedSnapshotNoConfig(true);
 				lf.Write(@out);
 				if (!lf.Commit()) {
-					throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotCommitWriteTo, GetFile()));
+					throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotCommitWriteTo, File));
 				}
 			}
 			finally {
 				lf.Unlock();
 			}
-			snapshot = lf.GetCommitSnapshot();
+			snapshot = lf.CommitSnapshot;
 			hash = Hash(@out);
 			exists.Set(true);
 		}
@@ -219,7 +217,7 @@ public class FileBasedConfig : StoredConfig {
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + GetFile().GetPath() + "]";
+		return this.GetType().GetSimpleName() + "[" + File.GetPath() + "]";
 	}
 
 	/*
@@ -228,9 +226,7 @@ public class FileBasedConfig : StoredConfig {
 	 * @return returns true if the currently loaded configuration file is older
 	 *         than the file on disk
 	 */
-	public virtual bool IsOutdated() {
-		return snapshot.IsModified(GetFile());
-	}
+	public virtual bool IsOutdated => snapshot.IsModified(File);
 
 	/*
 	 * {@inheritDoc}
@@ -238,7 +234,7 @@ public class FileBasedConfig : StoredConfig {
 	 * @since 4.10
 	 */
 	protected internal override byte[] ReadIncludedConfig(string relPath) {
-		File file;
+		global::Sharpen.File file;
 		if (relPath.StartsWithOrdinal("~/")) {
 			//$NON-NLS-1$
 			file = fs.Resolve(fs.UserHome(), relPath.Substring(2));

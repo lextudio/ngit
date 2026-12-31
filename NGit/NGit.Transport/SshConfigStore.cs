@@ -105,7 +105,7 @@ public interface SshConfigStore {
 		 *
 		 * @return all single-valued options
 		 */
-		Map<string, string> GetOptions();
+		Map<string, string> Options { get; }
 
 		/*
 		 * Retrieves an unmodifiable map of all multi- or list-valued options,
@@ -113,7 +113,7 @@ public interface SshConfigStore {
 		 *
 		 * @return all multi-valued options
 		 */
-		Map<string, List<string>> GetMultiValuedOptions();
+		Map<string, List<string>> MultiValuedOptions { get; }
 	}
 
 	internal sealed class HostConfig_1 : SshConfigStore.HostConfig {
@@ -128,13 +128,9 @@ public interface SshConfigStore {
 			return Collections.EmptyList<string>();
 		}
 
-		public Map<string, string> GetOptions() {
-			return Collections.EmptyMap<string, string>();
-		}
+		public Map<string, string> Options => Collections.EmptyMap<string, string>();
 
-		public Map<string, List<string>> GetMultiValuedOptions() {
-			return Collections.EmptyMap<string, List<string>>();
-		}
+		public Map<string, List<string>> MultiValuedOptions => Collections.EmptyMap<string, List<string>>();
 	}
 
 	/*

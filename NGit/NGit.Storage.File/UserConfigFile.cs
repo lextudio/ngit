@@ -41,8 +41,8 @@ public class UserConfigFile : FileBasedConfig {
 	 *            {@link FS} to use for the two files; normally
 	 *            {@link FS#DETECTED}
 	 */
-	public UserConfigFile(Config parent, File config, File xdgConfig, FS fileSystem) : base(new FileBasedConfig(parent, xdgConfig, fileSystem), config, fileSystem) {
-		this.parent = (FileBasedConfig)GetBaseConfig();
+	public UserConfigFile(Config parent, global::Sharpen.File config, global::Sharpen.File xdgConfig, FS fileSystem) : base(new FileBasedConfig(parent, xdgConfig, fileSystem), config, fileSystem) {
+		this.parent = (FileBasedConfig)BaseConfig;
 	}
 
 	public override void SetStringList(string section, string subsection, string name, List<string> values) {
@@ -79,15 +79,13 @@ public class UserConfigFile : FileBasedConfig {
 		return parent.RemoveSection(section, subsection);
 	}
 
-	public override bool IsOutdated() {
-		return base.IsOutdated() || parent.IsOutdated();
-	}
+	public override bool IsOutdated => base.IsOutdated || parent.IsOutdated;
 
 	public override void Load() {
-		if (base.IsOutdated()) {
+		if (base.IsOutdated) {
 			base.Load();
 		}
-		if (parent.IsOutdated()) {
+		if (parent.IsOutdated) {
 			parent.Load();
 		}
 	}

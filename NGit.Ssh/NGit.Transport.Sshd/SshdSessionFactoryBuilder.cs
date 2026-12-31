@@ -338,13 +338,13 @@ public sealed class SshdSessionFactoryBuilder {
 
 		internal virtual SshdSessionFactory Build(KeyCache cache) {
 			SshdSessionFactory factory = new SshdSessionFactoryBuilder.State.SessionFactory(this, cache, proxyDataFactory);
-			factory.SetHomeDirectory(homeDirectory);
-			factory.SetSshDirectory(sshDirectory);
+			factory.HomeDirectory = homeDirectory;
+			factory.SshDirectory = sshDirectory;
 			return factory;
 		}
 
 		internal class SessionFactory : SshdSessionFactory {
-			public SessionFactory(SshdSessionFactoryBuilder.State outer_, KeyCache cache, ProxyDataFactory proxyDataFactory) : base(cache, proxyDataFactory) {
+			public SessionFactory(SshdSessionFactoryBuilder.State outer_, global::NGit.Transport.Sshd.KeyCache cache, ProxyDataFactory proxyDataFactory) : base(cache, proxyDataFactory) {
 				this.outer_ = outer_;
 			}
 
@@ -371,11 +371,13 @@ public sealed class SshdSessionFactoryBuilder {
 				return base.GetDefaultIdentities(sshDir);
 			}
 
-			protected internal override string GetDefaultPreferredAuthentications() {
-				if (!StringUtils.IsEmptyOrNull(outer_.preferredAuthentications)) {
-					return outer_.preferredAuthentications;
+			protected internal override string DefaultPreferredAuthentications {
+				get {
+					if (!StringUtils.IsEmptyOrNull(outer_.preferredAuthentications)) {
+						return outer_.preferredAuthentications;
+					}
+					return base.DefaultPreferredAuthentications;
 				}
-				return base.GetDefaultPreferredAuthentications();
 			}
 
 			protected internal override Iterable<KeyPair> GetDefaultKeys(File sshDir) {
@@ -413,17 +415,17 @@ public sealed class SshdSessionFactoryBuilder {
 				return base.CreateSshConfigStore(homeDir, configFile, localUserName);
 			}
 
-			protected internal override ConnectorFactory GetConnectorFactory() {
-				if (outer_.connectorFactorySet) {
-					return outer_.connectorFactory;
+			protected internal override global::NGit.Transport.Sshd.Agent.ConnectorFactory ConnectorFactory {
+				get {
+					if (outer_.connectorFactorySet) {
+						return outer_.connectorFactory;
+					}
+					// Use default via ServiceLoader
+					return base.ConnectorFactory;
 				}
-				// Use default via ServiceLoader
-				return base.GetConnectorFactory();
 			}
 
-			protected internal override List<SshdSessionListener> GetSessionListeners() {
-				return Collections.UnmodifiableList<SshdSessionListener>(outer_.sessionListeners);
-			}
+			protected internal override List<SshdSessionListener> SessionListeners => Collections.UnmodifiableList<SshdSessionListener>(outer_.sessionListeners);
 
 			internal readonly SshdSessionFactoryBuilder.State outer_;
 		}

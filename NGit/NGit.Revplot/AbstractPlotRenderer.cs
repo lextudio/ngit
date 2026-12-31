@@ -54,7 +54,7 @@ public abstract class AbstractPlotRenderer<TLane, TColor> where TLane : PlotLane
 	 */
 	protected internal virtual void PaintCommit(PlotCommit commit, int h) {
 		int dotSize = AbstractPlotRenderer.ComputeDotSize(h);
-		TLane myLane = (TLane)(object)commit.GetLane();
+		TLane myLane = (TLane)(object)commit.Lane;
 		int myLaneX = AbstractPlotRenderer.LaneC(myLane);
 		TColor myColor = LaneColor(myLane);
 		int maxCenter = myLaneX;
@@ -67,7 +67,7 @@ public abstract class AbstractPlotRenderer<TLane, TColor> where TLane : PlotLane
 		}
 		int dotX = myLaneX - dotSize / 2 - 1;
 		int dotY = (h - dotSize) / 2;
-		int nParent = commit.GetParentCount();
+		int nParent = commit.ParentCount;
 		if (nParent > 0) {
 			DrawLine(myColor, myLaneX, h, myLaneX, (h + dotSize) / 2, AbstractPlotRenderer.LINE_WIDTH);
 			foreach (PlotLane mergingLane in commit.mergingLanes) {
@@ -91,7 +91,7 @@ public abstract class AbstractPlotRenderer<TLane, TColor> where TLane : PlotLane
 				maxCenter = JavaMath.Max(maxCenter, cx);
 			}
 		}
-		if (commit.GetChildCount() > 0) {
+		if (commit.ChildCount > 0) {
 			foreach (PlotLane forkingOffLane in commit.forkingOffLanes) {
 				TLane childLane = (TLane)(object)forkingOffLane;
 				TColor cColor = LaneColor(childLane);
@@ -112,7 +112,7 @@ public abstract class AbstractPlotRenderer<TLane, TColor> where TLane : PlotLane
 				}
 				maxCenter = JavaMath.Max(maxCenter, cx);
 			}
-			int nonForkingChildren = commit.GetChildCount() - commit.forkingOffLanes.Length;
+			int nonForkingChildren = commit.ChildCount - commit.forkingOffLanes.Length;
 			if (nonForkingChildren > 0) {
 				DrawLine(myColor, myLaneX, 0, myLaneX, dotY, AbstractPlotRenderer.LINE_WIDTH);
 			}
@@ -128,7 +128,7 @@ public abstract class AbstractPlotRenderer<TLane, TColor> where TLane : PlotLane
 		for (int i = 0; i < n; ++i) {
 			textx += DrawLabel(textx + dotSize, h / 2, commit.refs[i]);
 		}
-		string msg = commit.GetShortMessage();
+		string msg = commit.ShortMessage;
 		DrawText(msg, textx + dotSize, h);
 	}
 
@@ -245,7 +245,7 @@ public static class AbstractPlotRenderer {
 	}
 
 	internal static int LaneX(PlotLane myLane) {
-		int p = myLane != null ? myLane.GetPosition() : 0;
+		int p = myLane != null ? myLane.Position : 0;
 		return AbstractPlotRenderer.LEFT_PAD + AbstractPlotRenderer.LANE_WIDTH * p;
 	}
 

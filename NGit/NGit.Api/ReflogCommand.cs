@@ -16,7 +16,6 @@ using JGitText = NGit.Internal.JGitText;
 using RefNotFoundException = NGit.Api.Errors.RefNotFoundException;
 using ReflogEntry = NGit.ReflogEntry;
 using ReflogReader = NGit.ReflogReader;
-using Repository = NGit.Repository;
 
 /*
  * The reflog command
@@ -34,7 +33,7 @@ public class ReflogCommand : GitCommand<Collection<ReflogEntry>> {
 	 * @param repo
 	 *            the {@link org.eclipse.jgit.lib.Repository}
 	 */
-	public ReflogCommand(Repository repo) : base(repo) {
+	public ReflogCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
 	/*
@@ -59,7 +58,7 @@ public class ReflogCommand : GitCommand<Collection<ReflogEntry>> {
 	public override Collection<ReflogEntry> Call() {
 		CheckCallable();
 		try {
-			ReflogReader reader = repo.GetRefDatabase().GetReflogReader(@ref);
+			ReflogReader reader = repo.RefDatabase.GetReflogReader(@ref);
 			if (reader == null) {
 				throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, @ref));
 			}

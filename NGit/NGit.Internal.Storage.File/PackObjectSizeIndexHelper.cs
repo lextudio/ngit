@@ -27,8 +27,8 @@ public class PackObjectSizeIndexHelper {
 	 */
 	public static void ForAllPacks(ObjectDirectory db, ProgressMonitor pm) {
 		WindowCursor wc = (WindowCursor)db.NewReader();
-		foreach (Pack pack in db.GetPacks()) {
-			LOG.Info("Checking " + pack.GetPackName());
+		foreach (Pack pack in db.Packs) {
+			LOG.Info("Checking " + pack.PackName);
 			//$NON-NLS-1$
 			if (pack.HasObjectSizeIndex()) {
 				LOG.Debug("    has object size index");
@@ -42,7 +42,7 @@ public class PackObjectSizeIndexHelper {
 			}
 			LOG.Info("    start writing object size index");
 			//$NON-NLS-1$
-			PackFile packFile = pack.GetPackFile().Create(PackExt.OBJECT_SIZE_INDEX);
+			PackFile packFile = pack.PackFile.Create(PackExt.OBJECT_SIZE_INDEX);
 			long start = JavaSystem.CurrentTimeMillis();
 			using (FileOutputStream @out = new FileOutputStream(packFile))
 			{
@@ -54,7 +54,7 @@ public class PackObjectSizeIndexHelper {
 	}
 
 	private static List<PackedObjectInfo> GetObjectsInPack(WindowCursor wc, Pack pack, ProgressMonitor pm) {
-		PackIndex idx = pack.GetIndex();
+		PackIndex idx = pack.Index;
 		PackReverseIndex ridx = new PackReverseIndexComputed(idx);
 		pm.BeginTask("Adding size to objects in index", (int)idx.GetObjectCount());
 		// This is much faster in offset order
@@ -63,7 +63,7 @@ public class PackObjectSizeIndexHelper {
 			ObjectId oid = ridx.FindObjectByPosition(i);
 			PackedObjectInfo poi = new PackedObjectInfo(oid);
 			long offset = idx.FindOffset(oid);
-			poi.SetFullSize(pack.GetObjectSize(wc, offset));
+			poi.FullSize = pack.GetObjectSize(wc, offset);
 			poi.SetType(pack.GetObjectType(wc, offset));
 			objs.Add(poi);
 			pm.Update(1);

@@ -157,7 +157,7 @@ public sealed class FooterLine {
 		ArrayList<string> r = new ArrayList<string>(footers.Size());
 		foreach (FooterLine f in footers) {
 			if (f.Matches(key)) {
-				r.Add(f.GetValue());
+				r.Add(f.Value);
 			}
 		}
 		return r;
@@ -196,9 +196,7 @@ public sealed class FooterLine {
 	 *         line footer's line. The text is decoded according to the commit's
 	 *         specified (or assumed) character encoding.
 	 */
-	public string GetKey() {
-		return RawParseUtils.Decode(enc, buffer, keyStart, keyEnd);
-	}
+	public string Key => RawParseUtils.Decode(enc, buffer, keyStart, keyEnd);
 
 	/*
 	 * Get value of this footer.
@@ -209,9 +207,11 @@ public sealed class FooterLine {
 	 *         decoded according to the commit's specified (or assumed)
 	 *         character encoding.
 	 */
-	public string GetValue() {
-		return RawParseUtils.Decode(enc, buffer, valStart, valEnd).ReplaceAll("\n +", " ");
-		//$NON-NLS-1$ //$NON-NLS-2$
+	public string Value {
+		get {
+			return RawParseUtils.Decode(enc, buffer, valStart, valEnd).ReplaceAll("\n +", " ");
+			//$NON-NLS-1$ //$NON-NLS-2$
+		}
 	}
 
 	/*
@@ -224,20 +224,22 @@ public sealed class FooterLine {
 	 *
 	 * @return email address appearing in the value of this footer, or null.
 	 */
-	public string GetEmailAddress() {
-		int lt = RawParseUtils.NextLF(buffer, valStart, '<');
-		if (valEnd <= lt) {
-			int at = RawParseUtils.NextLF(buffer, valStart, '@');
-			if (valStart < at && at < valEnd) {
-				return GetValue();
+	public string EmailAddress {
+		get {
+			int lt = RawParseUtils.NextLF(buffer, valStart, '<');
+			if (valEnd <= lt) {
+				int at = RawParseUtils.NextLF(buffer, valStart, '@');
+				if (valStart < at && at < valEnd) {
+					return Value;
+				}
+				return null;
 			}
-			return null;
+			int gt = RawParseUtils.NextLF(buffer, lt, '>');
+			if (valEnd < gt) {
+				return null;
+			}
+			return RawParseUtils.Decode(enc, buffer, lt, gt - 1);
 		}
-		int gt = RawParseUtils.NextLF(buffer, lt, '>');
-		if (valEnd < gt) {
-			return null;
-		}
-		return RawParseUtils.Decode(enc, buffer, lt, gt - 1);
 	}
 
 	/*
@@ -247,9 +249,7 @@ public sealed class FooterLine {
 	 * @see #fromMessage(byte[])
 	 * @since 6.9
 	 */
-	public int GetStartOffset() {
-		return keyStart;
-	}
+	public int StartOffset => keyStart;
 
 	/*
 	 * @return end offset of the footer relative to the original raw message
@@ -258,12 +258,10 @@ public sealed class FooterLine {
 	 * @see #fromMessage(byte[])
 	 * @since 6.9
 	 */
-	public int GetEndOffset() {
-		return valEnd;
-	}
+	public int EndOffset => valEnd;
 
 	public override string ToString() {
-		return GetKey() + ": " + GetValue();
+		return Key + ": " + Value;
 		//$NON-NLS-1$
 	}
 }

@@ -36,9 +36,7 @@ public class Note : ObjectId {
 	 *
 	 * @return the note content.
 	 */
-	public virtual ObjectId GetData() {
-		return data;
-	}
+	public virtual ObjectId Data => data;
 
 	internal virtual void SetData(ObjectId newData) {
 		data = newData;

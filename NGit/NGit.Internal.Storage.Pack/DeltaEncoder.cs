@@ -107,9 +107,7 @@ public class DeltaEncoder {
 	 *
 	 * @return current size of the delta stream, in bytes.
 	 */
-	public virtual int GetSize() {
-		return size;
-	}
+	public virtual int Size => size;
 
 	/*
 	 * Insert a literal string of text, in UTF-8 encoding.

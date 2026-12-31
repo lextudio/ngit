@@ -11,8 +11,6 @@ namespace NGit.Internal.Storage.Reftable;
 
 using Sharpen;
 using AnyObjectId = NGit.AnyObjectId;
-using Ref = NGit.Ref;
-using ReflogEntry = NGit.ReflogEntry;
 
 /*
  * Merges multiple reference tables together.
@@ -147,7 +145,7 @@ public class MergedReftable : Reftable {
 
 		internal MergedReftable.RefQueueEntry head;
 
-		internal Ref @ref;
+		internal global::NGit.Ref @ref;
 
 		internal MergedRefCursor(MergedReftable outer_) {
 			this.outer_ = outer_;
@@ -187,10 +185,10 @@ public class MergedReftable : Reftable {
 				if (t == null) {
 					return false;
 				}
-				@ref = t.rc.GetRef();
+				@ref = t.rc.Ref;
 				bool include = outer_.includeDeletes || !t.rc.WasDeleted();
 				Add(t);
-				SkipShadowedRefs(@ref.GetName());
+				SkipShadowedRefs(@ref.Name);
 				if (include) {
 					return true;
 				}
@@ -232,9 +230,7 @@ public class MergedReftable : Reftable {
 			}
 		}
 
-		public override Ref GetRef() {
-			return @ref;
-		}
+		public override global::NGit.Ref Ref => @ref;
 
 		public override void Close() {
 			if (head != null) {
@@ -252,7 +248,7 @@ public class MergedReftable : Reftable {
 	internal class FilteringMergedRefCursor : MergedReftable.MergedRefCursor {
 		internal readonly AnyObjectId filterId;
 
-		internal Ref filteredRef;
+		internal global::NGit.Ref filteredRef;
 
 		internal FilteringMergedRefCursor(MergedReftable outer_, AnyObjectId id) : base(outer_) {
 			this.outer_ = outer_;
@@ -260,9 +256,7 @@ public class MergedReftable : Reftable {
 			filteredRef = null;
 		}
 
-		public override Ref GetRef() {
-			return filteredRef;
-		}
+		public override global::NGit.Ref Ref => filteredRef;
 
 		public override bool Next() {
 			for (; ; ) {
@@ -270,12 +264,12 @@ public class MergedReftable : Reftable {
 				if (!ok) {
 					return false;
 				}
-				string name = base.GetRef().GetName();
+				string name = base.Ref.Name;
 				using (RefCursor c = outer_.SeekRef(name))
 				{
 					if (c.Next()) {
-						if (filterId.Equals(c.GetRef().GetObjectId())) {
-							filteredRef = c.GetRef();
+						if (filterId.Equals(c.Ref.ObjectId)) {
+							filteredRef = c.Ref;
 							return true;
 						}
 					}
@@ -310,11 +304,11 @@ public class MergedReftable : Reftable {
 		}
 
 		internal virtual string Name() {
-			return rc.GetRef().GetName();
+			return rc.Ref.Name;
 		}
 
 		internal virtual long UpdateIndex() {
-			return rc.GetRef().GetUpdateIndex();
+			return rc.Ref.UpdateIndex;
 		}
 	}
 
@@ -325,7 +319,7 @@ public class MergedReftable : Reftable {
 
 		internal long updateIndex;
 
-		internal ReflogEntry entry;
+		internal global::NGit.ReflogEntry entry;
 
 		internal MergedLogCursor(MergedReftable outer_) {
 			this.outer_ = outer_;
@@ -347,9 +341,9 @@ public class MergedReftable : Reftable {
 				if (t == null) {
 					return false;
 				}
-				refName = t.lc.GetRefName();
-				updateIndex = t.lc.GetUpdateIndex();
-				entry = t.lc.GetReflogEntry();
+				refName = t.lc.RefName;
+				updateIndex = t.lc.UpdateIndex;
+				entry = t.lc.ReflogEntry;
 				bool include = outer_.includeDeletes || entry != null;
 				SkipShadowed(refName, updateIndex);
 				Add(t);
@@ -371,17 +365,11 @@ public class MergedReftable : Reftable {
 			}
 		}
 
-		public override string GetRefName() {
-			return refName;
-		}
+		public override string RefName => refName;
 
-		public override long GetUpdateIndex() {
-			return updateIndex;
-		}
+		public override long UpdateIndex => updateIndex;
 
-		public override ReflogEntry GetReflogEntry() {
-			return entry;
-		}
+		public override global::NGit.ReflogEntry ReflogEntry => entry;
 
 		public override void Close() {
 			while (!queue.IsEmpty()) {
@@ -416,11 +404,11 @@ public class MergedReftable : Reftable {
 		}
 
 		internal virtual string Name() {
-			return lc.GetRefName();
+			return lc.RefName;
 		}
 
 		internal virtual long Index() {
-			return lc.GetUpdateIndex();
+			return lc.UpdateIndex;
 		}
 	}
 }

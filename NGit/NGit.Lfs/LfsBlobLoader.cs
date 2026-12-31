@@ -43,30 +43,28 @@ public class LfsBlobLoader : ObjectLoader {
 		this.attributes = Files.ReadAttributes<BasicFileAttributes>(mediaFile, typeof(BasicFileAttributes));
 	}
 
-	public override int GetType() {
-		return Constants.OBJ_BLOB;
-	}
+	public override int Type => Constants.OBJ_BLOB;
 
-	public override long GetSize() {
-		return attributes.Size();
-	}
+	public override long Size => attributes.Size();
 
-	public override byte[] GetCachedBytes() {
-		if (GetSize() > PackConfig.DEFAULT_BIG_FILE_THRESHOLD) {
-			throw new LargeObjectException();
-		}
-		if (cached == null) {
-			try {
-				cached = IO.ReadFully(mediaFile.ToFile());
+	public override byte[] CachedBytes {
+		get {
+			if (Size > PackConfig.DEFAULT_BIG_FILE_THRESHOLD) {
+				throw new LargeObjectException();
 			}
-			catch (System.IO.IOException ioe) {
-				throw new LargeObjectException(ioe);
+			if (cached == null) {
+				try {
+					cached = IO.ReadFully(mediaFile.ToFile());
+				}
+				catch (System.IO.IOException ioe) {
+					throw new LargeObjectException(ioe);
+				}
 			}
+			return cached;
 		}
-		return cached;
 	}
 
 	public override ObjectStream OpenStream() {
-		return new ObjectStream.Filter(GetType(), GetSize(), Files.NewInputStream(mediaFile));
+		return new ObjectStream.Filter(Type, Size, Files.NewInputStream(mediaFile));
 	}
 }

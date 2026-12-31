@@ -233,9 +233,7 @@ public class RevCommitList<E> : RevObjectList<E> where E : RevCommit {
 	 * @return true if {@link #fillTo(int)} might be able to extend the list
 	 *         size when called.
 	 */
-	public virtual bool IsPending() {
-		return walker != null;
-	}
+	public virtual bool IsPending => walker != null;
 
 	/*
 	 * Ensure this list contains at least a specified number of commits.

@@ -11,7 +11,6 @@ namespace NGit.Transport;
 
 using Sharpen;
 using JGitText = NGit.Internal.JGitText;
-using PackConfig = NGit.Storage.Pack.PackConfig;
 using PersonIdent = NGit.PersonIdent;
 using Repository = NGit.Repository;
 using RepositoryNotFoundException = NGit.Errors.RepositoryNotFoundException;
@@ -37,7 +36,7 @@ public class Daemon {
 
 	private int timeout;
 
-	private PackConfig packConfig;
+	private global::NGit.Storage.Pack.PackConfig packConfig;
 
 	private volatile global::NGit.Transport.Resolver.RepositoryResolver<DaemonClient> repositoryResolver;
 
@@ -67,13 +66,13 @@ public class Daemon {
 		});
 		uploadPackFactory = new global::NGit.Transport.Resolver.UploadPackFactoryLambda<DaemonClient>((req, db) => {
 			UploadPack up = new UploadPack(db);
-			up.SetTimeout(GetTimeout());
-			up.SetPackConfig(GetPackConfig());
+			up.Timeout = Timeout;
+			up.SetPackConfig(PackConfig);
 			return up;
 		});
 		receivePackFactory = new global::NGit.Transport.Resolver.ReceivePackFactoryLambda<DaemonClient>((req, db) => {
 			ReceivePack rp = new ReceivePack(db);
-			InetAddress peer = req.GetRemoteAddress();
+			InetAddress peer = req.RemoteAddress;
 			string host = peer.GetCanonicalHostName();
 			if (host == null) {
 				host = peer.GetHostAddress();
@@ -82,8 +81,8 @@ public class Daemon {
 			//$NON-NLS-1$
 			string email = name + "@" + host;
 			//$NON-NLS-1$
-			rp.SetRefLogIdent(new PersonIdent(name, email));
-			rp.SetTimeout(GetTimeout());
+			rp.RefLogIdent = new PersonIdent(name, email);
+			rp.Timeout = Timeout;
 			return rp;
 		});
 		services = new DaemonService[] { new DaemonService_2(this, "upload-pack", "uploadpack"), new DaemonService_3(this, "receive-pack", "receivepack") };
@@ -94,9 +93,11 @@ public class Daemon {
 	 *
 	 * @return the address connections are received on.
 	 */
-	public virtual InetSocketAddress GetAddress() {
-		lock (this) {
-			return myAddress;
+	public virtual InetSocketAddress Address {
+		get {
+			lock (this) {
+				return myAddress;
+			}
 		}
 	}
 
@@ -116,7 +117,7 @@ public class Daemon {
 			}
 			//$NON-NLS-1$
 			foreach (DaemonService s in services) {
-				if (s.GetCommandName().Equals(name)) {
+				if (s.CommandName.Equals(name)) {
 					return s;
 				}
 			}
@@ -129,20 +130,21 @@ public class Daemon {
 	 *
 	 * @return timeout (in seconds) before aborting an IO operation.
 	 */
-	public virtual int GetTimeout() {
-		return timeout;
-	}
-
-	/*
-	 * Set the timeout before willing to abort an IO call.
-	 *
-	 * @param seconds
-	 *            number of seconds to wait (with no data transfer occurring)
-	 *            before aborting an IO read or write operation with the
-	 *            connected client.
-	 */
-	public virtual void SetTimeout(int seconds) {
-		timeout = seconds;
+	public virtual int Timeout {
+		get {
+			return timeout;
+		}
+		/*
+		 * Set the timeout before willing to abort an IO call.
+		 *
+		 * @param seconds
+		 *            number of seconds to wait (with no data transfer occurring)
+		 *            before aborting an IO read or write operation with the
+		 *            connected client.
+		 */
+		set {
+			timeout = value;
+		}
 	}
 
 	/*
@@ -150,19 +152,20 @@ public class Daemon {
 	 *
 	 * @return configuration controlling packing, may be null.
 	 */
-	public virtual PackConfig GetPackConfig() {
-		return packConfig;
-	}
-
-	/*
-	 * Set the configuration used by the pack generator.
-	 *
-	 * @param pc
-	 *            configuration controlling packing parameters. If null the
-	 *            source repository's settings will be used.
-	 */
-	public virtual void SetPackConfig(PackConfig pc) {
-		this.packConfig = pc;
+	public virtual global::NGit.Storage.Pack.PackConfig PackConfig {
+		get {
+			return packConfig;
+		}
+		/*
+		 * Set the configuration used by the pack generator.
+		 *
+		 * @param pc
+		 *            configuration controlling packing parameters. If null the
+		 *            source repository's settings will be used.
+		 */
+		set {
+			this.packConfig = value;
+		}
 	}
 
 	/*
@@ -198,24 +201,25 @@ public class Daemon {
 	 * @return the factory.
 	 * @since 4.3
 	 */
-	public virtual global::NGit.Transport.Resolver.ReceivePackFactory<DaemonClient> GetReceivePackFactory() {
-		return receivePackFactory;
-	}
-
-	/*
-	 * Set the factory to construct and configure per-request ReceivePack.
-	 *
-	 * @param factory
-	 *            the factory. If null receive-pack is disabled.
-	 */
-	public virtual void SetReceivePackFactory(global::NGit.Transport.Resolver.ReceivePackFactory<DaemonClient> factory) {
-		if (factory != null) {
-			receivePackFactory = factory;
+	public virtual global::NGit.Transport.Resolver.ReceivePackFactory<DaemonClient> ReceivePackFactory {
+		get {
+			return receivePackFactory;
 		}
-		else {
-			receivePackFactory = new global::NGit.Transport.Resolver.ReceivePackFactoryLambda<DaemonClient>((req, db) => {
-				throw new ServiceNotEnabledException();
-			});
+		/*
+		 * Set the factory to construct and configure per-request ReceivePack.
+		 *
+		 * @param factory
+		 *            the factory. If null receive-pack is disabled.
+		 */
+		set {
+			if (value != null) {
+				receivePackFactory = value;
+			}
+			else {
+				receivePackFactory = new global::NGit.Transport.Resolver.ReceivePackFactoryLambda<DaemonClient>((req, db) => {
+					throw new ServiceNotEnabledException();
+				});
+			}
 		}
 	}
 
@@ -231,7 +235,7 @@ public class Daemon {
 
 		public override void Run() {
 			SetUncaughtExceptionHandler(new Thread.UncaughtExceptionHandlerLambda((thread, throwable) => Terminate()));
-			while (IsRunning()) {
+			while (IsRunning) {
 				try {
 					outer_.StartClient(listenSocket.Accept());
 				}
@@ -254,9 +258,7 @@ public class Daemon {
 			}
 		}
 
-		public virtual bool IsRunning() {
-			return running.Get();
-		}
+		public virtual bool IsRunning => running.Get();
 
 		public virtual void ShutDown() {
 			running.Set(false);
@@ -310,9 +312,11 @@ public class Daemon {
 	 *
 	 * @return {@code true} if this daemon is receiving connections.
 	 */
-	public virtual bool IsRunning() {
-		lock (this) {
-			return acceptThread != null && acceptThread.IsRunning();
+	public virtual bool IsRunning {
+		get {
+			lock (this) {
+				return acceptThread != null && acceptThread.IsRunning;
+			}
 		}
 	}
 
@@ -447,8 +451,8 @@ public class Daemon {
 
 		protected internal override void Execute(DaemonClient dc, Repository db, Collection<string> extraParameters) {
 			UploadPack up = outer_.uploadPackFactory.Create(dc, db);
-			InputStream @in = dc.GetInputStream();
-			OutputStream @out = dc.GetOutputStream();
+			InputStream @in = dc.InputStream;
+			OutputStream @out = dc.OutputStream;
 			if (extraParameters != null) {
 				up.SetExtraParameters(extraParameters);
 			}
@@ -457,7 +461,7 @@ public class Daemon {
 
 		private void Init_() {
 			{
-				SetEnabled(true);
+				IsEnabled = true;
 			}
 		}
 
@@ -472,14 +476,14 @@ public class Daemon {
 
 		protected internal override void Execute(DaemonClient dc, Repository db, Collection<string> extraParameters) {
 			ReceivePack rp = outer_.receivePackFactory.Create(dc, db);
-			InputStream @in = dc.GetInputStream();
-			OutputStream @out = dc.GetOutputStream();
+			InputStream @in = dc.InputStream;
+			OutputStream @out = dc.OutputStream;
 			rp.Receive(@in, @out, null);
 		}
 
 		private void Init_() {
 			{
-				SetEnabled(false);
+				IsEnabled = false;
 			}
 		}
 

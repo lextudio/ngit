@@ -124,9 +124,7 @@ public class CommitConfig {
 	 *
 	 * @return the path to commit template or {@code null} if not present.
 	 */
-	public virtual string GetCommitTemplatePath() {
-		return commitTemplatePath;
-	}
+	public virtual string CommitTemplatePath => commitTemplatePath;
 
 	/*
 	 * Get the encoding of the commit as defined in the git
@@ -134,9 +132,7 @@ public class CommitConfig {
 	 *
 	 * @return the encoding or {@code null} if not present.
 	 */
-	public virtual string GetCommitEncoding() {
-		return i18nCommitEncoding;
-	}
+	public virtual string CommitEncoding => i18nCommitEncoding;
 
 	/*
 	 * Retrieves the comment character set by git config
@@ -145,9 +141,7 @@ public class CommitConfig {
 	 * @return the character to use for comments in commit messages
 	 * @since 6.2
 	 */
-	public virtual char GetCommentChar() {
-		return commentCharacter;
-	}
+	public virtual char CommentChar => commentCharacter;
 
 	/*
 	 * Determines the comment character to use for a particular text. If
@@ -162,14 +156,14 @@ public class CommitConfig {
 	 * @since 6.2
 	 */
 	public virtual char GetCommentChar(string text) {
-		if (IsAutoCommentChar()) {
+		if (IsAutoCommentChar) {
 			char toUse = DetermineCommentChar(text);
 			if (toUse > 0) {
 				return toUse;
 			}
 			return '#';
 		}
-		return GetCommentChar();
+		return CommentChar;
 	}
 
 	/*
@@ -179,9 +173,7 @@ public class CommitConfig {
 	 * @return {@code true} if git config {@code core.commentChar} is "auto"
 	 * @since 6.2
 	 */
-	public virtual bool IsAutoCommentChar() {
-		return autoCommentChar;
-	}
+	public virtual bool IsAutoCommentChar => autoCommentChar;
 
 	/*
 	 * Retrieves the {@link CleanupMode} as given by git config
@@ -243,7 +235,7 @@ public class CommitConfig {
 			return null;
 		}
 		File commitTemplateFile;
-		FS fileSystem = repository.GetFS();
+		FS fileSystem = repository.FS;
 		if (commitTemplatePath.StartsWithOrdinal("~/")) {
 			//$NON-NLS-1$
 			commitTemplateFile = fileSystem.Resolve(fileSystem.UserHome(), commitTemplatePath.Substring(2));
@@ -252,27 +244,29 @@ public class CommitConfig {
 			commitTemplateFile = fileSystem.Resolve(null, commitTemplatePath);
 		}
 		if (!commitTemplateFile.IsAbsolute()) {
-			commitTemplateFile = fileSystem.Resolve(repository.GetWorkTree().GetAbsoluteFile(), commitTemplatePath);
+			commitTemplateFile = fileSystem.Resolve(repository.WorkTree.GetAbsoluteFile(), commitTemplatePath);
 		}
-		Charset commitMessageEncoding = GetEncoding();
+		Charset commitMessageEncoding = Encoding;
 		return RawParseUtils.Decode(commitMessageEncoding, IO.ReadFully(commitTemplateFile));
 	}
 
-	private Charset GetEncoding() {
-		Charset commitMessageEncoding = DEFAULT_COMMIT_MESSAGE_ENCODING;
-		if (i18nCommitEncoding == null) {
-			return null;
+	private Charset Encoding {
+		get {
+			Charset commitMessageEncoding = DEFAULT_COMMIT_MESSAGE_ENCODING;
+			if (i18nCommitEncoding == null) {
+				return null;
+			}
+			try {
+				commitMessageEncoding = Charset.ForName(i18nCommitEncoding);
+			}
+			catch (IllegalCharsetNameException e) {
+				throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().invalidEncoding, i18nCommitEncoding), e);
+			}
+			catch (UnsupportedCharsetException e) {
+				throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().invalidEncoding, i18nCommitEncoding), e);
+			}
+			return commitMessageEncoding;
 		}
-		try {
-			commitMessageEncoding = Charset.ForName(i18nCommitEncoding);
-		}
-		catch (IllegalCharsetNameException e) {
-			throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().invalidEncoding, i18nCommitEncoding), e);
-		}
-		catch (UnsupportedCharsetException e) {
-			throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().invalidEncoding, i18nCommitEncoding), e);
-		}
-		return commitMessageEncoding;
 	}
 
 	/*

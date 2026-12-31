@@ -47,7 +47,7 @@ public abstract class DfsStreamKey {
 		// Multiply by 31 here so we can more directly combine with another
 		// value without doing the multiply there.
 		this.hash = hash * 31;
-		this.packExtPos = ext == null ? 0 : ext.GetPosition();
+		this.packExtPos = ext == null ? 0 : ext.Position;
 	}
 
 	public override int GetHashCode() {

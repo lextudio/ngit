@@ -49,9 +49,7 @@ public class DfsReftable : BlockBasedFile {
 	 *
 	 * @return description that was originally used to configure this file.
 	 */
-	public virtual DfsPackDescription GetPackDescription() {
-		return desc;
-	}
+	public virtual DfsPackDescription PackDescription => desc;
 
 	/*
 	 * Open reader on the reftable.
@@ -113,7 +111,7 @@ public class DfsReftable : BlockBasedFile {
 		}
 
 		public override void AdviseSequentialRead(long start, long end) {
-			int sz = ctx.GetOptions().GetStreamPackBufferSize();
+			int sz = ctx.Options.StreamPackBufferSize;
 			if (sz > 0) {
 				readAhead = (int)JavaMath.Min(sz, end - start);
 			}

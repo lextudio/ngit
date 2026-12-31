@@ -192,9 +192,7 @@ public sealed class FilterSpec {
 	 * @return -1 if this filter does not filter blobs based on size, or a
 	 *         non-negative integer representing the max size of blobs to allow
 	 */
-	public long GetBlobLimit() {
-		return blobLimit;
-	}
+	public long BlobLimit => blobLimit;
 
 	/*
 	 * Get tree depth limit
@@ -203,9 +201,7 @@ public sealed class FilterSpec {
 	 *         or a non-negative integer representing the max tree depth of
 	 *         blobs and trees to fetch
 	 */
-	public long GetTreeDepthLimit() {
-		return treeDepthLimit;
-	}
+	public long TreeDepthLimit => treeDepthLimit;
 
 	/*
 	 * Whether this filter is a no-op

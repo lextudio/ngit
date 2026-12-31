@@ -11,7 +11,6 @@ namespace NGit.Internal.Storage.File;
 
 using Sharpen;
 using LargeObjectException = NGit.Errors.LargeObjectException;
-using ObjectId = NGit.ObjectId;
 using ObjectLoader = NGit.ObjectLoader;
 using ObjectStream = NGit.ObjectStream;
 
@@ -37,24 +36,20 @@ internal class LargePackedWholeObject : ObjectLoader {
 		this.db = db;
 	}
 
-	public override int GetType() {
-		return type;
-	}
+	public override int Type => type;
 
-	public override long GetSize() {
-		return size;
-	}
+	public override long Size => size;
 
-	public override bool IsLarge() {
-		return true;
-	}
+	public override bool IsLarge => true;
 
-	public override byte[] GetCachedBytes() {
-		try {
-			throw new LargeObjectException(GetObjectId());
-		}
-		catch (System.IO.IOException cannotObtainId) {
-			throw new LargeObjectException(cannotObtainId);
+	public override byte[] CachedBytes {
+		get {
+			try {
+				throw new LargeObjectException(ObjectId);
+			}
+			catch (System.IO.IOException cannotObtainId) {
+				throw new LargeObjectException(cannotObtainId);
+			}
 		}
 	}
 
@@ -69,13 +64,11 @@ internal class LargePackedWholeObject : ObjectLoader {
 			// probably was repacked recently. Go find the object
 			// again and open the stream from that location instead.
 			//
-			return wc.Open(GetObjectId(), type).OpenStream();
+			return wc.Open(ObjectId, type).OpenStream();
 		}
 		@in = new BufferedInputStream(new InflaterInputStream(@in, wc.Inflater(), 8192), 8192);
 		return new ObjectStream.Filter(type, size, @in);
 	}
 
-	private ObjectId GetObjectId() {
-		return pack.FindObjectForOffset(objectOffset);
-	}
+	private global::NGit.ObjectId ObjectId => pack.FindObjectForOffset(objectOffset);
 }

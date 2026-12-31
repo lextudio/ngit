@@ -149,7 +149,7 @@ public abstract class PackParser {
 	/* Git object size limit */
 	private long maxObjectSizeLimit;
 
-	private readonly ReceivedPackStatistics.Builder stats = new ReceivedPackStatistics.Builder();
+	private readonly global::NGit.Transport.ReceivedPackStatistics.Builder stats = new global::NGit.Transport.ReceivedPackStatistics.Builder();
 
 	/*
 	 * Initialize a pack parser.
@@ -177,21 +177,22 @@ public abstract class PackParser {
 	 *
 	 * @return {@code true} if a thin pack (missing base objects) is permitted.
 	 */
-	public virtual bool IsAllowThin() {
-		return allowThin;
-	}
-
-	/*
-	 * Configure this index pack instance to allow a thin pack.
-	 * <p>
-	 * Thin packs are sometimes used during network transfers to allow a delta
-	 * to be sent without a base object. Such packs are not permitted on disk.
-	 *
-	 * @param allow
-	 *            true to enable a thin pack.
-	 */
-	public virtual void SetAllowThin(bool allow) {
-		allowThin = allow;
+	public virtual bool AllowThin {
+		get {
+			return allowThin;
+		}
+		/*
+		 * Configure this index pack instance to allow a thin pack.
+		 * <p>
+		 * Thin packs are sometimes used during network transfers to allow a delta
+		 * to be sent without a base object. Such packs are not permitted on disk.
+		 *
+		 * @param allow
+		 *            true to enable a thin pack.
+		 */
+		set {
+			allowThin = value;
+		}
 	}
 
 	/*
@@ -200,33 +201,34 @@ public abstract class PackParser {
 	 * @return if true received objects are verified to prevent collisions.
 	 * @since 4.1
 	 */
-	protected internal virtual bool IsCheckObjectCollisions() {
-		return checkObjectCollisions;
-	}
-
-	/*
-	 * Enable checking for collisions with existing objects.
-	 * <p>
-	 * By default PackParser looks for each received object in the repository.
-	 * If the object already exists, the existing object is compared
-	 * byte-for-byte with the newly received copy to ensure they are identical.
-	 * The receive is aborted with an exception if any byte differs. This check
-	 * is necessary to prevent an evil attacker from supplying a replacement
-	 * object into this repository in the event that a discovery enabling SHA-1
-	 * collisions is made.
-	 * <p>
-	 * This check may be very costly to perform, and some repositories may have
-	 * other ways to segregate newly received object data. The check is enabled
-	 * by default, but can be explicitly disabled if the implementation can
-	 * provide the same guarantee, or is willing to accept the risks associated
-	 * with bypassing the check.
-	 *
-	 * @param check
-	 *            true to enable collision checking (strongly encouraged).
-	 * @since 4.1
-	 */
-	protected internal virtual void SetCheckObjectCollisions(bool check) {
-		checkObjectCollisions = check;
+	protected internal virtual bool CheckObjectCollisions {
+		get {
+			return checkObjectCollisions;
+		}
+		/*
+		 * Enable checking for collisions with existing objects.
+		 * <p>
+		 * By default PackParser looks for each received object in the repository.
+		 * If the object already exists, the existing object is compared
+		 * byte-for-byte with the newly received copy to ensure they are identical.
+		 * The receive is aborted with an exception if any byte differs. This check
+		 * is necessary to prevent an evil attacker from supplying a replacement
+		 * object into this repository in the event that a discovery enabling SHA-1
+		 * collisions is made.
+		 * <p>
+		 * This check may be very costly to perform, and some repositories may have
+		 * other ways to segregate newly received object data. The check is enabled
+		 * by default, but can be explicitly disabled if the implementation can
+		 * provide the same guarantee, or is willing to accept the risks associated
+		 * with bypassing the check.
+		 *
+		 * @param check
+		 *            true to enable collision checking (strongly encouraged).
+		 * @since 4.1
+		 */
+		set {
+			checkObjectCollisions = value;
+		}
 	}
 
 	/*
@@ -278,18 +280,19 @@ public abstract class PackParser {
 	 *
 	 * @return true if the EOF should be read from the input after the footer.
 	 */
-	public virtual bool IsCheckEofAfterPackFooter() {
-		return checkEofAfterPackFooter;
-	}
-
-	/*
-	 * Ensure EOF is read from the input stream after the footer.
-	 *
-	 * @param b
-	 *            true if the EOF should be read; false if it is not checked.
-	 */
-	public virtual void SetCheckEofAfterPackFooter(bool b) {
-		checkEofAfterPackFooter = b;
+	public virtual bool CheckEofAfterPackFooter {
+		get {
+			return checkEofAfterPackFooter;
+		}
+		/*
+		 * Ensure EOF is read from the input stream after the footer.
+		 *
+		 * @param b
+		 *            true if the EOF should be read; false if it is not checked.
+		 */
+		set {
+			checkEofAfterPackFooter = value;
+		}
 	}
 
 	/*
@@ -297,20 +300,21 @@ public abstract class PackParser {
 	 *
 	 * @return true if there is data expected after the pack footer.
 	 */
-	public virtual bool IsExpectDataAfterPackFooter() {
-		return expectDataAfterPackFooter;
-	}
-
-	/*
-	 * Set if there is additional data in InputStream after pack.
-	 *
-	 * @param e
-	 *            true if there is additional data in InputStream after pack.
-	 *            This requires the InputStream to support the mark and reset
-	 *            functions.
-	 */
-	public virtual void SetExpectDataAfterPackFooter(bool e) {
-		expectDataAfterPackFooter = e;
+	public virtual bool ExpectDataAfterPackFooter {
+		get {
+			return expectDataAfterPackFooter;
+		}
+		/*
+		 * Set if there is additional data in InputStream after pack.
+		 *
+		 * @param e
+		 *            true if there is additional data in InputStream after pack.
+		 *            This requires the InputStream to support the mark and reset
+		 *            functions.
+		 */
+		set {
+			expectDataAfterPackFooter = value;
+		}
 	}
 
 	/*
@@ -318,11 +322,13 @@ public abstract class PackParser {
 	 *
 	 * @return the new objects that were sent by the user
 	 */
-	public virtual global::NGit.ObjectIdSubclassMap<ObjectId> GetNewObjectIds() {
-		if (newObjectIds != null) {
-			return newObjectIds;
+	public virtual global::NGit.ObjectIdSubclassMap<ObjectId> NewObjectIds {
+		get {
+			if (newObjectIds != null) {
+				return newObjectIds;
+			}
+			return new global::NGit.ObjectIdSubclassMap<ObjectId>();
 		}
-		return new global::NGit.ObjectIdSubclassMap<ObjectId>();
 	}
 
 	/*
@@ -330,11 +336,13 @@ public abstract class PackParser {
 	 *
 	 * @return set of objects the incoming pack assumed for delta purposes
 	 */
-	public virtual global::NGit.ObjectIdSubclassMap<ObjectId> GetBaseObjectIds() {
-		if (baseObjectIds != null) {
-			return baseObjectIds;
+	public virtual global::NGit.ObjectIdSubclassMap<ObjectId> BaseObjectIds {
+		get {
+			if (baseObjectIds != null) {
+				return baseObjectIds;
+			}
+			return new global::NGit.ObjectIdSubclassMap<ObjectId>();
 		}
-		return new global::NGit.ObjectIdSubclassMap<ObjectId>();
 	}
 
 	/*
@@ -376,19 +384,20 @@ public abstract class PackParser {
 	 *
 	 * @return the message to record with the pack lock.
 	 */
-	public virtual string GetLockMessage() {
-		return lockMessage;
-	}
-
-	/*
-	 * Set the lock message for the incoming pack data.
-	 *
-	 * @param msg
-	 *            if not null, the message to associate with the incoming data
-	 *            while it is locked to prevent garbage collection.
-	 */
-	public virtual void SetLockMessage(string msg) {
-		lockMessage = msg;
+	public virtual string LockMessage {
+		get {
+			return lockMessage;
+		}
+		/*
+		 * Set the lock message for the incoming pack data.
+		 *
+		 * @param msg
+		 *            if not null, the message to associate with the incoming data
+		 *            while it is locked to prevent garbage collection.
+		 */
+		set {
+			lockMessage = value;
+		}
 	}
 
 	/*
@@ -413,9 +422,7 @@ public abstract class PackParser {
 	 *
 	 * @return number of objects parsed out of the stream.
 	 */
-	public virtual int GetObjectCount() {
-		return entryCount;
-	}
+	public virtual int ObjectCount => entryCount;
 
 	/*
 	 * Get the information about the requested object.
@@ -465,9 +472,7 @@ public abstract class PackParser {
 	 *         be determined
 	 * @since 3.3
 	 */
-	public virtual long GetPackSize() {
-		return -1;
-	}
+	public virtual long PackSize => -1;
 
 	/*
 	 * Returns the statistics of the parsed pack.
@@ -477,9 +482,7 @@ public abstract class PackParser {
 	 * @return {@link org.eclipse.jgit.transport.ReceivedPackStatistics}
 	 * @since 4.6
 	 */
-	public virtual ReceivedPackStatistics GetReceivedPackStatistics() {
-		return stats.Build();
-	}
+	public virtual global::NGit.Transport.ReceivedPackStatistics ReceivedPackStatistics => stats.Build();
 
 	/*
 	 * Parse the pack stream.
@@ -533,7 +536,7 @@ public abstract class PackParser {
 				for (long done = 0; done < expectedObjectCount; done++) {
 					IndexOneObject();
 					receiving.Update(1);
-					if (receiving.IsCancelled()) {
+					if (receiving.IsCancelled) {
 						throw new System.IO.IOException(JGitText.Get().downloadCancelled);
 					}
 				}
@@ -580,7 +583,7 @@ public abstract class PackParser {
 		resolving.BeginTask(JGitText.Get().resolvingDeltas, deltaCount);
 		ResolveDeltas(resolving);
 		if (entryCount < expectedObjectCount) {
-			if (!IsAllowThin()) {
+			if (!AllowThin) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().packHasUnresolvedDeltas, Long.ValueOf(expectedObjectCount - entryCount)));
 			}
 			ResolveDeltasWithExternalBases(resolving);
@@ -595,7 +598,7 @@ public abstract class PackParser {
 		int last = entryCount;
 		for (int i = 0; i < last; i++) {
 			ResolveDeltas(entries[i], progress);
-			if (progress.IsCancelled()) {
+			if (progress.IsCancelled) {
 				throw new System.IO.IOException(JGitText.Get().downloadCancelledDuringIndexing);
 			}
 		}
@@ -620,8 +623,8 @@ public abstract class PackParser {
 		default:
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unknownObjectType, Integer.ValueOf(info.type)));
 		}
-		if (!CheckCRC(oe.GetCRC())) {
-			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().corruptionDetectedReReadingAt, Long.ValueOf(oe.GetOffset())));
+		if (!CheckCRC(oe.CRC)) {
+			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().corruptionDetectedReReadingAt, Long.ValueOf(oe.Offset)));
 		}
 		ResolveDeltas(visit.Next(), info.type, info, progress);
 	}
@@ -654,13 +657,13 @@ public abstract class PackParser {
 			objectDigest.Update(visit.data);
 			objectDigest.Digest(tempObjectId);
 			VerifySafeObject(tempObjectId, type, visit.data);
-			if (IsCheckObjectCollisions() && readCurs.Has(tempObjectId)) {
+			if (CheckObjectCollisions && readCurs.Has(tempObjectId)) {
 				CheckObjectCollision(tempObjectId, type, visit.data, visit.delta.sizeBeforeInflating);
 			}
 			PackedObjectInfo oe;
 			oe = NewInfo(tempObjectId, visit.delta, visit.parent.id);
-			oe.SetFullSize(finalSz);
-			oe.SetOffset(visit.delta.position);
+			oe.FullSize = finalSz;
+			oe.Offset = visit.delta.position;
 			oe.SetType(type);
 			OnInflatedObjectData(oe, type, visit.data);
 			AddObjectAndTrack(oe);
@@ -766,7 +769,7 @@ public abstract class PackParser {
 
 	private PackParser.UnresolvedDelta FirstChildOf(PackedObjectInfo oe) {
 		PackParser.UnresolvedDelta a = Reverse(RemoveBaseById(oe));
-		PackParser.UnresolvedDelta b = Reverse(baseByPos.Remove(oe.GetOffset()));
+		PackParser.UnresolvedDelta b = Reverse(baseByPos.Remove(oe.Offset));
 		if (a == null) {
 			return b;
 		}
@@ -821,16 +824,16 @@ public abstract class PackParser {
 			PackParser.DeltaVisit visit = new PackParser.DeltaVisit();
 			visit.data = ldr.GetCachedBytes(Integer.MAX_VALUE);
 			visit.id = baseId;
-			int typeCode = ldr.GetType();
+			int typeCode = ldr.Type;
 			PackedObjectInfo oe = NewInfo(baseId, null, null);
 			oe.SetType(typeCode);
-			oe.SetFullSize(ldr.GetSize());
+			oe.FullSize = ldr.Size;
 			if (OnAppendBase(typeCode, visit.data, oe)) {
 				entries[entryCount++] = oe;
 			}
 			visit.nextChild = FirstChildOf(oe);
 			ResolveDeltas(visit.Next(), typeCode, new PackParser.ObjectTypeAndSize(), progress);
-			if (progress.IsCancelled()) {
+			if (progress.IsCancelled) {
 				throw new System.IO.IOException(JGitText.Get().downloadCancelledDuringIndexing);
 			}
 		}
@@ -885,7 +888,7 @@ public abstract class PackParser {
 			throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().expectedEOFReceived, "\\x" + Integer.ToHexString(buf[bOffset] & 0xff)));
 		}
 		//$NON-NLS-1$
-		if (IsCheckEofAfterPackFooter()) {
+		if (CheckEofAfterPackFooter) {
 			int eof = @in.Read();
 			if (0 <= eof) {
 				throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().expectedEOFReceived, "\\x" + Integer.ToHexString(eof)));
@@ -1027,16 +1030,16 @@ public abstract class PackParser {
 		}
 		long sizeBeforeInflating = StreamPosition() - pos;
 		PackedObjectInfo obj = NewInfo(tempObjectId, null, null);
-		obj.SetOffset(pos);
+		obj.Offset = pos;
 		obj.SetType(type);
-		obj.SetSize(sizeBeforeInflating);
-		obj.SetFullSize(sz);
+		obj.Size = sizeBeforeInflating;
+		obj.FullSize = sz;
 		OnEndWholeObject(obj);
 		if (data != null) {
 			OnInflatedObjectData(obj, type, data);
 		}
 		AddObjectAndTrack(obj);
-		if (IsCheckObjectCollisions()) {
+		if (CheckObjectCollisions) {
 			collisionCheckObjs.Add(obj);
 		}
 	}
@@ -1060,7 +1063,7 @@ public abstract class PackParser {
 				objCheck.Check(id, type, data);
 			}
 			catch (CorruptObjectException e) {
-				if (e.GetErrorType() != null) {
+				if (e.ErrorType != null) {
 					throw e;
 				}
 				throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().invalidObject, Constants.TypeString(type), id.Name(), e.Message), e);
@@ -1085,7 +1088,7 @@ public abstract class PackParser {
 		try {
 			using (ObjectStream cur = readCurs.Open(obj, info.type).OpenStream())
 			{
-				if (cur.GetSize() != sz) {
+				if (cur.Size != sz) {
 					throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().collisionOn, obj.Name()));
 				}
 				using (InputStream pck = Inflate(PackParser.Source.DATABASE, sz))
@@ -1103,7 +1106,7 @@ public abstract class PackParser {
 					}
 				}
 				stats.IncrementObjectsDuplicated();
-				stats.IncrementNumBytesDuplicated(obj.GetSize());
+				stats.IncrementNumBytesDuplicated(obj.Size);
 			}
 		}
 		catch (MissingObjectException notLocal) {
@@ -1243,7 +1246,7 @@ public abstract class PackParser {
 	protected internal virtual PackedObjectInfo NewInfo(AnyObjectId id, PackParser.UnresolvedDelta delta, ObjectId deltaBase) {
 		PackedObjectInfo oe = new PackedObjectInfo(id);
 		if (delta != null) {
-			oe.SetCRC(delta.crc);
+			oe.CRC = delta.crc;
 		}
 		return oe;
 	}
@@ -1608,27 +1611,26 @@ public abstract class PackParser {
 		 *
 		 * @return offset within the input stream.
 		 */
-		public virtual long GetOffset() {
-			return position;
-		}
+		public virtual long Offset => position;
 
 		/*
 		 * Get the CRC-32 checksum of the stored delta data
 		 *
 		 * @return the CRC-32 checksum of the stored delta data.
 		 */
-		public virtual int GetCRC() {
-			return crc;
-		}
-
-		/*
-		 * Set the CRC-32 checksum of the stored delta data
-		 *
-		 * @param crc32
-		 *            the CRC-32 checksum of the stored delta data.
-		 */
-		public virtual void SetCRC(int crc32) {
-			crc = crc32;
+		public virtual int CRC {
+			get {
+				return crc;
+			}
+			/*
+			 * Set the CRC-32 checksum of the stored delta data
+			 *
+			 * @param crc32
+			 *            the CRC-32 checksum of the stored delta data.
+			 */
+			set {
+				crc = value;
+			}
 		}
 	}
 

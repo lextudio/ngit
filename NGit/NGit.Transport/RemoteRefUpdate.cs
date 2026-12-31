@@ -106,7 +106,7 @@ public class RemoteRefUpdate {
 
 	private readonly string remoteName;
 
-	private readonly TrackingRefUpdate trackingRefUpdate;
+	private readonly global::NGit.Transport.TrackingRefUpdate trackingRefUpdate;
 
 	private readonly string srcRef;
 
@@ -210,7 +210,7 @@ public class RemoteRefUpdate {
 	 * @throws java.lang.IllegalArgumentException
 	 *             if some required parameter was null
 	 */
-	public RemoteRefUpdate(Repository localDb, Ref srcRef, string remoteName, bool forceUpdate, string localName, ObjectId expectedOldObjectId) : this(localDb, srcRef != null ? srcRef.GetName() : null, srcRef != null ? srcRef.GetObjectId() : null, remoteName, forceUpdate, localName, expectedOldObjectId) {
+	public RemoteRefUpdate(Repository localDb, Ref srcRef, string remoteName, bool forceUpdate, string localName, ObjectId expectedOldObjectId) : this(localDb, srcRef != null ? srcRef.Name : null, srcRef != null ? srcRef.ObjectId : null, remoteName, forceUpdate, localName, expectedOldObjectId) {
 	}
 
 	/*
@@ -288,11 +288,11 @@ public class RemoteRefUpdate {
 		this.forceUpdate = forceUpdate;
 		if (localName != null && localDb != null) {
 			localUpdate = localDb.UpdateRef(localName);
-			localUpdate.SetForceUpdate(true);
+			localUpdate.IsForceUpdate = true;
 			localUpdate.SetRefLogMessage("push", true);
 			//$NON-NLS-1$
 			localUpdate.SetNewObjectId(newObjectId);
-			trackingRefUpdate = new TrackingRefUpdate(true, remoteName, localName, localUpdate.GetOldObjectId() != null ? localUpdate.GetOldObjectId() : ObjectId.ZeroId(), newObjectId);
+			trackingRefUpdate = new global::NGit.Transport.TrackingRefUpdate(true, remoteName, localName, localUpdate.OldObjectId != null ? localUpdate.OldObjectId : ObjectId.ZeroId(), newObjectId);
 		}
 		else {
 			trackingRefUpdate = null;
@@ -319,7 +319,7 @@ public class RemoteRefUpdate {
 	 *             local tracking branch or srcRef of base object no longer can
 	 *             be resolved to any object.
 	 */
-	public RemoteRefUpdate(RemoteRefUpdate @base, ObjectId newExpectedOldObjectId) : this(@base.localDb, @base.srcRef, @base.newObjectId, @base.remoteName, @base.forceUpdate, (@base.trackingRefUpdate == null ? null : @base.trackingRefUpdate.GetLocalName()), @base.fetchSpecs, newExpectedOldObjectId) {
+	public RemoteRefUpdate(RemoteRefUpdate @base, ObjectId newExpectedOldObjectId) : this(@base.localDb, @base.srcRef, @base.newObjectId, @base.remoteName, @base.forceUpdate, (@base.trackingRefUpdate == null ? null : @base.trackingRefUpdate.LocalName), @base.fetchSpecs, newExpectedOldObjectId) {
 	}
 
 	/*
@@ -351,9 +351,7 @@ public class RemoteRefUpdate {
 	 * @return {@code true} if this is a placeholder, {@code false} otherwise
 	 * @since 6.1
 	 */
-	public virtual bool IsMatching() {
-		return fetchSpecs != null;
-	}
+	public virtual bool IsMatching => fetchSpecs != null;
 
 	/*
 	 * Retrieves the fetch {@link RefSpec}s of this {@link RemoteRefUpdate}.
@@ -361,9 +359,7 @@ public class RemoteRefUpdate {
 	 * @return the fetch {@link RefSpec}s, or {@code null} if
 	 *         {@code this.}{@link #isMatching()} {@code == false}
 	 */
-	internal virtual Collection<RefSpec> GetFetchSpecs() {
-		return fetchSpecs;
-	}
+	internal virtual Collection<RefSpec> FetchSpecs => fetchSpecs;
 
 	/*
 	 * Get expected old object id
@@ -371,9 +367,7 @@ public class RemoteRefUpdate {
 	 * @return expectedOldObjectId required to be advertised by remote side, as
 	 *         set in constructor; may be null.
 	 */
-	public virtual ObjectId GetExpectedOldObjectId() {
-		return expectedOldObjectId;
-	}
+	public virtual ObjectId ExpectedOldObjectId => expectedOldObjectId;
 
 	/*
 	 * Whether some object is required to be advertised by remote side, as set
@@ -382,45 +376,35 @@ public class RemoteRefUpdate {
 	 * @return true if some object is required to be advertised by remote side,
 	 *         as set in constructor; false otherwise.
 	 */
-	public virtual bool IsExpectingOldObjectId() {
-		return expectedOldObjectId != null;
-	}
+	public virtual bool IsExpectingOldObjectId => expectedOldObjectId != null;
 
 	/*
 	 * Get new object id
 	 *
 	 * @return newObjectId for remote ref, as set in constructor.
 	 */
-	public virtual ObjectId GetNewObjectId() {
-		return newObjectId;
-	}
+	public virtual ObjectId NewObjectId => newObjectId;
 
 	/*
 	 * Whether this update is a deleting update
 	 *
 	 * @return true if this update is deleting update; false otherwise.
 	 */
-	public virtual bool IsDelete() {
-		return ObjectId.ZeroId().Equals(newObjectId);
-	}
+	public virtual bool IsDelete => ObjectId.ZeroId().Equals(newObjectId);
 
 	/*
 	 * Get name of remote ref to update
 	 *
 	 * @return name of remote ref to update, as set in constructor.
 	 */
-	public virtual string GetRemoteName() {
-		return remoteName;
-	}
+	public virtual string RemoteName => remoteName;
 
 	/*
 	 * Get tracking branch update if localName was set in constructor.
 	 *
 	 * @return local tracking branch update if localName was set in constructor.
 	 */
-	public virtual TrackingRefUpdate GetTrackingRefUpdate() {
-		return trackingRefUpdate;
-	}
+	public virtual global::NGit.Transport.TrackingRefUpdate TrackingRefUpdate => trackingRefUpdate;
 
 	/*
 	 * Get source revision as specified by user (in constructor)
@@ -431,9 +415,7 @@ public class RemoteRefUpdate {
 	 *         null if specified that way in constructor - this stands for
 	 *         delete request.
 	 */
-	public virtual string GetSrcRef() {
-		return srcRef;
-	}
+	public virtual string SrcRef => srcRef;
 
 	/*
 	 * Whether user specified a local tracking branch for remote update
@@ -451,9 +433,7 @@ public class RemoteRefUpdate {
 	 * @return true if this update is forced regardless of old remote ref
 	 *         object; false otherwise.
 	 */
-	public virtual bool IsForceUpdate() {
-		return forceUpdate;
-	}
+	public virtual bool IsForceUpdate => forceUpdate;
 
 	/*
 	 * Get status of remote ref update operation.
@@ -471,9 +451,7 @@ public class RemoteRefUpdate {
 	 *
 	 * @return true if update was fast-forward; false otherwise.
 	 */
-	public virtual bool IsFastForward() {
-		return fastForward;
-	}
+	public virtual bool IsFastForward => fastForward;
 
 	/*
 	 * Get message describing reasons of status when needed/possible; may be
@@ -482,9 +460,7 @@ public class RemoteRefUpdate {
 	 * @return message describing reasons of status when needed/possible; may be
 	 *         null.
 	 */
-	public virtual string GetMessage() {
-		return message;
-	}
+	public virtual string Message => message;
 
 	internal virtual void SetExpectedOldObjectId(ObjectId id) {
 		expectedOldObjectId = id;
@@ -511,7 +487,7 @@ public class RemoteRefUpdate {
 	 *             when I/O error occurred during update
 	 */
 	protected internal virtual void UpdateTrackingRef(RevWalk walk) {
-		if (IsDelete()) {
+		if (IsDelete) {
 			trackingRefUpdate.SetResult(localUpdate.Delete(walk));
 		}
 		else {

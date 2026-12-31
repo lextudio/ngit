@@ -71,7 +71,7 @@ public interface AuthenticationHandler<ParameterType, out TokenType> : Closeable
 	 * @throws Exception
 	 *             if an error occurs
 	 */
-	TokenType GetToken();
+	TokenType Token { get; }
 
 	/*
 	 * Tells whether is authentication mechanism is done (successfully or
@@ -79,5 +79,5 @@ public interface AuthenticationHandler<ParameterType, out TokenType> : Closeable
 	 *
 	 * @return whether this authentication is done
 	 */
-	bool IsDone();
+	bool IsDone { get; }
 }

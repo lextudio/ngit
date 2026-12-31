@@ -33,7 +33,7 @@ public class ReftableReflogReader : ReflogReader {
 		@lock.Lock();
 		try {
 			LogCursor cursor = reftable.SeekLog(refname);
-			return cursor.Next() ? cursor.GetReflogEntry() : null;
+			return cursor.Next() ? cursor.ReflogEntry : null;
 		}
 		finally {
 			@lock.Unlock();
@@ -53,7 +53,7 @@ public class ReftableReflogReader : ReflogReader {
 					return null;
 				}
 				if (number == 0) {
-					return cursor.GetReflogEntry();
+					return cursor.ReflogEntry;
 				}
 				number--;
 			}
@@ -69,7 +69,7 @@ public class ReftableReflogReader : ReflogReader {
 			LogCursor cursor = reftable.SeekLog(refname);
 			List<ReflogEntry> result = new ArrayList<ReflogEntry>();
 			while (cursor.Next() && result.Size() < max) {
-				result.Add(cursor.GetReflogEntry());
+				result.Add(cursor.ReflogEntry);
 			}
 			return result;
 		}

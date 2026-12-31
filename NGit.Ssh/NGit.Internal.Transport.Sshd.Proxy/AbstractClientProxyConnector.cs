@@ -106,18 +106,20 @@ public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 	 *
 	 * @return the timeout in milliseconds, always &gt; 0L
 	 */
-	protected internal virtual long GetTimeout() {
-		long last = lastProxyOperationTime;
-		long now = JavaSystem.NanoTime();
-		lastProxyOperationTime = now;
-		long remaining = remainingProxyProtocolTime;
-		if (last != 0L) {
-			long elapsed = now - last;
-			remaining -= elapsed;
-			remainingProxyProtocolTime = remaining;
+	protected internal virtual long Timeout {
+		get {
+			long last = lastProxyOperationTime;
+			long now = JavaSystem.NanoTime();
+			lastProxyOperationTime = now;
+			long remaining = remainingProxyProtocolTime;
+			if (last != 0L) {
+				long elapsed = now - last;
+				remaining -= elapsed;
+				remainingProxyProtocolTime = remaining;
+			}
+			return JavaMath.Max(remaining / 1_000_000L, 10L);
+			// Give it grace period.
 		}
-		return JavaMath.Max(remaining / 1_000_000L, 10L);
-		// Give it grace period.
 	}
 
 	/*

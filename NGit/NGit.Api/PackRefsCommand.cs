@@ -15,7 +15,6 @@ using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using JGitText = NGit.Internal.JGitText;
 using NullProgressMonitor = NGit.NullProgressMonitor;
 using ProgressMonitor = NGit.ProgressMonitor;
-using Repository = NGit.Repository;
 
 /*
  * Optimize storage of references.
@@ -33,7 +32,7 @@ public class PackRefsCommand : GitCommand<string> {
 	 * @param repo
 	 * 		the repository this command will be used on
 	 */
-	public PackRefsCommand(Repository repo) : base(repo) {
+	public PackRefsCommand(global::NGit.Repository repo) : base(repo) {
 		this.monitor = NullProgressMonitor.INSTANCE;
 	}
 
@@ -66,14 +65,12 @@ public class PackRefsCommand : GitCommand<string> {
 	 *
 	 * @return whether to pack all the references
 	 */
-	public virtual bool IsAll() {
-		return all;
-	}
+	public virtual bool IsAll => all;
 
 	public override string Call() {
 		CheckCallable();
 		try {
-			repo.GetRefDatabase().PackRefs(monitor, this);
+			repo.RefDatabase.PackRefs(monitor, this);
 			return JGitText.Get().packRefsSuccessful;
 		}
 		catch (System.IO.IOException e) {

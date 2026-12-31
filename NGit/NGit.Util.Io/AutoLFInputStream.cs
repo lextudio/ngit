@@ -189,9 +189,7 @@ public class AutoLFInputStream : InputStream {
 	 * @return true if the stream has detected as a binary so far.
 	 * @since 3.3
 	 */
-	public virtual bool IsBinary() {
-		return isBinary;
-	}
+	public virtual bool IsBinary => isBinary;
 
 	public override void Close() {
 		@in.Close();

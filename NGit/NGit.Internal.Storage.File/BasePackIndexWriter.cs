@@ -223,7 +223,7 @@ public abstract class BasePackIndexWriter : PackIndexWriter {
 	protected internal virtual void WriteFanOutTable() {
 		int[] fanout = new int[256];
 		foreach (PackedObjectInfo po in entries) {
-			fanout[po.GetFirstByte() & 0xff]++;
+			fanout[po.FirstByte & 0xff]++;
 		}
 		for (int i = 1; i < 256; i++) {
 			fanout[i] += fanout[i - 1];

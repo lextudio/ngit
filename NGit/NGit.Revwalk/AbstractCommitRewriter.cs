@@ -39,7 +39,7 @@ internal abstract class AbstractCommitRewriter {
 	internal RevCommit RewriteParents(RevCommit c) {
 		ApplyFilterToParents(c);
 		bool rewrote = false;
-		RevCommit[] pList = c.GetParents();
+		RevCommit[] pList = c.Parents;
 		int nParents = pList.Length;
 		for (int i = 0; i < nParents; i++) {
 			RevCommit oldp = pList[i];
@@ -66,7 +66,7 @@ internal abstract class AbstractCommitRewriter {
 
 	private RevCommit Rewrite(RevCommit p) {
 		while (true) {
-			if (p.GetParentCount() > 1) {
+			if (p.ParentCount > 1) {
 				// This parent is a merge, so keep it.
 				//
 				return p;
@@ -83,7 +83,7 @@ internal abstract class AbstractCommitRewriter {
 				//
 				return p;
 			}
-			if (p.GetParentCount() == 0) {
+			if (p.ParentCount == 0) {
 				// We can't go back any further, other than to
 				// just delete the parent entirely.
 				//

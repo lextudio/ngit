@@ -114,7 +114,7 @@ public abstract class RevFilter {
 
 	internal sealed class OnlyMergesFilter : RevFilter {
 		public override bool Include(RevWalk walker, RevCommit c) {
-			return c.GetParentCount() >= 2;
+			return c.ParentCount >= 2;
 		}
 
 		public override RevFilter Clone() {
@@ -136,7 +136,7 @@ public abstract class RevFilter {
 
 	internal sealed class NoMergesFilter : RevFilter {
 		public override bool Include(RevWalk walker, RevCommit c) {
-			return c.GetParentCount() < 2;
+			return c.ParentCount < 2;
 		}
 
 		public override RevFilter Clone() {

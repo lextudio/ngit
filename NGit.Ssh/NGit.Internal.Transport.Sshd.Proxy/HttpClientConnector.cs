@@ -98,7 +98,7 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 			authenticator = basic;
 			basic.SetParams(null);
 			basic.Start();
-			msg = Authenticate(msg, basic.GetToken());
+			msg = Authenticate(msg, basic.Token);
 			ClearPassword();
 			proxyUser = null;
 		}
@@ -116,7 +116,7 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 		byte[] toSend = Eol(msg).ToString().GetBytes(StandardCharsets.US_ASCII);
 		Buffer buffer = new ByteArrayBuffer(toSend.Length, false);
 		buffer.PutRawBytes(toSend);
-		session.WriteBuffer(buffer).Verify(GetTimeout());
+		session.WriteBuffer(buffer).Verify(Timeout);
 	}
 
 	private StringBuilder Connect() {
@@ -141,8 +141,8 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 				// Need more input
 				return;
 			}
-			byte[] headers = data.GetData();
-			byte[] body = data.GetRest();
+			byte[] headers = data.Data;
+			byte[] body = data.Rest;
 			data.Clear();
 			Buffer rest = null;
 			if (body.Length > 0) {
@@ -179,9 +179,9 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 		try {
 			StatusLine status = HttpParser.ParseStatusLine(reply.Get(0));
 			if (!ongoing) {
-				throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxyHttpUnexpectedReply, proxyAddress, Integer.ToString(status.GetResultCode()), status.GetReason()));
+				throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxyHttpUnexpectedReply, proxyAddress, Integer.ToString(status.ResultCode), status.Reason));
 			}
-			switch (status.GetResultCode()) {
+			switch (status.ResultCode) {
 			case HttpURLConnection.HTTP_OK:
 				if (authenticator != null) {
 					authenticator.Close();
@@ -195,14 +195,14 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 				if (authenticator == null) {
 					throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxyCannotAuthenticate, proxyAddress));
 				}
-				string token = authenticator.GetToken();
+				string token = authenticator.Token;
 				if (token == null) {
 					throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxyCannotAuthenticate, proxyAddress));
 				}
 				Send(Authenticate(Connect(), token), session);
 				return false;
 			default:
-				throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxyHttpFailure, proxyAddress, Integer.ToString(status.GetResultCode()), status.GetReason()));
+				throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxyHttpFailure, proxyAddress, Integer.ToString(status.ResultCode), status.Reason));
 			}
 		}
 		catch (HttpParser.ParseException e) {
@@ -211,8 +211,8 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 	}
 
 	private HttpClientConnector.HttpAuthenticationHandler SelectProtocol(List<AuthenticationChallenge> challenges, HttpClientConnector.HttpAuthenticationHandler current) {
-		if (current != null && !current.IsDone()) {
-			AuthenticationChallenge challenge = GetByName(challenges, current.GetName());
+		if (current != null && !current.IsDone) {
+			AuthenticationChallenge challenge = GetByName(challenges, current.Name);
 			if (challenge != null) {
 				current.SetParams(challenge);
 				current.Process();
@@ -224,8 +224,8 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 		}
 		while (clientAuthentications.HasNext()) {
 			HttpClientConnector.HttpAuthenticationHandler next = clientAuthentications.Next();
-			if (!next.IsDone()) {
-				AuthenticationChallenge challenge = GetByName(challenges, next.GetName());
+			if (!next.IsDone) {
+				AuthenticationChallenge challenge = GetByName(challenges, next.Name);
 				if (challenge != null) {
 					next.SetParams(challenge);
 					next.Start();
@@ -237,11 +237,11 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 	}
 
 	private AuthenticationChallenge GetByName(List<AuthenticationChallenge> challenges, string name) {
-		return challenges.Stream().Filter(new PredicateLambda<AuthenticationChallenge>((c) => c.GetMechanism().EqualsIgnoreCase(name))).FindFirst().OrElse(null);
+		return challenges.Stream().Filter(new PredicateLambda<AuthenticationChallenge>((c) => c.Mechanism.EqualsIgnoreCase(name))).FindFirst().OrElse(null);
 	}
 
 	internal interface HttpAuthenticationHandler : global::NGit.Internal.Transport.Sshd.Auth.AuthenticationHandler<AuthenticationChallenge, string> {
-		string GetName();
+		string Name { get; }
 	}
 
 	/*
@@ -254,9 +254,11 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 			this.outer_ = outer_;
 		}
 
-		public virtual string GetName() {
-			return "Basic";
-			//$NON-NLS-1$
+		public virtual string Name {
+			get {
+				return "Basic";
+				//$NON-NLS-1$
+			}
 		}
 
 		protected internal override void AskCredentials() {
@@ -270,19 +272,21 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 			done = true;
 		}
 
-		public override string GetToken() {
-			if (user.IndexOfOrdinal(':') >= 0) {
-				throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxyHttpInvalidUserName, proxy, user));
+		public override string Token {
+			get {
+				if (user.IndexOfOrdinal(':') >= 0) {
+					throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxyHttpInvalidUserName, proxy, user));
+				}
+				byte[] rawUser = user.GetBytes(StandardCharsets.UTF_8);
+				byte[] toEncode = new byte[rawUser.Length + 1 + password.Length];
+				JavaSystem.Arraycopy(rawUser, 0, toEncode, 0, rawUser.Length);
+				toEncode[rawUser.Length] = unchecked((byte)(':'));
+				JavaSystem.Arraycopy(password, 0, toEncode, rawUser.Length + 1, password.Length);
+				Arrays.Fill(password, unchecked((byte)(0)));
+				string result = Base64.EncodeBytes(toEncode);
+				Arrays.Fill(toEncode, unchecked((byte)(0)));
+				return Name + ' ' + result;
 			}
-			byte[] rawUser = user.GetBytes(StandardCharsets.UTF_8);
-			byte[] toEncode = new byte[rawUser.Length + 1 + password.Length];
-			JavaSystem.Arraycopy(rawUser, 0, toEncode, 0, rawUser.Length);
-			toEncode[rawUser.Length] = unchecked((byte)(':'));
-			JavaSystem.Arraycopy(password, 0, toEncode, rawUser.Length + 1, password.Length);
-			Arrays.Fill(password, unchecked((byte)(0)));
-			string result = Base64.EncodeBytes(toEncode);
-			Arrays.Fill(toEncode, unchecked((byte)(0)));
-			return GetName() + ' ' + result;
 		}
 
 		internal readonly HttpClientConnector outer_;

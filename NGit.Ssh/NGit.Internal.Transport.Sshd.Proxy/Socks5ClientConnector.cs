@@ -96,9 +96,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			this.value = (byte)value;
 		}
 
-		public virtual byte GetValue() {
-			return value;
-		}
+		public virtual byte Value => value;
 	}
 
 	internal class ProtocolState : Sharpen.Enum {
@@ -211,24 +209,26 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		// Send the initial request
 		Buffer buffer = new ByteArrayBuffer(5, false);
 		buffer.PutByte(SOCKS_VERSION_5);
-		authenticationProposals = GetAuthenticationProposals();
+		authenticationProposals = AuthenticationProposals;
 		buffer.PutByte((byte)authenticationProposals.Length);
 		buffer.PutRawBytes(authenticationProposals);
 		state = Socks5ClientConnector.ProtocolState.INIT;
-		session.WriteBuffer(buffer).Verify(GetTimeout());
+		session.WriteBuffer(buffer).Verify(Timeout);
 	}
 
-	private byte[] GetAuthenticationProposals() {
-		byte[] proposals = new byte[2];
-		int i = 0;
-		proposals[i++] = Socks5ClientConnector.SocksAuthenticationMethod.ANONYMOUS.GetValue();
-		proposals[i++] = Socks5ClientConnector.SocksAuthenticationMethod.PASSWORD.GetValue();
-		if (i == proposals.Length) {
-			return proposals;
+	private byte[] AuthenticationProposals {
+		get {
+			byte[] proposals = new byte[2];
+			int i = 0;
+			proposals[i++] = Socks5ClientConnector.SocksAuthenticationMethod.ANONYMOUS.Value;
+			proposals[i++] = Socks5ClientConnector.SocksAuthenticationMethod.PASSWORD.Value;
+			if (i == proposals.Length) {
+				return proposals;
+			}
+			byte[] result = new byte[i];
+			JavaSystem.Arraycopy(proposals, 0, result, 0, i);
+			return result;
 		}
-		byte[] result = new byte[i];
-		JavaSystem.Arraycopy(proposals, 0, result, 0, i);
-		return result;
 	}
 
 	private void SendConnectInfo(IoSession session) {
@@ -273,7 +273,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		buffer.PutByte((byte)((port >> 8) & 0xFF));
 		buffer.PutByte((byte)(port & 0xFF));
 		state = Socks5ClientConnector.ProtocolState.CONNECTING;
-		session.WriteBuffer(buffer).Verify(GetTimeout());
+		session.WriteBuffer(buffer).Verify(Timeout);
 	}
 
 	private void DoPasswordAuth(IoSession session) {
@@ -295,13 +295,13 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		try {
 			authenticator.SetParams(null);
 			authenticator.Start();
-			buffer = authenticator.GetToken();
+			buffer = authenticator.Token;
 			state = Socks5ClientConnector.ProtocolState.AUTHENTICATING;
 			if (buffer == null) {
 				// Internal error; no translation
 				throw new System.IO.IOException("No data for proxy authentication with " + proxyAddress);
 			}
-			session.WriteBuffer(buffer).Verify(GetTimeout());
+			session.WriteBuffer(buffer).Verify(Timeout);
 		}
 		finally {
 			if (buffer != null) {
@@ -315,9 +315,9 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		try {
 			authenticator.SetParams(input);
 			authenticator.Process();
-			buffer = authenticator.GetToken();
+			buffer = authenticator.Token;
 			if (buffer != null) {
-				session.WriteBuffer(buffer).Verify(GetTimeout());
+				session.WriteBuffer(buffer).Verify(Timeout);
 			}
 		}
 		finally {
@@ -325,7 +325,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 				buffer.Clear(true);
 			}
 		}
-		if (authenticator.IsDone()) {
+		if (authenticator.IsDone) {
 			SendConnectInfo(session);
 		}
 	}
@@ -473,11 +473,11 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 	}
 
 	private Socks5ClientConnector.SocksAuthenticationMethod GetAuthMethod(byte value) {
-		if (value != Socks5ClientConnector.SocksAuthenticationMethod.NONE_ACCEPTABLE.GetValue()) {
+		if (value != Socks5ClientConnector.SocksAuthenticationMethod.NONE_ACCEPTABLE.Value) {
 			foreach (byte proposed in authenticationProposals) {
 				if (proposed == value) {
 					foreach (Socks5ClientConnector.SocksAuthenticationMethod method in Socks5ClientConnector.SocksAuthenticationMethod.Values()) {
-						if (method.GetValue() == value) {
+						if (method.Value == value) {
 							return method;
 						}
 					}
@@ -527,29 +527,31 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			outer_.AdjustTimeout();
 		}
 
-		public override Buffer GetToken() {
-			if (done) {
-				return null;
-			}
-			try {
-				byte[] rawUser = user.GetBytes(StandardCharsets.UTF_8);
-				if (rawUser.Length > 255) {
-					throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksUsernameTooLong, proxy, Integer.ToString(rawUser.Length), user));
+		public override Buffer Token {
+			get {
+				if (done) {
+					return null;
 				}
-				if (password.Length > 255) {
-					throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksPasswordTooLong, proxy, Integer.ToString(password.Length)));
+				try {
+					byte[] rawUser = user.GetBytes(StandardCharsets.UTF_8);
+					if (rawUser.Length > 255) {
+						throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksUsernameTooLong, proxy, Integer.ToString(rawUser.Length), user));
+					}
+					if (password.Length > 255) {
+						throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksPasswordTooLong, proxy, Integer.ToString(password.Length)));
+					}
+					ByteArrayBuffer buffer = new ByteArrayBuffer(3 + rawUser.Length + password.Length, false);
+					buffer.PutByte(SOCKS_BASIC_PROTOCOL_VERSION);
+					buffer.PutByte((byte)rawUser.Length);
+					buffer.PutRawBytes(rawUser);
+					buffer.PutByte((byte)password.Length);
+					buffer.PutRawBytes(password);
+					return buffer;
 				}
-				ByteArrayBuffer buffer = new ByteArrayBuffer(3 + rawUser.Length + password.Length, false);
-				buffer.PutByte(SOCKS_BASIC_PROTOCOL_VERSION);
-				buffer.PutByte((byte)rawUser.Length);
-				buffer.PutRawBytes(rawUser);
-				buffer.PutByte((byte)password.Length);
-				buffer.PutRawBytes(password);
-				return buffer;
-			}
-			finally {
-				ClearPassword();
-				done = true;
+				finally {
+					ClearPassword();
+					done = true;
+				}
 			}
 		}
 

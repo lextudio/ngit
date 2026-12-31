@@ -16,7 +16,6 @@ using Constants = NGit.Constants;
 using JGitInternalException = NGit.Api.Errors.JGitInternalException;
 using PathFilterGroup = NGit.Treewalk.Filter.PathFilterGroup;
 using Ref = NGit.Ref;
-using Repository = NGit.Repository;
 using StoredConfig = NGit.StoredConfig;
 using SubmoduleWalk = NGit.Submodule.SubmoduleWalk;
 
@@ -39,7 +38,7 @@ public class SubmoduleSyncCommand : GitCommand<Map<string, string>> {
 	 * @param repo
 	 *            a {@link org.eclipse.jgit.lib.Repository} object.
 	 */
-	public SubmoduleSyncCommand(Repository repo) : base(repo) {
+	public SubmoduleSyncCommand(global::NGit.Repository repo) : base(repo) {
 		paths = new ArrayList<string>();
 	}
 
@@ -64,10 +63,10 @@ public class SubmoduleSyncCommand : GitCommand<Map<string, string>> {
 	 * @throws java.io.IOException
 	 *             if an IO error occurred
 	 */
-	protected internal virtual string GetHeadBranch(Repository subRepo) {
+	protected internal virtual string GetHeadBranch(global::NGit.Repository subRepo) {
 		Ref head = subRepo.ExactRef(Constants.HEAD);
-		if (head != null && head.IsSymbolic()) {
-			return Repository.ShortenRefName(head.GetLeaf().GetName());
+		if (head != null && head.IsSymbolic) {
+			return global::NGit.Repository.ShortenRefName(head.Leaf.Name);
 		}
 		return null;
 	}
@@ -87,10 +86,10 @@ public class SubmoduleSyncCommand : GitCommand<Map<string, string>> {
 					if (remoteUrl == null) {
 						continue;
 					}
-					string path = generator.GetPath();
+					string path = generator.Path;
 					config.SetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, path, ConfigConstants.CONFIG_KEY_URL, remoteUrl);
 					synced.Put(path, remoteUrl);
-					using (Repository subRepo = generator.GetRepository())
+					using (global::NGit.Repository subRepo = generator.Repository)
 					{
 						if (subRepo == null) {
 							continue;

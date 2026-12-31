@@ -66,7 +66,7 @@ public abstract class AbstractRevQueue : Generator {
 	 *            flag that controls admission to the queue.
 	 */
 	public void AddParents(RevCommit c, RevFlag queueControl) {
-		RevCommit[] pList = c.GetParents();
+		RevCommit[] pList = c.Parents;
 		if (pList == null) {
 			return;
 		}

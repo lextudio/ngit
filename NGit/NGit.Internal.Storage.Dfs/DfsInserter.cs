@@ -71,7 +71,7 @@ public class DfsInserter : ObjectInserter {
 	 */
 	protected internal DfsInserter(DfsObjDatabase db) {
 		this.db = db;
-		this.minBytesForObjectSizeIndex = db.GetRepository().GetConfig().GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_MIN_BYTES_OBJ_SIZE_INDEX, -1);
+		this.minBytesForObjectSizeIndex = db.Repository.GetConfig().GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_MIN_BYTES_OBJ_SIZE_INDEX, -1);
 	}
 
 	internal virtual void SetCompressionLevel(int compression) {
@@ -140,7 +140,7 @@ public class DfsInserter : ObjectInserter {
 		if (len <= buf.Length) {
 			return buf;
 		}
-		if (len < db.GetReaderOptions().GetStreamFileThreshold()) {
+		if (len < db.ReaderOptions.StreamFileThreshold) {
 			try {
 				return new byte[(int)len];
 			}
@@ -160,7 +160,7 @@ public class DfsInserter : ObjectInserter {
 		}
 		byte[] packHash = packOut.WritePackFooter();
 		packDsc.AddFileExt(PackExt.PACK);
-		packDsc.SetFileSize(PackExt.PACK, packOut.GetCount());
+		packDsc.SetFileSize(PackExt.PACK, packOut.Count);
 		packOut.Close();
 		packOut = null;
 		SortObjectsById();
@@ -219,7 +219,7 @@ public class DfsInserter : ObjectInserter {
 		if (packOut == null) {
 			BeginPack();
 		}
-		long offset = packOut.GetCount();
+		long offset = packOut.Count;
 		packOut.BeginObject(type, len);
 		return offset;
 	}
@@ -227,9 +227,9 @@ public class DfsInserter : ObjectInserter {
 	private ObjectId EndObject(ObjectId id, long offset, long inflatedSize, int type) {
 		PackedObjectInfo obj = new PackedObjectInfo(id);
 		obj.SetType(type);
-		obj.SetOffset(offset);
-		obj.SetCRC((int)packOut.crc32.GetValue());
-		obj.SetFullSize(inflatedSize);
+		obj.Offset = offset;
+		obj.CRC = (int)packOut.crc32.GetValue();
+		obj.FullSize = inflatedSize;
 		objectList.Add(obj);
 		objectMap.AddIfAbsent<PackedObjectInfo>(obj);
 		return id;
@@ -287,7 +287,7 @@ public class DfsInserter : ObjectInserter {
 			}
 			pack.AddFileExt(PackExt.INDEX);
 			pack.SetBlockSize(PackExt.INDEX, os.BlockSize());
-			pack.SetFileSize(PackExt.INDEX, cnt.GetCount());
+			pack.SetFileSize(PackExt.INDEX, cnt.Count);
 		}
 		return packIndex;
 	}
@@ -306,7 +306,7 @@ public class DfsInserter : ObjectInserter {
 			PackObjectSizeIndexWriter.CreateWriter(os, minBytesForObjectSizeIndex).Write(packedObjs);
 			pack.AddFileExt(PackExt.OBJECT_SIZE_INDEX);
 			pack.SetBlockSize(PackExt.OBJECT_SIZE_INDEX, os.BlockSize());
-			pack.SetFileSize(PackExt.OBJECT_SIZE_INDEX, cnt.GetCount());
+			pack.SetFileSize(PackExt.OBJECT_SIZE_INDEX, cnt.Count);
 		}
 	}
 
@@ -343,18 +343,16 @@ public class DfsInserter : ObjectInserter {
 			compress = new DeflaterOutputStream(this, deflater, 8192);
 			int size = @out.BlockSize();
 			if (size <= 0) {
-				size = outer_.cache.GetBlockSize();
+				size = outer_.cache.BlockSize;
 			}
-			else if (size < outer_.cache.GetBlockSize()) {
-				size = (outer_.cache.GetBlockSize() / size) * size;
+			else if (size < outer_.cache.BlockSize) {
+				size = (outer_.cache.BlockSize / size) * size;
 			}
 			blockSize = size;
 			currBuf = new byte[blockSize];
 		}
 
-		internal virtual long GetCount() {
-			return currPos + currPtr;
-		}
+		internal virtual long Count => currPos + currPtr;
 
 		internal virtual void BeginObject(int objectType, long length) {
 			crc32.Reset();
@@ -549,7 +547,7 @@ public class DfsInserter : ObjectInserter {
 				return ctx.Open(objectId, typeHint);
 			}
 			byte[] buf = outer_.Buffer();
-			int cnt = outer_.packOut.Read(obj.GetOffset(), buf, 0, 20);
+			int cnt = outer_.packOut.Read(obj.Offset, buf, 0, 20);
 			if (cnt <= 0) {
 				throw new System.IO.EndOfStreamException(JGitText.Get().unexpectedEofInPack);
 			}
@@ -572,8 +570,8 @@ public class DfsInserter : ObjectInserter {
 				sz += ((long)(c & 0x7f)) << shift;
 				shift += 7;
 			}
-			long zpos = obj.GetOffset() + ptr;
-			if (sz < ctx.GetStreamFileThreshold()) {
+			long zpos = obj.Offset + ptr;
+			if (sz < ctx.StreamFileThreshold) {
 				byte[] data = Inflate(obj, zpos, (int)sz);
 				if (data != null) {
 					return new ObjectLoader.SmallObject(type, data);
@@ -587,7 +585,7 @@ public class DfsInserter : ObjectInserter {
 				return outer_.packOut.Inflate(ctx, zpos, sz);
 			}
 			catch (DataFormatException dfe) {
-				throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(obj.GetOffset()), outer_.packDsc.GetFileName(PackExt.PACK)), dfe);
+				throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(obj.Offset), outer_.packDsc.GetFileName(PackExt.PACK)), dfe);
 			}
 		}
 
@@ -595,13 +593,9 @@ public class DfsInserter : ObjectInserter {
 			return (outer_.objectMap != null && outer_.objectMap.Contains(objectId)) || ctx.Has(objectId);
 		}
 
-		public override Set<ObjectId> GetShallowCommits() {
-			return ctx.GetShallowCommits();
-		}
+		public override Set<ObjectId> ShallowCommits => ctx.ShallowCommits;
 
-		public override ObjectInserter GetCreatedFromInserter() {
-			return this.outer_;
-		}
+		public override ObjectInserter CreatedFromInserter => this.outer_;
 
 		public override void Close() {
 			ctx.Close();
@@ -672,20 +666,16 @@ public class DfsInserter : ObjectInserter {
 			return new Filter_1(this, ctx, type, size, new BufferedInputStream(new InflaterInputStream(new DfsInserter.ReadBackStream(this.outer_, pos), inf, bufsz), bufsz));
 		}
 
-		public override int GetType() {
-			return type;
-		}
+		public override int Type => type;
 
-		public override long GetSize() {
-			return size;
-		}
+		public override long Size => size;
 
-		public override bool IsLarge() {
-			return true;
-		}
+		public override bool IsLarge => true;
 
-		public override byte[] GetCachedBytes() {
-			throw new LargeObjectException.ExceedsLimit(outer_.db.GetReaderOptions().GetStreamFileThreshold(), size);
+		public override byte[] CachedBytes {
+			get {
+				throw new LargeObjectException.ExceedsLimit(outer_.db.ReaderOptions.StreamFileThreshold, size);
+			}
 		}
 
 		internal readonly DfsInserter outer_;

@@ -25,7 +25,7 @@ public interface WindowCacheStats {
 	 * @since 5.1.13
 	 */
 	public static WindowCacheStats GetStats() {
-		return WindowCache.GetInstance().GetStats();
+		return WindowCache.GetInstance().Stats;
 	}
 
 	/*
@@ -33,7 +33,7 @@ public interface WindowCacheStats {
 	 *
 	 * @return number of cache hits
 	 */
-	long GetHitCount();
+	long HitCount { get; }
 
 	/*
 	 * Ratio of cache requests which were hits defined as
@@ -42,9 +42,11 @@ public interface WindowCacheStats {
 	 *
 	 * @return the ratio of cache requests which were hits
 	 */
-	double GetHitRatio() {
-		long requestCount = GetRequestCount();
-		return (requestCount == 0) ? 1.0 : (double)GetHitCount() / requestCount;
+	double HitRatio {
+		get {
+			long requestCount = RequestCount;
+			return (requestCount == 0) ? 1.0 : (double)HitCount / requestCount;
+		}
 	}
 
 	/*
@@ -52,7 +54,7 @@ public interface WindowCacheStats {
 	 *
 	 * @return number of cash misses
 	 */
-	long GetMissCount();
+	long MissCount { get; }
 
 	/*
 	 * Ratio of cache requests which were misses defined as
@@ -63,9 +65,11 @@ public interface WindowCacheStats {
 	 *
 	 * @return the ratio of cache requests which were misses
 	 */
-	double GetMissRatio() {
-		long requestCount = GetRequestCount();
-		return (requestCount == 0) ? 0.0 : (double)GetMissCount() / requestCount;
+	double MissRatio {
+		get {
+			long requestCount = RequestCount;
+			return (requestCount == 0) ? 0.0 : (double)MissCount / requestCount;
+		}
 	}
 
 	/*
@@ -73,14 +77,14 @@ public interface WindowCacheStats {
 	 *
 	 * @return number of successful loads
 	 */
-	long GetLoadSuccessCount();
+	long LoadSuccessCount { get; }
 
 	/*
 	 * Number of failed loads
 	 *
 	 * @return number of failed loads
 	 */
-	long GetLoadFailureCount();
+	long LoadFailureCount { get; }
 
 	/*
 	 * Ratio of cache load attempts which threw exceptions. This is defined as
@@ -89,10 +93,12 @@ public interface WindowCacheStats {
 	 *
 	 * @return the ratio of cache loading attempts which threw exceptions
 	 */
-	double GetLoadFailureRatio() {
-		long loadFailureCount = GetLoadFailureCount();
-		long totalLoadCount = GetLoadSuccessCount() + loadFailureCount;
-		return (totalLoadCount == 0) ? 0.0 : (double)loadFailureCount / totalLoadCount;
+	double LoadFailureRatio {
+		get {
+			long loadFailureCount = LoadFailureCount;
+			long totalLoadCount = LoadSuccessCount + loadFailureCount;
+			return (totalLoadCount == 0) ? 0.0 : (double)loadFailureCount / totalLoadCount;
+		}
 	}
 
 	/*
@@ -102,16 +108,14 @@ public interface WindowCacheStats {
 	 *
 	 * @return the {@code loadSuccessCount + loadFailureCount}
 	 */
-	long GetLoadCount() {
-		return GetLoadSuccessCount() + GetLoadFailureCount();
-	}
+	long LoadCount => LoadSuccessCount + LoadFailureCount;
 
 	/*
 	 * Number of cache evictions
 	 *
 	 * @return number of evictions
 	 */
-	long GetEvictionCount();
+	long EvictionCount { get; }
 
 	/*
 	 * Ratio of cache evictions. This is defined as
@@ -120,10 +124,12 @@ public interface WindowCacheStats {
 	 *
 	 * @return the ratio of cache loading attempts which threw exceptions
 	 */
-	double GetEvictionRatio() {
-		long evictionCount = GetEvictionCount();
-		long requestCount = GetRequestCount();
-		return (requestCount == 0) ? 0.0 : (double)evictionCount / requestCount;
+	double EvictionRatio {
+		get {
+			long evictionCount = EvictionCount;
+			long requestCount = RequestCount;
+			return (requestCount == 0) ? 0.0 : (double)evictionCount / requestCount;
+		}
 	}
 
 	/*
@@ -132,9 +138,7 @@ public interface WindowCacheStats {
 	 *
 	 * @return the {@code hitCount + missCount}
 	 */
-	long GetRequestCount() {
-		return GetHitCount() + GetMissCount();
-	}
+	long RequestCount => HitCount + MissCount;
 
 	/*
 	 * Average time in nanoseconds for loading new values. This is
@@ -142,9 +146,11 @@ public interface WindowCacheStats {
 	 *
 	 * @return the average time spent loading new values
 	 */
-	double GetAverageLoadTime() {
-		long totalLoadCount = GetLoadSuccessCount() + GetLoadFailureCount();
-		return (totalLoadCount == 0) ? 0.0 : (double)GetTotalLoadTime() / totalLoadCount;
+	double AverageLoadTime {
+		get {
+			long totalLoadCount = LoadSuccessCount + LoadFailureCount;
+			return (totalLoadCount == 0) ? 0.0 : (double)TotalLoadTime / totalLoadCount;
+		}
 	}
 
 	/*
@@ -153,21 +159,21 @@ public interface WindowCacheStats {
 	 * @return the total number of nanoseconds the cache has spent loading new
 	 *         values
 	 */
-	long GetTotalLoadTime();
+	long TotalLoadTime { get; }
 
 	/*
 	 * Number of pack files kept open by the cache
 	 *
 	 * @return number of files kept open by cache
 	 */
-	long GetOpenFileCount();
+	long OpenFileCount { get; }
 
 	/*
 	 * Number of bytes cached
 	 *
 	 * @return number of bytes cached
 	 */
-	long GetOpenByteCount();
+	long OpenByteCount { get; }
 
 	/*
 	 * Number of bytes cached per repository

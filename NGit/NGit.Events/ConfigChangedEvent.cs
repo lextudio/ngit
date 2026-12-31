@@ -15,9 +15,7 @@ using Sharpen;
  * Describes a change to one or more keys in the configuration.
  */
 public class ConfigChangedEvent : RepositoryEvent<ConfigChangedListener> {
-	public override System.Type GetListenerType() {
-		return typeof(ConfigChangedListener);
-	}
+	public override System.Type ListenerType => typeof(ConfigChangedListener);
 
 	public override void Dispatch(ConfigChangedListener listener) {
 		listener.OnConfigChanged(this);

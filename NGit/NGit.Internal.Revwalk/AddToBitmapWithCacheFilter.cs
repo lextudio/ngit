@@ -56,7 +56,7 @@ public class AddToBitmapWithCacheFilter : RevFilter {
 		if (bitmap.Contains(c)) {
 			// already included
 		}
-		else if ((visitedBitmap = bitmap.GetBitmapIndex().GetBitmap(c)) != null) {
+		else if ((visitedBitmap = bitmap.BitmapIndex.GetBitmap(c)) != null) {
 			bitmap.Or(visitedBitmap);
 		}
 		else if (cachedCommit.Equals(c)) {
@@ -66,7 +66,7 @@ public class AddToBitmapWithCacheFilter : RevFilter {
 			bitmap.AddObject(c, Constants.OBJ_COMMIT);
 			return true;
 		}
-		foreach (RevCommit p in c.GetParents()) {
+		foreach (RevCommit p in c.Parents) {
 			p.Add(RevFlag.SEEN);
 		}
 		return false;
