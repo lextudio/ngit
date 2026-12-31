@@ -26,12 +26,12 @@ public class RemoteSetUrlCommand : GitCommand<RemoteConfig> {
 	/// <summary>The available URI types for the remote.</summary>
 	public class UriType : Sharpen.Enum {
 		/// <summary>Fetch URL for the remote.</summary>
-		public static readonly UriType FETCH = (UriType)new UriType().Init("FETCH", 0);
+		[Sharpen.JavaName("FETCH")] public static readonly UriType Fetch = (UriType)new UriType().Init("FETCH", 0);
 
 		/// <summary>Push URL for the remote.</summary>
-		public static readonly UriType PUSH = (UriType)new UriType().Init("PUSH", 1);
+		[Sharpen.JavaName("PUSH")] public static readonly UriType Push = (UriType)new UriType().Init("PUSH", 1);
 
-		private static readonly UriType[] values_ = { FETCH, PUSH };
+		private static readonly UriType[] values_ = { Fetch, Push };
 
 		public static UriType[] Values() {
 			return (UriType[])values_.Clone();
@@ -86,7 +86,7 @@ public class RemoteSetUrlCommand : GitCommand<RemoteConfig> {
 		try {
 			StoredConfig config = repo.GetConfig();
 			RemoteConfig remote = new RemoteConfig(config, remoteName);
-			if (type == RemoteSetUrlCommand.UriType.PUSH) {
+			if (type == RemoteSetUrlCommand.UriType.Push) {
 				List<URIish> uris = remote.PushURIs;
 				if (uris.Size() > 1) {
 					throw new JGitInternalException("remote.newtest.pushurl has multiple values");

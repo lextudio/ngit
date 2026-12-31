@@ -212,7 +212,7 @@ public abstract class ReftableDatabase {
 		@lock.Lock();
 		try {
 			Reftable table = Reader();
-			using (RefCursor rc = RefDatabase.ALL.Equals(prefix) ? table.AllRefs() : table.SeekRefsWithPrefix(prefix))
+			using (RefCursor rc = RefDatabase.All.Equals(prefix) ? table.AllRefs() : table.SeekRefsWithPrefix(prefix))
 			{
 				while (rc.Next()) {
 					Ref @ref = table.Resolve(rc.Ref);
@@ -249,7 +249,7 @@ public abstract class ReftableDatabase {
 			Reftable table = Reader();
 			Iterator<string> excludeIterator = excludes.Stream().Sorted().Collect<List<string>, object>(Collectors.ToList<string>()).Iterator();
 			string currentExclusion = excludeIterator.HasNext() ? excludeIterator.Next() : null;
-			using (RefCursor rc = RefDatabase.ALL.Equals(include) ? table.AllRefs() : table.SeekRefsWithPrefix(include))
+			using (RefCursor rc = RefDatabase.All.Equals(include) ? table.AllRefs() : table.SeekRefsWithPrefix(include))
 			{
 				while (rc.Next()) {
 					Ref @ref = table.Resolve(rc.Ref);

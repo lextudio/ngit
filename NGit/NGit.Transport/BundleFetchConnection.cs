@@ -75,7 +75,7 @@ internal class BundleFetchConnection : BaseFetchConnection {
 
 	private int ReadSignature() {
 		string rev = ReadLine(new byte[1024]);
-		if (TransportBundle.V2_BUNDLE_SIGNATURE.Equals(rev)) {
+		if (TransportBundle.V2BundleSignature.Equals(rev)) {
 			return 2;
 		}
 		throw new TransportException(transport.uri, JGitText.Get().notABundle);
@@ -100,7 +100,7 @@ internal class BundleFetchConnection : BaseFetchConnection {
 			}
 			string name = line.SubstringTo(41, line.Length);
 			ObjectId id_1 = ObjectId.FromString(line.SubstringTo(0, 40));
-			Ref prior = avail.Put(name, new ObjectIdRef.Unpeeled(Ref.Storage.NETWORK, name, id_1));
+			Ref prior = avail.Put(name, new ObjectIdRef.Unpeeled(Ref.Storage.Network, name, id_1));
 			if (prior != null) {
 				throw DuplicateAdvertisement(name);
 			}
@@ -149,7 +149,7 @@ internal class BundleFetchConnection : BaseFetchConnection {
 				parser.AllowThin = true;
 				parser.SetObjectChecker(transport.ObjectChecker);
 				parser.LockMessage = lockMessage;
-				packLock = parser.Parse(NullProgressMonitor.INSTANCE);
+				packLock = parser.Parse(NullProgressMonitor.Instance);
 				ins.Flush();
 			}
 		}

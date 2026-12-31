@@ -16,8 +16,8 @@ using Sharpen;
 using RefMap = NGit.Util.RefMap;
 
 /// <summary>
-/// Writes out refs to the <see cref="Constants.INFO_REFS"/> and
-/// <see cref="Constants.PACKED_REFS"/> files.
+/// Writes out refs to the <see cref="Constants.InfoRefs"/> and
+/// <see cref="Constants.PackedRefs"/> files.
 ///
 /// This class is abstract as the writing of the files must be handled by the
 /// caller. This is because it is used by transport classes as well.
@@ -35,9 +35,9 @@ public abstract class RefWriter : PackedRefsWriter {
 	/// the complete set of references. This should have been computed
 	///            by applying updates to the advertised refs already discovered.
 	/// </param>
-	public RefWriter(Collection<Ref> refs) : base(RefComparator.Sort(refs), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.SORTED)) {
+	public RefWriter(Collection<Ref> refs) : base(RefComparator.Sort(refs), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.Sorted)) {
 		if (ContainsAnyPeeledRef(this.refs)) {
-			this.traits.Add(PackedRefsTrait.PEELED);
+			this.traits.Add(PackedRefsTrait.Peeled);
 		}
 	}
 
@@ -46,9 +46,9 @@ public abstract class RefWriter : PackedRefsWriter {
 	/// the complete set of references. This should have been computed
 	///            by applying updates to the advertised refs already discovered.
 	/// </param>
-	public RefWriter(Map<string, Ref> refs) : base(refs is RefMap ? refs.Values() : RefComparator.Sort(refs.Values()), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.SORTED)) {
+	public RefWriter(Map<string, Ref> refs) : base(refs is RefMap ? refs.Values() : RefComparator.Sort(refs.Values()), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.Sorted)) {
 		if (ContainsAnyPeeledRef(this.refs)) {
-			this.traits.Add(PackedRefsTrait.PEELED);
+			this.traits.Add(PackedRefsTrait.Peeled);
 		}
 	}
 
@@ -57,9 +57,9 @@ public abstract class RefWriter : PackedRefsWriter {
 	/// the complete set of references. This should have been computed
 	///            by applying updates to the advertised refs already discovered.
 	/// </param>
-	public RefWriter(global::NGit.Util.RefList<Ref> refs) : base(refs.AsList(), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.SORTED)) {
+	public RefWriter(global::NGit.Util.RefList<Ref> refs) : base(refs.AsList(), EnumSet.Of<PackedRefsTrait>(PackedRefsTrait.Sorted)) {
 		if (ContainsAnyPeeledRef(this.refs)) {
-			this.traits.Add(PackedRefsTrait.PEELED);
+			this.traits.Add(PackedRefsTrait.Peeled);
 		}
 	}
 

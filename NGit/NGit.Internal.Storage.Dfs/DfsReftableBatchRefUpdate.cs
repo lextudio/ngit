@@ -26,7 +26,7 @@ using ReftableWriter = NGit.Internal.Storage.Reftable.ReftableWriter;
 /// <see cref="DfsReftableDatabase"/>.
 /// </summary>
 public class DfsReftableBatchRefUpdate : ReftableBatchRefUpdate {
-	private const int AVG_BYTES = 36;
+	[Sharpen.JavaName("AVG_BYTES")] private const int AvgBytes = 36;
 
 	private readonly DfsReftableDatabase refdb;
 
@@ -42,12 +42,12 @@ public class DfsReftableBatchRefUpdate : ReftableBatchRefUpdate {
 
 	protected internal override void ApplyUpdates(List<Ref> newRefs, List<ReceiveCommand> pending) {
 		Set<DfsPackDescription> prune = Collections.EmptySet<DfsPackDescription>();
-		DfsPackDescription pack = odb.NewPack(DfsObjDatabase.PackSource.INSERT);
-		using (DfsOutputStream @out = odb.WriteFile(pack, PackExt.REFTABLE))
+		DfsPackDescription pack = odb.NewPack(DfsObjDatabase.PackSource.Insert);
+		using (DfsOutputStream @out = odb.WriteFile(pack, PackExt.Reftable))
 		{
 			ReftableConfig cfg = DfsPackCompactor.ConfigureReftable(refdb.ReftableConfig, @out);
 			ReftableWriter.Stats stats;
-			if (refdb.CompactDuringCommit() && newRefs.Size() * AVG_BYTES <= cfg.RefBlockSize && CanCompactTopOfStack(cfg)) {
+			if (refdb.CompactDuringCommit() && newRefs.Size() * AvgBytes <= cfg.RefBlockSize && CanCompactTopOfStack(cfg)) {
 				ByteArrayOutputStream tmp = new ByteArrayOutputStream();
 				ReftableWriter rw = new ReftableWriter(cfg, tmp);
 				Write(rw, newRefs, pending);
@@ -61,7 +61,7 @@ public class DfsReftableBatchRefUpdate : ReftableBatchRefUpdate {
 				rw.Finish();
 				stats = rw.GetStats();
 			}
-			pack.AddFileExt(PackExt.REFTABLE);
+			pack.AddFileExt(PackExt.Reftable);
 			pack.SetReftableStats(stats);
 		}
 		odb.CommitPack(Collections.Singleton<DfsPackDescription>(pack), prune);
@@ -80,7 +80,7 @@ public class DfsReftableBatchRefUpdate : ReftableBatchRefUpdate {
 			int lastIdx = readers.Size() - 1;
 			DfsReftable last = stack.Files().Get(lastIdx);
 			DfsPackDescription desc = last.PackDescription;
-			if (desc.PackSource != DfsObjDatabase.PackSource.INSERT || !PackOnlyContainsReftable(desc)) {
+			if (desc.PackSource != DfsObjDatabase.PackSource.Insert || !PackOnlyContainsReftable(desc)) {
 				return false;
 			}
 			ReftableReader table = readers.Get(lastIdx);
@@ -126,7 +126,7 @@ public class DfsReftableBatchRefUpdate : ReftableBatchRefUpdate {
 
 	private bool PackOnlyContainsReftable(DfsPackDescription desc) {
 		foreach (PackExt ext in PackExt.Values()) {
-			if (ext != PackExt.REFTABLE && desc.HasFileExt(ext)) {
+			if (ext != PackExt.Reftable && desc.HasFileExt(ext)) {
 				return false;
 			}
 		}

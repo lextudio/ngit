@@ -47,9 +47,9 @@ public class DiffTools {
 
 	private DiffTools(Repository repo, StoredConfig config) {
 		this.repo = repo;
-		this.config = config.Get<DiffToolConfig>(DiffToolConfig.KEY);
+		this.config = config.Get<DiffToolConfig>(DiffToolConfig.Key);
 		this.gitDir = repo == null ? null : repo.Directory;
-		this.fs = repo == null ? FS.DETECTED : repo.FS;
+		this.fs = repo == null ? FS.Detected : repo.FS;
 		this.workTree = repo == null ? null : repo.WorkTree;
 		predefinedTools = SetupPredefinedTools();
 		userDefinedTools = SetupUserDefinedTools(predefinedTools);
@@ -96,8 +96,8 @@ public class DiffTools {
 			throw new ToolException(JGitText.Get().diffToolNotGivenError);
 		}
 		bool doPrompt;
-		if (prompt != BooleanTriState.UNSET) {
-			doPrompt = prompt == BooleanTriState.TRUE;
+		if (prompt != BooleanTriState.Unset) {
+			doPrompt = prompt == BooleanTriState.True;
 		}
 		else {
 			doPrompt = IsInteractive;
@@ -108,8 +108,8 @@ public class DiffTools {
 			}
 		}
 		bool trust;
-		if (trustExitCode != BooleanTriState.UNSET) {
-			trust = trustExitCode == BooleanTriState.TRUE;
+		if (trustExitCode != BooleanTriState.Unset) {
+			trust = trustExitCode == BooleanTriState.True;
 		}
 		else {
 			trust = config.IsTrustExitCode;
@@ -190,7 +190,7 @@ public class DiffTools {
 	/// <returns>name of the difftool if set</returns>
 	/// <exception cref="ToolException">when the tool failed</exception>
 	public virtual Optional<string> GetExternalToolFromAttributes(string path) {
-		return ExternalToolUtils.GetExternalToolFromAttributes(repo, path, ExternalToolUtils.KEY_DIFF_TOOL);
+		return ExternalToolUtils.GetExternalToolFromAttributes(repo, path, ExternalToolUtils.KeyDiffTool);
 	}
 
 	/// <summary>Checks the availability of the predefined tools in the system.</summary>

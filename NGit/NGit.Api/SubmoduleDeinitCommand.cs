@@ -81,13 +81,13 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 					case 3 /* DIRTY */:
 						if (force) {
 							Deinit(path);
-							status = SubmoduleDeinitCommand.SubmoduleDeinitStatus.FORCED;
+							status = SubmoduleDeinitCommand.SubmoduleDeinitStatus.Forced;
 						}
 						break;
 					default:
 						throw new JGitInternalException(MessageFormat.Format(JGitText.Get().unexpectedSubmoduleStatus, status));
 					}
-					config.UnsetSection(ConfigConstants.CONFIG_SUBMODULE_SECTION, name);
+					config.UnsetSection(ConfigConstants.ConfigSubmoduleSection, name);
 					results.Add(new SubmoduleDeinitResult(path, status));
 				}
 			}
@@ -115,7 +115,7 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 		File[] ls = dir.ListFiles();
 		if (ls != null) {
 			foreach (File f in ls) {
-				FileUtils.Delete(f, FileUtils.RECURSIVE);
+				FileUtils.Delete(f, FileUtils.Recursive);
 			}
 		}
 	}
@@ -145,12 +145,12 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 			submoduleHead = w.Head;
 			if (submoduleHead == null) {
 				// The submodule is not checked out.
-				return SubmoduleDeinitCommand.SubmoduleDeinitStatus.ALREADY_DEINITIALIZED;
+				return SubmoduleDeinitCommand.SubmoduleDeinitStatus.AlreadyDeinitialized;
 			}
 			if (!submoduleHead.Equals(w.ObjectId)) {
 				// The submodule's current HEAD doesn't match the value in the
 				// outer repo's HEAD.
-				return SubmoduleDeinitCommand.SubmoduleDeinitStatus.DIRTY;
+				return SubmoduleDeinitCommand.SubmoduleDeinitStatus.Dirty;
 			}
 		}
 		using (SubmoduleWalk w = SubmoduleWalk.ForIndex(repo))
@@ -158,17 +158,17 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 			if (!w.Next()) {
 				// The submodule does not exist in the index (shouldn't happen
 				// since we check this earlier)
-				return SubmoduleDeinitCommand.SubmoduleDeinitStatus.DIRTY;
+				return SubmoduleDeinitCommand.SubmoduleDeinitStatus.Dirty;
 			}
 			if (!submoduleHead.Equals(w.ObjectId)) {
 				// The submodule's current HEAD doesn't match the value in the
 				// outer repo's index.
-				return SubmoduleDeinitCommand.SubmoduleDeinitStatus.DIRTY;
+				return SubmoduleDeinitCommand.SubmoduleDeinitStatus.Dirty;
 			}
 			using (global::NGit.Repository submoduleRepo = w.Repository)
 			{
 				Status status = Git.Wrap(submoduleRepo).Status().Call();
-				return status.IsClean ? SubmoduleDeinitCommand.SubmoduleDeinitStatus.SUCCESS : SubmoduleDeinitCommand.SubmoduleDeinitStatus.DIRTY;
+				return status.IsClean ? SubmoduleDeinitCommand.SubmoduleDeinitStatus.Success : SubmoduleDeinitCommand.SubmoduleDeinitStatus.Dirty;
 			}
 		}
 	}
@@ -224,18 +224,18 @@ public class SubmoduleDeinitCommand : GitCommand<Collection<SubmoduleDeinitResul
 	/// <summary>The effect of a submodule deinit command for a given path</summary>
 	public class SubmoduleDeinitStatus : Sharpen.Enum {
 		/// <summary>The submodule was not initialized in the first place</summary>
-		public static readonly SubmoduleDeinitStatus ALREADY_DEINITIALIZED = (SubmoduleDeinitStatus)new SubmoduleDeinitStatus().Init("ALREADY_DEINITIALIZED", 0);
+		[Sharpen.JavaName("ALREADY_DEINITIALIZED")] public static readonly SubmoduleDeinitStatus AlreadyDeinitialized = (SubmoduleDeinitStatus)new SubmoduleDeinitStatus().Init("ALREADY_DEINITIALIZED", 0);
 
 		/// <summary>The submodule was deinitialized</summary>
-		public static readonly SubmoduleDeinitStatus SUCCESS = (SubmoduleDeinitStatus)new SubmoduleDeinitStatus().Init("SUCCESS", 1);
+		[Sharpen.JavaName("SUCCESS")] public static readonly SubmoduleDeinitStatus Success = (SubmoduleDeinitStatus)new SubmoduleDeinitStatus().Init("SUCCESS", 1);
 
 		/// <summary>The submodule had local changes, but was deinitialized successfully</summary>
-		public static readonly SubmoduleDeinitStatus FORCED = (SubmoduleDeinitStatus)new SubmoduleDeinitStatus().Init("FORCED", 2);
+		[Sharpen.JavaName("FORCED")] public static readonly SubmoduleDeinitStatus Forced = (SubmoduleDeinitStatus)new SubmoduleDeinitStatus().Init("FORCED", 2);
 
 		/// <summary>The submodule had local changes and force was false</summary>
-		public static readonly SubmoduleDeinitStatus DIRTY = (SubmoduleDeinitStatus)new SubmoduleDeinitStatus().Init("DIRTY", 3);
+		[Sharpen.JavaName("DIRTY")] public static readonly SubmoduleDeinitStatus Dirty = (SubmoduleDeinitStatus)new SubmoduleDeinitStatus().Init("DIRTY", 3);
 
-		private static readonly SubmoduleDeinitStatus[] values_ = { ALREADY_DEINITIALIZED, SUCCESS, FORCED, DIRTY };
+		private static readonly SubmoduleDeinitStatus[] values_ = { AlreadyDeinitialized, Success, Forced, Dirty };
 
 		public static SubmoduleDeinitStatus[] Values() {
 			return (SubmoduleDeinitStatus[])values_.Clone();

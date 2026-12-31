@@ -19,7 +19,7 @@ public class PatchIdDiffFormatter : DiffFormatter {
 	private readonly MessageDigest digest;
 
 	/// <summary>Initialize a formatter to compute a patch id.</summary>
-	public PatchIdDiffFormatter() : base(new DigestOutputStream(NullOutputStream.INSTANCE, Constants.NewMessageDigest())) {
+	public PatchIdDiffFormatter() : base(new DigestOutputStream(NullOutputStream.Instance, Constants.NewMessageDigest())) {
 		digest = ((DigestOutputStream)OutputStream).GetMessageDigest();
 	}
 

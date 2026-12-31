@@ -21,7 +21,7 @@ using RevWalk = NGit.Revwalk.RevWalk;
 /// <summary>List object notes.</summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-notes.html"/>
 public class ListNotesCommand : GitCommand<List<Note>> {
-	private string notesRef = Constants.R_NOTES_COMMITS;
+	private string notesRef = Constants.RNotesCommits;
 
 	/// <summary>Constructor for ListNotesCommand.</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
@@ -57,11 +57,11 @@ public class ListNotesCommand : GitCommand<List<Note>> {
 	/// <param name="notesRef">
 	/// the name of the <c>Ref</c> to read notes from. Note, the
 	///            default value of
-	///            <see cref="Constants.R_NOTES_COMMITS"/> will be
+	///            <see cref="Constants.RNotesCommits"/> will be
 	///            used if nothing is set
 	/// </param>
 	/// <returns><c>this</c></returns>
-	/// <seealso cref="Constants.R_NOTES_COMMITS"/>
+	/// <seealso cref="Constants.RNotesCommits"/>
 	public virtual ListNotesCommand SetNotesRef(string notesRef) {
 		CheckCallable();
 		this.notesRef = notesRef;

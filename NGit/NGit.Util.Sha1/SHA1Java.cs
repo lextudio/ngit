@@ -32,9 +32,9 @@ using SystemReader = NGit.Util.SystemReader;
 /// method if a potential collision was detected.</para>
 /// </remarks>
 internal class SHA1Java : SHA1 {
-	private static readonly Logger LOG;
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log;
 
-	private static readonly bool DETECT_COLLISIONS;
+	[Sharpen.JavaName("DETECT_COLLISIONS")] private static readonly bool DetectCollisions;
 
 	private readonly SHA1Java.State h = new SHA1Java.State();
 
@@ -46,7 +46,7 @@ internal class SHA1Java : SHA1 {
 	/// <summary>Total number of bytes in the message.</summary>
 	private long length;
 
-	private bool detectCollision = DETECT_COLLISIONS;
+	private bool detectCollision = DetectCollisions;
 
 	private bool foundCollision;
 
@@ -131,7 +131,7 @@ internal class SHA1Java : SHA1 {
 		Compress();
 		while (ubcDvMask != 0) {
 			int b = Integer.NumberOfTrailingZeros(Integer.LowestOneBit(ubcDvMask));
-			UbcCheck.DvInfo dv = UbcCheck.DV[b];
+			UbcCheck.DvInfo dv = UbcCheck.Dv[b];
 			for (int i = 0; i < 80; i++) {
 				w2[i] = w[i] ^ dv.dm[i];
 			}
@@ -754,7 +754,7 @@ internal class SHA1Java : SHA1 {
 		Compress(buffer, 0);
 		if (foundCollision) {
 			ObjectId id = h.ToObjectId();
-			LOG.Warn(MessageFormat.Format(JGitText.Get().sha1CollisionDetected, id.Name()));
+			Log.Warn(MessageFormat.Format(JGitText.Get().sha1CollisionDetected, id.Name()));
 			throw new Sha1CollisionException(id);
 		}
 	}
@@ -843,12 +843,12 @@ internal class SHA1Java : SHA1 {
 	}
 
 	static SHA1Java() {
-		LOG = LoggerFactory.GetLogger(typeof(SHA1Java));
+		Log = LoggerFactory.GetLogger(typeof(SHA1Java));
 		{
 			SystemReader sr = SystemReader.GetInstance();
 			string v = sr.GetProperty("org.eclipse.jgit.util.sha1.detectCollision");
 			//$NON-NLS-1$
-			DETECT_COLLISIONS = v != null ? Boolean.ParseBoolean(v) : true;
+			DetectCollisions = v != null ? Boolean.ParseBoolean(v) : true;
 		}
 	}
 }

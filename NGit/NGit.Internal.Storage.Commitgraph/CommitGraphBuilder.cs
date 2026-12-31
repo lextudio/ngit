@@ -32,7 +32,7 @@ internal class CommitGraphBuilder {
 	/// <summary>Create builder</summary>
 	/// <returns>A builder of <see cref="CommitGraph"/>.</returns>
 	internal static CommitGraphBuilder Builder() {
-		return new CommitGraphBuilder(Constants.OBJECT_ID_LENGTH);
+		return new CommitGraphBuilder(Constants.ObjectIdLength);
 	}
 
 	private CommitGraphBuilder(int hashLength) {
@@ -40,45 +40,45 @@ internal class CommitGraphBuilder {
 	}
 
 	internal virtual CommitGraphBuilder AddOidFanout(byte[] buffer) {
-		AssertChunkNotSeenYet(oidFanout, CommitGraphConstants.CHUNK_ID_OID_FANOUT);
+		AssertChunkNotSeenYet(oidFanout, CommitGraphConstants.ChunkIdOidFanout);
 		oidFanout = buffer;
 		return this;
 	}
 
 	internal virtual CommitGraphBuilder AddOidLookUp(byte[] buffer) {
-		AssertChunkNotSeenYet(oidLookup, CommitGraphConstants.CHUNK_ID_OID_LOOKUP);
+		AssertChunkNotSeenYet(oidLookup, CommitGraphConstants.ChunkIdOidLookup);
 		oidLookup = buffer;
 		return this;
 	}
 
 	internal virtual CommitGraphBuilder AddCommitData(byte[] buffer) {
-		AssertChunkNotSeenYet(commitData, CommitGraphConstants.CHUNK_ID_COMMIT_DATA);
+		AssertChunkNotSeenYet(commitData, CommitGraphConstants.ChunkIdCommitData);
 		commitData = buffer;
 		return this;
 	}
 
 	internal virtual CommitGraphBuilder AddExtraList(byte[] buffer) {
-		AssertChunkNotSeenYet(extraList, CommitGraphConstants.CHUNK_ID_EXTRA_EDGE_LIST);
+		AssertChunkNotSeenYet(extraList, CommitGraphConstants.ChunkIdExtraEdgeList);
 		extraList = buffer;
 		return this;
 	}
 
 	internal virtual CommitGraphBuilder AddBloomFilterIndex(byte[] buffer) {
-		AssertChunkNotSeenYet(bloomFilterIndex, CommitGraphConstants.CHUNK_ID_BLOOM_FILTER_INDEX);
+		AssertChunkNotSeenYet(bloomFilterIndex, CommitGraphConstants.ChunkIdBloomFilterIndex);
 		bloomFilterIndex = buffer;
 		return this;
 	}
 
 	internal virtual CommitGraphBuilder AddBloomFilterData(byte[] buffer) {
-		AssertChunkNotSeenYet(bloomFilterData, CommitGraphConstants.CHUNK_ID_BLOOM_FILTER_DATA);
+		AssertChunkNotSeenYet(bloomFilterData, CommitGraphConstants.ChunkIdBloomFilterData);
 		bloomFilterData = buffer;
 		return this;
 	}
 
 	internal virtual CommitGraph Build() {
-		AssertChunkNotNull(oidFanout, CommitGraphConstants.CHUNK_ID_OID_FANOUT);
-		AssertChunkNotNull(oidLookup, CommitGraphConstants.CHUNK_ID_OID_LOOKUP);
-		AssertChunkNotNull(commitData, CommitGraphConstants.CHUNK_ID_COMMIT_DATA);
+		AssertChunkNotNull(oidFanout, CommitGraphConstants.ChunkIdOidFanout);
+		AssertChunkNotNull(oidLookup, CommitGraphConstants.ChunkIdOidLookup);
+		AssertChunkNotNull(commitData, CommitGraphConstants.ChunkIdCommitData);
 		GraphObjectIndex index = new GraphObjectIndex(hashLength, oidFanout, oidLookup);
 		GraphCommitData commitDataChunk = new GraphCommitData(hashLength, commitData, extraList);
 		GraphChangedPathFilterData cpfData = new GraphChangedPathFilterData(bloomFilterIndex, bloomFilterData);

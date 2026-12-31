@@ -107,7 +107,7 @@ public class RevCommitList<E> : RevObjectList<E> where E : RevCommit {
 				index -= i << s.shift;
 				s = (RevObjectList.Block)s.contents[i];
 			}
-			while (rangeBegin++ < rangeEnd && index < RevObjectList.BLOCK_SIZE) {
+			while (rangeBegin++ < rangeEnd && index < RevObjectList.BlockSize) {
 				RevCommit c = (RevCommit)s.contents[index++];
 				if (matching.Include(w, c)) {
 					c.Add(flag);
@@ -152,7 +152,7 @@ public class RevCommitList<E> : RevObjectList<E> where E : RevCommit {
 	/// </remarks>
 	public virtual void ClearFlag(RevFlag flag, int rangeBegin, int rangeEnd) {
 		try {
-			ApplyFlag(RevFilter.NONE, flag, rangeBegin, rangeEnd);
+			ApplyFlag(RevFilter.None, flag, rangeBegin, rangeEnd);
 		}
 		catch (System.IO.IOException e) {
 			// Never happen. The filter we use does not throw any
@@ -179,7 +179,7 @@ public class RevCommitList<E> : RevObjectList<E> where E : RevCommit {
 				index -= i << s.shift;
 				s = (RevObjectList.Block)s.contents[i];
 			}
-			while (begin++ < Size() && index < RevObjectList.BLOCK_SIZE) {
+			while (begin++ < Size() && index < RevObjectList.BlockSize) {
 				RevCommit c = (RevCommit)s.contents[index++];
 				if (c.Has(flag)) {
 					return begin;
@@ -263,8 +263,8 @@ public class RevCommitList<E> : RevObjectList<E> where E : RevCommit {
 		while (size <= highMark) {
 			int index = size;
 			RevObjectList.Block s = contents;
-			while (index >> s.shift >= RevObjectList.BLOCK_SIZE) {
-				s = new RevObjectList.Block(s.shift + RevObjectList.BLOCK_SHIFT);
+			while (index >> s.shift >= RevObjectList.BlockSize) {
+				s = new RevObjectList.Block(s.shift + RevObjectList.BlockShift);
 				s.contents[0] = contents;
 				contents = s;
 			}
@@ -272,12 +272,12 @@ public class RevCommitList<E> : RevObjectList<E> where E : RevCommit {
 				int i = index >> s.shift;
 				index -= i << s.shift;
 				if (s.contents[i] == null) {
-					s.contents[i] = new RevObjectList.Block(s.shift - RevObjectList.BLOCK_SHIFT);
+					s.contents[i] = new RevObjectList.Block(s.shift - RevObjectList.BlockShift);
 				}
 				s = (RevObjectList.Block)s.contents[i];
 			}
 			object[] dst = s.contents;
-			while (size <= highMark && index < RevObjectList.BLOCK_SIZE) {
+			while (size <= highMark && index < RevObjectList.BlockSize) {
 				c = walker.Next();
 				if (c == null) {
 					walker = null;
@@ -322,8 +322,8 @@ public class RevCommitList<E> : RevObjectList<E> where E : RevCommit {
 		while ((highMark == 0 || size <= highMark) && !c.Equals(commitToLoad)) {
 			int index = size;
 			RevObjectList.Block s = contents;
-			while (index >> s.shift >= RevObjectList.BLOCK_SIZE) {
-				s = new RevObjectList.Block(s.shift + RevObjectList.BLOCK_SHIFT);
+			while (index >> s.shift >= RevObjectList.BlockSize) {
+				s = new RevObjectList.Block(s.shift + RevObjectList.BlockShift);
 				s.contents[0] = contents;
 				contents = s;
 			}
@@ -331,12 +331,12 @@ public class RevCommitList<E> : RevObjectList<E> where E : RevCommit {
 				int i = index >> s.shift;
 				index -= i << s.shift;
 				if (s.contents[i] == null) {
-					s.contents[i] = new RevObjectList.Block(s.shift - RevObjectList.BLOCK_SHIFT);
+					s.contents[i] = new RevObjectList.Block(s.shift - RevObjectList.BlockShift);
 				}
 				s = (RevObjectList.Block)s.contents[i];
 			}
 			object[] dst = s.contents;
-			while ((highMark == 0 || size <= highMark) && index < RevObjectList.BLOCK_SIZE && !c.Equals(commitToLoad)) {
+			while ((highMark == 0 || size <= highMark) && index < RevObjectList.BlockSize && !c.Equals(commitToLoad)) {
 				c = walker.Next();
 				if (c == null) {
 					walker = null;

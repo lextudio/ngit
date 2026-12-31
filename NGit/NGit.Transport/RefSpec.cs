@@ -24,7 +24,7 @@ public class RefSpec {
 	/// Suffix for wildcard ref spec component, that indicate matching all refs
 	/// with specified prefix.
 	/// </summary>
-	public const string WILDCARD_SUFFIX = "/*";
+	[Sharpen.JavaName("WILDCARD_SUFFIX")] public const string WildcardSuffix = "/*";
 
 	//$NON-NLS-1$
 	/// <summary>Check whether provided string is a wildcard ref spec component.</summary>
@@ -55,7 +55,7 @@ public class RefSpec {
 		/// and PushCommand to create a one-to-one mapping between source and
 		/// destination refs.
 		/// </summary>
-		public static readonly WildcardMode REQUIRE_MATCH = (WildcardMode)new WildcardMode().Init("REQUIRE_MATCH", 0);
+		[Sharpen.JavaName("REQUIRE_MATCH")] public static readonly WildcardMode RequireMatch = (WildcardMode)new WildcardMode().Init("REQUIRE_MATCH", 0);
 
 		/// <summary>
 		/// Allow refspecs with an asterisk on only one side. This can create a
@@ -63,9 +63,9 @@ public class RefSpec {
 		/// expandFromSource and expandFromDestination are not usable in this
 		/// mode.
 		/// </summary>
-		public static readonly WildcardMode ALLOW_MISMATCH = (WildcardMode)new WildcardMode().Init("ALLOW_MISMATCH", 1);
+		[Sharpen.JavaName("ALLOW_MISMATCH")] public static readonly WildcardMode AllowMismatch = (WildcardMode)new WildcardMode().Init("ALLOW_MISMATCH", 1);
 
-		private static readonly WildcardMode[] values_ = { REQUIRE_MATCH, ALLOW_MISMATCH };
+		private static readonly WildcardMode[] values_ = { RequireMatch, AllowMismatch };
 
 		public static WildcardMode[] Values() {
 			return (WildcardMode[])values_.Clone();
@@ -94,10 +94,10 @@ public class RefSpec {
 		matching = false;
 		force = false;
 		wildcard = false;
-		srcName = Constants.HEAD;
+		srcName = Constants.Head;
 		dstName = null;
 		negative = false;
-		allowMismatchedWildcards = RefSpec.WildcardMode.REQUIRE_MATCH;
+		allowMismatchedWildcards = RefSpec.WildcardMode.RequireMatch;
 	}
 
 	/// <summary>Parse a ref specification for use during transport operations.</summary>
@@ -168,13 +168,13 @@ public class RefSpec {
 			if (s.IsEmpty()) {
 				matchPushSpec = true;
 				wildcard = true;
-				srcName = Constants.R_HEADS + '*';
+				srcName = Constants.RHeads + '*';
 				dstName = srcName;
 			}
 			else {
 				if (IsWildcard(s)) {
 					wildcard = true;
-					if (mode == RefSpec.WildcardMode.REQUIRE_MATCH) {
+					if (mode == RefSpec.WildcardMode.RequireMatch) {
 						throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidWildcards, spec));
 					}
 				}
@@ -190,7 +190,7 @@ public class RefSpec {
 			}
 			else if (IsWildcard(src) || IsWildcard(dst)) {
 				wildcard = true;
-				if (mode == RefSpec.WildcardMode.REQUIRE_MATCH) {
+				if (mode == RefSpec.WildcardMode.RequireMatch) {
 					throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidWildcards, spec));
 				}
 			}
@@ -199,7 +199,7 @@ public class RefSpec {
 		}
 		else {
 			if (IsWildcard(s)) {
-				if (mode == RefSpec.WildcardMode.REQUIRE_MATCH) {
+				if (mode == RefSpec.WildcardMode.RequireMatch) {
 					throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidWildcards, spec));
 				}
 				wildcard = true;
@@ -214,7 +214,7 @@ public class RefSpec {
 			if (!IsNullOrEmpty(srcName) && !IsNullOrEmpty(dstName)) {
 				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidRefSpec, spec));
 			}
-			if (wildcard && mode == RefSpec.WildcardMode.REQUIRE_MATCH) {
+			if (wildcard && mode == RefSpec.WildcardMode.RequireMatch) {
 				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidRefSpec, spec));
 			}
 		}
@@ -238,7 +238,7 @@ public class RefSpec {
 	/// <item><description><c>:refs/heads/master</c></description></item>
 	/// </list>
 	/// </remarks>
-	public RefSpec(string spec) : this(spec, spec.StartsWithOrdinal("^") ? RefSpec.WildcardMode.ALLOW_MISMATCH : RefSpec.WildcardMode.REQUIRE_MATCH) {
+	public RefSpec(string spec) : this(spec, spec.StartsWithOrdinal("^") ? RefSpec.WildcardMode.AllowMismatch : RefSpec.WildcardMode.RequireMatch) {
 		//$NON-NLS-1$
 	}
 
@@ -421,7 +421,7 @@ public class RefSpec {
 	/// otherwise expansion results may be unpredictable.
 	/// </remarks>
 	public virtual RefSpec ExpandFromSource(string r) {
-		if (allowMismatchedWildcards != RefSpec.WildcardMode.REQUIRE_MATCH) {
+		if (allowMismatchedWildcards != RefSpec.WildcardMode.RequireMatch) {
 			throw new System.InvalidOperationException(JGitText.Get().invalidExpandWildcard);
 		}
 		return IsWildcard() ? (new RefSpec(this)).ExpandFromSourceImp(r) : this;
@@ -481,7 +481,7 @@ public class RefSpec {
 	/// otherwise expansion results may be unpredictable.
 	/// </remarks>
 	public virtual RefSpec ExpandFromDestination(string r) {
-		if (allowMismatchedWildcards != RefSpec.WildcardMode.REQUIRE_MATCH) {
+		if (allowMismatchedWildcards != RefSpec.WildcardMode.RequireMatch) {
 			throw new System.InvalidOperationException(JGitText.Get().invalidExpandWildcard);
 		}
 		return IsWildcard() ? (new RefSpec(this)).ExpandFromDstImp(r) : this;

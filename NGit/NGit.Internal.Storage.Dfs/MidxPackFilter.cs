@@ -46,7 +46,7 @@ public class MidxPackFilter {
 	public static List<DfsPackDescription> SkipMidxs(List<DfsPackDescription> packs) {
 		// Covered packs appear also on their own in the list, so we can just
 		// take the midx out.
-		return packs.Stream().Filter(new PredicateLambda<DfsPackDescription>((desc) => !desc.HasFileExt(PackExt.MULTI_PACK_INDEX))).Collect<List<DfsPackDescription>, object>(Collectors.ToList<DfsPackDescription>());
+		return packs.Stream().Filter(new PredicateLambda<DfsPackDescription>((desc) => !desc.HasFileExt(PackExt.MultiPackIndex))).Collect<List<DfsPackDescription>, object>(Collectors.ToList<DfsPackDescription>());
 	}
 
 	/// <summary>Remove from the list any packs covered by midxs.</summary>
@@ -57,7 +57,7 @@ public class MidxPackFilter {
 	/// </returns>
 	/// <remarks>This verifies that all referenced packs by the midxs exist.</remarks>
 	public static List<DfsPackDescription> UseMidx(List<DfsPackDescription> packs) {
-		List<DfsPackDescription> midxs = packs.Stream().Filter(new PredicateLambda<DfsPackDescription>((desc) => desc.HasFileExt(PackExt.MULTI_PACK_INDEX))).Sorted(midxComparator).ToList();
+		List<DfsPackDescription> midxs = packs.Stream().Filter(new PredicateLambda<DfsPackDescription>((desc) => desc.HasFileExt(PackExt.MultiPackIndex))).Sorted(midxComparator).ToList();
 		if (midxs.IsEmpty()) {
 			return packs;
 		}
@@ -78,7 +78,7 @@ public class MidxPackFilter {
 		}
 		// Take the packs covered by the midxs and other midxs themselves out of
 		// the list
-		return packs.Stream().Filter(new PredicateLambda<DfsPackDescription>((p) => !coveredPacksAndMidxs.Contains(p))).Filter(new PredicateLambda<DfsPackDescription>((p) => !p.HasFileExt(PackExt.MULTI_PACK_INDEX) || bestMidxs.Contains(p))).Collect<ArrayList<DfsPackDescription>, object>(Collectors.ToCollection<DfsPackDescription, ArrayList<DfsPackDescription>>(new SupplierLambda<ArrayList<DfsPackDescription>>(() => new ArrayList<DfsPackDescription>())));
+		return packs.Stream().Filter(new PredicateLambda<DfsPackDescription>((p) => !coveredPacksAndMidxs.Contains(p))).Filter(new PredicateLambda<DfsPackDescription>((p) => !p.HasFileExt(PackExt.MultiPackIndex) || bestMidxs.Contains(p))).Collect<ArrayList<DfsPackDescription>, object>(Collectors.ToCollection<DfsPackDescription, ArrayList<DfsPackDescription>>(new SupplierLambda<ArrayList<DfsPackDescription>>(() => new ArrayList<DfsPackDescription>())));
 	}
 
 	private static bool IsValid(DfsPackDescription midx, Set<DfsPackDescription> packs) {

@@ -69,7 +69,7 @@ public class RefDirectoryUpdate : RefUpdate {
 	}
 
 	protected internal override RefUpdate.Result DoUpdate(RefUpdate.Result status) {
-		WriteConfig wc = database.Repository.GetConfig().Get<WriteConfig>(WriteConfig.KEY);
+		WriteConfig wc = database.Repository.GetConfig().Get<WriteConfig>(WriteConfig.Key);
 		@lock.SetFSync(wc.FSyncRefFiles);
 		@lock.SetNeedStatInformation(true);
 		@lock.Write(NewObjectId);
@@ -89,7 +89,7 @@ public class RefDirectoryUpdate : RefUpdate {
 			database.Log(IsForceRefLog, this, msg, shouldDeref);
 		}
 		if (!@lock.Commit()) {
-			return RefUpdate.Result.LOCK_FAILURE;
+			return RefUpdate.Result.LockFailure;
 		}
 		database.Stored(this, @lock.CommitSnapshot);
 		return status;
@@ -98,40 +98,40 @@ public class RefDirectoryUpdate : RefUpdate {
 	private string ToResultString(RefUpdate.Result status) {
 		switch (status.Ordinal()) {
 		case 4 /* FORCED */:
-			return ReflogEntry.PREFIX_FORCED_UPDATE;
+			return ReflogEntry.PrefixForcedUpdate;
 		case 5 /* FAST_FORWARD */:
-			return ReflogEntry.PREFIX_FAST_FORWARD;
+			return ReflogEntry.PrefixFastForward;
 		case 3 /* NEW */:
-			return ReflogEntry.PREFIX_CREATED;
+			return ReflogEntry.PrefixCreated;
 		default:
 			return null;
 		}
 	}
 
 	protected internal override RefUpdate.Result DoDelete(RefUpdate.Result status) {
-		if (Ref.GetStorage() != global::NGit.Ref.Storage.NEW) {
+		if (Ref.GetStorage() != global::NGit.Ref.Storage.New) {
 			database.Delete(this);
 		}
 		return status;
 	}
 
 	protected internal override RefUpdate.Result DoLink(string target) {
-		WriteConfig wc = database.Repository.GetConfig().Get<WriteConfig>(WriteConfig.KEY);
+		WriteConfig wc = database.Repository.GetConfig().Get<WriteConfig>(WriteConfig.Key);
 		@lock.SetFSync(wc.FSyncRefFiles);
 		@lock.SetNeedStatInformation(true);
-		@lock.Write(Constants.Encode(RefDirectory.SYMREF + target + '\n'));
+		@lock.Write(Constants.Encode(RefDirectory.Symref + target + '\n'));
 		string msg = RefLogMessage;
 		if (msg != null) {
 			database.Log(IsForceRefLog, this, msg, false);
 		}
 		if (!@lock.Commit()) {
-			return RefUpdate.Result.LOCK_FAILURE;
+			return RefUpdate.Result.LockFailure;
 		}
 		database.StoredSymbolicRef(this, @lock.CommitSnapshot, target);
-		if (Ref.GetStorage() == global::NGit.Ref.Storage.NEW) {
-			return RefUpdate.Result.NEW;
+		if (Ref.GetStorage() == global::NGit.Ref.Storage.New) {
+			return RefUpdate.Result.New;
 		}
-		return RefUpdate.Result.FORCED;
+		return RefUpdate.Result.Forced;
 	}
 
 	/// <summary>Do any actions needed immediately after a lock on the ref is acquired</summary>

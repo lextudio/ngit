@@ -17,7 +17,7 @@ using RevFilter = NGit.Revwalk.Filter.RevFilter;
 /// <remarks>
 /// <para>
 /// This generator is selected if the RevFilter is only
-/// <see cref="RevFilter.MERGE_BASE"/>.
+/// <see cref="RevFilter.MergeBase"/>.
 /// </para><para>
 /// To compute the merge base we assign a temporary flag to each of the starting
 /// commits. The maximum number of starting commits is bounded by the number of
@@ -30,13 +30,13 @@ using RevFilter = NGit.Revwalk.Filter.RevFilter;
 /// any other generators wrapped around it.</para>
 /// </remarks>
 internal class MergeBaseGenerator : Generator {
-	private const int PARSED = RevWalk.PARSED;
+	[Sharpen.JavaName("PARSED")] private const int Parsed = RevWalk.Parsed;
 
-	private const int IN_PENDING = RevWalk.SEEN;
+	[Sharpen.JavaName("IN_PENDING")] private const int InPending = RevWalk.Seen;
 
-	private const int POPPED = RevWalk.TEMP_MARK;
+	[Sharpen.JavaName("POPPED")] private const int Popped = RevWalk.TempMark;
 
-	private const int MERGE_BASE = RevWalk.REWRITE;
+	[Sharpen.JavaName("MERGE_BASE")] private const int MergeBase = RevWalk.Rewrite;
 
 	private readonly RevWalk walker;
 
@@ -71,8 +71,8 @@ internal class MergeBaseGenerator : Generator {
 			// Setup the condition used by carryOntoOne to detect a late
 			// merge base and produce it on the next round.
 			//
-			recarryTest = branchMask | POPPED;
-			recarryMask = branchMask | POPPED | MERGE_BASE;
+			recarryTest = branchMask | Popped;
+			recarryMask = branchMask | Popped | MergeBase;
 			mergeBaseAncestor = walker.AllocFlag();
 			for (; ; ) {
 				RevCommit c = _next();
@@ -115,13 +115,13 @@ internal class MergeBaseGenerator : Generator {
 				return null;
 			}
 			foreach (RevCommit p in c.Parents) {
-				if ((p.flags & IN_PENDING) != 0) {
+				if ((p.flags & InPending) != 0) {
 					continue;
 				}
-				if ((p.flags & PARSED) == 0) {
+				if ((p.flags & Parsed) == 0) {
 					p.ParseHeaders(walker);
 				}
-				p.flags |= IN_PENDING;
+				p.flags |= InPending;
 				pending.Add(p);
 			}
 			int carry = c.flags & branchMask;
@@ -131,23 +131,23 @@ internal class MergeBaseGenerator : Generator {
 				// also flagged as being popped, so that they do not
 				// generate to the caller.
 				//
-				carry |= MERGE_BASE | mergeBaseAncestor;
+				carry |= MergeBase | mergeBaseAncestor;
 			}
 			CarryOntoHistory(c, carry);
-			if ((c.flags & MERGE_BASE) != 0) {
+			if ((c.flags & MergeBase) != 0) {
 				// This commit is an ancestor of a merge base we already
 				// popped back to the caller. If everyone in pending is
 				// that way we are done traversing; if not we just need
 				// to move to the next available commit and try again.
 				//
-				if (pending.EverbodyHasFlag(MERGE_BASE)) {
+				if (pending.EverbodyHasFlag(MergeBase)) {
 					return null;
 				}
 				continue;
 			}
-			c.flags |= POPPED;
+			c.flags |= Popped;
 			if (mb) {
-				c.flags |= MERGE_BASE;
+				c.flags |= MergeBase;
 				return c;
 			}
 		}
@@ -185,7 +185,7 @@ internal class MergeBaseGenerator : Generator {
 			int e = parents.Length - 1;
 			for (int i = 0; i < e; i++) {
 				RevCommit p = parents[i];
-				if (CarryOntoOne(p, carry) == CONTINUE) {
+				if (CarryOntoOne(p, carry) == Continue) {
 					// Walking p will be required, buffer p on stack.
 					stack = new MergeBaseGenerator.CarryStack(stack, p, carry);
 				}
@@ -194,17 +194,17 @@ internal class MergeBaseGenerator : Generator {
 				// CONTINUE_ON_STACK: callee pushed StackElement for p.
 			}
 			c = parents[e];
-			if (CarryOntoOne(c, carry) != CONTINUE) {
+			if (CarryOntoOne(c, carry) != Continue) {
 				break;
 			}
 		}
 	}
 
-	private const int CONTINUE = 0;
+	[Sharpen.JavaName("CONTINUE")] private const int Continue = 0;
 
-	private const int HAVE_ALL = 1;
+	[Sharpen.JavaName("HAVE_ALL")] private const int HaveAll = 1;
 
-	private const int CONTINUE_ON_STACK = 2;
+	[Sharpen.JavaName("CONTINUE_ON_STACK")] private const int ContinueOnStack = 2;
 
 	private int CarryOntoOne(RevCommit p, int carry) {
 		// If we already had all carried flags, our parents do too.
@@ -212,17 +212,17 @@ internal class MergeBaseGenerator : Generator {
 		// of the revision graph any further.
 		//
 		// Otherwise return CONTINUE to ask the caller to walk history.
-		int rc = (p.flags & carry) == carry ? HAVE_ALL : CONTINUE;
+		int rc = (p.flags & carry) == carry ? HaveAll : Continue;
 		p.flags |= carry;
 		if ((p.flags & recarryMask) == recarryTest) {
 			// We were popped without being a merge base, but we just got
 			// voted to be one. Inject ourselves back at the front of the
 			// pending queue and tell all of our ancestors they are within
 			// the merge base now.
-			p.flags &= ~POPPED;
+			p.flags &= ~Popped;
 			pending.Add(p);
-			stack = new MergeBaseGenerator.CarryStack(stack, p, branchMask | MERGE_BASE);
-			return CONTINUE_ON_STACK;
+			stack = new MergeBaseGenerator.CarryStack(stack, p, branchMask | MergeBase);
+			return ContinueOnStack;
 		}
 		return rc;
 	}

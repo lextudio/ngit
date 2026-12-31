@@ -220,16 +220,16 @@ public class ReceivedPackStatistics {
 		/// <returns>this</returns>
 		public virtual ReceivedPackStatistics.Builder AddWholeObject(int type) {
 			switch (type) {
-			case Constants.OBJ_COMMIT:
+			case Constants.ObjCommit:
 				numWholeCommit++;
 				break;
-			case Constants.OBJ_TREE:
+			case Constants.ObjTree:
 				numWholeTree++;
 				break;
-			case Constants.OBJ_BLOB:
+			case Constants.ObjBlob:
 				numWholeBlob++;
 				break;
-			case Constants.OBJ_TAG:
+			case Constants.ObjTag:
 				numWholeTag++;
 				break;
 			default:
@@ -303,16 +303,16 @@ public class ReceivedPackStatistics {
 		/// <returns>this</returns>
 		public virtual ReceivedPackStatistics.Builder AddDeltaObject(int type) {
 			switch (type) {
-			case Constants.OBJ_COMMIT:
+			case Constants.ObjCommit:
 				numDeltaCommit++;
 				break;
-			case Constants.OBJ_TREE:
+			case Constants.ObjTree:
 				numDeltaTree++;
 				break;
-			case Constants.OBJ_BLOB:
+			case Constants.ObjBlob:
 				numDeltaBlob++;
 				break;
-			case Constants.OBJ_TAG:
+			case Constants.ObjTag:
 				numDeltaTag++;
 				break;
 			default:

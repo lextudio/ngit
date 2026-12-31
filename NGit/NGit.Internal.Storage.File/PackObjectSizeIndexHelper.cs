@@ -8,7 +8,7 @@ using ProgressMonitor = NGit.ProgressMonitor;
 
 /// <summary>A wrapper to write the object size index for existing packs (on disk)</summary>
 public class PackObjectSizeIndexHelper {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(PackObjectSizeIndexHelper));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(PackObjectSizeIndexHelper));
 
 	/// <summary>
 	/// Add an object size index to all the packs without one in this object
@@ -26,28 +26,28 @@ public class PackObjectSizeIndexHelper {
 	public static void ForAllPacks(ObjectDirectory db, ProgressMonitor pm) {
 		WindowCursor wc = (WindowCursor)db.NewReader();
 		foreach (Pack pack in db.Packs) {
-			LOG.Info("Checking " + pack.PackName);
+			Log.Info("Checking " + pack.PackName);
 			//$NON-NLS-1$
 			if (pack.HasObjectSizeIndex()) {
-				LOG.Debug("    has object size index");
+				Log.Debug("    has object size index");
 				//$NON-NLS-1$
 				continue;
 			}
 			List<PackedObjectInfo> objectsInPack = GetObjectsInPack(wc, pack, pm);
-			LOG.Debug(Strings.Format("    index has %d objects", Integer.ValueOf(objectsInPack.Size())));
+			Log.Debug(Strings.Format("    index has %d objects", Integer.ValueOf(objectsInPack.Size())));
 			if (objectsInPack.IsEmpty()) {
 				continue;
 			}
-			LOG.Info("    start writing object size index");
+			Log.Info("    start writing object size index");
 			//$NON-NLS-1$
-			PackFile packFile = pack.PackFile.Create(PackExt.OBJECT_SIZE_INDEX);
+			PackFile packFile = pack.PackFile.Create(PackExt.ObjectSizeIndex);
 			long start = JavaSystem.CurrentTimeMillis();
 			using (FileOutputStream @out = new FileOutputStream(packFile))
 			{
 				PackObjectSizeIndexWriter writer = PackObjectSizeIndexWriter.CreateWriter(@out, 0);
 				writer.Write(objectsInPack);
 			}
-			LOG.Info(Strings.Format("     done writing. Took %d ms", Long.ValueOf(JavaSystem.CurrentTimeMillis() - start)));
+			Log.Info(Strings.Format("     done writing. Took %d ms", Long.ValueOf(JavaSystem.CurrentTimeMillis() - start)));
 		}
 	}
 

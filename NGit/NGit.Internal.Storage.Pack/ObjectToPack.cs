@@ -26,27 +26,27 @@ using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 /// each object as they are written to the output stream.
 /// </remarks>
 public class ObjectToPack : PackedObjectInfo {
-	private const int REUSE_AS_IS = 1 << 0;
+	[Sharpen.JavaName("REUSE_AS_IS")] private const int ReuseAsIs = 1 << 0;
 
-	private const int DELTA_ATTEMPTED = 1 << 1;
+	[Sharpen.JavaName("DELTA_ATTEMPTED")] private const int DeltaAttempted = 1 << 1;
 
-	private const int DO_NOT_DELTA = 1 << 2;
+	[Sharpen.JavaName("DO_NOT_DELTA")] private const int DoNotDelta = 1 << 2;
 
-	private const int EDGE = 1 << 3;
+	[Sharpen.JavaName("EDGE")] private const int Edge = 1 << 3;
 
-	private const int ATTEMPT_DELTA_MASK = REUSE_AS_IS | DELTA_ATTEMPTED;
+	[Sharpen.JavaName("ATTEMPT_DELTA_MASK")] private const int AttemptDeltaMask = ReuseAsIs | DeltaAttempted;
 
-	private const int TYPE_SHIFT = 5;
+	[Sharpen.JavaName("TYPE_SHIFT")] private const int TypeShift = 5;
 
-	private const int EXT_SHIFT = 8;
+	[Sharpen.JavaName("EXT_SHIFT")] private const int ExtShift = 8;
 
-	private const int EXT_MASK = 0xf;
+	[Sharpen.JavaName("EXT_MASK")] private const int ExtMask = 0xf;
 
-	private const int DELTA_SHIFT = 12;
+	[Sharpen.JavaName("DELTA_SHIFT")] private const int DeltaShift = 12;
 
-	private const int NON_EXT_MASK = ~(EXT_MASK << EXT_SHIFT);
+	[Sharpen.JavaName("NON_EXT_MASK")] private const int NonExtMask = ~(ExtMask << ExtShift);
 
-	private const int NON_DELTA_MASK = 0xfff;
+	[Sharpen.JavaName("NON_DELTA_MASK")] private const int NonDeltaMask = 0xfff;
 
 	/// <summary>Other object being packed that this will delta against.</summary>
 	private ObjectId deltaBase;
@@ -77,7 +77,7 @@ public class ObjectToPack : PackedObjectInfo {
 	/// <param name="src">object id of object for packing</param>
 	/// <param name="type">real type code of the object, not its in-pack type.</param>
 	public ObjectToPack(AnyObjectId src, int type) : base(src) {
-		flags = type << TYPE_SHIFT;
+		flags = type << TypeShift;
 	}
 
 	/// <summary>
@@ -160,14 +160,14 @@ public class ObjectToPack : PackedObjectInfo {
 		}
 	}
 
-	public sealed override int Type => (flags >> TYPE_SHIFT) & 0x7;
+	public sealed override int Type => (flags >> TypeShift) & 0x7;
 
 	internal int DeltaDepth {
 		get {
-			return flags >>> DELTA_SHIFT;
+			return flags >>> DeltaShift;
 		}
 		set {
-			flags = (value << DELTA_SHIFT) | (flags & NON_DELTA_MASK);
+			flags = (value << DeltaShift) | (flags & NonDeltaMask);
 		}
 	}
 
@@ -181,7 +181,7 @@ public class ObjectToPack : PackedObjectInfo {
 	}
 
 	internal void ClearChainLength() {
-		flags &= NON_DELTA_MASK;
+		flags &= NonDeltaMask;
 	}
 
 	internal bool WantWrite() {
@@ -200,10 +200,10 @@ public class ObjectToPack : PackedObjectInfo {
 	/// true if an existing representation was selected to be reused
 	///         as-is into the pack stream.
 	/// </value>
-	public bool IsReuseAsIs => (flags & REUSE_AS_IS) != 0;
+	public bool IsReuseAsIs => (flags & ReuseAsIs) != 0;
 
 	internal void SetReuseAsIs() {
-		flags |= REUSE_AS_IS;
+		flags |= ReuseAsIs;
 	}
 
 	/// <summary>Forget the reuse information previously stored.</summary>
@@ -213,32 +213,32 @@ public class ObjectToPack : PackedObjectInfo {
 	/// properly cleared for the writer.
 	/// </remarks>
 	protected internal virtual void ClearReuseAsIs() {
-		flags &= ~REUSE_AS_IS;
+		flags &= ~ReuseAsIs;
 	}
 
-	internal bool IsDoNotDelta => (flags & DO_NOT_DELTA) != 0;
+	internal bool IsDoNotDelta => (flags & DoNotDelta) != 0;
 
 	internal void SetDoNotDelta() {
-		flags |= DO_NOT_DELTA;
+		flags |= DoNotDelta;
 	}
 
-	internal bool IsEdge => (flags & EDGE) != 0;
+	internal bool IsEdge => (flags & Edge) != 0;
 
 	internal void SetEdge() {
-		flags |= EDGE;
+		flags |= Edge;
 	}
 
 	internal bool DoNotAttemptDelta() {
 		// Do not attempt if delta attempted and object reuse.
-		return (flags & ATTEMPT_DELTA_MASK) == ATTEMPT_DELTA_MASK;
+		return (flags & AttemptDeltaMask) == AttemptDeltaMask;
 	}
 
 	internal void SetDeltaAttempted(bool deltaAttempted) {
 		if (deltaAttempted) {
-			flags |= DELTA_ATTEMPTED;
+			flags |= DeltaAttempted;
 		}
 		else {
-			flags &= ~DELTA_ATTEMPTED;
+			flags &= ~DeltaAttempted;
 		}
 	}
 
@@ -246,10 +246,10 @@ public class ObjectToPack : PackedObjectInfo {
 	/// <value>the extended flags on this object, in the range [0x0, 0xf].</value>
 	protected internal int ExtendedFlags {
 		get {
-			return (flags >>> EXT_SHIFT) & EXT_MASK;
+			return (flags >>> ExtShift) & ExtMask;
 		}
 		set {
-			flags = ((value & EXT_MASK) << EXT_SHIFT) | (flags & NON_EXT_MASK);
+			flags = ((value & ExtMask) << ExtShift) | (flags & NonExtMask);
 		}
 	}
 
@@ -262,7 +262,7 @@ public class ObjectToPack : PackedObjectInfo {
 	/// <param name="flag">the flag mask to test, must be between 0x0 and 0xf.</param>
 	/// <returns>true if any of the bits matching the mask are non-zero.</returns>
 	protected internal bool IsExtendedFlag(int flag) {
-		return (flags & (flag << EXT_SHIFT)) != 0;
+		return (flags & (flag << ExtShift)) != 0;
 	}
 
 	/// <summary>
@@ -273,7 +273,7 @@ public class ObjectToPack : PackedObjectInfo {
 	/// </summary>
 	/// <param name="flag">the bits to set, must be between 0x0 and 0xf.</param>
 	protected internal void SetExtendedFlag(int flag) {
-		flags |= (flag & EXT_MASK) << EXT_SHIFT;
+		flags |= (flag & ExtMask) << ExtShift;
 	}
 
 	/// <summary>
@@ -284,18 +284,18 @@ public class ObjectToPack : PackedObjectInfo {
 	/// </summary>
 	/// <param name="flag">the bits to clear, must be between 0x0 and 0xf.</param>
 	protected internal void ClearExtendedFlag(int flag) {
-		flags &= ~((flag & EXT_MASK) << EXT_SHIFT);
+		flags &= ~((flag & ExtMask) << ExtShift);
 	}
 
 	internal int Format {
 		get {
 			if (IsReuseAsIs) {
 				if (IsDeltaRepresentation) {
-					return StoredObjectRepresentation.PACK_DELTA;
+					return StoredObjectRepresentation.PackDelta;
 				}
-				return StoredObjectRepresentation.PACK_WHOLE;
+				return StoredObjectRepresentation.PackWhole;
 			}
-			return StoredObjectRepresentation.FORMAT_OTHER;
+			return StoredObjectRepresentation.FormatOther;
 		}
 	}
 

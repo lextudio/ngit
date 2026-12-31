@@ -32,7 +32,7 @@ public class SymbolicRef : Ref {
 	public SymbolicRef(string refName, Ref target) {
 		this.name = refName;
 		this.target = target;
-		this.updateIndex = Ref.UNDEFINED_UPDATE_INDEX;
+		this.updateIndex = Ref.UndefinedUpdateIndex;
 	}
 
 	/// <summary>Create a new ref pairing.</summary>
@@ -64,7 +64,7 @@ public class SymbolicRef : Ref {
 	public virtual global::NGit.ObjectId ObjectId => Leaf.ObjectId;
 
 	public virtual Ref.Storage GetStorage() {
-		return Ref.Storage.LOOSE;
+		return Ref.Storage.Loose;
 	}
 
 	public virtual global::NGit.ObjectId PeeledObjectId => Leaf.PeeledObjectId;
@@ -73,7 +73,7 @@ public class SymbolicRef : Ref {
 
 	public virtual long UpdateIndex {
 		get {
-			if (updateIndex == Ref.UNDEFINED_UPDATE_INDEX) {
+			if (updateIndex == Ref.UndefinedUpdateIndex) {
 				throw new System.NotSupportedException();
 			}
 			return updateIndex;

@@ -227,7 +227,7 @@ public class HunkHeader {
 			}
 		}
 		SCAN_break: ;
-		if (last < end && nContext + old.nDeleted - 1 == old.lineCount && nContext + old.nAdded == newLineCount && RawParseUtils.Match(buf, last, Patch.SIG_FOOTER) >= 0) {
+		if (last < end && nContext + old.nDeleted - 1 == old.lineCount && nContext + old.nAdded == newLineCount && RawParseUtils.Match(buf, last, Patch.SigFooter) >= 0) {
 			// This is an extremely common occurrence of "corruption".
 			// Users add footers with their signatures after this mark,
 			// and git diff adds the git executable version number.

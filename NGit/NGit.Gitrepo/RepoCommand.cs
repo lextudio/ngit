@@ -52,7 +52,7 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 
 	private string branch;
 
-	private string targetBranch = Constants.HEAD;
+	private string targetBranch = Constants.Head;
 
 	private PersonIdent author;
 
@@ -170,7 +170,7 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 				}
 			}
 			finally {
-				FileUtils.Delete(dir, FileUtils.RECURSIVE);
+				FileUtils.Delete(dir, FileUtils.Recursive);
 			}
 		}
 	}
@@ -275,7 +275,7 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 	/// ignored.</para>
 	/// </remarks>
 	public virtual RepoCommand SetTargetBranch(string branch) {
-		this.targetBranch = Constants.R_HEADS + branch;
+		this.targetBranch = Constants.RHeads + branch;
 		return this;
 	}
 
@@ -465,7 +465,7 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 			foreach (RepoProject proj in ps) {
 				string name = proj.Name;
 				if (nameConflict) {
-					name += SLASH + proj.Path;
+					name += Slash + proj.Path;
 				}
 				RepoProject p = new RepoProject(name, proj.Path, proj.Revision, null, proj.Groups, proj.RecommendShallow);
 				p.SetUrl(proj.Url);
@@ -484,7 +484,7 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 	 * Returns the child if either base or child is not a bare path. This provides a missing feature in
 	 * java.net.URI (see http://bugs.java.com/view_bug.do?bug_id=6226081).
 	 */
-	private const string SLASH = "/";
+	[Sharpen.JavaName("SLASH")] private const string Slash = "/";
 
 	//$NON-NLS-1$
 	internal static URI Relativize(URI current, URI target) {
@@ -494,13 +494,13 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 		string cur = current.Normalize().GetPath();
 		string dest = target.Normalize().GetPath();
 		// TODO(hanwen): maybe (absolute, relative) should throw an exception.
-		if (cur.StartsWithOrdinal(SLASH) != dest.StartsWithOrdinal(SLASH)) {
+		if (cur.StartsWithOrdinal(Slash) != dest.StartsWithOrdinal(Slash)) {
 			return target;
 		}
-		while (cur.StartsWithOrdinal(SLASH)) {
+		while (cur.StartsWithOrdinal(Slash)) {
 			cur = cur.Substring(1);
 		}
-		while (dest.StartsWithOrdinal(SLASH)) {
+		while (dest.StartsWithOrdinal(Slash)) {
 			dest = dest.Substring(1);
 		}
 		if (cur.IndexOfOrdinal('/') == -1 || dest.IndexOfOrdinal('/') == -1) {
@@ -510,26 +510,26 @@ public class RepoCommand : global::NGit.Api.GitCommand<RevCommit> {
 			cur = prefix + cur;
 			dest = prefix + dest;
 		}
-		if (!cur.EndsWithOrdinal(SLASH)) {
+		if (!cur.EndsWithOrdinal(Slash)) {
 			// The current file doesn't matter.
 			int lastSlash = cur.LastIndexOfOrdinal('/');
 			cur = cur.SubstringTo(0, lastSlash);
 		}
 		string destFile = "";
 		//$NON-NLS-1$
-		if (!dest.EndsWithOrdinal(SLASH)) {
+		if (!dest.EndsWithOrdinal(Slash)) {
 			// We always have to provide the destination file.
 			int lastSlash = dest.LastIndexOfOrdinal('/');
 			destFile = dest.SubstringTo(lastSlash + 1, dest.Length);
 			dest = dest.SubstringTo(0, dest.LastIndexOfOrdinal('/'));
 		}
-		string[] cs = cur.SplitRegex(SLASH);
-		string[] ds = dest.SplitRegex(SLASH);
+		string[] cs = cur.SplitRegex(Slash);
+		string[] ds = dest.SplitRegex(Slash);
 		int common = 0;
 		while (common < cs.Length && common < ds.Length && cs[common].Equals(ds[common])) {
 			common++;
 		}
-		StringJoiner j = new StringJoiner(Strings.Chars(SLASH));
+		StringJoiner j = new StringJoiner(Strings.Chars(Slash));
 		for (int i = common; i < cs.Length; i++) {
 			j.Add(Strings.Chars(".."));
 			//$NON-NLS-1$

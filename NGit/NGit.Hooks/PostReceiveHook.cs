@@ -25,7 +25,7 @@ using ReceiveCommand = NGit.Transport.ReceiveCommand;
 /// </remarks>
 public class PostReceiveHook : GitHook<object> {
 	/// <summary>The post-receive hook name.</summary>
-	public const string NAME = "post-receive";
+	[Sharpen.JavaName("NAME")] public const string Name = "post-receive";
 
 	//$NON-NLS-1$
 	private string commands;
@@ -51,7 +51,7 @@ public class PostReceiveHook : GitHook<object> {
 		return null;
 	}
 
-	public override string HookName => NAME;
+	public override string HookName => Name;
 
 	protected internal override string StdinArgs => commands;
 

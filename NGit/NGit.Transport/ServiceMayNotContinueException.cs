@@ -14,7 +14,7 @@ using JGitText = NGit.Internal.JGitText;
 
 /// <summary>Indicates a transport service may not continue execution.</summary>
 public class ServiceMayNotContinueException : System.IO.IOException {
-	private const int FORBIDDEN = 403;
+	[Sharpen.JavaName("FORBIDDEN")] private const int Forbidden = 403;
 
 	private readonly int statusCode;
 
@@ -23,7 +23,7 @@ public class ServiceMayNotContinueException : System.IO.IOException {
 	/// <summary>Initialize with no message.</summary>
 	public ServiceMayNotContinueException() {
 		// Do not set a message.
-		statusCode = FORBIDDEN;
+		statusCode = Forbidden;
 	}
 
 	/// <summary>Constructor for ServiceMayNotContinueException.</summary>
@@ -32,7 +32,7 @@ public class ServiceMayNotContinueException : System.IO.IOException {
 	///            be shown to an end-user.
 	/// </param>
 	public ServiceMayNotContinueException(string msg) : base(msg) {
-		statusCode = FORBIDDEN;
+		statusCode = Forbidden;
 	}
 
 	/// <summary>Constructor for ServiceMayNotContinueException.</summary>
@@ -52,7 +52,7 @@ public class ServiceMayNotContinueException : System.IO.IOException {
 	/// </param>
 	/// <param name="cause">the cause of the exception.</param>
 	public ServiceMayNotContinueException(string msg, System.Exception cause) : base(msg, cause) {
-		statusCode = FORBIDDEN;
+		statusCode = Forbidden;
 	}
 
 	/// <summary>Constructor for ServiceMayNotContinueException.</summary>

@@ -33,7 +33,7 @@ public class BatchRefUpdate {
 	/// the same LAN should be under 5 seconds. 5 seconds is also not that long
 	/// for a large `git push` operation to complete.
 	/// </remarks>
-	protected internal static readonly Duration MAX_WAIT = Duration.OfSeconds(5);
+	[Sharpen.JavaName("MAX_WAIT")] protected internal static readonly Duration MaxWait = Duration.OfSeconds(5);
 
 	private readonly global::NGit.RefDatabase refdb;
 
@@ -339,13 +339,13 @@ public class BatchRefUpdate {
 	public virtual void Execute(RevWalk walk, ProgressMonitor monitor, List<string> options) {
 		if (atomic && !refdb.PerformsAtomicTransactions()) {
 			foreach (ReceiveCommand c in commands) {
-				if (c.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
-					c.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().atomicRefUpdatesNotSupported);
+				if (c.GetResult() == ReceiveCommand.Result.NotAttempted) {
+					c.SetResult(ReceiveCommand.Result.RejectedOtherReason, JGitText.Get().atomicRefUpdatesNotSupported);
 				}
 			}
 			return;
 		}
-		if (!BlockUntilTimestamps(MAX_WAIT)) {
+		if (!BlockUntilTimestamps(MaxWait)) {
 			return;
 		}
 		if (options != null) {
@@ -357,9 +357,9 @@ public class BatchRefUpdate {
 		// updates.
 		foreach (ReceiveCommand cmd in commands) {
 			try {
-				if (cmd.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
+				if (cmd.GetResult() == ReceiveCommand.Result.NotAttempted) {
 					if (IsMissing(walk, cmd.OldId) || IsMissing(walk, cmd.NewId)) {
-						cmd.SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT);
+						cmd.SetResult(ReceiveCommand.Result.RejectedMissingObject);
 						continue;
 					}
 					cmd.UpdateType(walk);
@@ -380,14 +380,14 @@ public class BatchRefUpdate {
 				}
 			}
 			catch (System.IO.IOException err) {
-				cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, MessageFormat.Format(JGitText.Get().lockError, err.Message));
+				cmd.SetResult(ReceiveCommand.Result.RejectedOtherReason, MessageFormat.Format(JGitText.Get().lockError, err.Message));
 			}
 		}
 		if (!commands2.IsEmpty()) {
 			// Perform updates that may require more room in the name space
 			foreach (ReceiveCommand cmd in commands2) {
 				try {
-					if (cmd.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
+					if (cmd.GetResult() == ReceiveCommand.Result.NotAttempted) {
 						cmd.UpdateType(walk);
 						switch (cmd.GetType().Ordinal()) {
 						case 3 /* DELETE */:
@@ -403,7 +403,7 @@ public class BatchRefUpdate {
 					}
 				}
 				catch (System.IO.IOException err) {
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, MessageFormat.Format(JGitText.Get().lockError, err.Message));
+					cmd.SetResult(ReceiveCommand.Result.RejectedOtherReason, MessageFormat.Format(JGitText.Get().lockError, err.Message));
 				}
 				finally {
 					monitor.Update(1);
@@ -448,8 +448,8 @@ public class BatchRefUpdate {
 		catch (TimeoutException e) {
 			string msg = JGitText.Get().timeIsUncertain;
 			foreach (ReceiveCommand c in commands) {
-				if (c.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
-					c.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, msg);
+				if (c.GetResult() == ReceiveCommand.Result.NotAttempted) {
+					c.SetResult(ReceiveCommand.Result.RejectedOtherReason, msg);
 				}
 			}
 			return false;
@@ -457,8 +457,8 @@ public class BatchRefUpdate {
 		catch (System.Threading.ThreadInterruptedException e) {
 			string msg = JGitText.Get().timeIsUncertain;
 			foreach (ReceiveCommand c in commands) {
-				if (c.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
-					c.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, msg);
+				if (c.GetResult() == ReceiveCommand.Result.NotAttempted) {
+					c.SetResult(ReceiveCommand.Result.RejectedOtherReason, msg);
 				}
 			}
 			return false;

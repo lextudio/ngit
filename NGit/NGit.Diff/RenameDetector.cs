@@ -22,7 +22,7 @@ using Repository = NGit.Repository;
 
 /// <summary>Detect and resolve object renames.</summary>
 public class RenameDetector {
-	private const int EXACT_RENAME_SCORE = 100;
+	[Sharpen.JavaName("EXACT_RENAME_SCORE")] private const int ExactRenameScore = 100;
 
 	internal sealed class Comparator_1 : Comparator<DiffEntry> {
 		internal Comparator_1() {
@@ -41,7 +41,7 @@ public class RenameDetector {
 			// deletes the new name is /dev/null, so we sort instead by
 			// the old name.
 			//
-			if (ent.changeType == DiffEntry.ChangeType.DELETE) {
+			if (ent.changeType == DiffEntry.ChangeType.Delete) {
 				return ent.oldPath;
 			}
 			return ent.newPath;
@@ -63,7 +63,7 @@ public class RenameDetector {
 		}
 	}
 
-	private static readonly Comparator<DiffEntry> DIFF_COMPARATOR = new Comparator_1();
+	[Sharpen.JavaName("DIFF_COMPARATOR")] private static readonly Comparator<DiffEntry> DiffComparator = new Comparator_1();
 
 	private List<DiffEntry> entries;
 
@@ -92,7 +92,7 @@ public class RenameDetector {
 	/// File size threshold (in bytes) for detecting renames. Files larger
 	/// than this size will not be processed for renames.
 	/// </summary>
-	private int bigFileThreshold = PackConfig.DEFAULT_BIG_FILE_THRESHOLD;
+	private int bigFileThreshold = PackConfig.DefaultBigFileThreshold;
 
 	/// <summary>
 	/// Skip detecting content renames for binary files. Content renames are
@@ -106,7 +106,7 @@ public class RenameDetector {
 
 	/// <summary>Create a new rename detector for the given repository</summary>
 	/// <param name="repo">the repository to use for rename detection</param>
-	public RenameDetector(Repository repo) : this(repo.NewObjectReader(), repo.GetConfig().Get<DiffConfig>(DiffConfig.KEY)) {
+	public RenameDetector(Repository repo) : this(repo.NewObjectReader(), repo.GetConfig().Get<DiffConfig>(DiffConfig.Key)) {
 	}
 
 	/// <summary>Create a new rename detector with a specified reader and diff config.</summary>
@@ -256,7 +256,7 @@ public class RenameDetector {
 	/// <remarks>This convenience function runs without a progress monitor.</remarks>
 	public virtual List<DiffEntry> Compute() {
 		try {
-			return Compute(NullProgressMonitor.INSTANCE);
+			return Compute(NullProgressMonitor.Instance);
 		}
 		catch (CanceledException e) {
 			// Won't happen with a NullProgressMonitor
@@ -311,7 +311,7 @@ public class RenameDetector {
 		if (!done) {
 			done = true;
 			if (pm == null) {
-				pm = NullProgressMonitor.INSTANCE;
+				pm = NullProgressMonitor.Instance;
 			}
 			if (0 < breakScore) {
 				BreakModifies(reader, pm);
@@ -329,7 +329,7 @@ public class RenameDetector {
 			added = null;
 			entries.AddAll(deleted);
 			deleted = null;
-			Collections.Sort<DiffEntry>(entries, DIFF_COMPARATOR);
+			Collections.Sort<DiffEntry>(entries, DiffComparator);
 		}
 		return Collections.UnmodifiableList<DiffEntry>(entries);
 	}
@@ -354,7 +354,7 @@ public class RenameDetector {
 		pm.BeginTask(JGitText.Get().renamesBreakingModifies, entries.Size());
 		for (int i = 0; i < entries.Size(); i++) {
 			DiffEntry e = entries.Get(i);
-			if (e.GetChangeType() == DiffEntry.ChangeType.MODIFY) {
+			if (e.GetChangeType() == DiffEntry.ChangeType.Modify) {
 				int score = CalculateModifyScore(reader, e);
 				if (score < breakScore) {
 					List<DiffEntry> tmp = DiffEntry.BreakModify(e);
@@ -387,7 +387,7 @@ public class RenameDetector {
 			DiffEntry src = nameMap.Remove(dst.newPath);
 			if (src != null) {
 				if (SameType(src.oldMode, dst.newMode)) {
-					entries.Add(DiffEntry.Pair(DiffEntry.ChangeType.MODIFY, src, dst, src.score));
+					entries.Add(DiffEntry.Pair(DiffEntry.ChangeType.Modify, src, dst, src.score));
 				}
 				else {
 					nameMap.Put(src.oldPath, src);
@@ -406,10 +406,10 @@ public class RenameDetector {
 	private int CalculateModifyScore(ContentSource.Pair reader, DiffEntry d) {
 		try {
 			SimilarityIndex src = new SimilarityIndex();
-			src.Hash(reader.Open(DiffEntry.Side.OLD, d));
+			src.Hash(reader.Open(DiffEntry.Side.Old, d));
 			src.Sort();
 			SimilarityIndex dst = new SimilarityIndex();
-			dst.Hash(reader.Open(DiffEntry.Side.NEW, d));
+			dst.Hash(reader.Open(DiffEntry.Side.New, d));
 			dst.Sort();
 			return src.Score(dst, 100);
 		}
@@ -464,7 +464,7 @@ public class RenameDetector {
 				// type
 				DiffEntry e = (DiffEntry)del;
 				if (SameType(e.oldMode, a.newMode)) {
-					e.changeType = DiffEntry.ChangeType.RENAME;
+					e.changeType = DiffEntry.ChangeType.Rename;
 					entries.Add(ExactRename(e, a));
 				}
 				else {
@@ -477,7 +477,7 @@ public class RenameDetector {
 				List<DiffEntry> list = (List<DiffEntry>)(object)del;
 				DiffEntry best = BestPathMatch(a, list);
 				if (best != null) {
-					best.changeType = DiffEntry.ChangeType.RENAME;
+					best.changeType = DiffEntry.ChangeType.Rename;
 					entries.Add(ExactRename(best, a));
 				}
 				else {
@@ -498,7 +498,7 @@ public class RenameDetector {
 				DiffEntry d = (DiffEntry)o;
 				DiffEntry best = BestPathMatch(d, adds);
 				if (best != null) {
-					d.changeType = DiffEntry.ChangeType.RENAME;
+					d.changeType = DiffEntry.ChangeType.Rename;
 					entries.Add(ExactRename(d, best));
 					foreach (DiffEntry a in adds) {
 						if (a != best) {
@@ -547,16 +547,16 @@ public class RenameDetector {
 						// was already matched earlier
 					}
 					DiffEntry.ChangeType type;
-					if (d.changeType == DiffEntry.ChangeType.DELETE) {
+					if (d.changeType == DiffEntry.ChangeType.Delete) {
 						// First use of this source file. Tag it as a rename so we
 						// later know it is already been used as a rename, other
 						// matches (if any) will claim themselves as copies instead.
 						//
-						d.changeType = DiffEntry.ChangeType.RENAME;
-						type = DiffEntry.ChangeType.RENAME;
+						d.changeType = DiffEntry.ChangeType.Rename;
+						type = DiffEntry.ChangeType.Rename;
 					}
 					else {
-						type = DiffEntry.ChangeType.COPY;
+						type = DiffEntry.ChangeType.Copy;
 					}
 					entries.Add(DiffEntry.Pair(type, d, a, 100));
 					adds.Set(addIdx, null);
@@ -574,14 +574,14 @@ public class RenameDetector {
 		foreach (object o in deletedMap.Values()) {
 			if (o is DiffEntry) {
 				DiffEntry e = (DiffEntry)o;
-				if (e.changeType == DiffEntry.ChangeType.DELETE) {
+				if (e.changeType == DiffEntry.ChangeType.Delete) {
 					deleted.Add(e);
 				}
 			}
 			else {
 				List<DiffEntry> list = (List<DiffEntry>)(object)o;
 				foreach (DiffEntry e in list) {
-					if (e.changeType == DiffEntry.ChangeType.DELETE) {
+					if (e.changeType == DiffEntry.ChangeType.Delete) {
 						deleted.Add(e);
 					}
 				}
@@ -638,15 +638,15 @@ public class RenameDetector {
 	}
 
 	private static string Path(DiffEntry de) {
-		return de.changeType == DiffEntry.ChangeType.DELETE ? de.oldPath : de.newPath;
+		return de.changeType == DiffEntry.ChangeType.Delete ? de.oldPath : de.newPath;
 	}
 
 	private static FileMode Mode(DiffEntry de) {
-		return de.changeType == DiffEntry.ChangeType.DELETE ? de.oldMode : de.newMode;
+		return de.changeType == DiffEntry.ChangeType.Delete ? de.oldMode : de.newMode;
 	}
 
 	private static AbbreviatedObjectId Id(DiffEntry de) {
-		return de.changeType == DiffEntry.ChangeType.DELETE ? de.oldId : de.newId;
+		return de.changeType == DiffEntry.ChangeType.Delete ? de.oldId : de.newId;
 	}
 
 	internal static bool SameType(FileMode a, FileMode b) {
@@ -654,16 +654,16 @@ public class RenameDetector {
 		// We would never want to rename a file to a gitlink, or a
 		// symlink to a file.
 		//
-		int aType = a.Bits & FileMode.TYPE_MASK;
-		int bType = b.Bits & FileMode.TYPE_MASK;
+		int aType = a.Bits & FileMode.TypeMask;
+		int bType = b.Bits & FileMode.TypeMask;
 		return aType == bType;
 	}
 
 	private static DiffEntry ExactRename(DiffEntry src, DiffEntry dst) {
-		return DiffEntry.Pair(DiffEntry.ChangeType.RENAME, src, dst, EXACT_RENAME_SCORE);
+		return DiffEntry.Pair(DiffEntry.ChangeType.Rename, src, dst, ExactRenameScore);
 	}
 
 	private static DiffEntry ExactCopy(DiffEntry src, DiffEntry dst) {
-		return DiffEntry.Pair(DiffEntry.ChangeType.COPY, src, dst, EXACT_RENAME_SCORE);
+		return DiffEntry.Pair(DiffEntry.ChangeType.Copy, src, dst, ExactRenameScore);
 	}
 }

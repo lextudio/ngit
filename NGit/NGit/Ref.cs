@@ -30,26 +30,26 @@ public interface Ref {
 	/// <summary>Location where a <see cref="Ref"/> is stored.</summary>
 	public class Storage : Sharpen.Enum {
 		/// <summary>The ref does not exist yet, updating it may create it.</summary>
-		/// <remarks>Creation is likely to choose <see cref="Ref.Storage.LOOSE"/> storage.</remarks>
-		public static readonly Storage NEW = (Storage)new Storage(true, false).Init("NEW", 0);
+		/// <remarks>Creation is likely to choose <see cref="Ref.Storage.Loose"/> storage.</remarks>
+		[Sharpen.JavaName("NEW")] public static readonly Storage New = (Storage)new Storage(true, false).Init("NEW", 0);
 
 		/// <summary>The ref is stored in a file by itself.</summary>
 		/// <remarks>Updating this ref affects only this ref.</remarks>
-		public static readonly Storage LOOSE = (Storage)new Storage(true, false).Init("LOOSE", 1);
+		[Sharpen.JavaName("LOOSE")] public static readonly Storage Loose = (Storage)new Storage(true, false).Init("LOOSE", 1);
 
 		/// <summary>The ref is stored in the <c>packed-refs</c> file, with others.</summary>
 		/// <remarks>
 		/// Updating this ref requires rewriting the file, with perhaps many
 		/// other refs being included at the same time.
 		/// </remarks>
-		public static readonly Storage PACKED = (Storage)new Storage(false, true).Init("PACKED", 2);
+		[Sharpen.JavaName("PACKED")] public static readonly Storage Packed = (Storage)new Storage(false, true).Init("PACKED", 2);
 
-		/// <summary>The ref is both <see cref="Ref.Storage.LOOSE"/> and <see cref="Ref.Storage.PACKED"/>.</summary>
+		/// <summary>The ref is both <see cref="Ref.Storage.Loose"/> and <see cref="Ref.Storage.Packed"/>.</summary>
 		/// <remarks>
 		/// Updating this ref requires only updating the loose file, but deletion
 		/// requires updating both the loose file and the packed refs file.
 		/// </remarks>
-		public static readonly Storage LOOSE_PACKED = (Storage)new Storage(true, true).Init("LOOSE_PACKED", 3);
+		[Sharpen.JavaName("LOOSE_PACKED")] public static readonly Storage LoosePacked = (Storage)new Storage(true, true).Init("LOOSE_PACKED", 3);
 
 		/// <summary>The ref came from a network advertisement and storage is unknown.</summary>
 		/// <remarks>
@@ -57,9 +57,9 @@ public interface Ref {
 		/// side, as Git-aware code consolidate the remote refs and reported them
 		/// to this process.
 		/// </remarks>
-		public static readonly Storage NETWORK = (Storage)new Storage(false, false).Init("NETWORK", 4);
+		[Sharpen.JavaName("NETWORK")] public static readonly Storage Network = (Storage)new Storage(false, false).Init("NETWORK", 4);
 
-		private static readonly Storage[] values_ = { NEW, LOOSE, PACKED, LOOSE_PACKED, NETWORK };
+		private static readonly Storage[] values_ = { New, Loose, Packed, LoosePacked, Network };
 
 		public static Storage[] Values() {
 			return (Storage[])values_.Clone();
@@ -88,7 +88,7 @@ public interface Ref {
 	}
 
 	/// <summary>Update index value when a reference doesn't have one</summary>
-	public const long UNDEFINED_UPDATE_INDEX = -1L;
+	[Sharpen.JavaName("UNDEFINED_UPDATE_INDEX")] public const long UndefinedUpdateIndex = -1L;
 
 	/// <summary>What this ref is called within the repository.</summary>
 	/// <value>name of this ref.</value>

@@ -15,7 +15,7 @@ using CoreConfig = NGit.CoreConfig;
 
 internal class WriteConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	internal static readonly Config.SectionParser<WriteConfig> KEY = new Config.SectionParserLambda<WriteConfig>((a0_) => new WriteConfig(a0_));
+	[Sharpen.JavaName("KEY")] internal static readonly Config.SectionParser<WriteConfig> Key = new Config.SectionParserLambda<WriteConfig>((a0_) => new WriteConfig(a0_));
 
 	private readonly int compression;
 
@@ -24,7 +24,7 @@ internal class WriteConfig {
 	private readonly bool fsyncRefFiles;
 
 	private WriteConfig(Config rc) {
-		compression = rc.Get<CoreConfig>(CoreConfig.KEY).Compression;
+		compression = rc.Get<CoreConfig>(CoreConfig.Key).Compression;
 		fsyncObjectFiles = rc.GetBoolean("core", "fsyncobjectfiles", false);
 		//$NON-NLS-1$ //$NON-NLS-2$
 		fsyncRefFiles = rc.GetBoolean("core", "fsyncreffiles", false);

@@ -27,7 +27,7 @@ public interface StatefulProxyConnector : ClientProxyConnector {
 	/// A property key for a session property defining the timeout for setting up
 	/// the proxy connection.
 	/// </summary>
-	public static readonly string TIMEOUT_PROPERTY = (typeof(StatefulProxyConnector)).GetName() + "-timeout";
+	[Sharpen.JavaName("TIMEOUT_PROPERTY")] public static readonly string TimeoutProperty = (typeof(StatefulProxyConnector)).GetName() + "-timeout";
 
 	//$NON-NLS-1$
 	/// <summary>Handle a received message.</summary>

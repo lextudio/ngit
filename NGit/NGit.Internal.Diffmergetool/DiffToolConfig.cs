@@ -17,7 +17,7 @@ using ConfigConstants = NGit.ConfigConstants;
 /// <summary>Keeps track of difftool related configuration options.</summary>
 public class DiffToolConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	public static readonly Config.SectionParser<DiffToolConfig> KEY = new Config.SectionParserLambda<DiffToolConfig>((a0_) => new DiffToolConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<DiffToolConfig> Key = new Config.SectionParserLambda<DiffToolConfig>((a0_) => new DiffToolConfig(a0_));
 
 	private readonly string toolName;
 
@@ -30,21 +30,21 @@ public class DiffToolConfig {
 	private readonly Map<string, ExternalDiffTool> tools;
 
 	private DiffToolConfig(Config rc) {
-		toolName = rc.GetString(ConfigConstants.CONFIG_DIFF_SECTION, null, ConfigConstants.CONFIG_KEY_TOOL);
-		guiToolName = rc.GetString(ConfigConstants.CONFIG_DIFF_SECTION, null, ConfigConstants.CONFIG_KEY_GUITOOL);
-		prompt = rc.GetBoolean(ConfigConstants.CONFIG_DIFFTOOL_SECTION, toolName, ConfigConstants.CONFIG_KEY_PROMPT, true);
-		string trustStr = rc.GetString(ConfigConstants.CONFIG_DIFFTOOL_SECTION, toolName, ConfigConstants.CONFIG_KEY_TRUST_EXIT_CODE);
+		toolName = rc.GetString(ConfigConstants.ConfigDiffSection, null, ConfigConstants.ConfigKeyTool);
+		guiToolName = rc.GetString(ConfigConstants.ConfigDiffSection, null, ConfigConstants.ConfigKeyGuitool);
+		prompt = rc.GetBoolean(ConfigConstants.ConfigDifftoolSection, toolName, ConfigConstants.ConfigKeyPrompt, true);
+		string trustStr = rc.GetString(ConfigConstants.ConfigDifftoolSection, toolName, ConfigConstants.ConfigKeyTrustExitCode);
 		if (trustStr != null) {
-			trustExitCode = Boolean.ParseBoolean(trustStr) ? BooleanTriState.TRUE : BooleanTriState.FALSE;
+			trustExitCode = Boolean.ParseBoolean(trustStr) ? BooleanTriState.True : BooleanTriState.False;
 		}
 		else {
-			trustExitCode = BooleanTriState.UNSET;
+			trustExitCode = BooleanTriState.Unset;
 		}
 		tools = new HashMap<string, ExternalDiffTool>();
-		Set<string> subsections = rc.GetSubsections(ConfigConstants.CONFIG_DIFFTOOL_SECTION);
+		Set<string> subsections = rc.GetSubsections(ConfigConstants.ConfigDifftoolSection);
 		foreach (string name in subsections) {
-			string cmd = rc.GetString(ConfigConstants.CONFIG_DIFFTOOL_SECTION, name, ConfigConstants.CONFIG_KEY_CMD);
-			string path = rc.GetString(ConfigConstants.CONFIG_DIFFTOOL_SECTION, name, ConfigConstants.CONFIG_KEY_PATH);
+			string cmd = rc.GetString(ConfigConstants.ConfigDifftoolSection, name, ConfigConstants.ConfigKeyCmd);
+			string path = rc.GetString(ConfigConstants.ConfigDifftoolSection, name, ConfigConstants.ConfigKeyPath);
 			if ((cmd != null) || (path != null)) {
 				tools.Put(name, new UserDefinedDiffTool(name, path, cmd));
 			}
@@ -65,7 +65,7 @@ public class DiffToolConfig {
 
 	/// <summary>Get difftool.trustExitCode option</summary>
 	/// <value>the diff tool "trust exit code" option (difftool.trustExitCode)</value>
-	public virtual bool IsTrustExitCode => trustExitCode == BooleanTriState.TRUE;
+	public virtual bool IsTrustExitCode => trustExitCode == BooleanTriState.True;
 
 	/// <summary>Get tools map</summary>
 	/// <value>the tools map</value>

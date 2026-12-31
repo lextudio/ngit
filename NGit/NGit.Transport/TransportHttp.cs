@@ -59,15 +59,15 @@ using UnionInputStream = NGit.Util.Io.UnionInputStream;
 /// a standard web host provider that does not offer specific support for Git.</para>
 /// </remarks>
 public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(TransportHttp));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(TransportHttp));
 
-	private const string SVC_UPLOAD_PACK = "git-upload-pack";
-
-	//$NON-NLS-1$
-	private const string SVC_RECEIVE_PACK = "git-receive-pack";
+	[Sharpen.JavaName("SVC_UPLOAD_PACK")] private const string SvcUploadPack = "git-upload-pack";
 
 	//$NON-NLS-1$
-	private static readonly byte[] VERSION = "version".GetBytes(StandardCharsets.US_ASCII);
+	[Sharpen.JavaName("SVC_RECEIVE_PACK")] private const string SvcReceivePack = "git-receive-pack";
+
+	//$NON-NLS-1$
+	[Sharpen.JavaName("VERSION")] private static readonly byte[] Version = "version".GetBytes(StandardCharsets.US_ASCII);
 
 	/// <summary>
 	/// Accept-Encoding header in the HTTP request
@@ -78,12 +78,12 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		/// Do not specify an Accept-Encoding header. In most servers this
 		/// results in the content being transmitted as-is.
 		/// </summary>
-		public static readonly AcceptEncoding UNSPECIFIED = (AcceptEncoding)new AcceptEncoding().Init("UNSPECIFIED", 0);
+		[Sharpen.JavaName("UNSPECIFIED")] public static readonly AcceptEncoding Unspecified = (AcceptEncoding)new AcceptEncoding().Init("UNSPECIFIED", 0);
 
 		/// <summary>Accept gzip content encoding.</summary>
-		public static readonly AcceptEncoding GZIP = (AcceptEncoding)new AcceptEncoding().Init("GZIP", 1);
+		[Sharpen.JavaName("GZIP")] public static readonly AcceptEncoding Gzip = (AcceptEncoding)new AcceptEncoding().Init("GZIP", 1);
 
-		private static readonly AcceptEncoding[] values_ = { UNSPECIFIED, GZIP };
+		private static readonly AcceptEncoding[] values_ = { Unspecified, Gzip };
 
 		public static AcceptEncoding[] Values() {
 			return (AcceptEncoding[])values_.Clone();
@@ -108,9 +108,9 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 
 		public override Set<string> Schemes => schemeSet;
 
-		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
+		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.Host, TransportProtocol.URIishField.Path));
 
-		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
+		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.User, TransportProtocol.URIishField.Pass, TransportProtocol.URIishField.Port));
 
 		public override int DefaultPort => 80;
 
@@ -127,7 +127,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 	}
 
-	internal static readonly TransportProtocol PROTO_HTTP = new TransportProtocol_1();
+	[Sharpen.JavaName("PROTO_HTTP")] internal static readonly TransportProtocol ProtoHttp = new TransportProtocol_1();
 
 	internal sealed class TransportProtocol_2 : TransportProtocol {
 		internal TransportProtocol_2() {
@@ -142,9 +142,9 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 			}
 		}
 
-		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
+		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.Host, TransportProtocol.URIishField.Path));
 
-		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
+		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.User, TransportProtocol.URIishField.Pass, TransportProtocol.URIishField.Port));
 
 		public override int DefaultPort => 21;
 
@@ -153,7 +153,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 	}
 
-	internal static readonly TransportProtocol PROTO_FTP = new TransportProtocol_2();
+	[Sharpen.JavaName("PROTO_FTP")] internal static readonly TransportProtocol ProtoFtp = new TransportProtocol_2();
 
 	/// <summary>
 	/// The current URI we're talking to. The inherited (final) field
@@ -172,7 +172,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 
 	private bool useSmartHttp = true;
 
-	private HttpAuthMethod authMethod = HttpAuthMethod.Type.NONE.Method(null);
+	private HttpAuthMethod authMethod = HttpAuthMethod.Type.None.Method(null);
 
 	private Map<string, string> headers;
 
@@ -268,7 +268,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 			// and fall back on dumb object walking.
 			f = NewDumbConnection(@in);
 		}
-		f.SetPeerUserAgent(c.GetHeaderField(HttpSupport.HDR_SERVER));
+		f.SetPeerUserAgent(c.GetHeaderField(HttpSupport.HdrServer));
 		return (FetchConnection)f;
 	}
 
@@ -314,7 +314,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 			authMethod = AuthFromUri(currentUri);
 		}
 		else {
-			HttpAuthMethod basic = HttpAuthMethod.Type.BASIC.Method(null);
+			HttpAuthMethod basic = HttpAuthMethod.Type.Basic.Method(null);
 			basic.Authorize(username, password);
 			authMethod = basic;
 		}
@@ -325,7 +325,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	}
 
 	public override FetchConnection OpenFetch(Collection<RefSpec> refSpecs, params string[] additionalPatterns) {
-		string service = SVC_UPLOAD_PACK;
+		string service = SvcUploadPack;
 		try {
 			TransferConfig.ProtocolVersion gitProtocol = protocol;
 			if (gitProtocol == null) {
@@ -355,36 +355,36 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		{
 			refs = d.ReadAdvertisedImpl(br);
 		}
-		if (!refs.ContainsKey(Constants.HEAD)) {
+		if (!refs.ContainsKey(Constants.Head)) {
 			// If HEAD was not published in the info/refs file (it usually
 			// is not there) download HEAD by itself as a loose file and do
 			// the resolution by hand.
 			//
-			HttpConnection conn = HttpOpen(HttpSupport.METHOD_GET, new URL(baseUrl, Constants.HEAD), TransportHttp.AcceptEncoding.GZIP);
+			HttpConnection conn = HttpOpen(HttpSupport.MethodGet, new URL(baseUrl, Constants.Head), TransportHttp.AcceptEncoding.Gzip);
 			int status = HttpSupport.Response(conn);
 			switch (status) {
-			case HttpConnection.HTTP_OK:
+			case HttpConnection.HttpOk:
 				{
 					using (BufferedReader br = ToBufferedReader(OpenInputStream(conn)))
 					{
 						string line = br.ReadLine();
-						if (line != null && line.StartsWithOrdinal(RefDirectory.SYMREF)) {
-							string target = line.Substring(RefDirectory.SYMREF.Length);
+						if (line != null && line.StartsWithOrdinal(RefDirectory.Symref)) {
+							string target = line.Substring(RefDirectory.Symref.Length);
 							Ref r = refs.Get(target);
 							if (r == null) {
-								r = new ObjectIdRef.Unpeeled(Ref.Storage.NEW, target, null);
+								r = new ObjectIdRef.Unpeeled(Ref.Storage.New, target, null);
 							}
-							r = new SymbolicRef(Constants.HEAD, r);
+							r = new SymbolicRef(Constants.Head, r);
 							refs.Put(r.Name, r);
 						}
 						else if (line != null && ObjectId.IsId(line)) {
-							Ref r = new ObjectIdRef.Unpeeled(Ref.Storage.NETWORK, Constants.HEAD, ObjectId.FromString(line));
+							Ref r = new ObjectIdRef.Unpeeled(Ref.Storage.Network, Constants.Head, ObjectId.FromString(line));
 							refs.Put(r.Name, r);
 						}
 					}
 					break;
 				}
-			case HttpConnection.HTTP_NOT_FOUND:
+			case HttpConnection.HttpNotFound:
 				break;
 			default:
 				throw new TransportException(uri, MessageFormat.Format(JGitText.Get().cannotReadHEAD, Integer.ValueOf(status), conn.ResponseMessage));
@@ -400,7 +400,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	}
 
 	public override PushConnection OpenPush() {
-		string service = SVC_RECEIVE_PACK;
+		string service = SvcReceivePack;
 		try {
 			HttpConnection c = Connect(service);
 			using (InputStream @in = OpenInputStream(c))
@@ -433,7 +433,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		BufferedInputStream inBuf = new BufferedInputStream(@in);
 		ReadSmartHeaders(inBuf, service);
 		TransportHttp.SmartHttpPushConnection p = new TransportHttp.SmartHttpPushConnection(this, inBuf);
-		p.SetPeerUserAgent(c.GetHeaderField(HttpSupport.HDR_SERVER));
+		p.SetPeerUserAgent(c.GetHeaderField(HttpSupport.HdrServer));
 		return p;
 	}
 
@@ -478,15 +478,15 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 				// particular the "+" sign would be replaced by a space.
 				user = URLDecoder.Decode(user.Replace("+", "%2B"), StandardCharsets.UTF_8);
 				pass = URLDecoder.Decode(pass.Replace("+", "%2B"), StandardCharsets.UTF_8);
-				HttpAuthMethod basic = HttpAuthMethod.Type.BASIC.Method(null);
+				HttpAuthMethod basic = HttpAuthMethod.Type.Basic.Method(null);
 				basic.Authorize(user, pass);
 				return basic;
 			}
 			catch (System.ArgumentException e) {
-				LOG.Warn(JGitText.Get().httpUserInfoDecodeError, u);
+				Log.Warn(JGitText.Get().httpUserInfoDecodeError, u);
 			}
 		}
-		return HttpAuthMethod.Type.NONE.Method(null);
+		return HttpAuthMethod.Type.None.Method(null);
 	}
 
 	private HttpConnection Connect(string service) {
@@ -495,7 +495,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 
 	private HttpConnection Connect(string service, TransferConfig.ProtocolVersion protocolVersion) {
 		URL u = GetServiceURL(service);
-		if (HttpAuthMethod.Type.NONE.Equals(authMethod.GetType())) {
+		if (HttpAuthMethod.Type.None.Equals(authMethod.GetType())) {
 			authMethod = AuthFromUri(currentUri);
 		}
 		int authAttempts = 1;
@@ -503,37 +503,37 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		Collection<HttpAuthMethod.Type> ignoreTypes = null;
 		for (; ; ) {
 			try {
-				HttpConnection conn = HttpOpen(HttpSupport.METHOD_GET, u, TransportHttp.AcceptEncoding.GZIP);
+				HttpConnection conn = HttpOpen(HttpSupport.MethodGet, u, TransportHttp.AcceptEncoding.Gzip);
 				if (useSmartHttp) {
 					string exp = "application/x-" + service + "-advertisement";
 					//$NON-NLS-1$ //$NON-NLS-2$
-					conn.SetRequestProperty(HttpSupport.HDR_ACCEPT, exp + ", */*");
+					conn.SetRequestProperty(HttpSupport.HdrAccept, exp + ", */*");
 					//$NON-NLS-1$
 				}
 				else {
-					conn.SetRequestProperty(HttpSupport.HDR_ACCEPT, "*/*");
+					conn.SetRequestProperty(HttpSupport.HdrAccept, "*/*");
 					//$NON-NLS-1$
 				}
 				if (TransferConfig.ProtocolVersion.V2.Equals(protocolVersion)) {
-					conn.SetRequestProperty(GitProtocolConstants.PROTOCOL_HEADER, GitProtocolConstants.VERSION_2_REQUEST);
+					conn.SetRequestProperty(GitProtocolConstants.ProtocolHeader, GitProtocolConstants.Version2Request);
 				}
 				int status = HttpSupport.Response(conn);
 				ProcessResponseCookies(conn);
 				switch (status) {
-				case HttpConnection.HTTP_OK:
+				case HttpConnection.HttpOk:
 					// Check if HttpConnection did some authentication in the
 					// background (e.g Kerberos/SPNEGO).
 					// That may not work for streaming requests and jgit
 					// explicit authentication would be required
-					if (authMethod.GetType() == HttpAuthMethod.Type.NONE && conn.GetHeaderField(HttpSupport.HDR_WWW_AUTHENTICATE) != null) {
+					if (authMethod.GetType() == HttpAuthMethod.Type.None && conn.GetHeaderField(HttpSupport.HdrWwwAuthenticate) != null) {
 						authMethod = HttpAuthMethod.ScanResponse(conn, ignoreTypes);
 					}
 					return conn;
-				case HttpConnection.HTTP_NOT_FOUND:
+				case HttpConnection.HttpNotFound:
 					throw CreateNotFoundException(uri, u, conn.ResponseMessage);
-				case HttpConnection.HTTP_UNAUTHORIZED:
+				case HttpConnection.HttpUnauthorized:
 					authMethod = HttpAuthMethod.ScanResponse(conn, ignoreTypes);
-					if (authMethod.GetType() == HttpAuthMethod.Type.NONE) {
+					if (authMethod.GetType() == HttpAuthMethod.Type.None) {
 						throw new TransportException(uri, MessageFormat.Format(JGitText.Get().authenticationNotSupported, uri));
 					}
 					global::NGit.Transport.CredentialsProvider credentialsProvider = CredentialsProvider;
@@ -548,20 +548,20 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 					}
 					authAttempts++;
 					continue;
-				case HttpConnection.HTTP_FORBIDDEN:
+				case HttpConnection.HttpForbidden:
 					throw new TransportException(uri, MessageFormat.Format(JGitText.Get().serviceNotPermitted, baseUrl, service));
-				case HttpConnection.HTTP_MOVED_PERM:
-				case HttpConnection.HTTP_MOVED_TEMP:
-				case HttpConnection.HTTP_SEE_OTHER:
-				case HttpConnection.HTTP_11_MOVED_PERM:
-				case HttpConnection.HTTP_11_MOVED_TEMP:
+				case HttpConnection.HttpMovedPerm:
+				case HttpConnection.HttpMovedTemp:
+				case HttpConnection.HttpSeeOther:
+				case HttpConnection.Http11MovedPerm:
+				case HttpConnection.Http11MovedTemp:
 					// SEE_OTHER should actually never be sent by a git server,
 					// and in general should occur only on POST requests. But it
 					// doesn't hurt to accept it here as a redirect.
-					if (http.FollowRedirects == HttpConfig.HttpRedirectMode.FALSE) {
+					if (http.FollowRedirects == HttpConfig.HttpRedirectMode.False) {
 						throw new TransportException(uri, MessageFormat.Format(JGitText.Get().redirectsOff, Integer.ValueOf(status)));
 					}
-					URIish newUri = Redirect(u, conn.GetHeaderField(HttpSupport.HDR_LOCATION), Constants.INFO_REFS, redirects++);
+					URIish newUri = Redirect(u, conn.GetHeaderField(HttpSupport.HdrLocation), Constants.InfoRefs, redirects++);
 					SetURI(newUri);
 					u = GetServiceURL(service);
 					authAttempts = 1;
@@ -592,13 +592,13 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 				// Re-try
 			}
 			catch (System.IO.IOException e) {
-				if (authMethod.GetType() != HttpAuthMethod.Type.NONE) {
+				if (authMethod.GetType() != HttpAuthMethod.Type.None) {
 					if (ignoreTypes == null) {
 						ignoreTypes = new HashSet<HttpAuthMethod.Type>();
 					}
 					ignoreTypes.Add(authMethod.GetType());
 					// reset auth method & attempts for next authentication type
-					authMethod = HttpAuthMethod.Type.NONE.Method(null);
+					authMethod = HttpAuthMethod.Type.None.Method(null);
 					authAttempts = 1;
 					continue;
 				}
@@ -610,13 +610,13 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	internal virtual void ProcessResponseCookies(HttpConnection conn) {
 		if (cookieFile != null && http.SaveCookies) {
 			List<HttpCookie> foundCookies = new ArrayList<HttpCookie>();
-			List<string> cookieHeaderValues = conn.GetHeaderFields(HttpSupport.HDR_SET_COOKIE);
+			List<string> cookieHeaderValues = conn.GetHeaderFields(HttpSupport.HdrSetCookie);
 			if (!cookieHeaderValues.IsEmpty()) {
-				foundCookies.AddAll(ExtractCookies(HttpSupport.HDR_SET_COOKIE, cookieHeaderValues));
+				foundCookies.AddAll(ExtractCookies(HttpSupport.HdrSetCookie, cookieHeaderValues));
 			}
-			cookieHeaderValues = conn.GetHeaderFields(HttpSupport.HDR_SET_COOKIE2);
+			cookieHeaderValues = conn.GetHeaderFields(HttpSupport.HdrSetCookie2);
 			if (!cookieHeaderValues.IsEmpty()) {
-				foundCookies.AddAll(ExtractCookies(HttpSupport.HDR_SET_COOKIE2, cookieHeaderValues));
+				foundCookies.AddAll(ExtractCookies(HttpSupport.HdrSetCookie2, cookieHeaderValues));
 			}
 			if (!foundCookies.IsEmpty()) {
 				try {
@@ -627,13 +627,13 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 					relevantCookies.AddAll(foundCookies);
 				}
 				catch (System.IO.IOException e) {
-					LOG.Warn(MessageFormat.Format(JGitText.Get().couldNotPersistCookies, cookieFile.Path), e);
+					Log.Warn(MessageFormat.Format(JGitText.Get().couldNotPersistCookies, cookieFile.Path), e);
 				}
 				catch (System.ArgumentException e) {
-					LOG.Warn(MessageFormat.Format(JGitText.Get().couldNotPersistCookies, cookieFile.Path), e);
+					Log.Warn(MessageFormat.Format(JGitText.Get().couldNotPersistCookies, cookieFile.Path), e);
 				}
 				catch (System.Threading.ThreadInterruptedException e) {
-					LOG.Warn(MessageFormat.Format(JGitText.Get().couldNotPersistCookies, cookieFile.Path), e);
+					Log.Warn(MessageFormat.Format(JGitText.Get().couldNotPersistCookies, cookieFile.Path), e);
 				}
 			}
 		}
@@ -748,12 +748,12 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 			uriPattern += ":" + port;
 			//$NON-NLS-1$
 		}
-		config.SetBoolean(HttpConfig.HTTP, uriPattern, HttpConfig.SSL_VERIFY_KEY, value);
+		config.SetBoolean(HttpConfig.Http, uriPattern, HttpConfig.SslVerifyKey, value);
 		try {
 			config.Save();
 		}
 		catch (System.IO.IOException e) {
-			LOG.Error(JGitText.Get().sslVerifyCannotSave, e);
+			Log.Error(JGitText.Get().sslVerifyCannotSave, e);
 		}
 	}
 
@@ -765,11 +765,11 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 		catch (System.IO.IOException e) {
 			// Log it, but otherwise ignore here.
-			LOG.Error(e.Message, e);
+			Log.Error(e.Message, e);
 		}
 		catch (ConfigInvalidException e) {
 			// Log it, but otherwise ignore here.
-			LOG.Error(e.Message, e);
+			Log.Error(e.Message, e);
 		}
 	}
 
@@ -795,10 +795,10 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 			redirected = redirected.SubstringTo(0, redirected.IndexOfOrdinal(checkFor));
 			URIish result = new URIish(redirected);
 			if (resetAuth) {
-				authMethod = HttpAuthMethod.Type.NONE.Method(null);
+				authMethod = HttpAuthMethod.Type.None.Method(null);
 			}
-			if (LOG.IsInfoEnabled()) {
-				LOG.Info(MessageFormat.Format(JGitText.Get().redirectHttp, uri.SetPass(null), Integer.ValueOf(redirects), baseUrl, result));
+			if (Log.IsInfoEnabled()) {
+				Log.Info(MessageFormat.Format(JGitText.Get().redirectHttp, uri.SetPass(null), Integer.ValueOf(redirects), baseUrl, result));
 			}
 			return result;
 		}
@@ -841,7 +841,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 			if (b.CharAt(b.Length() - 1) != '/') {
 				b.Append('/');
 			}
-			b.Append(Constants.INFO_REFS);
+			b.Append(Constants.InfoRefs);
 			if (useSmartHttp) {
 				b.Append(b.IndexOf("?") < 0 ? '?' : '&');
 				//$NON-NLS-1$
@@ -890,16 +890,16 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		conn.SetInstanceFollowRedirects(false);
 		conn.RequestMethod = method;
 		conn.SetUseCaches(false);
-		if (acceptEncoding == TransportHttp.AcceptEncoding.GZIP) {
-			conn.SetRequestProperty(HttpSupport.HDR_ACCEPT_ENCODING, HttpSupport.ENCODING_GZIP);
+		if (acceptEncoding == TransportHttp.AcceptEncoding.Gzip) {
+			conn.SetRequestProperty(HttpSupport.HdrAcceptEncoding, HttpSupport.EncodingGzip);
 		}
-		conn.SetRequestProperty(HttpSupport.HDR_PRAGMA, "no-cache");
+		conn.SetRequestProperty(HttpSupport.HdrPragma, "no-cache");
 		//$NON-NLS-1$
 		if (http.UserAgent != null) {
-			conn.SetRequestProperty(HttpSupport.HDR_USER_AGENT, http.UserAgent);
+			conn.SetRequestProperty(HttpSupport.HdrUserAgent, http.UserAgent);
 		}
 		else if (UserAgent.Get() != null) {
-			conn.SetRequestProperty(HttpSupport.HDR_USER_AGENT, UserAgent.Get());
+			conn.SetRequestProperty(HttpSupport.HdrUserAgent, UserAgent.Get());
 		}
 		int timeOut = Timeout;
 		if (timeOut != -1) {
@@ -939,15 +939,15 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 				key = header.SubstringTo(0, colon).TrimAscii();
 			}
 			if (key == null || key.IsEmpty()) {
-				LOG.Warn(MessageFormat.Format(JGitText.Get().invalidHeaderFormat, header));
+				Log.Warn(MessageFormat.Format(JGitText.Get().invalidHeaderFormat, header));
 			}
 			else if (HttpSupport.ScanToken(key, 0) != key.Length) {
-				LOG.Warn(MessageFormat.Format(JGitText.Get().invalidHeaderKey, header));
+				Log.Warn(MessageFormat.Format(JGitText.Get().invalidHeaderKey, header));
 			}
 			else {
 				string value = header.Substring(colon + 1).TrimAscii();
 				if (!StandardCharsets.US_ASCII.NewEncoder().CanEncode(Strings.Chars(value))) {
-					LOG.Warn(MessageFormat.Format(JGitText.Get().invalidHeaderValue, header));
+					Log.Warn(MessageFormat.Format(JGitText.Get().invalidHeaderValue, header));
 				}
 				else {
 					conn.SetRequestProperty(key, value);
@@ -967,7 +967,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 			}
 		}
 		if (cookieHeaderValue.Length() > 0) {
-			conn.SetRequestProperty(HttpSupport.HDR_COOKIE, cookieHeaderValue.ToString());
+			conn.SetRequestProperty(HttpSupport.HdrCookie, cookieHeaderValue.ToString());
 		}
 	}
 
@@ -988,7 +988,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		string path = config.CookieFile;
 		if (!StringUtils.IsEmptyOrNull(path)) {
 			try {
-				FS fs = local != null ? local.FS : FS.DETECTED;
+				FS fs = local != null ? local.FS : FS.Detected;
 				File f;
 				if (path.StartsWithOrdinal("~/")) {
 					//$NON-NLS-1$
@@ -998,13 +998,13 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 					f = new File(path);
 					if (!f.IsAbsolute()) {
 						f = fs.Resolve(null, path);
-						LOG.Warn(MessageFormat.Format(JGitText.Get().cookieFilePathRelative, f));
+						Log.Warn(MessageFormat.Format(JGitText.Get().cookieFilePathRelative, f));
 					}
 				}
 				return NetscapeCookieFileCache.GetInstance(config).GetEntry(f.ToPath());
 			}
 			catch (InvalidPathException e) {
-				LOG.Warn(MessageFormat.Format(JGitText.Get().couldNotReadCookieFile, path), e);
+				Log.Warn(MessageFormat.Format(JGitText.Get().couldNotReadCookieFile, path), e);
 			}
 		}
 		return null;
@@ -1135,7 +1135,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 	}
 
 	private bool IsGzipContent(HttpConnection c) {
-		return HttpSupport.ENCODING_GZIP.Equals(c.GetHeaderField(HttpSupport.HDR_CONTENT_ENCODING)) || HttpSupport.ENCODING_X_GZIP.Equals(c.GetHeaderField(HttpSupport.HDR_CONTENT_ENCODING));
+		return HttpSupport.EncodingGzip.Equals(c.GetHeaderField(HttpSupport.HdrContentEncoding)) || HttpSupport.EncodingXGzip.Equals(c.GetHeaderField(HttpSupport.HdrContentEncoding));
 	}
 
 	private void ReadSmartHeaders(InputStream @in, string service) {
@@ -1156,7 +1156,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		IO.ReadFully(@in, magic, 0, magic.Length);
 		// Did we get 000dversion 2 or similar? (Canonical is 000eversion 2\n,
 		// but JGit and thus Gerrit omits the \n.)
-		if (Arrays.Equals(Arrays.CopyOfRange(magic, 4, 11), VERSION) && (sbyte)magic[12] >= '1' && (sbyte)magic[12] <= '9') {
+		if (Arrays.Equals(Arrays.CopyOfRange(magic, 4, 11), Version) && (sbyte)magic[12] >= '1' && (sbyte)magic[12] <= '9') {
 			// It's a smart server doing version 1 or greater, but not sending
 			// the # service line header. Don't consume the version line.
 			@in.Reset();
@@ -1190,13 +1190,13 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 
 		internal override Collection<WalkRemoteObjectDatabase> GetAlternates() {
 			try {
-				return ReadAlternates(Constants.INFO_HTTP_ALTERNATES);
+				return ReadAlternates(Constants.InfoHttpAlternates);
 			}
 			catch (System.IO.FileNotFoundException err) {
 				// Fall through.
 			}
 			try {
-				return ReadAlternates(Constants.INFO_ALTERNATES);
+				return ReadAlternates(Constants.InfoAlternates);
 			}
 			catch (System.IO.FileNotFoundException err) {
 				// Fall through.
@@ -1211,14 +1211,14 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		internal override BufferedReader OpenReader(string path) {
 			// Line oriented readable content is likely to compress well.
 			// Request gzip encoding.
-			InputStream @is = Open(path, TransportHttp.AcceptEncoding.GZIP).@in;
+			InputStream @is = Open(path, TransportHttp.AcceptEncoding.Gzip).@in;
 			return new BufferedReader(new InputStreamReader(@is, StandardCharsets.UTF_8));
 		}
 
 		internal override Collection<string> GetPackNames() {
 			Collection<string> packs = new ArrayList<string>();
 			try {
-				using (BufferedReader br = OpenReader(WalkRemoteObjectDatabase.INFO_PACKS))
+				using (BufferedReader br = OpenReader(WalkRemoteObjectDatabase.InfoPacks))
 				{
 					for (; ; ) {
 						string s = br.ReadLine();
@@ -1239,15 +1239,15 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 
 		internal override WalkRemoteObjectDatabase.FileStream Open(string path) {
-			return Open(path, TransportHttp.AcceptEncoding.UNSPECIFIED);
+			return Open(path, TransportHttp.AcceptEncoding.Unspecified);
 		}
 
 		internal virtual WalkRemoteObjectDatabase.FileStream Open(string path, TransportHttp.AcceptEncoding acceptEncoding) {
 			URL @base = httpObjectsUrl;
 			URL u = new URL(@base, path);
-			HttpConnection c = outer_.HttpOpen(HttpSupport.METHOD_GET, u, acceptEncoding);
+			HttpConnection c = outer_.HttpOpen(HttpSupport.MethodGet, u, acceptEncoding);
 			switch (HttpSupport.Response(c)) {
-			case HttpConnection.HTTP_OK:
+			case HttpConnection.HttpOk:
 				InputStream @in = outer_.OpenInputStream(c);
 				// If content is being gzipped and then transferred, the content
 				// length in the header is the zipped content length, not the
@@ -1257,7 +1257,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 					return new WalkRemoteObjectDatabase.FileStream(@in, len);
 				}
 				return new WalkRemoteObjectDatabase.FileStream(@in);
-			case HttpConnection.HTTP_NOT_FOUND:
+			case HttpConnection.HttpNotFound:
 				throw new System.IO.FileNotFoundException(u.ToString());
 			default:
 				throw new System.IO.IOException(u.ToString() + ": " + HttpSupport.Response(c) + " " + c.ResponseMessage);
@@ -1290,10 +1290,10 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 						throw DuplicateAdvertisement(name + "^{}");
 					}
 					//$NON-NLS-1$
-					avail.Put(name, new ObjectIdRef.PeeledTag(Ref.Storage.NETWORK, name, prior.ObjectId, id));
+					avail.Put(name, new ObjectIdRef.PeeledTag(Ref.Storage.Network, name, prior.ObjectId, id));
 				}
 				else {
-					Ref prior = avail.Put(name, new ObjectIdRef.PeeledNonTag(Ref.Storage.NETWORK, name, id));
+					Ref prior = avail.Put(name, new ObjectIdRef.PeeledNonTag(Ref.Storage.Network, name, id));
 					if (prior != null) {
 						throw DuplicateAdvertisement(name);
 					}
@@ -1330,18 +1330,18 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		internal SmartHttpFetchConnection(TransportHttp outer_, InputStream advertisement, Collection<RefSpec> refSpecs, params string[] additionalPatterns) : base(outer_) {
 			this.outer_ = outer_;
 			statelessRPC = true;
-			Init(advertisement, DisabledOutputStream.INSTANCE);
+			Init(advertisement, DisabledOutputStream.Instance);
 			outNeedsEnd = false;
 			if (!ReadAdvertisedRefs()) {
 				// Must be protocol V2
-				TransportHttp.LongPollService service = new TransportHttp.LongPollService(this.outer_, SVC_UPLOAD_PACK, ProtocolVersion);
+				TransportHttp.LongPollService service = new TransportHttp.LongPollService(this.outer_, SvcUploadPack, ProtocolVersion);
 				Init(service.InputStream, service.OutputStream);
 				LsRefs(refSpecs, additionalPatterns);
 			}
 		}
 
 		protected internal override void DoFetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have, OutputStream outputStream) {
-			svc = new TransportHttp.MultiRequestService(this.outer_, SVC_UPLOAD_PACK, ProtocolVersion);
+			svc = new TransportHttp.MultiRequestService(this.outer_, SvcUploadPack, ProtocolVersion);
 			try {
 				using (InputStream svcIn = new SilentInputStream(svc.InputStream))
 				using (OutputStream svcOut = svc.OutputStream)
@@ -1372,13 +1372,13 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		internal SmartHttpPushConnection(TransportHttp outer_, InputStream advertisement) : base(outer_) {
 			this.outer_ = outer_;
 			statelessRPC = true;
-			Init(advertisement, DisabledOutputStream.INSTANCE);
+			Init(advertisement, DisabledOutputStream.Instance);
 			outNeedsEnd = false;
 			ReadAdvertisedRefs();
 		}
 
 		protected internal override void DoPush(ProgressMonitor monitor, Map<string, RemoteRefUpdate> refUpdates, OutputStream outputStream) {
-			TransportHttp.Service svc = new TransportHttp.MultiRequestService(this.outer_, SVC_RECEIVE_PACK, ProtocolVersion);
+			TransportHttp.Service svc = new TransportHttp.MultiRequestService(this.outer_, SvcReceivePack, ProtocolVersion);
 			try {
 				using (InputStream svcIn = svc.InputStream)
 				using (OutputStream svcOut = svc.OutputStream)
@@ -1430,13 +1430,13 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 		}
 
 		internal virtual void OpenStream() {
-			conn = outer_.HttpOpen(HttpSupport.METHOD_POST, new URL(outer_.baseUrl, serviceName), TransportHttp.AcceptEncoding.GZIP);
+			conn = outer_.HttpOpen(HttpSupport.MethodPost, new URL(outer_.baseUrl, serviceName), TransportHttp.AcceptEncoding.Gzip);
 			conn.SetInstanceFollowRedirects(false);
 			conn.SetDoOutput(true);
-			conn.SetRequestProperty(HttpSupport.HDR_CONTENT_TYPE, requestType);
-			conn.SetRequestProperty(HttpSupport.HDR_ACCEPT, responseType);
+			conn.SetRequestProperty(HttpSupport.HdrContentType, requestType);
+			conn.SetRequestProperty(HttpSupport.HdrAccept, responseType);
 			if (TransferConfig.ProtocolVersion.V2.Equals(protocolVersion)) {
-				conn.SetRequestProperty(GitProtocolConstants.PROTOCOL_HEADER, GitProtocolConstants.VERSION_2_REQUEST);
+				conn.SetRequestProperty(GitProtocolConstants.ProtocolHeader, GitProtocolConstants.Version2Request);
 			}
 		}
 
@@ -1472,7 +1472,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 					// schemes.
 					OpenStream();
 					if ((object)buf != (object)@out) {
-						conn.SetRequestProperty(HttpSupport.HDR_CONTENT_ENCODING, HttpSupport.ENCODING_GZIP);
+						conn.SetRequestProperty(HttpSupport.HdrContentEncoding, HttpSupport.EncodingGzip);
 					}
 					conn.SetFixedLengthStreamingMode((int)buf.Length());
 					using (global::Sharpen.OutputStream httpOut = conn.OutputStream)
@@ -1481,25 +1481,25 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 					}
 					int status = HttpSupport.Response(conn);
 					switch (status) {
-					case HttpConnection.HTTP_OK:
+					case HttpConnection.HttpOk:
 						// We're done.
 						return;
-					case HttpConnection.HTTP_NOT_FOUND:
+					case HttpConnection.HttpNotFound:
 						throw outer_.CreateNotFoundException(outer_.uri, conn.URL, conn.ResponseMessage);
-					case HttpConnection.HTTP_FORBIDDEN:
+					case HttpConnection.HttpForbidden:
 						throw new TransportException(outer_.uri, MessageFormat.Format(JGitText.Get().serviceNotPermitted, outer_.baseUrl, serviceName));
-					case HttpConnection.HTTP_MOVED_PERM:
-					case HttpConnection.HTTP_MOVED_TEMP:
-					case HttpConnection.HTTP_11_MOVED_PERM:
-					case HttpConnection.HTTP_11_MOVED_TEMP:
+					case HttpConnection.HttpMovedPerm:
+					case HttpConnection.HttpMovedTemp:
+					case HttpConnection.Http11MovedPerm:
+					case HttpConnection.Http11MovedTemp:
 						// SEE_OTHER after a POST doesn't make sense for a git
 						// server, so we don't handle it here and thus we'll
 						// report an error in openResponse() later on.
-						if (outer_.http.FollowRedirects != HttpConfig.HttpRedirectMode.TRUE) {
+						if (outer_.http.FollowRedirects != HttpConfig.HttpRedirectMode.True) {
 							// Let openResponse() issue an error
 							return;
 						}
-						outer_.currentUri = outer_.Redirect(conn.URL, conn.GetHeaderField(HttpSupport.HDR_LOCATION), '/' + serviceName, redirects++);
+						outer_.currentUri = outer_.Redirect(conn.URL, conn.GetHeaderField(HttpSupport.HdrLocation), '/' + serviceName, redirects++);
 						try {
 							outer_.baseUrl = outer_.ToURL(outer_.currentUri);
 						}
@@ -1507,7 +1507,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 							throw new TransportException(outer_.uri, MessageFormat.Format(JGitText.Get().invalidRedirectLocation, outer_.baseUrl, outer_.currentUri), e);
 						}
 						continue;
-					case HttpConnection.HTTP_UNAUTHORIZED:
+					case HttpConnection.HttpUnauthorized:
 						HttpAuthMethod nextMethod = HttpAuthMethod.ScanResponse(conn, ignoreTypes);
 						switch (nextMethod.GetType().Ordinal()) {
 						case 0 /* NONE */:
@@ -1520,7 +1520,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 							// already. (Unless there was a redirect?)
 							//
 							// We try this only once:
-							ignoreTypes.Add(HttpAuthMethod.Type.NEGOTIATE);
+							ignoreTypes.Add(HttpAuthMethod.Type.Negotiate);
 							if (authenticator != null) {
 								ignoreTypes.Add(authenticator.GetType());
 							}
@@ -1532,7 +1532,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 							// DIGEST or BASIC. Let's be sure we ignore
 							// NEGOTIATE; if it was available, we have tried it
 							// before.
-							ignoreTypes.Add(HttpAuthMethod.Type.NEGOTIATE);
+							ignoreTypes.Add(HttpAuthMethod.Type.Negotiate);
 							if (authenticator == null || authenticator.GetType() != nextMethod.GetType()) {
 								if (authenticator != null) {
 									ignoreTypes.Add(authenticator.GetType());
@@ -1577,7 +1577,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 					throw e;
 				}
 				catch (System.IO.IOException e) {
-					if (authenticator == null || outer_.authMethod.GetType() != HttpAuthMethod.Type.NONE) {
+					if (authenticator == null || outer_.authMethod.GetType() != HttpAuthMethod.Type.None) {
 						// Can happen for instance if the server advertises
 						// Negotiate, but the client isn't configured for
 						// Kerberos. The first time (authenticator == null) we
@@ -1586,11 +1586,11 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 						// and the HttpConnection managed to successfully
 						// authenticate under the hood with NTLM. We might not
 						// have picked this up on the GET's 200 response.
-						if (outer_.authMethod.GetType() != HttpAuthMethod.Type.NONE) {
+						if (outer_.authMethod.GetType() != HttpAuthMethod.Type.None) {
 							ignoreTypes.Add(outer_.authMethod.GetType());
 						}
 						// Start over with the remaining available methods.
-						outer_.authMethod = HttpAuthMethod.Type.NONE.Method(null);
+						outer_.authMethod = HttpAuthMethod.Type.None.Method(null);
 						authenticator = outer_.authMethod;
 						authAttempts = 1;
 						continue;
@@ -1602,7 +1602,7 @@ public class TransportHttp : HttpTransport, WalkTransport, PackTransport {
 
 		internal virtual void OpenResponse() {
 			int status = HttpSupport.Response(conn);
-			if (status != HttpConnection.HTTP_OK) {
+			if (status != HttpConnection.HttpOk) {
 				throw new TransportException(outer_.uri, status + " " + conn.ResponseMessage);
 			}
 			string contentType = conn.ContentType;

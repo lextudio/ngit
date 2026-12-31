@@ -104,7 +104,7 @@ public sealed class RevWalkUtils {
 	/// committers is never larger than 24 hours.</para>
 	/// </remarks>
 	public static List<Ref> FindBranchesReachableFrom(RevCommit commit, RevWalk revWalk, Collection<Ref> refs) {
-		return FindBranchesReachableFrom(commit, revWalk, refs, NullProgressMonitor.INSTANCE);
+		return FindBranchesReachableFrom(commit, revWalk, refs, NullProgressMonitor.Instance);
 	}
 
 	/// <summary>
@@ -164,7 +164,7 @@ public sealed class RevWalkUtils {
 	/// <exception cref="IncorrectObjectTypeException">if the object has an unexpected type</exception>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	internal static void EnsureHeadersParsed(RevCommit commit, RevWalk walker) {
-		if ((commit.flags & RevWalk.PARSED) == 0) {
+		if ((commit.flags & RevWalk.Parsed) == 0) {
 			commit.ParseHeaders(walker);
 		}
 	}

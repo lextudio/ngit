@@ -17,11 +17,11 @@ using Sharpen;
 /// According to the man page, an attribute can have the following states:
 /// </para><list type="bullet">
 /// <item><description>Set - represented by
-/// <see cref="Attribute.State.SET"/></description></item>
+/// <see cref="Attribute.State.Set"/></description></item>
 /// <item><description>Unset - represented by
-/// <see cref="Attribute.State.UNSET"/></description></item>
+/// <see cref="Attribute.State.Unset"/></description></item>
 /// <item><description>Set to a value - represented by
-/// <see cref="Attribute.State.CUSTOM"/></description></item>
+/// <see cref="Attribute.State.Custom"/></description></item>
 /// <item><description>Unspecified - used to revert an attribute . This is crucial in order to
 /// mark an attribute as unspecified in the attributes map and thus preventing
 /// following (with lower priority) nodes from setting the attribute to a value
@@ -35,18 +35,18 @@ public sealed class Attribute {
 	/// </summary>
 	public class State : Sharpen.Enum {
 		/// <summary>the attribute is set</summary>
-		public static readonly State SET = (State)new State().Init("SET", 0);
+		[Sharpen.JavaName("SET")] public static readonly State Set = (State)new State().Init("SET", 0);
 
 		/// <summary>the attribute is unset</summary>
-		public static readonly State UNSET = (State)new State().Init("UNSET", 1);
+		[Sharpen.JavaName("UNSET")] public static readonly State Unset = (State)new State().Init("UNSET", 1);
 
 		/// <summary>the attribute appears as if it would not be defined at all</summary>
-		public static readonly State UNSPECIFIED = (State)new State().Init("UNSPECIFIED", 2);
+		[Sharpen.JavaName("UNSPECIFIED")] public static readonly State Unspecified = (State)new State().Init("UNSPECIFIED", 2);
 
 		/// <summary>the attribute is set to a custom value</summary>
-		public static readonly State CUSTOM = (State)new State().Init("CUSTOM", 3);
+		[Sharpen.JavaName("CUSTOM")] public static readonly State Custom = (State)new State().Init("CUSTOM", 3);
 
-		private static readonly State[] values_ = { SET, UNSET, UNSPECIFIED, CUSTOM };
+		private static readonly State[] values_ = { Set, Unset, Unspecified, Custom };
 
 		public static State[] Values() {
 			return (State[])values_.Clone();
@@ -67,8 +67,8 @@ public sealed class Attribute {
 	/// <param name="key">the attribute key. Should not be <c>null</c>.</param>
 	/// <param name="state">
 	/// the attribute state. It should be either
-	///            <see cref="Attribute.State.SET"/> or
-	///            <see cref="Attribute.State.UNSET"/>. In
+	///            <see cref="Attribute.State.Set"/> or
+	///            <see cref="Attribute.State.Unset"/>. In
 	///            order to create a custom value attribute prefer the use of
 	///            <see cref="Attribute"/> constructor.
 	/// </param>
@@ -92,7 +92,7 @@ public sealed class Attribute {
 	/// <summary>Creates a new instance.</summary>
 	/// <param name="key">the attribute key. Should not be <c>null</c>.</param>
 	/// <param name="value">the custom attribute value</param>
-	public Attribute(string key, string value) : this(key, Attribute.State.CUSTOM, value) {
+	public Attribute(string key, string value) : this(key, Attribute.State.Custom, value) {
 	}
 
 	public override bool Equals(object obj) {

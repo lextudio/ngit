@@ -49,13 +49,13 @@ public interface PushConnection : Connection {
 	///            specifications/statuses. Can't be empty. This indicate what
 	///            refs caller want to update on remote side. Only refs updates
 	///            with
-	///            <see cref="RemoteRefUpdate.Status.NOT_ATTEMPTED"/>
+	///            <see cref="RemoteRefUpdate.Status.NotAttempted"/>
 	///            should passed. Implementation must ensure that and appropriate
 	///            status with optional message should be set during call. No
 	///            refUpdate with
-	///            <see cref="RemoteRefUpdate.Status.AWAITING_REPORT"/>
+	///            <see cref="RemoteRefUpdate.Status.AwaitingReport"/>
 	///            or
-	///            <see cref="RemoteRefUpdate.Status.NOT_ATTEMPTED"/>
+	///            <see cref="RemoteRefUpdate.Status.NotAttempted"/>
 	///            can be leaved by implementation after return from this call.
 	/// </param>
 	/// <exception cref="TransportException">
@@ -95,13 +95,13 @@ public interface PushConnection : Connection {
 	///            specifications/statuses. Can't be empty. This indicate what
 	///            refs caller want to update on remote side. Only refs updates
 	///            with
-	///            <see cref="RemoteRefUpdate.Status.NOT_ATTEMPTED"/>
+	///            <see cref="RemoteRefUpdate.Status.NotAttempted"/>
 	///            should passed. Implementation must ensure that and appropriate
 	///            status with optional message should be set during call. No
 	///            refUpdate with
-	///            <see cref="RemoteRefUpdate.Status.AWAITING_REPORT"/>
+	///            <see cref="RemoteRefUpdate.Status.AwaitingReport"/>
 	///            or
-	///            <see cref="RemoteRefUpdate.Status.NOT_ATTEMPTED"/>
+	///            <see cref="RemoteRefUpdate.Status.NotAttempted"/>
 	///            can be leaved by implementation after return from this call.
 	/// </param>
 	/// <param name="out">output stream to write sideband messages to</param>

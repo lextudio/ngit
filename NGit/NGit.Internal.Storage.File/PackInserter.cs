@@ -73,7 +73,7 @@ using SHA1 = NGit.Util.Sha1.SHA1;
 /// </summary>
 public class PackInserter : ObjectInserter {
 	/// <summary>Always produce version 2 indexes, to get CRC data.</summary>
-	private const int INDEX_VERSION = 2;
+	[Sharpen.JavaName("INDEX_VERSION")] private const int IndexVersion = 2;
 
 	private readonly ObjectDirectory db;
 
@@ -201,7 +201,7 @@ public class PackInserter : ObjectInserter {
 	}
 
 	private static int WritePackHeader(byte[] buf, int objectCount) {
-		JavaSystem.Arraycopy(Constants.PACK_SIGNATURE, 0, buf, 0, 4);
+		JavaSystem.Arraycopy(Constants.PackSignature, 0, buf, 0, 4);
 		NB.EncodeInt32(buf, 4, 2);
 		// Always use pack version 2.
 		NB.EncodeInt32(buf, 8, objectCount);
@@ -236,14 +236,14 @@ public class PackInserter : ObjectInserter {
 		WritePackIndex(tmpIdx, packHash, objectList);
 		File tmpObjSizeIdx = null;
 		if (pconfig.IsWriteObjSizeIndex) {
-			tmpObjSizeIdx = GetFileFor(tmpPack, PackExt.OBJECT_SIZE_INDEX);
+			tmpObjSizeIdx = GetFileFor(tmpPack, PackExt.ObjectSizeIndex);
 			WriteObjectSizeIndex(tmpObjSizeIdx, objectList, pconfig);
 		}
-		PackFile realPack = new PackFile(db.PackDirectory, ComputeName(objectList), PackExt.PACK);
+		PackFile realPack = new PackFile(db.PackDirectory, ComputeName(objectList), PackExt.Pack);
 		db.CloseAllPackHandles(realPack);
 		tmpPack.SetReadOnly();
 		FileUtils.Rename(tmpPack, realPack, StandardCopyOption.ATOMIC_MOVE);
-		PackFile realIdx = realPack.Create(PackExt.INDEX);
+		PackFile realIdx = realPack.Create(PackExt.Index);
 		tmpIdx.SetReadOnly();
 		try {
 			FileUtils.Rename(tmpIdx, realIdx, StandardCopyOption.ATOMIC_MOVE);
@@ -261,7 +261,7 @@ public class PackInserter : ObjectInserter {
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().panicCantRenameIndexFile, newIdx, realIdx), e);
 		}
 		if (tmpObjSizeIdx != null) {
-			PackFile realObjSizeIdx = realPack.Create(PackExt.OBJECT_SIZE_INDEX);
+			PackFile realObjSizeIdx = realPack.Create(PackExt.ObjectSizeIndex);
 			tmpObjSizeIdx.SetReadOnly();
 			FileUtils.Rename(tmpObjSizeIdx, realObjSizeIdx, StandardCopyOption.ATOMIC_MOVE);
 		}
@@ -291,7 +291,7 @@ public class PackInserter : ObjectInserter {
 	private static void WritePackIndex(File idx, byte[] packHash, List<PackedObjectInfo> list) {
 		using (OutputStream os = new FileOutputStream(idx))
 		{
-			PackIndexWriter w = BasePackIndexWriter.CreateVersion(os, INDEX_VERSION);
+			PackIndexWriter w = BasePackIndexWriter.CreateVersion(os, IndexVersion);
 			w.Write(list, packHash);
 		}
 	}
@@ -309,7 +309,7 @@ public class PackInserter : ObjectInserter {
 		byte[] buf = Buffer();
 		foreach (PackedObjectInfo otp in list) {
 			otp.CopyRawTo(buf, 0);
-			md.Update(buf, 0, Constants.OBJECT_ID_LENGTH);
+			md.Update(buf, 0, Constants.ObjectIdLength);
 		}
 		return ObjectId.FromRaw(md.Digest());
 	}
@@ -583,10 +583,10 @@ public class PackInserter : ObjectInserter {
 			}
 			int c = buf[0] & 0xff;
 			int type = (c >> 4) & 7;
-			if (type == Constants.OBJ_OFS_DELTA || type == Constants.OBJ_REF_DELTA) {
+			if (type == Constants.ObjOfsDelta || type == Constants.ObjRefDelta) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotReadBackDelta, Integer.ToString(type)));
 			}
-			if (typeHint != ObjectReader.OBJ_ANY && type != typeHint) {
+			if (typeHint != ObjectReader.ObjAny && type != typeHint) {
 				throw new IncorrectObjectTypeException(objectId.Copy(), typeHint);
 			}
 			long sz = c & 0x0f;

@@ -17,7 +17,7 @@ using Sharpen;
 using RefDirectory = NGit.Internal.Storage.File.RefDirectory;
 
 /// <summary>
-/// Writes out refs to <see cref="Constants.PACKED_REFS"/> file by
+/// Writes out refs to <see cref="Constants.PackedRefs"/> file by
 /// computing and applying all the missing traits for optimized reads.
 /// </summary>
 public abstract class PackedRefsWriter {
@@ -58,21 +58,21 @@ public abstract class PackedRefsWriter {
 		this.traits = traits;
 	}
 
-	/// <summary>Rebuild the <see cref="Constants.INFO_REFS"/>.</summary>
+	/// <summary>Rebuild the <see cref="Constants.InfoRefs"/>.</summary>
 	/// <exception cref="System.IO.IOException">
 	/// writing is not supported, or attempting to write the file
 	///             failed, possibly due to permissions or remote disk full, etc.
 	/// </exception>
 	/// <remarks>
 	/// This method rebuilds the contents of the
-	/// <see cref="Constants.INFO_REFS"/> file to match the passed
+	/// <see cref="Constants.InfoRefs"/> file to match the passed
 	/// list of references.
 	/// </remarks>
 	public virtual void WriteInfoRefs() {
 		StringWriter w = new StringWriter();
-		char[] tmp = new char[Constants.OBJECT_ID_STRING_LENGTH];
+		char[] tmp = new char[Constants.ObjectIdStringLength];
 		foreach (Ref r in refs) {
-			if (Constants.HEAD.Equals(r.Name)) {
+			if (Constants.Head.Equals(r.Name)) {
 				// Historically HEAD has never been published through
 				// the INFO_REFS file. This is a mistake, but its the
 				// way things are.
@@ -98,30 +98,30 @@ public abstract class PackedRefsWriter {
 				//$NON-NLS-1$
 			}
 		}
-		WriteFile(Constants.INFO_REFS, Constants.Encode(w.ToString()));
+		WriteFile(Constants.InfoRefs, Constants.Encode(w.ToString()));
 	}
 
-	/// <summary>Rebuild the <see cref="Constants.PACKED_REFS"/> file.</summary>
+	/// <summary>Rebuild the <see cref="Constants.PackedRefs"/> file.</summary>
 	/// <exception cref="System.IO.IOException">
 	/// writing is not supported, or attempting to write the file
 	///             failed, possibly due to permissions or remote disk full, etc.
 	/// </exception>
 	/// <remarks>
 	/// This method rebuilds the contents of the
-	/// <see cref="Constants.PACKED_REFS"/> file to match the
+	/// <see cref="Constants.PackedRefs"/> file to match the
 	/// passed list of references, including only those refs that have a storage
-	/// type of <see cref="Ref.Storage.PACKED"/>.
+	/// type of <see cref="Ref.Storage.Packed"/>.
 	/// </remarks>
 	public virtual void WritePackedRefs() {
 		StringWriter w = new StringWriter();
-		w.Write(RefDirectory.PACKED_REFS_HEADER);
+		w.Write(RefDirectory.PackedRefsHeader);
 		foreach (PackedRefsTrait t in traits) {
 			w.Write(t.Value());
 		}
 		w.Write('\n');
-		char[] tmp = new char[Constants.OBJECT_ID_STRING_LENGTH];
+		char[] tmp = new char[Constants.ObjectIdStringLength];
 		foreach (Ref r in refs) {
-			if (r.GetStorage() != Ref.Storage.PACKED) {
+			if (r.GetStorage() != Ref.Storage.Packed) {
 				continue;
 			}
 			ObjectId objectId = r.ObjectId;
@@ -141,7 +141,7 @@ public abstract class PackedRefsWriter {
 				w.Write('\n');
 			}
 		}
-		WriteFile(Constants.PACKED_REFS, Constants.Encode(w.ToString()));
+		WriteFile(Constants.PackedRefs, Constants.Encode(w.ToString()));
 	}
 
 	/// <summary>Access the new refs after all the necessary traits were applied.</summary>
@@ -164,18 +164,18 @@ public abstract class PackedRefsWriter {
 	protected internal abstract void WriteFile(string file, byte[] content);
 
 	private void ApplyMissingTraits(RefDatabase refDb) {
-		if (!traits.Contains(PackedRefsTrait.SORTED)) {
+		if (!traits.Contains(PackedRefsTrait.Sorted)) {
 			refs = RefComparator.Sort(refs);
-			traits.Add(PackedRefsTrait.SORTED);
+			traits.Add(PackedRefsTrait.Sorted);
 		}
-		if (traits.Contains(PackedRefsTrait.FULLY_PEELED)) {
+		if (traits.Contains(PackedRefsTrait.FullyPeeled)) {
 			// fully-peeled implies peeled.
-			traits.Add(PackedRefsTrait.PEELED);
+			traits.Add(PackedRefsTrait.Peeled);
 			return;
 		}
 		Collection<Ref> peeledRefs = new ArrayList<Ref>();
 		foreach (Ref @ref in refs) {
-			if (@ref.IsPeeled || (traits.Contains(PackedRefsTrait.PEELED) && @ref.Name.StartsWithOrdinal(Constants.R_TAGS))) {
+			if (@ref.IsPeeled || (traits.Contains(PackedRefsTrait.Peeled) && @ref.Name.StartsWithOrdinal(Constants.RTags))) {
 				// trust refs/tags/... when caller provides peeled trait.
 				peeledRefs.Add(@ref);
 			}
@@ -184,7 +184,7 @@ public abstract class PackedRefsWriter {
 			}
 		}
 		refs = peeledRefs;
-		traits.Add(PackedRefsTrait.PEELED);
-		traits.Add(PackedRefsTrait.FULLY_PEELED);
+		traits.Add(PackedRefsTrait.Peeled);
+		traits.Add(PackedRefsTrait.FullyPeeled);
 	}
 }

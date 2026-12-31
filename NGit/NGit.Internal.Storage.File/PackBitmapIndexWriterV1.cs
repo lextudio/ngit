@@ -53,7 +53,7 @@ public class PackBitmapIndexWriterV1 : PackBitmapIndexWriter {
 	}
 
 	private void WriteHeader(int options, int bitmapCount, byte[] packDataChecksum) {
-		@out.Write(PackBitmapIndexV1.MAGIC);
+		@out.Write(PackBitmapIndexV1.Magic);
 		dataOutput.WriteShort(1);
 		dataOutput.WriteShort(options);
 		dataOutput.WriteInt(bitmapCount);

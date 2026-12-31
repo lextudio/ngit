@@ -54,7 +54,7 @@ public class MidxDescList {
 		if (queryPacks.IsEmpty()) {
 			return Collections.EmptySet<DfsPackDescription>();
 		}
-		List<DfsPackDescription> knownMidxs = descs.Stream().Filter(new PredicateLambda<DfsPackDescription>((dsc) => dsc.HasFileExt(PackExt.MULTI_PACK_INDEX))).ToList();
+		List<DfsPackDescription> knownMidxs = descs.Stream().Filter(new PredicateLambda<DfsPackDescription>((dsc) => dsc.HasFileExt(PackExt.MultiPackIndex))).ToList();
 		if (knownMidxs.IsEmpty()) {
 			return Collections.EmptySet<DfsPackDescription>();
 		}

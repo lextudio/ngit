@@ -141,7 +141,7 @@ public class ReftableWriter {
 		if (refBlockSize <= 0) {
 			refBlockSize = 4 << 10;
 		}
-		else if (refBlockSize > ReftableConstants.MAX_BLOCK_SIZE) {
+		else if (refBlockSize > ReftableConstants.MaxBlockSize) {
 			throw new System.ArgumentException();
 		}
 		if (logBlockSize <= 0) {
@@ -151,7 +151,7 @@ public class ReftableWriter {
 			restartInterval = refBlockSize < (60 << 10) ? 16 : 64;
 		}
 		@out = new ReftableOutputStream(outputStream, refBlockSize, alignBlocks);
-		refs = new ReftableWriter.Section(this, ReftableConstants.REF_BLOCK_TYPE);
+		refs = new ReftableWriter.Section(this, ReftableConstants.RefBlockType);
 		if (indexObjects) {
 			obj2ref = new global::NGit.ObjectIdSubclassMap<ReftableWriter.RefList>();
 		}
@@ -293,7 +293,7 @@ public class ReftableWriter {
 			// close prior ref blocks and their index, if present.
 			@out.FlushFileHeader();
 			@out.SetBlockSize(logBlockSize);
-			logs = new ReftableWriter.Section(this, ReftableConstants.LOG_BLOCK_TYPE);
+			logs = new ReftableWriter.Section(this, ReftableConstants.LogBlockType);
 		}
 	}
 
@@ -309,17 +309,17 @@ public class ReftableWriter {
 	public virtual long EstimateTotalBytes() {
 		long bytes = @out.Size();
 		if (bytes == 0) {
-			bytes += ReftableConstants.FILE_HEADER_LEN;
+			bytes += ReftableConstants.FileHeaderLen;
 		}
 		if (cur != null) {
 			long curBlockPos = @out.Size();
 			int sz = cur.CurrentSize();
 			bytes += sz;
 			ReftableWriter.IndexBuilder idx = null;
-			if (cur.BlockType() == ReftableConstants.REF_BLOCK_TYPE) {
+			if (cur.BlockType() == ReftableConstants.RefBlockType) {
 				idx = refs.idx;
 			}
-			else if (cur.BlockType() == ReftableConstants.LOG_BLOCK_TYPE) {
+			else if (cur.BlockType() == ReftableConstants.LogBlockType) {
 				idx = logs.idx;
 			}
 			if (idx != null && ShouldHaveIndex(idx)) {
@@ -329,7 +329,7 @@ public class ReftableWriter {
 				bytes += idx.EstimateBytes(curBlockPos);
 			}
 		}
-		bytes += ReftableConstants.FILE_FOOTER_LEN;
+		bytes += ReftableConstants.FileFooterLen;
 		return bytes;
 	}
 
@@ -352,7 +352,7 @@ public class ReftableWriter {
 	}
 
 	private void FinishRefAndObjSections() {
-		if (cur != null && cur.BlockType() == ReftableConstants.REF_BLOCK_TYPE) {
+		if (cur != null && cur.BlockType() == ReftableConstants.RefBlockType) {
 			refs.FinishSectionMaybeWriteIndex();
 			if (indexObjects && !obj2ref.IsEmpty && refs.idx.bytes > 0) {
 				WriteObjBlocks();
@@ -366,7 +366,7 @@ public class ReftableWriter {
 		obj2ref = null;
 		objIdLen = ShortestUniqueAbbreviation(sorted);
 		@out.PadBetweenBlocksToNextBlock();
-		objs = new ReftableWriter.Section(this, ReftableConstants.OBJ_BLOCK_TYPE);
+		objs = new ReftableWriter.Section(this, ReftableConstants.ObjBlockType);
 		objs.entryCnt = sorted.Size();
 		foreach (ReftableWriter.RefList l in sorted) {
 			objs.Write(new BlockWriter.ObjEntry(objIdLen, l, l.blockPos));
@@ -375,7 +375,7 @@ public class ReftableWriter {
 	}
 
 	private void FinishLogSection() {
-		if (cur != null && cur.BlockType() == ReftableConstants.LOG_BLOCK_TYPE) {
+		if (cur != null && cur.BlockType() == ReftableConstants.LogBlockType) {
 			logs.FinishSectionMaybeWriteIndex();
 		}
 	}
@@ -392,21 +392,21 @@ public class ReftableWriter {
 	}
 
 	private void WriteFileHeader() {
-		byte[] hdr = new byte[ReftableConstants.FILE_HEADER_LEN];
+		byte[] hdr = new byte[ReftableConstants.FileHeaderLen];
 		EncodeHeader(hdr);
-		@out.Write(hdr, 0, ReftableConstants.FILE_HEADER_LEN);
+		@out.Write(hdr, 0, ReftableConstants.FileHeaderLen);
 	}
 
 	private void EncodeHeader(byte[] hdr) {
-		JavaSystem.Arraycopy(ReftableConstants.FILE_HEADER_MAGIC, 0, hdr, 0, 4);
+		JavaSystem.Arraycopy(ReftableConstants.FileHeaderMagic, 0, hdr, 0, 4);
 		int bs = alignBlocks ? refBlockSize : 0;
-		NB.EncodeInt32(hdr, 4, ((sbyte)ReftableConstants.VERSION_1 << 24) | bs);
+		NB.EncodeInt32(hdr, 4, ((sbyte)ReftableConstants.Version1 << 24) | bs);
 		NB.EncodeInt64(hdr, 8, minUpdateIndex);
 		NB.EncodeInt64(hdr, 16, maxUpdateIndex);
 	}
 
 	private void WriteFileFooter() {
-		int ftrLen = ReftableConstants.FILE_FOOTER_LEN;
+		int ftrLen = ReftableConstants.FileFooterLen;
 		byte[] ftr = new byte[ftrLen];
 		EncodeHeader(ftr);
 		NB.EncodeInt64(ftr, 24, IndexPosition(refs));
@@ -629,8 +629,8 @@ public class ReftableWriter {
 			foreach (ObjectId id in @in) {
 				AbbreviatedObjectId a = id.Abbreviate(hexLen);
 				if (!tmp.Add(a)) {
-					if (++bytes >= Constants.OBJECT_ID_LENGTH) {
-						return Constants.OBJECT_ID_LENGTH;
+					if (++bytes >= Constants.ObjectIdLength) {
+						return Constants.ObjectIdLength;
 					}
 					tmp.Clear();
 					goto retry_continue;
@@ -725,7 +725,7 @@ public class ReftableWriter {
 		}
 
 		internal virtual int EstimateBytes(long curBlockPos) {
-			BlockWriter b = new BlockWriter(ReftableConstants.INDEX_BLOCK_TYPE, keyType, ReftableConstants.MAX_BLOCK_SIZE, JavaMath.Max(outer_.restartInterval, entries.Size() / ReftableConstants.MAX_RESTARTS));
+			BlockWriter b = new BlockWriter(ReftableConstants.IndexBlockType, keyType, ReftableConstants.MaxBlockSize, JavaMath.Max(outer_.restartInterval, entries.Size() / ReftableConstants.MaxRestarts));
 			try {
 				foreach (BlockWriter.Entry e in entries) {
 					b.MustAdd(e);
@@ -761,7 +761,7 @@ public class ReftableWriter {
 			}
 			// When maxIndexLevels has restricted the writer, write one
 			// index block with the entire remaining set of keys.
-			BlockWriter b = new BlockWriter(ReftableConstants.INDEX_BLOCK_TYPE, keyType, ReftableConstants.MAX_BLOCK_SIZE, JavaMath.Max(outer_.restartInterval, keys.Size() / ReftableConstants.MAX_RESTARTS));
+			BlockWriter b = new BlockWriter(ReftableConstants.IndexBlockType, keyType, ReftableConstants.MaxBlockSize, JavaMath.Max(outer_.restartInterval, keys.Size() / ReftableConstants.MaxRestarts));
 			foreach (BlockWriter.Entry e in keys) {
 				b.MustAdd(e);
 			}

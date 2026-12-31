@@ -31,13 +31,13 @@ using VerificationException = NGit.Signing.Ssh.VerificationException;
 
 /// <summary>A <see cref="SignatureVerifier"/> for SSH signatures.</summary>
 public class SshSignatureVerifier : SignatureVerifier {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshSignatureVerifier));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(SshSignatureVerifier));
 
 	private static readonly byte[] OBJECT = new byte[] { unchecked((byte)('o')), unchecked((byte)('b')), unchecked((byte)('j')), unchecked((byte)('e')), unchecked((byte)('c')), unchecked((byte)('t')), unchecked((byte)(' ')) };
 
-	private static readonly byte[] TREE = new byte[] { unchecked((byte)('t')), unchecked((byte)('r')), unchecked((byte)('e')), unchecked((byte)('e')), unchecked((byte)(' ')) };
+	[Sharpen.JavaName("TREE")] private static readonly byte[] Tree = new byte[] { unchecked((byte)('t')), unchecked((byte)('r')), unchecked((byte)('e')), unchecked((byte)('e')), unchecked((byte)(' ')) };
 
-	private static readonly byte[] TYPE = new byte[] { unchecked((byte)('t')), unchecked((byte)('y')), unchecked((byte)('p')), unchecked((byte)('e')), unchecked((byte)(' ')) };
+	[Sharpen.JavaName("TYPE")] private static readonly byte[] Type = new byte[] { unchecked((byte)('t')), unchecked((byte)('y')), unchecked((byte)('p')), unchecked((byte)('e')), unchecked((byte)(' ')) };
 
 	public virtual string Name {
 		get {
@@ -63,7 +63,7 @@ public class SshSignatureVerifier : SignatureVerifier {
 			signatureInstant = gitIdentity.WhenAsInstant;
 			signatureDate = Date.From(signatureInstant);
 		}
-		SignatureVerifier.TrustLevel trust = SignatureVerifier.TrustLevel.NEVER;
+		SignatureVerifier.TrustLevel trust = SignatureVerifier.TrustLevel.Never;
 		byte[] decodedSignature;
 		try {
 			decodedSignature = Dearmor(signatureData);
@@ -71,13 +71,13 @@ public class SshSignatureVerifier : SignatureVerifier {
 		catch (System.ArgumentException e) {
 			return new SignatureVerifier.SignatureVerification(Name, signatureDate, null, null, null, false, false, trust, MessageFormat.Format(SshdText.Get().signInvalidSignature, e.Message));
 		}
-		int start = RawParseUtils.Match(decodedSignature, 0, SshSignatureConstants.MAGIC);
+		int start = RawParseUtils.Match(decodedSignature, 0, SshSignatureConstants.Magic);
 		if (start < 0) {
 			return new SignatureVerifier.SignatureVerification(Name, signatureDate, null, null, null, false, false, trust, SshdText.Get().signInvalidMagic);
 		}
 		ByteArrayBuffer signature = new ByteArrayBuffer(decodedSignature, start, decodedSignature.Length - start);
 		long version = signature.GetUInt();
-		if (version != SshSignatureConstants.VERSION) {
+		if (version != SshSignatureConstants.Version) {
 			return new SignatureVerifier.SignatureVerification(Name, signatureDate, null, null, null, false, false, trust, MessageFormat.Format(SshdText.Get().signInvalidVersion, Long.ToString(version)));
 		}
 		PublicKey key = signature.GetPublicKey();
@@ -93,7 +93,7 @@ public class SshSignatureVerifier : SignatureVerifier {
 			fingerprint = KeyUtils.GetFingerPrint(key);
 		}
 		string @namespace = signature.GetString();
-		if (!SshSignatureConstants.NAMESPACE.Equals(@namespace)) {
+		if (!SshSignatureConstants.Namespace.Equals(@namespace)) {
 			return new SignatureVerifier.SignatureVerification(Name, signatureDate, null, fingerprint, null, false, false, trust, MessageFormat.Format(SshdText.Get().signInvalidNamespace, @namespace));
 		}
 		signature.GetString();
@@ -112,10 +112,10 @@ public class SshSignatureVerifier : SignatureVerifier {
 		}
 		string signatureAlgorithm = rawSignature.GetString();
 		switch (signatureAlgorithm) {
-		case KeyPairProvider.SSH_DSS:
-		case KeyPairProvider.SSH_DSS_CERT:
-		case KeyPairProvider.SSH_RSA:
-		case KeyPairProvider.SSH_RSA_CERT:
+		case KeyPairProvider.SshDss:
+		case KeyPairProvider.SshDssCert:
+		case KeyPairProvider.SshRsa:
+		case KeyPairProvider.SshRsaCert:
 			return new SignatureVerifier.SignatureVerification(Name, signatureDate, null, fingerprint, null, false, false, trust, MessageFormat.Format(SshdText.Get().signInvalidAlgorithm, signatureAlgorithm));
 		}
 		string keyType = KeyUtils.GetSignatureAlgorithm(KeyUtils.GetKeyType(key), key);
@@ -133,8 +133,8 @@ public class SshSignatureVerifier : SignatureVerifier {
 			verifier.InitVerifier(null, key is OpenSshCertificate cert_1 ? cert_1.CertPubKey : key);
 			// Feed it the data
 			Buffer toSign = new ByteArrayBuffer();
-			toSign.PutRawBytes(SshSignatureConstants.MAGIC);
-			toSign.PutString(SshSignatureConstants.NAMESPACE);
+			toSign.PutRawBytes(SshSignatureConstants.Magic);
+			toSign.PutString(SshSignatureConstants.Namespace);
 			toSign.PutUInt(0);
 			// reserved: zero-length string
 			toSign.PutString(hashAlgorithm);
@@ -143,7 +143,7 @@ public class SshSignatureVerifier : SignatureVerifier {
 			valid = verifier.Verify(null, rawSignature.GetBytes());
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-			LOG.Warn("{}", SshdText.Get().signLogFailure, e);
+			Log.Warn("{}", SshdText.Get().signLogFailure, e);
 			//$NON-NLS-1$
 			valid = false;
 			message_1 = SshdText.Get().signSeeLog;
@@ -169,14 +169,14 @@ public class SshSignatureVerifier : SignatureVerifier {
 				else {
 					// This may turn a positive verification into a failed one.
 					try {
-						principal = database.IsAllowed(repository, config, key, SshSignatureConstants.NAMESPACE, gitIdentity);
+						principal = database.IsAllowed(repository, config, key, SshSignatureConstants.Namespace, gitIdentity);
 						if (!StringUtils.IsEmptyOrNull(principal)) {
-							trust = SignatureVerifier.TrustLevel.FULL;
+							trust = SignatureVerifier.TrustLevel.Full;
 						}
 						else {
 							valid = false;
 							message_1 = SshdText.Get().signNoPrincipalMatched;
-							trust = SignatureVerifier.TrustLevel.UNKNOWN;
+							trust = SignatureVerifier.TrustLevel.Unknown;
 						}
 					}
 					catch (VerificationException e) {
@@ -185,7 +185,7 @@ public class SshSignatureVerifier : SignatureVerifier {
 						expired = e.IsExpired;
 					}
 					catch (System.IO.IOException e) {
-						LOG.Warn("{}", SshdText.Get().signLogFailure, e);
+						Log.Warn("{}", SshdText.Get().signLogFailure, e);
 						//$NON-NLS-1$
 						valid = false;
 						message_1 = SshdText.Get().signSeeLog;
@@ -198,7 +198,7 @@ public class SshSignatureVerifier : SignatureVerifier {
 
 	private static PersonIdent GetGitIdentity(byte[] rawObject) {
 		// Data from a commit will start with "tree ID\n".
-		int i = RawParseUtils.Match(rawObject, 0, TREE);
+		int i = RawParseUtils.Match(rawObject, 0, Tree);
 		if (i > 0) {
 			i = RawParseUtils.Committer(rawObject, 0);
 			if (i < 0) {
@@ -210,7 +210,7 @@ public class SshSignatureVerifier : SignatureVerifier {
 		i = RawParseUtils.Match(rawObject, 0, OBJECT);
 		if (i > 0) {
 			i = RawParseUtils.NextLF(rawObject, i);
-			i = RawParseUtils.Match(rawObject, i, TYPE);
+			i = RawParseUtils.Match(rawObject, i, Type);
 			if (i > 0) {
 				i = RawParseUtils.Tagger(rawObject, 0);
 				if (i < 0) {
@@ -223,7 +223,7 @@ public class SshSignatureVerifier : SignatureVerifier {
 	}
 
 	private static byte[] Dearmor(byte[] data) {
-		int start = RawParseUtils.Match(data, 0, SshSignatureConstants.ARMOR_HEAD);
+		int start = RawParseUtils.Match(data, 0, SshSignatureConstants.ArmorHead);
 		if (start > 0) {
 			if (data[start] == '\r') {
 				start++;
@@ -239,8 +239,8 @@ public class SshSignatureVerifier : SignatureVerifier {
 				end--;
 			}
 		}
-		end = end - SshSignatureConstants.ARMOR_END.Length;
-		if (end >= 0 && end >= start && RawParseUtils.Match(data, end, SshSignatureConstants.ARMOR_END) >= 0) {
+		end = end - SshSignatureConstants.ArmorEnd.Length;
+		if (end >= 0 && end >= start && RawParseUtils.Match(data, end, SshSignatureConstants.ArmorEnd) >= 0) {
 			// end is fine: on the first the character of the end marker
 		}
 		else {

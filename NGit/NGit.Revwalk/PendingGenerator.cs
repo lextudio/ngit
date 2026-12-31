@@ -24,11 +24,11 @@ using StopWalkException = NGit.Errors.StopWalkException;
 /// of the commits and return them to the caller.
 /// </remarks>
 internal class PendingGenerator : Generator {
-	private const int PARSED = RevWalk.PARSED;
+	[Sharpen.JavaName("PARSED")] private const int Parsed = RevWalk.Parsed;
 
-	private const int SEEN = RevWalk.SEEN;
+	[Sharpen.JavaName("SEEN")] private const int Seen = RevWalk.Seen;
 
-	private const int UNINTERESTING = RevWalk.UNINTERESTING;
+	[Sharpen.JavaName("UNINTERESTING")] private const int Uninteresting = RevWalk.Uninteresting;
 
 	/// <summary>Number of additional commits to scan after we think we are done.</summary>
 	/// <remarks>
@@ -37,10 +37,10 @@ internal class PendingGenerator : Generator {
 	/// constant to 1 additional commit due to the use of a pre-increment
 	/// operator when accessing the value.
 	/// </remarks>
-	internal const int OVER_SCAN = 5 + 1;
+	[Sharpen.JavaName("OVER_SCAN")] internal const int OverScan = 5 + 1;
 
 	/// <summary>A commit near the end of time, to initialize <c>last</c> with.</summary>
-	private static readonly RevCommit INIT_LAST;
+	[Sharpen.JavaName("INIT_LAST")] private static readonly RevCommit InitLast;
 
 	private readonly RevWalk walker;
 
@@ -51,14 +51,14 @@ internal class PendingGenerator : Generator {
 	private readonly int output;
 
 	/// <summary>Last commit produced to the caller from <c>next()</c>.</summary>
-	private RevCommit last = INIT_LAST;
+	private RevCommit last = InitLast;
 
 	/// <summary>Number of commits we have remaining in our over-scan allotment.</summary>
 	/// <remarks>
 	/// Only relevant if there are <c>UNINTERESTING</c> commits in the
 	/// <c>pending</c> queue.
 	/// </remarks>
-	private int overScan = OVER_SCAN;
+	private int overScan = OverScan;
 
 	private readonly bool canDispose;
 
@@ -71,7 +71,7 @@ internal class PendingGenerator : Generator {
 	}
 
 	internal override int OutputType() {
-		return output | Generator.SORT_COMMIT_TIME_DESC;
+		return output | Generator.SortCommitTimeDesc;
 	}
 
 	public override RevCommit Next() {
@@ -83,7 +83,7 @@ internal class PendingGenerator : Generator {
 				}
 				bool produce;
 				bool hadBody = c.RawBuffer != null;
-				if ((c.flags & UNINTERESTING) != 0) {
+				if ((c.flags & Uninteresting) != 0) {
 					produce = false;
 				}
 				else {
@@ -97,21 +97,21 @@ internal class PendingGenerator : Generator {
 					RevCommit p = c.GetParent(i);
 					// If the commit is uninteresting, don't try to prune
 					// parents because we want the maximal uninteresting set.
-					if (firstParent && i > 0 && (c.flags & UNINTERESTING) == 0) {
+					if (firstParent && i > 0 && (c.flags & Uninteresting) == 0) {
 						continue;
 					}
-					if ((p.flags & SEEN) != 0) {
+					if ((p.flags & Seen) != 0) {
 						continue;
 					}
-					if ((p.flags & PARSED) == 0) {
+					if ((p.flags & Parsed) == 0) {
 						p.ParseHeaders(walker);
 					}
-					p.flags |= SEEN;
+					p.flags |= Seen;
 					pending.Add(p);
 				}
 				walker.CarryFlagsImpl(c);
-				if ((c.flags & UNINTERESTING) != 0) {
-					if (pending.EverbodyHasFlag(UNINTERESTING)) {
+				if ((c.flags & Uninteresting) != 0) {
+					if (pending.EverbodyHasFlag(Uninteresting)) {
 						RevCommit n = pending.Peek();
 						if (n != null && n.commitTime >= last.commitTime) {
 							// This is too close to call. The next commit we
@@ -119,14 +119,14 @@ internal class PendingGenerator : Generator {
 							// We have to keep going to ensure that we carry
 							// flags as much as necessary.
 							//
-							overScan = OVER_SCAN;
+							overScan = OverScan;
 						}
 						else if (--overScan == 0) {
-							throw StopWalkException.INSTANCE;
+							throw StopWalkException.Instance;
 						}
 					}
 					else {
-						overScan = OVER_SCAN;
+						overScan = OverScan;
 					}
 					if (canDispose && !hadBody) {
 						c.DisposeBody();
@@ -149,8 +149,8 @@ internal class PendingGenerator : Generator {
 
 	static PendingGenerator() {
 		{
-			INIT_LAST = new RevCommit(ObjectId.ZeroId());
-			INIT_LAST.commitTime = Integer.MAX_VALUE;
+			InitLast = new RevCommit(ObjectId.ZeroId());
+			InitLast.commitTime = Integer.MAX_VALUE;
 		}
 	}
 }

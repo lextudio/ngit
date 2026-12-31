@@ -101,7 +101,7 @@ public class DfsMidxWriter {
 			this.timeWriting = timeWriting;
 		}
 
-		internal static readonly DfsMidxWriter.BitmapStats ZERO = new DfsMidxWriter.BitmapStats(0, 0, 0);
+		[Sharpen.JavaName("ZERO")] internal static readonly DfsMidxWriter.BitmapStats Zero = new DfsMidxWriter.BitmapStats(0, 0, 0);
 
 		/// <returns>timePreparing</returns>
 		public long TimePreparing() {
@@ -185,14 +185,14 @@ public class DfsMidxWriter {
 	/// <exception cref="System.IO.IOException">an error writing the stream.</exception>
 	public static DfsPackDescription WriteMidx(ProgressMonitor pm, DfsObjDatabase objdb, PackIndexMerger data, List<DfsPackDescription> packs, DfsPackDescription @base, PackConfig packConfig) {
 		byte[] checksum;
-		DfsPackDescription midxPackDesc = objdb.NewPack(DfsObjDatabase.PackSource.GC);
+		DfsPackDescription midxPackDesc = objdb.NewPack(DfsObjDatabase.PackSource.Gc);
 		long writeMidxStart = JavaSystem.CurrentTimeMillis();
-		using (DfsOutputStream @out = objdb.WriteFile(midxPackDesc, PackExt.MULTI_PACK_INDEX))
+		using (DfsOutputStream @out = objdb.WriteFile(midxPackDesc, PackExt.MultiPackIndex))
 		{
 			MultiPackIndexWriter w = new MultiPackIndexWriter();
 			MultiPackIndexWriter.Result result = w.Write(pm, @out, data);
-			midxPackDesc.AddFileExt(PackExt.MULTI_PACK_INDEX);
-			midxPackDesc.SetFileSize(PackExt.MULTI_PACK_INDEX, result.BytesWritten());
+			midxPackDesc.AddFileExt(PackExt.MultiPackIndex);
+			midxPackDesc.SetFileSize(PackExt.MultiPackIndex, result.BytesWritten());
 			midxPackDesc.SetObjectCount(result.ObjectCount());
 			checksum = Base64.Decode(result.Checksum());
 			Map<string, DfsPackDescription> byName = packs.Stream().Collect<Map<string, DfsPackDescription>, object>(Collectors.ToMap<DfsPackDescription, string, DfsPackDescription>(new FunctionLambda<DfsPackDescription, string>((a0_) => a0_.PackName), Function.Identity<DfsPackDescription>()));
@@ -203,7 +203,7 @@ public class DfsMidxWriter {
 			}
 		}
 		long timeWritingMidx = JavaSystem.CurrentTimeMillis() - writeMidxStart;
-		DfsMidxWriter.BitmapStats bitmapStats = DfsMidxWriter.BitmapStats.ZERO;
+		DfsMidxWriter.BitmapStats bitmapStats = DfsMidxWriter.BitmapStats.Zero;
 		// TODO(ifrade): At the moment we only support bitmaps on the base
 		if (@base == null && packConfig != null) {
 			bitmapStats = CreateAndAttachBitmaps(pm, objdb.Repository, midxPackDesc, checksum, data, packConfig);
@@ -216,9 +216,9 @@ public class DfsMidxWriter {
 		long prepareStart = JavaSystem.CurrentTimeMillis();
 		// TODO(ifrade): Verify we duplicate the behaviour about tags of regular
 		// bitmapping
-		List<ObjectId> allHeads = db.RefDatabase.GetRefsByPrefix(Constants.R_HEADS).Stream().Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((r) => r.ObjectId)).Filter(new PredicateLambda<ObjectId>((a0_) => Objects.NonNull(a0_))).ToList();
+		List<ObjectId> allHeads = db.RefDatabase.GetRefsByPrefix(Constants.RHeads).Stream().Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((r) => r.ObjectId)).Filter(new PredicateLambda<ObjectId>((a0_) => Objects.NonNull(a0_))).ToList();
 		if (allHeads.IsEmpty()) {
-			return DfsMidxWriter.BitmapStats.ZERO;
+			return DfsMidxWriter.BitmapStats.Zero;
 		}
 		using (DfsReader ctx = db.ObjectDatabase.NewReader())
 		{

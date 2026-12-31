@@ -44,7 +44,7 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 /// </remarks>
 public class PushCertificateStore : AutoCloseable {
 	/// <summary>Ref name storing push certificates.</summary>
-	internal const string REF_NAME = "refs/meta/push-certs";
+	[Sharpen.JavaName("REF_NAME")] internal const string RefName = "refs/meta/push-certs";
 
 	//$NON-NLS-1$
 	internal class PendingCert {
@@ -178,7 +178,7 @@ public class PushCertificateStore : AutoCloseable {
 					}
 					if (outer_.commit != null) {
 						rw = new RevWalk(outer_.reader);
-						rw.TreeFilter = AndTreeFilter.Create(PathFilterGroup.Create(Collections.Singleton<PathFilter>(PathFilter.Create(path))), TreeFilter.ANY_DIFF);
+						rw.TreeFilter = AndTreeFilter.Create(PathFilterGroup.Create(Collections.Singleton<PathFilter>(PathFilter.Create(path))), TreeFilter.AnyDiff);
 						rw.SetRewriteParents(false);
 						rw.MarkStart(rw.ParseCommit(outer_.commit));
 					}
@@ -221,7 +221,7 @@ public class PushCertificateStore : AutoCloseable {
 	internal virtual void Load() {
 		Close();
 		reader = db.NewObjectReader();
-		Ref @ref = db.RefDatabase.ExactRef(REF_NAME);
+		Ref @ref = db.RefDatabase.ExactRef(RefName);
 		if (@ref == null) {
 			// No ref, same as empty.
 			return;
@@ -233,10 +233,10 @@ public class PushCertificateStore : AutoCloseable {
 	}
 
 	internal static PushCertificate Read(TreeWalk tw) {
-		if (tw == null || (tw.GetRawMode(0) & FileMode.TYPE_FILE) != FileMode.TYPE_FILE) {
+		if (tw == null || (tw.GetRawMode(0) & FileMode.TypeFile) != FileMode.TypeFile) {
 			return null;
 		}
-		ObjectLoader loader = tw.ObjectReader.Open(tw.GetObjectId(0), Constants.OBJ_BLOB);
+		ObjectLoader loader = tw.ObjectReader.Open(tw.GetObjectId(0), Constants.ObjBlob);
 		using (InputStream @in = loader.OpenStream())
 		using (Reader r = new BufferedReader(new InputStreamReader(@in, StandardCharsets.UTF_8)))
 		{
@@ -309,7 +309,7 @@ public class PushCertificateStore : AutoCloseable {
 	public virtual RefUpdate.Result Save() {
 		ObjectId newId = Write();
 		if (newId == null) {
-			return RefUpdate.Result.NO_CHANGE;
+			return RefUpdate.Result.NoChange;
 		}
 		try {
 			RefUpdate.Result result = UpdateRef(newId);
@@ -352,7 +352,7 @@ public class PushCertificateStore : AutoCloseable {
 		if (newId == null || newId.Equals(commit)) {
 			return false;
 		}
-		batch.AddCommand(new ReceiveCommand(commit != null ? commit : ObjectId.ZeroId(), newId, REF_NAME));
+		batch.AddCommand(new ReceiveCommand(commit != null ? commit : ObjectId.ZeroId(), newId, RefName));
 		return true;
 	}
 
@@ -402,7 +402,7 @@ public class PushCertificateStore : AutoCloseable {
 		}
 
 		public override void Apply(DirCacheEntry ent) {
-			ent.FileMode = FileMode.REGULAR_FILE;
+			ent.FileMode = FileMode.RegularFile;
 			ent.SetObjectId(val_certId);
 		}
 
@@ -426,7 +426,7 @@ public class PushCertificateStore : AutoCloseable {
 		}
 		DirCacheEditor editor = dc.Editor();
 		string certText = pc.cert.ToText() + pc.cert.Signature;
-		ObjectId certId = inserter.Insert(Constants.OBJ_BLOB, certText.GetBytes(StandardCharsets.UTF_8));
+		ObjectId certId = inserter.Insert(Constants.ObjBlob, certText.GetBytes(StandardCharsets.UTF_8));
 		bool any = false;
 		foreach (ReceiveCommand cmd in pc.cert.Commands) {
 			if (byRef != null && !CommandsEqual(cmd, byRef.Get(cmd.RefName))) {
@@ -450,7 +450,7 @@ public class PushCertificateStore : AutoCloseable {
 			cb.SetParentIds(Collections.EmptyList<ObjectId>());
 		}
 		cb.Message = BuildMessage(pc.cert);
-		return inserter.Insert(Constants.OBJ_COMMIT, cb.Build());
+		return inserter.Insert(Constants.ObjCommit, cb.Build());
 	}
 
 	private static bool CommandsEqual(ReceiveCommand c1, ReceiveCommand c2) {
@@ -461,7 +461,7 @@ public class PushCertificateStore : AutoCloseable {
 	}
 
 	private RefUpdate.Result UpdateRef(ObjectId newId) {
-		RefUpdate ru = db.UpdateRef(REF_NAME);
+		RefUpdate ru = db.UpdateRef(RefName);
 		ru.SetExpectedOldObjectId(commit != null ? commit : ObjectId.ZeroId());
 		ru.SetNewObjectId(newId);
 		ru.SetRefLogIdent(pending.Get(pending.Size() - 1).ident);

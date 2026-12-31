@@ -60,7 +60,7 @@ using Sharpen;
 /// </remarks>
 public class HistogramDiff : LowLevelDiffAlgorithm {
 	/// <summary>Algorithm to use when there are too many element occurrences.</summary>
-	internal DiffAlgorithm fallback = MyersDiff.INSTANCE;
+	internal DiffAlgorithm fallback = MyersDiff.Instance;
 
 	/// <summary>
 	/// Maximum number of positions to consider for a given element hash.

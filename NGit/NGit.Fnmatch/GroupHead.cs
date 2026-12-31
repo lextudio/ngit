@@ -16,7 +16,7 @@ using JGitText = NGit.Internal.JGitText;
 internal sealed class GroupHead : AbstractHead {
 	private readonly List<GroupHead.CharacterPattern> characterClasses;
 
-	private static readonly Pattern REGEX_PATTERN = Pattern.Compile("([^-][-][^-]|\\[[.:=].*?[.:=]\\])");
+	[Sharpen.JavaName("REGEX_PATTERN")] private static readonly Pattern RegexPattern = Pattern.Compile("([^-][-][^-]|\\[[.:=].*?[.:=]\\])");
 
 	//$NON-NLS-1$
 	private readonly bool inverse;
@@ -28,7 +28,7 @@ internal sealed class GroupHead : AbstractHead {
 		if (inverse) {
 			pattern = pattern.Substring(1);
 		}
-		Matcher matcher = REGEX_PATTERN.Matcher(Strings.Chars(pattern));
+		Matcher matcher = RegexPattern.Matcher(Strings.Chars(pattern));
 		while (matcher.Find()) {
 			string characterClass = matcher.Group(0);
 			if (characterClass.Length == 3 && characterClass[1] == '-') {
@@ -38,12 +38,12 @@ internal sealed class GroupHead : AbstractHead {
 			}
 			else if (characterClass.Equals("[:alnum:]")) {
 				//$NON-NLS-1$
-				characterClasses.Add(GroupHead.LetterPattern.INSTANCE);
-				characterClasses.Add(GroupHead.DigitPattern.INSTANCE);
+				characterClasses.Add(GroupHead.LetterPattern.Instance);
+				characterClasses.Add(GroupHead.DigitPattern.Instance);
 			}
 			else if (characterClass.Equals("[:alpha:]")) {
 				//$NON-NLS-1$
-				characterClasses.Add(GroupHead.LetterPattern.INSTANCE);
+				characterClasses.Add(GroupHead.LetterPattern.Instance);
 			}
 			else if (characterClass.Equals("[:blank:]")) {
 				//$NON-NLS-1$
@@ -57,35 +57,35 @@ internal sealed class GroupHead : AbstractHead {
 			}
 			else if (characterClass.Equals("[:digit:]")) {
 				//$NON-NLS-1$
-				characterClasses.Add(GroupHead.DigitPattern.INSTANCE);
+				characterClasses.Add(GroupHead.DigitPattern.Instance);
 			}
 			else if (characterClass.Equals("[:graph:]")) {
 				//$NON-NLS-1$
 				characterClasses.Add(new GroupHead.CharacterRange('!', '~'));
-				characterClasses.Add(GroupHead.LetterPattern.INSTANCE);
-				characterClasses.Add(GroupHead.DigitPattern.INSTANCE);
+				characterClasses.Add(GroupHead.LetterPattern.Instance);
+				characterClasses.Add(GroupHead.DigitPattern.Instance);
 			}
 			else if (characterClass.Equals("[:lower:]")) {
 				//$NON-NLS-1$
-				characterClasses.Add(GroupHead.LowerPattern.INSTANCE);
+				characterClasses.Add(GroupHead.LowerPattern.Instance);
 			}
 			else if (characterClass.Equals("[:print:]")) {
 				//$NON-NLS-1$
 				characterClasses.Add(new GroupHead.CharacterRange(' ', '~'));
-				characterClasses.Add(GroupHead.LetterPattern.INSTANCE);
-				characterClasses.Add(GroupHead.DigitPattern.INSTANCE);
+				characterClasses.Add(GroupHead.LetterPattern.Instance);
+				characterClasses.Add(GroupHead.DigitPattern.Instance);
 			}
 			else if (characterClass.Equals("[:punct:]")) {
 				//$NON-NLS-1$
-				characterClasses.Add(GroupHead.PunctPattern.INSTANCE);
+				characterClasses.Add(GroupHead.PunctPattern.Instance);
 			}
 			else if (characterClass.Equals("[:space:]")) {
 				//$NON-NLS-1$
-				characterClasses.Add(GroupHead.WhitespacePattern.INSTANCE);
+				characterClasses.Add(GroupHead.WhitespacePattern.Instance);
 			}
 			else if (characterClass.Equals("[:upper:]")) {
 				//$NON-NLS-1$
-				characterClasses.Add(GroupHead.UpperPattern.INSTANCE);
+				characterClasses.Add(GroupHead.UpperPattern.Instance);
 			}
 			else if (characterClass.Equals("[:xdigit:]")) {
 				//$NON-NLS-1$
@@ -96,8 +96,8 @@ internal sealed class GroupHead : AbstractHead {
 			else if (characterClass.Equals("[:word:]")) {
 				//$NON-NLS-1$
 				characterClasses.Add(new GroupHead.OneCharacterPattern('_'));
-				characterClasses.Add(GroupHead.LetterPattern.INSTANCE);
-				characterClasses.Add(GroupHead.DigitPattern.INSTANCE);
+				characterClasses.Add(GroupHead.LetterPattern.Instance);
+				characterClasses.Add(GroupHead.DigitPattern.Instance);
 			}
 			else {
 				string message = MessageFormat.Format(JGitText.Get().characterClassIsNotSupported, characterClass);
@@ -151,7 +151,7 @@ internal sealed class GroupHead : AbstractHead {
 	}
 
 	internal sealed class DigitPattern : GroupHead.CharacterPattern {
-		internal static readonly GroupHead.DigitPattern INSTANCE = new GroupHead.DigitPattern();
+		[Sharpen.JavaName("INSTANCE")] internal static readonly GroupHead.DigitPattern Instance = new GroupHead.DigitPattern();
 
 		public bool Matches(char c) {
 			return Character.IsDigit(c);
@@ -159,7 +159,7 @@ internal sealed class GroupHead : AbstractHead {
 	}
 
 	internal sealed class LetterPattern : GroupHead.CharacterPattern {
-		internal static readonly GroupHead.LetterPattern INSTANCE = new GroupHead.LetterPattern();
+		[Sharpen.JavaName("INSTANCE")] internal static readonly GroupHead.LetterPattern Instance = new GroupHead.LetterPattern();
 
 		public bool Matches(char c) {
 			return Character.IsLetter(c);
@@ -167,7 +167,7 @@ internal sealed class GroupHead : AbstractHead {
 	}
 
 	internal sealed class LowerPattern : GroupHead.CharacterPattern {
-		internal static readonly GroupHead.LowerPattern INSTANCE = new GroupHead.LowerPattern();
+		[Sharpen.JavaName("INSTANCE")] internal static readonly GroupHead.LowerPattern Instance = new GroupHead.LowerPattern();
 
 		public bool Matches(char c) {
 			return Character.IsLowerCase(c);
@@ -175,7 +175,7 @@ internal sealed class GroupHead : AbstractHead {
 	}
 
 	internal sealed class UpperPattern : GroupHead.CharacterPattern {
-		internal static readonly GroupHead.UpperPattern INSTANCE = new GroupHead.UpperPattern();
+		[Sharpen.JavaName("INSTANCE")] internal static readonly GroupHead.UpperPattern Instance = new GroupHead.UpperPattern();
 
 		public bool Matches(char c) {
 			return Character.IsUpperCase(c);
@@ -183,7 +183,7 @@ internal sealed class GroupHead : AbstractHead {
 	}
 
 	internal sealed class WhitespacePattern : GroupHead.CharacterPattern {
-		internal static readonly GroupHead.WhitespacePattern INSTANCE = new GroupHead.WhitespacePattern();
+		[Sharpen.JavaName("INSTANCE")] internal static readonly GroupHead.WhitespacePattern Instance = new GroupHead.WhitespacePattern();
 
 		public bool Matches(char c) {
 			return Character.IsWhitespace(c);
@@ -203,7 +203,7 @@ internal sealed class GroupHead : AbstractHead {
 	}
 
 	internal sealed class PunctPattern : GroupHead.CharacterPattern {
-		internal static readonly GroupHead.PunctPattern INSTANCE = new GroupHead.PunctPattern();
+		[Sharpen.JavaName("INSTANCE")] internal static readonly GroupHead.PunctPattern Instance = new GroupHead.PunctPattern();
 
 		internal static string punctCharacters = "-!\"#$%&'()*+,./:;<=>?@[\\]_`{|}~";
 

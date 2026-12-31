@@ -94,7 +94,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 			throw new System.InvalidOperationException("PackParser.setNeedNewObjectIds(true) must be set");
 			//$NON-NLS-1$
 		}
-		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.UNKNOWN);
+		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.Unknown);
 		try {
 			Check(connectivityCheckInfo, haves, pm);
 		}
@@ -145,7 +145,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 		List<RevCommit> newCommitsToVerify = new ArrayList<RevCommit>();
 		// Gather new commits from the receive commands
 		foreach (ReceiveCommand cmd in commands) {
-			if (cmd.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED && cmd.GetType() != ReceiveCommand.Type.DELETE && !advertisedHaves.Contains(cmd.NewId)) {
+			if (cmd.GetResult() == ReceiveCommand.Result.NotAttempted && cmd.GetType() != ReceiveCommand.Type.Delete && !advertisedHaves.Contains(cmd.NewId)) {
 				rw.MarkStart(rw.ParseCommit(cmd.NewId));
 			}
 		}
@@ -160,7 +160,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 			else {
 				// Commit not in pack, check object database
 				if (!rw.ObjectReader.Has(commit)) {
-					throw new MissingObjectException(commit.Id, Constants.TYPE_COMMIT);
+					throw new MissingObjectException(commit.Id, Constants.TypeCommit);
 				}
 				// Advertised parents are reachable, only track non-advertised
 				if (!advertisedHaves.Contains(commit.Id)) {
@@ -188,7 +188,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 				Stream<RevCommit> allRefCommits = repo.RefDatabase.GetRefs().Stream().Map<RevCommit>(new FunctionLambda<Ref, RevCommit>((@ref) => ParseCommitOrNull(rw, @ref.ObjectId))).Filter(new PredicateLambda<RevCommit>((a0_) => Objects.NonNull(a0_)));
 				unreachable = checker.AreAllReachable(nonAdvertisedParentCommitsOutsidePack, allRefCommits);
 				if (unreachable.IsPresent()) {
-					throw new MissingObjectException(unreachable.Get().Id, Constants.TYPE_COMMIT);
+					throw new MissingObjectException(unreachable.Get().Id, Constants.TypeCommit);
 				}
 			}
 		}
@@ -264,11 +264,11 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 				pm.Update(1);
 			}
 			while (tw.Next()) {
-				if (tw.GetFileMode(0) == FileMode.MISSING) {
+				if (tw.GetFileMode(0) == FileMode.Missing) {
 					continue;
 					// Object deleted or moved
 				}
-				if (tw.GetFileMode(0) == FileMode.GITLINK) {
+				if (tw.GetFileMode(0) == FileMode.Gitlink) {
 					continue;
 					// Skip submodule entries
 				}
@@ -294,7 +294,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 						pm.Update(1 + c.ParentCount);
 					}
 					else if (checkObjects || !reader.Has(newObjId)) {
-						throw new MissingObjectException(newObjId, FileMode.TREE.ObjectType);
+						throw new MissingObjectException(newObjId, FileMode.Tree.ObjectType);
 					}
 				}
 				// Else object is in the database
@@ -347,7 +347,7 @@ public class TreeWalkConnectivityChecker : ConnectivityChecker {
 	/// <returns>true if matches any parent</returns>
 	private static bool MatchesAnyParent(TreeWalk tw, ObjectId newObjId) {
 		for (int i = 1; i < tw.TreeCount; i++) {
-			if (tw.GetFileMode(i) != FileMode.MISSING && newObjId.Equals(tw.GetObjectId(i))) {
+			if (tw.GetFileMode(i) != FileMode.Missing && newObjId.Equals(tw.GetObjectId(i))) {
 				return true;
 			}
 		}

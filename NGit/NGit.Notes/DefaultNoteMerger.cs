@@ -45,7 +45,7 @@ public class DefaultNoteMerger : NoteMerger {
 		ObjectLoader lt = reader.Open(theirs.Data);
 		using (UnionInputStream union = new UnionInputStream(lo.OpenStream(), lt.OpenStream()))
 		{
-			ObjectId noteData = inserter.Insert(Constants.OBJ_BLOB, lo.Size + lt.Size, union);
+			ObjectId noteData = inserter.Insert(Constants.ObjBlob, lo.Size + lt.Size, union);
 			return new Note(ours, noteData);
 		}
 	}

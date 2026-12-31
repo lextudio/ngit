@@ -32,7 +32,7 @@ public class GlobalAttributesNode : AttributesNode {
 	public virtual AttributesNode Load() {
 		AttributesNode r = new AttributesNode();
 		FS fs = repository.FS;
-		string path = repository.GetConfig().Get<CoreConfig>(CoreConfig.KEY).AttributesFile;
+		string path = repository.GetConfig().Get<CoreConfig>(CoreConfig.Key).AttributesFile;
 		if (path != null) {
 			File attributesFile;
 			if (path.StartsWithOrdinal("~/")) {

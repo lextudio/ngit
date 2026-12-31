@@ -45,7 +45,7 @@ using RefUpdate = NGit.RefUpdate;
 /// Exception thrown when a command wants to update a ref but failed because
 /// another process is accessing (or even also updating) the ref.
 /// </summary>
-/// <seealso cref="RefUpdate.Result.LOCK_FAILURE"/>
+/// <seealso cref="RefUpdate.Result.LockFailure"/>
 public class ConcurrentRefUpdateException : GitAPIException {
 	private RefUpdate.Result rc;
 

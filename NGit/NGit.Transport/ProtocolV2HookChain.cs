@@ -26,9 +26,9 @@ public class ProtocolV2HookChain : ProtocolV2Hook {
 	/// <param name="hooks">hooks to execute, in order.</param>
 	/// <returns>a new hook chain of the given hooks.</returns>
 	public static ProtocolV2Hook NewChain<T0_>(List<T0_> hooks) where T0_ : class, ProtocolV2Hook {
-		List<ProtocolV2Hook> newHooks = Collections.ListOf<ProtocolV2Hook>(hooks).Stream().Filter(new PredicateLambda<ProtocolV2Hook>((hook) => !hook.Equals(ProtocolV2Hook.DEFAULT))).Collect<List<ProtocolV2Hook>, object>(Collectors.ToList<ProtocolV2Hook>());
+		List<ProtocolV2Hook> newHooks = Collections.ListOf<ProtocolV2Hook>(hooks).Stream().Filter(new PredicateLambda<ProtocolV2Hook>((hook) => !hook.Equals(ProtocolV2Hook.Default))).Collect<List<ProtocolV2Hook>, object>(Collectors.ToList<ProtocolV2Hook>());
 		if (newHooks.IsEmpty()) {
-			return ProtocolV2Hook.DEFAULT;
+			return ProtocolV2Hook.Default;
 		}
 		else if (newHooks.Size() == 1) {
 			return newHooks.Get(0);

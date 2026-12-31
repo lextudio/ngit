@@ -38,7 +38,7 @@ using UserAuthPublicKeyIterator = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKey
 /// providers.
 /// </summary>
 public class JGitPublicKeyAuthentication : UserAuthPublicKey {
-	private const string LOG_FORMAT = "{}";
+	[Sharpen.JavaName("LOG_FORMAT")] private const string LogFormat = "{}";
 
 	//$NON-NLS-1$
 	private SshAgent agent;
@@ -63,19 +63,19 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		JGitClientSession session = (JGitClientSession)rawSession;
 		hostConfig = session.HostConfigEntry;
 		// Set signature algorithms for public key authentication
-		string pubkeyAlgos = hostConfig.GetProperty(SshConstants.PUBKEY_ACCEPTED_ALGORITHMS);
+		string pubkeyAlgos = hostConfig.GetProperty(SshConstants.PubkeyAcceptedAlgorithms);
 		if (!StringUtils.IsEmptyOrNull(pubkeyAlgos)) {
 			List<string> signatures = ((SignatureFactoriesHolder)session).SignatureFactoriesNames;
-			signatures = session.ModifyAlgorithmList(signatures, session.AllAvailableSignatureAlgorithms, pubkeyAlgos, SshConstants.PUBKEY_ACCEPTED_ALGORITHMS);
+			signatures = session.ModifyAlgorithmList(signatures, session.AllAvailableSignatureAlgorithms, pubkeyAlgos, SshConstants.PubkeyAcceptedAlgorithms);
 			if (!signatures.IsEmpty()) {
 				if (log.IsDebugEnabled()) {
-					log.Debug(SshConstants.PUBKEY_ACCEPTED_ALGORITHMS + ' ' + signatures);
+					log.Debug(SshConstants.PubkeyAcceptedAlgorithms + ' ' + signatures);
 				}
 				((SignatureFactoriesManager)this).SetSignatureFactoriesNames(signatures);
 				base.Init(session, service);
 				return;
 			}
-			log.Warn(LOG_FORMAT, MessageFormat.Format(SshdText.Get().configNoKnownAlgorithms, SshConstants.PUBKEY_ACCEPTED_ALGORITHMS, pubkeyAlgos));
+			log.Warn(LogFormat, MessageFormat.Format(SshdText.Get().configNoKnownAlgorithms, SshConstants.PubkeyAcceptedAlgorithms, pubkeyAlgos));
 		}
 		// TODO: remove this once we're on an sshd version that has SSHD-1272
 		// fixed
@@ -91,7 +91,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		if (agent != null) {
 			ParseAddKeys(hostConfig);
 			if (addKeysToAgent) {
-				skProvider = hostConfig.GetProperty(SshConstants.SECURITY_KEY_PROVIDER);
+				skProvider = hostConfig.GetProperty(SshConstants.SecurityKeyProvider);
 			}
 		}
 		return new JGitPublicKeyAuthentication.KeyIterator(this, session, manager);
@@ -139,7 +139,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 				catch (System.IO.IOException e) {
 					// Do not re-throw: we don't want authentication to fail if
 					// we cannot add the key to the agent.
-					log.Error(LOG_FORMAT, MessageFormat.Format(SshdText.Get().pubkeyAuthAddKeyToAgentError, keyType, fingerprint), e);
+					log.Error(LogFormat, MessageFormat.Format(SshdText.Get().pubkeyAuthAddKeyToAgentError, keyType, fingerprint), e);
 					// Note that as of Win32-OpenSSH 8.6 and Pageant 0.76,
 					// neither can handle key constraints. Pageant fails
 					// gracefully, not adding the key and returning
@@ -169,7 +169,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 
 	private URIish Uri {
 		get {
-			string uri = SshConstants.SSH_SCHEME + "://";
+			string uri = SshConstants.SshScheme + "://";
 			//$NON-NLS-1$
 			string userName = hostConfig.Username;
 			if (!StringUtils.IsEmptyOrNull(userName)) {
@@ -177,7 +177,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 			}
 			uri += hostConfig.Host;
 			int port = hostConfig.Port;
-			if (port > 0 && port != SshConstants.SSH_DEFAULT_PORT) {
+			if (port > 0 && port != SshConstants.SshDefaultPort) {
 				uri += ":" + port;
 				//$NON-NLS-1$
 			}
@@ -202,7 +202,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 	}
 
 	private void ParseAddKeys(HostConfigEntry config) {
-		string value = config.GetProperty(SshConstants.ADD_KEYS_TO_AGENT);
+		string value = config.GetProperty(SshConstants.AddKeysToAgent);
 		if (StringUtils.IsEmptyOrNull(value)) {
 			addKeysToAgent = false;
 			return;
@@ -227,7 +227,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 		case "confirm":
 			//$NON-NLS-1$
 			addKeysToAgent = true;
-			rules.Add(SshAgentKeyConstraint.CONFIRM);
+			rules.Add(SshAgentKeyConstraint.Confirm);
 			if (values.Length > 1) {
 				int seconds = OpenSshConfigFile.TimeSpec(values[1]);
 				if (seconds > 0) {
@@ -267,7 +267,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 	}
 
 	internal class KeyIterator(JGitPublicKeyAuthentication outer_, global::SshdSharp.Client.Session.ClientSession session, SignatureFactoriesManager manager) : UserAuthPublicKeyIterator(session, manager) {
-		internal const string PUB_KEY_SUFFIX = ".pub";
+		[Sharpen.JavaName("PUB_KEY_SUFFIX")] internal const string PubKeySuffix = ".pub";
 
 		//$NON-NLS-1$
 		internal List<PublicKey> GetExplicitKeys(Collection<string> explicitFiles) {
@@ -277,10 +277,10 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 			return explicitFiles.Stream().Map<PublicKey>(new FunctionLambda<string, PublicKey>((s) => {
 				// assume the explicit key is a public key
 				PublicKey publicKey = ReadPublicKey(s, false);
-				if (publicKey == null && !s.EndsWithOrdinal(PUB_KEY_SUFFIX)) {
+				if (publicKey == null && !s.EndsWithOrdinal(PubKeySuffix)) {
 					// if this is not the case, try to lookup public key with
 					// same filename and extension .pub
-					publicKey = ReadPublicKey(s + PUB_KEY_SUFFIX, true);
+					publicKey = ReadPublicKey(s + PubKeySuffix, true);
 				}
 				return publicKey;
 			})).Filter(new PredicateLambda<PublicKey>((a0_) => Objects.NonNull(a0_))).Collect<List<PublicKey>, object>(Collectors.ToList<PublicKey>());
@@ -301,28 +301,28 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 				// only warn about non-existing files in case the key file is
 				// not derived
 				if (!isDerived) {
-					outer_.log.Warn(LOG_FORMAT, MessageFormat.Format(SshdText.Get().cannotReadPublicKey, keyFile));
+					outer_.log.Warn(LogFormat, MessageFormat.Format(SshdText.Get().cannotReadPublicKey, keyFile));
 				}
 			}
 			catch (GeneralSecurityException e) {
 				// ignore in case this is not a derived key path, as in most
 				// cases this specifies a private key
 				if (isDerived) {
-					outer_.log.Warn(LOG_FORMAT, MessageFormat.Format(SshdText.Get().cannotReadPublicKey, keyFile), e);
+					outer_.log.Warn(LogFormat, MessageFormat.Format(SshdText.Get().cannotReadPublicKey, keyFile), e);
 				}
 			}
 			catch (StreamCorruptedException e) {
 				// ignore in case this is not a derived key path, as in most
 				// cases this specifies a private key
 				if (isDerived) {
-					outer_.log.Warn(LOG_FORMAT, MessageFormat.Format(SshdText.Get().cannotReadPublicKey, keyFile), e);
+					outer_.log.Warn(LogFormat, MessageFormat.Format(SshdText.Get().cannotReadPublicKey, keyFile), e);
 				}
 			}
 			catch (InvalidPathException e) {
-				outer_.log.Warn(LOG_FORMAT, MessageFormat.Format(SshdText.Get().cannotReadPublicKey, keyFile), e);
+				outer_.log.Warn(LogFormat, MessageFormat.Format(SshdText.Get().cannotReadPublicKey, keyFile), e);
 			}
 			catch (System.IO.IOException e) {
-				outer_.log.Warn(LOG_FORMAT, MessageFormat.Format(SshdText.Get().cannotReadPublicKey, keyFile), e);
+				outer_.log.Warn(LogFormat, MessageFormat.Format(SshdText.Get().cannotReadPublicKey, keyFile), e);
 			}
 			return null;
 		}
@@ -338,7 +338,7 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 			Collection<PublicKey> explicitKeys = GetExplicitKeys(outer_.hostConfig.Identities);
 			if (GenericUtils.IsEmpty(explicitKeys)) {
 				if (outer_.hostConfig.IsIdentitiesOnly) {
-					outer_.log.Warn(LOG_FORMAT, MessageFormat.Format(SshdText.Get().noExplicitKeys, outer_.hostConfig.Host));
+					outer_.log.Warn(LogFormat, MessageFormat.Format(SshdText.Get().noExplicitKeys, outer_.hostConfig.Host));
 					return Collections.EmptyList<KeyAgentIdentity>();
 				}
 				return allAgentKeys;
@@ -463,11 +463,11 @@ public class JGitPublicKeyAuthentication : UserAuthPublicKey {
 
 		internal Iterable<KeyAgentIdentity> Pkcs11Keys {
 			get {
-				string value = outer_.hostConfig.GetProperty(SshConstants.PKCS11_PROVIDER);
-				if (StringUtils.IsEmptyOrNull(value) || SshConstants.NONE.Equals(value)) {
+				string value = outer_.hostConfig.GetProperty(SshConstants.Pkcs11Provider);
+				if (StringUtils.IsEmptyOrNull(value) || SshConstants.None.Equals(value)) {
 					return null;
 				}
-				throw new System.NotSupportedException(MessageFormat.Format(SshdText.Get().pkcs11Unsupported, outer_.hostConfig.Host, outer_.hostConfig.HostName, SshConstants.PKCS11_PROVIDER, value));
+				throw new System.NotSupportedException(MessageFormat.Format(SshdText.Get().pkcs11Unsupported, outer_.hostConfig.Host, outer_.hostConfig.HostName, SshConstants.Pkcs11Provider, value));
 			}
 		}
 

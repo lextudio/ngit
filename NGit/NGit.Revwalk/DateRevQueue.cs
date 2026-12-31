@@ -14,7 +14,7 @@ using Sharpen;
 
 /// <summary>A queue of commits sorted by commit time order.</summary>
 public class DateRevQueue : AbstractRevQueue {
-	private const int REBUILD_INDEX_COUNT = 1000;
+	[Sharpen.JavaName("REBUILD_INDEX_COUNT")] private const int RebuildIndexCount = 1000;
 
 	private DateRevQueue.Entry head;
 
@@ -51,7 +51,7 @@ public class DateRevQueue : AbstractRevQueue {
 
 	public override void Add(RevCommit c) {
 		sinceLastIndex++;
-		if (++inQueue > REBUILD_INDEX_COUNT && sinceLastIndex > REBUILD_INDEX_COUNT) {
+		if (++inQueue > RebuildIndexCount && sinceLastIndex > RebuildIndexCount) {
 			BuildIndex();
 		}
 		DateRevQueue.Entry q = head;
@@ -157,7 +157,7 @@ public class DateRevQueue : AbstractRevQueue {
 	}
 
 	internal override int OutputType() {
-		return outputType | Generator.SORT_COMMIT_TIME_DESC;
+		return outputType | Generator.SortCommitTimeDesc;
 	}
 
 	public override string ToString() {

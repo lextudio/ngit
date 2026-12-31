@@ -76,15 +76,15 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 					return;
 				}
 				pending = Pending;
-				if (!BlockUntilTimestamps(BatchRefUpdate.MAX_WAIT)) {
+				if (!BlockUntilTimestamps(BatchRefUpdate.MaxWait)) {
 					return;
 				}
 				List<Ref> newRefs = ToNewRefs(rw, pending);
 				ApplyUpdates(newRefs, pending);
 				foreach (ReceiveCommand cmd in pending) {
-					if (cmd.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
+					if (cmd.GetResult() == ReceiveCommand.Result.NotAttempted) {
 						// XXX this is a bug in DFS ?
-						cmd.SetResult(ReceiveCommand.Result.OK);
+						cmd.SetResult(ReceiveCommand.Result.Ok);
 					}
 				}
 			}
@@ -93,7 +93,7 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 			}
 		}
 		catch (System.IO.IOException e) {
-			pending.Get(0).SetResult(ReceiveCommand.Result.LOCK_FAILURE, "io error");
+			pending.Get(0).SetResult(ReceiveCommand.Result.LockFailure, "io error");
 			//$NON-NLS-1$
 			ReceiveCommand.Abort(pending);
 		}
@@ -105,7 +105,7 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 	/// <exception cref="System.IO.IOException">if any of the writes fail.</exception>
 	protected internal abstract void ApplyUpdates(List<Ref> newRefs, List<ReceiveCommand> pending);
 
-	private List<ReceiveCommand> Pending => ReceiveCommand.Filter(Commands, ReceiveCommand.Result.NOT_ATTEMPTED);
+	private List<ReceiveCommand> Pending => ReceiveCommand.Filter(Commands, ReceiveCommand.Result.NotAttempted);
 
 	private bool CheckObjectExistence(RevWalk rw, List<ReceiveCommand> pending) {
 		foreach (ReceiveCommand cmd in pending) {
@@ -119,7 +119,7 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 				// REJECTED_NONFASTFORWARD, even though that result is also
 				// used for a missing object. Eagerly handle this case so we
 				// can set the right result.
-				cmd.SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT);
+				cmd.SetResult(ReceiveCommand.Result.RejectedMissingObject);
 				if (IsAtomic) {
 					ReceiveCommand.Abort(pending);
 					return false;
@@ -135,8 +135,8 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 		}
 		foreach (ReceiveCommand cmd in pending) {
 			cmd.UpdateType(rw);
-			if (cmd.GetType() == ReceiveCommand.Type.UPDATE_NONFASTFORWARD) {
-				cmd.SetResult(ReceiveCommand.Result.REJECTED_NONFASTFORWARD);
+			if (cmd.GetType() == ReceiveCommand.Type.UpdateNonfastforward) {
+				cmd.SetResult(ReceiveCommand.Result.RejectedNonfastforward);
 				if (IsAtomic) {
 					ReceiveCommand.Abort(pending);
 					return false;
@@ -148,19 +148,19 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 
 	private bool CheckConflicting(List<ReceiveCommand> pending) {
 		TreeSet<string> added = new TreeSet<string>();
-		Set<string> deleted = pending.Stream().Filter(new PredicateLambda<ReceiveCommand>((cmd) => cmd.GetType() == ReceiveCommand.Type.DELETE)).Map<string>(new FunctionLambda<ReceiveCommand, string>((c) => c.RefName)).Collect<Set<string>, object>(Collectors.ToSet<string>());
+		Set<string> deleted = pending.Stream().Filter(new PredicateLambda<ReceiveCommand>((cmd) => cmd.GetType() == ReceiveCommand.Type.Delete)).Map<string>(new FunctionLambda<ReceiveCommand, string>((c) => c.RefName)).Collect<Set<string>, object>(Collectors.ToSet<string>());
 		bool ok = true;
 		foreach (ReceiveCommand cmd in pending) {
-			if (cmd.GetType() == ReceiveCommand.Type.DELETE) {
+			if (cmd.GetType() == ReceiveCommand.Type.Delete) {
 				continue;
 			}
 			string name = cmd.RefName;
 			if (refDb.IsNameConflicting(name, added, deleted)) {
 				if (IsAtomic) {
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().transactionAborted);
+					cmd.SetResult(ReceiveCommand.Result.RejectedOtherReason, JGitText.Get().transactionAborted);
 				}
 				else {
-					cmd.SetResult(ReceiveCommand.Result.LOCK_FAILURE);
+					cmd.SetResult(ReceiveCommand.Result.LockFailure);
 				}
 				ok = false;
 			}
@@ -168,12 +168,12 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 		}
 		if (IsAtomic) {
 			if (!ok) {
-				pending.Stream().Filter(new PredicateLambda<ReceiveCommand>((cmd) => cmd.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED)).ForEach(new ConsumerLambda<ReceiveCommand>((cmd) => cmd.SetResult(ReceiveCommand.Result.LOCK_FAILURE)));
+				pending.Stream().Filter(new PredicateLambda<ReceiveCommand>((cmd) => cmd.GetResult() == ReceiveCommand.Result.NotAttempted)).ForEach(new ConsumerLambda<ReceiveCommand>((cmd) => cmd.SetResult(ReceiveCommand.Result.LockFailure)));
 			}
 			return ok;
 		}
 		foreach (ReceiveCommand cmd in pending) {
-			if (cmd.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
+			if (cmd.GetResult() == ReceiveCommand.Result.NotAttempted) {
 				return true;
 			}
 		}
@@ -183,7 +183,7 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 	private bool CheckExpected(List<ReceiveCommand> pending) {
 		foreach (ReceiveCommand cmd in pending) {
 			if (!MatchOld(cmd, refDb.ExactRef(cmd.RefName))) {
-				cmd.SetResult(ReceiveCommand.Result.LOCK_FAILURE);
+				cmd.SetResult(ReceiveCommand.Result.LockFailure);
 				if (IsAtomic) {
 					ReceiveCommand.Abort(pending);
 					return false;
@@ -252,7 +252,7 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 	private string ToResultString(ReceiveCommand cmd) {
 		switch (cmd.GetType().Ordinal()) {
 		case 0 /* CREATE */:
-			return ReflogEntry.PREFIX_CREATED;
+			return ReflogEntry.PrefixCreated;
 		case 1 /* UPDATE */:
 			// Match the behavior of a single RefUpdate. In that case, setting
 			// the force bit completely bypasses the potentially expensive
@@ -263,9 +263,9 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 			// force bit is set, meaning we can't actually distinguish between
 			// UPDATE and UPDATE_NONFASTFORWARD when isAllowNonFastForwards()
 			// returns true.
-			return IsAllowNonFastForwards ? ReflogEntry.PREFIX_FORCED_UPDATE : ReflogEntry.PREFIX_FAST_FORWARD;
+			return IsAllowNonFastForwards ? ReflogEntry.PrefixForcedUpdate : ReflogEntry.PrefixFastForward;
 		case 2 /* UPDATE_NONFASTFORWARD */:
-			return ReflogEntry.PREFIX_FORCED_UPDATE;
+			return ReflogEntry.PrefixForcedUpdate;
 		default:
 			return null;
 		}
@@ -275,18 +275,18 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 	private static List<Ref> ToNewRefs(RevWalk rw, List<ReceiveCommand> pending) {
 		List<Ref> refs = new ArrayList<Ref>(pending.Size());
 		foreach (ReceiveCommand cmd in pending) {
-			if (cmd.GetResult() != ReceiveCommand.Result.NOT_ATTEMPTED) {
+			if (cmd.GetResult() != ReceiveCommand.Result.NotAttempted) {
 				continue;
 			}
 			string name = cmd.RefName;
 			ObjectId newId = cmd.NewId;
 			string newSymref = cmd.NewSymref;
 			if (AnyObjectId.IsEqual(ObjectId.ZeroId(), newId) && newSymref == null) {
-				refs.Add(new ObjectIdRef.Unpeeled(Ref.Storage.NEW, name, null));
+				refs.Add(new ObjectIdRef.Unpeeled(Ref.Storage.New, name, null));
 				continue;
 			}
 			else if (newSymref != null) {
-				refs.Add(new SymbolicRef(name, new ObjectIdRef.Unpeeled(Ref.Storage.NEW, newSymref, null)));
+				refs.Add(new SymbolicRef(name, new ObjectIdRef.Unpeeled(Ref.Storage.New, newSymref, null)));
 				continue;
 			}
 			RevObject obj = rw.ParseAny(newId);
@@ -295,10 +295,10 @@ public abstract class ReftableBatchRefUpdate : BatchRefUpdate {
 				peel = rw.Peel(obj);
 			}
 			if (peel != null) {
-				refs.Add(new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, name, newId, peel.Copy()));
+				refs.Add(new ObjectIdRef.PeeledTag(Ref.Storage.Packed, name, newId, peel.Copy()));
 			}
 			else {
-				refs.Add(new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, name, newId));
+				refs.Add(new ObjectIdRef.PeeledNonTag(Ref.Storage.Packed, name, newId));
 			}
 		}
 		return refs;

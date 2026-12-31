@@ -12,7 +12,7 @@ namespace NGit.Revwalk;
 using Sharpen;
 
 internal class EndGenerator : Generator {
-	internal static readonly EndGenerator INSTANCE = new EndGenerator();
+	[Sharpen.JavaName("INSTANCE")] internal static readonly EndGenerator Instance = new EndGenerator();
 
 	private EndGenerator() : base(false) {
 	}

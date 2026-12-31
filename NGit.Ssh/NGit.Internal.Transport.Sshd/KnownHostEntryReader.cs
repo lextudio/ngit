@@ -30,7 +30,7 @@ using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
 /// from the file.
 /// </remarks>
 public class KnownHostEntryReader {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(KnownHostEntryReader));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(KnownHostEntryReader));
 
 	private KnownHostEntryReader() {
 		// No instantiation
@@ -61,11 +61,11 @@ public class KnownHostEntryReader {
 						result.Add(entry);
 					}
 					else {
-						LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsInvalidLine, path, line));
+						Log.Warn(MessageFormat.Format(SshdText.Get().knownHostsInvalidLine, path, line));
 					}
 				}
 				catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
-					LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsInvalidLine, path, line), e);
+					Log.Warn(MessageFormat.Format(SshdText.Get().knownHostsInvalidLine, path, line), e);
 				}
 			}));
 		}
@@ -82,7 +82,7 @@ public class KnownHostEntryReader {
 		entry.ConfigLine = line;
 		string tmp = line;
 		int i = 0;
-		if (tmp[0] == KnownHostEntry.MARKER_INDICATOR) {
+		if (tmp[0] == KnownHostEntry.MarkerIndicator) {
 			// A marker
 			i = tmp.IndexOfOrdinal(' ', 1);
 			if (i < 0) {
@@ -96,7 +96,7 @@ public class KnownHostEntryReader {
 			return null;
 		}
 		// Hash, or host patterns
-		if (tmp[0] == KnownHostHashValue.HASHED_HOST_DELIMITER) {
+		if (tmp[0] == KnownHostHashValue.HashedHostDelimiter) {
 			// Hashed host entry
 			KnownHostHashValue hash = KnownHostHashValue.Parse(tmp.SubstringTo(0, i));
 			if (hash == null) {
@@ -127,7 +127,7 @@ public class KnownHostEntryReader {
 			return null;
 		}
 		List<string> items = Arrays.Stream<string>(text.SplitRegex(",")).Filter(new PredicateLambda<string>((item) => item != null && !item.IsEmpty())).Map<string>(new FunctionLambda<string, string>((item) => {
-			if (HostPatternsHolder.NON_STANDARD_PORT_PATTERN_ENCLOSURE_START_DELIM == item[0]) {
+			if (HostPatternsHolder.NonStandardPortPatternEnclosureStartDelim == item[0]) {
 				return item;
 			}
 			int firstColon = item.IndexOfOrdinal(':');
@@ -140,7 +140,7 @@ public class KnownHostEntryReader {
 				return item;
 			}
 			// We have "host:port", should be "[host]:port"
-			return HostPatternsHolder.NON_STANDARD_PORT_PATTERN_ENCLOSURE_START_DELIM + item.SubstringTo(0, firstColon) + HostPatternsHolder.NON_STANDARD_PORT_PATTERN_ENCLOSURE_END_DELIM + item.Substring(firstColon);
+			return HostPatternsHolder.NonStandardPortPatternEnclosureStartDelim + item.SubstringTo(0, firstColon) + HostPatternsHolder.NonStandardPortPatternEnclosureEndDelim + item.Substring(firstColon);
 		})).Collect<List<string>, object>(Collectors.ToList<string>());
 		return items.IsEmpty() ? null : HostPatternsHolder.ParsePatterns(items);
 	}

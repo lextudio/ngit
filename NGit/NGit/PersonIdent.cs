@@ -109,7 +109,7 @@ public class PersonIdent {
 	}
 
 	// Write offsets as [+-]HHMM
-	private static readonly DateTimeFormatter OFFSET_FORMATTER = DateTimeFormatter.OfPattern("Z", Locale.US);
+	[Sharpen.JavaName("OFFSET_FORMATTER")] private static readonly DateTimeFormatter OffsetFormatter = DateTimeFormatter.OfPattern("Z", Locale.US);
 
 	//$NON-NLS-1$
 	private readonly string name;
@@ -126,7 +126,7 @@ public class PersonIdent {
 	/// from the configuration.
 	/// </summary>
 	/// <param name="repo">a <see cref="Repository"/> object.</param>
-	public PersonIdent(Repository repo) : this(repo.GetConfig().Get<UserConfig>(UserConfig.KEY)) {
+	public PersonIdent(Repository repo) : this(repo.GetConfig().Get<UserConfig>(UserConfig.Key)) {
 	}
 
 	/// <summary>Copy a <see cref="PersonIdent"/>.</summary>
@@ -309,7 +309,7 @@ public class PersonIdent {
 		//$NON-NLS-1$
 		r.Append(when.ToEpochMilli() / 1000);
 		r.Append(' ');
-		r.Append(OFFSET_FORMATTER.Format(ZoneOffset));
+		r.Append(OffsetFormatter.Format(ZoneOffset));
 		return r.ToString();
 	}
 

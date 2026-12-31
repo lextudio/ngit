@@ -29,7 +29,7 @@ public class CherryPickResult {
 		}
 
 		/// <summary>Cherry-pick succeeded</summary>
-		public static readonly CherryPickStatus OK = (CherryPickStatus)new CherryPickStatus_1().Init("OK", 0);
+		[Sharpen.JavaName("OK")] public static readonly CherryPickStatus Ok = (CherryPickStatus)new CherryPickStatus_1().Init("OK", 0);
 
 		internal sealed class CherryPickStatus_2 : CherryPickResult.CherryPickStatus {
 			internal CherryPickStatus_2() {
@@ -42,7 +42,7 @@ public class CherryPickResult {
 		}
 
 		/// <summary>Cherry-pick failed</summary>
-		public static readonly CherryPickStatus FAILED = (CherryPickStatus)new CherryPickStatus_2().Init("FAILED", 1);
+		[Sharpen.JavaName("FAILED")] public static readonly CherryPickStatus Failed = (CherryPickStatus)new CherryPickStatus_2().Init("FAILED", 1);
 
 		internal sealed class CherryPickStatus_3 : CherryPickResult.CherryPickStatus {
 			internal CherryPickStatus_3() {
@@ -55,9 +55,9 @@ public class CherryPickResult {
 		}
 
 		/// <summary>Cherry-pick found conflicts to be resolved</summary>
-		public static readonly CherryPickStatus CONFLICTING = (CherryPickStatus)new CherryPickStatus_3().Init("CONFLICTING", 2);
+		[Sharpen.JavaName("CONFLICTING")] public static readonly CherryPickStatus Conflicting = (CherryPickStatus)new CherryPickStatus_3().Init("CONFLICTING", 2);
 
-		private static readonly CherryPickStatus[] values_ = { OK, FAILED, CONFLICTING };
+		private static readonly CherryPickStatus[] values_ = { Ok, Failed, Conflicting };
 
 		public static CherryPickStatus[] Values() {
 			return (CherryPickStatus[])values_.Clone();
@@ -80,7 +80,7 @@ public class CherryPickResult {
 	/// <param name="newHead">commit the head points at after this cherry-pick</param>
 	/// <param name="cherryPickedRefs">list of successfully cherry-picked <c>Ref</c>'s</param>
 	public CherryPickResult(RevCommit newHead, List<Ref> cherryPickedRefs) {
-		this.status = CherryPickResult.CherryPickStatus.OK;
+		this.status = CherryPickResult.CherryPickStatus.Ok;
 		this.newHead = newHead;
 		this.cherryPickedRefs = cherryPickedRefs;
 		this.failingPaths = null;
@@ -93,7 +93,7 @@ public class CherryPickResult {
 	///            for details)
 	/// </param>
 	public CherryPickResult(Map<string, ResolveMerger.MergeFailureReason> failingPaths) {
-		this.status = CherryPickResult.CherryPickStatus.FAILED;
+		this.status = CherryPickResult.CherryPickStatus.Failed;
 		this.newHead = null;
 		this.cherryPickedRefs = null;
 		this.failingPaths = failingPaths;
@@ -108,9 +108,9 @@ public class CherryPickResult {
 
 	/// <summary>
 	/// A <c>CherryPickResult</c> with status
-	/// <see cref="CherryPickResult.CherryPickStatus.CONFLICTING"/>
+	/// <see cref="CherryPickResult.CherryPickStatus.Conflicting"/>
 	/// </summary>
-	public static readonly CherryPickResult CONFLICT = new CherryPickResult(CherryPickResult.CherryPickStatus.CONFLICTING);
+	[Sharpen.JavaName("CONFLICT")] public static readonly CherryPickResult Conflict = new CherryPickResult(CherryPickResult.CherryPickStatus.Conflicting);
 
 	/// <summary>Get status</summary>
 	/// <value>the status this cherry-pick resulted in</value>
@@ -120,7 +120,7 @@ public class CherryPickResult {
 	/// <value>
 	/// the commit the head points at after this cherry-pick,
 	///         <c>null</c> if <see cref="CherryPickResult.Status"/> is not
-	///         <see cref="CherryPickResult.CherryPickStatus.OK"/>
+	///         <see cref="CherryPickResult.CherryPickStatus.Ok"/>
 	/// </value>
 	public virtual RevCommit NewHead => newHead;
 
@@ -128,7 +128,7 @@ public class CherryPickResult {
 	/// <value>
 	/// the list of successfully cherry-picked <c>Ref</c>'s,
 	///         <c>null</c> if <see cref="CherryPickResult.Status"/> is not
-	///         <see cref="CherryPickResult.CherryPickStatus.OK"/>
+	///         <see cref="CherryPickResult.CherryPickStatus.Ok"/>
 	/// </value>
 	public virtual List<Ref> CherryPickedRefs => cherryPickedRefs;
 
@@ -137,7 +137,7 @@ public class CherryPickResult {
 	/// the list of paths causing this cherry-pick to fail (see
 	///         <see cref="ResolveMerger.GetFailingPaths"/>
 	///         for details), <c>null</c> if <see cref="CherryPickResult.Status"/> is not
-	///         <see cref="CherryPickResult.CherryPickStatus.FAILED"/>
+	///         <see cref="CherryPickResult.CherryPickStatus.Failed"/>
 	/// </value>
 	public virtual Map<string, ResolveMerger.MergeFailureReason> FailingPaths => failingPaths;
 }

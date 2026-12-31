@@ -34,7 +34,7 @@ public class MutableObjectId : AnyObjectId {
 	/// <param name="index">
 	/// index of the byte to set in the raw form of the ObjectId. Must
 	///            be in range [0,
-	///            <see cref="Constants.OBJECT_ID_LENGTH"/>).
+	///            <see cref="Constants.ObjectIdLength"/>).
 	/// </param>
 	/// <param name="value">
 	/// the value of the specified byte at <c>index</c>. Values are
@@ -43,9 +43,9 @@ public class MutableObjectId : AnyObjectId {
 	/// </param>
 	/// <remarks>
 	/// Throws <c>java.lang.ArrayIndexOutOfBoundsException</c> <c>index</c> is less than 0, equal to
-	///             <see cref="Constants.OBJECT_ID_LENGTH"/>, or
+	///             <see cref="Constants.ObjectIdLength"/>, or
 	///             greater than
-	///             <see cref="Constants.OBJECT_ID_LENGTH"/>.
+	///             <see cref="Constants.ObjectIdLength"/>.
 	/// </remarks>
 	public virtual void SetByte(int index, int value) {
 		switch (index >> 2) {
@@ -177,7 +177,7 @@ public class MutableObjectId : AnyObjectId {
 	/// <summary>Convert an ObjectId from hex characters.</summary>
 	/// <param name="str">the string to read from. Must be 40 characters long.</param>
 	public virtual void FromString(string str) {
-		if (str.Length != Constants.OBJECT_ID_STRING_LENGTH) {
+		if (str.Length != Constants.ObjectIdStringLength) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidId, str));
 		}
 		FromHexString(Constants.EncodeASCII(str), 0);
@@ -192,7 +192,7 @@ public class MutableObjectId : AnyObjectId {
 			w5 = RawParseUtils.ParseHexInt32(bs, p + 32);
 		}
 		catch (System.IndexOutOfRangeException e) {
-			InvalidObjectIdException e1 = new InvalidObjectIdException(bs, p, Constants.OBJECT_ID_STRING_LENGTH);
+			InvalidObjectIdException e1 = new InvalidObjectIdException(bs, p, Constants.ObjectIdStringLength);
 			e1.InitCause(e);
 			throw e1;
 		}

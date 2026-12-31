@@ -26,7 +26,7 @@ public abstract class PackReverseIndexWriter {
 	/// <summary>Stream to write primitive type contents to while maintaining a checksum.</summary>
 	protected internal readonly DataOutput dataOutput;
 
-	private const int DEFAULT_VERSION = PackReverseIndex.VERSION_1;
+	[Sharpen.JavaName("DEFAULT_VERSION")] private const int DefaultVersion = PackReverseIndex.Version1;
 
 	/// <summary>
 	/// Construct the components of a PackReverseIndexWriter that are shared
@@ -42,7 +42,7 @@ public abstract class PackReverseIndexWriter {
 	/// <param name="dst">the OutputStream that contents will be written to</param>
 	/// <returns>the new writer instance</returns>
 	public static PackReverseIndexWriter CreateWriter(OutputStream dst) {
-		return CreateWriter(dst, DEFAULT_VERSION);
+		return CreateWriter(dst, DefaultVersion);
 	}
 
 	/// <summary>Create a writer instance for the specified file format version.</summary>
@@ -50,7 +50,7 @@ public abstract class PackReverseIndexWriter {
 	/// <param name="version">the reverse index format version to write contents as</param>
 	/// <returns>the new writer instance</returns>
 	public static PackReverseIndexWriter CreateWriter(OutputStream dst, int version) {
-		if (version == PackReverseIndex.VERSION_1) {
+		if (version == PackReverseIndex.Version1) {
 			return new PackReverseIndexWriterV1(dst);
 		}
 		throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().unsupportedPackReverseIndexVersion, Integer.ToString(version)));

@@ -37,7 +37,7 @@ public class NLS {
 	/// The root locale constant. It is defined here because the Locale.ROOT is
 	/// not defined in Java 5
 	/// </summary>
-	public static readonly Locale ROOT_LOCALE = new Locale("", "", "");
+	[Sharpen.JavaName("ROOT_LOCALE")] public static readonly Locale RootLocale = new Locale("", "", "");
 
 	//$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 	private static readonly InheritableThreadLocal<NLS> local = new InheritableThreadLocal<NLS>();

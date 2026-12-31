@@ -14,7 +14,7 @@ using Sharpen;
 
 /// <summary>Creates zlib based inflaters as necessary for object decompression.</summary>
 public class InflaterCache {
-	private const int SZ = 4;
+	[Sharpen.JavaName("SZ")] private const int Sz = 4;
 
 	private static readonly Inflater[] inflaterCache;
 
@@ -58,7 +58,7 @@ public class InflaterCache {
 
 	private static bool ReleaseImpl(Inflater i) {
 		lock (typeof(InflaterCache)) {
-			if (openInflaterCount < SZ) {
+			if (openInflaterCount < Sz) {
 				inflaterCache[openInflaterCount++] = i;
 				return false;
 			}
@@ -72,7 +72,7 @@ public class InflaterCache {
 
 	static InflaterCache() {
 		{
-			inflaterCache = new Inflater[SZ];
+			inflaterCache = new Inflater[Sz];
 		}
 	}
 }

@@ -65,7 +65,7 @@ public class BuiltinLFS : LfsFactory {
 		if (db == null) {
 			return false;
 		}
-		return db.GetConfig().GetBoolean(ConfigConstants.CONFIG_FILTER_SECTION, ConfigConstants.CONFIG_SECTION_LFS, ConfigConstants.CONFIG_KEY_USEJGITBUILTIN, false);
+		return db.GetConfig().GetBoolean(ConfigConstants.ConfigFilterSection, ConfigConstants.ConfigSectionLfs, ConfigConstants.ConfigKeyUsejgitbuiltin, false);
 	}
 
 	/// <param name="db">the repository</param>
@@ -78,7 +78,7 @@ public class BuiltinLFS : LfsFactory {
 		if (attribute == null) {
 			return false;
 		}
-		return IsEnabled(db) && ConfigConstants.CONFIG_SECTION_LFS.Equals(attribute.Value);
+		return IsEnabled(db) && ConfigConstants.ConfigSectionLfs.Equals(attribute.Value);
 	}
 
 	public override LfsFactory.LfsInstallCommand InstallCommand => new InstallBuiltinLfsCommand();

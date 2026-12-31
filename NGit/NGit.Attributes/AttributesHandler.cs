@@ -29,17 +29,17 @@ using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 /// http://git-scm.com/docs/gitattributes
 /// </remarks>
 public class AttributesHandler {
-	private const string MACRO_PREFIX = "[attr]";
+	[Sharpen.JavaName("MACRO_PREFIX")] private const string MacroPrefix = "[attr]";
 
 	//$NON-NLS-1$
-	private const string BINARY_RULE_KEY = "binary";
+	[Sharpen.JavaName("BINARY_RULE_KEY")] private const string BinaryRuleKey = "binary";
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// This is the default binary rule that is present in any git folder
 	/// <c>[attr]binary -diff -merge -text</c>
 	/// </summary>
-	private static readonly List<Attribute> BINARY_RULE_ATTRIBUTES = (new AttributesRule(MACRO_PREFIX + BINARY_RULE_KEY, "-diff -merge -text")).Attributes;
+	[Sharpen.JavaName("BINARY_RULE_ATTRIBUTES")] private static readonly List<Attribute> BinaryRuleAttributes = (new AttributesRule(MacroPrefix + BinaryRuleKey, "-diff -merge -text")).Attributes;
 
 	private readonly TreeWalk treeWalk;
 
@@ -80,14 +80,14 @@ public class AttributesHandler {
 		this.globalNode = attributesNodeProvider != null ? attributesNodeProvider.GlobalAttributesNode : null;
 		this.infoNode = attributesNodeProvider != null ? attributesNodeProvider.InfoAttributesNode : null;
 		global::NGit.Attributes.AttributesNode rootNode = AttributesNode(treeWalk, RootOf<WorkingTreeIterator>(treeWalk.GetTree<WorkingTreeIterator>(typeof(WorkingTreeIterator))), RootOf<DirCacheIterator>(treeWalk.GetTree<DirCacheIterator>(typeof(DirCacheIterator))), RootOf<CanonicalTreeParser>(attributesTree.Get()));
-		expansions.Put(BINARY_RULE_KEY, BINARY_RULE_ATTRIBUTES);
+		expansions.Put(BinaryRuleKey, BinaryRuleAttributes);
 		foreach (global::NGit.Attributes.AttributesNode node in new global::NGit.Attributes.AttributesNode[] { globalNode, rootNode, infoNode }) {
 			if (node == null) {
 				continue;
 			}
 			foreach (AttributesRule rule in node.Rules) {
-				if (rule.Pattern.StartsWithOrdinal(MACRO_PREFIX)) {
-					expansions.Put(rule.Pattern.Substring(MACRO_PREFIX.Length).TrimAscii(), rule.Attributes);
+				if (rule.Pattern.StartsWithOrdinal(MacroPrefix)) {
+					expansions.Put(rule.Pattern.Substring(MacroPrefix.Length).TrimAscii(), rule.Attributes);
 				}
 			}
 		}
@@ -103,7 +103,7 @@ public class AttributesHandler {
 	public virtual global::NGit.Attributes.Attributes Attributes {
 		get {
 			string entryPath = treeWalk.PathString;
-			bool isDirectory = (treeWalk.FileMode == FileMode.TREE);
+			bool isDirectory = (treeWalk.FileMode == FileMode.Tree);
 			global::NGit.Attributes.Attributes attributes = new global::NGit.Attributes.Attributes();
 			// Gets the info attributes
 			MergeInfoAttributes(entryPath, isDirectory, attributes);
@@ -114,7 +114,7 @@ public class AttributesHandler {
 			// now after all attributes are collected - in the correct hierarchy
 			// order - remove all unspecified entries (the ! marker)
 			foreach (Attribute a in attributes.All) {
-				if (a.GetState() == Attribute.State.UNSPECIFIED) {
+				if (a.GetState() == Attribute.State.Unspecified) {
 					attributes.Remove(a.Key);
 				}
 			}
@@ -235,13 +235,13 @@ public class AttributesHandler {
 				foreach (Attribute e in expansion) {
 					switch (e.GetState().Ordinal()) {
 					case 0 /* SET */:
-						ExpandMacro(new Attribute(e.Key, Attribute.State.UNSET), result);
+						ExpandMacro(new Attribute(e.Key, Attribute.State.Unset), result);
 						break;
 					case 1 /* UNSET */:
-						ExpandMacro(new Attribute(e.Key, Attribute.State.SET), result);
+						ExpandMacro(new Attribute(e.Key, Attribute.State.Set), result);
 						break;
 					case 2 /* UNSPECIFIED */:
-						ExpandMacro(new Attribute(e.Key, Attribute.State.UNSPECIFIED), result);
+						ExpandMacro(new Attribute(e.Key, Attribute.State.Unspecified), result);
 						break;
 					case 3 /* CUSTOM */:
 					default:
@@ -271,7 +271,7 @@ public class AttributesHandler {
 		case 2 /* UNSPECIFIED */:
 			{
 				foreach (Attribute e in expansion) {
-					ExpandMacro(new Attribute(e.Key, Attribute.State.UNSPECIFIED), result);
+					ExpandMacro(new Attribute(e.Key, Attribute.State.Unspecified), result);
 				}
 				break;
 			}
@@ -327,7 +327,7 @@ public class AttributesHandler {
 			}
 			break;
 		default:
-			throw new System.InvalidOperationException("The only supported operation types are:" + TreeWalk.OperationType.CHECKIN_OP + "," + TreeWalk.OperationType.CHECKOUT_OP);
+			throw new System.InvalidOperationException("The only supported operation types are:" + TreeWalk.OperationType.CheckinOp + "," + TreeWalk.OperationType.CheckoutOp);
 		}
 		return attributesNode;
 	}

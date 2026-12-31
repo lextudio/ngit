@@ -25,15 +25,15 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 
 /// <summary>Writes a commit-graph formatted file.</summary>
 public class CommitGraphWriter {
-	private const int COMMIT_GRAPH_VERSION_GENERATED = 1;
+	[Sharpen.JavaName("COMMIT_GRAPH_VERSION_GENERATED")] private const int CommitGraphVersionGenerated = 1;
 
-	private const int OID_HASH_VERSION = 1;
+	[Sharpen.JavaName("OID_HASH_VERSION")] private const int OidHashVersion = 1;
 
-	private const int GRAPH_FANOUT_SIZE = 4 * 256;
+	[Sharpen.JavaName("GRAPH_FANOUT_SIZE")] private const int GraphFanoutSize = 4 * 256;
 
-	private const int GENERATION_NUMBER_MAX = 0x3FFFFFFF;
+	[Sharpen.JavaName("GENERATION_NUMBER_MAX")] private const int GenerationNumberMax = 0x3FFFFFFF;
 
-	private const int MAX_CHANGED_PATHS = 512;
+	[Sharpen.JavaName("MAX_CHANGED_PATHS")] private const int MaxChangedPaths = 512;
 
 	private static readonly CommitGraphWriter.PathDiffCalculator PATH_DIFF_CALCULATOR = new CommitGraphWriter.PathDiffCalculator();
 
@@ -53,7 +53,7 @@ public class CommitGraphWriter {
 	/// <param name="generateChangedPathFilters">whether changed path filters are generated</param>
 	public CommitGraphWriter(GraphCommits graphCommits, bool generateChangedPathFilters) {
 		this.graphCommits = graphCommits;
-		this.hashsz = Constants.OBJECT_ID_LENGTH;
+		this.hashsz = Constants.ObjectIdLength;
 		this.generateChangedPathFilters = generateChangedPathFilters;
 	}
 
@@ -68,7 +68,7 @@ public class CommitGraphWriter {
 	/// <exception cref="System.IO.IOException">if an error occurred</exception>
 	public virtual CommitGraphWriter.Stats Write(ProgressMonitor monitor, OutputStream commitGraphStream) {
 		if (graphCommits.Size() == 0) {
-			return CommitGraphWriter.Stats.EMPTY;
+			return CommitGraphWriter.Stats.Empty;
 		}
 		CommitGraphWriter.BloomFilterChunks bloomFilterChunks = generateChangedPathFilters ? ComputeBloomFilterChunks(monitor) : null;
 		List<CommitGraphWriter.ChunkHeader> chunks = new ArrayList<CommitGraphWriter.ChunkHeader>();
@@ -94,11 +94,11 @@ public class CommitGraphWriter {
 
 	private static List<CommitGraphWriter.ChunkHeader> CreateCoreChunks(int hashsz, GraphCommits graphCommits) {
 		List<CommitGraphWriter.ChunkHeader> chunks = new ArrayList<CommitGraphWriter.ChunkHeader>();
-		chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_OID_FANOUT, GRAPH_FANOUT_SIZE));
-		chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_OID_LOOKUP, hashsz * graphCommits.Size()));
-		chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_COMMIT_DATA, (hashsz + 16) * graphCommits.Size()));
+		chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.ChunkIdOidFanout, GraphFanoutSize));
+		chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.ChunkIdOidLookup, hashsz * graphCommits.Size()));
+		chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.ChunkIdCommitData, (hashsz + 16) * graphCommits.Size()));
 		if (graphCommits.ExtraEdgeCnt > 0) {
-			chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_EXTRA_EDGE_LIST, graphCommits.ExtraEdgeCnt * 4));
+			chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.ChunkIdExtraEdgeList, graphCommits.ExtraEdgeCnt * 4));
 		}
 		return Collections.UnmodifiableList<CommitGraphWriter.ChunkHeader>(chunks);
 	}
@@ -106,22 +106,22 @@ public class CommitGraphWriter {
 	private static List<CommitGraphWriter.ChunkHeader> CreateBloomFilterChunkHeaders(CommitGraphWriter.BloomFilterChunks bloomFilterChunks) {
 		List<CommitGraphWriter.ChunkHeader> chunks = new ArrayList<CommitGraphWriter.ChunkHeader>();
 		if (bloomFilterChunks != null) {
-			chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_BLOOM_FILTER_INDEX, bloomFilterChunks.index));
-			chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.CHUNK_ID_BLOOM_FILTER_DATA, bloomFilterChunks.data));
+			chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.ChunkIdBloomFilterIndex, bloomFilterChunks.index));
+			chunks.Add(new CommitGraphWriter.ChunkHeader(CommitGraphConstants.ChunkIdBloomFilterData, bloomFilterChunks.data));
 		}
 		return Collections.UnmodifiableList<CommitGraphWriter.ChunkHeader>(chunks);
 	}
 
 	private static long CalculateExpectedSize(List<CommitGraphWriter.ChunkHeader> chunks) {
-		int chunkLookup = (chunks.Size() + 1) * CommitGraphConstants.CHUNK_LOOKUP_WIDTH;
+		int chunkLookup = (chunks.Size() + 1) * CommitGraphConstants.ChunkLookupWidth;
 		long chunkContent = chunks.Stream().MapToLong(new ToLongFunctionLambda<CommitGraphWriter.ChunkHeader>((c) => c.size)).Sum();
 		return 8 + chunkLookup + chunkContent + 20;
 	}
 
 	private void WriteHeader(CancellableDigestOutputStream @out, int numChunks) {
 		byte[] headerBuffer = new byte[8];
-		NB.EncodeInt32(headerBuffer, 0, CommitGraphConstants.COMMIT_GRAPH_MAGIC);
-		byte[] buff = new byte[] { unchecked((byte)COMMIT_GRAPH_VERSION_GENERATED), unchecked((byte)OID_HASH_VERSION), (byte)numChunks, unchecked((byte)(0)) };
+		NB.EncodeInt32(headerBuffer, 0, CommitGraphConstants.CommitGraphMagic);
+		byte[] buff = new byte[] { unchecked((byte)CommitGraphVersionGenerated), unchecked((byte)OidHashVersion), (byte)numChunks, unchecked((byte)(0)) };
 		JavaSystem.Arraycopy(buff, 0, headerBuffer, 4, 4);
 		@out.Write(headerBuffer, 0, 8);
 		@out.Flush();
@@ -129,8 +129,8 @@ public class CommitGraphWriter {
 
 	private void WriteChunkLookup(CancellableDigestOutputStream @out, List<CommitGraphWriter.ChunkHeader> chunks) {
 		int numChunks = chunks.Size();
-		long chunkOffset = 8 + (numChunks + 1L) * CommitGraphConstants.CHUNK_LOOKUP_WIDTH;
-		byte[] buffer = new byte[CommitGraphConstants.CHUNK_LOOKUP_WIDTH];
+		long chunkOffset = 8 + (numChunks + 1L) * CommitGraphConstants.ChunkLookupWidth;
+		byte[] buffer = new byte[CommitGraphConstants.ChunkLookupWidth];
 		foreach (CommitGraphWriter.ChunkHeader chunk in chunks) {
 			NB.EncodeInt32(buffer, 0, chunk.id);
 			NB.EncodeInt64(buffer, 4, chunkOffset);
@@ -146,20 +146,20 @@ public class CommitGraphWriter {
 		foreach (CommitGraphWriter.ChunkHeader chunk in chunks) {
 			int chunkId = chunk.id;
 			switch (chunkId) {
-			case CommitGraphConstants.CHUNK_ID_OID_FANOUT:
+			case CommitGraphConstants.ChunkIdOidFanout:
 				WriteFanoutTable(@out);
 				break;
-			case CommitGraphConstants.CHUNK_ID_OID_LOOKUP:
+			case CommitGraphConstants.ChunkIdOidLookup:
 				WriteOidLookUp(@out);
 				break;
-			case CommitGraphConstants.CHUNK_ID_COMMIT_DATA:
+			case CommitGraphConstants.ChunkIdCommitData:
 				WriteCommitData(@out);
 				break;
-			case CommitGraphConstants.CHUNK_ID_EXTRA_EDGE_LIST:
+			case CommitGraphConstants.ChunkIdExtraEdgeList:
 				WriteExtraEdges(@out);
 				break;
-			case CommitGraphConstants.CHUNK_ID_BLOOM_FILTER_INDEX:
-			case CommitGraphConstants.CHUNK_ID_BLOOM_FILTER_DATA:
+			case CommitGraphConstants.ChunkIdBloomFilterIndex:
+			case CommitGraphConstants.ChunkIdBloomFilterData:
 				if (!chunk.data.IsPresent()) {
 					throw new System.InvalidOperationException("data for this chunk must be precomputed");
 					//$NON-NLS-1$
@@ -206,7 +206,7 @@ public class CommitGraphWriter {
 		int[] generations = ComputeGenerationNumbers(monitor);
 		monitor.BeginTask(JGitText.Get().writingOutCommitGraph, graphCommits.Size());
 		int num = 0;
-		byte[] tmp = new byte[hashsz + CommitGraphConstants.COMMIT_DATA_WIDTH];
+		byte[] tmp = new byte[hashsz + CommitGraphConstants.CommitDataWidth];
 		int i = 0;
 		foreach (RevCommit commit in graphCommits) {
 			int edgeValue;
@@ -215,7 +215,7 @@ public class CommitGraphWriter {
 			treeId.CopyRawTo(tmp, 0);
 			RevCommit[] parents = commit.Parents;
 			if (parents.Length == 0) {
-				edgeValue = CommitGraphConstants.GRAPH_NO_PARENT;
+				edgeValue = CommitGraphConstants.GraphNoParent;
 			}
 			else {
 				RevCommit parent = parents[0];
@@ -223,14 +223,14 @@ public class CommitGraphWriter {
 			}
 			NB.EncodeInt32(tmp, hashsz, edgeValue);
 			if (parents.Length == 1) {
-				edgeValue = CommitGraphConstants.GRAPH_NO_PARENT;
+				edgeValue = CommitGraphConstants.GraphNoParent;
 			}
 			else if (parents.Length == 2) {
 				RevCommit parent = parents[1];
 				edgeValue = graphCommits.GetOidPosition(parent);
 			}
 			else if (parents.Length > 2) {
-				edgeValue = CommitGraphConstants.GRAPH_EXTRA_EDGES_NEEDED | num;
+				edgeValue = CommitGraphConstants.GraphExtraEdgesNeeded | num;
 				num += parents.Length - 1;
 			}
 			NB.EncodeInt32(tmp, hashsz + 4, edgeValue);
@@ -253,7 +253,7 @@ public class CommitGraphWriter {
 		foreach (RevCommit cmit in graphCommits) {
 			monitor.Update(1);
 			int generation = generations[graphCommits.GetOidPosition(cmit)];
-			if (generation != Constants.COMMIT_GENERATION_NOT_COMPUTED && generation != Constants.COMMIT_GENERATION_UNKNOWN) {
+			if (generation != Constants.CommitGenerationNotComputed && generation != Constants.CommitGenerationUnknown) {
 				continue;
 			}
 			ArrayDeque<RevCommit> commitStack = new ArrayDeque<RevCommit>();
@@ -266,7 +266,7 @@ public class CommitGraphWriter {
 				for (int i = 0; i < current.ParentCount; i++) {
 					parent = current.GetParent(i);
 					generation = generations[graphCommits.GetOidPosition(parent)];
-					if (generation == Constants.COMMIT_GENERATION_NOT_COMPUTED || generation == Constants.COMMIT_GENERATION_UNKNOWN) {
+					if (generation == Constants.CommitGenerationNotComputed || generation == Constants.CommitGenerationUnknown) {
 						allParentComputed = false;
 						commitStack.Push(parent);
 						break;
@@ -278,8 +278,8 @@ public class CommitGraphWriter {
 				if (allParentComputed) {
 					RevCommit commit = commitStack.Pop();
 					generation = maxGeneration + 1;
-					if (generation > GENERATION_NUMBER_MAX) {
-						generation = GENERATION_NUMBER_MAX;
+					if (generation > GenerationNumberMax) {
+						generation = GenerationNumberMax;
 					}
 					generations[graphCommits.GetOidPosition(commit)] = generation;
 				}
@@ -297,11 +297,11 @@ public class CommitGraphWriter {
 		// Allocate scratch buffer for converting integers into
 		// big-endian bytes.
 		byte[] scratch = new byte[4];
-		NB.EncodeInt32(scratch, 0, ChangedPathFilter.BLOOM_FILTER_VERSION);
+		NB.EncodeInt32(scratch, 0, ChangedPathFilter.BloomFilterVersion);
 		data.Write(scratch);
-		NB.EncodeInt32(scratch, 0, ChangedPathFilter.PATH_HASH_COUNT);
+		NB.EncodeInt32(scratch, 0, ChangedPathFilter.PathHashCount);
 		data.Write(scratch);
-		NB.EncodeInt32(scratch, 0, ChangedPathFilter.BITS_PER_ENTRY);
+		NB.EncodeInt32(scratch, 0, ChangedPathFilter.BitsPerEntry);
 		data.Write(scratch);
 		int dataHeaderSize = data.Size();
 		using (RevWalk rw = new RevWalk(graphCommits.ObjectReader))
@@ -316,7 +316,7 @@ public class CommitGraphWriter {
 					filtersComputed++;
 					Optional<HashSet<ByteBuffer>> paths = PATH_DIFF_CALCULATOR.ChangedPaths(graphCommits.ObjectReader, cmit);
 					if (paths.IsEmpty()) {
-						cpf = ChangedPathFilter.FULL;
+						cpf = ChangedPathFilter.Full;
 					}
 					else {
 						cpf = ChangedPathFilter.FromPaths(paths.Get());
@@ -342,7 +342,7 @@ public class CommitGraphWriter {
 					RevCommit parent = parents[n];
 					edgeValue = graphCommits.GetOidPosition(parent);
 					if (n == parents.Length - 1) {
-						edgeValue |= CommitGraphConstants.GRAPH_LAST_EDGE;
+						edgeValue |= CommitGraphConstants.GraphLastEdge;
 					}
 					NB.EncodeInt32(tmp, 0, edgeValue);
 					@out.Write(tmp);
@@ -362,7 +362,7 @@ public class CommitGraphWriter {
 			using (TreeWalk walk = new TreeWalk(null, or))
 			{
 				walk.IsRecursive = true;
-				walk.Filter = TreeFilter.ANY_DIFF;
+				walk.Filter = TreeFilter.AnyDiff;
 				if (cmit.ParentCount == 0) {
 					walk.AddTree(new EmptyTreeIterator());
 				}
@@ -378,7 +378,7 @@ public class CommitGraphWriter {
 						if (rawPath[i] == '/') {
 							paths.Add(ByteBuffer.Wrap(rawPath, 0, i));
 						}
-						if (paths.Size() > MAX_CHANGED_PATHS) {
+						if (paths.Size() > MaxChangedPaths) {
 							return Optional.Empty<HashSet<ByteBuffer>>();
 						}
 					}
@@ -427,7 +427,7 @@ public class CommitGraphWriter {
 
 	/// <summary>Statistics collected during a single commit graph write.</summary>
 	public class Stats {
-		internal static readonly CommitGraphWriter.Stats EMPTY = new CommitGraphWriter.Stats();
+		[Sharpen.JavaName("EMPTY")] internal static readonly CommitGraphWriter.Stats Empty = new CommitGraphWriter.Stats();
 
 		internal static CommitGraphWriter.Stats From(CommitGraphWriter.BloomFilterChunks bloomFilterChunks) {
 			CommitGraphWriter.Stats stats = new CommitGraphWriter.Stats();

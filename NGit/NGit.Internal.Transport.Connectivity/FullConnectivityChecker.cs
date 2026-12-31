@@ -34,7 +34,7 @@ using RevTree = NGit.Revwalk.RevTree;
 /// </summary>
 public sealed class FullConnectivityChecker : ConnectivityChecker {
 	public void CheckConnectivity(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, Set<ObjectId> haves, ProgressMonitor pm) {
-		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.UNKNOWN);
+		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.Unknown);
 		try {
 			using (ObjectWalk ow = new ObjectWalk(connectivityCheckInfo.Repository))
 			{
@@ -59,17 +59,17 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 	private bool MarkStartAndKnownNodes(ConnectivityChecker.ConnectivityCheckInfo connectivityCheckInfo, ObjectWalk ow, Set<ObjectId> haves, ProgressMonitor pm) {
 		bool markTrees = connectivityCheckInfo.CheckObjects && !connectivityCheckInfo.Parser.BaseObjectIds.IsEmpty;
 		if (connectivityCheckInfo.CheckObjects) {
-			ow.Sort(RevSort.TOPO);
+			ow.Sort(RevSort.Topo);
 			if (!connectivityCheckInfo.Parser.BaseObjectIds.IsEmpty) {
-				ow.Sort(RevSort.BOUNDARY, true);
+				ow.Sort(RevSort.Boundary, true);
 			}
 		}
 		bool hasInteresting = false;
 		foreach (ReceiveCommand cmd in connectivityCheckInfo.Commands) {
-			if (cmd.GetResult() != ReceiveCommand.Result.NOT_ATTEMPTED) {
+			if (cmd.GetResult() != ReceiveCommand.Result.NotAttempted) {
 				continue;
 			}
-			if (cmd.GetType() == ReceiveCommand.Type.DELETE) {
+			if (cmd.GetType() == ReceiveCommand.Type.Delete) {
 				continue;
 			}
 			if (haves.Contains(cmd.NewId)) {
@@ -114,8 +114,8 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 		global::NGit.ObjectIdSubclassMap<ObjectId> newObjectIds = connectivityCheckInfo.Parser.NewObjectIds;
 		while ((c = ow.Next()) != null) {
 			pm.Update(1);
-			if (connectivityCheckInfo.CheckObjects && !c.Has(RevFlag.UNINTERESTING) && !newObjectIds.Contains(c)) {
-				throw new MissingObjectException(c, Constants.TYPE_COMMIT);
+			if (connectivityCheckInfo.CheckObjects && !c.Has(RevFlag.Uninteresting) && !newObjectIds.Contains(c)) {
+				throw new MissingObjectException(c, Constants.TypeCommit);
 			}
 		}
 	}
@@ -129,7 +129,7 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 		global::NGit.ObjectIdSubclassMap<ObjectId> newObjectIds = connectivityCheckInfo.Parser.NewObjectIds;
 		while ((o = ow.NextObject()) != null) {
 			pm.Update(1);
-			if (o.Has(RevFlag.UNINTERESTING)) {
+			if (o.Has(RevFlag.Uninteresting)) {
 				continue;
 			}
 			if (connectivityCheckInfo.CheckObjects) {
@@ -139,13 +139,13 @@ public sealed class FullConnectivityChecker : ConnectivityChecker {
 				throw new MissingObjectException(o, o.Type);
 			}
 			if (o is RevBlob && !connectivityCheckInfo.Repository.ObjectDatabase.Has(o)) {
-				throw new MissingObjectException(o, Constants.TYPE_BLOB);
+				throw new MissingObjectException(o, Constants.TypeBlob);
 			}
 		}
 		if (connectivityCheckInfo.CheckObjects) {
 			foreach (ObjectId id in connectivityCheckInfo.Parser.BaseObjectIds) {
 				o = ow.ParseAny(id);
-				if (!o.Has(RevFlag.UNINTERESTING)) {
+				if (!o.Has(RevFlag.Uninteresting)) {
 					throw new MissingObjectException(o, o.Type);
 				}
 			}

@@ -16,21 +16,21 @@ public class CorruptPackIndexException : System.Exception {
 	/// <summary>The error type of a corrupt index file.</summary>
 	public class ErrorType : Sharpen.Enum {
 		/// <summary>Offset does not match index in pack file.</summary>
-		public static readonly ErrorType MISMATCH_OFFSET = (ErrorType)new ErrorType().Init("MISMATCH_OFFSET", 0);
+		[Sharpen.JavaName("MISMATCH_OFFSET")] public static readonly ErrorType MismatchOffset = (ErrorType)new ErrorType().Init("MISMATCH_OFFSET", 0);
 
 		/// <summary>CRC does not match CRC of the object data in pack file.</summary>
-		public static readonly ErrorType MISMATCH_CRC = (ErrorType)new ErrorType().Init("MISMATCH_CRC", 1);
+		[Sharpen.JavaName("MISMATCH_CRC")] public static readonly ErrorType MismatchCrc = (ErrorType)new ErrorType().Init("MISMATCH_CRC", 1);
 
 		/// <summary>CRC is not present in index file.</summary>
-		public static readonly ErrorType MISSING_CRC = (ErrorType)new ErrorType().Init("MISSING_CRC", 2);
+		[Sharpen.JavaName("MISSING_CRC")] public static readonly ErrorType MissingCrc = (ErrorType)new ErrorType().Init("MISSING_CRC", 2);
 
 		/// <summary>Object in pack is not present in index file.</summary>
-		public static readonly ErrorType MISSING_OBJ = (ErrorType)new ErrorType().Init("MISSING_OBJ", 3);
+		[Sharpen.JavaName("MISSING_OBJ")] public static readonly ErrorType MissingObj = (ErrorType)new ErrorType().Init("MISSING_OBJ", 3);
 
 		/// <summary>Object in index file is not present in pack file.</summary>
-		public static readonly ErrorType UNKNOWN_OBJ = (ErrorType)new ErrorType().Init("UNKNOWN_OBJ", 4);
+		[Sharpen.JavaName("UNKNOWN_OBJ")] public static readonly ErrorType UnknownObj = (ErrorType)new ErrorType().Init("UNKNOWN_OBJ", 4);
 
-		private static readonly ErrorType[] values_ = { MISMATCH_OFFSET, MISMATCH_CRC, MISSING_CRC, MISSING_OBJ, UNKNOWN_OBJ };
+		private static readonly ErrorType[] values_ = { MismatchOffset, MismatchCrc, MissingCrc, MissingObj, UnknownObj };
 
 		public static ErrorType[] Values() {
 			return (ErrorType[])values_.Clone();

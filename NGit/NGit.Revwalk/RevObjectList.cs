@@ -43,8 +43,8 @@ public class RevObjectList<E> : AbstractList<E> where E : RevObject {
 
 	public override E Set(int index, E element) {
 		RevObjectList.Block s = contents;
-		while (index >> s.shift >= RevObjectList.BLOCK_SIZE) {
-			s = new RevObjectList.Block(s.shift + RevObjectList.BLOCK_SHIFT);
+		while (index >> s.shift >= RevObjectList.BlockSize) {
+			s = new RevObjectList.Block(s.shift + RevObjectList.BlockShift);
 			s.contents[0] = contents;
 			contents = s;
 		}
@@ -52,7 +52,7 @@ public class RevObjectList<E> : AbstractList<E> where E : RevObject {
 			int i = index >> s.shift;
 			index -= i << s.shift;
 			if (s.contents[i] == null) {
-				s.contents[i] = new RevObjectList.Block(s.shift - RevObjectList.BLOCK_SHIFT);
+				s.contents[i] = new RevObjectList.Block(s.shift - RevObjectList.BlockShift);
 			}
 			s = (RevObjectList.Block)s.contents[i];
 		}
@@ -85,13 +85,13 @@ public class RevObjectList<E> : AbstractList<E> where E : RevObject {
 }
 
 public static class RevObjectList {
-	internal const int BLOCK_SHIFT = 8;
+	[Sharpen.JavaName("BLOCK_SHIFT")] internal const int BlockShift = 8;
 
-	internal const int BLOCK_SIZE = 1 << RevObjectList.BLOCK_SHIFT;
+	[Sharpen.JavaName("BLOCK_SIZE")] internal const int BlockSize = 1 << RevObjectList.BlockShift;
 
 	/// <summary>One level of contents, either an intermediate level or a leaf level.</summary>
 	public class Block {
-		internal readonly object[] contents = new object[RevObjectList.BLOCK_SIZE];
+		internal readonly object[] contents = new object[RevObjectList.BlockSize];
 
 		internal readonly int shift;
 

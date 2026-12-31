@@ -17,7 +17,7 @@ using SshSignatureVerifier = NGit.Internal.Signing.Ssh.SshSignatureVerifier;
 
 /// <summary>Factory creating <see cref="SshSignatureVerifier"/>s.</summary>
 public sealed class SshSignatureVerifierFactory : SignatureVerifierFactory {
-	public GpgConfig.GpgFormat Type => GpgConfig.GpgFormat.SSH;
+	public GpgConfig.GpgFormat Type => GpgConfig.GpgFormat.Ssh;
 
 	public SignatureVerifier Create() {
 		return new SshSignatureVerifier();

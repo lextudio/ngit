@@ -34,53 +34,53 @@ public class DirCacheEntry {
 	private static readonly byte[] nullpad = new byte[8];
 
 	/// <summary>The standard (fully merged) stage for an entry.</summary>
-	public const int STAGE_0 = 0;
+	[Sharpen.JavaName("STAGE_0")] public const int Stage0 = 0;
 
 	/// <summary>The base tree revision for an entry.</summary>
-	public const int STAGE_1 = 1;
+	[Sharpen.JavaName("STAGE_1")] public const int Stage1 = 1;
 
 	/// <summary>The first tree revision (usually called "ours").</summary>
-	public const int STAGE_2 = 2;
+	[Sharpen.JavaName("STAGE_2")] public const int Stage2 = 2;
 
 	/// <summary>The second tree revision (usually called "theirs").</summary>
-	public const int STAGE_3 = 3;
+	[Sharpen.JavaName("STAGE_3")] public const int Stage3 = 3;
 
-	private const int P_CTIME = 0;
+	[Sharpen.JavaName("P_CTIME")] private const int PCtime = 0;
 
 	// private static final int P_CTIME_NSEC = 4;
-	private const int P_MTIME = 8;
+	[Sharpen.JavaName("P_MTIME")] private const int PMtime = 8;
 
 	// private static final int P_MTIME_NSEC = 12;
 	// private static final int P_DEV = 16;
 	// private static final int P_INO = 20;
-	private const int P_MODE = 24;
+	[Sharpen.JavaName("P_MODE")] private const int PMode = 24;
 
 	// private static final int P_UID = 28;
 	// private static final int P_GID = 32;
-	private const int P_SIZE = 36;
+	[Sharpen.JavaName("P_SIZE")] private const int PSize = 36;
 
-	private const int P_OBJECTID = 40;
+	[Sharpen.JavaName("P_OBJECTID")] private const int PObjectid = 40;
 
-	private const int P_FLAGS = 60;
+	[Sharpen.JavaName("P_FLAGS")] private const int PFlags = 60;
 
-	private const int P_FLAGS2 = 62;
+	[Sharpen.JavaName("P_FLAGS2")] private const int PFlags2 = 62;
 
 	/// <summary>Mask applied to data in <c>P_FLAGS</c> to get the name length.</summary>
-	private const int NAME_MASK = 0xfff;
+	[Sharpen.JavaName("NAME_MASK")] private const int NameMask = 0xfff;
 
-	private const int INTENT_TO_ADD = 0x20000000;
+	[Sharpen.JavaName("INTENT_TO_ADD")] private const int IntentToAdd = 0x20000000;
 
-	private const int SKIP_WORKTREE = 0x40000000;
+	[Sharpen.JavaName("SKIP_WORKTREE")] private const int SkipWorktree = 0x40000000;
 
-	private const int EXTENDED_FLAGS = (INTENT_TO_ADD | SKIP_WORKTREE);
+	private const int EXTENDED_FLAGS = (IntentToAdd | SkipWorktree);
 
-	private const int INFO_LEN = 62;
+	[Sharpen.JavaName("INFO_LEN")] private const int InfoLen = 62;
 
-	private const int INFO_LEN_EXTENDED = 64;
+	[Sharpen.JavaName("INFO_LEN_EXTENDED")] private const int InfoLenExtended = 64;
 
-	private const int EXTENDED = 0x40;
+	[Sharpen.JavaName("EXTENDED")] private const int Extended = 0x40;
 
-	private const int ASSUME_VALID = 0x80;
+	[Sharpen.JavaName("ASSUME_VALID")] private const int AssumeValid = 0x80;
 
 	/// <summary>In-core flag signaling that the entry should be considered as modified.</summary>
 	private const int UPDATE_NEEDED = 0x1;
@@ -100,22 +100,22 @@ public class DirCacheEntry {
 	internal DirCacheEntry(byte[] sharedInfo, MutableInteger infoAt, InputStream @in, MessageDigest md, Instant smudge, DirCache.DirCacheVersion version, DirCacheEntry previous) {
 		info = sharedInfo;
 		infoOffset = infoAt.value;
-		IO.ReadFully(@in, info, infoOffset, INFO_LEN);
+		IO.ReadFully(@in, info, infoOffset, InfoLen);
 		int len;
 		if (IsExtended) {
-			len = INFO_LEN_EXTENDED;
-			IO.ReadFully(@in, info, infoOffset + INFO_LEN, INFO_LEN_EXTENDED - INFO_LEN);
+			len = InfoLenExtended;
+			IO.ReadFully(@in, info, infoOffset + InfoLen, InfoLenExtended - InfoLen);
 			if ((ExtendedFlags & ~EXTENDED_FLAGS) != 0) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().DIRCUnrecognizedExtendedFlags, Strings.ValueOf(ExtendedFlags)));
 			}
 		}
 		else {
-			len = INFO_LEN;
+			len = InfoLen;
 		}
 		infoAt.value += len;
 		md.Update(info, infoOffset, len);
 		int toRemove = 0;
-		if (version == DirCache.DirCacheVersion.DIRC_VERSION_PATHCOMPRESS) {
+		if (version == DirCache.DirCacheVersion.DircVersionPathcompress) {
 			// Read variable int and update digest
 			int b = @in.Read();
 			md.Update((byte)b);
@@ -133,11 +133,11 @@ public class DirCacheEntry {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().DIRCCorruptLength, Integer.ValueOf(toRemove), previous.PathString));
 			}
 		}
-		int pathLen = NB.DecodeUInt16(info, infoOffset + P_FLAGS) & NAME_MASK;
+		int pathLen = NB.DecodeUInt16(info, infoOffset + PFlags) & NameMask;
 		int skipped = 0;
-		if (pathLen < NAME_MASK) {
+		if (pathLen < NameMask) {
 			path = new byte[pathLen];
-			if (version == DirCache.DirCacheVersion.DIRC_VERSION_PATHCOMPRESS && previous != null) {
+			if (version == DirCache.DirCacheVersion.DircVersionPathcompress && previous != null) {
 				JavaSystem.Arraycopy(previous.path, 0, path, 0, previous.path.Length - toRemove);
 				IO.ReadFully(@in, path, previous.path.Length - toRemove, pathLen - (previous.path.Length - toRemove));
 				md.Update(path, previous.path.Length - toRemove, pathLen - (previous.path.Length - toRemove));
@@ -148,10 +148,10 @@ public class DirCacheEntry {
 				md.Update(path, 0, pathLen);
 			}
 		}
-		else if (version != DirCache.DirCacheVersion.DIRC_VERSION_PATHCOMPRESS || previous == null || toRemove == previous.path.Length) {
+		else if (version != DirCache.DirCacheVersion.DircVersionPathcompress || previous == null || toRemove == previous.path.Length) {
 			ByteArrayOutputStream tmp = new ByteArrayOutputStream();
-			byte[] buf = new byte[NAME_MASK];
-			IO.ReadFully(@in, buf, 0, NAME_MASK);
+			byte[] buf = new byte[NameMask];
+			IO.ReadFully(@in, buf, 0, NameMask);
 			tmp.Write(buf);
 			ReadNulTerminatedString(@in, tmp);
 			path = tmp.ToByteArray();
@@ -181,7 +181,7 @@ public class DirCacheEntry {
 			}
 			throw p;
 		}
-		if (version == DirCache.DirCacheVersion.DIRC_VERSION_PATHCOMPRESS) {
+		if (version == DirCache.DirCacheVersion.DircVersionPathcompress) {
 			if (skipped == 0) {
 				int b = @in.Read();
 				if (b < 0) {
@@ -214,7 +214,7 @@ public class DirCacheEntry {
 	///             "\0". These sequences are not permitted in a git tree object
 	///             or DirCache file.
 	/// </exception>
-	public DirCacheEntry(string newPath) : this(Constants.Encode(newPath), STAGE_0) {
+	public DirCacheEntry(string newPath) : this(Constants.Encode(newPath), Stage0) {
 	}
 
 	/// <summary>Create an empty entry at the specified stage.</summary>
@@ -236,7 +236,7 @@ public class DirCacheEntry {
 	///             "\0". These sequences are not permitted in a git tree object
 	///             or DirCache file.
 	/// </exception>
-	public DirCacheEntry(byte[] newPath) : this(newPath, STAGE_0) {
+	public DirCacheEntry(byte[] newPath) : this(newPath, Stage0) {
 	}
 
 	/// <summary>Create an empty entry at the specified stage.</summary>
@@ -253,17 +253,17 @@ public class DirCacheEntry {
 		if (stage < 0 || 3 < stage) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidStageForPath, stage, ToString(path)));
 		}
-		info = new byte[INFO_LEN];
+		info = new byte[InfoLen];
 		infoOffset = 0;
 		this.path = path;
 		int flags = ((stage & 0x3) << 12);
-		if (path.Length < NAME_MASK) {
+		if (path.Length < NameMask) {
 			flags |= path.Length;
 		}
 		else {
-			flags |= NAME_MASK;
+			flags |= NameMask;
 		}
-		NB.EncodeInt16(info, infoOffset + P_FLAGS, flags);
+		NB.EncodeInt16(info, infoOffset + PFlags, flags);
 	}
 
 	/// <summary>Duplicate DirCacheEntry with same path and copied info.</summary>
@@ -274,9 +274,9 @@ public class DirCacheEntry {
 	/// </remarks>
 	public DirCacheEntry(DirCacheEntry src) {
 		path = src.path;
-		info = new byte[INFO_LEN];
+		info = new byte[InfoLen];
 		infoOffset = 0;
-		JavaSystem.Arraycopy(src.info, src.infoOffset, info, 0, INFO_LEN);
+		JavaSystem.Arraycopy(src.info, src.infoOffset, info, 0, InfoLen);
 	}
 
 	private DirCacheEntry(byte[] path, byte[] info) {
@@ -302,8 +302,8 @@ public class DirCacheEntry {
 	}
 
 	internal virtual void Write(OutputStream os, DirCache.DirCacheVersion version, DirCacheEntry previous) {
-		int len = IsExtended ? INFO_LEN_EXTENDED : INFO_LEN;
-		if (version != DirCache.DirCacheVersion.DIRC_VERSION_PATHCOMPRESS) {
+		int len = IsExtended ? InfoLenExtended : InfoLen;
+		if (version != DirCache.DirCacheVersion.DircVersionPathcompress) {
 			os.Write(info, infoOffset, len);
 			os.Write(path, 0, path.Length);
 			// Index records are padded out to the next 8 byte alignment
@@ -347,13 +347,13 @@ public class DirCacheEntry {
 	/// <returns>the entry, with the id of an empty blob</returns>
 	public static DirCacheEntry CreateIntentToAdd(string path) {
 		DirCacheEntry entry = new DirCacheEntry(path);
-		byte[] info = new byte[INFO_LEN_EXTENDED];
-		JavaSystem.Arraycopy(entry.info, 0, info, 0, INFO_LEN);
-		info[P_FLAGS] |= unchecked((byte)EXTENDED);
-		NB.EncodeInt16(info, P_FLAGS2, INTENT_TO_ADD >>> 16);
+		byte[] info = new byte[InfoLenExtended];
+		JavaSystem.Arraycopy(entry.info, 0, info, 0, InfoLen);
+		info[PFlags] |= unchecked((byte)Extended);
+		NB.EncodeInt16(info, PFlags2, IntentToAdd >>> 16);
 		DirCacheEntry result = new DirCacheEntry(entry.path, info);
-		result.FileMode = global::NGit.FileMode.REGULAR_FILE;
-		result.SetObjectId(Constants.EMPTY_BLOB_ID);
+		result.FileMode = global::NGit.FileMode.RegularFile;
+		result.SetObjectId(Constants.EmptyBlobId);
 		return result;
 	}
 
@@ -376,7 +376,7 @@ public class DirCacheEntry {
 		// such cases the work file is too close to the index to tell if
 		// it is clean or not based on the modification time alone.
 		//
-		int @base = infoOffset + P_MTIME;
+		int @base = infoOffset + PMtime;
 		int entryMtimeSec = NB.DecodeInt32(info, @base);
 		int smudgeSec = (int)smudge.GetEpochSecond();
 		if (smudgeSec != 0) {
@@ -403,7 +403,7 @@ public class DirCacheEntry {
 		// against the SHA1 of empty content. When length is 0 and P_OBJECTID is
 		// different from SHA1 of empty content we know the entry is marked
 		// racily clean
-		int @base = infoOffset + P_SIZE;
+		int @base = infoOffset + PSize;
 		Arrays.Fill(info, @base, @base + 4, unchecked((byte)(0)));
 	}
 
@@ -414,13 +414,13 @@ public class DirCacheEntry {
 	/// </returns>
 	/// <remarks>
 	/// If a blob has length 0 we know its id, see
-	/// <see cref="Constants.EMPTY_BLOB_ID"/>. If an entry has
+	/// <see cref="Constants.EmptyBlobId"/>. If an entry has
 	/// length 0 and an ID different from the one for empty blob we know this
 	/// entry was smudged.
 	/// </remarks>
 	public bool IsSmudged() {
-		int @base = infoOffset + P_OBJECTID;
-		return (Length == 0) && !global::NGit.FileMode.GITLINK.Equals(FileMode) && (Constants.EMPTY_BLOB_ID.CompareTo(info, @base) != 0);
+		int @base = infoOffset + PObjectid;
+		return (Length == 0) && !global::NGit.FileMode.Gitlink.Equals(FileMode) && (Constants.EmptyBlobId.CompareTo(info, @base) != 0);
 	}
 
 	internal byte[] IdBuffer() {
@@ -428,7 +428,7 @@ public class DirCacheEntry {
 	}
 
 	internal int IdOffset() {
-		return infoOffset + P_OBJECTID;
+		return infoOffset + PObjectid;
 	}
 
 	/// <summary>Is this entry always thought to be unmodified?</summary>
@@ -440,14 +440,14 @@ public class DirCacheEntry {
 	/// </remarks>
 	public virtual bool IsAssumeValid {
 		get {
-			return (info[infoOffset + P_FLAGS] & ASSUME_VALID) != 0;
+			return (info[infoOffset + PFlags] & AssumeValid) != 0;
 		}
 		set {
 			if (value) {
-				info[infoOffset + P_FLAGS] |= unchecked((byte)ASSUME_VALID);
+				info[infoOffset + PFlags] |= unchecked((byte)AssumeValid);
 			}
 			else {
-				info[infoOffset + P_FLAGS] &= unchecked((byte)(~ASSUME_VALID));
+				info[infoOffset + PFlags] &= unchecked((byte)(~AssumeValid));
 			}
 		}
 	}
@@ -473,34 +473,34 @@ public class DirCacheEntry {
 	/// <remarks>Entries have one of 4 possible stages: 0-3.</remarks>
 	public virtual int Stage {
 		get {
-			return ((sbyte)info[infoOffset + P_FLAGS] >>> 4) & 0x3;
+			return ((sbyte)info[infoOffset + PFlags] >>> 4) & 0x3;
 		}
 		set {
 			if ((value & ~0x3) != 0) {
 				throw new System.ArgumentException("Invalid stage, must be in range [0..3]");
 				//$NON-NLS-1$
 			}
-			byte flags = info[infoOffset + P_FLAGS];
-			info[infoOffset + P_FLAGS] = (byte)((flags & 0xCF) | (value << 4));
+			byte flags = info[infoOffset + PFlags];
+			info[infoOffset + PFlags] = (byte)((flags & 0xCF) | (value << 4));
 		}
 	}
 
 	/// <summary>Returns whether this entry should be skipped from the working tree.</summary>
 	/// <value>true if this entry should be skipepd.</value>
-	public virtual bool IsSkipWorkTree => (ExtendedFlags & SKIP_WORKTREE) != 0;
+	public virtual bool IsSkipWorkTree => (ExtendedFlags & SkipWorktree) != 0;
 
 	/// <summary>Returns whether this entry is intent to be added to the Index.</summary>
 	/// <value>true if this entry is intent to add.</value>
-	public virtual bool IsIntentToAdd => (ExtendedFlags & INTENT_TO_ADD) != 0;
+	public virtual bool IsIntentToAdd => (ExtendedFlags & IntentToAdd) != 0;
 
 	/// <summary>Returns whether this entry is in the fully-merged stage (0).</summary>
 	/// <value>true if this entry is merged</value>
-	public virtual bool IsMerged => Stage == STAGE_0;
+	public virtual bool IsMerged => Stage == Stage0;
 
 	/// <summary>Obtain the raw <see cref="global::NGit.FileMode"/> bits for this entry.</summary>
 	/// <value>mode bits for the entry.</value>
 	/// <seealso cref="global::NGit.FileMode.FromBits"/>
-	public virtual int RawMode => NB.DecodeInt32(info, infoOffset + P_MODE);
+	public virtual int RawMode => NB.DecodeInt32(info, infoOffset + PMode);
 
 	/// <summary>Obtain the <see cref="global::NGit.FileMode"/> for this entry.</summary>
 	/// <value>the file mode singleton for this entry.</value>
@@ -509,17 +509,17 @@ public class DirCacheEntry {
 			return global::NGit.FileMode.FromBits(RawMode);
 		}
 		set {
-			switch (value.Bits & global::NGit.FileMode.TYPE_MASK) {
-			case global::NGit.FileMode.TYPE_MISSING:
-			case global::NGit.FileMode.TYPE_TREE:
+			switch (value.Bits & global::NGit.FileMode.TypeMask) {
+			case global::NGit.FileMode.TypeMissing:
+			case global::NGit.FileMode.TypeTree:
 				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidModeForPath, value, PathString));
 			}
-			NB.EncodeInt32(info, infoOffset + P_MODE, value.Bits);
+			NB.EncodeInt32(info, infoOffset + PMode, value.Bits);
 		}
 	}
 
 	internal virtual void SetFileMode(int mode) {
-		NB.EncodeInt32(info, infoOffset + P_MODE, mode);
+		NB.EncodeInt32(info, infoOffset + PMode, mode);
 	}
 
 	/// <summary>Get the cached creation time of this file, in milliseconds.</summary>
@@ -529,10 +529,10 @@ public class DirCacheEntry {
 	/// </value>
 	public virtual long CreationTime {
 		get {
-			return DecodeTS(P_CTIME);
+			return DecodeTS(PCtime);
 		}
 		set {
-			EncodeTS(P_CTIME, value);
+			EncodeTS(PCtime, value);
 		}
 	}
 
@@ -543,12 +543,12 @@ public class DirCacheEntry {
 	/// changing the working tree is if the last modification time for the file
 	/// differs from the time stored in this entry.
 	/// </remarks>
-	public virtual Instant LastModifiedInstant => DecodeTSInstant(P_MTIME);
+	public virtual Instant LastModifiedInstant => DecodeTSInstant(PMtime);
 
 	/// <summary>Set the cached last modification date of this file.</summary>
 	/// <param name="when">new cached modification date of the file.</param>
 	public virtual void SetLastModified(Instant when) {
-		EncodeTS(P_MTIME, when);
+		EncodeTS(PMtime, when);
 	}
 
 	/// <summary>Get the cached size (mod 4 GB) (in bytes) of this file.</summary>
@@ -569,10 +569,10 @@ public class DirCacheEntry {
 	/// </remarks>
 	public virtual int Length {
 		get {
-			return NB.DecodeInt32(info, infoOffset + P_SIZE);
+			return NB.DecodeInt32(info, infoOffset + PSize);
 		}
 		set {
-			NB.EncodeInt32(info, infoOffset + P_SIZE, value);
+			NB.EncodeInt32(info, infoOffset + PSize, value);
 		}
 	}
 
@@ -607,7 +607,7 @@ public class DirCacheEntry {
 	/// </param>
 	/// <param name="p">position to read the first byte of data from.</param>
 	public virtual void SetObjectIdFromRaw(byte[] bs, int p) {
-		int n = Constants.OBJECT_ID_LENGTH;
+		int n = Constants.ObjectIdLength;
 		JavaSystem.Arraycopy(bs, p, IdBuffer(), IdOffset(), n);
 	}
 
@@ -652,10 +652,10 @@ public class DirCacheEntry {
 	/// entry to another, supporting renaming.
 	/// </remarks>
 	internal virtual void CopyMetaData(DirCacheEntry src, bool keepStage) {
-		int origflags = NB.DecodeUInt16(info, infoOffset + P_FLAGS);
-		int newflags = NB.DecodeUInt16(src.info, src.infoOffset + P_FLAGS);
-		JavaSystem.Arraycopy(src.info, src.infoOffset, info, infoOffset, INFO_LEN);
-		int pLen = origflags & NAME_MASK;
+		int origflags = NB.DecodeUInt16(info, infoOffset + PFlags);
+		int newflags = NB.DecodeUInt16(src.info, src.infoOffset + PFlags);
+		JavaSystem.Arraycopy(src.info, src.infoOffset, info, infoOffset, InfoLen);
+		int pLen = origflags & NameMask;
 		int SHIFTED_STAGE_MASK = 0x3 << 12;
 		int pStageShifted;
 		if (keepStage) {
@@ -664,12 +664,12 @@ public class DirCacheEntry {
 		else {
 			pStageShifted = newflags & SHIFTED_STAGE_MASK;
 		}
-		NB.EncodeInt16(info, infoOffset + P_FLAGS, pStageShifted | pLen | (newflags & ~NAME_MASK & ~SHIFTED_STAGE_MASK));
+		NB.EncodeInt16(info, infoOffset + PFlags, pStageShifted | pLen | (newflags & ~NameMask & ~SHIFTED_STAGE_MASK));
 	}
 
 	/// <summary>Whether the entry contains extended flags</summary>
 	/// <value>true if the entry contains extended flags.</value>
-	internal virtual bool IsExtended => (info[infoOffset + P_FLAGS] & EXTENDED) != 0;
+	internal virtual bool IsExtended => (info[infoOffset + PFlags] & Extended) != 0;
 
 	private long DecodeTS(int pIdx) {
 		int @base = infoOffset + pIdx;
@@ -700,7 +700,7 @@ public class DirCacheEntry {
 	private int ExtendedFlags {
 		get {
 			if (IsExtended) {
-				return NB.DecodeUInt16(info, infoOffset + P_FLAGS2) << 16;
+				return NB.DecodeUInt16(info, infoOffset + PFlags2) << 16;
 			}
 			return 0;
 		}
@@ -722,6 +722,6 @@ public class DirCacheEntry {
 	}
 
 	internal static int GetMaximumInfoLength(bool extended) {
-		return extended ? INFO_LEN_EXTENDED : INFO_LEN;
+		return extended ? InfoLenExtended : InfoLen;
 	}
 }

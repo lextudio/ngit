@@ -262,7 +262,7 @@ public class BinaryDelta {
 				//
 				r.Append("  INSERT(");
 				//$NON-NLS-1$
-				r.Append(QuotedString.GIT_PATH.Quote(RawParseUtils.Decode(delta, deltaPtr, deltaPtr + cmd)));
+				r.Append(QuotedString.GitPath.Quote(RawParseUtils.Decode(delta, deltaPtr, deltaPtr + cmd)));
 				r.Append(")\n");
 				//$NON-NLS-1$
 				deltaPtr += cmd;

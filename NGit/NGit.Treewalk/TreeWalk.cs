@@ -64,7 +64,7 @@ using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 /// threads.</para>
 /// </remarks>
 public class TreeWalk : AutoCloseable, AttributesProvider {
-	private static readonly AbstractTreeIterator[] NO_TREES = new AbstractTreeIterator[] {  };
+	[Sharpen.JavaName("NO_TREES")] private static readonly AbstractTreeIterator[] NoTrees = new AbstractTreeIterator[] {  };
 
 	/// <summary>Type of operation to retrieve git attributes for.</summary>
 	public class OperationType : Sharpen.Enum {
@@ -72,12 +72,12 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 		/// Represents a checkout operation (for example a checkout or reset
 		/// operation).
 		/// </summary>
-		public static readonly OperationType CHECKOUT_OP = (OperationType)new OperationType().Init("CHECKOUT_OP", 0);
+		[Sharpen.JavaName("CHECKOUT_OP")] public static readonly OperationType CheckoutOp = (OperationType)new OperationType().Init("CHECKOUT_OP", 0);
 
 		/// <summary>Represents a checkin operation (for example an add operation)</summary>
-		public static readonly OperationType CHECKIN_OP = (OperationType)new OperationType().Init("CHECKIN_OP", 1);
+		[Sharpen.JavaName("CHECKIN_OP")] public static readonly OperationType CheckinOp = (OperationType)new OperationType().Init("CHECKIN_OP", 1);
 
-		private static readonly OperationType[] values_ = { CHECKOUT_OP, CHECKIN_OP };
+		private static readonly OperationType[] values_ = { CheckoutOp, CheckinOp };
 
 		public static OperationType[] Values() {
 			return (OperationType[])values_.Clone();
@@ -89,7 +89,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	}
 
 	/// <summary>Type of operation you want to retrieve the git attributes for.</summary>
-	private TreeWalk.OperationType operationType = TreeWalk.OperationType.CHECKOUT_OP;
+	private TreeWalk.OperationType operationType = TreeWalk.OperationType.CheckoutOp;
 
 	/// <summary>
 	/// The filter command as defined in gitattributes. The keys are
@@ -307,8 +307,8 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 			attributesNodeProvider = null;
 		}
 		reader = or;
-		filter = TreeFilter.ALL;
-		trees = NO_TREES;
+		filter = TreeFilter.All;
+		trees = NoTrees;
 		this.closeReader = closeReader;
 	}
 
@@ -340,7 +340,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 			return filter;
 		}
 		set {
-			filter = value != null ? value : TreeFilter.ALL;
+			filter = value != null ? value : TreeFilter.All;
 		}
 	}
 
@@ -504,7 +504,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 			return null;
 		}
 		TreeWalk.OperationType op = opType != null ? opType : operationType;
-		return EolStreamTypeUtil.DetectStreamType(op, config.Get<WorkingTreeOptions>(WorkingTreeOptions.KEY), Attributes);
+		return EolStreamTypeUtil.DetectStreamType(op, config.Get<WorkingTreeOptions>(WorkingTreeOptions.Key), Attributes);
 	}
 
 	/// <summary>
@@ -523,7 +523,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 			return null;
 		}
 		global::NGit.Attributes.Attributes attr = GetAttributes(tree);
-		return EolStreamTypeUtil.DetectStreamType(TreeWalk.OperationType.CHECKOUT_OP, config.Get<WorkingTreeOptions>(WorkingTreeOptions.KEY), attr);
+		return EolStreamTypeUtil.DetectStreamType(TreeWalk.OperationType.CheckoutOp, config.Get<WorkingTreeOptions>(WorkingTreeOptions.Key), attr);
 	}
 
 	/// <summary>Reset this walker so new tree iterators can be added to it.</summary>
@@ -531,7 +531,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 		attrs = null;
 		attributesHandlers = null;
 		headIndex = -1;
-		trees = NO_TREES;
+		trees = NoTrees;
 		advance = false;
 		depth = 0;
 	}
@@ -747,7 +747,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 					SkipEntriesEqual();
 					continue;
 				}
-				if (recursive && global::NGit.FileMode.TREE.Equals(t.mode)) {
+				if (recursive && global::NGit.FileMode.Tree.Equals(t.mode)) {
 					EnterSubtree();
 					continue;
 				}
@@ -807,7 +807,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	/// <remarks>
 	/// Every added tree supplies mode bits, even if the tree does not contain
 	/// the current entry. In the latter case
-	/// <see cref="global::NGit.FileMode.MISSING"/>'s mode bits (0) are
+	/// <see cref="global::NGit.FileMode.Missing"/>'s mode bits (0) are
 	/// returned.
 	/// </remarks>
 	public virtual int GetRawMode(int nth) {
@@ -821,7 +821,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	/// <remarks>
 	/// Every added tree supplies a mode, even if the tree does not contain the
 	/// current entry. In the latter case
-	/// <see cref="global::NGit.FileMode.MISSING"/> is returned.
+	/// <see cref="global::NGit.FileMode.Missing"/> is returned.
 	/// </remarks>
 	public virtual global::NGit.FileMode GetFileMode(int nth) {
 		return global::NGit.FileMode.FromBits(GetRawMode(nth));
@@ -1006,7 +1006,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 			// Ran out of current, but we still have pattern data.
 			// If p[ci] == '/' then this subtree is a parent in the pattern,
 			// otherwise it's a miss.
-			return p[ci] == '/' && global::NGit.FileMode.TREE.Equals(t.mode) ? -1 : 1;
+			return p[ci] == '/' && global::NGit.FileMode.Tree.Equals(t.mode) ? -1 : 1;
 		}
 		// Both strings are identical.
 		return 0;
@@ -1057,7 +1057,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 			// If p[ci] == '/' then pattern matches this subtree,
 			// otherwise we cannot be certain so we return -1.
 			//
-			return p[ci] == '/' && global::NGit.FileMode.TREE.Equals(t.mode) ? 0 : -1;
+			return p[ci] == '/' && global::NGit.FileMode.Tree.Equals(t.mode) ? 0 : -1;
 		}
 		// Both strings are identical.
 		//
@@ -1110,7 +1110,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	/// if any of them are a subtree. If at least one is a subtree then this
 	/// method will return true.
 	/// </remarks>
-	public virtual bool IsSubtree => global::NGit.FileMode.TREE.Equals(currentHead.mode);
+	public virtual bool IsSubtree => global::NGit.FileMode.Tree.Equals(currentHead.mode);
 
 	/// <summary>Is the current entry a subtree returned after its children?</summary>
 	/// <value>
@@ -1149,7 +1149,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 			// If we find a GITLINK when attempting to enter a subtree, then the
 			// GITLINK must exist as a TREE in the index, meaning the working tree
 			// entry should be treated as a TREE
-			if (t.matches == ch && !t.Eof() && (global::NGit.FileMode.TREE.Equals(t.mode) || (global::NGit.FileMode.GITLINK.Equals(t.mode) && t.IsWorkTree))) {
+			if (t.matches == ch && !t.Eof() && (global::NGit.FileMode.Tree.Equals(t.mode) || (global::NGit.FileMode.Gitlink.Equals(t.mode) && t.IsWorkTree))) {
 				n = t.CreateSubtreeIterator(reader, idBuffer);
 			}
 			else {
@@ -1276,7 +1276,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 	/// </param>
 	public virtual string GetFilterCommand(string filterCommandType) {
 		global::NGit.Attributes.Attributes attributes = Attributes;
-		Attribute f = attributes.Get(Constants.ATTR_FILTER);
+		Attribute f = attributes.Get(Constants.AttrFilter);
 		if (f == null) {
 			return null;
 		}
@@ -1288,7 +1288,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 		if (filterCommand == null) {
 			return null;
 		}
-		return filterCommand.ReplaceAll("%f", Matcher.QuoteReplacement(QuotedString.BOURNE.Quote(PathString)));
+		return filterCommand.ReplaceAll("%f", Matcher.QuoteReplacement(QuotedString.Bourne.Quote(PathString)));
 	}
 
 	/// <summary>
@@ -1313,7 +1313,7 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 		if (attributes == null) {
 			return null;
 		}
-		Attribute f = attributes.Get(Constants.ATTR_FILTER);
+		Attribute f = attributes.Get(Constants.AttrFilter);
 		if (f == null) {
 			return null;
 		}
@@ -1321,11 +1321,11 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 		if (filterValue == null) {
 			return null;
 		}
-		string filterCommand = GetFilterCommandDefinition(filterValue, Constants.ATTR_FILTER_TYPE_SMUDGE);
+		string filterCommand = GetFilterCommandDefinition(filterValue, Constants.AttrFilterTypeSmudge);
 		if (filterCommand == null) {
 			return null;
 		}
-		return filterCommand.ReplaceAll("%f", Matcher.QuoteReplacement(QuotedString.BOURNE.Quote(PathString)));
+		return filterCommand.ReplaceAll("%f", Matcher.QuoteReplacement(QuotedString.Bourne.Quote(PathString)));
 	}
 
 	/// <summary>
@@ -1360,10 +1360,10 @@ public class TreeWalk : AutoCloseable, AttributesProvider {
 		if (config == null) {
 			return null;
 		}
-		filterCommand = config.GetString(ConfigConstants.CONFIG_FILTER_SECTION, filterDriverName, filterCommandType);
-		bool useBuiltin = config.GetBoolean(ConfigConstants.CONFIG_FILTER_SECTION, filterDriverName, ConfigConstants.CONFIG_KEY_USEJGITBUILTIN, false);
+		filterCommand = config.GetString(ConfigConstants.ConfigFilterSection, filterDriverName, filterCommandType);
+		bool useBuiltin = config.GetBoolean(ConfigConstants.ConfigFilterSection, filterDriverName, ConfigConstants.ConfigKeyUsejgitbuiltin, false);
 		if (useBuiltin) {
-			string builtinFilterCommand = Constants.BUILTIN_FILTER_PREFIX + filterDriverName + '/' + filterCommandType;
+			string builtinFilterCommand = Constants.BuiltinFilterPrefix + filterDriverName + '/' + filterCommandType;
 			if (filterCommands != null && filterCommands.Contains(builtinFilterCommand)) {
 				filterCommand = builtinFilterCommand;
 			}

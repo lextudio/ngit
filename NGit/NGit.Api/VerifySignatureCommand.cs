@@ -30,21 +30,21 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 	/// </summary>
 	public class VerifyMode : Sharpen.Enum {
 		/// <summary>Handle any object type, ignore anything that is not a commit or tag.</summary>
-		public static readonly VerifyMode ANY = (VerifyMode)new VerifyMode().Init("ANY", 0);
+		[Sharpen.JavaName("ANY")] public static readonly VerifyMode Any = (VerifyMode)new VerifyMode().Init("ANY", 0);
 
 		/// <summary>
 		/// Handle only commits; throw a <see cref="WrongObjectTypeException"/> for
 		/// anything else.
 		/// </summary>
-		public static readonly VerifyMode COMMITS = (VerifyMode)new VerifyMode().Init("COMMITS", 1);
+		[Sharpen.JavaName("COMMITS")] public static readonly VerifyMode Commits = (VerifyMode)new VerifyMode().Init("COMMITS", 1);
 
 		/// <summary>
 		/// Handle only tags; throw a <see cref="WrongObjectTypeException"/> for
 		/// anything else.
 		/// </summary>
-		public static readonly VerifyMode TAGS = (VerifyMode)new VerifyMode().Init("TAGS", 2);
+		[Sharpen.JavaName("TAGS")] public static readonly VerifyMode Tags = (VerifyMode)new VerifyMode().Init("TAGS", 2);
 
-		private static readonly VerifyMode[] values_ = { ANY, COMMITS, TAGS };
+		private static readonly VerifyMode[] values_ = { Any, Commits, Tags };
 
 		public static VerifyMode[] Values() {
 			return (VerifyMode[])values_.Clone();
@@ -57,7 +57,7 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 
 	private readonly Set<string> namesToCheck = new HashSet<string>();
 
-	private VerifySignatureCommand.VerifyMode mode = VerifySignatureCommand.VerifyMode.ANY;
+	private VerifySignatureCommand.VerifyMode mode = VerifySignatureCommand.VerifyMode.Any;
 
 	private GpgConfig config;
 
@@ -186,13 +186,13 @@ public class VerifySignatureCommand : GitCommand<Map<string, VerificationResult>
 
 	private VerificationResult VerifyOne(RevObject @object) {
 		int type = @object.Type;
-		if (VerifySignatureCommand.VerifyMode.TAGS.Equals(mode) && type != Constants.OBJ_TAG) {
-			throw new WrongObjectTypeException(@object, Constants.OBJ_TAG);
+		if (VerifySignatureCommand.VerifyMode.Tags.Equals(mode) && type != Constants.ObjTag) {
+			throw new WrongObjectTypeException(@object, Constants.ObjTag);
 		}
-		else if (VerifySignatureCommand.VerifyMode.COMMITS.Equals(mode) && type != Constants.OBJ_COMMIT) {
-			throw new WrongObjectTypeException(@object, Constants.OBJ_COMMIT);
+		else if (VerifySignatureCommand.VerifyMode.Commits.Equals(mode) && type != Constants.ObjCommit) {
+			throw new WrongObjectTypeException(@object, Constants.ObjCommit);
 		}
-		if (type == Constants.OBJ_COMMIT || type == Constants.OBJ_TAG) {
+		if (type == Constants.ObjCommit || type == Constants.ObjTag) {
 			try {
 				SignatureVerifier.SignatureVerification verification = SignatureVerifiers.Verify(repo, config, @object);
 				if (verification == null) {

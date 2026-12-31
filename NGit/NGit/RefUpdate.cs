@@ -24,11 +24,11 @@ public abstract class RefUpdate {
 	/// <remarks>
 	/// New values may be added to this enum in the future. Callers may assume that
 	/// unknown values are failures, and may generally treat them the same as
-	/// <see cref="RefUpdate.Result.REJECTED_OTHER_REASON"/>.
+	/// <see cref="RefUpdate.Result.RejectedOtherReason"/>.
 	/// </remarks>
 	public class Result : Sharpen.Enum {
 		/// <summary>The ref update/delete has not been attempted by the caller.</summary>
-		public static readonly Result NOT_ATTEMPTED = (Result)new Result().Init("NOT_ATTEMPTED", 0);
+		[Sharpen.JavaName("NOT_ATTEMPTED")] public static readonly Result NotAttempted = (Result)new Result().Init("NOT_ATTEMPTED", 0);
 
 		/// <summary>The ref could not be locked for update/delete.</summary>
 		/// <remarks>
@@ -37,21 +37,21 @@ public abstract class RefUpdate {
 		/// process was trying to update it. It is possible a future operation
 		/// will be successful.
 		/// </remarks>
-		public static readonly Result LOCK_FAILURE = (Result)new Result().Init("LOCK_FAILURE", 1);
+		[Sharpen.JavaName("LOCK_FAILURE")] public static readonly Result LockFailure = (Result)new Result().Init("LOCK_FAILURE", 1);
 
 		/// <summary>Same value already stored.</summary>
 		/// <remarks>
 		/// Both the old value and the new value are identical. No change was
 		/// necessary for an update. For delete the branch is removed.
 		/// </remarks>
-		public static readonly Result NO_CHANGE = (Result)new Result().Init("NO_CHANGE", 2);
+		[Sharpen.JavaName("NO_CHANGE")] public static readonly Result NoChange = (Result)new Result().Init("NO_CHANGE", 2);
 
 		/// <summary>The ref was created locally for an update, but ignored for delete.</summary>
 		/// <remarks>
 		/// The ref did not exist when the update started, but it was created
 		/// successfully with the new value.
 		/// </remarks>
-		public static readonly Result NEW = (Result)new Result().Init("NEW", 3);
+		[Sharpen.JavaName("NEW")] public static readonly Result New = (Result)new Result().Init("NEW", 3);
 
 		/// <summary>The ref had to be forcefully updated/deleted.</summary>
 		/// <remarks>
@@ -60,14 +60,14 @@ public abstract class RefUpdate {
 		/// place, so ref now contains the new value. History associated with the
 		/// objects not merged may no longer be reachable.
 		/// </remarks>
-		public static readonly Result FORCED = (Result)new Result().Init("FORCED", 4);
+		[Sharpen.JavaName("FORCED")] public static readonly Result Forced = (Result)new Result().Init("FORCED", 4);
 
 		/// <summary>The ref was updated/deleted in a fast-forward way.</summary>
 		/// <remarks>
 		/// The tracking ref already existed and its old value was fully merged
 		/// into the new value. No history was made unreachable.
 		/// </remarks>
-		public static readonly Result FAST_FORWARD = (Result)new Result().Init("FAST_FORWARD", 5);
+		[Sharpen.JavaName("FAST_FORWARD")] public static readonly Result FastForward = (Result)new Result().Init("FAST_FORWARD", 5);
 
 		/// <summary>Not a fast-forward and not stored.</summary>
 		/// <remarks>
@@ -78,13 +78,13 @@ public abstract class RefUpdate {
 		/// previous history was lost.
 		/// </para><para>
 		/// Note: Despite the general name, this result only refers to the
-		/// non-fast-forward case. For more general errors, see <see cref="RefUpdate.Result.REJECTED_OTHER_REASON"/>.</para>
+		/// non-fast-forward case. For more general errors, see <see cref="RefUpdate.Result.RejectedOtherReason"/>.</para>
 		/// </remarks>
-		public static readonly Result REJECTED = (Result)new Result().Init("REJECTED", 6);
+		[Sharpen.JavaName("REJECTED")] public static readonly Result Rejected = (Result)new Result().Init("REJECTED", 6);
 
 		/// <summary>Rejected because trying to delete the current branch.</summary>
 		/// <remarks>Has no meaning for update.</remarks>
-		public static readonly Result REJECTED_CURRENT_BRANCH = (Result)new Result().Init("REJECTED_CURRENT_BRANCH", 7);
+		[Sharpen.JavaName("REJECTED_CURRENT_BRANCH")] public static readonly Result RejectedCurrentBranch = (Result)new Result().Init("REJECTED_CURRENT_BRANCH", 7);
 
 		/// <summary>The ref was probably not updated/deleted because of I/O error.</summary>
 		/// <remarks>
@@ -92,13 +92,13 @@ public abstract class RefUpdate {
 		/// Unexpected I/O error occurred when writing new ref. Such error may
 		/// result in uncertain state, but most probably ref was not updated.
 		/// </para><para>
-		/// This kind of error doesn't include <see cref="RefUpdate.Result.LOCK_FAILURE"/>, which is a
+		/// This kind of error doesn't include <see cref="RefUpdate.Result.LockFailure"/>, which is a
 		/// different case.</para>
 		/// </remarks>
-		public static readonly Result IO_FAILURE = (Result)new Result().Init("IO_FAILURE", 8);
+		[Sharpen.JavaName("IO_FAILURE")] public static readonly Result IoFailure = (Result)new Result().Init("IO_FAILURE", 8);
 
 		/// <summary>The ref was renamed from another name</summary>
-		public static readonly Result RENAMED = (Result)new Result().Init("RENAMED", 9);
+		[Sharpen.JavaName("RENAMED")] public static readonly Result Renamed = (Result)new Result().Init("RENAMED", 9);
 
 		/// <summary>One or more objects aren't in the repository.</summary>
 		/// <remarks>
@@ -106,12 +106,12 @@ public abstract class RefUpdate {
 		/// server side, or a bug in the client wherein the client did not supply
 		/// all required objects during the pack transfer.
 		/// </remarks>
-		public static readonly Result REJECTED_MISSING_OBJECT = (Result)new Result().Init("REJECTED_MISSING_OBJECT", 10);
+		[Sharpen.JavaName("REJECTED_MISSING_OBJECT")] public static readonly Result RejectedMissingObject = (Result)new Result().Init("REJECTED_MISSING_OBJECT", 10);
 
 		/// <summary>Rejected for some other reason not covered by another enum value.</summary>
-		public static readonly Result REJECTED_OTHER_REASON = (Result)new Result().Init("REJECTED_OTHER_REASON", 11);
+		[Sharpen.JavaName("REJECTED_OTHER_REASON")] public static readonly Result RejectedOtherReason = (Result)new Result().Init("REJECTED_OTHER_REASON", 11);
 
-		private static readonly Result[] values_ = { NOT_ATTEMPTED, LOCK_FAILURE, NO_CHANGE, NEW, FORCED, FAST_FORWARD, REJECTED, REJECTED_CURRENT_BRANCH, IO_FAILURE, RENAMED, REJECTED_MISSING_OBJECT, REJECTED_OTHER_REASON };
+		private static readonly Result[] values_ = { NotAttempted, LockFailure, NoChange, New, Forced, FastForward, Rejected, RejectedCurrentBranch, IoFailure, Renamed, RejectedMissingObject, RejectedOtherReason };
 
 		public static Result[] Values() {
 			return (Result[])values_.Clone();
@@ -150,7 +150,7 @@ public abstract class RefUpdate {
 	private ObjectId expValue;
 
 	/// <summary>Result of the update operation.</summary>
-	private RefUpdate.Result result = RefUpdate.Result.NOT_ATTEMPTED;
+	private RefUpdate.Result result = RefUpdate.Result.NotAttempted;
 
 	/// <summary>Push certificate associated with this update.</summary>
 	private global::NGit.Transport.PushCertificate pushCert;
@@ -228,7 +228,7 @@ public abstract class RefUpdate {
 
 	/// <summary>Do link</summary>
 	/// <param name="target">a <c>java.lang.String</c> object.</param>
-	/// <returns><see cref="RefUpdate.Result.NEW"/> on success.</returns>
+	/// <returns><see cref="RefUpdate.Result.New"/> on success.</returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal abstract RefUpdate.Result DoLink(string target);
 
@@ -457,7 +457,7 @@ public abstract class RefUpdate {
 		}
 
 		internal override RefUpdate.Result Execute(RefUpdate.Result status) {
-			if (status == RefUpdate.Result.NO_CHANGE) {
+			if (status == RefUpdate.Result.NoChange) {
 				return status;
 			}
 			return outer_.DoUpdate(status);
@@ -480,7 +480,7 @@ public abstract class RefUpdate {
 			return result = UpdateImpl(walk, new Store_1(this));
 		}
 		catch (System.IO.IOException x) {
-			result = RefUpdate.Result.IO_FAILURE;
+			result = RefUpdate.Result.IoFailure;
 			throw x;
 		}
 	}
@@ -524,13 +524,13 @@ public abstract class RefUpdate {
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual RefUpdate.Result Delete(RevWalk walk) {
 		string myName = detachingSymbolicRef ? Ref.Name : Ref.Leaf.Name;
-		if (myName.StartsWithOrdinal(Constants.R_HEADS) && !Repository.IsBare) {
+		if (myName.StartsWithOrdinal(Constants.RHeads) && !Repository.IsBare) {
 			// Don't allow the currently checked out branch to be deleted.
-			global::NGit.Ref head = RefDatabase.ExactRef(Constants.HEAD);
+			global::NGit.Ref head = RefDatabase.ExactRef(Constants.Head);
 			while (head != null && head.IsSymbolic) {
 				head = head.Target;
 				if (myName.Equals(head.Name)) {
-					return result = RefUpdate.Result.REJECTED_CURRENT_BRANCH;
+					return result = RefUpdate.Result.RejectedCurrentBranch;
 				}
 			}
 		}
@@ -538,7 +538,7 @@ public abstract class RefUpdate {
 			return result = UpdateImpl(walk, new Store_2(this));
 		}
 		catch (System.IO.IOException x) {
-			result = RefUpdate.Result.IO_FAILURE;
+			result = RefUpdate.Result.IoFailure;
 			throw x;
 		}
 	}
@@ -549,8 +549,8 @@ public abstract class RefUpdate {
 	///            must be absolute, so it must begin with <c>refs/</c>.
 	/// </param>
 	/// <returns>
-	/// <see cref="RefUpdate.Result.NEW"/> or
-	///         <see cref="RefUpdate.Result.FORCED"/> on success.
+	/// <see cref="RefUpdate.Result.New"/> or
+	///         <see cref="RefUpdate.Result.Forced"/> on success.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	/// <remarks>
@@ -558,24 +558,24 @@ public abstract class RefUpdate {
 	/// reference to the requested name.
 	/// </remarks>
 	public virtual RefUpdate.Result Link(string target) {
-		if (!target.StartsWithOrdinal(Constants.R_REFS)) {
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().illegalArgumentNotA, Constants.R_REFS));
+		if (!target.StartsWithOrdinal(Constants.RRefs)) {
+			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().illegalArgumentNotA, Constants.RRefs));
 		}
 		if (!global::NGit.Repository.IsValidRefName(target)) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidRefName, target));
 		}
 		if (checkConflicting && RefDatabase.IsNameConflicting(Name)) {
-			return RefUpdate.Result.LOCK_FAILURE;
+			return RefUpdate.Result.LockFailure;
 		}
 		try {
 			if (!TryLock(false)) {
-				return RefUpdate.Result.LOCK_FAILURE;
+				return RefUpdate.Result.LockFailure;
 			}
 			global::NGit.Ref old = RefDatabase.ExactRef(Name);
 			if (old != null && old.IsSymbolic) {
 				global::NGit.Ref dst = old.Target;
 				if (target.Equals(dst.Name)) {
-					return result = RefUpdate.Result.NO_CHANGE;
+					return result = RefUpdate.Result.NoChange;
 				}
 			}
 			if (old != null && old.ObjectId != null) {
@@ -588,7 +588,7 @@ public abstract class RefUpdate {
 			return result = DoLink(target);
 		}
 		catch (System.IO.IOException x) {
-			result = RefUpdate.Result.IO_FAILURE;
+			result = RefUpdate.Result.IoFailure;
 			throw x;
 		}
 		finally {
@@ -601,44 +601,44 @@ public abstract class RefUpdate {
 		RevObject oldObj;
 		// don't make expensive conflict check if this is an existing Ref
 		if (oldValue == null && checkConflicting && RefDatabase.IsNameConflicting(Name)) {
-			return RefUpdate.Result.LOCK_FAILURE;
+			return RefUpdate.Result.LockFailure;
 		}
 		try {
 			// If we're detaching a symbolic reference, we should update the reference
 			// itself. Otherwise, we will update the leaf reference, which should be
 			// an ObjectIdRef.
 			if (!TryLock(!detachingSymbolicRef)) {
-				return RefUpdate.Result.LOCK_FAILURE;
+				return RefUpdate.Result.LockFailure;
 			}
 			if (expValue != null) {
 				ObjectId o;
 				o = oldValue != null ? oldValue : ObjectId.ZeroId();
 				if (!AnyObjectId.IsEqual(expValue, o)) {
-					return RefUpdate.Result.LOCK_FAILURE;
+					return RefUpdate.Result.LockFailure;
 				}
 			}
 			try {
 				newObj = SafeParseNew(walk, newValue);
 			}
 			catch (MissingObjectException e) {
-				return RefUpdate.Result.REJECTED_MISSING_OBJECT;
+				return RefUpdate.Result.RejectedMissingObject;
 			}
 			if (oldValue == null) {
-				return store.Execute(RefUpdate.Result.NEW);
+				return store.Execute(RefUpdate.Result.New);
 			}
 			oldObj = SafeParseOld(walk, oldValue);
 			if (References.IsSameObject<RevObject>(newObj, oldObj) && !detachingSymbolicRef) {
-				return store.Execute(RefUpdate.Result.NO_CHANGE);
+				return store.Execute(RefUpdate.Result.NoChange);
 			}
 			if (IsForceUpdate) {
-				return store.Execute(RefUpdate.Result.FORCED);
+				return store.Execute(RefUpdate.Result.Forced);
 			}
 			if (newObj is RevCommit && oldObj is RevCommit) {
 				if (walk.IsMergedInto((RevCommit)oldObj, (RevCommit)newObj)) {
-					return store.Execute(RefUpdate.Result.FAST_FORWARD);
+					return store.Execute(RefUpdate.Result.FastForward);
 				}
 			}
-			return RefUpdate.Result.REJECTED;
+			return RefUpdate.Result.Rejected;
 		}
 		finally {
 			Unlock();

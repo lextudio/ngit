@@ -18,20 +18,20 @@ using StringUtils = NGit.Util.StringUtils;
 /// <summary>Keeps track of diff related configuration options.</summary>
 public class DiffConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	public static readonly Config.SectionParser<DiffConfig> KEY = new Config.SectionParserLambda<DiffConfig>((a0_) => new DiffConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<DiffConfig> Key = new Config.SectionParserLambda<DiffConfig>((a0_) => new DiffConfig(a0_));
 
 	/// <summary>Permissible values for <c>diff.renames</c>.</summary>
 	public class RenameDetectionType : Sharpen.Enum {
 		/// <summary>Rename detection is disabled.</summary>
-		public static readonly RenameDetectionType FALSE = (RenameDetectionType)new RenameDetectionType().Init("FALSE", 0);
+		[Sharpen.JavaName("FALSE")] public static readonly RenameDetectionType False = (RenameDetectionType)new RenameDetectionType().Init("FALSE", 0);
 
 		/// <summary>Rename detection is enabled.</summary>
-		public static readonly RenameDetectionType TRUE = (RenameDetectionType)new RenameDetectionType().Init("TRUE", 1);
+		[Sharpen.JavaName("TRUE")] public static readonly RenameDetectionType True = (RenameDetectionType)new RenameDetectionType().Init("TRUE", 1);
 
 		/// <summary>Copies should be detected too.</summary>
-		public static readonly RenameDetectionType COPY = (RenameDetectionType)new RenameDetectionType().Init("COPY", 2);
+		[Sharpen.JavaName("COPY")] public static readonly RenameDetectionType Copy = (RenameDetectionType)new RenameDetectionType().Init("COPY", 2);
 
-		private static readonly RenameDetectionType[] values_ = { FALSE, TRUE, COPY };
+		private static readonly RenameDetectionType[] values_ = { False, True, Copy };
 
 		public static RenameDetectionType[] Values() {
 			return (RenameDetectionType[])values_.Clone();
@@ -49,9 +49,9 @@ public class DiffConfig {
 	private readonly int renameLimit;
 
 	private DiffConfig(Config rc) {
-		noPrefix = rc.GetBoolean(ConfigConstants.CONFIG_DIFF_SECTION, ConfigConstants.CONFIG_KEY_NOPREFIX, false);
-		renameDetectionType = ParseRenameDetectionType(rc.GetString(ConfigConstants.CONFIG_DIFF_SECTION, null, ConfigConstants.CONFIG_KEY_RENAMES));
-		renameLimit = rc.GetInt(ConfigConstants.CONFIG_DIFF_SECTION, ConfigConstants.CONFIG_KEY_RENAMELIMIT, 400);
+		noPrefix = rc.GetBoolean(ConfigConstants.ConfigDiffSection, ConfigConstants.ConfigKeyNoprefix, false);
+		renameDetectionType = ParseRenameDetectionType(rc.GetString(ConfigConstants.ConfigDiffSection, null, ConfigConstants.ConfigKeyRenames));
+		renameLimit = rc.GetInt(ConfigConstants.ConfigDiffSection, ConfigConstants.ConfigKeyRenamelimit, 400);
 	}
 
 	/// <summary>If prefix should be suppressed</summary>
@@ -60,7 +60,7 @@ public class DiffConfig {
 
 	/// <summary>If rename detection is enabled</summary>
 	/// <value>true if rename detection is enabled by default</value>
-	public virtual bool IsRenameDetectionEnabled => renameDetectionType != DiffConfig.RenameDetectionType.FALSE;
+	public virtual bool IsRenameDetectionEnabled => renameDetectionType != DiffConfig.RenameDetectionType.False;
 
 	/// <summary>Get the rename detection type</summary>
 	/// <returns>type of rename detection to perform</returns>
@@ -74,21 +74,21 @@ public class DiffConfig {
 
 	private static DiffConfig.RenameDetectionType ParseRenameDetectionType(string renameString) {
 		if (renameString == null) {
-			return DiffConfig.RenameDetectionType.FALSE;
+			return DiffConfig.RenameDetectionType.False;
 		}
-		else if (StringUtils.EqualsIgnoreCase(ConfigConstants.CONFIG_RENAMELIMIT_COPY, renameString) || StringUtils.EqualsIgnoreCase(ConfigConstants.CONFIG_RENAMELIMIT_COPIES, renameString)) {
-			return DiffConfig.RenameDetectionType.COPY;
+		else if (StringUtils.EqualsIgnoreCase(ConfigConstants.ConfigRenamelimitCopy, renameString) || StringUtils.EqualsIgnoreCase(ConfigConstants.ConfigRenamelimitCopies, renameString)) {
+			return DiffConfig.RenameDetectionType.Copy;
 		}
 		else {
 			bool? renameBoolean = StringUtils.ToBooleanOrNull(renameString);
 			if (renameBoolean == null) {
-				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().enumValueNotSupported2, ConfigConstants.CONFIG_DIFF_SECTION, ConfigConstants.CONFIG_KEY_RENAMES, renameString));
+				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().enumValueNotSupported2, ConfigConstants.ConfigDiffSection, ConfigConstants.ConfigKeyRenames, renameString));
 			}
 			else if (renameBoolean.BooleanValue()) {
-				return DiffConfig.RenameDetectionType.TRUE;
+				return DiffConfig.RenameDetectionType.True;
 			}
 			else {
-				return DiffConfig.RenameDetectionType.FALSE;
+				return DiffConfig.RenameDetectionType.False;
 			}
 		}
 	}

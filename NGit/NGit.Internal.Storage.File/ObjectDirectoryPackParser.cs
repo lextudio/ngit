@@ -95,7 +95,7 @@ public class ObjectDirectoryPackParser : PackParser {
 		this.pconfig = new PackConfig(odb.Config);
 		this.crc = new CRC32();
 		this.tailDigest = Constants.NewMessageDigest();
-		indexVersion = db.Config.Get<CoreConfig>(CoreConfig.KEY).PackIndexVersion;
+		indexVersion = db.Config.Get<CoreConfig>(CoreConfig.Key).PackIndexVersion;
 	}
 
 	/// <summary>Set the pack index file format version this instance will create.</summary>
@@ -162,7 +162,7 @@ public class ObjectDirectoryPackParser : PackParser {
 			tmpPack.SetReadOnly();
 			tmpIdx.SetReadOnly();
 			if (pconfig.IsWriteObjSizeIndex) {
-				tmpObjectSizeIndex = new File(db.Directory, BaseName(tmpPack) + PackExt.OBJECT_SIZE_INDEX.Extension);
+				tmpObjectSizeIndex = new File(db.Directory, BaseName(tmpPack) + PackExt.ObjectSizeIndex.Extension);
 				WriteObjectSizeIndex(pconfig.MinBytesForObjSizeIndex);
 				tmpObjectSizeIndex.SetReadOnly();
 			}
@@ -376,7 +376,7 @@ public class ObjectDirectoryPackParser : PackParser {
 			return null;
 		}
 		MessageDigest d = Constants.NewMessageDigest();
-		byte[] oeBytes = new byte[Constants.OBJECT_ID_LENGTH];
+		byte[] oeBytes = new byte[Constants.ObjectIdLength];
 		for (int i = 0; i < ObjectCount; i++) {
 			PackedObjectInfo oe = GetObject(i);
 			oe.CopyRawTo(oeBytes, 0);
@@ -385,8 +385,8 @@ public class ObjectDirectoryPackParser : PackParser {
 		ObjectId id = ObjectId.FromRaw(d.Digest());
 		File packDir = new File(db.Directory, "pack");
 		//$NON-NLS-1$
-		PackFile finalPack = new PackFile(packDir, id, PackExt.PACK);
-		PackFile finalIdx = finalPack.Create(PackExt.INDEX);
+		PackFile finalPack = new PackFile(packDir, id, PackExt.Pack);
+		PackFile finalIdx = finalPack.Create(PackExt.Index);
 		PackLockImpl keep = new PackLockImpl(finalPack, db.FS);
 		if (!packDir.Exists() && !packDir.Mkdir() && !packDir.Exists()) {
 			// The objects/pack directory isn't present, and we are unable
@@ -435,7 +435,7 @@ public class ObjectDirectoryPackParser : PackParser {
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotMoveIndexTo, finalIdx), e);
 		}
 		if (pconfig.IsWriteObjSizeIndex && tmpObjectSizeIndex != null) {
-			PackFile finalObjectSizeIndex = finalPack.Create(PackExt.OBJECT_SIZE_INDEX);
+			PackFile finalObjectSizeIndex = finalPack.Create(PackExt.ObjectSizeIndex);
 			try {
 				FileUtils.Rename(tmpObjectSizeIndex, finalObjectSizeIndex, StandardCopyOption.ATOMIC_MOVE);
 			}

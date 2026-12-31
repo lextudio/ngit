@@ -17,19 +17,19 @@ using JGitText = NGit.Internal.JGitText;
 /// in the format defined by <c>git log --relative-date</c>.
 /// </summary>
 public class RelativeDateFormatter {
-	internal const long SECOND_IN_MILLIS = 1000;
+	[Sharpen.JavaName("SECOND_IN_MILLIS")] internal const long SecondInMillis = 1000;
 
-	internal const long MINUTE_IN_MILLIS = 60 * SECOND_IN_MILLIS;
+	[Sharpen.JavaName("MINUTE_IN_MILLIS")] internal const long MinuteInMillis = 60 * SecondInMillis;
 
-	internal const long HOUR_IN_MILLIS = 60 * MINUTE_IN_MILLIS;
+	[Sharpen.JavaName("HOUR_IN_MILLIS")] internal const long HourInMillis = 60 * MinuteInMillis;
 
-	internal const long DAY_IN_MILLIS = 24 * HOUR_IN_MILLIS;
+	[Sharpen.JavaName("DAY_IN_MILLIS")] internal const long DayInMillis = 24 * HourInMillis;
 
-	internal const long WEEK_IN_MILLIS = 7 * DAY_IN_MILLIS;
+	[Sharpen.JavaName("WEEK_IN_MILLIS")] internal const long WeekInMillis = 7 * DayInMillis;
 
-	internal const long MONTH_IN_MILLIS = 30 * DAY_IN_MILLIS;
+	[Sharpen.JavaName("MONTH_IN_MILLIS")] internal const long MonthInMillis = 30 * DayInMillis;
 
-	internal const long YEAR_IN_MILLIS = 365 * DAY_IN_MILLIS;
+	[Sharpen.JavaName("YEAR_IN_MILLIS")] internal const long YearInMillis = 365 * DayInMillis;
 
 	/// <summary>
 	/// Get age of given <c>java.util.Date</c> compared to now formatted in the
@@ -63,40 +63,40 @@ public class RelativeDateFormatter {
 			return JGitText.Get().inTheFuture;
 		}
 		// seconds
-		if (ageMillis < UpperLimit(MINUTE_IN_MILLIS)) {
-			return MessageFormat.Format(JGitText.Get().secondsAgo, Round(ageMillis, SECOND_IN_MILLIS));
+		if (ageMillis < UpperLimit(MinuteInMillis)) {
+			return MessageFormat.Format(JGitText.Get().secondsAgo, Round(ageMillis, SecondInMillis));
 		}
 		// minutes
-		if (ageMillis < UpperLimit(HOUR_IN_MILLIS)) {
-			return MessageFormat.Format(JGitText.Get().minutesAgo, Round(ageMillis, MINUTE_IN_MILLIS));
+		if (ageMillis < UpperLimit(HourInMillis)) {
+			return MessageFormat.Format(JGitText.Get().minutesAgo, Round(ageMillis, MinuteInMillis));
 		}
 		// hours
-		if (ageMillis < UpperLimit(DAY_IN_MILLIS)) {
-			return MessageFormat.Format(JGitText.Get().hoursAgo, Round(ageMillis, HOUR_IN_MILLIS));
+		if (ageMillis < UpperLimit(DayInMillis)) {
+			return MessageFormat.Format(JGitText.Get().hoursAgo, Round(ageMillis, HourInMillis));
 		}
 		// up to 14 days use days
-		if (ageMillis < 14 * DAY_IN_MILLIS) {
-			return MessageFormat.Format(JGitText.Get().daysAgo, Round(ageMillis, DAY_IN_MILLIS));
+		if (ageMillis < 14 * DayInMillis) {
+			return MessageFormat.Format(JGitText.Get().daysAgo, Round(ageMillis, DayInMillis));
 		}
 		// up to 10 weeks use weeks
-		if (ageMillis < 10 * WEEK_IN_MILLIS) {
-			return MessageFormat.Format(JGitText.Get().weeksAgo, Round(ageMillis, WEEK_IN_MILLIS));
+		if (ageMillis < 10 * WeekInMillis) {
+			return MessageFormat.Format(JGitText.Get().weeksAgo, Round(ageMillis, WeekInMillis));
 		}
 		// months
-		if (ageMillis < YEAR_IN_MILLIS) {
-			return MessageFormat.Format(JGitText.Get().monthsAgo, Round(ageMillis, MONTH_IN_MILLIS));
+		if (ageMillis < YearInMillis) {
+			return MessageFormat.Format(JGitText.Get().monthsAgo, Round(ageMillis, MonthInMillis));
 		}
 		// up to 5 years use "year, months" rounded to months
-		if (ageMillis < 5 * YEAR_IN_MILLIS) {
-			long years = Round(ageMillis, MONTH_IN_MILLIS) / 12;
+		if (ageMillis < 5 * YearInMillis) {
+			long years = Round(ageMillis, MonthInMillis) / 12;
 			string yearLabel = (years > 1) ? JGitText.Get().years : JGitText.Get().year;
-			long months = Round(ageMillis - years * YEAR_IN_MILLIS, MONTH_IN_MILLIS);
+			long months = Round(ageMillis - years * YearInMillis, MonthInMillis);
 			string monthLabel = (months > 1) ? JGitText.Get().months : (months == 1 ? JGitText.Get().month : "");
 			//$NON-NLS-1$
 			return MessageFormat.Format(months == 0 ? JGitText.Get().years0MonthsAgo : JGitText.Get().yearsMonthsAgo, new object[] { years, yearLabel, months, monthLabel });
 		}
 		// years
-		return MessageFormat.Format(JGitText.Get().yearsAgo, Round(ageMillis, YEAR_IN_MILLIS));
+		return MessageFormat.Format(JGitText.Get().yearsAgo, Round(ageMillis, YearInMillis));
 	}
 
 	private static long UpperLimit(long unit) {

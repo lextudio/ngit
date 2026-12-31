@@ -22,9 +22,9 @@ public interface SshConfigStore {
 
 	/// <summary>
 	/// Locate the configuration for a specific host request and if the
-	/// configuration has no values for <see cref="SshConstants.HOST_NAME"/>,
-	/// <see cref="SshConstants.PORT"/>, <see cref="SshConstants.USER"/>, or
-	/// <see cref="SshConstants.CONNECTION_ATTEMPTS"/>, fill those values with defaults
+	/// configuration has no values for <see cref="SshConstants.HostName"/>,
+	/// <see cref="SshConstants.Port"/>, <see cref="SshConstants.User"/>, or
+	/// <see cref="SshConstants.ConnectionAttempts"/>, fill those values with defaults
 	/// from the arguments:
 	/// </summary>
 	/// <param name="hostName">host name to look up</param>
@@ -108,5 +108,5 @@ public interface SshConfigStore {
 	}
 
 	/// <summary>An empty <see cref="SshConfigStore.HostConfig"/>.</summary>
-	public static readonly SshConfigStore.HostConfig EMPTY_CONFIG = new HostConfig_1();
+	[Sharpen.JavaName("EMPTY_CONFIG")] public static readonly SshConfigStore.HostConfig EmptyConfig = new HostConfig_1();
 }

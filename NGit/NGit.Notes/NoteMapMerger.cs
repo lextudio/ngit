@@ -30,9 +30,9 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 /// <see cref="AbstractTreeIterator"/>
 /// </remarks>
 public class NoteMapMerger {
-	private static readonly FanoutBucket EMPTY_FANOUT = new FanoutBucket(0);
+	[Sharpen.JavaName("EMPTY_FANOUT")] private static readonly FanoutBucket EmptyFanout = new FanoutBucket(0);
 
-	private static readonly LeafBucket EMPTY_LEAF = new LeafBucket(0);
+	[Sharpen.JavaName("EMPTY_LEAF")] private static readonly LeafBucket EmptyLeaf = new LeafBucket(0);
 
 	private readonly Repository db;
 
@@ -66,11 +66,11 @@ public class NoteMapMerger {
 	/// <summary>
 	/// Constructs a NoteMapMerger with
 	/// <see cref="DefaultNoteMerger"/> as the merger for notes
-	/// and the <see cref="MergeStrategy.RESOLVE"/> as the
+	/// and the <see cref="MergeStrategy.Resolve"/> as the
 	/// strategy for resolving conflicts on non-notes
 	/// </summary>
 	/// <param name="db">Git repository</param>
-	public NoteMapMerger(Repository db) : this(db, new DefaultNoteMerger(), MergeStrategy.RESOLVE) {
+	public NoteMapMerger(Repository db) : this(db, new DefaultNoteMerger(), MergeStrategy.Resolve) {
 	}
 
 	/// <summary>Performs the merge.</summary>
@@ -115,7 +115,7 @@ public class NoteMapMerger {
 
 	private FanoutBucket AsFanout(InMemoryNoteBucket bucket) {
 		if (bucket == null) {
-			return EMPTY_FANOUT;
+			return EmptyFanout;
 		}
 		if (bucket is FanoutBucket) {
 			return (FanoutBucket)bucket;
@@ -213,7 +213,7 @@ public class NoteMapMerger {
 	}
 
 	private static LeafBucket NotNullOrEmpty(LeafBucket b) {
-		return b != null ? b : EMPTY_LEAF;
+		return b != null ? b : EmptyLeaf;
 	}
 
 	private static Note Get(LeafBucket b, int i) {

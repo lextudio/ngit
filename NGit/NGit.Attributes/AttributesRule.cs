@@ -25,13 +25,13 @@ public class AttributesRule {
 	/// regular expression for splitting attributes - space, tab and \r (the C
 	/// implementation oddly enough allows \r between attributes)
 	/// </summary>
-	private const string ATTRIBUTES_SPLIT_REGEX = "[ \t\r]";
+	[Sharpen.JavaName("ATTRIBUTES_SPLIT_REGEX")] private const string AttributesSplitRegex = "[ \t\r]";
 
 	//$NON-NLS-1$
 	private static List<Attribute> ParseAttributes(string attributesLine) {
 		// the C implementation oddly enough allows \r between attributes too.
 		ArrayList<Attribute> result = new ArrayList<Attribute>();
-		foreach (string attribute_each in attributesLine.SplitRegex(ATTRIBUTES_SPLIT_REGEX)) {
+		foreach (string attribute_each in attributesLine.SplitRegex(AttributesSplitRegex)) {
 			string attribute = attribute_each;
 			attribute = attribute.TrimAscii();
 			if (attribute.Length == 0) {
@@ -40,20 +40,20 @@ public class AttributesRule {
 			if (attribute.StartsWithOrdinal("-")) {
 				//$NON-NLS-1$
 				if (attribute.Length > 1) {
-					result.Add(new Attribute(attribute.Substring(1), Attribute.State.UNSET));
+					result.Add(new Attribute(attribute.Substring(1), Attribute.State.Unset));
 				}
 				continue;
 			}
 			if (attribute.StartsWithOrdinal("!")) {
 				//$NON-NLS-1$
 				if (attribute.Length > 1) {
-					result.Add(new Attribute(attribute.Substring(1), Attribute.State.UNSPECIFIED));
+					result.Add(new Attribute(attribute.Substring(1), Attribute.State.Unspecified));
 				}
 				continue;
 			}
 			int equalsIndex = attribute.IndexOfOrdinal('=');
 			if (equalsIndex == -1) {
-				result.Add(new Attribute(attribute, Attribute.State.SET));
+				result.Add(new Attribute(attribute, Attribute.State.Set));
 			}
 			else {
 				string attributeKey = attribute.SubstringTo(0, equalsIndex);
@@ -113,9 +113,9 @@ public class AttributesRule {
 			pattern = "/" + pattern;
 			//$NON-NLS-1$
 		}
-		IMatcher candidateMatcher = IMatcher.NO_MATCH;
+		IMatcher candidateMatcher = IMatcher.NoMatch;
 		try {
-			candidateMatcher = PathMatcher.CreatePathMatcher(pattern, Character.ValueOf(FastIgnoreRule.PATH_SEPARATOR), dirOnly);
+			candidateMatcher = PathMatcher.CreatePathMatcher(pattern, Character.ValueOf(FastIgnoreRule.PathSeparator), dirOnly);
 		}
 		catch (InvalidPatternException e) {
 			// ignore: invalid patterns are silently ignored

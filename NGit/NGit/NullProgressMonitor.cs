@@ -16,7 +16,7 @@ using Sharpen;
 /// <summary>A NullProgressMonitor does not report progress anywhere.</summary>
 public class NullProgressMonitor : ProgressMonitor {
 	/// <summary>Immutable instance of a null progress monitor.</summary>
-	public static readonly NullProgressMonitor INSTANCE = new NullProgressMonitor();
+	[Sharpen.JavaName("INSTANCE")] public static readonly NullProgressMonitor Instance = new NullProgressMonitor();
 
 	private NullProgressMonitor() {
 		// Do not let others instantiate

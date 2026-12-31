@@ -26,7 +26,7 @@ using PersonIdent = NGit.PersonIdent;
 /// commit text.
 /// </remarks>
 public class ChangeIdUtil {
-	internal const string CHANGE_ID = "Change-Id:";
+	[Sharpen.JavaName("CHANGE_ID")] internal const string ChangeId = "Change-Id:";
 
 	//$NON-NLS-1$
 	// package-private so the unit test can test this part only
@@ -81,7 +81,7 @@ public class ChangeIdUtil {
 		b.Append(cleanMessage);
 		using (ObjectInserter f = new ObjectInserter.Formatter())
 		{
-			return f.IdFor(Constants.OBJ_COMMIT, Constants.Encode(b.ToString()));
+			return f.IdFor(Constants.ObjCommit, Constants.Encode(b.ToString()));
 		}
 	}
 
@@ -91,7 +91,7 @@ public class ChangeIdUtil {
 	private static readonly Pattern footerPattern = Pattern.Compile("(^[a-zA-Z0-9-]+:(?!//).*$)");
 
 	//$NON-NLS-1$
-	private static readonly Pattern changeIdPattern = Pattern.Compile("(^" + CHANGE_ID + " *I[a-f0-9]{40}$)");
+	private static readonly Pattern changeIdPattern = Pattern.Compile("(^" + ChangeId + " *I[a-f0-9]{40}$)");
 
 	//$NON-NLS-1$ //$NON-NLS-2$
 	private static readonly Pattern includeInFooterPattern = Pattern.Compile("^[ \\[].*$");
@@ -135,7 +135,7 @@ public class ChangeIdUtil {
 				return message;
 			}
 			StringBuilder ret = new StringBuilder(message.SubstringTo(0, indexOfChangeId));
-			ret.Append(CHANGE_ID);
+			ret.Append(ChangeId);
 			ret.Append(" I");
 			//$NON-NLS-1$
 			ret.Append(ObjectId.ToString(changeId));
@@ -167,7 +167,7 @@ public class ChangeIdUtil {
 			ret_1.Append("\n");
 		}
 		//$NON-NLS-1$
-		ret_1.Append(CHANGE_ID);
+		ret_1.Append(ChangeId);
 		ret_1.Append(" I");
 		//$NON-NLS-1$
 		ret_1.Append(ObjectId.ToString(changeId));
@@ -221,7 +221,7 @@ public class ChangeIdUtil {
 		for (int i = 0; i < indexOfChangeIdLine; ++i) {
 			indexOfChangeIdLineinString += lines[i].Length + delimiter.Length;
 		}
-		return indexOfChangeIdLineinString + lines[indexOfChangeIdLine].IndexOfOrdinal(CHANGE_ID);
+		return indexOfChangeIdLineinString + lines[indexOfChangeIdLine].IndexOfOrdinal(ChangeId);
 	}
 
 	private static bool IsEmptyLine(string line) {

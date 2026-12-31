@@ -38,7 +38,7 @@ public class DfsReaderOptions {
 	/// <summary>Create a default reader configuration.</summary>
 	public DfsReaderOptions() {
 		SetDeltaBaseCacheLimit(10 * MiB);
-		SetStreamFileThreshold(PackConfig.DEFAULT_BIG_FILE_THRESHOLD);
+		SetStreamFileThreshold(PackConfig.DefaultBigFileThreshold);
 	}
 
 	/// <summary>Get maximum number of bytes to hold in per-reader DeltaBaseCache.</summary>
@@ -153,17 +153,17 @@ public class DfsReaderOptions {
 	/// unmodified.
 	/// </remarks>
 	public virtual DfsReaderOptions FromConfig(Config rc) {
-		SetDeltaBaseCacheLimit(rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, ConfigConstants.CONFIG_KEY_DELTA_BASE_CACHE_LIMIT, DeltaBaseCacheLimit));
+		SetDeltaBaseCacheLimit(rc.GetInt(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigDfsSection, ConfigConstants.ConfigKeyDeltaBaseCacheLimit, DeltaBaseCacheLimit));
 		long maxMem = Runtime.GetRuntime().MaxMemory();
-		long sft = rc.GetLong(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, ConfigConstants.CONFIG_KEY_STREAM_FILE_THRESHOLD, StreamFileThreshold);
+		long sft = rc.GetLong(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigDfsSection, ConfigConstants.ConfigKeyStreamFileThreshold, StreamFileThreshold);
 		sft = JavaMath.Min(sft, maxMem / 4);
 		// don't use more than 1/4 of the heap
 		sft = JavaMath.Min(sft, Integer.MAX_VALUE);
 		// cannot exceed array length
 		SetStreamFileThreshold((int)sft);
-		SetStreamPackBufferSize(rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, ConfigConstants.CONFIG_KEY_STREAM_BUFFER, StreamPackBufferSize));
-		SetUseObjectSizeIndex(rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, ConfigConstants.CONFIG_KEY_USE_OBJECT_SIZE_INDEX, false));
-		SetLoadRevIndexInParallel(rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, ConfigConstants.CONFIG_KEY_LOAD_REV_INDEX_IN_PARALLEL, false));
+		SetStreamPackBufferSize(rc.GetInt(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigDfsSection, ConfigConstants.ConfigKeyStreamBuffer, StreamPackBufferSize));
+		SetUseObjectSizeIndex(rc.GetBoolean(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigDfsSection, ConfigConstants.ConfigKeyUseObjectSizeIndex, false));
+		SetLoadRevIndexInParallel(rc.GetBoolean(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigDfsSection, ConfigConstants.ConfigKeyLoadRevIndexInParallel, false));
 		return this;
 	}
 }

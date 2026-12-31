@@ -98,11 +98,11 @@ public sealed class DfsPackFileMidxSingle : DfsPackFileMidx {
 
 	protected internal override byte[] GetChecksum(DfsReader ctx) {
 		if (checksum == null) {
-			long checksumPos = desc.GetFileSize(PackExt.MULTI_PACK_INDEX) - 20;
+			long checksumPos = desc.GetFileSize(PackExt.MultiPackIndex) - 20;
 			if (checksumPos <= 0) {
 				throw new System.InvalidOperationException("Midx stream too short");
 			}
-			using (ReadableChannel rc = ctx.db.OpenFile(desc, PackExt.MULTI_PACK_INDEX))
+			using (ReadableChannel rc = ctx.db.OpenFile(desc, PackExt.MultiPackIndex))
 			{
 				rc.Position(checksumPos);
 				byte[] buf = new byte[20];
@@ -265,7 +265,7 @@ public sealed class DfsPackFileMidxSingle : DfsPackFileMidx {
 			List<DfsObjectToPack> inChain = @base.FindAllFromPack(ctx, notFoundHere, skipFound);
 			tmp.AddAll(inChain);
 		}
-		tmp.Sort(DfsPackFile.OFFSET_SORT);
+		tmp.Sort(DfsPackFile.OffsetSort);
 		return tmp;
 	}
 
@@ -280,7 +280,7 @@ public sealed class DfsPackFileMidxSingle : DfsPackFileMidx {
 		internal readonly long baseMaxOffset;
 
 		internal SingleVOffsetCalculator(DfsPackFile realPack, DfsPackFileMidx.VOffsetCalculator @base) {
-			this.packSize = realPack.PackDescription.GetFileSize(PackExt.PACK);
+			this.packSize = realPack.PackDescription.GetFileSize(PackExt.Pack);
 			this.baseOffsetCalculator = @base;
 			baseMaxOffset = @base != null ? @base.MaxOffset : 0;
 			poBuffer.SetValues(realPack, baseMaxOffset, 0);

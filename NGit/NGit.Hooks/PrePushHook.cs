@@ -20,7 +20,7 @@ using RemoteRefUpdate = NGit.Transport.RemoteRefUpdate;
 /// </summary>
 public class PrePushHook : GitHook<string> {
 	/// <summary>Constant indicating the name of the pre-push hook.</summary>
-	public const string NAME = "pre-push";
+	[Sharpen.JavaName("NAME")] public const string Name = "pre-push";
 
 	//$NON-NLS-1$
 	private string remoteName;
@@ -69,7 +69,7 @@ public class PrePushHook : GitHook<string> {
 		return true;
 	}
 
-	public override string HookName => NAME;
+	public override string HookName => Name;
 
 	/// <summary>
 	/// This hook receives two parameters, which is the name and the location of

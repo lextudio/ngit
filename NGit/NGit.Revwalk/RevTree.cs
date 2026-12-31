@@ -23,11 +23,11 @@ public class RevTree : RevObject {
 	protected internal RevTree(AnyObjectId id) : base(id) {
 	}
 
-	public sealed override int Type => Constants.OBJ_TREE;
+	public sealed override int Type => Constants.ObjTree;
 
 	internal override void ParseHeaders(RevWalk walk) {
 		if (walk.reader.Has(this)) {
-			flags |= RevObject.PARSED;
+			flags |= RevObject.Parsed;
 		}
 		else {
 			throw new MissingObjectException(this, Type);
@@ -35,7 +35,7 @@ public class RevTree : RevObject {
 	}
 
 	internal override void ParseBody(RevWalk walk) {
-		if ((flags & RevObject.PARSED) == 0) {
+		if ((flags & RevObject.Parsed) == 0) {
 			ParseHeaders(walk);
 		}
 	}

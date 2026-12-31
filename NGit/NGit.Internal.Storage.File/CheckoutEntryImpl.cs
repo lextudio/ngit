@@ -15,7 +15,7 @@ using ReflogEntry = NGit.ReflogEntry;
 
 /// <summary>Parsed information about a checkout.</summary>
 public class CheckoutEntryImpl : CheckoutEntry {
-	internal const string CHECKOUT_MOVING_FROM = "checkout: moving from ";
+	[Sharpen.JavaName("CHECKOUT_MOVING_FROM")] internal const string CheckoutMovingFrom = "checkout: moving from ";
 
 	//$NON-NLS-1$
 	private string from;
@@ -24,7 +24,7 @@ public class CheckoutEntryImpl : CheckoutEntry {
 
 	internal CheckoutEntryImpl(ReflogEntry reflogEntry) {
 		string comment = reflogEntry.Comment;
-		int p1 = CHECKOUT_MOVING_FROM.Length;
+		int p1 = CheckoutMovingFrom.Length;
 		int p2 = comment.IndexOfOrdinal(" to ", p1);
 		//$NON-NLS-1$
 		int p3 = comment.Length;

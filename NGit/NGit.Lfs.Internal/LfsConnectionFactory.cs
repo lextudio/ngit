@@ -28,12 +28,12 @@ using URIish = NGit.Transport.URIish;
 
 /// <summary>Provides means to get a valid LFS connection for a given repository.</summary>
 public class LfsConnectionFactory {
-	private const int SSH_AUTH_TIMEOUT_SECONDS = 30;
+	[Sharpen.JavaName("SSH_AUTH_TIMEOUT_SECONDS")] private const int SshAuthTimeoutSeconds = 30;
 
-	private const string SCHEME_HTTPS = "https";
+	[Sharpen.JavaName("SCHEME_HTTPS")] private const string SchemeHttps = "https";
 
 	//$NON-NLS-1$
-	private const string SCHEME_SSH = "ssh";
+	[Sharpen.JavaName("SCHEME_SSH")] private const string SchemeSsh = "ssh";
 
 	//$NON-NLS-1$
 	private static readonly Map<string, LfsConnectionFactory.AuthCache> sshAuthCache = new TreeMap<string, LfsConnectionFactory.AuthCache>();
@@ -60,15 +60,15 @@ public class LfsConnectionFactory {
 		StoredConfig config = db.GetConfig();
 		Map<string, string> additionalHeaders = new TreeMap<string, string>();
 		string lfsUrl = GetLfsUrl(db, purpose, additionalHeaders);
-		URL url = new URL(lfsUrl + Protocol.OBJECTS_LFS_ENDPOINT);
+		URL url = new URL(lfsUrl + Protocol.ObjectsLfsEndpoint);
 		HttpConnection connection = HttpTransport.GetConnectionFactory().Create(url, HttpSupport.ProxyFor(ProxySelector.GetDefault(), url));
 		connection.SetDoOutput(true);
-		if (url.GetProtocol().Equals(SCHEME_HTTPS) && !config.GetBoolean(HttpConfig.HTTP, HttpConfig.SSL_VERIFY_KEY, true)) {
+		if (url.GetProtocol().Equals(SchemeHttps) && !config.GetBoolean(HttpConfig.Http, HttpConfig.SslVerifyKey, true)) {
 			HttpSupport.DisableSslVerify(connection);
 		}
 		connection.RequestMethod = method;
-		connection.SetRequestProperty(HttpSupport.HDR_ACCEPT, Protocol.CONTENTTYPE_VND_GIT_LFS_JSON);
-		connection.SetRequestProperty(HttpSupport.HDR_CONTENT_TYPE, Protocol.CONTENTTYPE_VND_GIT_LFS_JSON);
+		connection.SetRequestProperty(HttpSupport.HdrAccept, Protocol.ContenttypeVndGitLfsJson);
+		connection.SetRequestProperty(HttpSupport.HdrContentType, Protocol.ContenttypeVndGitLfsJson);
 		additionalHeaders.ForEach(new BiConsumerLambda<string, string>((k, v) => connection.SetRequestProperty(k, v)));
 		return connection;
 	}
@@ -85,17 +85,17 @@ public class LfsConnectionFactory {
 	/// <seealso href="https://github.com/git-lfs/git-lfs/blob/main/docs/api/server-discovery.md"/>
 	private static string GetLfsUrl(Repository db, string purpose, Map<string, string> additionalHeaders) {
 		LfsConfig config = new LfsConfig(db);
-		string lfsUrl = config.GetString(ConfigConstants.CONFIG_SECTION_LFS, null, ConfigConstants.CONFIG_KEY_URL);
+		string lfsUrl = config.GetString(ConfigConstants.ConfigSectionLfs, null, ConfigConstants.ConfigKeyUrl);
 		System.Exception ex = null;
 		if (lfsUrl == null) {
 			string remoteUrl = null;
 			foreach (string remote in db.GetRemoteNames()) {
-				lfsUrl = config.GetString(ConfigConstants.CONFIG_SECTION_LFS, remote, ConfigConstants.CONFIG_KEY_URL);
+				lfsUrl = config.GetString(ConfigConstants.ConfigSectionLfs, remote, ConfigConstants.ConfigKeyUrl);
 				// This could be done better (more precise logic), but according
 				// to https://github.com/git-lfs/git-lfs/issues/1759 git-lfs
 				// generally only supports 'origin' in an integrated workflow.
-				if (lfsUrl == null && remote.Equals(Constants.DEFAULT_REMOTE_NAME)) {
-					remoteUrl = config.GetString(ConfigConstants.CONFIG_KEY_REMOTE, remote, ConfigConstants.CONFIG_KEY_URL);
+				if (lfsUrl == null && remote.Equals(Constants.DefaultRemoteName)) {
+					remoteUrl = config.GetString(ConfigConstants.ConfigKeyRemote, remote, ConfigConstants.ConfigKeyUrl);
 					break;
 				}
 			}
@@ -125,12 +125,12 @@ public class LfsConnectionFactory {
 
 	private static string DiscoverLfsUrl(Repository db, string purpose, Map<string, string> additionalHeaders, string remoteUrl) {
 		URIish u = new URIish(remoteUrl);
-		if (u.Scheme == null || SCHEME_SSH.Equals(u.Scheme)) {
+		if (u.Scheme == null || SchemeSsh.Equals(u.Scheme)) {
 			Protocol.ExpiringAction action = GetSshAuthentication(db, purpose, remoteUrl, u);
 			additionalHeaders.PutAll(action.header);
 			return action.href;
 		}
-		return StringUtils.NameWithDotGit(remoteUrl) + Protocol.INFO_LFS_ENDPOINT;
+		return StringUtils.NameWithDotGit(remoteUrl) + Protocol.InfoLfsEndpoint;
 	}
 
 	private static Protocol.ExpiringAction GetSshAuthentication(Repository db, string purpose, string remoteUrl, URIish u) {
@@ -143,7 +143,7 @@ public class LfsConnectionFactory {
 			// discover and authenticate; git-lfs does "ssh
 			// -p <port> -- <host> git-lfs-authenticate
 			// <project> <upload/download>"
-			string json = SshSupport.RunSshCommand(u.SetPath(""), null, db.FS, "git-lfs-authenticate " + ExtractProjectName(u) + " " + purpose, SSH_AUTH_TIMEOUT_SECONDS);
+			string json = SshSupport.RunSshCommand(u.SetPath(""), null, db.FS, "git-lfs-authenticate " + ExtractProjectName(u) + " " + purpose, SshAuthTimeoutSeconds);
 			action = Protocol.Gson().FromJson<Protocol.ExpiringAction>(json, typeof(Protocol.ExpiringAction));
 			// cache the result as long as possible.
 			LfsConnectionFactory.AuthCache c = new LfsConnectionFactory.AuthCache(action);
@@ -168,10 +168,10 @@ public class LfsConnectionFactory {
 		if (action.header != null) {
 			action.header.ForEach(new BiConsumerLambda<string, string>((k, v) => contentServerConn.SetRequestProperty(k, v)));
 		}
-		if (contentUrl.GetProtocol().Equals(SCHEME_HTTPS) && !repo.GetConfig().GetBoolean(HttpConfig.HTTP, HttpConfig.SSL_VERIFY_KEY, true)) {
+		if (contentUrl.GetProtocol().Equals(SchemeHttps) && !repo.GetConfig().GetBoolean(HttpConfig.Http, HttpConfig.SslVerifyKey, true)) {
 			HttpSupport.DisableSslVerify(contentServerConn);
 		}
-		contentServerConn.SetRequestProperty(HttpSupport.HDR_ACCEPT_ENCODING, HttpSupport.ENCODING_GZIP);
+		contentServerConn.SetRequestProperty(HttpSupport.HdrAcceptEncoding, HttpSupport.EncodingGzip);
 		return contentServerConn;
 	}
 
@@ -182,7 +182,7 @@ public class LfsConnectionFactory {
 			//$NON-NLS-1$
 			path = path.Substring(1);
 		}
-		if (path.EndsWithOrdinal(Constants.DOT_GIT)) {
+		if (path.EndsWithOrdinal(Constants.DotGit)) {
 			return path.SubstringTo(0, path.Length - 4);
 		}
 		return path;
@@ -208,9 +208,9 @@ public class LfsConnectionFactory {
 	}
 
 	internal sealed class AuthCache {
-		internal const long AUTH_CACHE_EAGER_TIMEOUT = 500;
+		[Sharpen.JavaName("AUTH_CACHE_EAGER_TIMEOUT")] internal const long AuthCacheEagerTimeout = 500;
 
-		internal static readonly DateTimeFormatter ISO_FORMAT = DateTimeFormatter.OfPattern("yyyy-MM-dd'T'HH:mm:ss.SSSX");
+		[Sharpen.JavaName("ISO_FORMAT")] internal static readonly DateTimeFormatter IsoFormat = DateTimeFormatter.OfPattern("yyyy-MM-dd'T'HH:mm:ss.SSSX");
 
 		//$NON-NLS-1$
 		/// <summary>Creates a cache entry for an authentication response.</summary>
@@ -223,10 +223,10 @@ public class LfsConnectionFactory {
 			this.cachedAction = action;
 			try {
 				if (action.expiresIn != null && !action.expiresIn.IsEmpty()) {
-					this.validUntil = (JavaSystem.CurrentTimeMillis() + Long.ParseLong(action.expiresIn)) - AUTH_CACHE_EAGER_TIMEOUT;
+					this.validUntil = (JavaSystem.CurrentTimeMillis() + Long.ParseLong(action.expiresIn)) - AuthCacheEagerTimeout;
 				}
 				else if (action.expiresAt != null && !action.expiresAt.IsEmpty()) {
-					this.validUntil = ((ChronoZonedDateTime<LocalDate>)LocalDateTime.Parse(Strings.Chars(action.expiresAt), ISO_FORMAT).AtZone(ZoneOffset.UTC)).ToInstant().ToEpochMilli() - AUTH_CACHE_EAGER_TIMEOUT;
+					this.validUntil = ((ChronoZonedDateTime<LocalDate>)LocalDateTime.Parse(Strings.Chars(action.expiresAt), IsoFormat).AtZone(ZoneOffset.UTC)).ToInstant().ToEpochMilli() - AuthCacheEagerTimeout;
 				}
 				else {
 					this.validUntil = JavaSystem.CurrentTimeMillis();

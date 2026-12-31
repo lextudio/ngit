@@ -10,6 +10,7 @@
 namespace NGit;
 
 using Sharpen;
+using SHA1 = NGit.Util.Sha1.SHA1;
 using Sha1CollisionException = NGit.Util.Sha1.Sha1CollisionException;
 
 /// <summary>The hash algorithms Git uses to name objects.</summary>
@@ -21,13 +22,13 @@ using Sha1CollisionException = NGit.Util.Sha1.Sha1CollisionException;
 /// </remarks>
 public class ObjectFormat : Sharpen.Enum {
 	/// <summary>SHA-1 hash format.</summary>
-	public static readonly ObjectFormat SHA1 = (ObjectFormat)new ObjectFormat("sha1", "SHA-1", 20, 1, "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391", "4b825dc642cb6eb9a060e54bf8d69288fbee4904").Init("SHA1", 0);
+	[Sharpen.JavaName("SHA1")] public static readonly ObjectFormat Sha1 = (ObjectFormat)new ObjectFormat("sha1", "SHA-1", 20, 1, "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391", "4b825dc642cb6eb9a060e54bf8d69288fbee4904").Init("SHA1", 0);
 
 	//$NON-NLS-1$
 	/// <summary>SHA-256 hash format.</summary>
-	public static readonly ObjectFormat SHA256 = (ObjectFormat)new ObjectFormat("sha256", "SHA-256", 32, 2, "473a0f4c3be8a93681a267e3b1e9a7dcda1185436fe141f7749120a303721813", "6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321").Init("SHA256", 1);
+	[Sharpen.JavaName("SHA256")] public static readonly ObjectFormat Sha256 = (ObjectFormat)new ObjectFormat("sha256", "SHA-256", 32, 2, "473a0f4c3be8a93681a267e3b1e9a7dcda1185436fe141f7749120a303721813", "6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321").Init("SHA256", 1);
 
-	private static readonly ObjectFormat[] values_ = { SHA1, SHA256 };
+	private static readonly ObjectFormat[] values_ = { Sha1, Sha256 };
 
 	public static ObjectFormat[] Values() {
 		return (ObjectFormat[])values_.Clone();
@@ -73,7 +74,7 @@ public class ObjectFormat : Sharpen.Enum {
 	/// </summary>
 	/// <returns>the all-zeros id</returns>
 	public virtual ObjectId ZeroId() {
-		return this == SHA1 ? ObjectId.ZeroId() : ObjectFormat.Sha256ZeroId.ID;
+		return this == Sha1 ? ObjectId.ZeroId() : ObjectFormat.Sha256ZeroId.Id;
 	}
 
 	/// <summary>
@@ -81,7 +82,7 @@ public class ObjectFormat : Sharpen.Enum {
 	/// <see cref="ObjectFormat.ZeroId"/> does not allocate.
 	/// </summary>
 	internal sealed class Sha256ZeroId {
-		internal static readonly ObjectId ID = ObjectId.FromString("0".Repeat(SHA256.StringLength));
+		[Sharpen.JavaName("ID")] internal static readonly ObjectId Id = ObjectId.FromString("0".Repeat(Sha256.StringLength));
 	}
 
 	/// <summary>Get the name of this format in Git configuration.</summary>
@@ -127,32 +128,32 @@ public class ObjectFormat : Sharpen.Enum {
 	/// <returns>a new digest for object names in this format</returns>
 	/// <remarks>
 	/// For SHA-1 this is JGit's collision-detecting
-	/// <see cref="global::NGit.Util.Sha1.SHA1"/> (SHA-1DC):
+	/// <see cref="SHA1"/> (SHA-1DC):
 	/// <c>MessageDigest.digest()</c> throws
 	/// <see cref="Sha1CollisionException"/> if the input
 	/// contains a known collision attack. SHA-256 uses the standard digest.
 	/// </remarks>
 	public virtual MessageDigest NewObjectDigest() {
-		if (this == SHA1) {
+		if (this == Sha1) {
 			return new ObjectFormat.CollisionDetectingSha1();
 		}
 		return NewMessageDigest();
 	}
 
 	/// <summary>
-	/// Adapts the collision-detecting <see cref="global::NGit.Util.Sha1.SHA1"/> to
+	/// Adapts the collision-detecting <see cref="SHA1"/> to
 	/// <c>MessageDigest</c>.
 	/// </summary>
 	internal sealed class CollisionDetectingSha1 : MessageDigest {
 		// Fully qualified: inside this enum, SHA1 names the constant.
-		internal readonly global::NGit.Util.Sha1.SHA1 sha1 = global::NGit.Util.Sha1.SHA1.NewInstance();
+		internal readonly SHA1 sha1 = SHA1.NewInstance();
 
 		internal CollisionDetectingSha1() : base("SHA-1") {
 			//$NON-NLS-1$
 		}
 
 		protected override int EngineGetDigestLength() {
-			return SHA1.NumBytes;
+			return Sha1.NumBytes;
 		}
 
 		protected override void EngineUpdate(byte input) {

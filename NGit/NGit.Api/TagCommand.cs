@@ -92,7 +92,7 @@ public class TagCommand : GitCommand<Ref> {
 			{
 				// if no id is set, we should attempt to use HEAD
 				if (id == null) {
-					global::NGit.ObjectId objectId = repo.Resolve(Constants.HEAD + "^{commit}");
+					global::NGit.ObjectId objectId = repo.Resolve(Constants.Head + "^{commit}");
 					//$NON-NLS-1$
 					if (objectId == null) {
 						throw new NoHeadException(JGitText.Get().tagOnRepoWithoutHEADCurrentlyNotSupported);
@@ -128,7 +128,7 @@ public class TagCommand : GitCommand<Ref> {
 	}
 
 	private Ref UpdateTagRef(global::NGit.ObjectId tagId, RevWalk revWalk, string tagName, string newTagToString) {
-		string refName = Constants.R_TAGS + tagName;
+		string refName = Constants.RTags + tagName;
 		RefUpdate tagRef = repo.UpdateRef(refName);
 		tagRef.SetNewObjectId(tagId);
 		tagRef.IsForceUpdate = forceUpdate;
@@ -160,10 +160,10 @@ public class TagCommand : GitCommand<Ref> {
 	/// <exception cref="InvalidTagNameException">if the tag name is null or invalid</exception>
 	/// <exception cref="UnsupportedSigningFormatException">
 	/// if the tag should be signed but <c>gpg.format</c> is not
-	///             <see cref="GpgConfig.GpgFormat.OPENPGP"/>
+	///             <see cref="GpgConfig.GpgFormat.Openpgp"/>
 	/// </exception>
 	private void ProcessOptions() {
-		if (name == null || !global::NGit.Repository.IsValidRefName(Constants.R_TAGS + name)) {
+		if (name == null || !global::NGit.Repository.IsValidRefName(Constants.RTags + name)) {
 			throw new InvalidTagNameException(MessageFormat.Format(JGitText.Get().tagNameInvalid, name == null ? "<null>" : name));
 			//$NON-NLS-1$
 		}

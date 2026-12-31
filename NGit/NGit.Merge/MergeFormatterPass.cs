@@ -157,14 +157,14 @@ internal class MergeFormatterPass {
 	}
 
 	private bool IsBase(MergeChunk chunk) {
-		return chunk.GetConflictState() == MergeChunk.ConflictState.BASE_CONFLICTING_RANGE;
+		return chunk.GetConflictState() == MergeChunk.ConflictState.BaseConflictingRange;
 	}
 
 	private bool IsOurs(MergeChunk chunk) {
-		return chunk.GetConflictState() == MergeChunk.ConflictState.FIRST_CONFLICTING_RANGE;
+		return chunk.GetConflictState() == MergeChunk.ConflictState.FirstConflictingRange;
 	}
 
 	private bool IsTheirs(MergeChunk chunk) {
-		return chunk.GetConflictState() == MergeChunk.ConflictState.NEXT_CONFLICTING_RANGE;
+		return chunk.GetConflictState() == MergeChunk.ConflictState.NextConflictingRange;
 	}
 }

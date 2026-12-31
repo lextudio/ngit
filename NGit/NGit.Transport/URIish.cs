@@ -33,7 +33,7 @@ public class URIish {
 	/// URI. Defines one capturing group containing the scheme without the
 	/// trailing colon and slashes
 	/// </summary>
-	private const string SCHEME_P = "([a-z][a-z0-9+-]+)://";
+	[Sharpen.JavaName("SCHEME_P")] private const string SchemeP = "([a-z][a-z0-9+-]+)://";
 
 	//$NON-NLS-1$
 	/// <summary>
@@ -42,63 +42,63 @@ public class URIish {
 	/// capturing groups: the first containing the user and the second containing
 	/// the password
 	/// </summary>
-	private const string OPT_USER_PWD_P = "(?:([^/:]+)(?::([^\\\\/]+))?@)?";
+	[Sharpen.JavaName("OPT_USER_PWD_P")] private const string OptUserPwdP = "(?:([^/:]+)(?::([^\\\\/]+))?@)?";
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// Part of a pattern which matches the host part of URIs. Defines one
 	/// capturing group containing the host name.
 	/// </summary>
-	private const string HOST_P = "((?:[^\\\\/:]+)|(?:\\[[0-9a-f:]+\\]))";
+	[Sharpen.JavaName("HOST_P")] private const string HostP = "((?:[^\\\\/:]+)|(?:\\[[0-9a-f:]+\\]))";
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// Part of a pattern which matches the optional port part of URIs. Defines
 	/// one capturing group containing the port without the preceding colon.
 	/// </summary>
-	private const string OPT_PORT_P = "(?::(\\d*))?";
+	[Sharpen.JavaName("OPT_PORT_P")] private const string OptPortP = "(?::(\\d*))?";
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// Part of a pattern which matches the ~username part (e.g. /~root in
 	/// git://host.xyz/~root/a.git) of URIs. Defines no capturing group.
 	/// </summary>
-	private const string USER_HOME_P = "(?:/~(?:[^\\\\/]+))";
+	[Sharpen.JavaName("USER_HOME_P")] private const string UserHomeP = "(?:/~(?:[^\\\\/]+))";
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// Part of a pattern which matches the optional drive letter in paths (e.g.
 	/// D: in file:///D:/a.txt). Defines no capturing group.
 	/// </summary>
-	private const string OPT_DRIVE_LETTER_P = "(?:[A-Za-z]:)?";
+	[Sharpen.JavaName("OPT_DRIVE_LETTER_P")] private const string OptDriveLetterP = "(?:[A-Za-z]:)?";
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// Part of a pattern which matches a relative path. Relative paths don't
 	/// start with slash or drive letters. Defines no capturing group.
 	/// </summary>
-	private const string RELATIVE_PATH_P = "(?:(?:[^\\\\/]+[\\\\/]+)*+[^\\\\/]*)";
+	[Sharpen.JavaName("RELATIVE_PATH_P")] private const string RelativePathP = "(?:(?:[^\\\\/]+[\\\\/]+)*+[^\\\\/]*)";
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// Part of a pattern which matches a relative or absolute path. Defines no
 	/// capturing group.
 	/// </summary>
-	private const string PATH_P = "((?:[A-Za-z]:)?[\\\\/]?(?:(?:[^\\\\/]+[\\\\/]+)*+[^\\\\/]*))";
+	[Sharpen.JavaName("PATH_P")] private const string PathP = "((?:[A-Za-z]:)?[\\\\/]?(?:(?:[^\\\\/]+[\\\\/]+)*+[^\\\\/]*))";
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// A pattern matching standard URI:
 	/// <c>scheme "://" user_password? hostname? portnumber? path</c>
 	/// </summary>
-	private static readonly Pattern FULL_URI;
+	[Sharpen.JavaName("FULL_URI")] private static readonly Pattern FullUri;
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// A pattern matching the reference to a local file. This may be an absolute
 	/// path (maybe even containing windows drive-letters) or a relative path.
 	/// </summary>
-	private static readonly Pattern LOCAL_FILE;
+	[Sharpen.JavaName("LOCAL_FILE")] private static readonly Pattern LocalFile;
 
 	//$NON-NLS-1$
 	/// <summary>
@@ -106,15 +106,15 @@ public class URIish {
 	/// separator between scheme and path. Standard file URIs have '://' as
 	/// separator, but java.io.File.toURI() constructs those URIs.
 	/// </summary>
-	private static readonly Pattern SINGLE_SLASH_FILE_URI;
+	[Sharpen.JavaName("SINGLE_SLASH_FILE_URI")] private static readonly Pattern SingleSlashFileUri;
 
 	//$NON-NLS-1$
 	/// <summary>A pattern matching a SCP URI's of the form user@host:path/to/repo.git</summary>
-	private static readonly Pattern RELATIVE_SCP_URI;
+	[Sharpen.JavaName("RELATIVE_SCP_URI")] private static readonly Pattern RelativeScpUri;
 
 	//$NON-NLS-1$
 	/// <summary>A pattern matching a SCP URI's of the form user@host:/path/to/repo.git</summary>
-	private static readonly Pattern ABSOLUTE_SCP_URI;
+	[Sharpen.JavaName("ABSOLUTE_SCP_URI")] private static readonly Pattern AbsoluteScpUri;
 
 	//$NON-NLS-1$
 	private string scheme;
@@ -141,14 +141,14 @@ public class URIish {
 		if (StringUtils.IsEmptyOrNull(s)) {
 			throw new URISyntaxException("The uri was empty or null", JGitText.Get().cannotParseGitURIish);
 		}
-		Matcher matcher = SINGLE_SLASH_FILE_URI.Matcher(Strings.Chars(s));
+		Matcher matcher = SingleSlashFileUri.Matcher(Strings.Chars(s));
 		if (matcher.Matches()) {
 			scheme = matcher.Group(1);
 			rawPath = CleanLeadingSlashes(matcher.Group(2), scheme);
 			path = Unescape(rawPath);
 			return;
 		}
-		matcher = FULL_URI.Matcher(Strings.Chars(s));
+		matcher = FullUri.Matcher(Strings.Chars(s));
 		if (matcher.Matches()) {
 			scheme = matcher.Group(1);
 			user = Unescape(matcher.Group(2));
@@ -171,7 +171,7 @@ public class URIish {
 			path = Unescape(rawPath);
 			return;
 		}
-		matcher = RELATIVE_SCP_URI.Matcher(Strings.Chars(s));
+		matcher = RelativeScpUri.Matcher(Strings.Chars(s));
 		if (matcher.Matches()) {
 			user = matcher.Group(1);
 			pass = matcher.Group(2);
@@ -180,7 +180,7 @@ public class URIish {
 			path = rawPath;
 			return;
 		}
-		matcher = ABSOLUTE_SCP_URI.Matcher(Strings.Chars(s));
+		matcher = AbsoluteScpUri.Matcher(Strings.Chars(s));
 		if (matcher.Matches()) {
 			user = matcher.Group(1);
 			pass = matcher.Group(2);
@@ -189,7 +189,7 @@ public class URIish {
 			path = rawPath;
 			return;
 		}
-		matcher = LOCAL_FILE.Matcher(Strings.Chars(s));
+		matcher = LocalFile.Matcher(Strings.Chars(s));
 		if (matcher.Matches()) {
 			rawPath = matcher.Group(1);
 			path = rawPath;
@@ -606,7 +606,7 @@ public class URIish {
 				throw new System.ArgumentException();
 			}
 			string[] elements;
-			if ("file".Equals(scheme) || LOCAL_FILE.Matcher(Strings.Chars(s)).Matches()) {
+			if ("file".Equals(scheme) || LocalFile.Matcher(Strings.Chars(s)).Matches()) {
 				elements = s.SplitRegex("[\\" + File.separatorChar + "/]");
 			}
 			else {
@@ -617,25 +617,25 @@ public class URIish {
 				throw new System.ArgumentException();
 			}
 			string result = elements[elements.Length - 1];
-			if (Constants.DOT_GIT.Equals(result)) {
+			if (Constants.DotGit.Equals(result)) {
 				result = elements[elements.Length - 2];
 			}
-			else if (result.EndsWithOrdinal(Constants.DOT_GIT_EXT)) {
-				result = result.SubstringTo(0, result.Length - Constants.DOT_GIT_EXT.Length);
+			else if (result.EndsWithOrdinal(Constants.DotGitExt)) {
+				result = result.SubstringTo(0, result.Length - Constants.DotGitExt.Length);
 			}
-			if (("file".Equals(scheme) || LOCAL_FILE.Matcher(Strings.Chars(s)).Matches()) && result.EndsWithOrdinal(Constants.DOT_BUNDLE_EXT)) {
-				result = result.SubstringTo(0, result.Length - Constants.DOT_BUNDLE_EXT.Length);
+			if (("file".Equals(scheme) || LocalFile.Matcher(Strings.Chars(s)).Matches()) && result.EndsWithOrdinal(Constants.DotBundleExt)) {
+				result = result.SubstringTo(0, result.Length - Constants.DotBundleExt.Length);
 			}
 			return result;
 		}
 	}
 
 	static URIish() {
-		FULL_URI = Pattern.Compile("^" + SCHEME_P + "(?:" + OPT_USER_PWD_P + HOST_P + OPT_PORT_P + "(" + (USER_HOME_P + "?") + "(?:" + "[\\\\/])|$" + ")" + ")?" + "(.+)?" + "$");
-		LOCAL_FILE = Pattern.Compile("^" + "([\\\\/]?+" + PATH_P + ")" + "$");
-		SINGLE_SLASH_FILE_URI = Pattern.Compile("^" + "(file):([\\\\/](?![\\\\/])" + PATH_P + ")$");
-		RELATIVE_SCP_URI = Pattern.Compile("^" + OPT_USER_PWD_P + HOST_P + ":(" + ("(?:" + USER_HOME_P + "[\\\\/])?") + RELATIVE_PATH_P + ")$");
-		ABSOLUTE_SCP_URI = Pattern.Compile("^" + OPT_USER_PWD_P + "([^\\\\/:]{2,})" + ":(" + "[\\\\/]" + RELATIVE_PATH_P + ")$");
+		FullUri = Pattern.Compile("^" + SchemeP + "(?:" + OptUserPwdP + HostP + OptPortP + "(" + (UserHomeP + "?") + "(?:" + "[\\\\/])|$" + ")" + ")?" + "(.+)?" + "$");
+		LocalFile = Pattern.Compile("^" + "([\\\\/]?+" + PathP + ")" + "$");
+		SingleSlashFileUri = Pattern.Compile("^" + "(file):([\\\\/](?![\\\\/])" + PathP + ")$");
+		RelativeScpUri = Pattern.Compile("^" + OptUserPwdP + HostP + ":(" + ("(?:" + UserHomeP + "[\\\\/])?") + RelativePathP + ")$");
+		AbsoluteScpUri = Pattern.Compile("^" + OptUserPwdP + "([^\\\\/:]{2,})" + ":(" + "[\\\\/]" + RelativePathP + ")$");
 		reservedChars = new BitSet(127);
 		{
 			foreach (byte b in Constants.EncodeASCII("!*'();:@&=+$,/?#[]")) {

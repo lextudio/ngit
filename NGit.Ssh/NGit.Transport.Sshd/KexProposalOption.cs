@@ -17,48 +17,48 @@ using Sharpen;
 /// </summary>
 public class KexProposalOption : Sharpen.Enum {
 	/// <summary>Key-exchange algorithms (<c>kex_algorithms</c>).</summary>
-	public static readonly KexProposalOption ALGORITHMS = (KexProposalOption)new KexProposalOption().Init("ALGORITHMS", 0);
+	[Sharpen.JavaName("ALGORITHMS")] public static readonly KexProposalOption Algorithms = (KexProposalOption)new KexProposalOption().Init("ALGORITHMS", 0);
 
 	/// <summary>Server host key algorithms (<c>server_host_key_algorithms</c>).</summary>
-	public static readonly KexProposalOption SERVERKEYS = (KexProposalOption)new KexProposalOption().Init("SERVERKEYS", 1);
+	[Sharpen.JavaName("SERVERKEYS")] public static readonly KexProposalOption Serverkeys = (KexProposalOption)new KexProposalOption().Init("SERVERKEYS", 1);
 
 	/// <summary>
 	/// Client-to-server ciphers
 	/// (<c>encryption_algorithms_client_to_server</c>).
 	/// </summary>
-	public static readonly KexProposalOption C2SENC = (KexProposalOption)new KexProposalOption().Init("C2SENC", 2);
+	[Sharpen.JavaName("C2SENC")] public static readonly KexProposalOption C2senc = (KexProposalOption)new KexProposalOption().Init("C2SENC", 2);
 
 	/// <summary>
 	/// Server-to-client ciphers
 	/// (<c>encryption_algorithms_server_to_client</c>).
 	/// </summary>
-	public static readonly KexProposalOption S2CENC = (KexProposalOption)new KexProposalOption().Init("S2CENC", 3);
+	[Sharpen.JavaName("S2CENC")] public static readonly KexProposalOption S2cenc = (KexProposalOption)new KexProposalOption().Init("S2CENC", 3);
 
 	/// <summary>Client-to-server MACs (<c>mac_algorithms_client_to_server</c>).</summary>
-	public static readonly KexProposalOption C2SMAC = (KexProposalOption)new KexProposalOption().Init("C2SMAC", 4);
+	[Sharpen.JavaName("C2SMAC")] public static readonly KexProposalOption C2smac = (KexProposalOption)new KexProposalOption().Init("C2SMAC", 4);
 
 	/// <summary>Server-to-client MACs (<c>mac_algorithms_server_to_client</c>).</summary>
-	public static readonly KexProposalOption S2CMAC = (KexProposalOption)new KexProposalOption().Init("S2CMAC", 5);
+	[Sharpen.JavaName("S2CMAC")] public static readonly KexProposalOption S2cmac = (KexProposalOption)new KexProposalOption().Init("S2CMAC", 5);
 
 	/// <summary>
 	/// Client-to-server compression
 	/// (<c>compression_algorithms_client_to_server</c>).
 	/// </summary>
-	public static readonly KexProposalOption C2SCOMP = (KexProposalOption)new KexProposalOption().Init("C2SCOMP", 6);
+	[Sharpen.JavaName("C2SCOMP")] public static readonly KexProposalOption C2scomp = (KexProposalOption)new KexProposalOption().Init("C2SCOMP", 6);
 
 	/// <summary>
 	/// Server-to-client compression
 	/// (<c>compression_algorithms_server_to_client</c>).
 	/// </summary>
-	public static readonly KexProposalOption S2CCOMP = (KexProposalOption)new KexProposalOption().Init("S2CCOMP", 7);
+	[Sharpen.JavaName("S2CCOMP")] public static readonly KexProposalOption S2ccomp = (KexProposalOption)new KexProposalOption().Init("S2CCOMP", 7);
 
 	/// <summary>Client-to-server languages (<c>languages_client_to_server</c>).</summary>
-	public static readonly KexProposalOption C2SLANG = (KexProposalOption)new KexProposalOption().Init("C2SLANG", 8);
+	[Sharpen.JavaName("C2SLANG")] public static readonly KexProposalOption C2slang = (KexProposalOption)new KexProposalOption().Init("C2SLANG", 8);
 
 	/// <summary>Server-to-client languages (<c>languages_server_to_client</c>).</summary>
-	public static readonly KexProposalOption S2CLANG = (KexProposalOption)new KexProposalOption().Init("S2CLANG", 9);
+	[Sharpen.JavaName("S2CLANG")] public static readonly KexProposalOption S2clang = (KexProposalOption)new KexProposalOption().Init("S2CLANG", 9);
 
-	private static readonly KexProposalOption[] values_ = { ALGORITHMS, SERVERKEYS, C2SENC, S2CENC, C2SMAC, S2CMAC, C2SCOMP, S2CCOMP, C2SLANG, S2CLANG };
+	private static readonly KexProposalOption[] values_ = { Algorithms, Serverkeys, C2senc, S2cenc, C2smac, S2cmac, C2scomp, S2ccomp, C2slang, S2clang };
 
 	public static KexProposalOption[] Values() {
 		return (KexProposalOption[])values_.Clone();

@@ -14,12 +14,12 @@ using Sharpen;
 /// <summary>Ref storage format of a repository, using git's native names.</summary>
 public class RefStorageFormat : Sharpen.Enum, Config.ConfigEnum {
 	/// <summary>Files format (<c>files</c>).</summary>
-	public static readonly RefStorageFormat FILES = (RefStorageFormat)new RefStorageFormat(ConfigConstants.CONFIG_REF_STORAGE_FILES).Init("FILES", 0);
+	[Sharpen.JavaName("FILES")] public static readonly RefStorageFormat Files = (RefStorageFormat)new RefStorageFormat(ConfigConstants.ConfigRefStorageFiles).Init("FILES", 0);
 
 	/// <summary>Reftable format (<c>reftable</c>).</summary>
-	public static readonly RefStorageFormat REFTABLE = (RefStorageFormat)new RefStorageFormat(ConfigConstants.CONFIG_REF_STORAGE_REFTABLE).Init("REFTABLE", 1);
+	[Sharpen.JavaName("REFTABLE")] public static readonly RefStorageFormat Reftable = (RefStorageFormat)new RefStorageFormat(ConfigConstants.ConfigRefStorageReftable).Init("REFTABLE", 1);
 
-	private static readonly RefStorageFormat[] values_ = { FILES, REFTABLE };
+	private static readonly RefStorageFormat[] values_ = { Files, Reftable };
 
 	public static RefStorageFormat[] Values() {
 		return (RefStorageFormat[])values_.Clone();

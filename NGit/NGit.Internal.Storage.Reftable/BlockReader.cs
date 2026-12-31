@@ -82,7 +82,7 @@ internal class BlockReader {
 
 	internal virtual string Name() {
 		int len = nameLen;
-		if (blockType == ReftableConstants.LOG_BLOCK_TYPE) {
+		if (blockType == ReftableConstants.LogBlockType) {
 			len -= 9;
 		}
 		return RawParseUtils.Decode(StandardCharsets.UTF_8, nameBuf, 0, len);
@@ -92,7 +92,7 @@ internal class BlockReader {
 	// refname is matched, and the updateIndex suffix is ignored.
 	internal virtual bool Match(byte[] match, bool matchIsPrefix) {
 		int len = nameLen;
-		if (blockType == ReftableConstants.LOG_BLOCK_TYPE) {
+		if (blockType == ReftableConstants.LogBlockType) {
 			len -= 9;
 		}
 		if (matchIsPrefix) {
@@ -102,7 +102,7 @@ internal class BlockReader {
 	}
 
 	internal virtual long ReadPositionFromIndex() {
-		if (blockType != ReftableConstants.INDEX_BLOCK_TYPE) {
+		if (blockType != ReftableConstants.IndexBlockType) {
 			throw InvalidBlock();
 		}
 		ReadVarint32();
@@ -120,20 +120,20 @@ internal class BlockReader {
 	internal virtual Ref ReadRef(long minUpdateIndex) {
 		long updateIndex = minUpdateIndex + ReadUpdateIndexDelta();
 		string name = RawParseUtils.Decode(StandardCharsets.UTF_8, nameBuf, 0, nameLen);
-		switch (valueType & ReftableConstants.VALUE_TYPE_MASK) {
-		case ReftableConstants.VALUE_NONE:
+		switch (valueType & ReftableConstants.ValueTypeMask) {
+		case ReftableConstants.ValueNone:
 			// delete
 			return NewRef(name, updateIndex);
-		case ReftableConstants.VALUE_1ID:
-			return new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, name, ReadValueId(), updateIndex);
-		case ReftableConstants.VALUE_2ID:
+		case ReftableConstants.Value1id:
+			return new ObjectIdRef.PeeledNonTag(Ref.Storage.Packed, name, ReadValueId(), updateIndex);
+		case ReftableConstants.Value2id:
 			{
 				// annotated tag
 				ObjectId id1 = ReadValueId();
 				ObjectId id2 = ReadValueId();
-				return new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, name, id1, id2, updateIndex);
+				return new ObjectIdRef.PeeledTag(Ref.Storage.Packed, name, id1, id2, updateIndex);
 			}
-		case ReftableConstants.VALUE_SYMREF:
+		case ReftableConstants.ValueSymref:
 			{
 				string val = ReadValueString();
 				return new SymbolicRef(name, NewRef(val, updateIndex), updateIndex);
@@ -144,7 +144,7 @@ internal class BlockReader {
 	}
 
 	internal virtual LongList ReadBlockPositionList() {
-		int n = valueType & ReftableConstants.VALUE_TYPE_MASK;
+		int n = valueType & ReftableConstants.ValueTypeMask;
 		if (n == 0) {
 			n = ReadVarint32();
 			if (n == 0) {
@@ -197,7 +197,7 @@ internal class BlockReader {
 	}
 
 	internal virtual ReflogEntry ReadLogEntry() {
-		if ((valueType & ReftableConstants.VALUE_TYPE_MASK) == ReftableConstants.LOG_NONE) {
+		if ((valueType & ReftableConstants.ValueTypeMask) == ReftableConstants.LogNone) {
 			return null;
 		}
 		ObjectId oldId = ReadValueId();
@@ -209,7 +209,7 @@ internal class BlockReader {
 
 	private ObjectId ReadValueId() {
 		ObjectId id = ObjectId.FromRaw(buf, ptr);
-		ptr += Constants.OBJECT_ID_LENGTH;
+		ptr += Constants.ObjectIdLength;
 		return id;
 	}
 
@@ -254,18 +254,18 @@ internal class BlockReader {
 	private void ParseBlockStart(BlockSource src, long pos, int fileBlockSize) {
 		ptr = 0;
 		if (pos == 0) {
-			if (bufLen == ReftableConstants.FILE_HEADER_LEN) {
+			if (bufLen == ReftableConstants.FileHeaderLen) {
 				SetupEmptyFileBlock();
 				return;
 			}
-			ptr += ReftableConstants.FILE_HEADER_LEN;
+			ptr += ReftableConstants.FileHeaderLen;
 			// first block begins with file header
 		}
 		int typeAndSize = NB.DecodeInt32(buf, ptr);
 		ptr += 4;
 		blockType = (byte)(typeAndSize >>> 24);
 		int blockLen = DecodeBlockLen(typeAndSize);
-		if (blockType == ReftableConstants.LOG_BLOCK_TYPE) {
+		if (blockType == ReftableConstants.LogBlockType) {
 			// Log blocks must be inflated after the header.
 			long deflatedSize = InflateBuf(src, pos, blockLen, fileBlockSize);
 			endPosition = pos + 4 + deflatedSize;
@@ -276,7 +276,7 @@ internal class BlockReader {
 		else if (bufLen > blockLen) {
 			bufLen = blockLen;
 		}
-		if (blockType != ReftableConstants.FILE_BLOCK_TYPE) {
+		if (blockType != ReftableConstants.FileBlockType) {
 			restartCnt = NB.DecodeUInt16(buf, bufLen - 2);
 			restartTbl = bufLen - (restartCnt * 3 + 2);
 			keysStart = ptr;
@@ -329,8 +329,8 @@ internal class BlockReader {
 
 	private void SetupEmptyFileBlock() {
 		// An empty reftable has only the file header in first block.
-		blockType = ReftableConstants.FILE_BLOCK_TYPE;
-		ptr = ReftableConstants.FILE_HEADER_LEN;
+		blockType = ReftableConstants.FileBlockType;
+		ptr = ReftableConstants.FileHeaderLen;
 		restartCnt = 0;
 		restartTbl = bufLen;
 		keysStart = bufLen;
@@ -338,7 +338,7 @@ internal class BlockReader {
 	}
 
 	internal virtual void VerifyIndex() {
-		if (blockType != ReftableConstants.INDEX_BLOCK_TYPE) {
+		if (blockType != ReftableConstants.IndexBlockType) {
 			throw InvalidBlock();
 		}
 	}
@@ -434,26 +434,26 @@ internal class BlockReader {
 
 	internal virtual void SkipValue() {
 		switch (blockType) {
-		case ReftableConstants.REF_BLOCK_TYPE:
+		case ReftableConstants.RefBlockType:
 			ReadVarint64();
 			// update_index_delta
-			switch (valueType & ReftableConstants.VALUE_TYPE_MASK) {
-			case ReftableConstants.VALUE_NONE:
+			switch (valueType & ReftableConstants.ValueTypeMask) {
+			case ReftableConstants.ValueNone:
 				return;
-			case ReftableConstants.VALUE_1ID:
-				ptr += Constants.OBJECT_ID_LENGTH;
+			case ReftableConstants.Value1id:
+				ptr += Constants.ObjectIdLength;
 				return;
-			case ReftableConstants.VALUE_2ID:
-				ptr += 2 * Constants.OBJECT_ID_LENGTH;
+			case ReftableConstants.Value2id:
+				ptr += 2 * Constants.ObjectIdLength;
 				return;
-			case ReftableConstants.VALUE_SYMREF:
+			case ReftableConstants.ValueSymref:
 				SkipString();
 				return;
 			}
 			break;
-		case ReftableConstants.OBJ_BLOCK_TYPE:
+		case ReftableConstants.ObjBlockType:
 			{
-				int n = valueType & ReftableConstants.VALUE_TYPE_MASK;
+				int n = valueType & ReftableConstants.ValueTypeMask;
 				if (n == 0) {
 					n = ReadVarint32();
 				}
@@ -462,15 +462,15 @@ internal class BlockReader {
 				}
 				return;
 			}
-		case ReftableConstants.INDEX_BLOCK_TYPE:
+		case ReftableConstants.IndexBlockType:
 			ReadVarint32();
 			return;
-		case ReftableConstants.LOG_BLOCK_TYPE:
-			if ((valueType & ReftableConstants.VALUE_TYPE_MASK) == ReftableConstants.LOG_NONE) {
+		case ReftableConstants.LogBlockType:
+			if ((valueType & ReftableConstants.ValueTypeMask) == ReftableConstants.LogNone) {
 				return;
 			}
-			else if ((valueType & ReftableConstants.VALUE_TYPE_MASK) == ReftableConstants.LOG_DATA) {
-				ptr += 2 * Constants.OBJECT_ID_LENGTH;
+			else if ((valueType & ReftableConstants.ValueTypeMask) == ReftableConstants.LogData) {
+				ptr += 2 * Constants.ObjectIdLength;
 				// oldId, newId
 				SkipString();
 				// name
@@ -526,7 +526,7 @@ internal class BlockReader {
 	}
 
 	private static Ref NewRef(string name, long updateIndex) {
-		return new ObjectIdRef.Unpeeled(Ref.Storage.NEW, name, null, updateIndex);
+		return new ObjectIdRef.Unpeeled(Ref.Storage.New, name, null, updateIndex);
 	}
 
 	private static System.IO.IOException InvalidBlock() {

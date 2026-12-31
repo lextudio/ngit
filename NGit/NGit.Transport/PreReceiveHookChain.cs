@@ -28,13 +28,13 @@ public class PreReceiveHookChain : PreReceiveHook {
 		PreReceiveHook[] newHooks = new PreReceiveHook[hooks.Size()];
 		int i = 0;
 		foreach (PreReceiveHook hook in hooks) {
-			if (hook != PreReceiveHook.NULL) {
+			if (hook != PreReceiveHook.Null) {
 				newHooks[i++] = hook;
 			}
 		}
 		switch (i) {
 		case 0:
-			return PreReceiveHook.NULL;
+			return PreReceiveHook.Null;
 		case 1:
 			return newHooks[0];
 		default:

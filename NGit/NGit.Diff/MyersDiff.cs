@@ -143,7 +143,7 @@ public class MyersDiff<S> where S : Sequence {
 			int x = middle.backward.Snake(k, edit.beginA);
 			CalculateEdits(beginA, x, beginB, k + x);
 		}
-		if (edit.GetType() != Edit.Type.EMPTY) {
+		if (edit.GetType() != Edit.Type.Empty) {
 			edits.Add(edits.Size(), edit);
 		}
 		// after middle
@@ -584,7 +584,7 @@ public static class MyersDiff {
 	}
 
 	/// <summary>Singleton instance of MyersDiff.</summary>
-	public static readonly DiffAlgorithm INSTANCE = new LowLevelDiffAlgorithm_1();
+	[Sharpen.JavaName("INSTANCE")] public static readonly DiffAlgorithm Instance = new LowLevelDiffAlgorithm_1();
 
 	/// <summary>Main method</summary>
 	/// <param name="args">two filenames specifying the contents to be diffed</param>
@@ -596,7 +596,7 @@ public static class MyersDiff {
 		try {
 			RawText a = new RawText(new File(args[0]));
 			RawText b = new RawText(new File(args[1]));
-			EditList r = MyersDiff.INSTANCE.Diff<RawText>(RawTextComparator.DEFAULT, a, b);
+			EditList r = MyersDiff.Instance.Diff<RawText>(RawTextComparator.Default, a, b);
 			JavaSystem.@out.Println(r.ToString());
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {

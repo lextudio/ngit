@@ -38,21 +38,21 @@ public class AutoLFInputStream : InputStream {
 		/// Check the first 8kB for binary content and switch off
 		/// canonicalization off for the whole file if so.
 		/// </summary>
-		public static readonly StreamFlag DETECT_BINARY = (StreamFlag)new StreamFlag().Init("DETECT_BINARY", 0);
+		[Sharpen.JavaName("DETECT_BINARY")] public static readonly StreamFlag DetectBinary = (StreamFlag)new StreamFlag().Init("DETECT_BINARY", 0);
 
 		/// <summary>
-		/// If <see cref="AutoLFInputStream.StreamFlag.DETECT_BINARY"/> is set, throw an <see cref="AutoLFInputStream.IsBinaryException"/>
+		/// If <see cref="AutoLFInputStream.StreamFlag.DetectBinary"/> is set, throw an <see cref="AutoLFInputStream.IsBinaryException"/>
 		/// if binary content is detected.
 		/// </summary>
-		public static readonly StreamFlag ABORT_IF_BINARY = (StreamFlag)new StreamFlag().Init("ABORT_IF_BINARY", 1);
+		[Sharpen.JavaName("ABORT_IF_BINARY")] public static readonly StreamFlag AbortIfBinary = (StreamFlag)new StreamFlag().Init("ABORT_IF_BINARY", 1);
 
 		/// <summary>
-		/// If <see cref="AutoLFInputStream.StreamFlag.DETECT_BINARY"/> is set and content is found to be CR-LF
+		/// If <see cref="AutoLFInputStream.StreamFlag.DetectBinary"/> is set and content is found to be CR-LF
 		/// delimited text, switch off canonicalization.
 		/// </summary>
-		public static readonly StreamFlag FOR_CHECKOUT = (StreamFlag)new StreamFlag().Init("FOR_CHECKOUT", 2);
+		[Sharpen.JavaName("FOR_CHECKOUT")] public static readonly StreamFlag ForCheckout = (StreamFlag)new StreamFlag().Init("FOR_CHECKOUT", 2);
 
-		private static readonly StreamFlag[] values_ = { DETECT_BINARY, ABORT_IF_BINARY, FOR_CHECKOUT };
+		private static readonly StreamFlag[] values_ = { DetectBinary, AbortIfBinary, ForCheckout };
 
 		public static StreamFlag[] Values() {
 			return (StreamFlag[])values_.Clone();
@@ -75,7 +75,7 @@ public class AutoLFInputStream : InputStream {
 
 	/// <summary>
 	/// Set to <c>true</c> if no CR/LF processing is to be done: if the input is
-	/// binary data, or CR/LF-delimited text and <see cref="AutoLFInputStream.StreamFlag.FOR_CHECKOUT"/>
+	/// binary data, or CR/LF-delimited text and <see cref="AutoLFInputStream.StreamFlag.ForCheckout"/>
 	/// was given.
 	/// </summary>
 	private bool passAsIs;
@@ -123,9 +123,9 @@ public class AutoLFInputStream : InputStream {
 	/// </param>
 	public AutoLFInputStream(InputStream @in, Set<AutoLFInputStream.StreamFlag> flags) {
 		this.@in = @in;
-		this.detectBinary = flags != null && flags.Contains(AutoLFInputStream.StreamFlag.DETECT_BINARY);
-		this.abortIfBinary = flags != null && flags.Contains(AutoLFInputStream.StreamFlag.ABORT_IF_BINARY);
-		this.forCheckout = flags != null && flags.Contains(AutoLFInputStream.StreamFlag.FOR_CHECKOUT);
+		this.detectBinary = flags != null && flags.Contains(AutoLFInputStream.StreamFlag.DetectBinary);
+		this.abortIfBinary = flags != null && flags.Contains(AutoLFInputStream.StreamFlag.AbortIfBinary);
+		this.forCheckout = flags != null && flags.Contains(AutoLFInputStream.StreamFlag.ForCheckout);
 	}
 
 	public override int Read() {

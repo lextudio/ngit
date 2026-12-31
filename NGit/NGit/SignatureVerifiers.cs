@@ -19,17 +19,17 @@ using RevTag = NGit.Revwalk.RevTag;
 
 /// <summary>Manages the available signers.</summary>
 public sealed class SignatureVerifiers {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SignatureVerifiers));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(SignatureVerifiers));
 
-	private static readonly byte[] PGP_PREFIX = Constants.GPG_SIGNATURE_PREFIX.GetBytes(StandardCharsets.US_ASCII);
+	[Sharpen.JavaName("PGP_PREFIX")] private static readonly byte[] PgpPrefix = Constants.GpgSignaturePrefix.GetBytes(StandardCharsets.US_ASCII);
 
-	private static readonly byte[] X509_PREFIX = Constants.CMS_SIGNATURE_PREFIX.GetBytes(StandardCharsets.US_ASCII);
+	[Sharpen.JavaName("X509_PREFIX")] private static readonly byte[] X509Prefix = Constants.CmsSignaturePrefix.GetBytes(StandardCharsets.US_ASCII);
 
-	private static readonly byte[] SSH_PREFIX = Constants.SSH_SIGNATURE_PREFIX.GetBytes(StandardCharsets.US_ASCII);
+	[Sharpen.JavaName("SSH_PREFIX")] private static readonly byte[] SshPrefix = Constants.SshSignaturePrefix.GetBytes(StandardCharsets.US_ASCII);
 
-	private static readonly Map<GpgConfig.GpgFormat, SignatureVerifierFactory> FACTORIES = LoadSignatureVerifiers();
+	[Sharpen.JavaName("FACTORIES")] private static readonly Map<GpgConfig.GpgFormat, SignatureVerifierFactory> Factories = LoadSignatureVerifiers();
 
-	private static readonly Map<GpgConfig.GpgFormat, SignatureVerifier> VERIFIERS = new ConcurrentHashMap<GpgConfig.GpgFormat, SignatureVerifier>();
+	[Sharpen.JavaName("VERIFIERS")] private static readonly Map<GpgConfig.GpgFormat, SignatureVerifier> Verifiers = new ConcurrentHashMap<GpgConfig.GpgFormat, SignatureVerifier>();
 
 	private static Map<GpgConfig.GpgFormat, SignatureVerifierFactory> LoadSignatureVerifiers() {
 		Map<GpgConfig.GpgFormat, SignatureVerifierFactory> result = new EnumMap<GpgConfig.GpgFormat, SignatureVerifierFactory>(typeof(GpgConfig.GpgFormat));
@@ -38,7 +38,7 @@ public sealed class SignatureVerifiers {
 				GpgConfig.GpgFormat format = factory.Type;
 				SignatureVerifierFactory existing = result.Get(format);
 				if (existing != null) {
-					LOG.Warn("{}", MessageFormat.Format(JGitText.Get().signatureServiceConflict, "SignatureVerifierFactory", format, ((object)existing).GetType().GetCanonicalName(), ((object)factory).GetType().GetCanonicalName()));
+					Log.Warn("{}", MessageFormat.Format(JGitText.Get().signatureServiceConflict, "SignatureVerifierFactory", format, ((object)existing).GetType().GetCanonicalName(), ((object)factory).GetType().GetCanonicalName()));
 				}
 				else {
 					result.Put(format, factory);
@@ -46,7 +46,7 @@ public sealed class SignatureVerifiers {
 			}
 		}
 		catch (ServiceConfigurationError e) {
-			LOG.Error(e.Message, e);
+			Log.Error(e.Message, e);
 		}
 		return result;
 	}
@@ -62,8 +62,8 @@ public sealed class SignatureVerifiers {
 	/// <param name="format"><see cref="GpgConfig.GpgFormat"/> the signer must support</param>
 	/// <returns>a <see cref="Signer"/>, or <c>null</c> if none is available</returns>
 	public static SignatureVerifier Get(GpgConfig.GpgFormat format) {
-		return VERIFIERS.ComputeIfAbsent(format, new FunctionLambda<GpgConfig.GpgFormat, SignatureVerifier>((f) => {
-			SignatureVerifierFactory factory = FACTORIES.Get(format);
+		return Verifiers.ComputeIfAbsent(format, new FunctionLambda<GpgConfig.GpgFormat, SignatureVerifier>((f) => {
+			SignatureVerifierFactory factory = Factories.Get(format);
 			if (factory == null) {
 				return null;
 			}
@@ -81,10 +81,10 @@ public sealed class SignatureVerifiers {
 	public static void Set(GpgConfig.GpgFormat format, SignatureVerifier verifier) {
 		SignatureVerifier previous;
 		if (verifier == null) {
-			previous = VERIFIERS.Remove(format);
+			previous = Verifiers.Remove(format);
 		}
 		else {
-			previous = VERIFIERS.Put(format, verifier);
+			previous = Verifiers.Put(format, verifier);
 		}
 		if (previous != null) {
 			previous.Clear();
@@ -171,14 +171,14 @@ public sealed class SignatureVerifiers {
 	/// <param name="signature">to get the type of</param>
 	/// <returns>the signature type, or <c>null</c> if unknown</returns>
 	public static GpgConfig.GpgFormat GetFormat(byte[] signature) {
-		if (RawParseUtils.Match(signature, 0, PGP_PREFIX) > 0) {
-			return GpgConfig.GpgFormat.OPENPGP;
+		if (RawParseUtils.Match(signature, 0, PgpPrefix) > 0) {
+			return GpgConfig.GpgFormat.Openpgp;
 		}
-		if (RawParseUtils.Match(signature, 0, X509_PREFIX) > 0) {
+		if (RawParseUtils.Match(signature, 0, X509Prefix) > 0) {
 			return GpgConfig.GpgFormat.X509;
 		}
-		if (RawParseUtils.Match(signature, 0, SSH_PREFIX) > 0) {
-			return GpgConfig.GpgFormat.SSH;
+		if (RawParseUtils.Match(signature, 0, SshPrefix) > 0) {
+			return GpgConfig.GpgFormat.Ssh;
 		}
 		return null;
 	}

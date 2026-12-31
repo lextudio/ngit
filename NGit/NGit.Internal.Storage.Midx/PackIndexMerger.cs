@@ -31,9 +31,9 @@ using ProgressMonitor = NGit.ProgressMonitor;
 /// construction time.</para>
 /// </remarks>
 public class PackIndexMerger {
-	private const int LIMIT_31_BITS = unchecked((1 << 31) - 1);
+	[Sharpen.JavaName("LIMIT_31_BITS")] private const int Limit31Bits = unchecked((1 << 31) - 1);
 
-	private const long LIMIT_32_BITS = (1L << 32) - 1;
+	[Sharpen.JavaName("LIMIT_32_BITS")] private const long Limit32Bits = (1L << 32) - 1;
 
 	private readonly MultiPackIndex.MidxIterator midxIterator;
 
@@ -79,7 +79,7 @@ public class PackIndexMerger {
 
 		internal readonly List<PackIndexMerger.ObjectTypeLookup> objectTypeLookups = new ArrayList<PackIndexMerger.ObjectTypeLookup>();
 
-		internal ProgressMonitor pm = NullProgressMonitor.INSTANCE;
+		internal ProgressMonitor pm = NullProgressMonitor.Instance;
 
 		/// <summary>Add a regular pack to the midx</summary>
 		/// <param name="name">name of the pack</param>
@@ -167,7 +167,7 @@ public class PackIndexMerger {
 		this.objectTypeLookups = objectTypeLookups;
 		objectsPerPack = new int[packnames.Size()];
 		maxOffsetPerPack = new long[packnames.Size()];
-		pm.BeginTask("Iterating objects for midx headers", ProgressMonitor.UNKNOWN);
+		pm.BeginTask("Iterating objects for midx headers", ProgressMonitor.Unknown);
 		// Iterate for duplicates and counts that we need to build the chunk
 		// headers.
 		int objectCount = 0;
@@ -179,10 +179,10 @@ public class PackIndexMerger {
 			// If there is at least one offset value larger than 2^32-1, then
 			// the large offset chunk must exist, and offsets larger than
 			// 2^31-1 must be stored in it instead
-			if (entry.Offset > LIMIT_32_BITS) {
+			if (entry.Offset > Limit32Bits) {
 				hasLargeOffsets = true;
 			}
-			if (entry.Offset > LIMIT_31_BITS) {
+			if (entry.Offset > Limit31Bits) {
 				over31bits++;
 			}
 			lastSeen.FromObjectId(entry.oid);

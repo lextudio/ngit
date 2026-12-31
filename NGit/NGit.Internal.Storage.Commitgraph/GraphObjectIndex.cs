@@ -23,7 +23,7 @@ using ObjectId = NGit.ObjectId;
 /// </list>
 /// </remarks>
 internal class GraphObjectIndex {
-	private const int FANOUT = 256;
+	[Sharpen.JavaName("FANOUT")] private const int Fanout = 256;
 
 	private readonly int hashLength;
 
@@ -41,7 +41,7 @@ internal class GraphObjectIndex {
 	internal GraphObjectIndex(int hashLength, byte[] oidFanout, byte[] oidLookup) {
 		this.hashLength = hashLength;
 		this.oidLookup = oidLookup;
-		int[] table = new int[FANOUT];
+		int[] table = new int[Fanout];
 		long uint32;
 		for (int k = 0; k < table.Length; k++) {
 			uint32 = NB.DecodeUInt32(oidFanout, k * 4);
@@ -51,7 +51,7 @@ internal class GraphObjectIndex {
 			table[k] = (int)uint32;
 		}
 		this.fanoutTable = table;
-		this.commitCnt = table[FANOUT - 1];
+		this.commitCnt = table[Fanout - 1];
 	}
 
 	/// <summary>Find the position in the commit-graph of the specified id.</summary>

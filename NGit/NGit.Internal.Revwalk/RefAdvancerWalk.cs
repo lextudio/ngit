@@ -49,7 +49,7 @@ public class RefAdvancerWalk {
 
 	private RevWalk CreateRevWalk() {
 		RevWalk rw = new RevWalk(db);
-		rw.Sort(RevSort.COMMIT_TIME_DESC);
+		rw.Sort(RevSort.CommitTimeDesc);
 		rw.RevFilter = new RefAdvancerWalk.FirstInPack(includeP);
 		return rw;
 	}

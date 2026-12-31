@@ -21,7 +21,7 @@ using PackProtocolException = NGit.Errors.PackProtocolException;
 public sealed class FilterSpec {
 	/// <summary>Immutable bit-set representation of a set of Git object types.</summary>
 	internal class ObjectTypes {
-		internal static FilterSpec.ObjectTypes ALL = Allow(Constants.OBJ_BLOB, Constants.OBJ_TREE, Constants.OBJ_COMMIT, Constants.OBJ_TAG);
+		internal static FilterSpec.ObjectTypes ALL = Allow(Constants.ObjBlob, Constants.ObjTree, Constants.ObjCommit, Constants.ObjTag);
 
 		internal readonly BigInteger val;
 
@@ -86,7 +86,7 @@ public sealed class FilterSpec {
 	public static FilterSpec FromFilterLine(string filterLine) {
 		if (filterLine.Equals("blob:none")) {
 			//$NON-NLS-1$
-			return WithObjectTypes(FilterSpec.ObjectTypes.Allow(Constants.OBJ_TREE, Constants.OBJ_COMMIT, Constants.OBJ_TAG));
+			return WithObjectTypes(FilterSpec.ObjectTypes.Allow(Constants.ObjTree, Constants.ObjCommit, Constants.ObjTag));
 		}
 		else if (filterLine.StartsWithOrdinal("blob:limit=")) {
 			//$NON-NLS-1$
@@ -158,12 +158,12 @@ public sealed class FilterSpec {
 	}
 
 	/// <summary>A placeholder that indicates no filtering.</summary>
-	public static readonly FilterSpec NO_FILTER = new FilterSpec(FilterSpec.ObjectTypes.ALL, -1, -1);
+	[Sharpen.JavaName("NO_FILTER")] public static readonly FilterSpec NoFilter = new FilterSpec(FilterSpec.ObjectTypes.ALL, -1, -1);
 
 	/// <summary>Whether object type is allowed</summary>
 	/// <param name="type">
 	/// a Git object type, such as
-	///            <see cref="Constants.OBJ_BLOB"/>
+	///            <see cref="Constants.ObjBlob"/>
 	/// </param>
 	/// <returns>whether this filter allows objects of the specified type</returns>
 	public bool AllowsType(int type) {
@@ -200,16 +200,16 @@ public sealed class FilterSpec {
 		if (IsNoOp()) {
 			return null;
 		}
-		else if (types.Equals(FilterSpec.ObjectTypes.Allow(Constants.OBJ_TREE, Constants.OBJ_COMMIT, Constants.OBJ_TAG)) && blobLimit == -1 && treeDepthLimit == -1) {
-			return GitProtocolConstants.OPTION_FILTER + " blob:none";
+		else if (types.Equals(FilterSpec.ObjectTypes.Allow(Constants.ObjTree, Constants.ObjCommit, Constants.ObjTag)) && blobLimit == -1 && treeDepthLimit == -1) {
+			return GitProtocolConstants.OptionFilter + " blob:none";
 			//$NON-NLS-1$
 		}
 		else if (types.Equals(FilterSpec.ObjectTypes.ALL) && blobLimit >= 0 && treeDepthLimit == -1) {
-			return GitProtocolConstants.OPTION_FILTER + " blob:limit=" + blobLimit;
+			return GitProtocolConstants.OptionFilter + " blob:limit=" + blobLimit;
 			//$NON-NLS-1$
 		}
 		else if (types.Equals(FilterSpec.ObjectTypes.ALL) && blobLimit == -1 && treeDepthLimit >= 0) {
-			return GitProtocolConstants.OPTION_FILTER + " tree:" + treeDepthLimit;
+			return GitProtocolConstants.OptionFilter + " tree:" + treeDepthLimit;
 			//$NON-NLS-1$
 		}
 		else {

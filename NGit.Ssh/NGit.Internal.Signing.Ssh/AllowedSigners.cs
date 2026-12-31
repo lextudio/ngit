@@ -22,23 +22,23 @@ using VerificationException = NGit.Signing.Ssh.VerificationException;
 
 /// <summary>Encapsulates the allowed signers handling.</summary>
 internal sealed class AllowedSigners : ModifiableFileWatcher {
-	private const string CERT_AUTHORITY = "cert-authority";
+	[Sharpen.JavaName("CERT_AUTHORITY")] private const string CertAuthority = "cert-authority";
 
 	//$NON-NLS-1$
-	private const string NAMESPACES = "namespaces=";
+	[Sharpen.JavaName("NAMESPACES")] private const string Namespaces = "namespaces=";
 
 	//$NON-NLS-1$
-	private const string VALID_AFTER = "valid-after=";
+	[Sharpen.JavaName("VALID_AFTER")] private const string ValidAfter = "valid-after=";
 
 	//$NON-NLS-1$
-	private const string VALID_BEFORE = "valid-before=";
+	[Sharpen.JavaName("VALID_BEFORE")] private const string ValidBefore = "valid-before=";
 
 	//$NON-NLS-1$
-	private static readonly DateTimeFormatter SSH_DATE_FORMAT = (new DateTimeFormatterBuilder()).AppendValue(ChronoField.YEAR, 4).AppendValue(ChronoField.MONTH_OF_YEAR, 2).AppendValue(ChronoField.DAY_OF_MONTH, 2).OptionalStart().AppendValue(ChronoField.HOUR_OF_DAY, 2).AppendValue(ChronoField.MINUTE_OF_HOUR, 2).OptionalStart().AppendValue(ChronoField.SECOND_OF_MINUTE, 2).ToFormatter(Locale.ROOT);
+	[Sharpen.JavaName("SSH_DATE_FORMAT")] private static readonly DateTimeFormatter SshDateFormat = (new DateTimeFormatterBuilder()).AppendValue(ChronoField.YEAR, 4).AppendValue(ChronoField.MONTH_OF_YEAR, 2).AppendValue(ChronoField.DAY_OF_MONTH, 2).OptionalStart().AppendValue(ChronoField.HOUR_OF_DAY, 2).AppendValue(ChronoField.MINUTE_OF_HOUR, 2).OptionalStart().AppendValue(ChronoField.SECOND_OF_MINUTE, 2).ToFormatter(Locale.ROOT);
 
-	private static readonly Predicate<AllowedSigners.AllowedEntry> CERTIFICATES = new PredicateLambda<AllowedSigners.AllowedEntry>((a0_) => a0_.IsCA);
+	[Sharpen.JavaName("CERTIFICATES")] private static readonly Predicate<AllowedSigners.AllowedEntry> Certificates = new PredicateLambda<AllowedSigners.AllowedEntry>((a0_) => a0_.IsCA);
 
-	private static readonly Predicate<AllowedSigners.AllowedEntry> PLAIN_KEYS = Predicate.Not<AllowedSigners.AllowedEntry>(CERTIFICATES);
+	[Sharpen.JavaName("PLAIN_KEYS")] private static readonly Predicate<AllowedSigners.AllowedEntry> PlainKeys = Predicate.Not<AllowedSigners.AllowedEntry>(Certificates);
 
 	internal sealed class AllowedEntry {
 		internal readonly string[] identities;
@@ -153,7 +153,7 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 		AllowedSigners.State currentState = Refresh();
 		PublicKey keyToCheck = key;
 		if (key is OpenSshCertificate certificate) {
-			AllowedSigners.AllowedEntry entry = Find(currentState, certificate.CaPubKey, @namespace, name, time, CERTIFICATES);
+			AllowedSigners.AllowedEntry entry = Find(currentState, certificate.CaPubKey, @namespace, name, time, Certificates);
 			if (entry != null) {
 				Collection<string> principals = certificate.Principals;
 				if (principals.IsEmpty()) {
@@ -205,7 +205,7 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 			// Alternative: go check for the certified key itself:
 			// keyToCheck = certificate.getCertPubKey();
 		}
-		AllowedSigners.AllowedEntry entry_1 = Find(currentState, keyToCheck, @namespace, name, time, PLAIN_KEYS);
+		AllowedSigners.AllowedEntry entry_1 = Find(currentState, keyToCheck, @namespace, name, time, PlainKeys);
 		if (entry_1 != null) {
 			if (!StringUtils.IsEmptyOrNull(name)) {
 				// The name must have matched entry.identities.
@@ -318,7 +318,7 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 			return null;
 		}
 		int length = line.Length;
-		if ((Matches(line, CERT_AUTHORITY, 0) && CERT_AUTHORITY.Length < length && Character.IsWhitespace(line[CERT_AUTHORITY.Length])) || Matches(line, NAMESPACES, 0) || Matches(line, VALID_AFTER, 0) || Matches(line, VALID_BEFORE, 0)) {
+		if ((Matches(line, CertAuthority, 0) && CertAuthority.Length < length && Character.IsWhitespace(line[CertAuthority.Length])) || Matches(line, Namespaces, 0) || Matches(line, ValidAfter, 0) || Matches(line, ValidBefore, 0)) {
 			throw new StreamCorruptedException(SshdText.Get().signAllowedSignersNoIdentities);
 		}
 		int i = 0;
@@ -345,19 +345,19 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 				i++;
 				continue;
 			}
-			if (Matches(line, CERT_AUTHORITY, i)) {
-				i += CERT_AUTHORITY.Length;
+			if (Matches(line, CertAuthority, i)) {
+				i += CertAuthority.Length;
 				isCA = true;
 				if (!Character.IsWhitespace(line[i])) {
 					throw new StreamCorruptedException(SshdText.Get().signAllowedSignersCertAuthorityError);
 				}
 				i++;
 			}
-			else if (Matches(line, NAMESPACES, i)) {
+			else if (Matches(line, Namespaces, i)) {
 				if (namespaces != null) {
-					throw new StreamCorruptedException(MessageFormat.Format(SshdText.Get().signAllowedSignersMultiple, NAMESPACES));
+					throw new StreamCorruptedException(MessageFormat.Format(SshdText.Get().signAllowedSignersMultiple, Namespaces));
 				}
-				i += NAMESPACES.Length;
+				i += Namespaces.Length;
 				AllowedSigners.Dequoted parsed = Dequote(line, i);
 				i = parsed.After();
 				string ns = parsed.Value();
@@ -374,20 +374,20 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 					throw new StreamCorruptedException(SshdText.Get().signAllowedSignersEmptyNamespaces);
 				}
 			}
-			else if (Matches(line, VALID_AFTER, i)) {
+			else if (Matches(line, ValidAfter, i)) {
 				if (validAfter != null) {
-					throw new StreamCorruptedException(MessageFormat.Format(SshdText.Get().signAllowedSignersMultiple, VALID_AFTER));
+					throw new StreamCorruptedException(MessageFormat.Format(SshdText.Get().signAllowedSignersMultiple, ValidAfter));
 				}
-				i += VALID_AFTER.Length;
+				i += ValidAfter.Length;
 				AllowedSigners.Dequoted parsed = Dequote(line, i);
 				i = parsed.After();
 				validAfter = ParseDate(parsed.Value());
 			}
-			else if (Matches(line, VALID_BEFORE, i)) {
+			else if (Matches(line, ValidBefore, i)) {
 				if (validBefore != null) {
-					throw new StreamCorruptedException(MessageFormat.Format(SshdText.Get().signAllowedSignersMultiple, VALID_BEFORE));
+					throw new StreamCorruptedException(MessageFormat.Format(SshdText.Get().signAllowedSignersMultiple, ValidBefore));
 				}
-				i += VALID_BEFORE.Length;
+				i += ValidBefore.Length;
 				AllowedSigners.Dequoted parsed = Dequote(line, i);
 				i = parsed.After();
 				validBefore = ParseDate(parsed.Value());
@@ -453,7 +453,7 @@ internal sealed class AllowedSigners : ModifiableFileWatcher {
 			timeSpec = timeSpec.SubstringTo(0, length - 1);
 		}
 		LocalDateTime time;
-		TemporalAccessor temporalAccessor = SSH_DATE_FORMAT.ParseBest(Strings.Chars(timeSpec), new TemporalQueryLambda<object>((a0_) => LocalDateTime.From(a0_)), new TemporalQueryLambda<object>((a0_) => LocalDate.From(a0_)));
+		TemporalAccessor temporalAccessor = SshDateFormat.ParseBest(Strings.Chars(timeSpec), new TemporalQueryLambda<object>((a0_) => LocalDateTime.From(a0_)), new TemporalQueryLambda<object>((a0_) => LocalDate.From(a0_)));
 		if (temporalAccessor is LocalDateTime) {
 			time = (LocalDateTime)temporalAccessor;
 		}

@@ -20,41 +20,41 @@ using StringUtils = NGit.Util.StringUtils;
 /// <summary>The standard "commit" configuration parameters.</summary>
 public class CommitConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	public static readonly Config.SectionParser<CommitConfig> KEY = new Config.SectionParserLambda<CommitConfig>((a0_) => new CommitConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<CommitConfig> Key = new Config.SectionParserLambda<CommitConfig>((a0_) => new CommitConfig(a0_));
 
-	private const string CUT = " ------------------------ >8 ------------------------\n";
+	[Sharpen.JavaName("CUT")] private const string Cut = " ------------------------ >8 ------------------------\n";
 
 	//$NON-NLS-1$
-	private static readonly char[] COMMENT_CHARS = new char[] { '#', ';', '@', '!', '$', '%', '^', '&', '|', ':' };
+	[Sharpen.JavaName("COMMENT_CHARS")] private static readonly char[] CommentChars = new char[] { '#', ';', '@', '!', '$', '%', '^', '&', '|', ':' };
 
 	/// <summary>How to clean up commit messages when committing.</summary>
 	public class CleanupMode : Sharpen.Enum, Config.ConfigEnum {
-		/// <summary><see cref="CommitConfig.CleanupMode.WHITESPACE"/>, additionally remove comment lines.</summary>
-		public static readonly CleanupMode STRIP = (CleanupMode)new CleanupMode().Init("STRIP", 0);
+		/// <summary><see cref="CommitConfig.CleanupMode.Whitespace"/>, additionally remove comment lines.</summary>
+		[Sharpen.JavaName("STRIP")] public static readonly CleanupMode Strip = (CleanupMode)new CleanupMode().Init("STRIP", 0);
 
 		/// <summary>
 		/// Remove trailing whitespace and leading and trailing empty lines;
 		/// collapse multiple empty lines to a single one.
 		/// </summary>
-		public static readonly CleanupMode WHITESPACE = (CleanupMode)new CleanupMode().Init("WHITESPACE", 1);
+		[Sharpen.JavaName("WHITESPACE")] public static readonly CleanupMode Whitespace = (CleanupMode)new CleanupMode().Init("WHITESPACE", 1);
 
 		/// <summary>Make no changes.</summary>
-		public static readonly CleanupMode VERBATIM = (CleanupMode)new CleanupMode().Init("VERBATIM", 2);
+		[Sharpen.JavaName("VERBATIM")] public static readonly CleanupMode Verbatim = (CleanupMode)new CleanupMode().Init("VERBATIM", 2);
 
 		/// <summary>
 		/// Omit everything from the first "scissor" line on, then apply
-		/// <see cref="CommitConfig.CleanupMode.WHITESPACE"/>.
+		/// <see cref="CommitConfig.CleanupMode.Whitespace"/>.
 		/// </summary>
-		public static readonly CleanupMode SCISSORS = (CleanupMode)new CleanupMode().Init("SCISSORS", 3);
+		[Sharpen.JavaName("SCISSORS")] public static readonly CleanupMode Scissors = (CleanupMode)new CleanupMode().Init("SCISSORS", 3);
 
 		/// <summary>
-		/// Use <see cref="CommitConfig.CleanupMode.STRIP"/> for user-edited messages, otherwise
-		/// <see cref="CommitConfig.CleanupMode.WHITESPACE"/>, unless overridden by a git config setting other
+		/// Use <see cref="CommitConfig.CleanupMode.Strip"/> for user-edited messages, otherwise
+		/// <see cref="CommitConfig.CleanupMode.Whitespace"/>, unless overridden by a git config setting other
 		/// than DEFAULT.
 		/// </summary>
-		public static readonly CleanupMode DEFAULT = (CleanupMode)new CleanupMode().Init("DEFAULT", 4);
+		[Sharpen.JavaName("DEFAULT")] public static readonly CleanupMode Default = (CleanupMode)new CleanupMode().Init("DEFAULT", 4);
 
-		private static readonly CleanupMode[] values_ = { STRIP, WHITESPACE, VERBATIM, SCISSORS, DEFAULT };
+		private static readonly CleanupMode[] values_ = { Strip, Whitespace, Verbatim, Scissors, Default };
 
 		public static CleanupMode[] Values() {
 			return (CleanupMode[])values_.Clone();
@@ -73,7 +73,7 @@ public class CommitConfig {
 		}
 	}
 
-	private static readonly Charset DEFAULT_COMMIT_MESSAGE_ENCODING = StandardCharsets.UTF_8;
+	[Sharpen.JavaName("DEFAULT_COMMIT_MESSAGE_ENCODING")] private static readonly Charset DefaultCommitMessageEncoding = StandardCharsets.UTF_8;
 
 	private readonly string i18nCommitEncoding;
 
@@ -86,10 +86,10 @@ public class CommitConfig {
 	private bool autoCommentChar = false;
 
 	private CommitConfig(Config rc) {
-		commitTemplatePath = rc.GetString(ConfigConstants.CONFIG_COMMIT_SECTION, null, ConfigConstants.CONFIG_KEY_COMMIT_TEMPLATE);
-		i18nCommitEncoding = rc.GetString(ConfigConstants.CONFIG_SECTION_I18N, null, ConfigConstants.CONFIG_KEY_COMMIT_ENCODING);
-		cleanupMode = rc.GetEnum<CommitConfig.CleanupMode>(ConfigConstants.CONFIG_COMMIT_SECTION, null, ConfigConstants.CONFIG_KEY_CLEANUP, CommitConfig.CleanupMode.DEFAULT);
-		string comment = rc.GetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_COMMENT_CHAR);
+		commitTemplatePath = rc.GetString(ConfigConstants.ConfigCommitSection, null, ConfigConstants.ConfigKeyCommitTemplate);
+		i18nCommitEncoding = rc.GetString(ConfigConstants.ConfigSectionI18n, null, ConfigConstants.ConfigKeyCommitEncoding);
+		cleanupMode = rc.GetEnum<CommitConfig.CleanupMode>(ConfigConstants.ConfigCommitSection, null, ConfigConstants.ConfigKeyCleanup, CommitConfig.CleanupMode.Default);
+		string comment = rc.GetString(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyCommentChar);
 		if (!StringUtils.IsEmptyOrNull(comment)) {
 			if ("auto".EqualsIgnoreCase(comment)) {
 				//$NON-NLS-1$
@@ -156,7 +156,7 @@ public class CommitConfig {
 	/// <c>commit.cleanup</c>.
 	/// </summary>
 	/// <returns>
-	/// the <see cref="CommitConfig.CleanupMode"/>; <see cref="CommitConfig.CleanupMode.DEFAULT"/> if the git
+	/// the <see cref="CommitConfig.CleanupMode"/>; <see cref="CommitConfig.CleanupMode.Default"/> if the git
 	///         config is not set
 	/// </returns>
 	public virtual CommitConfig.CleanupMode GetCleanupMode() {
@@ -169,20 +169,20 @@ public class CommitConfig {
 	/// </summary>
 	/// <param name="mode"><see cref="CommitConfig.CleanupMode"/> to resolve</param>
 	/// <param name="defaultStrip">
-	/// if <c>true</c> return <see cref="CommitConfig.CleanupMode.STRIP"/> if the git
+	/// if <c>true</c> return <see cref="CommitConfig.CleanupMode.Strip"/> if the git
 	///            config is also "default", otherwise return
-	///            <see cref="CommitConfig.CleanupMode.WHITESPACE"/>
+	///            <see cref="CommitConfig.CleanupMode.Whitespace"/>
 	/// </param>
 	/// <returns>
-	/// the <c>mode</c>, if it is not <see cref="CommitConfig.CleanupMode.DEFAULT"/>,
+	/// the <c>mode</c>, if it is not <see cref="CommitConfig.CleanupMode.Default"/>,
 	///         otherwise the resolved mode, which is never
-	///         <see cref="CommitConfig.CleanupMode.DEFAULT"/>
+	///         <see cref="CommitConfig.CleanupMode.Default"/>
 	/// </returns>
 	public virtual CommitConfig.CleanupMode Resolve(CommitConfig.CleanupMode mode, bool defaultStrip) {
-		if (CommitConfig.CleanupMode.DEFAULT == mode) {
+		if (CommitConfig.CleanupMode.Default == mode) {
 			CommitConfig.CleanupMode defaultMode = GetCleanupMode();
-			if (CommitConfig.CleanupMode.DEFAULT == defaultMode) {
-				return defaultStrip ? CommitConfig.CleanupMode.STRIP : CommitConfig.CleanupMode.WHITESPACE;
+			if (CommitConfig.CleanupMode.Default == defaultMode) {
+				return defaultStrip ? CommitConfig.CleanupMode.Strip : CommitConfig.CleanupMode.Whitespace;
 			}
 			return defaultMode;
 		}
@@ -221,7 +221,7 @@ public class CommitConfig {
 
 	private Charset Encoding {
 		get {
-			Charset commitMessageEncoding = DEFAULT_COMMIT_MESSAGE_ENCODING;
+			Charset commitMessageEncoding = DefaultCommitMessageEncoding;
 			if (i18nCommitEncoding == null) {
 				return null;
 			}
@@ -243,11 +243,11 @@ public class CommitConfig {
 	/// <param name="mode"><see cref="CommitConfig.CleanupMode"/> to use</param>
 	/// <param name="commentChar">
 	/// comment character (normally <c>#</c>) to use if <c>mode</c>
-	///            is <see cref="CommitConfig.CleanupMode.STRIP"/> or <see cref="CommitConfig.CleanupMode.SCISSORS"/>
+	///            is <see cref="CommitConfig.CleanupMode.Strip"/> or <see cref="CommitConfig.CleanupMode.Scissors"/>
 	/// </param>
 	/// <returns>the processed text</returns>
 	/// <exception cref="System.ArgumentException">
-	/// if <c>mode</c> is <see cref="CommitConfig.CleanupMode.DEFAULT"/> (use
+	/// if <c>mode</c> is <see cref="CommitConfig.CleanupMode.Default"/> (use
 	///             <see cref="CommitConfig.Resolve"/> first)
 	/// </exception>
 	public static string CleanText(string text, CommitConfig.CleanupMode mode, char commentChar) {
@@ -257,7 +257,7 @@ public class CommitConfig {
 		case 2 /* VERBATIM */:
 			return text;
 		case 3 /* SCISSORS */:
-			string cut = commentChar + CUT;
+			string cut = commentChar + Cut;
 			if (text.StartsWithOrdinal(cut)) {
 				return "";
 				//$NON-NLS-1$
@@ -350,7 +350,7 @@ public class CommitConfig {
 				}
 			}
 		}
-		foreach (char candidate in COMMENT_CHARS) {
+		foreach (char candidate in CommentChars) {
 			if (!inUse[candidate]) {
 				return candidate;
 			}

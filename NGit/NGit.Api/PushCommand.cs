@@ -46,9 +46,9 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 
 	private readonly Map<string, RefLeaseSpec> refLeaseSpecs;
 
-	private global::NGit.ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private global::NGit.ProgressMonitor monitor = NullProgressMonitor.Instance;
 
-	private string receivePack = RemoteConfig.DEFAULT_RECEIVE_PACK;
+	private string receivePack = RemoteConfig.DefaultReceivePack;
 
 	private bool dryRun;
 
@@ -56,9 +56,9 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 
 	private bool force;
 
-	private bool thin = Transport.DEFAULT_PUSH_THIN;
+	private bool thin = Transport.DefaultPushThin;
 
-	private bool useBitmaps = Transport.DEFAULT_PUSH_USE_BITMAPS;
+	private bool useBitmaps = Transport.DefaultPushUseBitmaps;
 
 	private PrintStream hookOutRedirect;
 
@@ -70,7 +70,7 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 
 	// Legacy behavior as default. Use setPushDefault(null) to determine the
 	// value from the git config.
-	private PushConfig.PushDefault pushDefault = PushConfig.PushDefault.CURRENT;
+	private PushConfig.PushDefault pushDefault = PushConfig.PushDefault.Current;
 
 	/// <summary>Constructor for PushCommand.</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
@@ -104,7 +104,7 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 					refSpecs.Set(i, refSpecs.Get(i).SetForceUpdate(true));
 				}
 			}
-			List<Transport> transports = Transport.OpenAll(repo, remote, Transport.Operation.PUSH);
+			List<Transport> transports = Transport.OpenAll(repo, remote, Transport.Operation.Push);
 			foreach (Transport transport in transports) {
 				transport.IsPushThin = thin;
 				transport.IsPushAtomic = atomic;
@@ -155,7 +155,7 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 		if (remoteName != null) {
 			return remoteName;
 		}
-		Ref head = repo.ExactRef(Constants.HEAD);
+		Ref head = repo.ExactRef(Constants.Head);
 		string effectiveRemote = null;
 		BranchConfig branchCfg = null;
 		if (head != null && head.IsSymbolic) {
@@ -164,20 +164,20 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 			effectiveRemote = branchCfg.PushRemote;
 		}
 		if (effectiveRemote == null) {
-			effectiveRemote = config.GetString(ConfigConstants.CONFIG_REMOTE_SECTION, null, ConfigConstants.CONFIG_KEY_PUSH_DEFAULT);
+			effectiveRemote = config.GetString(ConfigConstants.ConfigRemoteSection, null, ConfigConstants.ConfigKeyPushDefault);
 			if (effectiveRemote == null && branchCfg != null) {
 				effectiveRemote = branchCfg.Remote;
 			}
 		}
 		if (effectiveRemote == null) {
-			effectiveRemote = Constants.DEFAULT_REMOTE_NAME;
+			effectiveRemote = Constants.DefaultRemoteName;
 		}
 		return effectiveRemote;
 	}
 
 	private string CurrentBranch {
 		get {
-			Ref head = repo.ExactRef(Constants.HEAD);
+			Ref head = repo.ExactRef(Constants.Head);
 			if (head != null && head.IsSymbolic) {
 				return head.Leaf.Name;
 			}
@@ -205,11 +205,11 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 			BranchConfig branchCfg = new BranchConfig(config, global::NGit.Repository.ShortenRefName(currentBranch));
 			string fetchRemote = branchCfg.Remote;
 			if (fetchRemote == null) {
-				fetchRemote = Constants.DEFAULT_REMOTE_NAME;
+				fetchRemote = Constants.DefaultRemoteName;
 			}
 			bool isTriangular = !fetchRemote.Equals(remote);
 			if (isTriangular) {
-				if (PushConfig.PushDefault.UPSTREAM.Equals(pushDefault)) {
+				if (PushConfig.PushDefault.Upstream.Equals(pushDefault)) {
 					throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().pushDefaultTriangularUpstream, remote, fetchRemote));
 				}
 				// Strange, but consistent with C git: "simple" doesn't even
@@ -220,10 +220,10 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 			}
 			else {
 				string trackedBranch = branchCfg.Merge;
-				if (branchCfg.IsRemoteLocal || trackedBranch == null || !trackedBranch.StartsWithOrdinal(Constants.R_HEADS)) {
+				if (branchCfg.IsRemoteLocal || trackedBranch == null || !trackedBranch.StartsWithOrdinal(Constants.RHeads)) {
 					throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().pushDefaultNoUpstream, currentBranch));
 				}
-				if (PushConfig.PushDefault.SIMPLE.Equals(pushDefault) && !trackedBranch.Equals(currentBranch)) {
+				if (PushConfig.PushDefault.Simple.Equals(pushDefault) && !trackedBranch.Equals(currentBranch)) {
 					throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().pushDefaultSimple, currentBranch, trackedBranch));
 				}
 				refSpecs.Add(new RefSpec(currentBranch + ':' + trackedBranch));
@@ -239,7 +239,7 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 	/// set, the default value of <c>Constants.DEFAULT_REMOTE_NAME</c> will
 	/// be used.
 	/// </summary>
-	/// <seealso cref="Constants.DEFAULT_REMOTE_NAME"/>
+	/// <seealso cref="Constants.DefaultRemoteName"/>
 	/// <param name="remote">the remote name</param>
 	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetRemote(string remote) {
@@ -295,7 +295,7 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 	/// If no receive-pack is set, the default value of
 	/// <c>RemoteConfig.DEFAULT_RECEIVE_PACK</c> will be used.
 	/// </summary>
-	/// <seealso cref="RemoteConfig.DEFAULT_RECEIVE_PACK"/>
+	/// <seealso cref="RemoteConfig.DefaultReceivePack"/>
 	/// <param name="receivePack">
 	/// name of the remote executable providing the receive-pack
 	///            service
@@ -329,7 +329,7 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 	public virtual PushCommand SetProgressMonitor(global::NGit.ProgressMonitor monitor) {
 		CheckCallable();
 		if (monitor == null) {
-			monitor = NullProgressMonitor.INSTANCE;
+			monitor = NullProgressMonitor.Instance;
 		}
 		this.monitor = monitor;
 		return this;
@@ -394,7 +394,7 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 
 	/// <summary>
 	/// Sets an explicit <see cref="PushConfig.PushDefault"/>. The default used if this is not
-	/// called is <see cref="PushConfig.PushDefault.CURRENT"/> for compatibility reasons with
+	/// called is <see cref="PushConfig.PushDefault.Current"/> for compatibility reasons with
 	/// earlier JGit versions.
 	/// </summary>
 	/// <param name="pushDefault">
@@ -411,14 +411,14 @@ public class PushCommand : TransportCommand<PushCommand, Iterable<PushResult>> {
 	/// <summary>Push all branches under refs/heads/*.</summary>
 	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetPushAll() {
-		refSpecs.Add(Transport.REFSPEC_PUSH_ALL);
+		refSpecs.Add(Transport.RefspecPushAll);
 		return this;
 	}
 
 	/// <summary>Push all tags under refs/tags/*.</summary>
 	/// <returns><c>this</c></returns>
 	public virtual PushCommand SetPushTags() {
-		refSpecs.Add(Transport.REFSPEC_TAGS);
+		refSpecs.Add(Transport.RefspecTags);
 		return this;
 	}
 

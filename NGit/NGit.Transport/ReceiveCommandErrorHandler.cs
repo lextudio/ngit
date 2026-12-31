@@ -18,14 +18,14 @@ public interface ReceiveCommandErrorHandler {
 	/// <param name="cmd">offending command</param>
 	/// <param name="e">exception thrown</param>
 	void HandleNewIdValidationException(ReceiveCommand cmd, System.IO.IOException e) {
-		cmd.SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT, cmd.NewId.Name());
+		cmd.SetResult(ReceiveCommand.Result.RejectedMissingObject, cmd.NewId.Name());
 	}
 
 	/// <summary>Handle an exception thrown while validating the old commit ID.</summary>
 	/// <param name="cmd">offending command</param>
 	/// <param name="e">exception thrown</param>
 	void HandleOldIdValidationException(ReceiveCommand cmd, System.IO.IOException e) {
-		cmd.SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT, cmd.OldId.Name());
+		cmd.SetResult(ReceiveCommand.Result.RejectedMissingObject, cmd.OldId.Name());
 	}
 
 	/// <summary>Handle an exception thrown while checking if the update is fast-forward.</summary>
@@ -33,10 +33,10 @@ public interface ReceiveCommandErrorHandler {
 	/// <param name="e">exception thrown</param>
 	void HandleFastForwardCheckException(ReceiveCommand cmd, System.IO.IOException e) {
 		if (e is MissingObjectException) {
-			cmd.SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT, e.Message);
+			cmd.SetResult(ReceiveCommand.Result.RejectedMissingObject, e.Message);
 		}
 		else {
-			cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON);
+			cmd.SetResult(ReceiveCommand.Result.RejectedOtherReason);
 		}
 	}
 
@@ -45,7 +45,7 @@ public interface ReceiveCommandErrorHandler {
 	/// <param name="e">exception thrown</param>
 	void HandleBatchRefUpdateException(List<ReceiveCommand> cmds, System.IO.IOException e) {
 		foreach (ReceiveCommand cmd in cmds) {
-			if (cmd.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
+			if (cmd.GetResult() == ReceiveCommand.Result.NotAttempted) {
 				cmd.Reject(e);
 			}
 		}

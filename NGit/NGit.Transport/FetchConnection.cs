@@ -124,8 +124,8 @@ public interface FetchConnection : Connection {
 	/// <remarks>
 	/// <para>
 	/// Some Git aware transports are able to implicitly grab an annotated tag if
-	/// <see cref="TagOpt.AUTO_FOLLOW"/> or
-	/// <see cref="TagOpt.FETCH_TAGS"/> was selected and the
+	/// <see cref="TagOpt.AutoFollow"/> or
+	/// <see cref="TagOpt.FetchTags"/> was selected and the
 	/// object the tag peels to (references) was transferred as part of the last
 	/// <see cref="FetchConnection.Fetch"/> call. If it is possible
 	/// for such tags to have been included in the transfer this method returns

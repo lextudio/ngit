@@ -70,7 +70,7 @@ public class BlobBasedConfig : Config {
 	}
 
 	private static byte[] Read(ObjectReader or, AnyObjectId blobId) {
-		ObjectLoader loader = or.Open(blobId, Constants.OBJ_BLOB);
+		ObjectLoader loader = or.Open(blobId, Constants.ObjBlob);
 		return loader.GetCachedBytes(Integer.MAX_VALUE);
 	}
 

@@ -25,7 +25,7 @@ public class Lfs {
 	/// <summary>Constructor for Lfs.</summary>
 	/// <param name="db">the associated repo</param>
 	public Lfs(Repository db) {
-		this.root = db.Directory.ToPath().Resolve(global::NGit.Lfs.Lib.Constants.LFS);
+		this.root = db.Directory.ToPath().Resolve(global::NGit.Lfs.Lib.Constants.Lfs);
 	}
 
 	/// <summary>Get the LFS root directory</summary>
@@ -55,7 +55,7 @@ public class Lfs {
 	public virtual Path LfsObjDir {
 		get {
 			if (objDir == null) {
-				objDir = root.Resolve(Constants.OBJECTS);
+				objDir = root.Resolve(Constants.Objects);
 			}
 			return objDir;
 		}

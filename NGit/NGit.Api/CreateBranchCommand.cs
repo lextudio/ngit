@@ -34,7 +34,7 @@ public class CreateBranchCommand : GitCommand<Ref> {
 
 	private CreateBranchCommand.SetupUpstreamMode upstreamMode;
 
-	private string startPoint = Constants.HEAD;
+	private string startPoint = Constants.Head;
 
 	private RevCommit startCommit;
 
@@ -44,15 +44,15 @@ public class CreateBranchCommand : GitCommand<Ref> {
 	/// </summary>
 	public class SetupUpstreamMode : Sharpen.Enum {
 		/// <summary>Corresponds to the --track option</summary>
-		public static readonly SetupUpstreamMode TRACK = (SetupUpstreamMode)new SetupUpstreamMode().Init("TRACK", 0);
+		[Sharpen.JavaName("TRACK")] public static readonly SetupUpstreamMode Track = (SetupUpstreamMode)new SetupUpstreamMode().Init("TRACK", 0);
 
 		/// <summary>Corresponds to the --no-track option</summary>
-		public static readonly SetupUpstreamMode NOTRACK = (SetupUpstreamMode)new SetupUpstreamMode().Init("NOTRACK", 1);
+		[Sharpen.JavaName("NOTRACK")] public static readonly SetupUpstreamMode Notrack = (SetupUpstreamMode)new SetupUpstreamMode().Init("NOTRACK", 1);
 
 		/// <summary>Corresponds to the --set-upstream option</summary>
-		public static readonly SetupUpstreamMode SET_UPSTREAM = (SetupUpstreamMode)new SetupUpstreamMode().Init("SET_UPSTREAM", 2);
+		[Sharpen.JavaName("SET_UPSTREAM")] public static readonly SetupUpstreamMode SetUpstream = (SetupUpstreamMode)new SetupUpstreamMode().Init("SET_UPSTREAM", 2);
 
-		private static readonly SetupUpstreamMode[] values_ = { TRACK, NOTRACK, SET_UPSTREAM };
+		private static readonly SetupUpstreamMode[] values_ = { Track, Notrack, SetUpstream };
 
 		public static SetupUpstreamMode[] Values() {
 			return (SetupUpstreamMode[])values_.Clone();
@@ -74,7 +74,7 @@ public class CreateBranchCommand : GitCommand<Ref> {
 		try {
 			using (RevWalk revWalk = new RevWalk(repo))
 			{
-				bool exists = repo.FindRef(Constants.R_HEADS + name) != null;
+				bool exists = repo.FindRef(Constants.RHeads + name) != null;
 				if (!force && exists) {
 					throw new RefAlreadyExistsException(MessageFormat.Format(JGitText.Get().refAlreadyExists1, name));
 				}
@@ -108,7 +108,7 @@ public class CreateBranchCommand : GitCommand<Ref> {
 					}
 					//$NON-NLS-1$
 				}
-				else if (startPointFullName.StartsWithOrdinal(Constants.R_HEADS) || startPointFullName.StartsWithOrdinal(Constants.R_REMOTES)) {
+				else if (startPointFullName.StartsWithOrdinal(Constants.RHeads) || startPointFullName.StartsWithOrdinal(Constants.RRemotes)) {
 					baseBranch = startPointFullName;
 					if (exists) {
 						refLogMessage = "branch: Reset start-point to branch " + startPointFullName;
@@ -127,7 +127,7 @@ public class CreateBranchCommand : GitCommand<Ref> {
 						refLogMessage = "branch: Created from tag " + startPointFullName;
 					}
 				}
-				RefUpdate updateRef = repo.UpdateRef(Constants.R_HEADS + name);
+				RefUpdate updateRef = repo.UpdateRef(Constants.RHeads + name);
 				updateRef.SetNewObjectId(startAt);
 				updateRef.SetRefLogMessage(refLogMessage, false);
 				RefUpdate.Result updateResult;
@@ -165,15 +165,15 @@ public class CreateBranchCommand : GitCommand<Ref> {
 				// if we need to configure upstream configuration: first check
 				// whether the setting was done explicitly
 				bool doConfigure;
-				if (upstreamMode == CreateBranchCommand.SetupUpstreamMode.SET_UPSTREAM || upstreamMode == CreateBranchCommand.SetupUpstreamMode.TRACK) {
+				if (upstreamMode == CreateBranchCommand.SetupUpstreamMode.SetUpstream || upstreamMode == CreateBranchCommand.SetupUpstreamMode.Track) {
 					doConfigure = true;
 				}
-				else if (upstreamMode == CreateBranchCommand.SetupUpstreamMode.NOTRACK) {
+				else if (upstreamMode == CreateBranchCommand.SetupUpstreamMode.Notrack) {
 					doConfigure = false;
 				}
 				else {
 					// if there was no explicit setting, check the configuration
-					string autosetupflag = repo.GetConfig().GetString(ConfigConstants.CONFIG_BRANCH_SECTION, null, ConfigConstants.CONFIG_KEY_AUTOSETUPMERGE);
+					string autosetupflag = repo.GetConfig().GetString(ConfigConstants.ConfigBranchSection, null, ConfigConstants.ConfigKeyAutosetupmerge);
 					if ("false".Equals(autosetupflag)) {
 						//$NON-NLS-1$
 						doConfigure = false;
@@ -185,7 +185,7 @@ public class CreateBranchCommand : GitCommand<Ref> {
 					else {
 						// in this case, the default is to configure
 						// only in case the base branch was a remote branch
-						doConfigure = baseBranch.StartsWithOrdinal(Constants.R_REMOTES);
+						doConfigure = baseBranch.StartsWithOrdinal(Constants.RRemotes);
 					}
 				}
 				if (doConfigure) {
@@ -193,14 +193,14 @@ public class CreateBranchCommand : GitCommand<Ref> {
 					string remoteName = repo.GetRemoteName(baseBranch);
 					if (remoteName != null) {
 						string branchName = repo.ShortenRemoteBranchName(baseBranch);
-						config.SetString(ConfigConstants.CONFIG_BRANCH_SECTION, name, ConfigConstants.CONFIG_KEY_REMOTE, remoteName);
-						config.SetString(ConfigConstants.CONFIG_BRANCH_SECTION, name, ConfigConstants.CONFIG_KEY_MERGE, Constants.R_HEADS + branchName);
+						config.SetString(ConfigConstants.ConfigBranchSection, name, ConfigConstants.ConfigKeyRemote, remoteName);
+						config.SetString(ConfigConstants.ConfigBranchSection, name, ConfigConstants.ConfigKeyMerge, Constants.RHeads + branchName);
 					}
 					else {
 						// set "." as remote
-						config.SetString(ConfigConstants.CONFIG_BRANCH_SECTION, name, ConfigConstants.CONFIG_KEY_REMOTE, ".");
+						config.SetString(ConfigConstants.ConfigBranchSection, name, ConfigConstants.ConfigKeyRemote, ".");
 						//$NON-NLS-1$
-						config.SetString(ConfigConstants.CONFIG_BRANCH_SECTION, name, ConfigConstants.CONFIG_KEY_MERGE, baseBranch);
+						config.SetString(ConfigConstants.ConfigBranchSection, name, ConfigConstants.ConfigKeyMerge, baseBranch);
 					}
 					config.Save();
 				}
@@ -224,10 +224,10 @@ public class CreateBranchCommand : GitCommand<Ref> {
 		return result;
 	}
 
-	private string StartPointOrHead => startPoint != null ? startPoint : Constants.HEAD;
+	private string StartPointOrHead => startPoint != null ? startPoint : Constants.Head;
 
 	private void ProcessOptions() {
-		if (name == null || !global::NGit.Repository.IsValidRefName(Constants.R_HEADS + name) || !IsValidBranchName(name)) {
+		if (name == null || !global::NGit.Repository.IsValidRefName(Constants.RHeads + name) || !IsValidBranchName(name)) {
 			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().branchNameInvalid, name == null ? "<null>" : name));
 		}
 		//$NON-NLS-1$
@@ -237,7 +237,7 @@ public class CreateBranchCommand : GitCommand<Ref> {
 	/// <param name="branchName">branch name to check</param>
 	/// <returns><c>true</c> if the branch name is valid</returns>
 	public static bool IsValidBranchName(string branchName) {
-		if (Constants.HEAD.Equals(branchName)) {
+		if (Constants.Head.Equals(branchName)) {
 			return false;
 		}
 		return !branchName.StartsWithOrdinal("-");

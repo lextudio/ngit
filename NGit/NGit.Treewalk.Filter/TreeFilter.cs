@@ -41,7 +41,7 @@ using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 /// <para>
 /// Difference filters:
 /// </para><list type="bullet">
-/// <item><description>Only select differences: <see cref="TreeFilter.ANY_DIFF"/>.</description></item>
+/// <item><description>Only select differences: <see cref="TreeFilter.AnyDiff"/>.</description></item>
 /// </list>
 ///
 /// <para>
@@ -54,7 +54,7 @@ using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 /// </remarks>
 public abstract class TreeFilter {
 	/// <summary>Selects all tree entries.</summary>
-	public static readonly TreeFilter ALL = new TreeFilter.AllFilter();
+	[Sharpen.JavaName("ALL")] public static readonly TreeFilter All = new TreeFilter.AllFilter();
 
 	internal sealed class AllFilter : TreeFilter {
 		public override bool Include(TreeWalk walker) {
@@ -84,14 +84,14 @@ public abstract class TreeFilter {
 	/// entered into.
 	/// </para><para>
 	/// If this filter is applied to a walker with only one tree it behaves like
-	/// <see cref="TreeFilter.ALL"/>, or as though the walker was matching a virtual empty tree
+	/// <see cref="TreeFilter.All"/>, or as though the walker was matching a virtual empty tree
 	/// against the single tree it was actually given. Applications may wish to
 	/// treat such a difference as "all names added".
 	/// </para><para>
 	/// When comparing <see cref="WorkingTreeIterator"/> and <see cref="DirCacheIterator"/>
 	/// applications should use <see cref="IndexDiffFilter"/>.</para>
 	/// </remarks>
-	public static readonly TreeFilter ANY_DIFF = new TreeFilter.AnyDiffFilter();
+	[Sharpen.JavaName("ANY_DIFF")] public static readonly TreeFilter AnyDiff = new TreeFilter.AnyDiffFilter();
 
 	internal sealed class AnyDiffFilter : TreeFilter {
 		internal const int baseTree = 0;

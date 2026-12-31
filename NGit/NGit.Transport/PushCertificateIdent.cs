@@ -90,9 +90,9 @@ public class PushCertificateIdent {
 		return new PushCertificateIdent(str, id, Instant.OfEpochSecond(when), AsZoneId(hhmm));
 	}
 
-	private static readonly DateTimeFormatter OFFSET_FORMATTER = DateTimeFormatter.OfPattern("Z", Locale.US);
+	[Sharpen.JavaName("OFFSET_FORMATTER")] private static readonly DateTimeFormatter OffsetFormatter = DateTimeFormatter.OfPattern("Z", Locale.US);
 
-	private static readonly DateTimeFormatter TO_STRING_FORMATTER = DateTimeFormatter.OfPattern("EEE MMM d HH:mm:ss yyyy Z").WithLocale(Locale.US);
+	[Sharpen.JavaName("TO_STRING_FORMATTER")] private static readonly DateTimeFormatter ToStringFormatter = DateTimeFormatter.OfPattern("EEE MMM d HH:mm:ss yyyy Z").WithLocale(Locale.US);
 
 	private readonly string raw;
 
@@ -121,7 +121,7 @@ public class PushCertificateIdent {
 		this.userId = userId;
 		this.when = when;
 		this.tzOffset = tzOffset;
-		StringBuilder sb = (new StringBuilder(userId)).Append(' ').Append(when.GetEpochSecond()).Append(' ').Append(OFFSET_FORMATTER.Format(tzOffset.GetRules().GetOffset(when)));
+		StringBuilder sb = (new StringBuilder(userId)).Append(' ').Append(when.GetEpochSecond()).Append(' ').Append(OffsetFormatter.Format(tzOffset.GetRules().GetOffset(when)));
 		raw = sb.ToString();
 	}
 
@@ -237,7 +237,7 @@ public class PushCertificateIdent {
 		sb.Append("[");
 		sb.Append("raw=\"").Append(raw).Append("\", ");
 		sb.Append("userId=\"").Append(userId).Append("\", ");
-		sb.Append(TO_STRING_FORMATTER.WithZone(ZoneId).Format(when));
+		sb.Append(ToStringFormatter.WithZone(ZoneId).Format(when));
 		sb.Append("]");
 		return sb.ToString();
 	}

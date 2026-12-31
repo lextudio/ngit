@@ -23,7 +23,7 @@ public class TagOpt : Sharpen.Enum {
 	/// prove that we already have (or will have when the fetch completes) the
 	/// object the annotated tag peels (dereferences) to.
 	/// </remarks>
-	public static readonly TagOpt AUTO_FOLLOW = (TagOpt)new TagOpt("").Init("AUTO_FOLLOW", 0);
+	[Sharpen.JavaName("AUTO_FOLLOW")] public static readonly TagOpt AutoFollow = (TagOpt)new TagOpt("").Init("AUTO_FOLLOW", 0);
 
 	//$NON-NLS-1$
 	/// <summary>Never fetch tags, even if we have the thing it points at.</summary>
@@ -33,18 +33,18 @@ public class TagOpt : Sharpen.Enum {
 	/// publishes annotated tags, but you are not interested in the tags and only
 	/// want their branches.
 	/// </remarks>
-	public static readonly TagOpt NO_TAGS = (TagOpt)new TagOpt("--no-tags").Init("NO_TAGS", 1);
+	[Sharpen.JavaName("NO_TAGS")] public static readonly TagOpt NoTags = (TagOpt)new TagOpt("--no-tags").Init("NO_TAGS", 1);
 
 	//$NON-NLS-1$
 	/// <summary>Always fetch tags, even if we do not have the thing it points at.</summary>
 	/// <remarks>
-	/// Unlike <see cref="TagOpt.AUTO_FOLLOW"/> the tag is always obtained. This may cause
+	/// Unlike <see cref="TagOpt.AutoFollow"/> the tag is always obtained. This may cause
 	/// hundreds of megabytes of objects to be fetched if the receiving
 	/// repository does not yet have the necessary dependencies.
 	/// </remarks>
-	public static readonly TagOpt FETCH_TAGS = (TagOpt)new TagOpt("--tags").Init("FETCH_TAGS", 2);
+	[Sharpen.JavaName("FETCH_TAGS")] public static readonly TagOpt FetchTags = (TagOpt)new TagOpt("--tags").Init("FETCH_TAGS", 2);
 
-	private static readonly TagOpt[] values_ = { AUTO_FOLLOW, NO_TAGS, FETCH_TAGS };
+	private static readonly TagOpt[] values_ = { AutoFollow, NoTags, FetchTags };
 
 	public static TagOpt[] Values() {
 		return (TagOpt[])values_.Clone();
@@ -72,7 +72,7 @@ public class TagOpt : Sharpen.Enum {
 	/// <returns>the option that matches the passed parameter.</returns>
 	public static TagOpt FromOption(string o) {
 		if (o == null || o.Length == 0) {
-			return AUTO_FOLLOW;
+			return AutoFollow;
 		}
 		foreach (TagOpt tagopt in Values()) {
 			if (tagopt.Option().Equals(o)) {

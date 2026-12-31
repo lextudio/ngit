@@ -20,9 +20,9 @@ using ServiceNotEnabledException = NGit.Transport.Resolver.ServiceNotEnabledExce
 /// <summary>Basic daemon for the anonymous <c>git://</c> transport protocol.</summary>
 public class Daemon {
 	/// <summary>9418: IANA assigned port number for Git.</summary>
-	public const int DEFAULT_PORT = 9418;
+	[Sharpen.JavaName("DEFAULT_PORT")] public const int DefaultPort = 9418;
 
-	private const int BACKLOG = 5;
+	[Sharpen.JavaName("BACKLOG")] private const int Backlog = 5;
 
 	private InetSocketAddress myAddress;
 
@@ -236,10 +236,10 @@ public class Daemon {
 			ServerSocket socket = new ServerSocket();
 			socket.SetReuseAddress(true);
 			if (myAddress != null) {
-				socket.Bind(myAddress, BACKLOG);
+				socket.Bind(myAddress, Backlog);
 			}
 			else {
-				socket.Bind(new InetSocketAddress((InetAddress)(null), 0), BACKLOG);
+				socket.Bind(new InetSocketAddress((InetAddress)(null), 0), Backlog);
 			}
 			myAddress = (InetSocketAddress)socket.GetLocalSocketAddress();
 			acceptThread = new Daemon.Acceptor(this, processors, "Git-Daemon-Accept", socket);

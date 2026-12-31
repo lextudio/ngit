@@ -29,7 +29,7 @@ using RevWalk = NGit.Revwalk.RevWalk;
 /// <see cref="RevWalk.ParseCommit"/>.
 /// </summary>
 public class CommitBuilder : ObjectBuilder {
-	private static readonly ObjectId[] EMPTY_OBJECTID_LIST = new ObjectId[0];
+	[Sharpen.JavaName("EMPTY_OBJECTID_LIST")] private static readonly ObjectId[] EmptyObjectidList = new ObjectId[0];
 
 	private static readonly byte[] htree = Constants.EncodeASCII("tree");
 
@@ -54,7 +54,7 @@ public class CommitBuilder : ObjectBuilder {
 
 	/// <summary>Initialize an empty commit.</summary>
 	public CommitBuilder() {
-		parentIds = EMPTY_OBJECTID_LIST;
+		parentIds = EmptyObjectidList;
 	}
 
 	/// <summary>Get id of the root tree listing this commit's snapshot.</summary>

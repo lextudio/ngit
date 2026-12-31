@@ -33,17 +33,17 @@ using Repository = NGit.Repository;
 /// </summary>
 public class SmudgeFilter : FilterCommand {
 	/// <summary>Max number of bytes to copy in a single <see cref="SmudgeFilter.Run"/> call.</summary>
-	private const int MAX_COPY_BYTES = 1024 * 1024 * 256;
+	[Sharpen.JavaName("MAX_COPY_BYTES")] private const int MaxCopyBytes = 1024 * 1024 * 256;
 
 	/// <summary>
 	/// The factory is responsible for creating instances of
 	/// <see cref="SmudgeFilter"/>
 	/// </summary>
-	public static readonly FilterCommandFactory FACTORY = new FilterCommandFactoryLambda((a0_, a1_, a2_) => new SmudgeFilter(a0_, a1_, a2_));
+	[Sharpen.JavaName("FACTORY")] public static readonly FilterCommandFactory Factory = new FilterCommandFactoryLambda((a0_, a1_, a2_) => new SmudgeFilter(a0_, a1_, a2_));
 
 	/// <summary>Register this filter in JGit</summary>
 	internal static void Register() {
-		FilterCommandRegistry.Register(Constants.BUILTIN_FILTER_PREFIX + global::NGit.Lfs.Lib.Constants.ATTR_FILTER_DRIVER_PREFIX + Constants.ATTR_FILTER_TYPE_SMUDGE, FACTORY);
+		FilterCommandRegistry.Register(Constants.BuiltinFilterPrefix + global::NGit.Lfs.Lib.Constants.AttrFilterDriverPrefix + Constants.AttrFilterTypeSmudge, Factory);
 	}
 
 	/// <summary>Constructor for SmudgeFilter.</summary>
@@ -95,11 +95,11 @@ public class SmudgeFilter : FilterCommand {
 		foreach (LfsPointer p in res) {
 			oidStr2ptr.Put(p.Oid.Name(), p);
 		}
-		HttpConnection lfsServerConn = LfsConnectionFactory.GetLfsConnection(db, HttpSupport.METHOD_POST, Protocol.OPERATION_DOWNLOAD);
+		HttpConnection lfsServerConn = LfsConnectionFactory.GetLfsConnection(db, HttpSupport.MethodPost, Protocol.OperationDownload);
 		Gson gson = Protocol.Gson();
-		lfsServerConn.OutputStream.Write(gson.ToJson(LfsConnectionFactory.ToRequest(Protocol.OPERATION_DOWNLOAD, res)).GetBytes(StandardCharsets.UTF_8));
+		lfsServerConn.OutputStream.Write(gson.ToJson(LfsConnectionFactory.ToRequest(Protocol.OperationDownload, res)).GetBytes(StandardCharsets.UTF_8));
 		int responseCode = lfsServerConn.ResponseCode;
-		if (!(responseCode == HttpConnection.HTTP_OK || responseCode == HttpConnection.HTTP_NOT_AUTHORITATIVE)) {
+		if (!(responseCode == HttpConnection.HttpOk || responseCode == HttpConnection.HttpNotAuthoritative)) {
 			throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, lfsServerConn.URL, Integer.ValueOf(responseCode)));
 		}
 		using (JsonReader reader = new JsonReader(new InputStreamReader(lfsServerConn.InputStream, StandardCharsets.UTF_8)))
@@ -120,13 +120,13 @@ public class SmudgeFilter : FilterCommand {
 				if (ptr.Size != o.size) {
 					throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().inconsistentContentLength, lfsServerConn.URL, Long.ValueOf(ptr.Size), Long.ValueOf(o.size)));
 				}
-				Protocol.Action downloadAction = o.actions.Get(Protocol.OPERATION_DOWNLOAD);
+				Protocol.Action downloadAction = o.actions.Get(Protocol.OperationDownload);
 				if (downloadAction == null || downloadAction.href == null) {
 					continue;
 				}
-				HttpConnection contentServerConn = LfsConnectionFactory.GetLfsContentConnection(db, downloadAction, HttpSupport.METHOD_GET);
+				HttpConnection contentServerConn = LfsConnectionFactory.GetLfsContentConnection(db, downloadAction, HttpSupport.MethodGet);
 				responseCode = contentServerConn.ResponseCode;
-				if (responseCode != HttpConnection.HTTP_OK) {
+				if (responseCode != HttpConnection.HttpOk) {
 					throw new System.IO.IOException(MessageFormat.Format(LfsText.Get().serverFailure, contentServerConn.URL, Integer.ValueOf(responseCode)));
 				}
 				Path path = lfs.GetMediaFile(ptr.Oid);
@@ -160,7 +160,7 @@ public class SmudgeFilter : FilterCommand {
 					// otherwise we could only support files up to 2GB (int
 					// return type) properly. we will be called again as long as
 					// we don't return -1 here.
-					if (totalRead >= MAX_COPY_BYTES) {
+					if (totalRead >= MaxCopyBytes) {
 						// leave streams open - we need them in the next call.
 						return totalRead;
 					}

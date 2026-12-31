@@ -31,7 +31,7 @@ using Paths = NGit.Util.Paths;
 /// than <see cref="DirCacheBuilder"/>.
 /// </remarks>
 public class DirCacheEditor : BaseDirCacheEditor {
-	private static readonly Comparator<DirCacheEditor.PathEdit> EDIT_CMP = new ComparatorLambda<DirCacheEditor.PathEdit>((o1, o2) => {
+	[Sharpen.JavaName("EDIT_CMP")] private static readonly Comparator<DirCacheEditor.PathEdit> EditCmp = new ComparatorLambda<DirCacheEditor.PathEdit>((o1, o2) => {
 		byte[] a = o1.path;
 		byte[] b = o2.path;
 		return global::NGit.Dircache.DirCache.Cmp(a, a.Length, b, b.Length);
@@ -80,7 +80,7 @@ public class DirCacheEditor : BaseDirCacheEditor {
 	}
 
 	private void ApplyEdits() {
-		Collections.Sort<DirCacheEditor.PathEdit>(edits, EDIT_CMP);
+		Collections.Sort<DirCacheEditor.PathEdit>(edits, EditCmp);
 		editIdx = 0;
 		int maxIdx = cache.EntryCount;
 		int lastIdx = 0;
@@ -123,7 +123,7 @@ public class DirCacheEditor : BaseDirCacheEditor {
 					for (int i = eIdx; i < lastIdx; i++) {
 						DirCacheEntry ent = cache.GetEntry(i);
 						e.Apply(ent);
-						if (ent.Stage == DirCacheEntry.STAGE_0) {
+						if (ent.Stage == DirCacheEntry.Stage0) {
 							FastAdd(ent);
 							n = 0;
 							break;
@@ -176,7 +176,7 @@ public class DirCacheEditor : BaseDirCacheEditor {
 			return maxEnt;
 		}
 		DirCacheEntry next = cache.GetEntry(eIdx);
-		if (Paths.Compare(next.path, 0, next.path.Length, 0, entPath, 0, entLen, FileMode.TYPE_TREE) < 0) {
+		if (Paths.Compare(next.path, 0, next.path.Length, 0, entPath, 0, entLen, FileMode.TypeTree) < 0) {
 			// Next DirCacheEntry sorts before new entry as tree. Defer a
 			// DeleteTree command to delete any entries if they exist. This
 			// case only happens for A, A.c, A/c type of conflicts (rare).
@@ -214,7 +214,7 @@ public class DirCacheEditor : BaseDirCacheEditor {
 
 	private void InsertEdit(DirCacheEditor.DeleteTree d) {
 		for (int i = editIdx; i < edits.Size(); i++) {
-			int cmp = EDIT_CMP.Compare(d, edits.Get(i));
+			int cmp = EditCmp.Compare(d, edits.Get(i));
 			if (cmp < 0) {
 				edits.Add(i, d);
 				return;

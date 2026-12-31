@@ -71,7 +71,7 @@ public class DirCacheBuildIterator : DirCacheIterator {
 
 	public override AbstractTreeIterator CreateSubtreeIterator(ObjectReader reader) {
 		if (currentSubtree == null) {
-			throw new IncorrectObjectTypeException(GetEntryObjectId(), Constants.TYPE_TREE);
+			throw new IncorrectObjectTypeException(GetEntryObjectId(), Constants.TypeTree);
 		}
 		return new DirCacheBuildIterator(this, currentSubtree);
 	}

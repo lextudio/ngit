@@ -36,13 +36,13 @@ public class LfsBlobLoader : ObjectLoader {
 		this.attributes = Files.ReadAttributes<BasicFileAttributes>(mediaFile, typeof(BasicFileAttributes));
 	}
 
-	public override int Type => Constants.OBJ_BLOB;
+	public override int Type => Constants.ObjBlob;
 
 	public override long Size => attributes.Size();
 
 	public override byte[] CachedBytes {
 		get {
-			if (Size > PackConfig.DEFAULT_BIG_FILE_THRESHOLD) {
+			if (Size > PackConfig.DefaultBigFileThreshold) {
 				throw new LargeObjectException();
 			}
 			if (cached == null) {

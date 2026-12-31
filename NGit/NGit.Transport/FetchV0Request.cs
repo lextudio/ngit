@@ -28,7 +28,7 @@ internal sealed class FetchV0Request : FetchRequest {
 
 		internal readonly Set<ObjectId> clientShallowCommits = new HashSet<ObjectId>();
 
-		internal global::NGit.Transport.FilterSpec filterSpec = global::NGit.Transport.FilterSpec.NO_FILTER;
+		internal global::NGit.Transport.FilterSpec filterSpec = global::NGit.Transport.FilterSpec.NoFilter;
 
 		internal readonly Set<string> clientCaps = new HashSet<string>();
 

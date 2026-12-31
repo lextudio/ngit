@@ -39,11 +39,11 @@ using SystemReader = NGit.Util.SystemReader;
 /// pack index bitmaps.
 /// </summary>
 internal class PackWriterBitmapPreparer {
-	private const int DAY_IN_SECONDS = 24 * 60 * 60;
+	[Sharpen.JavaName("DAY_IN_SECONDS")] private const int DayInSeconds = 24 * 60 * 60;
 
-	private const int DISTANCE_THRESHOLD = 2000;
+	[Sharpen.JavaName("DISTANCE_THRESHOLD")] private const int DistanceThreshold = 2000;
 
-	private static readonly Comparator<RevCommit> ORDER_BY_REVERSE_TIMESTAMP = new ComparatorLambda<RevCommit>((a, b) => Integer.Signum(b.CommitTime - a.CommitTime));
+	[Sharpen.JavaName("ORDER_BY_REVERSE_TIMESTAMP")] private static readonly Comparator<RevCommit> OrderByReverseTimestamp = new ComparatorLambda<RevCommit>((a, b) => Integer.Signum(b.CommitTime - a.CommitTime));
 
 	private readonly ObjectReader reader;
 
@@ -88,7 +88,7 @@ internal class PackWriterBitmapPreparer {
 		this.excessiveBranchCount = config.BitmapExcessiveBranchCount;
 		this.excessiveBranchTipCount = JavaMath.Max(excessiveBranchCount, config.BitmapExcessiveBranchTipCount);
 		Instant now = SystemReader.GetInstance().Now();
-		long ageInSeconds = (long)config.BitmapInactiveBranchAgeInDays * DAY_IN_SECONDS;
+		long ageInSeconds = (long)config.BitmapInactiveBranchAgeInDays * DayInSeconds;
 		this.inactiveBranchTimestamp = now.GetEpochSecond() - ageInSeconds;
 	}
 
@@ -111,7 +111,7 @@ internal class PackWriterBitmapPreparer {
 		using (RevWalk rw = new RevWalk(reader))
 		using (RevWalk rw2 = new RevWalk(reader))
 		{
-			pm.BeginTask(JGitText.Get().selectingCommits, ProgressMonitor.UNKNOWN);
+			pm.BeginTask(JGitText.Get().selectingCommits, ProgressMonitor.Unknown);
 			rw.RetainBody = false;
 			PackWriterBitmapPreparer.CommitSelectionHelper selectionHelper = CaptureOldAndNewCommits(rw, expectedCommitCount, excludeFromBitmapSelection);
 			pm.EndTask();
@@ -147,7 +147,7 @@ internal class PackWriterBitmapPreparer {
 				rw2.MarkStart((RevCommit)rw2.Peel(rw2.ParseAny(rc)));
 				RevCommit rc2;
 				while ((rc2 = rw2.Next()) != null) {
-					tipBitmap.AddObject(rc2, Constants.OBJ_COMMIT);
+					tipBitmap.AddObject(rc2, Constants.ObjCommit);
 				}
 				int cardinality = tipBitmap.Cardinality();
 				seen.Or(tipBitmap);
@@ -171,7 +171,7 @@ internal class PackWriterBitmapPreparer {
 				// for more distant commits.
 				int index = -1;
 				int nextIn = NextSpan(cardinality);
-				int nextFlg = nextIn == distantCommitSpan ? PackBitmapIndex.FLAG_REUSE : 0;
+				int nextFlg = nextIn == distantCommitSpan ? PackBitmapIndex.FlagReuse : 0;
 				// For the current branch, iterate through all commits from
 				// oldest to newest.
 				foreach (RevCommit c in selectionHelper) {
@@ -212,7 +212,7 @@ internal class PackWriterBitmapPreparer {
 					int flags = nextFlg;
 					int currDist = distanceFromTip;
 					nextIn = NextSpan(distanceFromTip);
-					nextFlg = nextIn == distantCommitSpan ? PackBitmapIndex.FLAG_REUSE : 0;
+					nextFlg = nextIn == distantCommitSpan ? PackBitmapIndex.FlagReuse : 0;
 					// Create the commit bitmap for the current commit
 					BitmapIndex.BitmapBuilder bitmap = commitBitmapIndex.NewBitmapBuilder();
 					rw.Reset();
@@ -242,7 +242,7 @@ internal class PackWriterBitmapPreparer {
 					// PackBitmapIndexBuilder when it's an old enough
 					// commit,i.e. distance from tip should be greater than
 					// DISTANCE_THRESHOLD, to save memory.
-					BitmapCommit bc = BitmapCommit.NewBuilder(c).SetFlags(flags).SetAddToIndex(currDist >= DISTANCE_THRESHOLD).SetReuseWalker(!longestAncestorChain.IsEmpty()).Build();
+					BitmapCommit bc = BitmapCommit.NewBuilder(c).SetFlags(flags).SetAddToIndex(currDist >= DistanceThreshold).SetReuseWalker(!longestAncestorChain.IsEmpty()).Build();
 					longestAncestorChain.Add(bc);
 					writeBitmaps.AddBitmap(c, bitmap, 0);
 				}
@@ -286,7 +286,7 @@ internal class PackWriterBitmapPreparer {
 				return true;
 			}
 			foreach (RevCommit p in c.Parents) {
-				p.Add(RevFlag.SEEN);
+				p.Add(RevFlag.Seen);
 			}
 			return false;
 		}
@@ -324,7 +324,7 @@ internal class PackWriterBitmapPreparer {
 		List<BitmapCommit> reuseCommits = new ArrayList<BitmapCommit>();
 		foreach (PackBitmapIndexRemapper.Entry entry in bitmapRemapper) {
 			// More recent commits did not have the reuse flag set, so skip them
-			if ((entry.Flags & PackBitmapIndex.FLAG_REUSE) != PackBitmapIndex.FLAG_REUSE) {
+			if ((entry.Flags & PackBitmapIndex.FlagReuse) != PackBitmapIndex.FlagReuse) {
 				continue;
 			}
 			RevObject ro = rw.Peel(rw.ParseAny(entry));
@@ -334,7 +334,7 @@ internal class PackWriterBitmapPreparer {
 			RevCommit rc = (RevCommit)ro;
 			reuseCommits.Add(new BitmapCommit(rc, false, entry.Flags));
 			if (!reuse.Contains(rc)) {
-				EWAHCompressedBitmap bitmap = bitmapRemapper.OfObjectType(bitmapRemapper.GetBitmap(rc), Constants.OBJ_COMMIT);
+				EWAHCompressedBitmap bitmap = bitmapRemapper.OfObjectType(bitmapRemapper.GetBitmap(rc), Constants.ObjCommit);
 				reuse.Or(new BitmapIndexImpl.CompressedBitmap(bitmap, commitBitmapIndex));
 			}
 		}
@@ -366,7 +366,7 @@ internal class PackWriterBitmapPreparer {
 			pm.Update(1);
 		}
 		// Sort the new wants by reverse commit time.
-		Collections.Sort<RevCommit>(newWantsByNewest, ORDER_BY_REVERSE_TIMESTAMP);
+		Collections.Sort<RevCommit>(newWantsByNewest, OrderByReverseTimestamp);
 		return new PackWriterBitmapPreparer.CommitSelectionHelper(Collections.SetOf<ObjectId>(newWants), commits, pos, newWantsByNewest, reuse, reuseCommits);
 	}
 

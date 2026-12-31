@@ -94,7 +94,7 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 	}
 
 	private static bool IsTOC(byte[] h) {
-		byte[] toc = BasePackIndexWriter.TOC;
+		byte[] toc = BasePackIndexWriter.Toc;
 		for (int i = 0; i < toc.Length; i++) {
 			if (h[i] != toc[i]) {
 				return false;
@@ -244,7 +244,7 @@ public interface PackIndex : Iterable<PackIndex.MutableEntry>, ObjectIdSet {
 	/// <summary>Estimate the size of the in-memory representation of this index.</summary>
 	/// <returns>estimated size of this pack index in memory, in bytes</returns>
 	long GetMemorySize() {
-		return (Constants.OBJECT_ID_LENGTH + 8L) * GetObjectCount() + 8L * Offset64Count;
+		return (Constants.ObjectIdLength + 8L) * GetObjectCount() + 8L * Offset64Count;
 	}
 
 	/// <summary>

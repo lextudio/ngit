@@ -73,16 +73,16 @@ public class StashDropCommand : GitCommand<ObjectId> {
 	private global::NGit.Ref Ref {
 		get {
 			try {
-				return repo.ExactRef(Constants.R_STASH);
+				return repo.ExactRef(Constants.RStash);
 			}
 			catch (System.IO.IOException e) {
-				throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().cannotRead, Constants.R_STASH), e);
+				throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().cannotRead, Constants.RStash), e);
 			}
 		}
 	}
 
 	private RefUpdate CreateRefUpdate(global::NGit.Ref stashRef) {
-		RefUpdate update = repo.UpdateRef(Constants.R_STASH);
+		RefUpdate update = repo.UpdateRef(Constants.RStash);
 		update.DisableRefLog();
 		update.SetExpectedOldObjectId(stashRef.ObjectId);
 		update.IsForceUpdate = true;
@@ -92,7 +92,7 @@ public class StashDropCommand : GitCommand<ObjectId> {
 	private void DeleteRef(global::NGit.Ref stashRef) {
 		try {
 			RefUpdate.Result result = CreateRefUpdate(stashRef).Delete();
-			if (RefUpdate.Result.FORCED != result) {
+			if (RefUpdate.Result.Forced != result) {
 				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().stashDropDeleteRefFailed, result));
 			}
 		}
@@ -112,7 +112,7 @@ public class StashDropCommand : GitCommand<ObjectId> {
 			case 2 /* NO_CHANGE */:
 				return;
 			default:
-				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().updatingRefFailed, Constants.R_STASH, newId, result));
+				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().updatingRefFailed, Constants.RStash, newId, result));
 			}
 		}
 		catch (System.IO.IOException e) {
@@ -136,7 +136,7 @@ public class StashDropCommand : GitCommand<ObjectId> {
 		}
 		List<ReflogEntry> entries;
 		try {
-			ReflogReader reader = repo.RefDatabase.GetReflogReader(Constants.R_STASH);
+			ReflogReader reader = repo.RefDatabase.GetReflogReader(Constants.RStash);
 			if (reader == null) {
 				throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, stashRef));
 			}
@@ -154,9 +154,9 @@ public class StashDropCommand : GitCommand<ObjectId> {
 		}
 		RefDirectory refdb = (RefDirectory)repo.RefDatabase;
 		ReflogWriter writer = new ReflogWriter(refdb, true);
-		string stashLockRef = ReflogWriter.RefLockFor(Constants.R_STASH);
+		string stashLockRef = ReflogWriter.RefLockFor(Constants.RStash);
 		File stashLockFile = refdb.LogFor(stashLockRef);
-		File stashFile = refdb.LogFor(Constants.R_STASH);
+		File stashFile = refdb.LogFor(Constants.RStash);
 		if (stashLockFile.Exists()) {
 			throw new JGitInternalException(JGitText.Get().stashDropFailed, new LockFailedException(stashFile));
 		}
@@ -180,11 +180,11 @@ public class StashDropCommand : GitCommand<ObjectId> {
 		}
 		UpdateRef(stashRef, entryId);
 		try {
-			global::NGit.Ref newStashRef = repo.ExactRef(Constants.R_STASH);
+			global::NGit.Ref newStashRef = repo.ExactRef(Constants.RStash);
 			return newStashRef != null ? newStashRef.ObjectId : null;
 		}
 		catch (System.IO.IOException e) {
-			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().cannotRead, Constants.R_STASH), e);
+			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().cannotRead, Constants.RStash), e);
 		}
 	}
 }

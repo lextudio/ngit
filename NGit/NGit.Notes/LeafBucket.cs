@@ -35,7 +35,7 @@ using TreeFormatter = NGit.TreeFormatter;
 /// A LeafBucket must be parsed from a tree object by <see cref="NoteParser"/>.
 /// </summary>
 internal class LeafBucket : InMemoryNoteBucket {
-	internal const int MAX_SIZE = 256;
+	[Sharpen.JavaName("MAX_SIZE")] internal const int MaxSize = 256;
 
 	/// <summary>All note blobs in this bucket, sorted sequentially.</summary>
 	private Note[] notes;
@@ -155,18 +155,18 @@ internal class LeafBucket : InMemoryNoteBucket {
 	}
 
 	private TreeFormatter Build() {
-		byte[] nameBuf = new byte[Constants.OBJECT_ID_STRING_LENGTH];
-		int nameLen = Constants.OBJECT_ID_STRING_LENGTH - prefixLen;
+		byte[] nameBuf = new byte[Constants.ObjectIdStringLength];
+		int nameLen = Constants.ObjectIdStringLength - prefixLen;
 		TreeFormatter fmt = new TreeFormatter(TreeSize(nameLen));
 		NonNoteEntry e = nonNotes;
 		for (int i = 0; i < cnt; i++) {
 			Note n = notes[i];
 			n.CopyTo(nameBuf, 0);
-			while (e != null && e.PathCompare(nameBuf, prefixLen, nameLen, FileMode.REGULAR_FILE) < 0) {
+			while (e != null && e.PathCompare(nameBuf, prefixLen, nameLen, FileMode.RegularFile) < 0) {
 				e.Format(fmt);
 				e = e.next;
 			}
-			fmt.Append(nameBuf, prefixLen, nameLen, FileMode.REGULAR_FILE, n.Data);
+			fmt.Append(nameBuf, prefixLen, nameLen, FileMode.RegularFile, n.Data);
 		}
 		for (; e != null; e = e.next) {
 			e.Format(fmt);
@@ -175,7 +175,7 @@ internal class LeafBucket : InMemoryNoteBucket {
 	}
 
 	private int TreeSize(int nameLen) {
-		int sz = cnt * TreeFormatter.EntrySize(FileMode.REGULAR_FILE, nameLen);
+		int sz = cnt * TreeFormatter.EntrySize(FileMode.RegularFile, nameLen);
 		for (NonNoteEntry e = nonNotes; e != null; e = e.next) {
 			sz += e.TreeEntrySize();
 		}
@@ -205,7 +205,7 @@ internal class LeafBucket : InMemoryNoteBucket {
 	}
 
 	private bool ShouldSplit() {
-		return MAX_SIZE <= cnt && prefixLen + 2 < Constants.OBJECT_ID_STRING_LENGTH;
+		return MaxSize <= cnt && prefixLen + 2 < Constants.ObjectIdStringLength;
 	}
 
 	internal virtual FanoutBucket Split() {

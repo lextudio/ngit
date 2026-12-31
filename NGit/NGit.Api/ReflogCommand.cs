@@ -20,7 +20,7 @@ using ReflogReader = NGit.ReflogReader;
 /// <summary>The reflog command</summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-reflog.html"/>
 public class ReflogCommand : GitCommand<Collection<ReflogEntry>> {
-	private string @ref = Constants.HEAD;
+	private string @ref = Constants.Head;
 
 	/// <summary>Constructor for ReflogCommand.</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>

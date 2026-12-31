@@ -19,9 +19,9 @@ using Sharpen;
 /// requiring at least 500 milliseconds between updates.
 /// </remarks>
 public class ProgressSpinner {
-	private const long MIN_REFRESH_MILLIS = 500;
+	[Sharpen.JavaName("MIN_REFRESH_MILLIS")] private const long MinRefreshMillis = 500;
 
-	private static readonly char[] STATES = new char[] { '-', '\\', '|', '/' };
+	[Sharpen.JavaName("STATES")] private static readonly char[] States = new char[] { '-', '\\', '|', '/' };
 
 	private readonly OutputStream @out;
 
@@ -64,7 +64,7 @@ public class ProgressSpinner {
 		long now = JavaSystem.CurrentTimeMillis();
 		if (now >= nextUpdateMillis) {
 			Send(now);
-			state = (state + 1) % STATES.Length;
+			state = (state + 1) % States.Length;
 		}
 	}
 
@@ -72,12 +72,12 @@ public class ProgressSpinner {
 		StringBuilder buf = new StringBuilder(msg.Length + 16);
 		buf.Append('\r').Append(msg).Append("... (");
 		//$NON-NLS-1$
-		buf.Append(STATES[state]);
+		buf.Append(States[state]);
 		buf.Append(")  ");
 		//$NON-NLS-1$
 		shown = true;
 		Write(buf.ToString());
-		nextUpdateMillis = now + MIN_REFRESH_MILLIS;
+		nextUpdateMillis = now + MinRefreshMillis;
 	}
 
 	/// <summary>Denote the current task completed.</summary>

@@ -45,19 +45,19 @@ using TransportException = NGit.Errors.TransportException;
 /// </remarks>
 public abstract class BasePackPushConnection : BasePackConnection, PushConnection {
 	/// <summary>The client expects a status report after the server processes the pack.</summary>
-	public const string CAPABILITY_REPORT_STATUS = "report-status";
+	[Sharpen.JavaName("CAPABILITY_REPORT_STATUS")] public const string CapabilityReportStatus = "report-status";
 
 	/// <summary>The server supports deleting refs.</summary>
-	public const string CAPABILITY_DELETE_REFS = "delete-refs";
+	[Sharpen.JavaName("CAPABILITY_DELETE_REFS")] public const string CapabilityDeleteRefs = "delete-refs";
 
 	/// <summary>The server supports packs with OFS deltas.</summary>
-	public const string CAPABILITY_OFS_DELTA = "ofs-delta";
+	[Sharpen.JavaName("CAPABILITY_OFS_DELTA")] public const string CapabilityOfsDelta = "ofs-delta";
 
 	/// <summary>The client supports using the 64K side-band for progress messages.</summary>
-	public const string CAPABILITY_SIDE_BAND_64K = "side-band-64k";
+	[Sharpen.JavaName("CAPABILITY_SIDE_BAND_64K")] public const string CapabilitySideBand64k = "side-band-64k";
 
 	/// <summary>The server supports the receiving of push options.</summary>
-	public const string CAPABILITY_PUSH_OPTIONS = "push-options";
+	[Sharpen.JavaName("CAPABILITY_PUSH_OPTIONS")] public const string CapabilityPushOptions = "push-options";
 
 	private readonly bool thinPack;
 
@@ -206,7 +206,7 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 		}
 		foreach (RemoteRefUpdate rru in refUpdates) {
 			if (!capableDeleteRefs && rru.IsDelete) {
-				rru.SetStatus(RemoteRefUpdate.Status.REJECTED_NODELETE);
+				rru.SetStatus(RemoteRefUpdate.Status.RejectedNodelete);
 				continue;
 			}
 			StringBuilder sb = new StringBuilder();
@@ -228,7 +228,7 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 				sb.Append(capabilities);
 			}
 			pckOut.WriteString(sb.ToString());
-			rru.SetStatus(RemoteRefUpdate.Status.AWAITING_REPORT);
+			rru.SetStatus(RemoteRefUpdate.Status.AwaitingReport);
 			if (!rru.IsDelete) {
 				writePack = true;
 			}
@@ -250,15 +250,15 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 	private string EnableCapabilities(ProgressMonitor monitor, OutputStream outputStream) {
 		StringBuilder line = new StringBuilder();
 		if (atomic) {
-			capableAtomic = WantCapability(line, GitProtocolConstants.CAPABILITY_ATOMIC);
+			capableAtomic = WantCapability(line, GitProtocolConstants.CapabilityAtomic);
 		}
-		capableReport = WantCapability(line, CAPABILITY_REPORT_STATUS);
-		capableDeleteRefs = WantCapability(line, CAPABILITY_DELETE_REFS);
-		capableOfsDelta = WantCapability(line, CAPABILITY_OFS_DELTA);
+		capableReport = WantCapability(line, CapabilityReportStatus);
+		capableDeleteRefs = WantCapability(line, CapabilityDeleteRefs);
+		capableOfsDelta = WantCapability(line, CapabilityOfsDelta);
 		if (pushOptions != null) {
-			capablePushOptions = WantCapability(line, CAPABILITY_PUSH_OPTIONS);
+			capablePushOptions = WantCapability(line, CapabilityPushOptions);
 		}
-		capableSideBand = WantCapability(line, CAPABILITY_SIDE_BAND_64K);
+		capableSideBand = WantCapability(line, CapabilitySideBand64k);
 		if (capableSideBand) {
 			@in = new SideBandInputStream(@in, monitor, MessageWriter, outputStream);
 			pckIn = new PacketLineIn(@in);
@@ -344,15 +344,15 @@ public abstract class BasePackPushConnection : BasePackConnection, PushConnectio
 				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().unexpectedRefReport, uri, refName));
 			}
 			if (ok) {
-				rru.SetStatus(RemoteRefUpdate.Status.OK);
+				rru.SetStatus(RemoteRefUpdate.Status.Ok);
 			}
 			else {
-				rru.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
+				rru.SetStatus(RemoteRefUpdate.Status.RejectedOtherReason);
 				rru.SetMessage(message);
 			}
 		}
 		foreach (RemoteRefUpdate rru in refUpdates.Values()) {
-			if (rru.GetStatus() == RemoteRefUpdate.Status.AWAITING_REPORT) {
+			if (rru.GetStatus() == RemoteRefUpdate.Status.AwaitingReport) {
 				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedReportForRefNotReceived, uri, rru.RemoteName));
 			}
 		}

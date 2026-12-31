@@ -64,15 +64,15 @@ public sealed class PackReverseIndexFactory {
 	/// <exception cref="System.IO.IOException">if reading from the input stream fails</exception>
 	internal static PackReverseIndex ReadFromFile(InputStream src, long objectCount, PackBitmapIndex.SupplierWithIOException<PackIndex> packIndexSupplier) {
 		DigestInputStream digestIn = new DigestInputStream(src, Constants.NewMessageDigest());
-		byte[] magic = new byte[PackReverseIndex.MAGIC.Length];
+		byte[] magic = new byte[PackReverseIndex.Magic.Length];
 		IO.ReadFully(digestIn, magic);
-		if (!Arrays.Equals(magic, PackReverseIndex.MAGIC)) {
-			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().expectedGot, Arrays.ToString(PackReverseIndex.MAGIC), Arrays.ToString(magic)));
+		if (!Arrays.Equals(magic, PackReverseIndex.Magic)) {
+			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().expectedGot, Arrays.ToString(PackReverseIndex.Magic), Arrays.ToString(magic)));
 		}
 		DataInput dataIn = new SimpleDataInput(digestIn);
 		int version = dataIn.ReadInt();
 		switch (version) {
-		case PackReverseIndex.VERSION_1:
+		case PackReverseIndex.Version1:
 			return new PackReverseIndexV1(digestIn, objectCount, packIndexSupplier);
 		default:
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unsupportedPackReverseIndexVersion, Strings.ValueOf(version)));

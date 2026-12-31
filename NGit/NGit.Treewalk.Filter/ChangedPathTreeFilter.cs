@@ -79,7 +79,7 @@ public class ChangedPathTreeFilter : TreeFilter {
 		}
 		// only for merge commits
 		RevCommit baseParent = c.GetParent(0);
-		if (baseParent.Has(RevFlag.UNINTERESTING)) {
+		if (baseParent.Has(RevFlag.Uninteresting)) {
 			// merge commit CPF can only redirect to the base parent
 			return true;
 		}
@@ -87,11 +87,11 @@ public class ChangedPathTreeFilter : TreeFilter {
 	}
 
 	public override bool Include(TreeWalk walker) {
-		return pathFilter.Include(walker) && TreeFilter.ANY_DIFF.Include(walker);
+		return pathFilter.Include(walker) && TreeFilter.AnyDiff.Include(walker);
 	}
 
 	public override bool ShouldBeRecursive() {
-		return pathFilter.ShouldBeRecursive() || TreeFilter.ANY_DIFF.ShouldBeRecursive();
+		return pathFilter.ShouldBeRecursive() || TreeFilter.AnyDiff.ShouldBeRecursive();
 	}
 
 	public override ChangedPathTreeFilter Clone() {
@@ -123,6 +123,6 @@ public class ChangedPathTreeFilter : TreeFilter {
 	}
 
 	public override string ToString() {
-		return "(CHANGED_PATH(" + pathFilter.ToString() + ")" + " AND " + TreeFilter.ANY_DIFF.ToString() + ")";
+		return "(CHANGED_PATH(" + pathFilter.ToString() + ")" + " AND " + TreeFilter.AnyDiff.ToString() + ")";
 	}
 }

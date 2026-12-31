@@ -36,7 +36,7 @@ public sealed class EolStreamTypeUtil {
 	/// </param>
 	/// <param name="options">
 	/// are the <see cref="Config"/> options with key
-	///            <see cref="WorkingTreeOptions.KEY"/>
+	///            <see cref="WorkingTreeOptions.Key"/>
 	/// </param>
 	/// <param name="attrs">
 	/// are the <see cref="Attributes"/> of the
@@ -104,7 +104,7 @@ public sealed class EolStreamTypeUtil {
 		case 2 /* AUTO_CRLF */:
 			return new AutoCRLFInputStream(@in, true);
 		case 3 /* AUTO_LF */:
-			EnumSet<AutoLFInputStream.StreamFlag> flags = forCheckout ? EnumSet.Of<AutoLFInputStream.StreamFlag>(AutoLFInputStream.StreamFlag.DETECT_BINARY, AutoLFInputStream.StreamFlag.FOR_CHECKOUT) : EnumSet.Of<AutoLFInputStream.StreamFlag>(AutoLFInputStream.StreamFlag.DETECT_BINARY);
+			EnumSet<AutoLFInputStream.StreamFlag> flags = forCheckout ? EnumSet.Of<AutoLFInputStream.StreamFlag>(AutoLFInputStream.StreamFlag.DetectBinary, AutoLFInputStream.StreamFlag.ForCheckout) : EnumSet.Of<AutoLFInputStream.StreamFlag>(AutoLFInputStream.StreamFlag.DetectBinary);
 			return new AutoLFInputStream(@in, flags);
 		default:
 			return @in;
@@ -140,79 +140,79 @@ public sealed class EolStreamTypeUtil {
 		if (attrs.IsUnset("text")) {
 			//$NON-NLS-1$
 			// "binary" or "-text" (which is included in the binary expansion)
-			return CoreConfig.EolStreamType.DIRECT;
+			return CoreConfig.EolStreamType.Direct;
 		}
 		// old git system
 		if (attrs.IsSet("crlf")) {
 			//$NON-NLS-1$
-			return CoreConfig.EolStreamType.TEXT_LF;
+			return CoreConfig.EolStreamType.TextLf;
 			// Same as isSet("text")
 		}
 		else if (attrs.IsUnset("crlf")) {
 			//$NON-NLS-1$
-			return CoreConfig.EolStreamType.DIRECT;
+			return CoreConfig.EolStreamType.Direct;
 			// Same as isUnset("text")
 		}
 		else if ("input".Equals(attrs.GetValue("crlf"))) {
 			//$NON-NLS-1$ //$NON-NLS-2$
-			return CoreConfig.EolStreamType.TEXT_LF;
+			return CoreConfig.EolStreamType.TextLf;
 			// Same as eol=lf
 		}
 		// new git system
 		if ("auto".Equals(attrs.GetValue("text"))) {
 			//$NON-NLS-1$ //$NON-NLS-2$
-			return CoreConfig.EolStreamType.AUTO_LF;
+			return CoreConfig.EolStreamType.AutoLf;
 		}
 		string eol = attrs.GetValue("eol");
 		//$NON-NLS-1$
 		if (eol != null) {
 			// check-in is always normalized to LF
-			return CoreConfig.EolStreamType.TEXT_LF;
+			return CoreConfig.EolStreamType.TextLf;
 		}
 		if (attrs.IsSet("text")) {
 			//$NON-NLS-1$
-			return CoreConfig.EolStreamType.TEXT_LF;
+			return CoreConfig.EolStreamType.TextLf;
 		}
 		switch (options.AutoCRLF.Ordinal()) {
 		case 1 /* TRUE */:
 		case 2 /* INPUT */:
-			return CoreConfig.EolStreamType.AUTO_LF;
+			return CoreConfig.EolStreamType.AutoLf;
 		case 0 /* FALSE */:
-			return CoreConfig.EolStreamType.DIRECT;
+			return CoreConfig.EolStreamType.Direct;
 		}
-		return CoreConfig.EolStreamType.DIRECT;
+		return CoreConfig.EolStreamType.Direct;
 	}
 
 	private static CoreConfig.EolStreamType GetOutputFormat(WorkingTreeOptions options) {
 		switch (options.AutoCRLF.Ordinal()) {
 		case 1 /* TRUE */:
-			return CoreConfig.EolStreamType.TEXT_CRLF;
+			return CoreConfig.EolStreamType.TextCrlf;
 		case 2 /* INPUT */:
-			return CoreConfig.EolStreamType.DIRECT;
+			return CoreConfig.EolStreamType.Direct;
 		default:
 			break;
 			// no decision
 		}
 		switch (options.EOL.Ordinal()) {
 		case 0 /* CRLF */:
-			return CoreConfig.EolStreamType.TEXT_CRLF;
+			return CoreConfig.EolStreamType.TextCrlf;
 		case 2 /* NATIVE */:
 			if (SystemReader.GetInstance().IsWindows) {
-				return CoreConfig.EolStreamType.TEXT_CRLF;
+				return CoreConfig.EolStreamType.TextCrlf;
 			}
-			return CoreConfig.EolStreamType.TEXT_LF;
+			return CoreConfig.EolStreamType.TextLf;
 		case 1 /* LF */:
 		default:
 			break;
 		}
-		return CoreConfig.EolStreamType.DIRECT;
+		return CoreConfig.EolStreamType.Direct;
 	}
 
 	private static CoreConfig.EolStreamType CheckOutStreamType(WorkingTreeOptions options, Attributes attrs) {
 		if (attrs.IsUnset("text")) {
 			//$NON-NLS-1$
 			// "binary" or "-text" (which is included in the binary expansion)
-			return CoreConfig.EolStreamType.DIRECT;
+			return CoreConfig.EolStreamType.Direct;
 		}
 		// old git system
 		if (attrs.IsSet("crlf")) {
@@ -222,12 +222,12 @@ public sealed class EolStreamTypeUtil {
 		}
 		else if (attrs.IsUnset("crlf")) {
 			//$NON-NLS-1$
-			return CoreConfig.EolStreamType.DIRECT;
+			return CoreConfig.EolStreamType.Direct;
 			// Same as isUnset("text")
 		}
 		else if ("input".Equals(attrs.GetValue("crlf"))) {
 			//$NON-NLS-1$ //$NON-NLS-2$
-			return CoreConfig.EolStreamType.DIRECT;
+			return CoreConfig.EolStreamType.Direct;
 			// Same as eol=lf
 		}
 		// new git system
@@ -238,13 +238,13 @@ public sealed class EolStreamTypeUtil {
 				//$NON-NLS-1$
 				if ("auto".Equals(attrs.GetValue("text"))) {
 					//$NON-NLS-1$ //$NON-NLS-2$
-					return CoreConfig.EolStreamType.AUTO_CRLF;
+					return CoreConfig.EolStreamType.AutoCrlf;
 				}
-				return CoreConfig.EolStreamType.TEXT_CRLF;
+				return CoreConfig.EolStreamType.TextCrlf;
 			}
 			else if ("lf".Equals(eol)) {
 				//$NON-NLS-1$
-				return CoreConfig.EolStreamType.DIRECT;
+				return CoreConfig.EolStreamType.Direct;
 			}
 		}
 		if (attrs.IsSet("text")) {
@@ -256,20 +256,20 @@ public sealed class EolStreamTypeUtil {
 			CoreConfig.EolStreamType basic = GetOutputFormat(options);
 			switch (basic.Ordinal()) {
 			case 0 /* TEXT_CRLF */:
-				return CoreConfig.EolStreamType.AUTO_CRLF;
+				return CoreConfig.EolStreamType.AutoCrlf;
 			case 1 /* TEXT_LF */:
-				return CoreConfig.EolStreamType.AUTO_LF;
+				return CoreConfig.EolStreamType.AutoLf;
 			default:
 				return basic;
 			}
 		}
 		switch (options.AutoCRLF.Ordinal()) {
 		case 1 /* TRUE */:
-			return CoreConfig.EolStreamType.AUTO_CRLF;
+			return CoreConfig.EolStreamType.AutoCrlf;
 		default:
 			break;
 			// no decision
 		}
-		return CoreConfig.EolStreamType.DIRECT;
+		return CoreConfig.EolStreamType.Direct;
 	}
 }

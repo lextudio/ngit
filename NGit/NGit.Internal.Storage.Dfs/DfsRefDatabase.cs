@@ -82,7 +82,7 @@ public abstract class DfsRefDatabase : RefDatabase {
 			return @ref;
 		}
 		Ref dst = @ref.Target;
-		if (RefDatabase.MAX_SYMBOLIC_REF_DEPTH <= depth) {
+		if (RefDatabase.MaxSymbolicRefDepth <= depth) {
 			return null;
 		}
 		// claim it doesn't exist
@@ -118,16 +118,16 @@ public abstract class DfsRefDatabase : RefDatabase {
 		{
 			RevObject obj = rw.ParseAny(leaf.ObjectId);
 			if (obj is RevTag) {
-				return new ObjectIdRef.PeeledTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, rw.Peel(obj).Copy(), HasVersioning() ? leaf.UpdateIndex : Ref.UNDEFINED_UPDATE_INDEX);
+				return new ObjectIdRef.PeeledTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, rw.Peel(obj).Copy(), HasVersioning() ? leaf.UpdateIndex : Ref.UndefinedUpdateIndex);
 			}
-			return new ObjectIdRef.PeeledNonTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, HasVersioning() ? leaf.UpdateIndex : Ref.UNDEFINED_UPDATE_INDEX);
+			return new ObjectIdRef.PeeledNonTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, HasVersioning() ? leaf.UpdateIndex : Ref.UndefinedUpdateIndex);
 		}
 	}
 
 	internal static Ref Recreate(Ref old, Ref leaf, bool hasVersioning) {
 		if (old.IsSymbolic) {
 			Ref dst = Recreate(old.Target, leaf, hasVersioning);
-			return new SymbolicRef(old.Name, dst, hasVersioning ? old.UpdateIndex : Ref.UNDEFINED_UPDATE_INDEX);
+			return new SymbolicRef(old.Name, dst, hasVersioning ? old.UpdateIndex : Ref.UndefinedUpdateIndex);
 		}
 		return leaf;
 	}
@@ -136,7 +136,7 @@ public abstract class DfsRefDatabase : RefDatabase {
 		bool detachingSymbolicRef = false;
 		Ref @ref = ExactRef(refName);
 		if (@ref == null) {
-			@ref = new ObjectIdRef.Unpeeled(Ref.Storage.NEW, refName, null);
+			@ref = new ObjectIdRef.Unpeeled(Ref.Storage.New, refName, null);
 		}
 		else {
 			detachingSymbolicRef = detach && @ref.IsSymbolic;
@@ -232,7 +232,7 @@ public abstract class DfsRefDatabase : RefDatabase {
 	/// <param name="oldRef">
 	/// old value to compare to. If the reference is expected to not
 	///            exist the old value has a storage of
-	///            <see cref="Ref.Storage.NEW"/> and an ObjectId
+	///            <see cref="Ref.Storage.New"/> and an ObjectId
 	///            value of <c>null</c>.
 	/// </param>
 	/// <param name="newRef">new reference to store.</param>

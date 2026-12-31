@@ -60,7 +60,7 @@ using WorkingTreeOptions = NGit.Treewalk.WorkingTreeOptions;
 /// <summary>Applies a patch to files and the index.</summary>
 /// <remarks>After instantiating, applyPatch() should be called once.</remarks>
 public class PatchApplier {
-	private static readonly byte[] NO_EOL = "\\ No newline at end of file".GetBytes(StandardCharsets.US_ASCII);
+	[Sharpen.JavaName("NO_EOL")] private static readonly byte[] NoEol = "\\ No newline at end of file".GetBytes(StandardCharsets.US_ASCII);
 
 	/// <summary>The tree before applying the patch. Only non-null for inCore operation.</summary>
 	private readonly RevTree beforeTree;
@@ -88,8 +88,8 @@ public class PatchApplier {
 		allowConflicts = false;
 		charset = StandardCharsets.UTF_8;
 		Config config = repo.GetConfig();
-		workingTreeOptions = config.Get<WorkingTreeOptions>(WorkingTreeOptions.KEY);
-		inCoreSizeLimit = config.GetInt(ConfigConstants.CONFIG_MERGE_SECTION, ConfigConstants.CONFIG_KEY_IN_CORE_LIMIT, 10 << 20);
+		workingTreeOptions = config.Get<WorkingTreeOptions>(WorkingTreeOptions.Key);
+		inCoreSizeLimit = config.GetInt(ConfigConstants.ConfigMergeSection, ConfigConstants.ConfigKeyInCoreLimit, 10 << 20);
 	}
 
 	/// <param name="repo">repository to apply the patch in</param>
@@ -254,17 +254,17 @@ public class PatchApplier {
 						break;
 					}
 				}
-				if (fh.GetChangeType() != DiffEntry.ChangeType.DELETE) {
+				if (fh.GetChangeType() != DiffEntry.ChangeType.Delete) {
 					modifiedPaths.Add(fh.NewPath);
 				}
-				if (fh.GetChangeType() != DiffEntry.ChangeType.COPY && fh.GetChangeType() != DiffEntry.ChangeType.ADD) {
+				if (fh.GetChangeType() != DiffEntry.ChangeType.Copy && fh.GetChangeType() != DiffEntry.ChangeType.Add) {
 					modifiedPaths.Add(fh.OldPath);
 				}
 			}
 			// We processed the patch. Now add things that weren't changed.
 			for (int i = 0; i < dirCache.EntryCount; i++) {
 				DirCacheEntry dce = dirCache.GetEntry(i);
-				if (!modifiedPaths.Contains(dce.PathString) || dce.Stage != DirCacheEntry.STAGE_0) {
+				if (!modifiedPaths.Contains(dce.PathString) || dce.Stage != DirCacheEntry.Stage0) {
 					dirCacheBuilder.Add(dce);
 				}
 			}
@@ -307,11 +307,11 @@ public class PatchApplier {
 		// clean/smudge filters.
 		int cacheTreeIdx = walk.AddTree(new DirCacheIterator(cache));
 		FileTreeIterator files = new FileTreeIterator(repo);
-		if (FILE_TREE_INDEX != walk.AddTree(files)) {
+		if (FileTreeIndex != walk.AddTree(files)) {
 			throw new System.InvalidOperationException();
 		}
-		walk.Filter = AndTreeFilter.Create(PathFilterGroup.CreateFromStrings(path), new NotIgnoredFilter(FILE_TREE_INDEX));
-		walk.SetOperationType(TreeWalk.OperationType.CHECKIN_OP);
+		walk.Filter = AndTreeFilter.Create(PathFilterGroup.CreateFromStrings(path), new NotIgnoredFilter(FileTreeIndex));
+		walk.SetOperationType(TreeWalk.OperationType.CheckinOp);
 		walk.IsRecursive = true;
 		files.SetDirCacheIterator(walk, cacheTreeIdx);
 		return walk;
@@ -326,8 +326,8 @@ public class PatchApplier {
 
 	private bool VerifyExistence(FileHeader fh, File src, File dest, PatchApplier.Result result) {
 		bool isValid = true;
-		bool srcShouldExist = List.Of<DiffEntry.ChangeType>(DiffEntry.ChangeType.MODIFY, DiffEntry.ChangeType.DELETE, DiffEntry.ChangeType.RENAME, DiffEntry.ChangeType.COPY).Contains(fh.GetChangeType());
-		bool destShouldNotExist = List.Of<DiffEntry.ChangeType>(DiffEntry.ChangeType.ADD, DiffEntry.ChangeType.RENAME, DiffEntry.ChangeType.COPY).Contains(fh.GetChangeType());
+		bool srcShouldExist = List.Of<DiffEntry.ChangeType>(DiffEntry.ChangeType.Modify, DiffEntry.ChangeType.Delete, DiffEntry.ChangeType.Rename, DiffEntry.ChangeType.Copy).Contains(fh.GetChangeType());
+		bool destShouldNotExist = List.Of<DiffEntry.ChangeType>(DiffEntry.ChangeType.Add, DiffEntry.ChangeType.Rename, DiffEntry.ChangeType.Copy).Contains(fh.GetChangeType());
 		if (srcShouldExist != FileExists(fh.OldPath, src)) {
 			result.AddError(MessageFormat.Format(srcShouldExist ? JGitText.Get().applyPatchWithSourceOnNonExistentSource : JGitText.Get().applyPatchWithoutSourceOnAlreadyExistingSource, fh.GetPatchType()), fh.OldPath, null);
 			isValid = false;
@@ -357,7 +357,7 @@ public class PatchApplier {
 		}
 	}
 
-	private const int FILE_TREE_INDEX = 1;
+	[Sharpen.JavaName("FILE_TREE_INDEX")] private const int FileTreeIndex = 1;
 
 	/// <summary>Applies patch to a single file.</summary>
 	/// <param name="pathWithOriginalContent">
@@ -371,7 +371,7 @@ public class PatchApplier {
 	/// <param name="result">The patch application result.</param>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private void Apply(string pathWithOriginalContent, DirCache dirCache, DirCacheBuilder dirCacheBuilder, File f, FileHeader fh, PatchApplier.Result result) {
-		if (FileHeader.PatchType.BINARY.Equals(fh.GetPatchType())) {
+		if (FileHeader.PatchType.Binary.Equals(fh.GetPatchType())) {
 			// This patch type just says "something changed". We can't do
 			// anything with that.
 			// Maybe this should return an error code, though?
@@ -382,7 +382,7 @@ public class PatchApplier {
 		// CR-LF handling is determined by whether the file or the patch
 		// have CR-LF line endings.
 		bool convertCrLf = InCore() || NeedsCrLfConversion(f, fh);
-		CoreConfig.EolStreamType streamType = convertCrLf ? CoreConfig.EolStreamType.TEXT_CRLF : CoreConfig.EolStreamType.DIRECT;
+		CoreConfig.EolStreamType streamType = convertCrLf ? CoreConfig.EolStreamType.TextCrlf : CoreConfig.EolStreamType.Direct;
 		string smudgeFilterCommand = null;
 		DirCacheCheckout.StreamSupplier fileStreamSupplier = null;
 		ObjectId fileId = ObjectId.ZeroId();
@@ -392,21 +392,21 @@ public class PatchApplier {
 		}
 		else if (InCore()) {
 			fileId = walk.GetObjectId(0);
-			ObjectLoader loader = LfsFactory.GetInstance().ApplySmudgeFilter(repo, reader.Open(fileId, Constants.OBJ_BLOB), null);
+			ObjectLoader loader = LfsFactory.GetInstance().ApplySmudgeFilter(repo, reader.Open(fileId, Constants.ObjBlob), null);
 			byte[] data = loader.Bytes;
 			convertCrLf = RawText.IsCrLfText(data);
 			fileStreamSupplier = new DirCacheCheckout.StreamSupplierLambda(() => new ByteArrayInputStream(data));
-			streamType = convertCrLf ? CoreConfig.EolStreamType.TEXT_CRLF : CoreConfig.EolStreamType.DIRECT;
-			smudgeFilterCommand = walk.GetFilterCommand(Constants.ATTR_FILTER_TYPE_SMUDGE);
+			streamType = convertCrLf ? CoreConfig.EolStreamType.TextCrlf : CoreConfig.EolStreamType.Direct;
+			smudgeFilterCommand = walk.GetFilterCommand(Constants.AttrFilterTypeSmudge);
 			loadedFromTreeWalk = true;
 		}
 		else if (walk.Next()) {
 			// If the file on disk has no newline characters,
 			// convertCrLf will be false. In that case we want to honor the
 			// normal git settings.
-			streamType = convertCrLf ? CoreConfig.EolStreamType.TEXT_CRLF : walk.GetEolStreamType(TreeWalk.OperationType.CHECKOUT_OP);
-			smudgeFilterCommand = walk.GetFilterCommand(Constants.ATTR_FILTER_TYPE_SMUDGE);
-			FileTreeIterator file = walk.GetTree<FileTreeIterator>(FILE_TREE_INDEX, typeof(FileTreeIterator));
+			streamType = convertCrLf ? CoreConfig.EolStreamType.TextCrlf : walk.GetEolStreamType(TreeWalk.OperationType.CheckoutOp);
+			smudgeFilterCommand = walk.GetFilterCommand(Constants.AttrFilterTypeSmudge);
+			FileTreeIterator file = walk.GetTree<FileTreeIterator>(FileTreeIndex, typeof(FileTreeIterator));
 			if (file != null) {
 				fileId = file.GetEntryObjectId();
 				fileStreamSupplier = new DirCacheCheckout.StreamSupplierLambda(() => file.OpenEntryStream());
@@ -419,16 +419,16 @@ public class PatchApplier {
 		if (fileStreamSupplier == null) {
 			fileStreamSupplier = InCore() ? new DirCacheCheckout.StreamSupplierLambda(() => InputStream.NullInputStream()) : new DirCacheCheckout.StreamSupplierLambda(() => new FileInputStream(f));
 		}
-		FileMode fileMode = fh.NewMode != null ? fh.NewMode : FileMode.REGULAR_FILE;
+		FileMode fileMode = fh.NewMode != null ? fh.NewMode : FileMode.RegularFile;
 		PatchApplier.ContentStreamLoader resultStreamLoader;
-		if (FileHeader.PatchType.GIT_BINARY.Equals(fh.GetPatchType())) {
+		if (FileHeader.PatchType.GitBinary.Equals(fh.GetPatchType())) {
 			// binary patches are processed in a streaming fashion. Some
 			// binary patches do random access on the input data, so we can't
 			// overwrite the file while we're streaming.
 			resultStreamLoader = ApplyBinary(pathWithOriginalContent, f, fh, fileStreamSupplier, fileId, result);
 		}
 		else {
-			string filterCommand = walk != null ? walk.GetFilterCommand(Constants.ATTR_FILTER_TYPE_CLEAN) : null;
+			string filterCommand = walk != null ? walk.GetFilterCommand(Constants.AttrFilterTypeClean) : null;
 			RawText raw = GetRawText(f, fileStreamSupplier, fileId, pathWithOriginalContent, loadedFromTreeWalk, filterCommand, convertCrLf);
 			resultStreamLoader = ApplyText(raw, fh, result);
 		}
@@ -454,19 +454,19 @@ public class PatchApplier {
 			finally {
 				buffer.Destroy();
 			}
-			repo.FS.SetExecute(f, fileMode == FileMode.EXECUTABLE_FILE);
+			repo.FS.SetExecute(f, fileMode == FileMode.ExecutableFile);
 		}
 		Instant lastModified = f == null ? null : repo.FS.LastModifiedInstant(f);
 		Attributes attributes = walk != null ? walk.Attributes : new Attributes();
-		DirCacheEntry dce = InsertToIndex(resultStreamLoader.supplier.Load(), fh.NewPath.GetBytes(StandardCharsets.UTF_8), fileMode, lastModified, resultStreamLoader.length, attributes.Get(Constants.ATTR_FILTER));
+		DirCacheEntry dce = InsertToIndex(resultStreamLoader.supplier.Load(), fh.NewPath.GetBytes(StandardCharsets.UTF_8), fileMode, lastModified, resultStreamLoader.length, attributes.Get(Constants.AttrFilter));
 		dirCacheBuilder.Add(dce);
-		if (FileHeader.PatchType.GIT_BINARY.Equals(fh.GetPatchType()) && fh.NewId != null && fh.NewId.IsComplete && !fh.NewId.ToObjectId().Equals(dce.ObjectId)) {
+		if (FileHeader.PatchType.GitBinary.Equals(fh.GetPatchType()) && fh.NewId != null && fh.NewId.IsComplete && !fh.NewId.ToObjectId().Equals(dce.ObjectId)) {
 			result.AddError(MessageFormat.Format(JGitText.Get().applyBinaryResultOidWrong, pathWithOriginalContent), fh.OldPath, null);
 		}
 	}
 
 	private DirCacheEntry InsertToIndex(InputStream input, byte[] path, FileMode fileMode, Instant lastModified, long length, Attribute lfsAttribute) {
-		DirCacheEntry dce = new DirCacheEntry(path, DirCacheEntry.STAGE_0);
+		DirCacheEntry dce = new DirCacheEntry(path, DirCacheEntry.Stage0);
 		dce.FileMode = fileMode;
 		if (lastModified != null) {
 			dce.SetLastModified(lastModified);
@@ -474,7 +474,7 @@ public class PatchApplier {
 		dce.SetLength(length);
 		using (LfsFactory.LfsInputStream @is = LfsFactory.GetInstance().ApplyCleanFilter(repo, input, length, lfsAttribute))
 		{
-			dce.SetObjectId(inserter.Insert(Constants.OBJ_BLOB, @is.Length, @is));
+			dce.SetObjectId(inserter.Insert(Constants.ObjBlob, @is.Length, @is));
 		}
 		return dce;
 	}
@@ -499,7 +499,7 @@ public class PatchApplier {
 			}
 		}
 		if (convertCrLf) {
-			using (InputStream input = EolStreamTypeUtil.WrapInputStream(fileStreamSupplier.Load(), CoreConfig.EolStreamType.TEXT_LF))
+			using (InputStream input = EolStreamTypeUtil.WrapInputStream(fileStreamSupplier.Load(), CoreConfig.EolStreamType.TextLf))
 			{
 				return new RawText(IO.ReadWholeStream(input, 0).Array());
 			}
@@ -513,7 +513,7 @@ public class PatchApplier {
 	private InputStream FilterClean(Repository repository, string path, InputStream fromFile, bool convertCrLf, string filterCommand) {
 		InputStream input = fromFile;
 		if (convertCrLf) {
-			input = EolStreamTypeUtil.WrapInputStream(input, CoreConfig.EolStreamType.TEXT_LF);
+			input = EolStreamTypeUtil.WrapInputStream(input, CoreConfig.EolStreamType.TextLf);
 		}
 		if (StringUtils.IsEmptyOrNull(filterCommand)) {
 			return input;
@@ -529,7 +529,7 @@ public class PatchApplier {
 		FS fs = repository.FS;
 		ProcessBuilder filterProcessBuilder = fs.RunInShell(filterCommand, new string[0]);
 		filterProcessBuilder.Directory(repository.WorkTree);
-		filterProcessBuilder.Environment().Put(Constants.GIT_DIR_KEY, repository.Directory.GetAbsolutePath());
+		filterProcessBuilder.Environment().Put(Constants.GitDirKey, repository.Directory.GetAbsolutePath());
 		FS.ExecutionResult result;
 		try {
 			result = fs.Execute(filterProcessBuilder, input);
@@ -548,7 +548,7 @@ public class PatchApplier {
 	}
 
 	private bool NeedsCrLfConversion(File f, FileHeader fileHeader) {
-		if (FileHeader.PatchType.GIT_BINARY.Equals(fileHeader.GetPatchType())) {
+		if (FileHeader.PatchType.GitBinary.Equals(fileHeader.GetPatchType())) {
 			return false;
 		}
 		if (!HasCrLf(fileHeader)) {
@@ -561,7 +561,7 @@ public class PatchApplier {
 	}
 
 	private static bool HasCrLf(FileHeader fileHeader) {
-		if (FileHeader.PatchType.GIT_BINARY.Equals(fileHeader.GetPatchType())) {
+		if (FileHeader.PatchType.GitBinary.Equals(fileHeader.GetPatchType())) {
 			return false;
 		}
 		foreach (HunkHeader header in fileHeader.Hunks) {
@@ -604,10 +604,10 @@ public class PatchApplier {
 		bool hashOk = false;
 		if (id != null) {
 			hashOk = baseId.Equals(id);
-			if (!hashOk && DiffEntry.ChangeType.ADD.Equals(type) && ObjectId.ZeroId().Equals(baseId)) {
+			if (!hashOk && DiffEntry.ChangeType.Add.Equals(type) && ObjectId.ZeroId().Equals(baseId)) {
 				// We create a new file. The OID of an empty file is not the
 				// zero id!
-				hashOk = Constants.EMPTY_BLOB_ID.Equals(id);
+				hashOk = Constants.EmptyBlobId.Equals(id);
 			}
 		}
 		else if (!InCore()) {
@@ -934,7 +934,7 @@ public class PatchApplier {
 	}
 
 	private bool IsNoNewlineAtEnd(ByteBuffer hunkLine) {
-		return Arrays.Equals(NO_EOL, 0, NO_EOL.Length, hunkLine.Array(), hunkLine.Position(), hunkLine.Limit());
+		return Arrays.Equals(NoEol, 0, NoEol.Length, hunkLine.Array(), hunkLine.Position(), hunkLine.Limit());
 	}
 
 	/// <summary>An <c>InputStream</c> that updates a <see cref="SHA1"/> on every byte read.</summary>
@@ -945,7 +945,7 @@ public class PatchApplier {
 
 		internal SHA1InputStream(InputStream @in, long size) {
 			hash = SHA1.NewInstance();
-			hash.Update(Constants.EncodedTypeString(Constants.OBJ_BLOB));
+			hash.Update(Constants.EncodedTypeString(Constants.ObjBlob));
 			hash.Update(unchecked((byte)(' ')));
 			hash.Update(Constants.EncodeASCII(size));
 			hash.Update(unchecked((byte)(0)));

@@ -46,24 +46,24 @@ internal class BlockWriter {
 	private static int EstimateEntryCount(byte blockType, byte keyType, int blockLimitBytes) {
 		double avgBytesPerEntry;
 		switch (blockType) {
-		case ReftableConstants.REF_BLOCK_TYPE:
+		case ReftableConstants.RefBlockType:
 		default:
 			avgBytesPerEntry = 35.31;
 			break;
-		case ReftableConstants.OBJ_BLOCK_TYPE:
+		case ReftableConstants.ObjBlockType:
 			avgBytesPerEntry = 4.19;
 			break;
-		case ReftableConstants.LOG_BLOCK_TYPE:
+		case ReftableConstants.LogBlockType:
 			avgBytesPerEntry = 101.14;
 			break;
-		case ReftableConstants.INDEX_BLOCK_TYPE:
+		case ReftableConstants.IndexBlockType:
 			switch (keyType) {
-			case ReftableConstants.REF_BLOCK_TYPE:
-			case ReftableConstants.LOG_BLOCK_TYPE:
+			case ReftableConstants.RefBlockType:
+			case ReftableConstants.LogBlockType:
 			default:
 				avgBytesPerEntry = 27.44;
 				break;
-			case ReftableConstants.OBJ_BLOCK_TYPE:
+			case ReftableConstants.ObjBlockType:
 				avgBytesPerEntry = 11.57;
 				break;
 			}
@@ -78,11 +78,11 @@ internal class BlockWriter {
 	}
 
 	internal virtual bool PadBetweenBlocks() {
-		return PadBetweenBlocks(blockType) || (blockType == ReftableConstants.INDEX_BLOCK_TYPE && PadBetweenBlocks(keyType));
+		return PadBetweenBlocks(blockType) || (blockType == ReftableConstants.IndexBlockType && PadBetweenBlocks(keyType));
 	}
 
 	internal static bool PadBetweenBlocks(byte type) {
-		return type == ReftableConstants.REF_BLOCK_TYPE || type == ReftableConstants.OBJ_BLOCK_TYPE;
+		return type == ReftableConstants.RefBlockType || type == ReftableConstants.ObjBlockType;
 	}
 
 	internal virtual byte[] LastKey() {
@@ -130,7 +130,7 @@ internal class BlockWriter {
 			BlockWriter.Entry priorEntry = entries.Get(entries.Size() - 1);
 			byte[] prior = priorEntry.key;
 			prefixLen = CommonPrefix(prior, prior.Length, key);
-			if (prefixLen <= 5 && keyType == ReftableConstants.REF_BLOCK_TYPE) {
+			if (prefixLen <= 5 && keyType == ReftableConstants.RefBlockType) {
 				// Force restart points at transitions between namespaces
 				// such as "refs/heads/" to "refs/tags/".
 				restart = true;
@@ -156,7 +156,7 @@ internal class BlockWriter {
 
 	private bool NextShouldBeRestart() {
 		int cnt = entries.Size();
-		return (cnt == 0 || ((cnt + 1) % restartInterval) == 0) && restartCnt < ReftableConstants.MAX_RESTARTS;
+		return (cnt == 0 || ((cnt + 1) % restartInterval) == 0) && restartCnt < ReftableConstants.MaxRestarts;
 	}
 
 	private int ComputeBlockBytes(int entryBytes, bool restart) {
@@ -178,7 +178,7 @@ internal class BlockWriter {
 			entry.WriteKey(os);
 			entry.WriteValue(os);
 		}
-		if (restarts.Size() == 0 || restarts.Size() > ReftableConstants.MAX_RESTARTS) {
+		if (restarts.Size() == 0 || restarts.Size() > ReftableConstants.MaxRestarts) {
 			throw new System.InvalidOperationException();
 		}
 		for (int i = 0; i < restarts.Size(); i++) {
@@ -190,7 +190,7 @@ internal class BlockWriter {
 
 	private BlockSizeTooSmallException BlockSizeTooSmall(BlockWriter.Entry entry) {
 		// Compute size required to fit this entry by itself.
-		int min = ReftableConstants.FILE_HEADER_LEN + ComputeBlockBytes(entry.SizeBytes(), 1);
+		int min = ReftableConstants.FileHeaderLen + ComputeBlockBytes(entry.SizeBytes(), 1);
 		return new BlockSizeTooSmallException(min);
 	}
 
@@ -267,7 +267,7 @@ internal class BlockWriter {
 		}
 
 		internal override byte BlockType() {
-			return ReftableConstants.INDEX_BLOCK_TYPE;
+			return ReftableConstants.IndexBlockType;
 		}
 
 		internal override int ValueType() {
@@ -294,34 +294,34 @@ internal class BlockWriter {
 		}
 
 		internal override byte BlockType() {
-			return ReftableConstants.REF_BLOCK_TYPE;
+			return ReftableConstants.RefBlockType;
 		}
 
 		internal override int ValueType() {
 			if (@ref.IsSymbolic) {
-				return ReftableConstants.VALUE_SYMREF;
+				return ReftableConstants.ValueSymref;
 			}
-			else if (@ref.GetStorage() == Ref.Storage.NEW && @ref.ObjectId == null) {
-				return ReftableConstants.VALUE_NONE;
+			else if (@ref.GetStorage() == Ref.Storage.New && @ref.ObjectId == null) {
+				return ReftableConstants.ValueNone;
 			}
 			else if (@ref.PeeledObjectId != null) {
-				return ReftableConstants.VALUE_2ID;
+				return ReftableConstants.Value2id;
 			}
 			else {
-				return ReftableConstants.VALUE_1ID;
+				return ReftableConstants.Value1id;
 			}
 		}
 
 		internal override int ValueSize() {
 			int n = ReftableOutputStream.ComputeVarintSize(updateIndexDelta);
 			switch (ValueType()) {
-			case ReftableConstants.VALUE_NONE:
+			case ReftableConstants.ValueNone:
 				return n;
-			case ReftableConstants.VALUE_1ID:
-				return n + Constants.OBJECT_ID_LENGTH;
-			case ReftableConstants.VALUE_2ID:
-				return n + 2 * Constants.OBJECT_ID_LENGTH;
-			case ReftableConstants.VALUE_SYMREF:
+			case ReftableConstants.Value1id:
+				return n + Constants.ObjectIdLength;
+			case ReftableConstants.Value2id:
+				return n + 2 * Constants.ObjectIdLength;
+			case ReftableConstants.ValueSymref:
 				if (@ref.IsSymbolic) {
 					int nameLen = NameUtf8(@ref.Target).Length;
 					return n + ReftableOutputStream.ComputeVarintSize(nameLen) + nameLen;
@@ -334,9 +334,9 @@ internal class BlockWriter {
 		internal override void WriteValue(ReftableOutputStream os) {
 			os.WriteVarint(updateIndexDelta);
 			switch (ValueType()) {
-			case ReftableConstants.VALUE_NONE:
+			case ReftableConstants.ValueNone:
 				return;
-			case ReftableConstants.VALUE_1ID:
+			case ReftableConstants.Value1id:
 				{
 					ObjectId id1 = @ref.ObjectId;
 					if (!@ref.IsPeeled) {
@@ -348,7 +348,7 @@ internal class BlockWriter {
 					os.WriteId(id1);
 					return;
 				}
-			case ReftableConstants.VALUE_2ID:
+			case ReftableConstants.Value2id:
 				{
 					ObjectId id1 = @ref.ObjectId;
 					ObjectId id2 = @ref.PeeledObjectId;
@@ -362,7 +362,7 @@ internal class BlockWriter {
 					os.WriteId(id2);
 					return;
 				}
-			case ReftableConstants.VALUE_SYMREF:
+			case ReftableConstants.ValueSymref:
 				if (@ref.IsSymbolic) {
 					os.WriteVarintString(@ref.Target.Name);
 					return;
@@ -385,9 +385,9 @@ internal class BlockWriter {
 		}
 
 		internal static byte[] Key(int idLen, ObjectId id) {
-			byte[] key = new byte[Constants.OBJECT_ID_LENGTH];
+			byte[] key = new byte[Constants.ObjectIdLength];
 			id.CopyRawTo(key, 0);
-			if (idLen < Constants.OBJECT_ID_LENGTH) {
+			if (idLen < Constants.ObjectIdLength) {
 				return Arrays.CopyOf(key, idLen);
 			}
 			return key;
@@ -398,12 +398,12 @@ internal class BlockWriter {
 		}
 
 		internal override byte BlockType() {
-			return ReftableConstants.OBJ_BLOCK_TYPE;
+			return ReftableConstants.ObjBlockType;
 		}
 
 		internal override int ValueType() {
 			int cnt = blockPos.Size();
-			return cnt != 0 && cnt <= ReftableConstants.VALUE_TYPE_MASK ? cnt : 0;
+			return cnt != 0 && cnt <= ReftableConstants.ValueTypeMask ? cnt : 0;
 		}
 
 		internal override int ValueSize() {
@@ -412,7 +412,7 @@ internal class BlockWriter {
 				return ReftableOutputStream.ComputeVarintSize(0);
 			}
 			int n = 0;
-			if (cnt > ReftableConstants.VALUE_TYPE_MASK) {
+			if (cnt > ReftableConstants.ValueTypeMask) {
 				n += ReftableOutputStream.ComputeVarintSize(cnt);
 			}
 			n += ReftableOutputStream.ComputeVarintSize(blockPos.Get(0));
@@ -430,7 +430,7 @@ internal class BlockWriter {
 				os.WriteVarint(0);
 				return;
 			}
-			if (cnt > ReftableConstants.VALUE_TYPE_MASK) {
+			if (cnt > ReftableConstants.ValueTypeMask) {
 				os.WriteVarint(cnt);
 			}
 			os.WriteVarint(blockPos.Get(0));
@@ -447,11 +447,11 @@ internal class BlockWriter {
 		}
 
 		internal override byte BlockType() {
-			return ReftableConstants.LOG_BLOCK_TYPE;
+			return ReftableConstants.LogBlockType;
 		}
 
 		internal override int ValueType() {
-			return ReftableConstants.LOG_NONE;
+			return ReftableConstants.LogNone;
 		}
 
 		internal override int ValueSize() {
@@ -496,15 +496,15 @@ internal class BlockWriter {
 		}
 
 		internal override byte BlockType() {
-			return ReftableConstants.LOG_BLOCK_TYPE;
+			return ReftableConstants.LogBlockType;
 		}
 
 		internal override int ValueType() {
-			return ReftableConstants.LOG_DATA;
+			return ReftableConstants.LogData;
 		}
 
 		internal override int ValueSize() {
-			return 2 * Constants.OBJECT_ID_LENGTH + ReftableOutputStream.ComputeVarintSize(name.Length) + name.Length + ReftableOutputStream.ComputeVarintSize(email.Length) + email.Length + ReftableOutputStream.ComputeVarintSize(timeSecs) + 2 + ReftableOutputStream.ComputeVarintSize(msg.Length) + msg.Length;
+			return 2 * Constants.ObjectIdLength + ReftableOutputStream.ComputeVarintSize(name.Length) + name.Length + ReftableOutputStream.ComputeVarintSize(email.Length) + email.Length + ReftableOutputStream.ComputeVarintSize(timeSecs) + 2 + ReftableOutputStream.ComputeVarintSize(msg.Length) + msg.Length;
 		}
 
 		internal override void WriteValue(ReftableOutputStream os) {

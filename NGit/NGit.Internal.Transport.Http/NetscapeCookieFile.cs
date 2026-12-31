@@ -39,26 +39,26 @@ using RawParseUtils = NGit.Util.RawParseUtils;
 /// of synchronization!</para>
 /// </remarks>
 public sealed class NetscapeCookieFile {
-	private const string HTTP_ONLY_PREAMBLE = "#HttpOnly_";
+	[Sharpen.JavaName("HTTP_ONLY_PREAMBLE")] private const string HttpOnlyPreamble = "#HttpOnly_";
 
 	//$NON-NLS-1$
-	private const string COLUMN_SEPARATOR = "\t";
+	[Sharpen.JavaName("COLUMN_SEPARATOR")] private const string ColumnSeparator = "\t";
 
 	//$NON-NLS-1$
-	private const string LINE_SEPARATOR = "\n";
+	[Sharpen.JavaName("LINE_SEPARATOR")] private const string LineSeparator = "\n";
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// Maximum number of retries to acquire the lock for writing to the
 	/// underlying file.
 	/// </summary>
-	private const int LOCK_ACQUIRE_MAX_RETRY_COUNT = 4;
+	[Sharpen.JavaName("LOCK_ACQUIRE_MAX_RETRY_COUNT")] private const int LockAcquireMaxRetryCount = 4;
 
 	/// <summary>
 	/// Sleep time in milliseconds between retries to acquire the lock for
 	/// writing to the underlying file.
 	/// </summary>
-	private const int LOCK_ACQUIRE_RETRY_SLEEP = 500;
+	[Sharpen.JavaName("LOCK_ACQUIRE_RETRY_SLEEP")] private const int LockAcquireRetrySleep = 500;
 
 	private readonly global::Sharpen.Path path;
 
@@ -70,7 +70,7 @@ public sealed class NetscapeCookieFile {
 
 	private Set<HttpCookie> cookies = null;
 
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(NetscapeCookieFile));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(NetscapeCookieFile));
 
 	/// <param name="path">where to find the cookie file</param>
 	public NetscapeCookieFile(global::Sharpen.Path path) : this(path, Instant.Now()) {
@@ -78,7 +78,7 @@ public sealed class NetscapeCookieFile {
 
 	internal NetscapeCookieFile(global::Sharpen.Path path, Instant createdAt) {
 		this.path = path;
-		this.snapshot = FileSnapshot.DIRTY;
+		this.snapshot = FileSnapshot.Dirty;
 		this.createdAt = createdAt;
 	}
 
@@ -116,13 +116,13 @@ public sealed class NetscapeCookieFile {
 				return cookies;
 			}
 			catch (System.IO.IOException e) {
-				LOG.Warn(MessageFormat.Format(JGitText.Get().couldNotReadCookieFile, path), e);
+				Log.Warn(MessageFormat.Format(JGitText.Get().couldNotReadCookieFile, path), e);
 				if (cookies == null) {
 					cookies = new LinkedHashSet<HttpCookie>();
 				}
 			}
 			catch (System.ArgumentException e) {
-				LOG.Warn(MessageFormat.Format(JGitText.Get().couldNotReadCookieFile, path), e);
+				Log.Warn(MessageFormat.Format(JGitText.Get().couldNotReadCookieFile, path), e);
 				if (cookies == null) {
 					cookies = new LinkedHashSet<HttpCookie>();
 				}
@@ -161,10 +161,10 @@ public sealed class NetscapeCookieFile {
 	}
 
 	private static HttpCookie ParseLine(string line, Instant createdAt) {
-		if (line.IsEmpty() || (line.StartsWithOrdinal("#") && !line.StartsWithOrdinal(HTTP_ONLY_PREAMBLE))) {
+		if (line.IsEmpty() || (line.StartsWithOrdinal("#") && !line.StartsWithOrdinal(HttpOnlyPreamble))) {
 			return null;
 		}
-		string[] cookieLineParts = line.SplitRegex(COLUMN_SEPARATOR, 7);
+		string[] cookieLineParts = line.SplitRegex(ColumnSeparator, 7);
 		if (cookieLineParts == null || cookieLineParts.Length <= 1) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().couldNotFindTabInLine, line));
 		}
@@ -175,9 +175,9 @@ public sealed class NetscapeCookieFile {
 		string value = cookieLineParts[6];
 		HttpCookie cookie = new HttpCookie(name, value);
 		string domain = cookieLineParts[0];
-		if (domain.StartsWithOrdinal(HTTP_ONLY_PREAMBLE)) {
+		if (domain.StartsWithOrdinal(HttpOnlyPreamble)) {
 			cookie.SetHttpOnly(true);
-			domain = domain.Substring(HTTP_ONLY_PREAMBLE.Length);
+			domain = domain.Substring(HttpOnlyPreamble.Length);
 		}
 		// strip off leading "."
 		// (https://tools.ietf.org/html/rfc6265#section-5.2.3)
@@ -225,7 +225,7 @@ public sealed class NetscapeCookieFile {
 			int retries = 0;
 			File file = Path.ToFile();
 			if (!file.Exists()) {
-				LOG.Warn(MessageFormat.Format(JGitText.Get().missingCookieFile, file.GetAbsolutePath()));
+				Log.Warn(MessageFormat.Format(JGitText.Get().missingCookieFile, file.GetAbsolutePath()));
 				return new byte[0];
 			}
 			while (true) {
@@ -253,8 +253,8 @@ public sealed class NetscapeCookieFile {
 				}
 				catch (System.IO.IOException e) {
 					if (FileUtils.IsStaleFileHandle(e) && retries < maxStaleRetries) {
-						if (LOG.IsDebugEnabled()) {
-							LOG.Debug(MessageFormat.Format(JGitText.Get().configHandleIsStale, Integer.ValueOf(retries)), e);
+						if (Log.IsDebugEnabled()) {
+							Log.Debug(MessageFormat.Format(JGitText.Get().configHandleIsStale, Integer.ValueOf(retries)), e);
 						}
 						retries++;
 						continue;
@@ -287,7 +287,7 @@ public sealed class NetscapeCookieFile {
 		try {
 			byte[] cookieFileContent = FileContentIfModified;
 			if (cookieFileContent != null) {
-				LOG.Debug("Reading the underlying cookie file '{}' " + "as it has been modified since " + "the last access", path);
+				Log.Debug("Reading the underlying cookie file '{}' " + "as it has been modified since " + "the last access", path);
 				// reread new changes if necessary
 				Set<HttpCookie> cookiesFromFile = ParseCookieFile(cookieFileContent, createdAt);
 				this.cookies = MergeCookies(cookiesFromFile, cookies);
@@ -302,7 +302,7 @@ public sealed class NetscapeCookieFile {
 			Write(writer, cookies, url, createdAt);
 		}
 		LockFile lockFile = new LockFile(path.ToFile());
-		for (int retryCount = 0; retryCount < LOCK_ACQUIRE_MAX_RETRY_COUNT; retryCount++) {
+		for (int retryCount = 0; retryCount < LockAcquireMaxRetryCount; retryCount++) {
 			if (lockFile.Lock()) {
 				try {
 					lockFile.SetNeedSnapshot(true);
@@ -316,7 +316,7 @@ public sealed class NetscapeCookieFile {
 				}
 				return;
 			}
-			Thread.Sleep(LOCK_ACQUIRE_RETRY_SLEEP);
+			Thread.Sleep(LockAcquireRetrySleep);
 		}
 		throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotLock, lockFile));
 	}
@@ -350,7 +350,7 @@ public sealed class NetscapeCookieFile {
 		string domain = "";
 		//$NON-NLS-1$
 		if (cookie.IsHttpOnly()) {
-			domain = HTTP_ONLY_PREAMBLE;
+			domain = HttpOnlyPreamble;
 		}
 		if (cookie.GetDomain() != null) {
 			domain += cookie.GetDomain();
@@ -359,27 +359,27 @@ public sealed class NetscapeCookieFile {
 			domain += url.GetHost();
 		}
 		writer.Write(domain);
-		writer.Write(COLUMN_SEPARATOR);
+		writer.Write(ColumnSeparator);
 		writer.Write("TRUE");
 		//$NON-NLS-1$
-		writer.Write(COLUMN_SEPARATOR);
+		writer.Write(ColumnSeparator);
 		string path = cookie.GetPath();
 		if (path == null) {
 			path = url.GetPath();
 		}
 		writer.Write(path);
-		writer.Write(COLUMN_SEPARATOR);
+		writer.Write(ColumnSeparator);
 		writer.Write(Boolean.ToString(cookie.GetSecure()).ToUpperCase());
-		writer.Write(COLUMN_SEPARATOR);
+		writer.Write(ColumnSeparator);
 		string expirationDate;
 		// whenCreated field is not accessible in HttpCookie
 		expirationDate = Strings.ValueOf(createdAt.GetEpochSecond() + cookie.GetMaxAge());
 		writer.Write(expirationDate);
-		writer.Write(COLUMN_SEPARATOR);
+		writer.Write(ColumnSeparator);
 		writer.Write(cookie.GetName());
-		writer.Write(COLUMN_SEPARATOR);
+		writer.Write(ColumnSeparator);
 		writer.Write(cookie.GetValue());
-		writer.Write(LINE_SEPARATOR);
+		writer.Write(LineSeparator);
 	}
 
 	/// <summary>

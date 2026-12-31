@@ -15,7 +15,7 @@ using SystemReader = NGit.Util.SystemReader;
 
 /// <summary>Tool exception for differentiation.</summary>
 public class ToolException : System.Exception {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(ToolException));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(ToolException));
 
 	private readonly FS.ExecutionResult result;
 
@@ -78,7 +78,7 @@ public class ToolException : System.Exception {
 				return Strings.New(result.Stderr.ToByteArray(), SystemReader.GetInstance().DefaultCharset);
 			}
 			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-				LOG.Warn("Failed to retrieve standard error output", e);
+				Log.Warn("Failed to retrieve standard error output", e);
 				//$NON-NLS-1$
 			}
 			return "";
@@ -98,7 +98,7 @@ public class ToolException : System.Exception {
 				return Strings.New(result.Stdout.ToByteArray(), SystemReader.GetInstance().DefaultCharset);
 			}
 			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-				LOG.Warn("Failed to retrieve standard output", e);
+				Log.Warn("Failed to retrieve standard output", e);
 				//$NON-NLS-1$
 			}
 			return "";

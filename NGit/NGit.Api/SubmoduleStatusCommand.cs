@@ -67,30 +67,30 @@ public class SubmoduleStatusCommand : GitCommand<Map<string, SubmoduleStatus>> {
 		string path = generator.Path;
 		// Report missing if no path in .gitmodules file
 		if (generator.GetModulesPath() == null) {
-			return new SubmoduleStatus(SubmoduleStatusType.MISSING, path, id);
+			return new SubmoduleStatus(SubmoduleStatusType.Missing, path, id);
 		}
 		// Report uninitialized if no URL in config file
 		if (generator.GetConfigUrl() == null) {
-			return new SubmoduleStatus(SubmoduleStatusType.UNINITIALIZED, path, id);
+			return new SubmoduleStatus(SubmoduleStatusType.Uninitialized, path, id);
 		}
 		// Report uninitialized if no submodule repository
 		ObjectId headId = null;
 		using (global::NGit.Repository subRepo = generator.Repository)
 		{
 			if (subRepo == null) {
-				return new SubmoduleStatus(SubmoduleStatusType.UNINITIALIZED, path, id);
+				return new SubmoduleStatus(SubmoduleStatusType.Uninitialized, path, id);
 			}
-			headId = subRepo.Resolve(Constants.HEAD);
+			headId = subRepo.Resolve(Constants.Head);
 		}
 		// Report uninitialized if no HEAD commit in submodule repository
 		if (headId == null) {
-			return new SubmoduleStatus(SubmoduleStatusType.UNINITIALIZED, path, id, headId);
+			return new SubmoduleStatus(SubmoduleStatusType.Uninitialized, path, id, headId);
 		}
 		// Report checked out if HEAD commit is different than index commit
 		if (!headId.Equals(id)) {
-			return new SubmoduleStatus(SubmoduleStatusType.REV_CHECKED_OUT, path, id, headId);
+			return new SubmoduleStatus(SubmoduleStatusType.RevCheckedOut, path, id, headId);
 		}
 		// Report initialized if HEAD commit is the same as the index commit
-		return new SubmoduleStatus(SubmoduleStatusType.INITIALIZED, path, id, headId);
+		return new SubmoduleStatus(SubmoduleStatusType.Initialized, path, id, headId);
 	}
 }

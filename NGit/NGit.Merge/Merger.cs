@@ -59,7 +59,7 @@ public abstract class Merger {
 	protected internal RevTree[] sourceTrees;
 
 	/// <summary>A progress monitor.</summary>
-	protected internal ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	protected internal ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Create a new merge instance for a repository.</summary>
 	/// <param name="local">the repository this merger will read and write data on.</param>
@@ -222,7 +222,7 @@ public abstract class Merger {
 	/// <exception cref="System.IO.IOException">objects are missing or multiple merge bases were found.</exception>
 	protected internal virtual RevCommit GetBaseCommit(RevCommit a, RevCommit b) {
 		walk.Reset();
-		walk.RevFilter = RevFilter.MERGE_BASE;
+		walk.RevFilter = RevFilter.MergeBase;
 		walk.MarkStart(a);
 		walk.MarkStart(b);
 		RevCommit @base = walk.Next();
@@ -231,7 +231,7 @@ public abstract class Merger {
 		}
 		RevCommit base2 = walk.Next();
 		if (base2 != null) {
-			throw new NoMergeBaseException(NoMergeBaseException.MergeBaseFailureReason.MULTIPLE_MERGE_BASES_NOT_SUPPORTED, MessageFormat.Format(JGitText.Get().multipleMergeBasesFor, a.Name(), b.Name(), @base.Name(), base2.Name()));
+			throw new NoMergeBaseException(NoMergeBaseException.MergeBaseFailureReason.MultipleMergeBasesNotSupported, MessageFormat.Format(JGitText.Get().multipleMergeBasesFor, a.Name(), b.Name(), @base.Name(), base2.Name()));
 		}
 		return @base;
 	}
@@ -277,7 +277,7 @@ public abstract class Merger {
 	/// </param>
 	public virtual void SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
-			this.monitor = NullProgressMonitor.INSTANCE;
+			this.monitor = NullProgressMonitor.Instance;
 		}
 		else {
 			this.monitor = monitor;

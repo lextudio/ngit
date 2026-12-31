@@ -19,7 +19,7 @@ using ProgressMonitor = NGit.ProgressMonitor;
 /// </summary>
 public class CancellableDigestOutputStream : FilterOutputStream {
 	/// <summary>The OutputStream checks every this value for cancellation *</summary>
-	public const int BYTES_TO_WRITE_BEFORE_CANCEL_CHECK = 128 * 1024;
+	[Sharpen.JavaName("BYTES_TO_WRITE_BEFORE_CANCEL_CHECK")] public const int BytesToWriteBeforeCancelCheck = 128 * 1024;
 
 	private readonly ProgressMonitor writeMonitor;
 
@@ -34,7 +34,7 @@ public class CancellableDigestOutputStream : FilterOutputStream {
 	/// <param name="out">target stream to receive all contents.</param>
 	public CancellableDigestOutputStream(ProgressMonitor writeMonitor, OutputStream @out) : base(@out) {
 		this.writeMonitor = writeMonitor;
-		this.checkCancelAt = BYTES_TO_WRITE_BEFORE_CANCEL_CHECK;
+		this.checkCancelAt = BytesToWriteBeforeCancelCheck;
 	}
 
 	/// <summary>
@@ -59,7 +59,7 @@ public class CancellableDigestOutputStream : FilterOutputStream {
 			if (writeMonitor.IsCancelled) {
 				throw new InterruptedIOException();
 			}
-			checkCancelAt = count + BYTES_TO_WRITE_BEFORE_CANCEL_CHECK;
+			checkCancelAt = count + BytesToWriteBeforeCancelCheck;
 		}
 		@out.Write(b);
 		md.Update((byte)b);
@@ -72,9 +72,9 @@ public class CancellableDigestOutputStream : FilterOutputStream {
 				if (writeMonitor.IsCancelled) {
 					throw new InterruptedIOException();
 				}
-				checkCancelAt = count + BYTES_TO_WRITE_BEFORE_CANCEL_CHECK;
+				checkCancelAt = count + BytesToWriteBeforeCancelCheck;
 			}
-			int n = JavaMath.Min(len, BYTES_TO_WRITE_BEFORE_CANCEL_CHECK);
+			int n = JavaMath.Min(len, BytesToWriteBeforeCancelCheck);
 			@out.Write(b, off, n);
 			md.Update(b, off, n);
 			count += n;

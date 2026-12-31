@@ -55,7 +55,7 @@ public class DfsFsck {
 	/// <exception cref="System.IO.IOException">if encounters IO errors during the process.</exception>
 	public virtual FsckError Check(ProgressMonitor pm) {
 		if (pm == null) {
-			pm = NullProgressMonitor.INSTANCE;
+			pm = NullProgressMonitor.Instance;
 		}
 		FsckError errors = new FsckError();
 		if (!connectivityOnly) {
@@ -71,11 +71,11 @@ public class DfsFsck {
 		{
 			foreach (DfsPackFile pack in objdb.Packs) {
 				DfsPackDescription packDesc = pack.PackDescription;
-				if (packDesc.PackSource == DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE) {
+				if (packDesc.PackSource == DfsObjDatabase.PackSource.UnreachableGarbage) {
 					continue;
 				}
 				try {
-					using (ReadableChannel rc = objdb.OpenFile(packDesc, PackExt.PACK))
+					using (ReadableChannel rc = objdb.OpenFile(packDesc, PackExt.Pack))
 					{
 						VerifyPack(pm, errors, ctx, pack, rc);
 					}
@@ -84,7 +84,7 @@ public class DfsFsck {
 					errors.MissingObjects.Add(e.ObjectId);
 				}
 				catch (CorruptPackIndexException e) {
-					errors.CorruptIndices.Add(new FsckError.CorruptIndex(pack.PackDescription.GetFileName(PackExt.INDEX), e.GetErrorType()));
+					errors.CorruptIndices.Add(new FsckError.CorruptIndex(pack.PackDescription.GetFileName(PackExt.Index), e.GetErrorType()));
 				}
 			}
 		}
@@ -104,12 +104,12 @@ public class DfsFsck {
 		pm.BeginTask(JGitText.Get().validatingGitModules, objChecker.Gitsubmodules.Size());
 		foreach (GitmoduleEntry entry in objChecker.Gitsubmodules) {
 			AnyObjectId blobId = entry.BlobId;
-			ObjectLoader blob = objdb.Open(blobId, Constants.OBJ_BLOB);
+			ObjectLoader blob = objdb.Open(blobId, Constants.ObjBlob);
 			try {
 				SubmoduleValidator.AssertValidGitModulesFile(Strings.New(blob.Bytes, StandardCharsets.UTF_8));
 			}
 			catch (SubmoduleValidator.SubmoduleValidationException e) {
-				FsckError.CorruptObject co = new FsckError.CorruptObject(blobId.ToObjectId(), Constants.OBJ_BLOB, e.FsckMessageId);
+				FsckError.CorruptObject co = new FsckError.CorruptObject(blobId.ToObjectId(), Constants.ObjBlob, e.FsckMessageId);
 				errors.CorruptObjects.Add(co);
 			}
 			pm.Update(1);
@@ -118,7 +118,7 @@ public class DfsFsck {
 	}
 
 	private void CheckConnectivity(ProgressMonitor pm, FsckError errors) {
-		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.UNKNOWN);
+		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.Unknown);
 		using (ObjectWalk ow = new ObjectWalk(repo))
 		{
 			foreach (Ref r in repo.RefDatabase.GetRefs()) {
@@ -130,7 +130,7 @@ public class DfsFsck {
 				RevObject tip;
 				try {
 					tip = ow.ParseAny(objectId);
-					if (r.Leaf.Name.StartsWithOrdinal(Constants.R_HEADS) && tip.Type != Constants.OBJ_COMMIT) {
+					if (r.Leaf.Name.StartsWithOrdinal(Constants.RHeads) && tip.Type != Constants.ObjCommit) {
 						// heads should only point to a commit object
 						errors.NonCommitHeads.Add(r.Leaf.Name);
 					}

@@ -69,7 +69,7 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 	/// <param name="index">
 	/// index of the byte to obtain from the raw form of the ObjectId.
 	///            Must be in range [0,
-	///            <see cref="Constants.OBJECT_ID_LENGTH"/>).
+	///            <see cref="Constants.ObjectIdLength"/>).
 	/// </param>
 	/// <returns>
 	/// the value of the requested byte at <c>index</c>. Returned values
@@ -78,9 +78,9 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 	/// </returns>
 	/// <remarks>
 	/// Throws <c>java.lang.ArrayIndexOutOfBoundsException</c> <c>index</c> is less than 0, equal to
-	///             <see cref="Constants.OBJECT_ID_LENGTH"/>, or
+	///             <see cref="Constants.ObjectIdLength"/>, or
 	///             greater than
-	///             <see cref="Constants.OBJECT_ID_LENGTH"/>.
+	///             <see cref="Constants.ObjectIdLength"/>.
 	/// </remarks>
 	public int GetByte(int index) {
 		int w;
@@ -293,7 +293,7 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 	}
 
 	private byte[] ToHexByteArray() {
-		byte[] dst = new byte[Constants.OBJECT_ID_STRING_LENGTH];
+		byte[] dst = new byte[Constants.ObjectIdStringLength];
 		FormatHexByte(dst, 0, w1);
 		FormatHexByte(dst, 8, w2);
 		FormatHexByte(dst, 16, w3);
@@ -332,7 +332,7 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 	/// <exception cref="System.IO.IOException">the stream writing failed.</exception>
 	public virtual void CopyTo(char[] tmp, Writer w) {
 		ToHexCharArray(tmp);
-		w.Write(tmp, 0, Constants.OBJECT_ID_STRING_LENGTH);
+		w.Write(tmp, 0, Constants.ObjectIdStringLength);
 	}
 
 	/// <summary>Copy this ObjectId to a StringBuilder in hex format.</summary>
@@ -344,11 +344,11 @@ public abstract class AnyObjectId : Comparable<AnyObjectId> {
 	/// <param name="w">the string to append onto.</param>
 	public virtual void CopyTo(char[] tmp, StringBuilder w) {
 		ToHexCharArray(tmp);
-		w.Append(tmp, 0, Constants.OBJECT_ID_STRING_LENGTH);
+		w.Append(tmp, 0, Constants.ObjectIdStringLength);
 	}
 
 	private char[] ToHexCharArray() {
-		char[] dst = new char[Constants.OBJECT_ID_STRING_LENGTH];
+		char[] dst = new char[Constants.ObjectIdStringLength];
 		ToHexCharArray(dst);
 		return dst;
 	}

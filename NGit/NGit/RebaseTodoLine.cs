@@ -18,27 +18,27 @@ public class RebaseTodoLine {
 	/// <summary>Describes rebase actions</summary>
 	public class Action : Sharpen.Enum {
 		/// <summary>Use commit</summary>
-		public static readonly Action PICK = (Action)new Action("pick", "p").Init("PICK", 0);
+		[Sharpen.JavaName("PICK")] public static readonly Action Pick = (Action)new Action("pick", "p").Init("PICK", 0);
 
 		/// <summary>Use commit, but edit the commit message</summary>
-		public static readonly Action REWORD = (Action)new Action("reword", "r").Init("REWORD", 1);
+		[Sharpen.JavaName("REWORD")] public static readonly Action Reword = (Action)new Action("reword", "r").Init("REWORD", 1);
 
 		/// <summary>Use commit, but stop for amending</summary>
-		public static readonly Action EDIT = (Action)new Action("edit", "e").Init("EDIT", 2);
+		[Sharpen.JavaName("EDIT")] public static readonly Action Edit = (Action)new Action("edit", "e").Init("EDIT", 2);
 
 		/// <summary>Use commit, but meld into previous commit</summary>
-		public static readonly Action SQUASH = (Action)new Action("squash", "s").Init("SQUASH", 3);
+		[Sharpen.JavaName("SQUASH")] public static readonly Action Squash = (Action)new Action("squash", "s").Init("SQUASH", 3);
 
 		/// <summary>like "squash", but discard this commit's log message</summary>
-		public static readonly Action FIXUP = (Action)new Action("fixup", "f").Init("FIXUP", 4);
+		[Sharpen.JavaName("FIXUP")] public static readonly Action Fixup = (Action)new Action("fixup", "f").Init("FIXUP", 4);
 
 		/// <summary>
 		/// A comment in the file. Also blank lines (or lines containing only
 		/// whitespaces) are reported as comments
 		/// </summary>
-		public static readonly Action COMMENT = (Action)new Action("comment", "#").Init("COMMENT", 5);
+		[Sharpen.JavaName("COMMENT")] public static readonly Action Comment = (Action)new Action("comment", "#").Init("COMMENT", 5);
 
-		private static readonly Action[] values_ = { PICK, REWORD, EDIT, SQUASH, FIXUP, COMMENT };
+		private static readonly Action[] values_ = { Pick, Reword, Edit, Squash, Fixup, Comment };
 
 		public static Action[] Values() {
 			return (Action[])values_.Clone();
@@ -91,7 +91,7 @@ public class RebaseTodoLine {
 	/// <summary>Create a new comment line</summary>
 	/// <param name="newComment">the new comment</param>
 	public RebaseTodoLine(string newComment) {
-		this.action = RebaseTodoLine.Action.COMMENT;
+		this.action = RebaseTodoLine.Action.Comment;
 		Comment = newComment;
 		this.commit = null;
 		this.shortMessage = null;
@@ -126,14 +126,14 @@ public class RebaseTodoLine {
 	///             comment line before.
 	/// </exception>
 	public virtual void SetAction(RebaseTodoLine.Action newAction) {
-		if (!RebaseTodoLine.Action.COMMENT.Equals(action) && RebaseTodoLine.Action.COMMENT.Equals(newAction)) {
+		if (!RebaseTodoLine.Action.Comment.Equals(action) && RebaseTodoLine.Action.Comment.Equals(newAction)) {
 			// transforming from non-comment to comment
 			if (comment == null) {
 				comment = "# " + action.token + " " + ((commit == null) ? "null" : commit.Name()) + " " + ((shortMessage == null) ? "null" : shortMessage);
 			}
 			//$NON-NLS-1$
 		}
-		else if (RebaseTodoLine.Action.COMMENT.Equals(action) && !RebaseTodoLine.Action.COMMENT.Equals(newAction)) {
+		else if (RebaseTodoLine.Action.Comment.Equals(action) && !RebaseTodoLine.Action.Comment.Equals(newAction)) {
 			// transforming from comment to non-comment
 			if (commit == null) {
 				throw new IllegalTodoFileModification(MessageFormat.Format(JGitText.Get().cannotChangeActionOnComment, action, newAction));

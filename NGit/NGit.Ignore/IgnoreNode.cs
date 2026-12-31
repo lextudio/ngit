@@ -19,26 +19,26 @@ using JGitText = NGit.Internal.JGitText;
 /// This class is not thread safe, it maintains state about the last match.
 /// </summary>
 public class IgnoreNode {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(IgnoreNode));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(IgnoreNode));
 
 	/// <summary>Result from <see cref="IgnoreNode.IsIgnored"/>.</summary>
 	public class MatchResult : Sharpen.Enum {
 		/// <summary>The file is not ignored, due to a rule saying its not ignored.</summary>
-		public static readonly MatchResult NOT_IGNORED = (MatchResult)new MatchResult().Init("NOT_IGNORED", 0);
+		[Sharpen.JavaName("NOT_IGNORED")] public static readonly MatchResult NotIgnored = (MatchResult)new MatchResult().Init("NOT_IGNORED", 0);
 
 		/// <summary>The file is ignored due to a rule in this node.</summary>
-		public static readonly MatchResult IGNORED = (MatchResult)new MatchResult().Init("IGNORED", 1);
+		[Sharpen.JavaName("IGNORED")] public static readonly MatchResult Ignored = (MatchResult)new MatchResult().Init("IGNORED", 1);
 
 		/// <summary>The ignore status is unknown, check inherited rules.</summary>
-		public static readonly MatchResult CHECK_PARENT = (MatchResult)new MatchResult().Init("CHECK_PARENT", 2);
+		[Sharpen.JavaName("CHECK_PARENT")] public static readonly MatchResult CheckParent = (MatchResult)new MatchResult().Init("CHECK_PARENT", 2);
 
 		/// <summary>
 		/// The first previous (parent) ignore rule match (if any) should be
 		/// negated, and then inherited rules applied.
 		/// </summary>
-		public static readonly MatchResult CHECK_PARENT_NEGATE_FIRST_MATCH = (MatchResult)new MatchResult().Init("CHECK_PARENT_NEGATE_FIRST_MATCH", 3);
+		[Sharpen.JavaName("CHECK_PARENT_NEGATE_FIRST_MATCH")] public static readonly MatchResult CheckParentNegateFirstMatch = (MatchResult)new MatchResult().Init("CHECK_PARENT_NEGATE_FIRST_MATCH", 3);
 
-		private static readonly MatchResult[] values_ = { NOT_IGNORED, IGNORED, CHECK_PARENT, CHECK_PARENT_NEGATE_FIRST_MATCH };
+		private static readonly MatchResult[] values_ = { NotIgnored, Ignored, CheckParent, CheckParentNegateFirstMatch };
 
 		public static MatchResult[] Values() {
 			return (MatchResult[])values_.Clone();
@@ -92,10 +92,10 @@ public class IgnoreNode {
 				}
 				catch (InvalidPatternException e) {
 					if (sourceName != null) {
-						LOG.Error(MessageFormat.Format(JGitText.Get().badIgnorePatternFull, sourceName, Integer.ToString(lineNumber), e.Pattern, e.Message), e);
+						Log.Error(MessageFormat.Format(JGitText.Get().badIgnorePatternFull, sourceName, Integer.ToString(lineNumber), e.Pattern, e.Message), e);
 					}
 					else {
-						LOG.Error(MessageFormat.Format(JGitText.Get().badIgnorePattern, e.Pattern), e);
+						Log.Error(MessageFormat.Format(JGitText.Get().badIgnorePattern, e.Pattern), e);
 					}
 				}
 				if (!rule.IsEmpty) {
@@ -125,9 +125,9 @@ public class IgnoreNode {
 	public virtual IgnoreNode.MatchResult IsIgnored(string entryPath, bool isDirectory) {
 		bool? result = CheckIgnored(entryPath, isDirectory);
 		if (result == null) {
-			return IgnoreNode.MatchResult.CHECK_PARENT;
+			return IgnoreNode.MatchResult.CheckParent;
 		}
-		return result.BooleanValue() ? IgnoreNode.MatchResult.IGNORED : IgnoreNode.MatchResult.NOT_IGNORED;
+		return result.BooleanValue() ? IgnoreNode.MatchResult.Ignored : IgnoreNode.MatchResult.NotIgnored;
 	}
 
 	/// <summary>Determine if an entry path matches an ignore rule.</summary>

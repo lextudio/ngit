@@ -23,10 +23,10 @@ using PackMismatchException = NGit.Errors.PackMismatchException;
 /// <seealso cref="Pack"/>
 public interface PackReverseIndex {
 	/// <summary>Magic bytes that uniquely identify git reverse index files.</summary>
-	public static readonly byte[] MAGIC = new byte[] { unchecked((byte)('R')), unchecked((byte)('I')), unchecked((byte)('D')), unchecked((byte)('X')) };
+	[Sharpen.JavaName("MAGIC")] public static readonly byte[] Magic = new byte[] { unchecked((byte)('R')), unchecked((byte)('I')), unchecked((byte)('D')), unchecked((byte)('X')) };
 
 	/// <summary>The first reverse index file version.</summary>
-	public const int VERSION_1 = 1;
+	[Sharpen.JavaName("VERSION_1")] public const int Version1 = 1;
 
 	/// <summary>
 	/// Verify that the pack checksum found in the reverse index matches that

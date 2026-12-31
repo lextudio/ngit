@@ -61,7 +61,7 @@ public class RemoteAddCommand : GitCommand<RemoteConfig> {
 			RemoteConfig remote = new RemoteConfig(config, name);
 			RefSpec refSpec = new RefSpec();
 			refSpec = refSpec.SetForceUpdate(true);
-			refSpec = refSpec.SetSourceDestination(Constants.R_HEADS + "*", Constants.R_REMOTES + name + "/*");
+			refSpec = refSpec.SetSourceDestination(Constants.RHeads + "*", Constants.RRemotes + name + "/*");
 			//$NON-NLS-1$
 			remote.AddFetchRefSpec(refSpec);
 			remote.AddURI(uri);

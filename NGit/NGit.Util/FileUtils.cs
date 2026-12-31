@@ -17,30 +17,30 @@ using JGitText = NGit.Internal.JGitText;
 
 /// <summary>File Utilities</summary>
 public class FileUtils {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FileUtils));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(FileUtils));
 
-	private static readonly Random RNG = new Random();
+	[Sharpen.JavaName("RNG")] private static readonly Random Rng = new Random();
 
 	/// <summary>Option to delete given <c>File</c></summary>
-	public const int NONE = 0;
+	[Sharpen.JavaName("NONE")] public const int None = 0;
 
 	/// <summary>Option to recursively delete given <c>File</c></summary>
-	public const int RECURSIVE = 1;
+	[Sharpen.JavaName("RECURSIVE")] public const int Recursive = 1;
 
 	/// <summary>Option to retry deletion if not successful</summary>
-	public const int RETRY = 2;
+	[Sharpen.JavaName("RETRY")] public const int Retry = 2;
 
 	/// <summary>Option to skip deletion if file doesn't exist</summary>
-	public const int SKIP_MISSING = 4;
+	[Sharpen.JavaName("SKIP_MISSING")] public const int SkipMissing = 4;
 
 	/// <summary>Option not to throw exceptions when a deletion finally doesn't succeed.</summary>
-	public const int IGNORE_ERRORS = 8;
+	[Sharpen.JavaName("IGNORE_ERRORS")] public const int IgnoreErrors = 8;
 
 	/// <summary>
 	/// Option to only delete empty directories. This option can be combined with
-	/// <see cref="FileUtils.RECURSIVE"/>
+	/// <see cref="FileUtils.Recursive"/>
 	/// </summary>
-	public const int EMPTY_DIRECTORIES_ONLY = 16;
+	[Sharpen.JavaName("EMPTY_DIRECTORIES_ONLY")] public const int EmptyDirectoriesOnly = 16;
 
 	/// <summary>Safe conversion from <c>java.io.File</c> to <c>java.nio.file.Path</c>.</summary>
 	/// <param name="f"><c>File</c> to be converted to <c>Path</c></param>
@@ -67,7 +67,7 @@ public class FileUtils {
 	///             multiple concurrent threads all try to delete the same file.
 	/// </exception>
 	public static void Delete(File f) {
-		Delete(f, NONE);
+		Delete(f, None);
 	}
 
 	/// <summary>Delete file or folder</summary>
@@ -86,11 +86,11 @@ public class FileUtils {
 	///             This exception is not thrown when IGNORE_ERRORS is set.
 	/// </exception>
 	public static void Delete(File f, int options) {
-		FS fs = FS.DETECTED;
-		if ((options & SKIP_MISSING) != 0 && !fs.Exists(f)) {
+		FS fs = FS.Detected;
+		if ((options & SkipMissing) != 0 && !fs.Exists(f)) {
 			return;
 		}
-		if ((options & RECURSIVE) != 0 && fs.IsDirectory(f)) {
+		if ((options & Recursive) != 0 && fs.IsDirectory(f)) {
 			File[] items = f.ListFiles();
 			if (items != null) {
 				List<File> files = new ArrayList<File>();
@@ -115,11 +115,11 @@ public class FileUtils {
 			}
 		}
 		bool delete = false;
-		if ((options & EMPTY_DIRECTORIES_ONLY) != 0) {
+		if ((options & EmptyDirectoriesOnly) != 0) {
 			if (f.IsDirectory()) {
 				delete = true;
 			}
-			else if ((options & IGNORE_ERRORS) == 0) {
+			else if ((options & IgnoreErrors) == 0) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().deleteFileFailed, f.GetAbsolutePath()));
 			}
 		}
@@ -137,15 +137,15 @@ public class FileUtils {
 					return;
 				}
 				catch (NoSuchFileException e) {
-					HandleDeleteException(f, e, options, SKIP_MISSING | IGNORE_ERRORS);
+					HandleDeleteException(f, e, options, SkipMissing | IgnoreErrors);
 					return;
 				}
 				catch (System.IO.FileNotFoundException e) {
-					HandleDeleteException(f, e, options, SKIP_MISSING | IGNORE_ERRORS);
+					HandleDeleteException(f, e, options, SkipMissing | IgnoreErrors);
 					return;
 				}
 				catch (DirectoryNotEmptyException e) {
-					HandleDeleteException(f, e, options, IGNORE_ERRORS);
+					HandleDeleteException(f, e, options, IgnoreErrors);
 					return;
 				}
 				catch (System.IO.IOException e) {
@@ -157,7 +157,7 @@ public class FileUtils {
 					}
 				}
 			} while (tryAgain);
-			if ((options & RETRY) != 0) {
+			if ((options & Retry) != 0) {
 				for (int i = 1; i < 10; i++) {
 					try {
 						Thread.Sleep(100);
@@ -174,7 +174,7 @@ public class FileUtils {
 					}
 				}
 			}
-			HandleDeleteException(f, t, options, IGNORE_ERRORS);
+			HandleDeleteException(f, t, options, IgnoreErrors);
 		}
 	}
 
@@ -231,7 +231,7 @@ public class FileUtils {
 	/// Throws <c>java.nio.file.AtomicMoveNotSupportedException</c> if file cannot be moved as an atomic file system operation
 	/// </remarks>
 	public static void Rename(File src, File dst, params CopyOption[] options) {
-		int attempts = FS.DETECTED.RetryFailedLockFileCommit() ? 10 : 1;
+		int attempts = FS.Detected.RetryFailedLockFileCommit() ? 10 : 1;
 		System.IO.IOException finalError = null;
 		while (--attempts >= 0) {
 			try {
@@ -246,7 +246,7 @@ public class FileUtils {
 					// Only delete on the last attempt.
 					try {
 						if (!dst.Delete()) {
-							Delete(dst, EMPTY_DIRECTORIES_ONLY | RECURSIVE);
+							Delete(dst, EmptyDirectoriesOnly | Recursive);
 						}
 						// On *nix there is no try, you do or do not
 						Files.Move(ToPath(src), ToPath(dst), options);
@@ -383,7 +383,7 @@ public class FileUtils {
 				Delete(path);
 			}
 			else {
-				Delete(path, EMPTY_DIRECTORIES_ONLY | RECURSIVE);
+				Delete(path, EmptyDirectoriesOnly | Recursive);
 			}
 		}
 		if (SystemReader.GetInstance().IsWindows) {
@@ -444,7 +444,7 @@ public class FileUtils {
 	/// <param name="other">Destination path</param>
 	/// <returns>Relative path from <c>base</c> to <c>other</c></returns>
 	public static string RelativizeNativePath(string @base, string other) {
-		return FS.DETECTED.Relativize(@base, other);
+		return FS.Detected.Relativize(@base, other);
 	}
 
 	/// <summary>
@@ -611,8 +611,8 @@ public class FileUtils {
 				}
 				catch (System.IO.IOException e) {
 					if (IsStaleFileHandleInCausalChain(e) && retries < maxStaleRetries) {
-						if (LOG.IsDebugEnabled()) {
-							LOG.Debug(MessageFormat.Format(JGitText.Get().packedRefsHandleIsStale, Integer.ValueOf(retries)), e);
+						if (Log.IsDebugEnabled()) {
+							Log.Debug(MessageFormat.Format(JGitText.Get().packedRefsHandleIsStale, Integer.ValueOf(retries)), e);
 						}
 						retries++;
 						continue;
@@ -654,11 +654,11 @@ public class FileUtils {
 			return Files.GetLastModifiedTime(path, LinkOption.NOFOLLOW_LINKS).ToInstant();
 		}
 		catch (NoSuchFileException e) {
-			LOG.Debug("Cannot read lastModifiedInstant since path {} does not exist", path);
+			Log.Debug("Cannot read lastModifiedInstant since path {} does not exist", path);
 			return Instant.EPOCH;
 		}
 		catch (System.IO.IOException e) {
-			LOG.Error(MessageFormat.Format(JGitText.Get().readLastModifiedFailed, path), e);
+			Log.Error(MessageFormat.Format(JGitText.Get().readLastModifiedFailed, path), e);
 			return Instant.OfEpochMilli(path.ToFile().LastModified());
 		}
 	}
@@ -877,7 +877,7 @@ public class FileUtils {
 		long r = JavaMath.Max(0, last * 3 - min);
 		if (r > 0) {
 			int c = (int)JavaMath.Min(r + 1, Integer.MAX_VALUE);
-			r = RNG.NextInt(c);
+			r = Rng.NextInt(c);
 		}
 		return JavaMath.Max(JavaMath.Min(min + r, max), min);
 	}

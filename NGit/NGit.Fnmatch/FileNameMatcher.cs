@@ -44,7 +44,7 @@ using NoClosingBracketException = NGit.Errors.NoClosingBracketException;
 /// Any character can be escaped by prepending it with a \
 /// </remarks>
 public class FileNameMatcher {
-	internal static readonly List<Head> EMPTY_HEAD_LIST = Collections.EmptyList<Head>();
+	[Sharpen.JavaName("EMPTY_HEAD_LIST")] internal static readonly List<Head> EmptyHeadList = Collections.EmptyList<Head>();
 
 	private static readonly Pattern characterClassStartPattern = Pattern.Compile("\\[[.:=]");
 
@@ -101,7 +101,7 @@ public class FileNameMatcher {
 	private static List<Head> CreateHeadsStartValues(string patternString, char? invalidWildgetCharacter) {
 		List<AbstractHead> allHeads = ParseHeads(patternString, invalidWildgetCharacter);
 		List<Head> nextHeadsSuggestion = new ArrayList<Head>(2);
-		nextHeadsSuggestion.Add(LastHead.INSTANCE);
+		nextHeadsSuggestion.Add(LastHead.Instance);
 		for (int i = allHeads.Size() - 1; i >= 0; i--) {
 			AbstractHead head = allHeads.Get(i);
 			// explanation:
@@ -310,7 +310,7 @@ public class FileNameMatcher {
 		ListIterator<Head> headIterator = heads.ListIterator(heads.Size());
 		while (headIterator.HasPrevious()) {
 			Head head = headIterator.Previous();
-			if (head == LastHead.INSTANCE) {
+			if (head == LastHead.Instance) {
 				return true;
 			}
 		}
@@ -321,7 +321,7 @@ public class FileNameMatcher {
 	/// <returns>a boolean.</returns>
 	public virtual bool CanAppendMatch() {
 		foreach (Head head in heads) {
-			if (head != LastHead.INSTANCE) {
+			if (head != LastHead.Instance) {
 				return true;
 			}
 		}

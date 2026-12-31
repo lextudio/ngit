@@ -48,7 +48,7 @@ public class SubmoduleSyncCommand : GitCommand<Map<string, string>> {
 	/// <returns>shortened branch name, null on failures</returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	protected internal virtual string GetHeadBranch(global::NGit.Repository subRepo) {
-		Ref head = subRepo.ExactRef(Constants.HEAD);
+		Ref head = subRepo.ExactRef(Constants.Head);
 		if (head != null && head.IsSymbolic) {
 			return global::NGit.Repository.ShortenRefName(head.Leaf.Name);
 		}
@@ -71,7 +71,7 @@ public class SubmoduleSyncCommand : GitCommand<Map<string, string>> {
 						continue;
 					}
 					string path = generator.Path;
-					config.SetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, path, ConfigConstants.CONFIG_KEY_URL, remoteUrl);
+					config.SetString(ConfigConstants.ConfigSubmoduleSection, path, ConfigConstants.ConfigKeyUrl, remoteUrl);
 					synced.Put(path, remoteUrl);
 					using (global::NGit.Repository subRepo = generator.Repository)
 					{
@@ -86,12 +86,12 @@ public class SubmoduleSyncCommand : GitCommand<Map<string, string>> {
 						branch = GetHeadBranch(subRepo);
 						string remote = null;
 						if (branch != null) {
-							remote = subConfig.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branch, ConfigConstants.CONFIG_KEY_REMOTE);
+							remote = subConfig.GetString(ConfigConstants.ConfigBranchSection, branch, ConfigConstants.ConfigKeyRemote);
 						}
 						if (remote == null) {
-							remote = Constants.DEFAULT_REMOTE_NAME;
+							remote = Constants.DefaultRemoteName;
 						}
-						subConfig.SetString(ConfigConstants.CONFIG_REMOTE_SECTION, remote, ConfigConstants.CONFIG_KEY_URL, remoteUrl);
+						subConfig.SetString(ConfigConstants.ConfigRemoteSection, remote, ConfigConstants.ConfigKeyUrl, remoteUrl);
 						subConfig.Save();
 					}
 				}

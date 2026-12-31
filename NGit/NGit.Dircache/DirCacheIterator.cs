@@ -38,7 +38,7 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 /// </remarks>
 public class DirCacheIterator : AbstractTreeIterator {
 	/// <summary>Byte array holding ".gitattributes" string</summary>
-	private static readonly byte[] DOT_GIT_ATTRIBUTES_BYTES = Constants.DOT_GIT_ATTRIBUTES.GetBytes(StandardCharsets.UTF_8);
+	[Sharpen.JavaName("DOT_GIT_ATTRIBUTES_BYTES")] private static readonly byte[] DotGitAttributesBytes = Constants.DotGitAttributes.GetBytes(StandardCharsets.UTF_8);
 
 	/// <summary>The cache this iterator was created to walk.</summary>
 	protected internal readonly DirCache cache;
@@ -79,7 +79,7 @@ public class DirCacheIterator : AbstractTreeIterator {
 		tree = dc.GetCacheTree(true);
 		treeStart = 0;
 		treeEnd = tree.EntrySpan;
-		subtreeId = new byte[Constants.OBJECT_ID_LENGTH];
+		subtreeId = new byte[Constants.ObjectIdLength];
 		if (!Eof()) {
 			ParseEntry();
 		}
@@ -97,13 +97,13 @@ public class DirCacheIterator : AbstractTreeIterator {
 
 	public override AbstractTreeIterator CreateSubtreeIterator(ObjectReader reader) {
 		if (currentSubtree == null) {
-			throw new IncorrectObjectTypeException(GetEntryObjectId(), Constants.TYPE_TREE);
+			throw new IncorrectObjectTypeException(GetEntryObjectId(), Constants.TypeTree);
 		}
 		return new DirCacheIterator(this, currentSubtree);
 	}
 
 	public override EmptyTreeIterator CreateEmptyTreeIterator() {
-		byte[] n = new byte[JavaMath.Max(pathLen + 1, AbstractTreeIterator.DEFAULT_PATH_SIZE)];
+		byte[] n = new byte[JavaMath.Max(pathLen + 1, AbstractTreeIterator.DefaultPathSize)];
 		JavaSystem.Arraycopy(path, 0, n, 0, pathLen);
 		n[pathLen] = unchecked((byte)('/'));
 		return new EmptyTreeIterator(this, n, pathLen + 1);
@@ -211,7 +211,7 @@ public class DirCacheIterator : AbstractTreeIterator {
 				if (s.IsValid) {
 					s.ObjectId.CopyRawTo(subtreeId, 0);
 				}
-				mode = FileMode.TREE.Bits;
+				mode = FileMode.Tree.Bits;
 				path = cep;
 				pathLen = pathOffset + s.NameLength();
 				return;
@@ -225,7 +225,7 @@ public class DirCacheIterator : AbstractTreeIterator {
 		pathLen = cep.Length;
 		currentSubtree = null;
 		// Checks if this entry is a .gitattributes file
-		if (RawParseUtils.Match(path, pathOffset, DOT_GIT_ATTRIBUTES_BYTES) == path.Length) {
+		if (RawParseUtils.Match(path, pathOffset, DotGitAttributesBytes) == path.Length) {
 			attributesNode = new DirCacheIterator.LazyLoadingAttributesNode(currentEntry.ObjectId);
 		}
 	}

@@ -43,12 +43,12 @@ public abstract class Transport : AutoCloseable {
 	/// <summary>Type of operation a Transport is being opened for.</summary>
 	public class Operation : Sharpen.Enum {
 		/// <summary>Transport is to fetch objects locally.</summary>
-		public static readonly Operation FETCH = (Operation)new Operation().Init("FETCH", 0);
+		[Sharpen.JavaName("FETCH")] public static readonly Operation Fetch = (Operation)new Operation().Init("FETCH", 0);
 
 		/// <summary>Transport is to push objects remotely.</summary>
-		public static readonly Operation PUSH = (Operation)new Operation().Init("PUSH", 1);
+		[Sharpen.JavaName("PUSH")] public static readonly Operation Push = (Operation)new Operation().Init("PUSH", 1);
 
-		private static readonly Operation[] values_ = { FETCH, PUSH };
+		private static readonly Operation[] values_ = { Fetch, Push };
 
 		public static Operation[] Values() {
 			return (Operation[])values_.Clone();
@@ -211,11 +211,11 @@ public abstract class Transport : AutoCloseable {
 	/// <remarks>
 	/// <para>
 	/// This method assumes
-	/// <see cref="Transport.Operation.FETCH"/>.</para><para>Throws <c>java.net.URISyntaxException</c> the location is not a remote defined in the configuration
+	/// <see cref="Transport.Operation.Fetch"/>.</para><para>Throws <c>java.net.URISyntaxException</c> the location is not a remote defined in the configuration
 	///             file and is not a well-formed URL.</para>
 	/// </remarks>
 	public static Transport Open(Repository local, string remote) {
-		return Open(local, remote, Transport.Operation.FETCH);
+		return Open(local, remote, Transport.Operation.Fetch);
 	}
 
 	/// <summary>Open a new transport instance to connect two repositories.</summary>
@@ -264,11 +264,11 @@ public abstract class Transport : AutoCloseable {
 	/// <remarks>
 	/// <para>
 	/// This method assumes
-	/// <see cref="Transport.Operation.FETCH"/>.</para><para>Throws <c>java.net.URISyntaxException</c> the location is not a remote defined in the configuration
+	/// <see cref="Transport.Operation.Fetch"/>.</para><para>Throws <c>java.net.URISyntaxException</c> the location is not a remote defined in the configuration
 	///             file and is not a well-formed URL.</para>
 	/// </remarks>
 	public static List<Transport> OpenAll(Repository local, string remote) {
-		return OpenAll(local, remote, Transport.Operation.FETCH);
+		return OpenAll(local, remote, Transport.Operation.Fetch);
 	}
 
 	/// <summary>Open new transport instances to connect two repositories.</summary>
@@ -319,10 +319,10 @@ public abstract class Transport : AutoCloseable {
 	/// </exception>
 	/// <remarks>
 	/// This method assumes
-	/// <see cref="Transport.Operation.FETCH"/>.
+	/// <see cref="Transport.Operation.Fetch"/>.
 	/// </remarks>
 	public static Transport Open(Repository local, RemoteConfig cfg) {
-		return Open(local, cfg, Transport.Operation.FETCH);
+		return Open(local, cfg, Transport.Operation.Fetch);
 	}
 
 	/// <summary>Open a new transport instance to connect two repositories.</summary>
@@ -369,10 +369,10 @@ public abstract class Transport : AutoCloseable {
 	/// <exception cref="TransportException">the transport cannot open this URI.</exception>
 	/// <remarks>
 	/// This method assumes
-	/// <see cref="Transport.Operation.FETCH"/>.
+	/// <see cref="Transport.Operation.Fetch"/>.
 	/// </remarks>
 	public static List<Transport> OpenAll(Repository local, RemoteConfig cfg) {
-		return OpenAll(local, cfg, Transport.Operation.FETCH);
+		return OpenAll(local, cfg, Transport.Operation.Fetch);
 	}
 
 	/// <summary>Open new transport instances to connect two repositories.</summary>
@@ -528,13 +528,13 @@ public abstract class Transport : AutoCloseable {
 				//
 				destSpec = srcSpec;
 			}
-			if (srcRef != null && !destSpec.StartsWithOrdinal(Constants.R_REFS)) {
+			if (srcRef != null && !destSpec.StartsWithOrdinal(Constants.RRefs)) {
 				// Assume the same kind of ref at the destination, e.g.
 				// "refs/heads/foo:master", DWIMery assumes master is also
 				// under "refs/heads/".
 				//
 				string n = srcRef.Name;
-				int kindEnd = n.IndexOfOrdinal('/', Constants.R_REFS.Length);
+				int kindEnd = n.IndexOfOrdinal('/', Constants.RRefs.Length);
 				destSpec = n.SubstringTo(0, kindEnd + 1) + destSpec;
 			}
 			bool forceUpdate = spec.IsForceUpdate;
@@ -609,26 +609,26 @@ public abstract class Transport : AutoCloseable {
 	}
 
 	/// <summary>Default setting for <c>fetchThin</c> option.</summary>
-	public const bool DEFAULT_FETCH_THIN = true;
+	[Sharpen.JavaName("DEFAULT_FETCH_THIN")] public const bool DefaultFetchThin = true;
 
 	/// <summary>Default setting for <c>pushThin</c> option.</summary>
-	public const bool DEFAULT_PUSH_THIN = false;
+	[Sharpen.JavaName("DEFAULT_PUSH_THIN")] public const bool DefaultPushThin = false;
 
 	/// <summary>Default setting for <c>pushUseBitmaps</c> option.</summary>
-	public const bool DEFAULT_PUSH_USE_BITMAPS = true;
+	[Sharpen.JavaName("DEFAULT_PUSH_USE_BITMAPS")] public const bool DefaultPushUseBitmaps = true;
 
 	/// <summary>
 	/// Specification for fetch or push operations, to fetch or push all tags.
 	/// Acts as --tags.
 	/// </summary>
-	public static readonly RefSpec REFSPEC_TAGS;
+	[Sharpen.JavaName("REFSPEC_TAGS")] public static readonly RefSpec RefspecTags;
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// Specification for push operation, to push all refs under refs/heads. Acts
 	/// as --all.
 	/// </summary>
-	public static readonly RefSpec REFSPEC_PUSH_ALL;
+	[Sharpen.JavaName("REFSPEC_PUSH_ALL")] public static readonly RefSpec RefspecPushAll;
 
 	//$NON-NLS-1$
 	/// <summary>The repository this transport fetches into, or pushes out of.</summary>
@@ -638,38 +638,38 @@ public abstract class Transport : AutoCloseable {
 	protected internal readonly URIish uri;
 
 	/// <summary>Name of the upload pack program, if it must be executed.</summary>
-	private string optionUploadPack = RemoteConfig.DEFAULT_UPLOAD_PACK;
+	private string optionUploadPack = RemoteConfig.DefaultUploadPack;
 
 	/// <summary>Specifications to apply during fetch.</summary>
 	private List<RefSpec> fetch = Collections.EmptyList<RefSpec>();
 
 	/// <summary>How <see cref="Transport.Fetch"/> should handle tags.</summary>
 	/// <remarks>
-	/// We default to <see cref="global::NGit.Transport.TagOpt.NO_TAGS"/> so as to avoid fetching annotated
+	/// We default to <see cref="global::NGit.Transport.TagOpt.NoTags"/> so as to avoid fetching annotated
 	/// tags during one-shot fetches used for later merges. This prevents
 	/// dragging down tags from repositories that we do not have established
 	/// tracking branches for. If we do not track the source repository, we most
 	/// likely do not care about any tags it publishes.
 	/// </remarks>
-	private global::NGit.Transport.TagOpt tagopt = global::NGit.Transport.TagOpt.NO_TAGS;
+	private global::NGit.Transport.TagOpt tagopt = global::NGit.Transport.TagOpt.NoTags;
 
 	/// <summary>Should fetch request thin-pack if remote repository can produce it.</summary>
-	private bool fetchThin = DEFAULT_FETCH_THIN;
+	private bool fetchThin = DefaultFetchThin;
 
 	/// <summary>Name of the receive pack program, if it must be executed.</summary>
-	private string optionReceivePack = RemoteConfig.DEFAULT_RECEIVE_PACK;
+	private string optionReceivePack = RemoteConfig.DefaultReceivePack;
 
 	/// <summary>Specifications to apply during push.</summary>
 	private List<RefSpec> push = Collections.EmptyList<RefSpec>();
 
 	/// <summary>Should push produce thin-pack when sending objects to remote repository.</summary>
-	private bool pushThin = DEFAULT_PUSH_THIN;
+	private bool pushThin = DefaultPushThin;
 
 	/// <summary>Should push be all-or-nothing atomic behavior?</summary>
 	private bool pushAtomic;
 
 	/// <summary>Should push use bitmaps?</summary>
-	private bool pushUseBitmaps = DEFAULT_PUSH_USE_BITMAPS;
+	private bool pushUseBitmaps = DefaultPushUseBitmaps;
 
 	/// <summary>Should push just check for operation result, not really push.</summary>
 	private bool dryRun;
@@ -680,7 +680,7 @@ public abstract class Transport : AutoCloseable {
 	/// <summary>Should refs no longer on the source be pruned from the destination?</summary>
 	private bool removeDeletedRefs;
 
-	private global::NGit.Transport.FilterSpec filterSpec = global::NGit.Transport.FilterSpec.NO_FILTER;
+	private global::NGit.Transport.FilterSpec filterSpec = global::NGit.Transport.FilterSpec.NoFilter;
 
 	/// <summary>Timeout in seconds to wait before aborting an IO read or write.</summary>
 	private int timeout;
@@ -719,7 +719,7 @@ public abstract class Transport : AutoCloseable {
 	///            URI passed to <see cref="Transport.Open"/>.
 	/// </param>
 	protected internal Transport(Repository local, URIish uri) {
-		TransferConfig tc = local.GetConfig().Get<TransferConfig>(TransferConfig.KEY);
+		TransferConfig tc = local.GetConfig().Get<TransferConfig>(TransferConfig.Key);
 		this.local = local;
 		this.uri = uri;
 		this.protocol = tc.protocolVersion;
@@ -752,7 +752,7 @@ public abstract class Transport : AutoCloseable {
 				optionUploadPack = value;
 			}
 			else {
-				optionUploadPack = RemoteConfig.DEFAULT_UPLOAD_PACK;
+				optionUploadPack = RemoteConfig.DefaultUploadPack;
 			}
 		}
 	}
@@ -788,11 +788,11 @@ public abstract class Transport : AutoCloseable {
 			return tagopt;
 		}
 		set {
-			tagopt = value != null ? value : global::NGit.Transport.TagOpt.AUTO_FOLLOW;
+			tagopt = value != null ? value : global::NGit.Transport.TagOpt.AutoFollow;
 		}
 	}
 
-	/// <summary>Default setting is: <see cref="Transport.DEFAULT_FETCH_THIN"/></summary>
+	/// <summary>Default setting is: <see cref="Transport.DefaultFetchThin"/></summary>
 	/// <value>
 	/// true if fetch should request thin-pack when possible; false
 	///         otherwise
@@ -840,7 +840,7 @@ public abstract class Transport : AutoCloseable {
 
 	/// <summary>
 	/// Default setting is:
-	/// <see cref="RemoteConfig.DEFAULT_RECEIVE_PACK"/>
+	/// <see cref="RemoteConfig.DefaultReceivePack"/>
 	/// </summary>
 	/// <value>
 	/// remote executable providing receive-pack service for pack
@@ -856,7 +856,7 @@ public abstract class Transport : AutoCloseable {
 				this.optionReceivePack = value;
 			}
 			else {
-				this.optionReceivePack = RemoteConfig.DEFAULT_RECEIVE_PACK;
+				this.optionReceivePack = RemoteConfig.DefaultReceivePack;
 			}
 		}
 	}
@@ -915,7 +915,7 @@ public abstract class Transport : AutoCloseable {
 	/// <summary>Get filter spec</summary>
 	/// <value>
 	/// the last filter spec set with <see cref="Transport.FilterSpec"/>,
-	///         or <see cref="global::NGit.Transport.FilterSpec.NO_FILTER"/> if it was never invoked.
+	///         or <see cref="global::NGit.Transport.FilterSpec.NoFilter"/> if it was never invoked.
 	/// </value>
 	public global::NGit.Transport.FilterSpec FilterSpec {
 		get {
@@ -1164,7 +1164,7 @@ public abstract class Transport : AutoCloseable {
 		}
 		FetchResult result = new FetchResult();
 		(new FetchProcess(this, toFetch)).Execute(monitor, result, branch);
-		if (local.GetConfig().GetBoolean(ConfigConstants.CONFIG_FETCH_SECTION, ConfigConstants.CONFIG_KEY_AUTOGC, true)) {
+		if (local.GetConfig().GetBoolean(ConfigConstants.ConfigFetchSection, ConfigConstants.ConfigKeyAutogc, true)) {
 			local.AutoGC(monitor);
 		}
 		return result;
@@ -1209,7 +1209,7 @@ public abstract class Transport : AutoCloseable {
 	/// </para><para>
 	/// For setting up remote ref update specification from ref spec, see helper
 	/// method <see cref="Transport.FindRemoteRefUpdatesFor"/>, predefined refspecs
-	/// (<see cref="Transport.REFSPEC_TAGS"/>, <see cref="Transport.REFSPEC_PUSH_ALL"/>) or consider using
+	/// (<see cref="Transport.RefspecTags"/>, <see cref="Transport.RefspecPushAll"/>) or consider using
 	/// directly <see cref="RemoteRefUpdate"/> for more
 	/// possibilities.
 	/// </para><para>
@@ -1279,7 +1279,7 @@ public abstract class Transport : AutoCloseable {
 	/// </para><para>
 	/// For setting up remote ref update specification from ref spec, see helper
 	/// method <see cref="Transport.FindRemoteRefUpdatesFor"/>, predefined refspecs
-	/// (<see cref="Transport.REFSPEC_TAGS"/>, <see cref="Transport.REFSPEC_PUSH_ALL"/>) or consider using
+	/// (<see cref="Transport.RefspecTags"/>, <see cref="Transport.RefspecPushAll"/>) or consider using
 	/// directly <see cref="RemoteRefUpdate"/> for more
 	/// possibilities.
 	/// </para><para>
@@ -1409,16 +1409,16 @@ public abstract class Transport : AutoCloseable {
 		protocols = new CopyOnWriteArrayList<WeakReference<TransportProtocol>>();
 		{
 			// Registration goes backwards in order of priority.
-			Register(TransportLocal.PROTO_LOCAL);
-			Register(TransportBundleFile.PROTO_BUNDLE);
-			Register(TransportGitAnon.PROTO_GIT);
-			Register(TransportSftp.PROTO_SFTP);
-			Register(TransportHttp.PROTO_FTP);
-			Register(TransportHttp.PROTO_HTTP);
-			Register(TransportGitSsh.PROTO_SSH);
+			Register(TransportLocal.ProtoLocal);
+			Register(TransportBundleFile.ProtoBundle);
+			Register(TransportGitAnon.ProtoGit);
+			Register(TransportSftp.ProtoSftp);
+			Register(TransportHttp.ProtoFtp);
+			Register(TransportHttp.ProtoHttp);
+			Register(TransportGitSsh.ProtoSsh);
 			RegisterByService();
 		}
-		REFSPEC_TAGS = new RefSpec("refs/tags/*:refs/tags/*");
-		REFSPEC_PUSH_ALL = new RefSpec("refs/heads/*:refs/heads/*");
+		RefspecTags = new RefSpec("refs/tags/*:refs/tags/*");
+		RefspecPushAll = new RefSpec("refs/heads/*:refs/heads/*");
 	}
 }

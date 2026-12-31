@@ -22,20 +22,20 @@ public class PushConfig {
 		/// Verify that all submodule commits that changed in the revisions to be
 		/// pushed are available on at least one remote of the submodule.
 		/// </summary>
-		public static readonly PushRecurseSubmodulesMode CHECK = (PushRecurseSubmodulesMode)new PushRecurseSubmodulesMode("check").Init("CHECK", 0);
+		[Sharpen.JavaName("CHECK")] public static readonly PushRecurseSubmodulesMode Check = (PushRecurseSubmodulesMode)new PushRecurseSubmodulesMode("check").Init("CHECK", 0);
 
 		//$NON-NLS-1$
 		/// <summary>
 		/// All submodules that changed in the revisions to be pushed will be
 		/// pushed.
 		/// </summary>
-		public static readonly PushRecurseSubmodulesMode ON_DEMAND = (PushRecurseSubmodulesMode)new PushRecurseSubmodulesMode("on-demand").Init("ON_DEMAND", 1);
+		[Sharpen.JavaName("ON_DEMAND")] public static readonly PushRecurseSubmodulesMode OnDemand = (PushRecurseSubmodulesMode)new PushRecurseSubmodulesMode("on-demand").Init("ON_DEMAND", 1);
 
 		//$NON-NLS-1$
 		/// <summary>Default behavior of ignoring submodules when pushing is retained.</summary>
-		public static readonly PushRecurseSubmodulesMode NO = (PushRecurseSubmodulesMode)new PushRecurseSubmodulesMode("false").Init("NO", 2);
+		[Sharpen.JavaName("NO")] public static readonly PushRecurseSubmodulesMode No = (PushRecurseSubmodulesMode)new PushRecurseSubmodulesMode("false").Init("NO", 2);
 
-		private static readonly PushRecurseSubmodulesMode[] values_ = { CHECK, ON_DEMAND, NO };
+		private static readonly PushRecurseSubmodulesMode[] values_ = { Check, OnDemand, No };
 
 		public static PushRecurseSubmodulesMode[] Values() {
 			return (PushRecurseSubmodulesMode[])values_.Clone();
@@ -68,31 +68,31 @@ public class PushConfig {
 	/// <summary>Git config values for <c>push.default</c>.</summary>
 	public class PushDefault : Sharpen.Enum, Config.ConfigEnum {
 		/// <summary>Do not push if there are no explicit refspecs.</summary>
-		public static readonly PushDefault NOTHING = (PushDefault)new PushDefault().Init("NOTHING", 0);
+		[Sharpen.JavaName("NOTHING")] public static readonly PushDefault Nothing = (PushDefault)new PushDefault().Init("NOTHING", 0);
 
 		/// <summary>Push the current branch to an upstream branch of the same name.</summary>
-		public static readonly PushDefault CURRENT = (PushDefault)new PushDefault().Init("CURRENT", 1);
+		[Sharpen.JavaName("CURRENT")] public static readonly PushDefault Current = (PushDefault)new PushDefault().Init("CURRENT", 1);
 
 		/// <summary>
 		/// Push the current branch to an upstream branch determined by git
 		/// config <c>branch.&lt;currentBranch&gt;.merge</c>.
 		/// </summary>
-		public static readonly PushDefault UPSTREAM = (PushDefault)new PushDefault("tracking").Init("UPSTREAM", 2);
+		[Sharpen.JavaName("UPSTREAM")] public static readonly PushDefault Upstream = (PushDefault)new PushDefault("tracking").Init("UPSTREAM", 2);
 
 		//$NON-NLS-1$
 		/// <summary>
-		/// Like <see cref="PushConfig.PushDefault.UPSTREAM"/>, but only if the upstream name is the same as
+		/// Like <see cref="PushConfig.PushDefault.Upstream"/>, but only if the upstream name is the same as
 		/// the name of the current local branch.
 		/// </summary>
-		public static readonly PushDefault SIMPLE = (PushDefault)new PushDefault().Init("SIMPLE", 3);
+		[Sharpen.JavaName("SIMPLE")] public static readonly PushDefault Simple = (PushDefault)new PushDefault().Init("SIMPLE", 3);
 
 		/// <summary>
 		/// Push all current local branches that match a configured push refspec
 		/// of the remote configuration.
 		/// </summary>
-		public static readonly PushDefault MATCHING = (PushDefault)new PushDefault().Init("MATCHING", 4);
+		[Sharpen.JavaName("MATCHING")] public static readonly PushDefault Matching = (PushDefault)new PushDefault().Init("MATCHING", 4);
 
-		private static readonly PushDefault[] values_ = { NOTHING, CURRENT, UPSTREAM, SIMPLE, MATCHING };
+		private static readonly PushDefault[] values_ = { Nothing, Current, Upstream, Simple, Matching };
 
 		public static PushDefault[] Values() {
 			return (PushDefault[])values_.Clone();
@@ -128,8 +128,8 @@ public class PushConfig {
 	/// <summary>Creates a new instance.</summary>
 	/// <param name="config"><see cref="Config"/> to fill the <see cref="PushConfig"/> from</param>
 	public PushConfig(Config config) {
-		recurseSubmodules = config.GetEnum<PushConfig.PushRecurseSubmodulesMode>(ConfigConstants.CONFIG_PUSH_SECTION, null, ConfigConstants.CONFIG_KEY_RECURSE_SUBMODULES, PushConfig.PushRecurseSubmodulesMode.NO);
-		pushDefault = config.GetEnum<PushConfig.PushDefault>(ConfigConstants.CONFIG_PUSH_SECTION, null, ConfigConstants.CONFIG_KEY_DEFAULT, PushConfig.PushDefault.SIMPLE);
+		recurseSubmodules = config.GetEnum<PushConfig.PushRecurseSubmodulesMode>(ConfigConstants.ConfigPushSection, null, ConfigConstants.ConfigKeyRecurseSubmodules, PushConfig.PushRecurseSubmodulesMode.No);
+		pushDefault = config.GetEnum<PushConfig.PushDefault>(ConfigConstants.ConfigPushSection, null, ConfigConstants.ConfigKeyDefault, PushConfig.PushDefault.Simple);
 	}
 
 	/// <summary>Retrieves the value of git config <c>push.recurseSubmodules</c>.</summary>

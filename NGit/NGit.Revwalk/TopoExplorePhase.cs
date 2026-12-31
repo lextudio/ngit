@@ -47,7 +47,7 @@ internal sealed class TopoExplorePhase : TopoPhase {
 
 	private bool PropagateUninteresting(RevCommit c) {
 		walker.CarryFlagsImpl(c);
-		return c.Has(RevFlag.UNINTERESTING);
+		return c.Has(RevFlag.Uninteresting);
 	}
 
 	private bool PassThroughFilter(RevCommit c) {

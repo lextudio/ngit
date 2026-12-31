@@ -15,7 +15,7 @@ using Equality = NGit.Util.Equality;
 using ObjectId = NGit.ObjectId;
 
 internal class PackFileSnapshot : FileSnapshot {
-	private static readonly ObjectId MISSING_CHECKSUM = ObjectId.ZeroId();
+	[Sharpen.JavaName("MISSING_CHECKSUM")] private static readonly ObjectId MissingChecksum = ObjectId.ZeroId();
 
 	/// <summary>Record a snapshot for a specific packfile path.</summary>
 	/// <param name="path">
@@ -28,7 +28,7 @@ internal class PackFileSnapshot : FileSnapshot {
 		return new PackFileSnapshot(path);
 	}
 
-	private AnyObjectId checksum = MISSING_CHECKSUM;
+	private AnyObjectId checksum = MissingChecksum;
 
 	private bool wasChecksumChanged;
 
@@ -50,7 +50,7 @@ internal class PackFileSnapshot : FileSnapshot {
 	}
 
 	internal virtual bool IsChecksumChanged(File packFile) {
-		return wasChecksumChanged = !Equality.IsSameInstance<AnyObjectId>(checksum, MISSING_CHECKSUM) && !checksum.Equals(ReadChecksum(packFile));
+		return wasChecksumChanged = !Equality.IsSameInstance<AnyObjectId>(checksum, MissingChecksum) && !checksum.Equals(ReadChecksum(packFile));
 	}
 
 	private AnyObjectId ReadChecksum(File packFile) {
@@ -65,7 +65,7 @@ internal class PackFileSnapshot : FileSnapshot {
 			}
 		}
 		catch (System.IO.IOException e) {
-			return MISSING_CHECKSUM;
+			return MissingChecksum;
 		}
 	}
 

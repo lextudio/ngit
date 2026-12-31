@@ -43,7 +43,7 @@ internal class RewriteGenerator : Generator {
 	}
 
 	internal override int OutputType() {
-		return source.OutputType() & ~Generator.NEEDS_REWRITE;
+		return source.OutputType() & ~Generator.NeedsRewrite;
 	}
 
 	public override RevCommit Next() {
@@ -74,7 +74,7 @@ internal class RewriteGenerator : Generator {
 		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 		internal override void ApplyFilterToParents(RevCommit c) {
 			foreach (RevCommit parent in c.Parents) {
-				while ((parent.flags & RevWalk.TREE_REV_FILTER_APPLIED) == 0) {
+				while ((parent.flags & RevWalk.TreeRevFilterApplied) == 0) {
 					RevCommit n = outer_.source.Next();
 					if (n != null) {
 						outer_.pending.Add(n);

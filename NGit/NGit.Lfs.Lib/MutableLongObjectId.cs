@@ -36,7 +36,7 @@ public class MutableLongObjectId : AnyLongObjectId {
 	/// <param name="index">
 	/// index of the byte to set in the raw form of the ObjectId. Must
 	///            be in range [0,
-	///            <see cref="Constants.LONG_OBJECT_ID_LENGTH"/>).
+	///            <see cref="Constants.LongObjectIdLength"/>).
 	/// </param>
 	/// <param name="value">
 	/// the value of the specified byte at <c>index</c>. Values are
@@ -45,9 +45,9 @@ public class MutableLongObjectId : AnyLongObjectId {
 	/// </param>
 	/// <remarks>
 	/// Throws <c>java.lang.ArrayIndexOutOfBoundsException</c> <c>index</c> is less than 0, equal to
-	///             <see cref="Constants.LONG_OBJECT_ID_LENGTH"/>,
+	///             <see cref="Constants.LongObjectIdLength"/>,
 	///             or greater than
-	///             <see cref="Constants.LONG_OBJECT_ID_LENGTH"/>.
+	///             <see cref="Constants.LongObjectIdLength"/>.
 	/// </remarks>
 	public virtual void SetByte(int index, int value) {
 		switch (index >> 3) {
@@ -169,7 +169,7 @@ public class MutableLongObjectId : AnyLongObjectId {
 	/// <summary>Convert a LongObjectId from hex characters.</summary>
 	/// <param name="str">the string to read from. Must be 64 characters long.</param>
 	public virtual void FromString(string str) {
-		if (str.Length != Constants.LONG_OBJECT_ID_STRING_LENGTH) {
+		if (str.Length != Constants.LongObjectIdStringLength) {
 			throw new System.ArgumentException(MessageFormat.Format(LfsText.Get().invalidLongId, str));
 		}
 		FromHexString(global::NGit.Constants.EncodeASCII(str), 0);
@@ -183,7 +183,7 @@ public class MutableLongObjectId : AnyLongObjectId {
 			w4 = RawParseUtils.ParseHexInt64(bs, p + 48);
 		}
 		catch (System.IndexOutOfRangeException e) {
-			InvalidLongObjectIdException e1 = new InvalidLongObjectIdException(bs, p, Constants.LONG_OBJECT_ID_STRING_LENGTH);
+			InvalidLongObjectIdException e1 = new InvalidLongObjectIdException(bs, p, Constants.LongObjectIdStringLength);
 			e1.InitCause(e);
 			throw e1;
 		}

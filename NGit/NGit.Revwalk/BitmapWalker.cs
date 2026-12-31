@@ -44,7 +44,7 @@ public sealed class BitmapWalker {
 	public BitmapWalker(ObjectWalk walker, BitmapIndex bitmapIndex, ProgressMonitor pm) {
 		this.walker = walker;
 		this.bitmapIndex = bitmapIndex;
-		this.pm = (pm == null) ? NullProgressMonitor.INSTANCE : pm;
+		this.pm = (pm == null) ? NullProgressMonitor.Instance : pm;
 	}
 
 	/// <summary>Set the cached commit for the walker.</summary>

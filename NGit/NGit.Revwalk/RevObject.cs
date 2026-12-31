@@ -16,7 +16,7 @@ using ObjectId = NGit.ObjectId;
 
 /// <summary>Base object type accessed during revision walking.</summary>
 public abstract class RevObject : global::NGit.ObjectIdOwnerMap.Entry {
-	internal const int PARSED = 1;
+	[Sharpen.JavaName("PARSED")] internal const int Parsed = 1;
 
 	internal int flags;
 
@@ -101,12 +101,12 @@ public abstract class RevObject : global::NGit.ObjectIdOwnerMap.Entry {
 	/// <summary>Append a debug description of core RevFlags to a buffer.</summary>
 	/// <param name="s">buffer to append a debug description of core RevFlags onto.</param>
 	protected internal virtual void AppendCoreFlags(StringBuilder s) {
-		s.Append((flags & RevWalk.TOPO_DELAY) != 0 ? 'o' : '-');
-		s.Append((flags & RevWalk.TOPO_QUEUED) != 0 ? 'q' : '-');
-		s.Append((flags & RevWalk.TEMP_MARK) != 0 ? 't' : '-');
-		s.Append((flags & RevWalk.REWRITE) != 0 ? 'r' : '-');
-		s.Append((flags & RevWalk.UNINTERESTING) != 0 ? 'u' : '-');
-		s.Append((flags & RevWalk.SEEN) != 0 ? 's' : '-');
-		s.Append((flags & RevWalk.PARSED) != 0 ? 'p' : '-');
+		s.Append((flags & RevWalk.TopoDelay) != 0 ? 'o' : '-');
+		s.Append((flags & RevWalk.TopoQueued) != 0 ? 'q' : '-');
+		s.Append((flags & RevWalk.TempMark) != 0 ? 't' : '-');
+		s.Append((flags & RevWalk.Rewrite) != 0 ? 'r' : '-');
+		s.Append((flags & RevWalk.Uninteresting) != 0 ? 'u' : '-');
+		s.Append((flags & RevWalk.Seen) != 0 ? 's' : '-');
+		s.Append((flags & RevWalk.Parsed) != 0 ? 'p' : '-');
 	}
 }

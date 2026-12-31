@@ -66,7 +66,7 @@ public class FileBasedConfig : StoredConfig {
 	public FileBasedConfig(Config @base, global::Sharpen.File cfgLocation, FS fs) : base(@base) {
 		configFile = cfgLocation;
 		this.fs = fs;
-		this.snapshot = FileSnapshot.DIRTY;
+		this.snapshot = FileSnapshot.Dirty;
 		this.hash = ObjectId.ZeroId();
 		this.@lock = new ReentrantReadWriteLock(false);
 	}
@@ -95,7 +95,7 @@ public class FileBasedConfig : StoredConfig {
 			bool? wasRead = FileUtils.ReadWithRetries<bool?>(File, new FileUtils.IOFunctionLambda<global::Sharpen.File, bool?>((a0_) => this.Load(a0_)));
 			if (wasRead == null) {
 				Clear();
-				snapshot = FileSnapshot.MISSING_FILE;
+				snapshot = FileSnapshot.MissingFile;
 			}
 			exists.Set(wasRead != null);
 		}

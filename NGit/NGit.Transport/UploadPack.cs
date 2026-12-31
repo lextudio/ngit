@@ -48,13 +48,13 @@ public class UploadPack : Closeable {
 	/// <summary>Policy the server uses to validate client requests</summary>
 	public class RequestPolicy : Sharpen.Enum {
 		/// <summary>Client may only ask for objects the server advertised a reference for.</summary>
-		public static readonly RequestPolicy ADVERTISED = (RequestPolicy)new RequestPolicy(0x08).Init("ADVERTISED", 0);
+		[Sharpen.JavaName("ADVERTISED")] public static readonly RequestPolicy Advertised = (RequestPolicy)new RequestPolicy(0x08).Init("ADVERTISED", 0);
 
 		/// <summary>
 		/// Client may ask for any commit reachable from a reference advertised by
 		/// the server.
 		/// </summary>
-		public static readonly RequestPolicy REACHABLE_COMMIT = (RequestPolicy)new RequestPolicy(0x02).Init("REACHABLE_COMMIT", 1);
+		[Sharpen.JavaName("REACHABLE_COMMIT")] public static readonly RequestPolicy ReachableCommit = (RequestPolicy)new RequestPolicy(0x02).Init("REACHABLE_COMMIT", 1);
 
 		/// <summary>
 		/// Client may ask for objects that are the tip of any reference, even if not
@@ -63,18 +63,18 @@ public class UploadPack : Closeable {
 		/// <remarks>
 		/// This may happen, for example, when a custom <see cref="global::NGit.Transport.RefFilter"/> is set.
 		/// </remarks>
-		public static readonly RequestPolicy TIP = (RequestPolicy)new RequestPolicy(0x01).Init("TIP", 2);
+		[Sharpen.JavaName("TIP")] public static readonly RequestPolicy Tip = (RequestPolicy)new RequestPolicy(0x01).Init("TIP", 2);
 
 		/// <summary>
 		/// Client may ask for any commit reachable from any reference, even if that
 		/// reference wasn't advertised, implies REACHABLE_COMMIT and TIP.
 		/// </summary>
-		public static readonly RequestPolicy REACHABLE_COMMIT_TIP = (RequestPolicy)new RequestPolicy(0x03).Init("REACHABLE_COMMIT_TIP", 3);
+		[Sharpen.JavaName("REACHABLE_COMMIT_TIP")] public static readonly RequestPolicy ReachableCommitTip = (RequestPolicy)new RequestPolicy(0x03).Init("REACHABLE_COMMIT_TIP", 3);
 
 		/// <summary>Client may ask for any SHA-1 in the repository, implies REACHABLE_COMMIT_TIP.</summary>
-		public static readonly RequestPolicy ANY = (RequestPolicy)new RequestPolicy(0x07).Init("ANY", 4);
+		[Sharpen.JavaName("ANY")] public static readonly RequestPolicy Any = (RequestPolicy)new RequestPolicy(0x07).Init("ANY", 4);
 
-		private static readonly RequestPolicy[] values_ = { ADVERTISED, REACHABLE_COMMIT, TIP, REACHABLE_COMMIT_TIP, ANY };
+		private static readonly RequestPolicy[] values_ = { Advertised, ReachableCommit, Tip, ReachableCommitTip, Any };
 
 		public static RequestPolicy[] Values() {
 			return (RequestPolicy[])values_.Clone();
@@ -196,7 +196,7 @@ public class UploadPack : Closeable {
 
 	private PacketLineIn pckIn;
 
-	private OutputStream msgOut = NullOutputStream.INSTANCE;
+	private OutputStream msgOut = NullOutputStream.Instance;
 
 	private UploadPack.ErrorWriter errOut;
 
@@ -207,22 +207,22 @@ public class UploadPack : Closeable {
 	private Map<string, Ref> refs;
 
 	/// <summary>Hook used while processing Git protocol v2 requests.</summary>
-	private global::NGit.Transport.ProtocolV2Hook protocolV2Hook = global::NGit.Transport.ProtocolV2Hook.DEFAULT;
+	private global::NGit.Transport.ProtocolV2Hook protocolV2Hook = global::NGit.Transport.ProtocolV2Hook.Default;
 
 	/// <summary>Hook used while advertising the refs to the client.</summary>
-	private global::NGit.Transport.AdvertiseRefsHook advertiseRefsHook = global::NGit.Transport.AdvertiseRefsHook.DEFAULT;
+	private global::NGit.Transport.AdvertiseRefsHook advertiseRefsHook = global::NGit.Transport.AdvertiseRefsHook.Default;
 
 	/// <summary>Whether the <c>advertiseRefsHook</c> has been invoked.</summary>
 	private bool advertiseRefsHookCalled;
 
 	/// <summary>Filter used while advertising the refs to the client.</summary>
-	private global::NGit.Transport.RefFilter refFilter = global::NGit.Transport.RefFilter.DEFAULT;
+	private global::NGit.Transport.RefFilter refFilter = global::NGit.Transport.RefFilter.Default;
 
 	/// <summary>Hook handling the various upload phases.</summary>
-	private global::NGit.Transport.PreUploadHook preUploadHook = global::NGit.Transport.PreUploadHook.NULL;
+	private global::NGit.Transport.PreUploadHook preUploadHook = global::NGit.Transport.PreUploadHook.Null;
 
 	/// <summary>Hook for taking post upload actions.</summary>
-	private global::NGit.Transport.PostUploadHook postUploadHook = global::NGit.Transport.PostUploadHook.NULL;
+	private global::NGit.Transport.PostUploadHook postUploadHook = global::NGit.Transport.PostUploadHook.Null;
 
 	/// <summary>Caller user agent</summary>
 	internal string userAgent;
@@ -263,7 +263,7 @@ public class UploadPack : Closeable {
 
 	private UploadPack.RequestValidator requestValidator = new UploadPack.AdvertisedRequestValidator();
 
-	private GitProtocolConstants.MultiAck multiAck = GitProtocolConstants.MultiAck.OFF;
+	private GitProtocolConstants.MultiAck multiAck = GitProtocolConstants.MultiAck.Off;
 
 	private bool noDone;
 
@@ -339,7 +339,7 @@ public class UploadPack : Closeable {
 		else {
 			refs = AllRefs;
 		}
-		if (refFilter == global::NGit.Transport.RefFilter.DEFAULT) {
+		if (refFilter == global::NGit.Transport.RefFilter.Default) {
 			refs = transferConfig.RefFilter.Filter(refs);
 		}
 		else {
@@ -382,19 +382,19 @@ public class UploadPack : Closeable {
 	/// </returns>
 	public virtual UploadPack.RequestPolicy GetRequestPolicy() {
 		if (requestValidator is UploadPack.AdvertisedRequestValidator) {
-			return UploadPack.RequestPolicy.ADVERTISED;
+			return UploadPack.RequestPolicy.Advertised;
 		}
 		if (requestValidator is UploadPack.ReachableCommitRequestValidator) {
-			return UploadPack.RequestPolicy.REACHABLE_COMMIT;
+			return UploadPack.RequestPolicy.ReachableCommit;
 		}
 		if (requestValidator is UploadPack.TipRequestValidator) {
-			return UploadPack.RequestPolicy.TIP;
+			return UploadPack.RequestPolicy.Tip;
 		}
 		if (requestValidator is UploadPack.ReachableCommitTipRequestValidator) {
-			return UploadPack.RequestPolicy.REACHABLE_COMMIT_TIP;
+			return UploadPack.RequestPolicy.ReachableCommitTip;
 		}
 		if (requestValidator is UploadPack.AnyRequestValidator) {
-			return UploadPack.RequestPolicy.ANY;
+			return UploadPack.RequestPolicy.Any;
 		}
 		return null;
 	}
@@ -403,13 +403,13 @@ public class UploadPack : Closeable {
 	/// <param name="policy">
 	/// the policy used to enforce validation of a client's want list.
 	///            By default the policy is
-	///            <see cref="UploadPack.RequestPolicy.ADVERTISED"/>,
+	///            <see cref="UploadPack.RequestPolicy.Advertised"/>,
 	///            which is the Git default requiring clients to only ask for an
 	///            object that a reference directly points to. This may be
 	///            relaxed to
-	///            <see cref="UploadPack.RequestPolicy.REACHABLE_COMMIT"/>
+	///            <see cref="UploadPack.RequestPolicy.ReachableCommit"/>
 	///            or
-	///            <see cref="UploadPack.RequestPolicy.REACHABLE_COMMIT_TIP"/>
+	///            <see cref="UploadPack.RequestPolicy.ReachableCommitTip"/>
 	///            when callers have <see cref="UploadPack.IsBiDirectionalPipe"/> set
 	///            to false. Overrides any policy specified in a
 	///            <see cref="TransferConfig"/>.
@@ -448,7 +448,7 @@ public class UploadPack : Closeable {
 			return advertiseRefsHook;
 		}
 		set {
-			this.advertiseRefsHook = value != null ? value : global::NGit.Transport.AdvertiseRefsHook.DEFAULT;
+			this.advertiseRefsHook = value != null ? value : global::NGit.Transport.AdvertiseRefsHook.Default;
 		}
 	}
 
@@ -459,7 +459,7 @@ public class UploadPack : Closeable {
 			return refFilter;
 		}
 		set {
-			this.refFilter = value != null ? value : global::NGit.Transport.RefFilter.DEFAULT;
+			this.refFilter = value != null ? value : global::NGit.Transport.RefFilter.Default;
 		}
 	}
 
@@ -467,10 +467,10 @@ public class UploadPack : Closeable {
 	/// <value>the hook or a default implementation if none installed.</value>
 	public virtual global::NGit.Transport.ProtocolV2Hook ProtocolV2Hook {
 		get {
-			return this.protocolV2Hook != null ? this.protocolV2Hook : global::NGit.Transport.ProtocolV2Hook.DEFAULT;
+			return this.protocolV2Hook != null ? this.protocolV2Hook : global::NGit.Transport.ProtocolV2Hook.Default;
 		}
 		set {
-			this.protocolV2Hook = value != null ? value : global::NGit.Transport.ProtocolV2Hook.DEFAULT;
+			this.protocolV2Hook = value != null ? value : global::NGit.Transport.ProtocolV2Hook.Default;
 		}
 	}
 
@@ -481,7 +481,7 @@ public class UploadPack : Closeable {
 			return preUploadHook;
 		}
 		set {
-			preUploadHook = value != null ? value : global::NGit.Transport.PreUploadHook.NULL;
+			preUploadHook = value != null ? value : global::NGit.Transport.PreUploadHook.Null;
 		}
 	}
 
@@ -492,7 +492,7 @@ public class UploadPack : Closeable {
 			return postUploadHook;
 		}
 		set {
-			postUploadHook = value != null ? value : global::NGit.Transport.PostUploadHook.NULL;
+			postUploadHook = value != null ? value : global::NGit.Transport.PostUploadHook.Null;
 		}
 	}
 
@@ -513,14 +513,14 @@ public class UploadPack : Closeable {
 	public virtual void SetTransferConfig(TransferConfig tc) {
 		this.transferConfig = tc != null ? tc : new TransferConfig(db);
 		if (transferConfig.IsAllowAnySha1InWant) {
-			SetRequestPolicy(UploadPack.RequestPolicy.ANY);
+			SetRequestPolicy(UploadPack.RequestPolicy.Any);
 			return;
 		}
 		if (transferConfig.IsAllowTipSha1InWant) {
-			SetRequestPolicy(transferConfig.IsAllowReachableSha1InWant ? UploadPack.RequestPolicy.REACHABLE_COMMIT_TIP : UploadPack.RequestPolicy.TIP);
+			SetRequestPolicy(transferConfig.IsAllowReachableSha1InWant ? UploadPack.RequestPolicy.ReachableCommitTip : UploadPack.RequestPolicy.Tip);
 		}
 		else {
-			SetRequestPolicy(transferConfig.IsAllowReachableSha1InWant ? UploadPack.RequestPolicy.REACHABLE_COMMIT : UploadPack.RequestPolicy.ADVERTISED);
+			SetRequestPolicy(transferConfig.IsAllowReachableSha1InWant ? UploadPack.RequestPolicy.ReachableCommit : UploadPack.RequestPolicy.Advertised);
 		}
 	}
 
@@ -541,7 +541,7 @@ public class UploadPack : Closeable {
 				throw new RequestNotYetReadException();
 			}
 			Set<string> caps = currentRequest.ClientCapabilities;
-			return caps.Contains(GitProtocolConstants.OPTION_SIDE_BAND) || caps.Contains(GitProtocolConstants.OPTION_SIDE_BAND_64K);
+			return caps.Contains(GitProtocolConstants.OptionSideBand) || caps.Contains(GitProtocolConstants.OptionSideBand64k);
 		}
 	}
 
@@ -557,7 +557,7 @@ public class UploadPack : Closeable {
 	/// that do not understand different request formats.
 	/// </remarks>
 	public virtual void SetExtraParameters(Collection<string> @params) {
-		this.clientRequestedV2 = @params.Contains(GitProtocolConstants.VERSION_2_REQUEST);
+		this.clientRequestedV2 = @params.Contains(GitProtocolConstants.Version2Request);
 	}
 
 	/// <summary>Set provider of cached pack URIs</summary>
@@ -724,7 +724,7 @@ public class UploadPack : Closeable {
 			}
 		}
 		finally {
-			msgOut = NullOutputStream.INSTANCE;
+			msgOut = NullOutputStream.Instance;
 			walk.Close();
 		}
 	}
@@ -779,7 +779,7 @@ public class UploadPack : Closeable {
 			// Fast path: the advertised refs hook did not set advertised refs.
 			string[] prefixes = refPrefixes.ToArray<string>(new string[0]);
 			Map<string, Ref> rs = db.RefDatabase.GetRefsByPrefix(prefixes).Stream().Collect<RefMap, object>(RefMap.ToRefMap(new BinaryOperatorLambda<Ref>((a, b) => b)));
-			if (refFilter != global::NGit.Transport.RefFilter.DEFAULT) {
+			if (refFilter != global::NGit.Transport.RefFilter.Default) {
 				return refFilter.Filter(rs);
 			}
 			return transferConfig.RefFilter.Filter(rs);
@@ -822,7 +822,7 @@ public class UploadPack : Closeable {
 			advertiseRefsHook.AdvertiseRefs(this);
 			advertiseRefsHookCalled = true;
 		}
-		if (refs == null && refFilter == global::NGit.Transport.RefFilter.DEFAULT && transferConfig.HasDefaultRefFilter()) {
+		if (refs == null && refFilter == global::NGit.Transport.RefFilter.Default && transferConfig.HasDefaultRefFilter()) {
 			// Fast path: no ref filtering is needed.
 			string[] ns = names.ToArray<string>(new string[0]);
 			return Collections.UnmodifiableMap<string, Ref>(db.RefDatabase.ExactRef(ns));
@@ -852,7 +852,7 @@ public class UploadPack : Closeable {
 			advertiseRefsHook.AdvertiseRefs(this);
 			advertiseRefsHookCalled = true;
 		}
-		if (refs == null && refFilter == global::NGit.Transport.RefFilter.DEFAULT && transferConfig.HasDefaultRefFilter()) {
+		if (refs == null && refFilter == global::NGit.Transport.RefFilter.Default && transferConfig.HasDefaultRefFilter()) {
 			// Fast path: no ref filtering is needed.
 			return db.RefDatabase.FindRef(name);
 		}
@@ -889,15 +889,15 @@ public class UploadPack : Closeable {
 				return;
 			}
 			accumulator.wants = req.WantIds.Size();
-			if (req.ClientCapabilities.Contains(GitProtocolConstants.OPTION_MULTI_ACK_DETAILED)) {
-				multiAck = GitProtocolConstants.MultiAck.DETAILED;
-				noDone = req.ClientCapabilities.Contains(GitProtocolConstants.OPTION_NO_DONE);
+			if (req.ClientCapabilities.Contains(GitProtocolConstants.OptionMultiAckDetailed)) {
+				multiAck = GitProtocolConstants.MultiAck.Detailed;
+				noDone = req.ClientCapabilities.Contains(GitProtocolConstants.OptionNoDone);
 			}
-			else if (req.ClientCapabilities.Contains(GitProtocolConstants.OPTION_MULTI_ACK)) {
-				multiAck = GitProtocolConstants.MultiAck.CONTINUE;
+			else if (req.ClientCapabilities.Contains(GitProtocolConstants.OptionMultiAck)) {
+				multiAck = GitProtocolConstants.MultiAck.Continue;
 			}
 			else {
-				multiAck = GitProtocolConstants.MultiAck.OFF;
+				multiAck = GitProtocolConstants.MultiAck.Off;
 			}
 			if (!req.ClientShallowCommits.IsEmpty()) {
 				VerifyClientShallow(req.ClientShallowCommits);
@@ -905,9 +905,9 @@ public class UploadPack : Closeable {
 			deepenNots = ParseDeepenNots(req.DeepenNots);
 			if (req.Depth != 0 || req.DeepenSince != 0 || !req.DeepenNots.IsEmpty()) {
 				ComputeShallowsAndUnshallows(req, new UploadPack.IOConsumerLambda<ObjectId>((shallow) => {
-					pckOut.WriteString(GitProtocolConstants.PACKET_SHALLOW + shallow.Name() + '\n');
+					pckOut.WriteString(GitProtocolConstants.PacketShallow + shallow.Name() + '\n');
 				}), new UploadPack.IOConsumerLambda<ObjectId>((unshallow) => {
-					pckOut.WriteString(GitProtocolConstants.PACKET_UNSHALLOW + unshallow.Name() + '\n');
+					pckOut.WriteString(GitProtocolConstants.PacketUnshallow + unshallow.Name() + '\n');
 					unshallowCommits.Add(unshallow);
 				}), deepenNots);
 				pckOut.End();
@@ -1037,16 +1037,16 @@ public class UploadPack : Closeable {
 			walk.AssumeShallow(req.ClientShallowCommits);
 		}
 		if (req.WasDoneReceived()) {
-			ProcessHaveLines(req.PeerHas, ObjectId.ZeroId(), new PacketLineOut(NullOutputStream.INSTANCE, false), accumulator, req.WasWaitForDoneReceived() ? UploadPack.Option.WAIT_FOR_DONE : UploadPack.Option.NONE);
+			ProcessHaveLines(req.PeerHas, ObjectId.ZeroId(), new PacketLineOut(NullOutputStream.Instance, false), accumulator, req.WasWaitForDoneReceived() ? UploadPack.Option.WaitForDone : UploadPack.Option.None);
 		}
 		else {
-			pckOut.WriteString(GitProtocolConstants.SECTION_ACKNOWLEDGMENTS + '\n');
+			pckOut.WriteString(GitProtocolConstants.SectionAcknowledgments + '\n');
 			foreach (ObjectId id in req.PeerHas) {
 				if (walk.ObjectReader.Has(id)) {
-					pckOut.WriteString(GitProtocolConstants.PACKET_ACK + id.GetName() + '\n');
+					pckOut.WriteString(GitProtocolConstants.PacketAck + id.GetName() + '\n');
 				}
 			}
-			ProcessHaveLines(req.PeerHas, ObjectId.ZeroId(), new PacketLineOut(NullOutputStream.INSTANCE, false), accumulator, UploadPack.Option.NONE);
+			ProcessHaveLines(req.PeerHas, ObjectId.ZeroId(), new PacketLineOut(NullOutputStream.Instance, false), accumulator, UploadPack.Option.None);
 			if (!req.WasWaitForDoneReceived() && OkToGiveUp()) {
 				pckOut.WriteString("ready\n");
 				//$NON-NLS-1$
@@ -1062,12 +1062,12 @@ public class UploadPack : Closeable {
 				if (sectionSent) {
 					pckOut.WriteDelim();
 				}
-				pckOut.WriteString(GitProtocolConstants.SECTION_SHALLOW_INFO + '\n');
+				pckOut.WriteString(GitProtocolConstants.SectionShallowInfo + '\n');
 				foreach (ObjectId o in shallowCommits) {
-					pckOut.WriteString(GitProtocolConstants.PACKET_SHALLOW + o.GetName() + '\n');
+					pckOut.WriteString(GitProtocolConstants.PacketShallow + o.GetName() + '\n');
 				}
 				foreach (ObjectId o in unshallowCommits) {
-					pckOut.WriteString(GitProtocolConstants.PACKET_UNSHALLOW + o.GetName() + '\n');
+					pckOut.WriteString(GitProtocolConstants.PacketUnshallow + o.GetName() + '\n');
 				}
 				sectionSent = true;
 			}
@@ -1088,10 +1088,10 @@ public class UploadPack : Closeable {
 			if (!pckOut.IsUsingSideband) {
 				// sendPack will write "packfile\n" for us if sideband-all is used.
 				// But sideband-all is not used, so we have to write it ourselves.
-				pckOut.WriteString(GitProtocolConstants.SECTION_PACKFILE + '\n');
+				pckOut.WriteString(GitProtocolConstants.SectionPackfile + '\n');
 			}
 			accumulator.timeNegotiating = Duration.Between(negotiateStart, Instant.Now()).ToMillis();
-			SendPack(accumulator, req, req.ClientCapabilities.Contains(GitProtocolConstants.OPTION_INCLUDE_TAG) ? db.RefDatabase.GetRefsByPrefix(Constants.R_TAGS) : null, unshallowCommits, deepenNots, pckOut);
+			SendPack(accumulator, req, req.ClientCapabilities.Contains(GitProtocolConstants.OptionIncludeTag) ? db.RefDatabase.GetRefsByPrefix(Constants.RTags) : null, unshallowCommits, deepenNots, pckOut);
 			// sendPack invokes pckOut.end() for us, so we do not
 			// need to invoke it here.
 		}
@@ -1112,7 +1112,7 @@ public class UploadPack : Closeable {
 		foreach (ObjectId oid in req.ObjectIDs) {
 			long size;
 			try {
-				size = or.GetObjectSize(oid, ObjectReader.OBJ_ANY);
+				size = or.GetObjectSize(oid, ObjectReader.ObjAny);
 			}
 			catch (MissingObjectException e) {
 				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().missingObject, oid.Name()), e);
@@ -1141,17 +1141,17 @@ public class UploadPack : Closeable {
 			// case.
 			return true;
 		}
-		if (command.Equals("command=" + GitProtocolConstants.COMMAND_LS_REFS)) {
+		if (command.Equals("command=" + GitProtocolConstants.CommandLsRefs)) {
 			//$NON-NLS-1$
 			LsRefsV2(pckOut);
 			return false;
 		}
-		if (command.Equals("command=" + GitProtocolConstants.COMMAND_FETCH)) {
+		if (command.Equals("command=" + GitProtocolConstants.CommandFetch)) {
 			//$NON-NLS-1$
 			FetchV2(pckOut);
 			return false;
 		}
-		if (command.Equals("command=" + GitProtocolConstants.COMMAND_OBJECT_INFO)) {
+		if (command.Equals("command=" + GitProtocolConstants.CommandObjectInfo)) {
 			//$NON-NLS-1$
 			ObjectInfo(pckOut);
 			return false;
@@ -1162,17 +1162,17 @@ public class UploadPack : Closeable {
 	private List<string> GetV2CapabilityAdvertisement() {
 		ArrayList<string> caps = new ArrayList<string>();
 		caps.Add("version 2");
-		caps.Add(GitProtocolConstants.COMMAND_LS_REFS);
+		caps.Add(GitProtocolConstants.CommandLsRefs);
 		bool advertiseRefInWant = transferConfig.IsAllowRefInWant && db.GetConfig().GetBoolean("uploadpack", null, "advertiserefinwant", true);
-		caps.Add(GitProtocolConstants.COMMAND_FETCH + '=' + (transferConfig.IsAllowFilter ? GitProtocolConstants.OPTION_FILTER + ' ' : "") + (advertiseRefInWant ? GitProtocolConstants.CAPABILITY_REF_IN_WANT + ' ' : "") + (transferConfig.IsAdvertiseSidebandAll ? GitProtocolConstants.OPTION_SIDEBAND_ALL + ' ' : "") + (cachedPackUriProvider != null ? "packfile-uris " : "") + (transferConfig.IsAdvertiseWaitForDone ? GitProtocolConstants.OPTION_WAIT_FOR_DONE + ' ' : "") + GitProtocolConstants.OPTION_SHALLOW);
-		caps.Add(GitProtocolConstants.CAPABILITY_SERVER_OPTION);
+		caps.Add(GitProtocolConstants.CommandFetch + '=' + (transferConfig.IsAllowFilter ? GitProtocolConstants.OptionFilter + ' ' : "") + (advertiseRefInWant ? GitProtocolConstants.CapabilityRefInWant + ' ' : "") + (transferConfig.IsAdvertiseSidebandAll ? GitProtocolConstants.OptionSidebandAll + ' ' : "") + (cachedPackUriProvider != null ? "packfile-uris " : "") + (transferConfig.IsAdvertiseWaitForDone ? GitProtocolConstants.OptionWaitForDone + ' ' : "") + GitProtocolConstants.OptionShallow);
+		caps.Add(GitProtocolConstants.CapabilityServerOption);
 		if (transferConfig.IsAllowReceiveClientSID) {
-			caps.Add(GitProtocolConstants.OPTION_SESSION_ID);
+			caps.Add(GitProtocolConstants.OptionSessionId);
 		}
 		if (transferConfig.IsAdvertiseObjectInfo) {
-			caps.Add(GitProtocolConstants.COMMAND_OBJECT_INFO);
+			caps.Add(GitProtocolConstants.CommandObjectInfo);
 		}
-		caps.Add(GitProtocolConstants.OPTION_AGENT + "=" + UserAgent.Get());
+		caps.Add(GitProtocolConstants.OptionAgent + "=" + UserAgent.Get());
 		return caps;
 	}
 
@@ -1223,7 +1223,7 @@ public class UploadPack : Closeable {
 	 * client.
 	 */
 	private void ComputeShallowsAndUnshallows(FetchRequest req, UploadPack.IOConsumer<ObjectId> shallowFunc, UploadPack.IOConsumer<ObjectId> unshallowFunc, List<ObjectId> deepenNots) {
-		if (req.ClientCapabilities.Contains(GitProtocolConstants.OPTION_DEEPEN_RELATIVE)) {
+		if (req.ClientCapabilities.Contains(GitProtocolConstants.OptionDeepenRelative)) {
 			// TODO(jonathantanmy): Implement deepen-relative
 			throw new System.NotSupportedException();
 		}
@@ -1332,28 +1332,28 @@ public class UploadPack : Closeable {
 			adv.End();
 		}
 		adv.Init(db);
-		adv.AdvertiseCapability(GitProtocolConstants.OPTION_INCLUDE_TAG);
-		adv.AdvertiseCapability(GitProtocolConstants.OPTION_MULTI_ACK_DETAILED);
-		adv.AdvertiseCapability(GitProtocolConstants.OPTION_MULTI_ACK);
-		adv.AdvertiseCapability(GitProtocolConstants.OPTION_OFS_DELTA);
-		adv.AdvertiseCapability(GitProtocolConstants.OPTION_SIDE_BAND);
-		adv.AdvertiseCapability(GitProtocolConstants.OPTION_SIDE_BAND_64K);
-		adv.AdvertiseCapability(GitProtocolConstants.OPTION_THIN_PACK);
-		adv.AdvertiseCapability(GitProtocolConstants.OPTION_NO_PROGRESS);
-		adv.AdvertiseCapability(GitProtocolConstants.OPTION_SHALLOW);
+		adv.AdvertiseCapability(GitProtocolConstants.OptionIncludeTag);
+		adv.AdvertiseCapability(GitProtocolConstants.OptionMultiAckDetailed);
+		adv.AdvertiseCapability(GitProtocolConstants.OptionMultiAck);
+		adv.AdvertiseCapability(GitProtocolConstants.OptionOfsDelta);
+		adv.AdvertiseCapability(GitProtocolConstants.OptionSideBand);
+		adv.AdvertiseCapability(GitProtocolConstants.OptionSideBand64k);
+		adv.AdvertiseCapability(GitProtocolConstants.OptionThinPack);
+		adv.AdvertiseCapability(GitProtocolConstants.OptionNoProgress);
+		adv.AdvertiseCapability(GitProtocolConstants.OptionShallow);
 		if (!biDirectionalPipe) {
-			adv.AdvertiseCapability(GitProtocolConstants.OPTION_NO_DONE);
+			adv.AdvertiseCapability(GitProtocolConstants.OptionNoDone);
 		}
 		UploadPack.RequestPolicy policy = GetRequestPolicy();
-		if (policy == null || policy.Implies(UploadPack.RequestPolicy.TIP)) {
-			adv.AdvertiseCapability(GitProtocolConstants.OPTION_ALLOW_TIP_SHA1_IN_WANT);
+		if (policy == null || policy.Implies(UploadPack.RequestPolicy.Tip)) {
+			adv.AdvertiseCapability(GitProtocolConstants.OptionAllowTipSha1InWant);
 		}
-		if (policy == null || policy.Implies(UploadPack.RequestPolicy.REACHABLE_COMMIT)) {
-			adv.AdvertiseCapability(GitProtocolConstants.OPTION_ALLOW_REACHABLE_SHA1_IN_WANT);
+		if (policy == null || policy.Implies(UploadPack.RequestPolicy.ReachableCommit)) {
+			adv.AdvertiseCapability(GitProtocolConstants.OptionAllowReachableSha1InWant);
 		}
-		adv.AdvertiseCapability(GitProtocolConstants.OPTION_AGENT, UserAgent.Get());
+		adv.AdvertiseCapability(GitProtocolConstants.OptionAgent, UserAgent.Get());
 		if (transferConfig.IsAllowFilter) {
-			adv.AdvertiseCapability(GitProtocolConstants.OPTION_FILTER);
+			adv.AdvertiseCapability(GitProtocolConstants.OptionFilter);
 		}
 		adv.SetDerefTags(true);
 		FindSymrefs(adv, advertisedOrDefaultRefs);
@@ -1472,13 +1472,13 @@ public class UploadPack : Closeable {
 				throw eof;
 			}
 			if (PacketLineIn.IsEnd(line)) {
-				last = ProcessHaveLines(peerHas, last, pckOut, accumulator, UploadPack.Option.NONE);
-				if (commonBase.IsEmpty() || multiAck != GitProtocolConstants.MultiAck.OFF) {
+				last = ProcessHaveLines(peerHas, last, pckOut, accumulator, UploadPack.Option.None);
+				if (commonBase.IsEmpty() || multiAck != GitProtocolConstants.MultiAck.Off) {
 					pckOut.WriteString("NAK\n");
 				}
 				//$NON-NLS-1$
 				if (noDone && sentReady) {
-					pckOut.WriteString(GitProtocolConstants.PACKET_ACK + last.Name() + '\n');
+					pckOut.WriteString(GitProtocolConstants.PacketAck + last.Name() + '\n');
 					return true;
 				}
 				if (!biDirectionalPipe) {
@@ -1486,16 +1486,16 @@ public class UploadPack : Closeable {
 				}
 				pckOut.Flush();
 			}
-			else if (line.StartsWithOrdinal(GitProtocolConstants.PACKET_HAVE) && line.Length == GitProtocolConstants.PACKET_HAVE.Length + 40) {
-				peerHas.Add(ObjectId.FromString(line.Substring(GitProtocolConstants.PACKET_HAVE.Length)));
+			else if (line.StartsWithOrdinal(GitProtocolConstants.PacketHave) && line.Length == GitProtocolConstants.PacketHave.Length + 40) {
+				peerHas.Add(ObjectId.FromString(line.Substring(GitProtocolConstants.PacketHave.Length)));
 			}
-			else if (line.Equals(GitProtocolConstants.PACKET_DONE)) {
-				last = ProcessHaveLines(peerHas, last, pckOut, accumulator, UploadPack.Option.NONE);
+			else if (line.Equals(GitProtocolConstants.PacketDone)) {
+				last = ProcessHaveLines(peerHas, last, pckOut, accumulator, UploadPack.Option.None);
 				if (commonBase.IsEmpty()) {
 					pckOut.WriteString("NAK\n");
 				}
-				else if (multiAck != GitProtocolConstants.MultiAck.OFF) {
-					pckOut.WriteString(GitProtocolConstants.PACKET_ACK + last.Name() + '\n');
+				else if (multiAck != GitProtocolConstants.MultiAck.Off) {
+					pckOut.WriteString(GitProtocolConstants.PacketAck + last.Name() + '\n');
 				}
 				return true;
 			}
@@ -1507,11 +1507,11 @@ public class UploadPack : Closeable {
 	}
 
 	internal class Option : Sharpen.Enum {
-		public static readonly Option WAIT_FOR_DONE = (Option)new Option().Init("WAIT_FOR_DONE", 0);
+		[Sharpen.JavaName("WAIT_FOR_DONE")] public static readonly Option WaitForDone = (Option)new Option().Init("WAIT_FOR_DONE", 0);
 
-		public static readonly Option NONE = (Option)new Option().Init("NONE", 1);
+		[Sharpen.JavaName("NONE")] public static readonly Option None = (Option)new Option().Init("NONE", 1);
 
-		private static readonly Option[] values_ = { WAIT_FOR_DONE, NONE };
+		private static readonly Option[] values_ = { WaitForDone, None };
 
 		public static Option[] Values() {
 			return (Option[])values_.Clone();
@@ -1568,15 +1568,15 @@ public class UploadPack : Closeable {
 				switch (multiAck.Ordinal()) {
 				case 0 /* OFF */:
 					if (commonBase.Size() == 1) {
-						@out.WriteString(GitProtocolConstants.PACKET_ACK + obj.Name() + '\n');
+						@out.WriteString(GitProtocolConstants.PacketAck + obj.Name() + '\n');
 					}
 					break;
 				case 1 /* CONTINUE */:
-					@out.WriteString(GitProtocolConstants.PACKET_ACK + obj.Name() + " continue\n");
+					@out.WriteString(GitProtocolConstants.PacketAck + obj.Name() + " continue\n");
 					//$NON-NLS-1$
 					break;
 				case 2 /* DETAILED */:
-					@out.WriteString(GitProtocolConstants.PACKET_ACK + obj.Name() + " common\n");
+					@out.WriteString(GitProtocolConstants.PacketAck + obj.Name() + " common\n");
 					//$NON-NLS-1$
 					break;
 				}
@@ -1591,7 +1591,7 @@ public class UploadPack : Closeable {
 		// create a pack at this point, let the client know so it stops
 		// telling us about its history.
 		//
-		if (option != UploadPack.Option.WAIT_FOR_DONE) {
+		if (option != UploadPack.Option.WaitForDone) {
 			sentReady = ShouldGiveUp(peerHas, @out, missCnt);
 		}
 		preUploadHook.OnEndNegotiateRound(this, wantAll, haveCnt, missCnt, sentReady);
@@ -1612,11 +1612,11 @@ public class UploadPack : Closeable {
 						case 0 /* OFF */:
 							break;
 						case 1 /* CONTINUE */:
-							@out.WriteString(GitProtocolConstants.PACKET_ACK + id.Name() + " continue\n");
+							@out.WriteString(GitProtocolConstants.PacketAck + id.Name() + " continue\n");
 							//$NON-NLS-1$
 							break;
 						case 2 /* DETAILED */:
-							@out.WriteString(GitProtocolConstants.PACKET_ACK + id.Name() + " ready\n");
+							@out.WriteString(GitProtocolConstants.PacketAck + id.Name() + " ready\n");
 							//$NON-NLS-1$
 							readySent = true;
 							break;
@@ -1626,9 +1626,9 @@ public class UploadPack : Closeable {
 				}
 			}
 		}
-		if (multiAck == GitProtocolConstants.MultiAck.DETAILED && !didOkToGiveUp && OkToGiveUp()) {
+		if (multiAck == GitProtocolConstants.MultiAck.Detailed && !didOkToGiveUp && OkToGiveUp()) {
 			ObjectId id = peerHas.Get(peerHas.Size() - 1);
-			@out.WriteString(GitProtocolConstants.PACKET_ACK + id.Name() + " ready\n");
+			@out.WriteString(GitProtocolConstants.PacketAck + id.Name() + " ready\n");
 			//$NON-NLS-1$
 			readySent = true;
 		}
@@ -1683,7 +1683,7 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.ADVERTISED"/>.</summary>
+	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.Advertised"/>.</summary>
 	public sealed class AdvertisedRequestValidator : UploadPack.RequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			if (!up.IsBiDirectionalPipe || !wants.IsEmpty()) {
@@ -1692,14 +1692,14 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.REACHABLE_COMMIT"/>.</summary>
+	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.ReachableCommit"/>.</summary>
 	public sealed class ReachableCommitRequestValidator : UploadPack.RequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			UploadPack.CheckNotAdvertisedWants(up, wants, up.AdvertisedRefs.Values());
 		}
 	}
 
-	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.TIP"/>.</summary>
+	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.Tip"/>.</summary>
 	public sealed class TipRequestValidator : UploadPack.RequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			if (!up.IsBiDirectionalPipe) {
@@ -1720,7 +1720,7 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.REACHABLE_COMMIT_TIP"/>.</summary>
+	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.ReachableCommitTip"/>.</summary>
 	public sealed class ReachableCommitTipRequestValidator : UploadPack.RequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			UploadPack.CheckNotAdvertisedWants(up, wants, up.Repository.RefDatabase.GetRefs());
@@ -1731,7 +1731,7 @@ public class UploadPack : Closeable {
 		}
 	}
 
-	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.ANY"/>.</summary>
+	/// <summary>Validator corresponding to <see cref="UploadPack.RequestPolicy.Any"/>.</summary>
 	public sealed class AnyRequestValidator : UploadPack.RequestValidator {
 		public void CheckWants(UploadPack up, List<ObjectId> wants) {
 			// All requests are valid.
@@ -1801,8 +1801,8 @@ public class UploadPack : Closeable {
 	}
 
 	internal static Stream<Ref> ImportantRefsFirst(Collection<Ref> visibleRefs) {
-		Predicate<Ref> startsWithRefsHeads = new PredicateLambda<Ref>((@ref) => @ref.Name.StartsWithOrdinal(Constants.R_HEADS));
-		Predicate<Ref> startsWithRefsTags = new PredicateLambda<Ref>((@ref) => @ref.Name.StartsWithOrdinal(Constants.R_TAGS));
+		Predicate<Ref> startsWithRefsHeads = new PredicateLambda<Ref>((@ref) => @ref.Name.StartsWithOrdinal(Constants.RHeads));
+		Predicate<Ref> startsWithRefsTags = new PredicateLambda<Ref>((@ref) => @ref.Name.StartsWithOrdinal(Constants.RTags));
 		Predicate<Ref> allOther = new PredicateLambda<Ref>((@ref) => !startsWithRefsHeads.Test(@ref) && !startsWithRefsTags.Test(@ref));
 		return Stream.Concat<Ref>(visibleRefs.Stream().Filter(startsWithRefsHeads), Stream.Concat<Ref>(visibleRefs.Stream().Filter(startsWithRefsTags), visibleRefs.Stream().Filter(allOther)));
 	}
@@ -1917,7 +1917,7 @@ public class UploadPack : Closeable {
 	/// <param name="req">request in process</param>
 	/// <param name="allTags">
 	/// refs to search for annotated tags to include in the pack if
-	///            the <see cref="GitProtocolConstants.OPTION_INCLUDE_TAG"/> capability
+	///            the <see cref="GitProtocolConstants.OptionIncludeTag"/> capability
 	///            was requested.
 	/// </param>
 	/// <param name="unshallowCommits">shallow commits on the client that are now becoming unshallow</param>
@@ -1926,24 +1926,24 @@ public class UploadPack : Closeable {
 	/// <exception cref="System.IO.IOException">if an error occurred while generating or writing the pack.</exception>
 	private void SendPack(PackStatistics.Accumulator accumulator, FetchRequest req, Collection<Ref> allTags, List<ObjectId> unshallowCommits, List<ObjectId> deepenNots, PacketLineOut pckOut) {
 		Set<string> caps = req.ClientCapabilities;
-		bool sideband = caps.Contains(GitProtocolConstants.OPTION_SIDE_BAND) || caps.Contains(GitProtocolConstants.OPTION_SIDE_BAND_64K);
+		bool sideband = caps.Contains(GitProtocolConstants.OptionSideBand) || caps.Contains(GitProtocolConstants.OptionSideBand64k);
 		if (sideband) {
 			errOut = new UploadPack.SideBandErrorWriter(this);
-			int bufsz = SideBandOutputStream.SMALL_BUF;
-			if (req.ClientCapabilities.Contains(GitProtocolConstants.OPTION_SIDE_BAND_64K)) {
-				bufsz = SideBandOutputStream.MAX_BUF;
+			int bufsz = SideBandOutputStream.SmallBuf;
+			if (req.ClientCapabilities.Contains(GitProtocolConstants.OptionSideBand64k)) {
+				bufsz = SideBandOutputStream.MaxBuf;
 			}
-			OutputStream packOut = new SideBandOutputStream(SideBandOutputStream.CH_DATA, bufsz, rawOut);
-			ProgressMonitor pm = NullProgressMonitor.INSTANCE;
-			if (!req.ClientCapabilities.Contains(GitProtocolConstants.OPTION_NO_PROGRESS)) {
-				msgOut = new SideBandOutputStream(SideBandOutputStream.CH_PROGRESS, bufsz, rawOut);
+			OutputStream packOut = new SideBandOutputStream(SideBandOutputStream.ChData, bufsz, rawOut);
+			ProgressMonitor pm = NullProgressMonitor.Instance;
+			if (!req.ClientCapabilities.Contains(GitProtocolConstants.OptionNoProgress)) {
+				msgOut = new SideBandOutputStream(SideBandOutputStream.ChProgress, bufsz, rawOut);
 				pm = new SideBandProgressMonitor(msgOut);
 			}
 			SendPack(pm, pckOut, packOut, req, accumulator, allTags, unshallowCommits, deepenNots);
 			pckOut.End();
 		}
 		else {
-			SendPack(NullProgressMonitor.INSTANCE, pckOut, rawOut, req, accumulator, allTags, unshallowCommits, deepenNots);
+			SendPack(NullProgressMonitor.Instance, pckOut, rawOut, req, accumulator, allTags, unshallowCommits, deepenNots);
 		}
 	}
 
@@ -1955,7 +1955,7 @@ public class UploadPack : Closeable {
 	/// <param name="accumulator">where to write statistics about the content of the pack.</param>
 	/// <param name="allTags">
 	/// refs to search for annotated tags to include in the pack if
-	///            the <see cref="GitProtocolConstants.OPTION_INCLUDE_TAG"/> capability
+	///            the <see cref="GitProtocolConstants.OptionIncludeTag"/> capability
 	///            was requested.
 	/// </param>
 	/// <param name="unshallowCommits">shallow commits on the client that are now becoming unshallow</param>
@@ -1986,8 +1986,8 @@ public class UploadPack : Closeable {
 			pw.UseBitmaps = req.Depth == 0 && req.ClientShallowCommits.IsEmpty() && req.FilterSpec.TreeDepthLimit == -1;
 			pw.SetClientShallowCommits(req.ClientShallowCommits);
 			pw.IsReuseDeltaCommits = true;
-			pw.IsDeltaBaseAsOffset = req.ClientCapabilities.Contains(GitProtocolConstants.OPTION_OFS_DELTA);
-			pw.IsThin = req.ClientCapabilities.Contains(GitProtocolConstants.OPTION_THIN_PACK);
+			pw.IsDeltaBaseAsOffset = req.ClientCapabilities.Contains(GitProtocolConstants.OptionOfsDelta);
+			pw.IsThin = req.ClientCapabilities.Contains(GitProtocolConstants.OptionThinPack);
 			pw.IsReuseValidatingObjects = false;
 			// Objects named directly by references go at the beginning
 			// of the pack.
@@ -2000,7 +2000,7 @@ public class UploadPack : Closeable {
 					else if (@ref.ObjectId == null) {
 						continue;
 					}
-					else if (@ref.Name.StartsWithOrdinal(Constants.R_HEADS)) {
+					else if (@ref.Name.StartsWithOrdinal(Constants.RHeads)) {
 						tagTargets.Add(@ref.ObjectId);
 					}
 				}
@@ -2027,10 +2027,10 @@ public class UploadPack : Closeable {
 			else {
 				walk.Reset();
 				ObjectWalk ow = rw.ToObjectWalkWithSameObjects();
-				pw.PreparePack(pm, ow, wantAll, commonBase, PackWriter.NONE);
+				pw.PreparePack(pm, ow, wantAll, commonBase, PackWriter.None);
 				rw = ow;
 			}
-			if (req.ClientCapabilities.Contains(GitProtocolConstants.OPTION_INCLUDE_TAG) && allTags != null) {
+			if (req.ClientCapabilities.Contains(GitProtocolConstants.OptionIncludeTag) && allTags != null) {
 				foreach (Ref @ref_each in allTags) {
 					Ref @ref = @ref_each;
 					ObjectId objectId = @ref.ObjectId;
@@ -2076,12 +2076,12 @@ public class UploadPack : Closeable {
 					// for us if provided a PackfileUriConfig. In this case, we
 					// are not providing a PackfileUriConfig, so we have to
 					// write this line ourselves.
-					pckOut.WriteString(GitProtocolConstants.SECTION_PACKFILE + '\n');
+					pckOut.WriteString(GitProtocolConstants.SectionPackfile + '\n');
 				}
 			}
 			pw.EnableSearchForReuseTimeout();
-			pw.WritePack(pm, NullProgressMonitor.INSTANCE, packOut);
-			if ((object)msgOut != (object)NullOutputStream.INSTANCE) {
+			pw.WritePack(pm, NullProgressMonitor.Instance, packOut);
+			if ((object)msgOut != (object)NullOutputStream.Instance) {
 				string msg = pw.Statistics.Message + '\n';
 				msgOut.Write(Constants.Encode(msg));
 				msgOut.Flush();
@@ -2097,9 +2097,9 @@ public class UploadPack : Closeable {
 	}
 
 	private static void FindSymrefs(RefAdvertiser adv, Map<string, Ref> refs) {
-		Ref head = refs.Get(Constants.HEAD);
+		Ref head = refs.Get(Constants.Head);
 		if (head != null && head.IsSymbolic) {
-			adv.AddSymref(Constants.HEAD, head.Leaf.Name);
+			adv.AddSymref(Constants.Head, head.Leaf.Name);
 		}
 	}
 
@@ -2112,7 +2112,7 @@ public class UploadPack : Closeable {
 				pw.AddObject(tag);
 			}
 			o = tag.Object;
-		} while (Constants.OBJ_TAG == o.Type);
+		} while (Constants.ObjTag == o.Type);
 	}
 
 	private List<ObjectId> ParseDeepenNots(List<string> deepenNots) {
@@ -2182,7 +2182,7 @@ public class UploadPack : Closeable {
 
 	internal class SideBandErrorWriter : UploadPack.ErrorWriter {
 		public virtual void WriteError(string message) {
-			SideBandOutputStream err = new SideBandOutputStream(SideBandOutputStream.CH_ERROR, SideBandOutputStream.SMALL_BUF, Objects.RequireNonNull<UploadPack.ResponseBufferedOutputStream>(outer_.rawOut));
+			SideBandOutputStream err = new SideBandOutputStream(SideBandOutputStream.ChError, SideBandOutputStream.SmallBuf, Objects.RequireNonNull<UploadPack.ResponseBufferedOutputStream>(outer_.rawOut));
 			err.Write(Constants.Encode(message));
 			err.Flush();
 		}
@@ -2196,7 +2196,7 @@ public class UploadPack : Closeable {
 
 	internal class PackProtocolErrorWriter : UploadPack.ErrorWriter {
 		public virtual void WriteError(string message) {
-			(new PacketLineOut(Objects.RequireNonNull<UploadPack.ResponseBufferedOutputStream>(outer_.rawOut))).WriteString(GitProtocolConstants.PACKET_ERR + message + '\n');
+			(new PacketLineOut(Objects.RequireNonNull<UploadPack.ResponseBufferedOutputStream>(outer_.rawOut))).WriteString(GitProtocolConstants.PacketErr + message + '\n');
 		}
 
 		public PackProtocolErrorWriter(UploadPack outer_) {

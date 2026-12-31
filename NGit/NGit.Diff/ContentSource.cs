@@ -98,7 +98,7 @@ public abstract class ContentSource {
 
 		public override long Size(string path, ObjectId id) {
 			try {
-				return reader.GetObjectSize(id, Constants.OBJ_BLOB);
+				return reader.GetObjectSize(id, Constants.ObjBlob);
 			}
 			catch (MissingObjectException ignore) {
 				return 0;
@@ -106,7 +106,7 @@ public abstract class ContentSource {
 		}
 
 		public override ObjectLoader Open(string path, ObjectId id) {
-			return reader.Open(id, Constants.OBJ_BLOB);
+			return reader.Open(id, Constants.ObjBlob);
 		}
 
 		public override void Close() {

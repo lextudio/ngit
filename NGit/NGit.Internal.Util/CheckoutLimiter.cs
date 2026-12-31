@@ -23,12 +23,12 @@ public class CheckoutLimiter {
 		/// <summary>Which configured checkout write limit was exceeded.</summary>
 		public class Reason : Sharpen.Enum {
 			/// <summary>Per-operation checkout byte write limit exceeded.</summary>
-			public static readonly Reason BYTES_EXCEEDED = (Reason)new Reason().Init("BYTES_EXCEEDED", 0);
+			[Sharpen.JavaName("BYTES_EXCEEDED")] public static readonly Reason BytesExceeded = (Reason)new Reason().Init("BYTES_EXCEEDED", 0);
 
 			/// <summary>Per-operation checkout file write count limit exceeded.</summary>
-			public static readonly Reason FILE_COUNT_EXCEEDED = (Reason)new Reason().Init("FILE_COUNT_EXCEEDED", 1);
+			[Sharpen.JavaName("FILE_COUNT_EXCEEDED")] public static readonly Reason FileCountExceeded = (Reason)new Reason().Init("FILE_COUNT_EXCEEDED", 1);
 
-			private static readonly Reason[] values_ = { BYTES_EXCEEDED, FILE_COUNT_EXCEEDED };
+			private static readonly Reason[] values_ = { BytesExceeded, FileCountExceeded };
 
 			public static Reason[] Values() {
 				return (Reason[])values_.Clone();
@@ -70,7 +70,7 @@ public class CheckoutLimiter {
 		}
 	}
 
-	private static readonly CheckoutLimiter NOOP = new CheckoutLimiter.NoopCheckoutLimiter();
+	[Sharpen.JavaName("NOOP")] private static readonly CheckoutLimiter Noop = new CheckoutLimiter.NoopCheckoutLimiter();
 
 	private readonly long maxBytes;
 
@@ -93,7 +93,7 @@ public class CheckoutLimiter {
 	/// <returns>a non-null <see cref="CheckoutLimiter"/></returns>
 	public static CheckoutLimiter Create(CheckoutLimits limits) {
 		Objects.RequireNonNull<CheckoutLimits>(limits);
-		return limits.IsUnlimited ? NOOP : new CheckoutLimiter(limits);
+		return limits.IsUnlimited ? Noop : new CheckoutLimiter(limits);
 	}
 
 	/// <summary>Returns whether a positive byte limit is configured.</summary>
@@ -107,7 +107,7 @@ public class CheckoutLimiter {
 	public virtual void RecordFile() {
 		if (maxFiles > 0) {
 			if (fileCount >= maxFiles) {
-				throw new CheckoutLimiter.CheckoutLimitExceededException(CheckoutLimiter.CheckoutLimitExceededException.Reason.FILE_COUNT_EXCEEDED, maxFiles);
+				throw new CheckoutLimiter.CheckoutLimitExceededException(CheckoutLimiter.CheckoutLimitExceededException.Reason.FileCountExceeded, maxFiles);
 			}
 			fileCount++;
 		}
@@ -123,7 +123,7 @@ public class CheckoutLimiter {
 	public virtual void CheckBytes(long bytes) {
 		CheckNonNegative(bytes);
 		if (maxBytes > 0L && bytes > maxBytes - usedBytes) {
-			throw new CheckoutLimiter.CheckoutLimitExceededException(CheckoutLimiter.CheckoutLimitExceededException.Reason.BYTES_EXCEEDED, maxBytes);
+			throw new CheckoutLimiter.CheckoutLimitExceededException(CheckoutLimiter.CheckoutLimitExceededException.Reason.BytesExceeded, maxBytes);
 		}
 	}
 
@@ -156,7 +156,7 @@ public class CheckoutLimiter {
 	}
 
 	internal sealed class NoopCheckoutLimiter : CheckoutLimiter {
-		internal NoopCheckoutLimiter() : base(CheckoutLimits.UNLIMITED) {
+		internal NoopCheckoutLimiter() : base(CheckoutLimits.Unlimited) {
 		}
 
 		public override bool HasByteLimit() {

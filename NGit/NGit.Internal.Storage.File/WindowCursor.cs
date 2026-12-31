@@ -34,7 +34,7 @@ using ProgressMonitor = NGit.ProgressMonitor;
 /// <summary>Active handle to a ByteWindow.</summary>
 internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 	/// <summary>Temporary buffer large enough for at least one raw object id.</summary>
-	internal readonly byte[] tempId = new byte[Constants.OBJECT_ID_LENGTH];
+	internal readonly byte[] tempId = new byte[Constants.ObjectIdLength];
 
 	private readonly bool useObjectSizeIndex;
 
@@ -54,14 +54,14 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 		this.db = db;
 		this.createdFromInserter = null;
 		this.streamFileThreshold = WindowCache.GetStreamFileThreshold();
-		this.useObjectSizeIndex = db == null ? false : db.Config.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_USE_OBJECT_SIZE_INDEX, false);
+		this.useObjectSizeIndex = db == null ? false : db.Config.GetBoolean(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyUseObjectSizeIndex, false);
 	}
 
 	internal WindowCursor(FileObjectDatabase db, ObjectDirectoryInserter createdFromInserter) {
 		this.db = db;
 		this.createdFromInserter = createdFromInserter;
 		this.streamFileThreshold = WindowCache.GetStreamFileThreshold();
-		this.useObjectSizeIndex = db == null ? false : db.Config.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_USE_OBJECT_SIZE_INDEX, false);
+		this.useObjectSizeIndex = db == null ? false : db.Config.GetBoolean(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyUseObjectSizeIndex, false);
 	}
 
 	internal global::NGit.Internal.Storage.File.DeltaBaseCache DeltaBaseCache {
@@ -119,12 +119,12 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 	public override ObjectLoader Open(AnyObjectId objectId, int typeHint) {
 		ObjectLoader ldr = db.OpenObject(this, objectId);
 		if (ldr == null) {
-			if (typeHint == ObjectReader.OBJ_ANY) {
+			if (typeHint == ObjectReader.ObjAny) {
 				throw new MissingObjectException(objectId.Copy(), JGitText.Get().unknownObjectType2);
 			}
 			throw new MissingObjectException(objectId.Copy(), typeHint);
 		}
-		if (typeHint != ObjectReader.OBJ_ANY && ldr.Type != typeHint) {
+		if (typeHint != ObjectReader.ObjAny && ldr.Type != typeHint) {
 			throw new IncorrectObjectTypeException(objectId.Copy(), typeHint);
 		}
 		return ldr;
@@ -135,7 +135,7 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 	private long GetObjectSizeStorage(AnyObjectId objectId, int typeHint) {
 		long sz = db.GetObjectSize(this, objectId);
 		if (sz < 0) {
-			if (typeHint == ObjectReader.OBJ_ANY) {
+			if (typeHint == ObjectReader.ObjAny) {
 				throw new MissingObjectException(objectId.Copy(), JGitText.Get().unknownObjectType2);
 			}
 			throw new MissingObjectException(objectId.Copy(), typeHint);
@@ -145,7 +145,7 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 
 	public override long GetObjectSize(AnyObjectId objectId, int typeHint) {
 		// Async queue uses hint OBJ_ANY
-		if (typeHint != Constants.OBJ_BLOB) {
+		if (typeHint != Constants.ObjBlob) {
 			return GetObjectSizeStorage(objectId, typeHint);
 		}
 		Pack pack = FindPack(objectId);
@@ -163,7 +163,7 @@ internal sealed class WindowCursor : ObjectReader, ObjectReuseAsIs {
 	}
 
 	public override bool IsNotLargerThan(AnyObjectId objectId, int typeHint, long size) {
-		if (typeHint != Constants.OBJ_BLOB) {
+		if (typeHint != Constants.ObjBlob) {
 			return GetObjectSizeStorage(objectId, typeHint) <= size;
 		}
 		Pack pack = FindPack(objectId);

@@ -55,7 +55,7 @@ public class ObjectDirectory : FileObjectDatabase {
 	}
 
 	/// <summary>Maximum number of candidates offered as resolutions of abbreviation.</summary>
-	private const int RESOLVE_ABBREV_LIMIT = 256;
+	[Sharpen.JavaName("RESOLVE_ABBREV_LIMIT")] private const int ResolveAbbrevLimit = 256;
 
 	private ObjectDirectory.AlternateHandle handle;
 
@@ -87,7 +87,7 @@ public class ObjectDirectory : FileObjectDatabase {
 
 	private readonly File shallowFile;
 
-	private FileSnapshot shallowFileSnapshot = FileSnapshot.DIRTY;
+	private FileSnapshot shallowFileSnapshot = FileSnapshot.Dirty;
 
 	private Set<ObjectId> shallowCommitsIds;
 
@@ -114,7 +114,7 @@ public class ObjectDirectory : FileObjectDatabase {
 		//$NON-NLS-1$
 		File preservedDirectory = new File(packDirectory, "preserved");
 		//$NON-NLS-1$
-		alternatesFile = new File(objects, Constants.INFO_ALTERNATES);
+		alternatesFile = new File(objects, Constants.InfoAlternates);
 		loose = new LooseObjects(config, objects);
 		packed = new global::NGit.Internal.Storage.File.PackDirectory(config, packDirectory);
 		preserved = new global::NGit.Internal.Storage.File.PackDirectory(config, preservedDirectory);
@@ -131,7 +131,7 @@ public class ObjectDirectory : FileObjectDatabase {
 			alternates.Set(alt);
 		}
 		else {
-			alternatesSnapshot = FileSnapshot.DIRTY;
+			alternatesSnapshot = FileSnapshot.Dirty;
 		}
 	}
 
@@ -200,7 +200,7 @@ public class ObjectDirectory : FileObjectDatabase {
 
 	public override Optional<global::NGit.Internal.Storage.Commitgraph.CommitGraph> CommitGraph {
 		get {
-			if (config.Get<CoreConfig>(CoreConfig.KEY).EnableCommitGraph()) {
+			if (config.Get<CoreConfig>(CoreConfig.Key).EnableCommitGraph()) {
 				return Optional.OfNullable<global::NGit.Internal.Storage.Commitgraph.CommitGraph>(fileCommitGraph.Get());
 			}
 			return Optional.Empty<global::NGit.Internal.Storage.Commitgraph.CommitGraph>();
@@ -218,10 +218,10 @@ public class ObjectDirectory : FileObjectDatabase {
 		}
 		string p = pf.GetName();
 		// TODO(nasserg): See if PackFile can do these checks instead
-		if (p.Length != 50 || !p.StartsWithOrdinal("pack-") || !pf.PackExt.Equals(PackExt.PACK)) {
+		if (p.Length != 50 || !p.StartsWithOrdinal("pack-") || !pf.PackExt.Equals(PackExt.Pack)) {
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().notAValidPack, pack));
 		}
-		PackFile bitmapIdx = pf.Create(PackExt.BITMAP_INDEX);
+		PackFile bitmapIdx = pf.Create(PackExt.BitmapIndex);
 		Pack res = new Pack(config, pack, bitmapIdx.Exists() ? bitmapIdx : null);
 		packed.Insert(res);
 		return res;
@@ -280,17 +280,17 @@ public class ObjectDirectory : FileObjectDatabase {
 	}
 
 	private void Resolve(Set<ObjectId> matches, AbbreviatedObjectId id, Set<ObjectDirectory.AlternateHandle.Id> skips) {
-		if (!packed.Resolve(matches, id, RESOLVE_ABBREV_LIMIT)) {
+		if (!packed.Resolve(matches, id, ResolveAbbrevLimit)) {
 			return;
 		}
-		if (!loose.Resolve(matches, id, RESOLVE_ABBREV_LIMIT)) {
+		if (!loose.Resolve(matches, id, ResolveAbbrevLimit)) {
 			return;
 		}
 		skips = AddMe(skips);
 		foreach (ObjectDirectory.AlternateHandle alt in MyAlternates()) {
 			if (!skips.Contains(alt.GetId())) {
 				alt.db.Resolve(matches, id, skips);
-				if (matches.Size() > RESOLVE_ABBREV_LIMIT) {
+				if (matches.Size() > ResolveAbbrevLimit) {
 					return;
 				}
 			}
@@ -481,11 +481,11 @@ public class ObjectDirectory : FileObjectDatabase {
 		// Restore the index last since the set will be considered for use once
 		// the index appears.
 		foreach (PackExt ext in PackExt.Values()) {
-			if (!PackExt.INDEX.Equals(ext)) {
+			if (!PackExt.Index.Equals(ext)) {
 				Restore(preservedFile.Create(ext));
 			}
 		}
-		Restore(preservedFile.Create(PackExt.INDEX));
+		Restore(preservedFile.Create(PackExt.Index));
 		return true;
 	}
 
@@ -504,12 +504,12 @@ public class ObjectDirectory : FileObjectDatabase {
 		// If the object is already in the repository, remove temporary file.
 		//
 		if (loose.HasCached(id)) {
-			FileUtils.Delete(tmp, FileUtils.RETRY | FileUtils.SKIP_MISSING);
-			return FileObjectDatabase.InsertLooseObjectResult.EXISTS_LOOSE;
+			FileUtils.Delete(tmp, FileUtils.Retry | FileUtils.SkipMissing);
+			return FileObjectDatabase.InsertLooseObjectResult.ExistsLoose;
 		}
 		if (!createDuplicate && Has(id)) {
-			FileUtils.Delete(tmp, FileUtils.RETRY | FileUtils.SKIP_MISSING);
-			return FileObjectDatabase.InsertLooseObjectResult.EXISTS_PACKED;
+			FileUtils.Delete(tmp, FileUtils.Retry | FileUtils.SkipMissing);
+			return FileObjectDatabase.InsertLooseObjectResult.ExistsPacked;
 		}
 		return loose.Insert(tmp, id);
 	}
@@ -568,9 +568,9 @@ public class ObjectDirectory : FileObjectDatabase {
 						using (OutputStream @out = @lock.GetOutputStream())
 						{
 							foreach (ObjectId shallowCommit in value) {
-								byte[] buf = new byte[Constants.OBJECT_ID_STRING_LENGTH + 1];
+								byte[] buf = new byte[Constants.ObjectIdStringLength + 1];
 								shallowCommit.CopyTo(buf, 0);
-								buf[Constants.OBJECT_ID_STRING_LENGTH] = unchecked((byte)('\n'));
+								buf[Constants.ObjectIdStringLength] = unchecked((byte)('\n'));
 								@out.Write(buf);
 							}
 						}
@@ -584,7 +584,7 @@ public class ObjectDirectory : FileObjectDatabase {
 				@lock.Unlock();
 			}
 			if (value.IsEmpty()) {
-				shallowFileSnapshot = FileSnapshot.DIRTY;
+				shallowFileSnapshot = FileSnapshot.Dirty;
 			}
 			else {
 				shallowFileSnapshot = FileSnapshot.Save(shallowFile);
@@ -687,7 +687,7 @@ public class ObjectDirectory : FileObjectDatabase {
 
 	private ObjectDirectory.AlternateHandle OpenAlternate(File objdir) {
 		File parent = objdir.GetParentFile();
-		if (Constants.OBJECTS.Equals(objdir.GetName()) && RepositoryCache.FileKey.IsGitRepository(parent, fs)) {
+		if (Constants.Objects.Equals(objdir.GetName()) && RepositoryCache.FileKey.IsGitRepository(parent, fs)) {
 			// If the alternate is a Git repository, reuse a potential existing
 			// repository so that the object directory is only monitored and
 			// tracked once in the JVM.

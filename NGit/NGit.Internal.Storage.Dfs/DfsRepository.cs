@@ -54,9 +54,9 @@ public abstract class DfsRepository : Repository {
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().repositoryAlreadyExists, ""));
 		}
 		//$NON-NLS-1$
-		string master = Constants.R_HEADS + Constants.MASTER;
-		RefUpdate.Result result = UpdateRef(Constants.HEAD, true).Link(master);
-		if (result != RefUpdate.Result.NEW) {
+		string master = Constants.RHeads + Constants.Master;
+		RefUpdate.Result result = UpdateRef(Constants.Head, true).Link(master);
+		if (result != RefUpdate.Result.New) {
 			throw new System.IO.IOException(result.Name());
 		}
 	}

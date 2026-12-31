@@ -45,15 +45,15 @@ public class SubmoduleWalk : AutoCloseable {
 		public static readonly IgnoreSubmoduleMode ALL = (IgnoreSubmoduleMode)new IgnoreSubmoduleMode().Init("ALL", 0);
 
 		/// <summary>Ignore changes to the working tree of a submodule</summary>
-		public static readonly IgnoreSubmoduleMode DIRTY = (IgnoreSubmoduleMode)new IgnoreSubmoduleMode().Init("DIRTY", 1);
+		[Sharpen.JavaName("DIRTY")] public static readonly IgnoreSubmoduleMode Dirty = (IgnoreSubmoduleMode)new IgnoreSubmoduleMode().Init("DIRTY", 1);
 
 		/// <summary>Ignore changes to untracked files in the working tree of a submodule</summary>
-		public static readonly IgnoreSubmoduleMode UNTRACKED = (IgnoreSubmoduleMode)new IgnoreSubmoduleMode().Init("UNTRACKED", 2);
+		[Sharpen.JavaName("UNTRACKED")] public static readonly IgnoreSubmoduleMode Untracked = (IgnoreSubmoduleMode)new IgnoreSubmoduleMode().Init("UNTRACKED", 2);
 
 		/// <summary>Ignore nothing. That's the default</summary>
-		public static readonly IgnoreSubmoduleMode NONE = (IgnoreSubmoduleMode)new IgnoreSubmoduleMode().Init("NONE", 3);
+		[Sharpen.JavaName("NONE")] public static readonly IgnoreSubmoduleMode None = (IgnoreSubmoduleMode)new IgnoreSubmoduleMode().Init("NONE", 3);
 
-		private static readonly IgnoreSubmoduleMode[] values_ = { ALL, DIRTY, UNTRACKED, NONE };
+		private static readonly IgnoreSubmoduleMode[] values_ = { ALL, Dirty, Untracked, None };
 
 		public static IgnoreSubmoduleMode[] Values() {
 			return (IgnoreSubmoduleMode[])values_.Clone();
@@ -184,7 +184,7 @@ public class SubmoduleWalk : AutoCloseable {
 	/// <returns>repository or null if repository doesn't exist</returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static global::NGit.Repository GetSubmoduleRepository(File parent, string path) {
-		return GetSubmoduleRepository(parent, path, FS.DETECTED);
+		return GetSubmoduleRepository(parent, path, FS.Detected);
 	}
 
 	/// <summary>
@@ -249,18 +249,18 @@ public class SubmoduleWalk : AutoCloseable {
 		}
 		string remoteName = null;
 		// Look up remote URL associated wit HEAD ref
-		Ref @ref = parent.ExactRef(Constants.HEAD);
+		Ref @ref = parent.ExactRef(Constants.Head);
 		if (@ref != null) {
 			if (@ref.IsSymbolic) {
 				@ref = @ref.Leaf;
 			}
-			remoteName = parent.GetConfig().GetString(ConfigConstants.CONFIG_BRANCH_SECTION, global::NGit.Repository.ShortenRefName(@ref.Name), ConfigConstants.CONFIG_KEY_REMOTE);
+			remoteName = parent.GetConfig().GetString(ConfigConstants.ConfigBranchSection, global::NGit.Repository.ShortenRefName(@ref.Name), ConfigConstants.ConfigKeyRemote);
 		}
 		// Fall back to 'origin' if current HEAD ref has no remote URL
 		if (remoteName == null) {
-			remoteName = Constants.DEFAULT_REMOTE_NAME;
+			remoteName = Constants.DefaultRemoteName;
 		}
-		string remoteUrl = parent.GetConfig().GetString(ConfigConstants.CONFIG_REMOTE_SECTION, remoteName, ConfigConstants.CONFIG_KEY_URL);
+		string remoteUrl = parent.GetConfig().GetString(ConfigConstants.ConfigRemoteSection, remoteName, ConfigConstants.ConfigKeyUrl);
 		// Fall back to parent repository's working directory if no remote URL
 		if (remoteUrl == null) {
 			remoteUrl = parent.WorkTree.GetAbsolutePath();
@@ -391,7 +391,7 @@ public class SubmoduleWalk : AutoCloseable {
 	/// </remarks>
 	public virtual SubmoduleWalk LoadModulesConfig() {
 		if (rootTree == null) {
-			File modulesFile = new File(repository.WorkTree, Constants.DOT_GIT_MODULES);
+			File modulesFile = new File(repository.WorkTree, Constants.DotGitModules);
 			FileBasedConfig config = new FileBasedConfig(modulesFile, repository.FS);
 			config.Load();
 			modulesConfig = config;
@@ -409,7 +409,7 @@ public class SubmoduleWalk : AutoCloseable {
 				}
 				try {
 					configWalk.IsRecursive = false;
-					PathFilter filter = PathFilter.Create(Constants.DOT_GIT_MODULES);
+					PathFilter filter = PathFilter.Create(Constants.DotGitModules);
 					configWalk.Filter = filter;
 					while (configWalk.Next()) {
 						if (filter.IsDone(configWalk)) {
@@ -435,8 +435,8 @@ public class SubmoduleWalk : AutoCloseable {
 		pathToName = null;
 		if (modulesConfig != null) {
 			HashMap<string, string> pathNames = new HashMap<string, string>();
-			foreach (string name in modulesConfig.GetSubsections(ConfigConstants.CONFIG_SUBMODULE_SECTION)) {
-				pathNames.Put(modulesConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, name, ConfigConstants.CONFIG_KEY_PATH), name);
+			foreach (string name in modulesConfig.GetSubsections(ConfigConstants.ConfigSubmoduleSection)) {
+				pathNames.Put(modulesConfig.GetString(ConfigConstants.ConfigSubmoduleSection, name, ConfigConstants.ConfigKeyPath), name);
 			}
 			pathToName = pathNames;
 		}
@@ -458,7 +458,7 @@ public class SubmoduleWalk : AutoCloseable {
 		if (repository.IsBare) {
 			return false;
 		}
-		File modulesFile = new File(repository.WorkTree, Constants.DOT_GIT_MODULES);
+		File modulesFile = new File(repository.WorkTree, Constants.DotGitModules);
 		return modulesFile.Exists();
 	}
 
@@ -528,7 +528,7 @@ public class SubmoduleWalk : AutoCloseable {
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual bool Next() {
 		while (walk.Next()) {
-			if (FileMode.GITLINK != walk.GetFileMode(0)) {
+			if (FileMode.Gitlink != walk.GetFileMode(0)) {
 				continue;
 			}
 			path = walk.PathString;
@@ -578,7 +578,7 @@ public class SubmoduleWalk : AutoCloseable {
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual string GetModulesPath() {
 		LazyLoadModulesConfig();
-		return modulesConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_PATH);
+		return modulesConfig.GetString(ConfigConstants.ConfigSubmoduleSection, GetModuleName(), ConfigConstants.ConfigKeyPath);
 	}
 
 	/// <summary>
@@ -589,7 +589,7 @@ public class SubmoduleWalk : AutoCloseable {
 	/// <exception cref="ConfigInvalidException">if .gitmodules config is invalid</exception>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual string GetConfigUrl() {
-		return repoConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_URL);
+		return repoConfig.GetString(ConfigConstants.ConfigSubmoduleSection, GetModuleName(), ConfigConstants.ConfigKeyUrl);
 	}
 
 	/// <summary>
@@ -601,7 +601,7 @@ public class SubmoduleWalk : AutoCloseable {
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual string GetModulesUrl() {
 		LazyLoadModulesConfig();
-		return modulesConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_URL);
+		return modulesConfig.GetString(ConfigConstants.ConfigSubmoduleSection, GetModuleName(), ConfigConstants.ConfigKeyUrl);
 	}
 
 	/// <summary>
@@ -612,7 +612,7 @@ public class SubmoduleWalk : AutoCloseable {
 	/// <exception cref="ConfigInvalidException">if .gitmodules config is invalid</exception>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual string GetConfigUpdate() {
-		return repoConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_UPDATE);
+		return repoConfig.GetString(ConfigConstants.ConfigSubmoduleSection, GetModuleName(), ConfigConstants.ConfigKeyUpdate);
 	}
 
 	/// <summary>
@@ -624,7 +624,7 @@ public class SubmoduleWalk : AutoCloseable {
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual string GetModulesUpdate() {
 		LazyLoadModulesConfig();
-		return modulesConfig.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_UPDATE);
+		return modulesConfig.GetString(ConfigConstants.ConfigSubmoduleSection, GetModuleName(), ConfigConstants.ConfigKeyUpdate);
 	}
 
 	/// <summary>
@@ -635,12 +635,12 @@ public class SubmoduleWalk : AutoCloseable {
 	/// <exception cref="ConfigInvalidException">if .gitmodules config is invalid</exception>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual SubmoduleWalk.IgnoreSubmoduleMode GetModulesIgnore() {
-		SubmoduleWalk.IgnoreSubmoduleMode mode = repoConfig.GetEnum<SubmoduleWalk.IgnoreSubmoduleMode>(SubmoduleWalk.IgnoreSubmoduleMode.Values(), ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_IGNORE);
+		SubmoduleWalk.IgnoreSubmoduleMode mode = repoConfig.GetEnum<SubmoduleWalk.IgnoreSubmoduleMode>(SubmoduleWalk.IgnoreSubmoduleMode.Values(), ConfigConstants.ConfigSubmoduleSection, GetModuleName(), ConfigConstants.ConfigKeyIgnore);
 		if (mode != null) {
 			return mode;
 		}
 		LazyLoadModulesConfig();
-		return modulesConfig.GetEnum<SubmoduleWalk.IgnoreSubmoduleMode>(ConfigConstants.CONFIG_SUBMODULE_SECTION, GetModuleName(), ConfigConstants.CONFIG_KEY_IGNORE, SubmoduleWalk.IgnoreSubmoduleMode.NONE);
+		return modulesConfig.GetEnum<SubmoduleWalk.IgnoreSubmoduleMode>(ConfigConstants.ConfigSubmoduleSection, GetModuleName(), ConfigConstants.ConfigKeyIgnore, SubmoduleWalk.IgnoreSubmoduleMode.None);
 	}
 
 	/// <summary>Get repository for current submodule entry</summary>
@@ -658,7 +658,7 @@ public class SubmoduleWalk : AutoCloseable {
 				if (subRepo == null) {
 					return null;
 				}
-				return subRepo.Resolve(Constants.HEAD);
+				return subRepo.Resolve(Constants.Head);
 			}
 		}
 	}
@@ -673,7 +673,7 @@ public class SubmoduleWalk : AutoCloseable {
 				if (subRepo == null) {
 					return null;
 				}
-				Ref head = subRepo.ExactRef(Constants.HEAD);
+				Ref head = subRepo.ExactRef(Constants.Head);
 				return head != null ? head.Leaf.Name : null;
 			}
 		}

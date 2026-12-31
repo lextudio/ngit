@@ -45,8 +45,8 @@ public abstract class RefAdvertiser {
 
 		public override void AdvertiseId(AnyObjectId id, string refName) {
 			id.CopyTo(binArr, 0);
-			binArr[Constants.OBJECT_ID_STRING_LENGTH] = unchecked((byte)(' '));
-			binBuf.Position(Constants.OBJECT_ID_STRING_LENGTH + 1);
+			binArr[Constants.ObjectIdStringLength] = unchecked((byte)(' '));
+			binBuf.Position(Constants.ObjectIdStringLength + 1);
 			Append(refName);
 			if (first) {
 				first = false;
@@ -117,7 +117,7 @@ public abstract class RefAdvertiser {
 
 	private readonly StringBuilder tmpLine = new StringBuilder(100);
 
-	private readonly char[] tmpId = new char[Constants.OBJECT_ID_STRING_LENGTH];
+	private readonly char[] tmpId = new char[Constants.ObjectIdStringLength];
 
 	internal readonly Set<string> capablities = new LinkedHashSet<string>();
 
@@ -210,7 +210,7 @@ public abstract class RefAdvertiser {
 			symrefs.Put(from, to);
 		}
 		else {
-			AdvertiseCapability(GitProtocolConstants.OPTION_SYMREF, from + ':' + to);
+			AdvertiseCapability(GitProtocolConstants.OptionSymref, from + ':' + to);
 		}
 	}
 
@@ -235,7 +235,7 @@ public abstract class RefAdvertiser {
 				continue;
 			}
 			if (useProtocolV2) {
-				string symrefPart = symrefs.ContainsKey(@ref.Name) ? (' ' + GitProtocolConstants.REF_ATTR_SYMREF_TARGET + symrefs.Get(@ref.Name)) : "";
+				string symrefPart = symrefs.ContainsKey(@ref.Name) ? (' ' + GitProtocolConstants.RefAttrSymrefTarget + symrefs.Get(@ref.Name)) : "";
 				//$NON-NLS-1$
 				string peelPart = "";
 				//$NON-NLS-1$
@@ -245,7 +245,7 @@ public abstract class RefAdvertiser {
 					}
 					ObjectId peeledObjectId = @ref.PeeledObjectId;
 					if (peeledObjectId != null) {
-						peelPart = ' ' + GitProtocolConstants.REF_ATTR_PEELED + peeledObjectId.GetName();
+						peelPart = ' ' + GitProtocolConstants.RefAttrPeeled + peeledObjectId.GetName();
 					}
 				}
 				WriteOne(Strings.Chars(objectId.GetName() + " " + @ref.Name + symrefPart + peelPart + "\n"));

@@ -45,29 +45,29 @@ public class ResetCommand : GitCommand<Ref> {
 	/// <summary>Kind of reset</summary>
 	public class ResetType : Sharpen.Enum {
 		/// <summary>Just change the ref, the index and workdir are not changed.</summary>
-		public static readonly ResetType SOFT = (ResetType)new ResetType().Init("SOFT", 0);
+		[Sharpen.JavaName("SOFT")] public static readonly ResetType Soft = (ResetType)new ResetType().Init("SOFT", 0);
 
 		/// <summary>Change the ref and the index, the workdir is not changed.</summary>
-		public static readonly ResetType MIXED = (ResetType)new ResetType().Init("MIXED", 1);
+		[Sharpen.JavaName("MIXED")] public static readonly ResetType Mixed = (ResetType)new ResetType().Init("MIXED", 1);
 
 		/// <summary>Change the ref, the index and the workdir</summary>
-		public static readonly ResetType HARD = (ResetType)new ResetType().Init("HARD", 2);
+		[Sharpen.JavaName("HARD")] public static readonly ResetType Hard = (ResetType)new ResetType().Init("HARD", 2);
 
 		/// <summary>
 		/// Resets the index and updates the files in the working tree that are
 		/// different between respective commit and HEAD, but keeps those which
 		/// are different between the index and working tree
 		/// </summary>
-		public static readonly ResetType MERGE = (ResetType)new ResetType().Init("MERGE", 3);
+		[Sharpen.JavaName("MERGE")] public static readonly ResetType Merge = (ResetType)new ResetType().Init("MERGE", 3);
 
 		// TODO not implemented yet
 		/// <summary>
 		/// Change the ref, the index and the workdir that are different between
 		/// respective commit and HEAD
 		/// </summary>
-		public static readonly ResetType KEEP = (ResetType)new ResetType().Init("KEEP", 4);
+		[Sharpen.JavaName("KEEP")] public static readonly ResetType Keep = (ResetType)new ResetType().Init("KEEP", 4);
 
-		private static readonly ResetType[] values_ = { SOFT, MIXED, HARD, MERGE, KEEP };
+		private static readonly ResetType[] values_ = { Soft, Mixed, Hard, Merge, Keep };
 
 		public static ResetType[] Values() {
 			return (ResetType[])values_.Clone();
@@ -88,7 +88,7 @@ public class ResetCommand : GitCommand<Ref> {
 
 	private bool isReflogDisabled;
 
-	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Constructor for ResetCommand.</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
@@ -104,9 +104,9 @@ public class ResetCommand : GitCommand<Ref> {
 		CheckCallable();
 		try {
 			RepositoryState state = repo.RepositoryState;
-			bool merging = state.Equals(RepositoryState.MERGING) || state.Equals(RepositoryState.MERGING_RESOLVED);
-			bool cherryPicking = state.Equals(RepositoryState.CHERRY_PICKING) || state.Equals(RepositoryState.CHERRY_PICKING_RESOLVED);
-			bool reverting = state.Equals(RepositoryState.REVERTING) || state.Equals(RepositoryState.REVERTING_RESOLVED);
+			bool merging = state.Equals(RepositoryState.Merging) || state.Equals(RepositoryState.MergingResolved);
+			bool cherryPicking = state.Equals(RepositoryState.CherryPicking) || state.Equals(RepositoryState.CherryPickingResolved);
+			bool reverting = state.Equals(RepositoryState.Reverting) || state.Equals(RepositoryState.RevertingResolved);
 			ObjectId commitId = ResolveRefToCommitId();
 			// When ref is explicitly specified, it has to resolve
 			if (@ref != null && commitId == null) {
@@ -125,23 +125,23 @@ public class ResetCommand : GitCommand<Ref> {
 				// reset [commit] -- paths
 				ResetIndexForPaths(commitTree);
 				SetCallable(false);
-				return repo.ExactRef(Constants.HEAD);
+				return repo.ExactRef(Constants.Head);
 			}
 			Ref result;
 			if (commitId != null) {
 				// write the ref
-				RefUpdate ru = repo.UpdateRef(Constants.HEAD);
+				RefUpdate ru = repo.UpdateRef(Constants.Head);
 				ru.SetNewObjectId(commitId);
 				string refName = global::NGit.Repository.ShortenRefName(RefOrHEAD);
 				if (isReflogDisabled) {
 					ru.DisableRefLog();
 				}
 				else {
-					string message = refName + ": updating " + Constants.HEAD;
+					string message = refName + ": updating " + Constants.Head;
 					//$NON-NLS-1$
 					ru.SetRefLogMessage(message, false);
 				}
-				if (ru.ForceUpdate() == RefUpdate.Result.LOCK_FAILURE) {
+				if (ru.ForceUpdate() == RefUpdate.Result.LockFailure) {
 					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().cannotLock, ru.Name));
 				}
 				ObjectId origHead = ru.OldObjectId;
@@ -149,9 +149,9 @@ public class ResetCommand : GitCommand<Ref> {
 					repo.WriteOrigHead(origHead);
 				}
 			}
-			result = repo.ExactRef(Constants.HEAD);
+			result = repo.ExactRef(Constants.Head);
 			if (mode == null) {
-				mode = ResetCommand.ResetType.MIXED;
+				mode = ResetCommand.ResetType.Mixed;
 			}
 			switch (mode.Ordinal()) {
 			case 2 /* HARD */:
@@ -169,7 +169,7 @@ public class ResetCommand : GitCommand<Ref> {
 				// TODO
 				throw new System.NotSupportedException();
 			}
-			if (mode != ResetCommand.ResetType.SOFT) {
+			if (mode != ResetCommand.ResetType.Soft) {
 				if (merging) {
 					ResetMerge();
 				}
@@ -268,7 +268,7 @@ public class ResetCommand : GitCommand<Ref> {
 			if (@ref != null) {
 				return @ref;
 			}
-			return Constants.HEAD;
+			return Constants.Head;
 		}
 	}
 
@@ -281,7 +281,7 @@ public class ResetCommand : GitCommand<Ref> {
 	/// <returns><c>this</c></returns>
 	public virtual ResetCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
-			monitor = NullProgressMonitor.INSTANCE;
+			monitor = NullProgressMonitor.Instance;
 		}
 		this.monitor = monitor;
 		return this;

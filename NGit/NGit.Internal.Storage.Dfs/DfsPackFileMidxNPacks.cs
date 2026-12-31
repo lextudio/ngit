@@ -65,7 +65,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 		if (midx != null) {
 			return midx;
 		}
-		DfsStreamKey revKey = desc.GetStreamKey(PackExt.MULTI_PACK_INDEX);
+		DfsStreamKey revKey = desc.GetStreamKey(PackExt.MultiPackIndex);
 		// Keep the value parsed in the loader, in case the Ref<> is
 		// nullified in ClockBlockCacheTable#reserveSpace
 		// before we read its value.
@@ -83,7 +83,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 	}
 
 	private static DfsPackFileMidxNPacks.RefWithSize LoadMultiPackIndex(DfsReader ctx, DfsPackDescription desc) {
-		using (ReadableChannel rc = ctx.db.OpenFile(desc, PackExt.MULTI_PACK_INDEX))
+		using (ReadableChannel rc = ctx.db.OpenFile(desc, PackExt.MultiPackIndex))
 		{
 			MultiPackIndex midx = MultiPackIndexLoader.Read(DfsPackFile.AlignTo8kBlocks(rc));
 			// ctx.stats.readIdxBytes += rc.position();
@@ -157,7 +157,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 		if (@base != null) {
 			return @base.GetBitmapIndex(ctx);
 		}
-		if (ctx.Options.ShouldUseMidxBitmaps() && PackDescription.HasFileExt(PackExt.BITMAP_INDEX)) {
+		if (ctx.Options.ShouldUseMidxBitmaps() && PackDescription.HasFileExt(PackExt.BitmapIndex)) {
 			// Return our own bitmaps
 			return base.GetBitmapIndex(ctx);
 		}
@@ -357,7 +357,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 			List<DfsObjectToPack> inChain = @base.FindAllFromPack(ctx, notFoundHere, skipFound);
 			tmp.AddAll(inChain);
 		}
-		tmp.Sort(DfsPackFile.OFFSET_SORT);
+		tmp.Sort(DfsPackFile.OffsetSort);
 		return tmp;
 	}
 
@@ -377,7 +377,7 @@ public sealed class DfsPackFileMidxNPacks : DfsPackFileMidx {
 			long[] accSizes = new long[packsInIdOrder.Length + 1];
 			accSizes[0] = 0;
 			for (int i = 0; i < packsInIdOrder.Length; i++) {
-				accSizes[i + 1] = accSizes[i] + packsInIdOrder[i].PackDescription.GetFileSize(PackExt.PACK);
+				accSizes[i + 1] = accSizes[i] + packsInIdOrder[i].PackDescription.GetFileSize(PackExt.Pack);
 			}
 			return new DfsPackFileMidxNPacks.VOffsetCalculatorNPacks(packsInIdOrder, accSizes, baseOffsetCalculator);
 		}

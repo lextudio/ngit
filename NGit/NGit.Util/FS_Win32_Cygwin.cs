@@ -94,7 +94,7 @@ public class FS_Win32_Cygwin : FS_Win32 {
 	}
 
 	internal override string ShellQuote(string cmd) {
-		return QuotedString.BOURNE.Quote(cmd.Replace(File.separatorChar, '/'));
+		return QuotedString.Bourne.Quote(cmd.Replace(File.separatorChar, '/'));
 	}
 
 	public override string Relativize(string @base, string other) {

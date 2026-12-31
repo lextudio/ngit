@@ -76,13 +76,13 @@ public abstract class BlockRevQueue : AbstractRevQueue {
 	}
 
 	internal sealed class Block {
-		internal const int BLOCK_SIZE = 256;
+		[Sharpen.JavaName("BLOCK_SIZE")] internal const int BlockSize = 256;
 
 		/// <summary>Next block in our chain of blocks; null if we are the last.</summary>
 		internal BlockRevQueue.Block next;
 
 		/// <summary>Our table of queued commits.</summary>
-		internal readonly RevCommit[] commits = new RevCommit[BLOCK_SIZE];
+		internal readonly RevCommit[] commits = new RevCommit[BlockSize];
 
 		/// <summary>Next valid entry in <c>commits</c>.</summary>
 		internal int headIndex;
@@ -90,7 +90,7 @@ public abstract class BlockRevQueue : AbstractRevQueue {
 		/// <summary>Next free entry in <c>commits</c> for addition at.</summary>
 		internal int tailIndex;
 
-		internal bool IsFull => tailIndex == BLOCK_SIZE;
+		internal bool IsFull => tailIndex == BlockSize;
 
 		internal bool IsEmpty => headIndex == tailIndex;
 
@@ -121,11 +121,11 @@ public abstract class BlockRevQueue : AbstractRevQueue {
 		}
 
 		internal void ResetToMiddle() {
-			headIndex = tailIndex = BLOCK_SIZE / 2;
+			headIndex = tailIndex = BlockSize / 2;
 		}
 
 		internal void ResetToEnd() {
-			headIndex = tailIndex = BLOCK_SIZE;
+			headIndex = tailIndex = BlockSize;
 		}
 	}
 }

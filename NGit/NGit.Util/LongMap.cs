@@ -25,7 +25,7 @@ public class LongMap<V> {
 	/// <summary>Initialize an empty LongMap.</summary>
 	public LongMap() {
 		table = LongMap.CreateArray<V>(64);
-		growAt = (int)(table.Length * LongMap.LOAD_FACTOR);
+		growAt = (int)(table.Length * LongMap.LoadFactor);
 	}
 
 	/// <summary>Whether <c>key</c> is present in the map.</summary>
@@ -99,7 +99,7 @@ public class LongMap<V> {
 		LongMap.Node<V>[] oldTable = table;
 		int oldSize = table.Length;
 		table = LongMap.CreateArray<V>(oldSize << 1);
-		growAt = (int)(table.Length * LongMap.LOAD_FACTOR);
+		growAt = (int)(table.Length * LongMap.LoadFactor);
 		for (int i = 0; i < oldSize; i++) {
 			LongMap.Node<V> e = oldTable[i];
 			while (e != null) {
@@ -118,7 +118,7 @@ public class LongMap<V> {
 }
 
 public static class LongMap {
-	internal const float LOAD_FACTOR = 0.75f;
+	[Sharpen.JavaName("LOAD_FACTOR")] internal const float LoadFactor = 0.75f;
 
 	internal static LongMap.Node<V>[] CreateArray<V>(int sz) {
 		return new LongMap.Node<V>[sz];

@@ -27,19 +27,19 @@ public class NoMergeBaseException : System.IO.IOException {
 		/// have multiple common predecessors) but the merge strategy doesn't
 		/// support this (e.g. ResolveMerge)
 		/// </summary>
-		public static readonly MergeBaseFailureReason MULTIPLE_MERGE_BASES_NOT_SUPPORTED = (MergeBaseFailureReason)new MergeBaseFailureReason().Init("MULTIPLE_MERGE_BASES_NOT_SUPPORTED", 0);
+		[Sharpen.JavaName("MULTIPLE_MERGE_BASES_NOT_SUPPORTED")] public static readonly MergeBaseFailureReason MultipleMergeBasesNotSupported = (MergeBaseFailureReason)new MergeBaseFailureReason().Init("MULTIPLE_MERGE_BASES_NOT_SUPPORTED", 0);
 
 		/// <summary>The number of merge bases exceeds <see cref="RecursiveMerger.MAX_BASES"/></summary>
-		public static readonly MergeBaseFailureReason TOO_MANY_MERGE_BASES = (MergeBaseFailureReason)new MergeBaseFailureReason().Init("TOO_MANY_MERGE_BASES", 1);
+		[Sharpen.JavaName("TOO_MANY_MERGE_BASES")] public static readonly MergeBaseFailureReason TooManyMergeBases = (MergeBaseFailureReason)new MergeBaseFailureReason().Init("TOO_MANY_MERGE_BASES", 1);
 
 		/// <summary>
 		/// In order to find a single merge base it may required to merge
 		/// together multiple common predecessors. If during these merges
 		/// conflicts occur the merge fails with this reason
 		/// </summary>
-		public static readonly MergeBaseFailureReason CONFLICTS_DURING_MERGE_BASE_CALCULATION = (MergeBaseFailureReason)new MergeBaseFailureReason().Init("CONFLICTS_DURING_MERGE_BASE_CALCULATION", 2);
+		[Sharpen.JavaName("CONFLICTS_DURING_MERGE_BASE_CALCULATION")] public static readonly MergeBaseFailureReason ConflictsDuringMergeBaseCalculation = (MergeBaseFailureReason)new MergeBaseFailureReason().Init("CONFLICTS_DURING_MERGE_BASE_CALCULATION", 2);
 
-		private static readonly MergeBaseFailureReason[] values_ = { MULTIPLE_MERGE_BASES_NOT_SUPPORTED, TOO_MANY_MERGE_BASES, CONFLICTS_DURING_MERGE_BASE_CALCULATION };
+		private static readonly MergeBaseFailureReason[] values_ = { MultipleMergeBasesNotSupported, TooManyMergeBases, ConflictsDuringMergeBaseCalculation };
 
 		public static MergeBaseFailureReason[] Values() {
 			return (MergeBaseFailureReason[])values_.Clone();

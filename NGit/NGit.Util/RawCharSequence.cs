@@ -15,7 +15,7 @@ using Sharpen;
 /// <remarks>Characters are assumed to be 8-bit US-ASCII.</remarks>
 public sealed class RawCharSequence : CharSequence {
 	/// <summary>A zero-length character sequence.</summary>
-	public static readonly RawCharSequence EMPTY = new RawCharSequence(null, 0, 0);
+	[Sharpen.JavaName("EMPTY")] public static readonly RawCharSequence Empty = new RawCharSequence(null, 0, 0);
 
 	internal readonly byte[] buffer;
 

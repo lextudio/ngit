@@ -19,7 +19,7 @@ public class BranchConfig {
 	/// <summary>Config values for branch.[name].rebase (and pull.rebase).</summary>
 	public class BranchRebaseMode : Sharpen.Enum, Config.ConfigEnum {
 		/// <summary>Value for rebasing</summary>
-		public static readonly BranchRebaseMode REBASE = (BranchRebaseMode)new BranchRebaseMode("true").Init("REBASE", 0);
+		[Sharpen.JavaName("REBASE")] public static readonly BranchRebaseMode Rebase = (BranchRebaseMode)new BranchRebaseMode("true").Init("REBASE", 0);
 
 		internal sealed class BranchRebaseMode_1 : BranchConfig.BranchRebaseMode {
 			internal BranchRebaseMode_1(string base0_) : base(base0_) {
@@ -34,16 +34,16 @@ public class BranchConfig {
 
 		//$NON-NLS-1$
 		/// <summary>Value for rebasing preserving local merge commits</summary>
-		public static readonly BranchRebaseMode MERGES = (BranchRebaseMode)new BranchRebaseMode_1("merges").Init("MERGES", 1);
+		[Sharpen.JavaName("MERGES")] public static readonly BranchRebaseMode Merges = (BranchRebaseMode)new BranchRebaseMode_1("merges").Init("MERGES", 1);
 
 		/// <summary>Value for rebasing interactively</summary>
-		public static readonly BranchRebaseMode INTERACTIVE = (BranchRebaseMode)new BranchRebaseMode("interactive").Init("INTERACTIVE", 2);
+		[Sharpen.JavaName("INTERACTIVE")] public static readonly BranchRebaseMode Interactive = (BranchRebaseMode)new BranchRebaseMode("interactive").Init("INTERACTIVE", 2);
 
 		//$NON-NLS-1$
 		/// <summary>Value for not rebasing at all but merging</summary>
-		public static readonly BranchRebaseMode NONE = (BranchRebaseMode)new BranchRebaseMode("false").Init("NONE", 3);
+		[Sharpen.JavaName("NONE")] public static readonly BranchRebaseMode None = (BranchRebaseMode)new BranchRebaseMode("false").Init("NONE", 3);
 
-		private static readonly BranchRebaseMode[] values_ = { REBASE, MERGES, INTERACTIVE, NONE };
+		private static readonly BranchRebaseMode[] values_ = { Rebase, Merges, Interactive, None };
 
 		public static BranchRebaseMode[] Values() {
 			return (BranchRebaseMode[])values_.Clone();
@@ -70,7 +70,7 @@ public class BranchConfig {
 	}
 
 	/// <summary>The value that means "local repository" for <see cref="BranchConfig.Remote"/>:</summary>
-	public const string LOCAL_REPOSITORY = ".";
+	[Sharpen.JavaName("LOCAL_REPOSITORY")] public const string LocalRepository = ".";
 
 	//$NON-NLS-1$
 	private readonly Config config;
@@ -132,36 +132,36 @@ public class BranchConfig {
 	/// <c>true</c> if the "remote" setting points to the local
 	///         repository (with <c>#LOCAL_REPOSITORY</c>), false otherwise
 	/// </value>
-	public virtual bool IsRemoteLocal => LOCAL_REPOSITORY.Equals(Remote);
+	public virtual bool IsRemoteLocal => LocalRepository.Equals(Remote);
 
 	/// <summary>Get the remote this branch is configured to fetch from/push to</summary>
 	/// <value>
 	/// the remote this branch is configured to fetch from/push to, or
 	///         <c>null</c> if not defined
 	/// </value>
-	public virtual string Remote => config.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REMOTE);
+	public virtual string Remote => config.GetString(ConfigConstants.ConfigBranchSection, branchName, ConfigConstants.ConfigKeyRemote);
 
 	/// <summary>Get the remote this branch is configured to push to.</summary>
 	/// <value>
 	/// the remote this branch is configured to push to, or <c>null</c>
 	///         if not defined
 	/// </value>
-	public virtual string PushRemote => config.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_PUSH_REMOTE);
+	public virtual string PushRemote => config.GetString(ConfigConstants.ConfigBranchSection, branchName, ConfigConstants.ConfigKeyPushRemote);
 
 	/// <summary>Get the name of the upstream branch as it is called on the remote</summary>
 	/// <value>
 	/// the name of the upstream branch as it is called on the remote, or
 	///         <c>null</c> if not defined
 	/// </value>
-	public virtual string Merge => config.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_MERGE);
+	public virtual string Merge => config.GetString(ConfigConstants.ConfigBranchSection, branchName, ConfigConstants.ConfigKeyMerge);
 
 	/// <summary>Whether the branch is configured to be rebased</summary>
 	/// <value><c>true</c> if the branch is configured to be rebased</value>
-	public virtual bool IsRebase => RebaseMode != BranchConfig.BranchRebaseMode.NONE;
+	public virtual bool IsRebase => RebaseMode != BranchConfig.BranchRebaseMode.None;
 
 	/// <summary>Retrieves the config value of branch.[name].rebase.</summary>
 	/// <value>the <see cref="BranchConfig.BranchRebaseMode"/></value>
-	public virtual BranchConfig.BranchRebaseMode RebaseMode => config.GetEnum<BranchConfig.BranchRebaseMode>(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REBASE, BranchConfig.BranchRebaseMode.NONE);
+	public virtual BranchConfig.BranchRebaseMode RebaseMode => config.GetEnum<BranchConfig.BranchRebaseMode>(ConfigConstants.ConfigBranchSection, branchName, ConfigConstants.ConfigKeyRebase, BranchConfig.BranchRebaseMode.None);
 
 	/// <summary>Finds the tracked remote tracking branch</summary>
 	/// <param name="remote">Remote name</param>
@@ -191,7 +191,7 @@ public class BranchConfig {
 		get {
 			string remote = Remote;
 			if (remote == null) {
-				return Constants.DEFAULT_REMOTE_NAME;
+				return Constants.DefaultRemoteName;
 			}
 			return remote;
 		}

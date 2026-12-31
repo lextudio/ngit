@@ -19,7 +19,7 @@ using RefSpec = NGit.Transport.RefSpec;
 /// </summary>
 public interface TypedConfigGetter {
 	/// <summary>Use <c>Integer#MIN_VALUE</c> as unset int value</summary>
-	public const int UNSET_INT = Integer.MIN_VALUE;
+	[Sharpen.JavaName("UNSET_INT")] public const int UnsetInt = Integer.MIN_VALUE;
 
 	/// <summary>Get a boolean value from a git <see cref="Config"/>.</summary>
 	/// <param name="config">to get the value from</param>

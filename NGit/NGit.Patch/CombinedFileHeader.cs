@@ -23,7 +23,7 @@ using RawParseUtils = NGit.Util.RawParseUtils;
 /// merge which introduces changes not in any ancestor.
 /// </remarks>
 public class CombinedFileHeader : FileHeader {
-	private static readonly byte[] MODE = Constants.EncodeASCII("mode ");
+	[Sharpen.JavaName("MODE")] private static readonly byte[] Mode = Constants.EncodeASCII("mode ");
 
 	//$NON-NLS-1$
 	private AbbreviatedObjectId[] oldIds;
@@ -79,23 +79,23 @@ public class CombinedFileHeader : FileHeader {
 				// First hunk header; break out and parse them later.
 				break;
 			}
-			else if (RawParseUtils.Match(buf, ptr, FileHeader.OLD_NAME) >= 0) {
+			else if (RawParseUtils.Match(buf, ptr, FileHeader.OldName) >= 0) {
 				ParseOldName(ptr, eol);
 			}
-			else if (RawParseUtils.Match(buf, ptr, FileHeader.NEW_NAME) >= 0) {
+			else if (RawParseUtils.Match(buf, ptr, FileHeader.NewName) >= 0) {
 				ParseNewName(ptr, eol);
 			}
-			else if (RawParseUtils.Match(buf, ptr, FileHeader.INDEX) >= 0) {
-				ParseIndexLine(ptr + FileHeader.INDEX.Length, eol);
+			else if (RawParseUtils.Match(buf, ptr, FileHeader.Index) >= 0) {
+				ParseIndexLine(ptr + FileHeader.Index.Length, eol);
 			}
-			else if (RawParseUtils.Match(buf, ptr, MODE) >= 0) {
-				ParseModeLine(ptr + MODE.Length, eol);
+			else if (RawParseUtils.Match(buf, ptr, Mode) >= 0) {
+				ParseModeLine(ptr + Mode.Length, eol);
 			}
-			else if (RawParseUtils.Match(buf, ptr, FileHeader.NEW_FILE_MODE) >= 0) {
+			else if (RawParseUtils.Match(buf, ptr, FileHeader.NewFileMode) >= 0) {
 				ParseNewFileMode(ptr, eol);
 			}
-			else if (RawParseUtils.Match(buf, ptr, FileHeader.DELETED_FILE_MODE) >= 0) {
-				ParseDeletedFileMode(ptr + FileHeader.DELETED_FILE_MODE.Length, eol);
+			else if (RawParseUtils.Match(buf, ptr, FileHeader.DeletedFileMode) >= 0) {
+				ParseDeletedFileMode(ptr + FileHeader.DeletedFileMode.Length, eol);
 			}
 			else {
 				// Probably an empty patch (stat dirty).
@@ -128,7 +128,7 @@ public class CombinedFileHeader : FileHeader {
 
 	protected internal override void ParseNewFileMode(int ptr, int eol) {
 		for (int i = 0; i < oldModes.Length; i++) {
-			oldModes[i] = FileMode.MISSING;
+			oldModes[i] = FileMode.Missing;
 		}
 		base.ParseNewFileMode(ptr, eol);
 	}
@@ -157,7 +157,7 @@ public class CombinedFileHeader : FileHeader {
 	private void ParseDeletedFileMode(int ptr, int eol) {
 		// "deleted file mode $amode,$bmode"
 		//
-		changeType = DiffEntry.ChangeType.DELETE;
+		changeType = DiffEntry.ChangeType.Delete;
 		int n = 0;
 		while (ptr < eol) {
 			int comma = RawParseUtils.NextLF(buf, ptr, ',');
@@ -168,6 +168,6 @@ public class CombinedFileHeader : FileHeader {
 			ptr = comma;
 		}
 		oldModes[n] = ParseFileMode(ptr, eol);
-		newMode = FileMode.MISSING;
+		newMode = FileMode.Missing;
 	}
 }

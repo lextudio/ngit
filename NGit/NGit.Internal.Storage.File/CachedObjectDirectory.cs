@@ -59,7 +59,7 @@ internal class CachedObjectDirectory : FileObjectDatabase {
 				continue;
 			}
 			foreach (string e in entries) {
-				if (e.Length != Constants.OBJECT_ID_STRING_LENGTH - 2) {
+				if (e.Length != Constants.ObjectIdStringLength - 2) {
 					continue;
 				}
 				try {

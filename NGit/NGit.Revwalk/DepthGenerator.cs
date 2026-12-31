@@ -59,7 +59,7 @@ internal class DepthGenerator : Generator {
 			if (c == null) {
 				break;
 			}
-			if (c.Has(RevFlag.UNSHALLOW)) {
+			if (c.Has(RevFlag.Unshallow)) {
 				unshallowCommits.Add(c);
 			}
 			else if (((DepthWalk.Commit)c).Depth == 0) {
@@ -107,7 +107,7 @@ internal class DepthGenerator : Generator {
 	}
 
 	internal override int OutputType() {
-		return pending.OutputType() | Generator.HAS_UNINTERESTING;
+		return pending.OutputType() | Generator.HasUninteresting;
 	}
 
 	public override void ShareFreeList(BlockRevQueue q) {
@@ -124,7 +124,7 @@ internal class DepthGenerator : Generator {
 			if (c == null) {
 				return null;
 			}
-			if ((c.flags & RevWalk.PARSED) == 0) {
+			if ((c.flags & RevWalk.Parsed) == 0) {
 				c.ParseHeaders(walk);
 			}
 			if (c.CommitTime < deepenSince) {
@@ -148,7 +148,7 @@ internal class DepthGenerator : Generator {
 				if (dp.depth == -1) {
 					bool failsDeepenSince = false;
 					if (deepenSince != 0) {
-						if ((p.flags & RevWalk.PARSED) == 0) {
+						if ((p.flags & RevWalk.Parsed) == 0) {
 							p.ParseHeaders(walk);
 						}
 						failsDeepenSince = p.CommitTime < deepenSince;
@@ -170,16 +170,16 @@ internal class DepthGenerator : Generator {
 				// below us is new to the client.  Mark its parent as
 				// re-interesting, and carry that flag downward to all
 				// of its ancestors.
-				if (c.Has(RevFlag.UNSHALLOW) || c.Has(REINTERESTING)) {
+				if (c.Has(RevFlag.Unshallow) || c.Has(REINTERESTING)) {
 					p.Add(REINTERESTING);
-					p.flags &= ~RevWalk.UNINTERESTING;
+					p.flags &= ~RevWalk.Uninteresting;
 				}
 			}
 			bool produce = true;
 			// Unshallow commits are uninteresting, but still need to be sent
 			// up to the PackWriter so that it will exclude objects correctly.
 			// All other uninteresting commits should be omitted.
-			if ((c.flags & RevWalk.UNINTERESTING) != 0 && !c.Has(RevFlag.UNSHALLOW)) {
+			if ((c.flags & RevWalk.Uninteresting) != 0 && !c.Has(RevFlag.Unshallow)) {
 				produce = false;
 			}
 			if (c.CommitTime < deepenSince) {

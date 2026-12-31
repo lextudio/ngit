@@ -32,7 +32,7 @@ using UserConfigFile = NGit.Storage.File.UserConfigFile;
 /// permits to control the user's global configuration.
 /// </remarks>
 public abstract class SystemReader {
-	private static readonly Logger LOG;
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log;
 
 	private static readonly SystemReader DEFAULT;
 
@@ -44,15 +44,15 @@ public abstract class SystemReader {
 
 	private static bool? isAndroid;
 
-	private const string GIT_TRACE_PERFORMANCE = "GIT_TRACE_PERFORMANCE";
+	[Sharpen.JavaName("GIT_TRACE_PERFORMANCE")] private const string GitTracePerformance = "GIT_TRACE_PERFORMANCE";
 
 	//$NON-NLS-1$
 	private static readonly bool performanceTrace;
 
 	private static bool InitPerformanceTrace() {
-		string val = JavaSystem.Getenv(GIT_TRACE_PERFORMANCE);
+		string val = JavaSystem.Getenv(GitTracePerformance);
 		if (val == null) {
-			val = JavaSystem.Getenv(GIT_TRACE_PERFORMANCE);
+			val = JavaSystem.Getenv(GitTracePerformance);
 		}
 		if (val != null) {
 			return Boolean.ValueOf(val).BooleanValue();
@@ -91,7 +91,7 @@ public abstract class SystemReader {
 		}
 
 		public override FileBasedConfig OpenSystemConfig(Config parent, FS fs) {
-			if (StringUtils.IsEmptyOrNull(Getenv(Constants.GIT_CONFIG_NOSYSTEM_KEY))) {
+			if (StringUtils.IsEmptyOrNull(Getenv(Constants.GitConfigNosystemKey))) {
 				File configFile = fs.GitSystemConfig;
 				if (configFile != null) {
 					return new FileBasedConfig(parent, configFile, fs);
@@ -105,7 +105,7 @@ public abstract class SystemReader {
 			//$NON-NLS-1$
 			Path xdgPath = GetXdgConfigDirectory(fs);
 			if (xdgPath != null) {
-				Path configPath = xdgPath.Resolve("git").Resolve(Constants.CONFIG);
+				Path configPath = xdgPath.Resolve("git").Resolve(Constants.Config);
 				return new UserConfigFile(parent, homeFile, configPath.ToFile(), fs);
 			}
 			return new FileBasedConfig(parent, homeFile, fs);
@@ -114,7 +114,7 @@ public abstract class SystemReader {
 		public override FileBasedConfig OpenJGitConfig(Config parent, FS fs) {
 			Path xdgPath = GetXdgConfigDirectory(fs);
 			if (xdgPath != null) {
-				Path configPath = xdgPath.Resolve("jgit").Resolve(Constants.CONFIG);
+				Path configPath = xdgPath.Resolve("jgit").Resolve(Constants.Config);
 				return new FileBasedConfig(parent, configPath.ToFile(), fs);
 			}
 			return new FileBasedConfig(parent, new File(fs.UserHome(), ".jgitconfig"), fs);
@@ -327,7 +327,7 @@ public abstract class SystemReader {
 		get {
 			FileBasedConfig c = userConfig.Get();
 			if (c == null) {
-				userConfig.CompareAndSet(null, OpenUserConfig(SystemConfig, FS.DETECTED));
+				userConfig.CompareAndSet(null, OpenUserConfig(SystemConfig, FS.Detected));
 				c = userConfig.Get();
 			}
 			// on the very first call this will check a second time if the system
@@ -350,7 +350,7 @@ public abstract class SystemReader {
 		get {
 			FileBasedConfig c = jgitConfig.Get();
 			if (c == null) {
-				jgitConfig.CompareAndSet(null, OpenJGitConfig(null, FS.DETECTED));
+				jgitConfig.CompareAndSet(null, OpenJGitConfig(null, FS.Detected));
 				c = jgitConfig.Get();
 			}
 			UpdateAll(c);
@@ -373,7 +373,7 @@ public abstract class SystemReader {
 		get {
 			FileBasedConfig c = systemConfig.Get();
 			if (c == null) {
-				systemConfig.CompareAndSet(null, OpenSystemConfig(JGitConfig, FS.DETECTED));
+				systemConfig.CompareAndSet(null, OpenSystemConfig(JGitConfig, FS.Detected));
 				c = systemConfig.Get();
 			}
 			UpdateAll(c);
@@ -393,7 +393,7 @@ public abstract class SystemReader {
 	///         no home directory, or the path is invalid.
 	/// </returns>
 	public virtual Path GetXdgConfigDirectory(FS fileSystem) {
-		string configHomePath = Getenv(Constants.XDG_CONFIG_HOME);
+		string configHomePath = Getenv(Constants.XdgConfigHome);
 		if (StringUtils.IsEmptyOrNull(configHomePath)) {
 			File home = fileSystem.UserHome();
 			if (home == null) {
@@ -406,7 +406,7 @@ public abstract class SystemReader {
 			return global::Sharpen.Paths.Get(configHomePath);
 		}
 		catch (InvalidPathException e) {
-			LOG.Error(JGitText.Get().logXDGConfigHomeInvalid, configHomePath, e);
+			Log.Error(JGitText.Get().logXDGConfigHomeInvalid, configHomePath, e);
 		}
 		return null;
 	}
@@ -423,7 +423,7 @@ public abstract class SystemReader {
 	///         no home directory, or the path is invalid.
 	/// </returns>
 	public virtual Path GetXdgCacheDirectory(FS fileSystem) {
-		string cacheHomePath = Getenv(Constants.XDG_CACHE_HOME);
+		string cacheHomePath = Getenv(Constants.XdgCacheHome);
 		if (StringUtils.IsEmptyOrNull(cacheHomePath)) {
 			File home = fileSystem.UserHome();
 			if (home == null) {
@@ -436,7 +436,7 @@ public abstract class SystemReader {
 			return global::Sharpen.Paths.Get(cacheHomePath);
 		}
 		catch (InvalidPathException e) {
-			LOG.Error(JGitText.Get().logXDGCacheHomeInvalid, cacheHomePath, e);
+			Log.Error(JGitText.Get().logXDGCacheHomeInvalid, cacheHomePath, e);
 		}
 		return null;
 	}
@@ -453,7 +453,7 @@ public abstract class SystemReader {
 		if (config is FileBasedConfig) {
 			FileBasedConfig cfg = (FileBasedConfig)config;
 			if (cfg.IsOutdated) {
-				LOG.Debug("loading config {}", cfg);
+				Log.Debug("loading config {}", cfg);
 				//$NON-NLS-1$
 				cfg.Load();
 			}
@@ -525,10 +525,10 @@ public abstract class SystemReader {
 					}
 				}
 				catch (IllegalCharsetNameException e) {
-					LOG.Error(JGitText.Get().logInvalidDefaultCharset, encoding);
+					Log.Error(JGitText.Get().logInvalidDefaultCharset, encoding);
 				}
 				catch (UnsupportedCharsetException e) {
-					LOG.Error(JGitText.Get().logInvalidDefaultCharset, encoding);
+					Log.Error(JGitText.Get().logInvalidDefaultCharset, encoding);
 				}
 				if (result == null) {
 					// This is always UTF-8 on Java >= 18.
@@ -661,7 +661,7 @@ public abstract class SystemReader {
 	}
 
 	static SystemReader() {
-		LOG = LoggerFactory.GetLogger(typeof(SystemReader));
+		Log = LoggerFactory.GetLogger(typeof(SystemReader));
 		performanceTrace = InitPerformanceTrace();
 		{
 			SystemReader r = new SystemReader.Default();

@@ -46,7 +46,7 @@ using FS = NGit.Util.FS;
 
 /// <summary>NetRC file parser.</summary>
 public class NetRC {
-	internal static readonly Pattern NETRC = Pattern.Compile("(\\S+)");
+	[Sharpen.JavaName("NETRC")] internal static readonly Pattern Netrc = Pattern.Compile("(\\S+)");
 
 	//$NON-NLS-1$
 	/// <summary>
@@ -54,7 +54,7 @@ public class NetRC {
 	/// default matches any name. There can be only one default token, and it
 	/// must be after all machine tokens.
 	/// </summary>
-	internal const string DEFAULT_ENTRY = "default";
+	[Sharpen.JavaName("DEFAULT_ENTRY")] internal const string DefaultEntry = "default";
 
 	//$NON-NLS-1$
 	/// <summary>.netrc file entry</summary>
@@ -106,16 +106,16 @@ public class NetRC {
 
 		private void Init_() {
 			{
-				Put("machine", NetRC.State.MACHINE);
+				Put("machine", NetRC.State.Machine);
 				//$NON-NLS-1$
-				Put("login", NetRC.State.LOGIN);
+				Put("login", NetRC.State.Login);
 				//$NON-NLS-1$
-				Put("password", NetRC.State.PASSWORD);
+				Put("password", NetRC.State.Password);
 				//$NON-NLS-1$
-				Put(DEFAULT_ENTRY, NetRC.State.DEFAULT);
-				Put("account", NetRC.State.ACCOUNT);
+				Put(DefaultEntry, NetRC.State.Default);
+				Put("account", NetRC.State.Account);
 				//$NON-NLS-1$
-				Put("macdef", NetRC.State.MACDEF);
+				Put("macdef", NetRC.State.Macdef);
 				//$NON-NLS-1$
 			}
 		}
@@ -124,21 +124,21 @@ public class NetRC {
 	private static readonly TreeMap<string, NetRC.State> STATE = new TreeMap_1();
 
 	internal class State : Sharpen.Enum {
-		public static readonly State COMMAND = (State)new State().Init("COMMAND", 0);
+		[Sharpen.JavaName("COMMAND")] public static readonly State Command = (State)new State().Init("COMMAND", 0);
 
-		public static readonly State MACHINE = (State)new State().Init("MACHINE", 1);
+		[Sharpen.JavaName("MACHINE")] public static readonly State Machine = (State)new State().Init("MACHINE", 1);
 
-		public static readonly State LOGIN = (State)new State().Init("LOGIN", 2);
+		[Sharpen.JavaName("LOGIN")] public static readonly State Login = (State)new State().Init("LOGIN", 2);
 
-		public static readonly State PASSWORD = (State)new State().Init("PASSWORD", 3);
+		[Sharpen.JavaName("PASSWORD")] public static readonly State Password = (State)new State().Init("PASSWORD", 3);
 
-		public static readonly State DEFAULT = (State)new State().Init("DEFAULT", 4);
+		[Sharpen.JavaName("DEFAULT")] public static readonly State Default = (State)new State().Init("DEFAULT", 4);
 
-		public static readonly State ACCOUNT = (State)new State().Init("ACCOUNT", 5);
+		[Sharpen.JavaName("ACCOUNT")] public static readonly State Account = (State)new State().Init("ACCOUNT", 5);
 
-		public static readonly State MACDEF = (State)new State().Init("MACDEF", 6);
+		[Sharpen.JavaName("MACDEF")] public static readonly State Macdef = (State)new State().Init("MACDEF", 6);
 
-		private static readonly State[] values_ = { COMMAND, MACHINE, LOGIN, PASSWORD, DEFAULT, ACCOUNT, MACDEF };
+		private static readonly State[] values_ = { Command, Machine, Login, Password, Default, Account, Macdef };
 
 		public static State[] Values() {
 			return (State[])values_.Clone();
@@ -165,7 +165,7 @@ public class NetRC {
 	}
 
 	private static File GetDefaultFile() {
-		File home = FS.DETECTED.UserHome();
+		File home = FS.Detected.UserHome();
 		File netrc = new File(home, ".netrc");
 		//$NON-NLS-1$
 		if (netrc.Exists()) {
@@ -186,12 +186,12 @@ public class NetRC {
 		if (netrc == null) {
 			return null;
 		}
-		if (!this.lastModified.Equals(FS.DETECTED.LastModifiedInstant(this.netrc))) {
+		if (!this.lastModified.Equals(FS.Detected.LastModifiedInstant(this.netrc))) {
 			Parse();
 		}
 		NetRC.NetRCEntry entry = this.hosts.Get(host);
 		if (entry == null) {
-			entry = this.hosts.Get(DEFAULT_ENTRY);
+			entry = this.hosts.Get(DefaultEntry);
 		}
 		return entry;
 	}
@@ -202,16 +202,16 @@ public class NetRC {
 
 	private void Parse() {
 		this.hosts.Clear();
-		this.lastModified = FS.DETECTED.LastModifiedInstant(this.netrc);
+		this.lastModified = FS.Detected.LastModifiedInstant(this.netrc);
 		try {
 			using (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(netrc), StandardCharsets.UTF_8)))
 			{
 				string line = null;
 				NetRC.NetRCEntry entry = new NetRC.NetRCEntry();
-				NetRC.State state = NetRC.State.COMMAND;
+				NetRC.State state = NetRC.State.Command;
 				string macbody = "";
 				//$NON-NLS-1$
-				Matcher matcher = NETRC.Matcher(Strings.Chars(""));
+				Matcher matcher = Netrc.Matcher(Strings.Chars(""));
 				//$NON-NLS-1$
 				while ((line = r.ReadLine()) != null) {
 					// reading macbody
@@ -237,7 +237,7 @@ public class NetRC {
 						}
 						state = STATE.Get(command);
 						if (state == null) {
-							state = NetRC.State.COMMAND;
+							state = NetRC.State.Command;
 						}
 						switch (state.Ordinal()) {
 						case 0 /* COMMAND */:
@@ -250,7 +250,7 @@ public class NetRC {
 							if (matcher.Find()) {
 								entry.account = matcher.Group();
 							}
-							state = NetRC.State.COMMAND;
+							state = NetRC.State.Command;
 							break;
 						case 2 /* LOGIN */:
 							if (entry.login != null && entry.Complete()) {
@@ -260,7 +260,7 @@ public class NetRC {
 							if (matcher.Find()) {
 								entry.login = matcher.Group();
 							}
-							state = NetRC.State.COMMAND;
+							state = NetRC.State.Command;
 							break;
 						case 3 /* PASSWORD */:
 							if (entry.password != null && entry.Complete()) {
@@ -270,15 +270,15 @@ public class NetRC {
 							if (matcher.Find()) {
 								entry.password = matcher.Group().ToCharArray();
 							}
-							state = NetRC.State.COMMAND;
+							state = NetRC.State.Command;
 							break;
 						case 4 /* DEFAULT */:
 							if (entry.machine != null && entry.Complete()) {
 								hosts.Put(entry.machine, entry);
 								entry = new NetRC.NetRCEntry();
 							}
-							entry.machine = DEFAULT_ENTRY;
-							state = NetRC.State.COMMAND;
+							entry.machine = DefaultEntry;
+							state = NetRC.State.Command;
 							break;
 						case 6 /* MACDEF */:
 							if (entry.macdef != null && entry.Complete()) {
@@ -288,7 +288,7 @@ public class NetRC {
 							if (matcher.Find()) {
 								entry.macdef = matcher.Group();
 							}
-							state = NetRC.State.COMMAND;
+							state = NetRC.State.Command;
 							break;
 						case 1 /* MACHINE */:
 							if (entry.machine != null && entry.Complete()) {
@@ -298,7 +298,7 @@ public class NetRC {
 							if (matcher.Find()) {
 								entry.machine = matcher.Group();
 							}
-							state = NetRC.State.COMMAND;
+							state = NetRC.State.Command;
 							break;
 						}
 					}

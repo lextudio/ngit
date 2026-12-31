@@ -17,7 +17,7 @@ using Sharpen;
 /// </summary>
 public class PreCommitHook : GitHook<object> {
 	/// <summary>The pre-commit hook name.</summary>
-	public const string NAME = "pre-commit";
+	[Sharpen.JavaName("NAME")] public const string Name = "pre-commit";
 
 	//$NON-NLS-1$
 	/// <summary>Constructor for PreCommitHook</summary>
@@ -48,5 +48,5 @@ public class PreCommitHook : GitHook<object> {
 		return null;
 	}
 
-	public override string HookName => NAME;
+	public override string HookName => Name;
 }

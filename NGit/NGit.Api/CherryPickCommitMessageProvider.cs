@@ -17,11 +17,11 @@ using RevCommit = NGit.Revwalk.RevCommit;
 /// The interface is used to construct a cherry-picked commit message based on
 /// the original commit
 /// </summary>
-/// <seealso cref="CherryPickCommitMessageProvider.ORIGINAL"/>
-/// <seealso cref="CherryPickCommitMessageProvider.ORIGINAL_WITH_REFERENCE"/>
+/// <seealso cref="CherryPickCommitMessageProvider.Original"/>
+/// <seealso cref="CherryPickCommitMessageProvider.OriginalWithReference"/>
 public interface CherryPickCommitMessageProvider {
 	/// <summary>This provider returns the original commit message</summary>
-	public static readonly CherryPickCommitMessageProvider ORIGINAL = new CherryPickCommitMessageProviderLambda((a0_) => a0_.FullMessage);
+	[Sharpen.JavaName("ORIGINAL")] public static readonly CherryPickCommitMessageProvider Original = new CherryPickCommitMessageProviderLambda((a0_) => a0_.FullMessage);
 
 	/// <summary>
 	/// This provider returns the original commit message with original commit
@@ -37,7 +37,7 @@ public interface CherryPickCommitMessageProvider {
 	///
 	/// This is similar to <c>-x</c> flag in git-scm (see <see href="https://git-scm.com/docs/git-cherry-pick#_options">https://git-scm.com/docs/git-cherry-pick#_options</see>)
 	/// </remarks>
-	public static readonly CherryPickCommitMessageProvider ORIGINAL_WITH_REFERENCE = new CherryPickCommitMessageProviderLambda((srcCommit) => {
+	[Sharpen.JavaName("ORIGINAL_WITH_REFERENCE")] public static readonly CherryPickCommitMessageProvider OriginalWithReference = new CherryPickCommitMessageProviderLambda((srcCommit) => {
 		string fullMessage = srcCommit.FullMessage;
 		// Don't add extra new line after footer (aka trailer)
 		// https://stackoverflow.com/questions/70007405/git-log-exclude-cherry-pick-messages-for-trailers

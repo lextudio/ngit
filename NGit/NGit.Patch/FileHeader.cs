@@ -28,57 +28,57 @@ public class FileHeader : DiffEntry {
 	private static readonly byte[] NEW_MODE = Constants.EncodeASCII("new mode ");
 
 	//$NON-NLS-1$
-	internal static readonly byte[] DELETED_FILE_MODE = Constants.EncodeASCII("deleted file mode ");
+	[Sharpen.JavaName("DELETED_FILE_MODE")] internal static readonly byte[] DeletedFileMode = Constants.EncodeASCII("deleted file mode ");
 
 	//$NON-NLS-1$
-	internal static readonly byte[] NEW_FILE_MODE = Constants.EncodeASCII("new file mode ");
+	[Sharpen.JavaName("NEW_FILE_MODE")] internal static readonly byte[] NewFileMode = Constants.EncodeASCII("new file mode ");
 
 	//$NON-NLS-1$
-	private static readonly byte[] COPY_FROM = Constants.EncodeASCII("copy from ");
+	[Sharpen.JavaName("COPY_FROM")] private static readonly byte[] CopyFrom = Constants.EncodeASCII("copy from ");
 
 	//$NON-NLS-1$
-	private static readonly byte[] COPY_TO = Constants.EncodeASCII("copy to ");
+	[Sharpen.JavaName("COPY_TO")] private static readonly byte[] CopyTo = Constants.EncodeASCII("copy to ");
 
 	//$NON-NLS-1$
-	private static readonly byte[] RENAME_OLD = Constants.EncodeASCII("rename old ");
+	[Sharpen.JavaName("RENAME_OLD")] private static readonly byte[] RenameOld = Constants.EncodeASCII("rename old ");
 
 	//$NON-NLS-1$
-	private static readonly byte[] RENAME_NEW = Constants.EncodeASCII("rename new ");
+	[Sharpen.JavaName("RENAME_NEW")] private static readonly byte[] RenameNew = Constants.EncodeASCII("rename new ");
 
 	//$NON-NLS-1$
-	private static readonly byte[] RENAME_FROM = Constants.EncodeASCII("rename from ");
+	[Sharpen.JavaName("RENAME_FROM")] private static readonly byte[] RenameFrom = Constants.EncodeASCII("rename from ");
 
 	//$NON-NLS-1$
-	private static readonly byte[] RENAME_TO = Constants.EncodeASCII("rename to ");
+	[Sharpen.JavaName("RENAME_TO")] private static readonly byte[] RenameTo = Constants.EncodeASCII("rename to ");
 
 	//$NON-NLS-1$
-	private static readonly byte[] SIMILARITY_INDEX = Constants.EncodeASCII("similarity index ");
+	[Sharpen.JavaName("SIMILARITY_INDEX")] private static readonly byte[] SimilarityIndex = Constants.EncodeASCII("similarity index ");
 
 	//$NON-NLS-1$
-	private static readonly byte[] DISSIMILARITY_INDEX = Constants.EncodeASCII("dissimilarity index ");
+	[Sharpen.JavaName("DISSIMILARITY_INDEX")] private static readonly byte[] DissimilarityIndex = Constants.EncodeASCII("dissimilarity index ");
 
 	//$NON-NLS-1$
-	internal static readonly byte[] INDEX = Constants.EncodeASCII("index ");
+	[Sharpen.JavaName("INDEX")] internal static readonly byte[] Index = Constants.EncodeASCII("index ");
 
 	//$NON-NLS-1$
-	internal static readonly byte[] OLD_NAME = Constants.EncodeASCII("--- ");
+	[Sharpen.JavaName("OLD_NAME")] internal static readonly byte[] OldName = Constants.EncodeASCII("--- ");
 
 	//$NON-NLS-1$
-	internal static readonly byte[] NEW_NAME = Constants.EncodeASCII("+++ ");
+	[Sharpen.JavaName("NEW_NAME")] internal static readonly byte[] NewName = Constants.EncodeASCII("+++ ");
 
 	//$NON-NLS-1$
 	/// <summary>Type of patch used by this file.</summary>
 	public class PatchType : Sharpen.Enum {
 		/// <summary>A traditional unified diff style patch of a text file.</summary>
-		public static readonly PatchType UNIFIED = (PatchType)new PatchType().Init("UNIFIED", 0);
+		[Sharpen.JavaName("UNIFIED")] public static readonly PatchType Unified = (PatchType)new PatchType().Init("UNIFIED", 0);
 
 		/// <summary>An empty patch with a message "Binary files ... differ"</summary>
-		public static readonly PatchType BINARY = (PatchType)new PatchType().Init("BINARY", 1);
+		[Sharpen.JavaName("BINARY")] public static readonly PatchType Binary = (PatchType)new PatchType().Init("BINARY", 1);
 
 		/// <summary>A Git binary patch, holding pre and post image deltas</summary>
-		public static readonly PatchType GIT_BINARY = (PatchType)new PatchType().Init("GIT_BINARY", 2);
+		[Sharpen.JavaName("GIT_BINARY")] public static readonly PatchType GitBinary = (PatchType)new PatchType().Init("GIT_BINARY", 2);
 
-		private static readonly PatchType[] values_ = { UNIFIED, BINARY, GIT_BINARY };
+		private static readonly PatchType[] values_ = { Unified, Binary, GitBinary };
 
 		public static PatchType[] Values() {
 			return (PatchType[])values_.Clone();
@@ -104,10 +104,10 @@ public class FileHeader : DiffEntry {
 	/// <summary>The hunks of this file</summary>
 	private List<HunkHeader> hunks;
 
-	/// <summary>If <c>patchType</c> is <see cref="FileHeader.PatchType.GIT_BINARY"/>, the new image</summary>
+	/// <summary>If <c>patchType</c> is <see cref="FileHeader.PatchType.GitBinary"/>, the new image</summary>
 	internal BinaryHunk forwardBinaryHunk;
 
-	/// <summary>If <c>patchType</c> is <see cref="FileHeader.PatchType.GIT_BINARY"/>, the old image</summary>
+	/// <summary>If <c>patchType</c> is <see cref="FileHeader.PatchType.GitBinary"/>, the old image</summary>
 	internal BinaryHunk reverseBinaryHunk;
 
 	/// <summary>Constructs a new FileHeader</summary>
@@ -116,7 +116,7 @@ public class FileHeader : DiffEntry {
 	/// <param name="type">the type of patch used to modify this file</param>
 	public FileHeader(byte[] headerLines, EditList edits, FileHeader.PatchType type) : this(headerLines, 0) {
 		endOffset = headerLines.Length;
-		int ptr = ParseGitFileName(Patch.DIFF_GIT.Length, headerLines.Length);
+		int ptr = ParseGitFileName(Patch.DiffGit.Length, headerLines.Length);
 		ParseGitHeaders(ptr, headerLines.Length);
 		this.patchType = type;
 		AddHunk(new HunkHeader(this, edits));
@@ -125,9 +125,9 @@ public class FileHeader : DiffEntry {
 	internal FileHeader(byte[] b, int offset) {
 		buf = b;
 		startOffset = offset;
-		changeType = DiffEntry.ChangeType.MODIFY;
+		changeType = DiffEntry.ChangeType.Modify;
 		// unless otherwise designated
-		patchType = FileHeader.PatchType.UNIFIED;
+		patchType = FileHeader.PatchType.Unified;
 	}
 
 	public virtual int ParentCount => 1;
@@ -258,7 +258,7 @@ public class FileHeader : DiffEntry {
 	/// <summary>Whether this patch modifies metadata about a file</summary>
 	/// <returns><c>true</c> if this patch modifies metadata about a file .</returns>
 	public virtual bool HasMetaDataChanges() {
-		return changeType != DiffEntry.ChangeType.MODIFY || newMode != oldMode;
+		return changeType != DiffEntry.ChangeType.Modify || newMode != oldMode;
 	}
 
 	/// <summary>Get hunks altering this file; in order of appearance in patch</summary>
@@ -288,21 +288,21 @@ public class FileHeader : DiffEntry {
 
 	/// <summary>
 	/// Get the new-image delta/literal if this is a
-	/// <see cref="FileHeader.PatchType.GIT_BINARY"/>.
+	/// <see cref="FileHeader.PatchType.GitBinary"/>.
 	/// </summary>
 	/// <value>
 	/// the new-image delta/literal if this is a
-	///         <see cref="FileHeader.PatchType.GIT_BINARY"/>.
+	///         <see cref="FileHeader.PatchType.GitBinary"/>.
 	/// </value>
 	public virtual BinaryHunk ForwardBinaryHunk => forwardBinaryHunk;
 
 	/// <summary>
 	/// Get the old-image delta/literal if this is a
-	/// <see cref="FileHeader.PatchType.GIT_BINARY"/>.
+	/// <see cref="FileHeader.PatchType.GitBinary"/>.
 	/// </summary>
 	/// <value>
 	/// the old-image delta/literal if this is a
-	///         <see cref="FileHeader.PatchType.GIT_BINARY"/>.
+	///         <see cref="FileHeader.PatchType.GitBinary"/>.
 	/// </value>
 	public virtual BinaryHunk ReverseBinaryHunk => reverseBinaryHunk;
 
@@ -360,7 +360,7 @@ public class FileHeader : DiffEntry {
 					if (buf[sp - 2] != '"') {
 						return eol;
 					}
-					oldPath = QuotedString.GIT_PATH.Dequote(buf, bol, sp - 1);
+					oldPath = QuotedString.GitPath.Dequote(buf, bol, sp - 1);
 					oldPath = P1(oldPath);
 				}
 				else {
@@ -384,10 +384,10 @@ public class FileHeader : DiffEntry {
 				// First hunk header; break out and parse them later.
 				break;
 			}
-			else if (RawParseUtils.Match(buf, ptr, OLD_NAME) >= 0) {
+			else if (RawParseUtils.Match(buf, ptr, OldName) >= 0) {
 				ParseOldName(ptr, eol);
 			}
-			else if (RawParseUtils.Match(buf, ptr, NEW_NAME) >= 0) {
+			else if (RawParseUtils.Match(buf, ptr, NewName) >= 0) {
 				ParseNewName(ptr, eol);
 			}
 			else if (RawParseUtils.Match(buf, ptr, OLD_MODE) >= 0) {
@@ -396,46 +396,46 @@ public class FileHeader : DiffEntry {
 			else if (RawParseUtils.Match(buf, ptr, NEW_MODE) >= 0) {
 				newMode = ParseFileMode(ptr + NEW_MODE.Length, eol);
 			}
-			else if (RawParseUtils.Match(buf, ptr, DELETED_FILE_MODE) >= 0) {
-				oldMode = ParseFileMode(ptr + DELETED_FILE_MODE.Length, eol);
-				newMode = FileMode.MISSING;
-				changeType = DiffEntry.ChangeType.DELETE;
+			else if (RawParseUtils.Match(buf, ptr, DeletedFileMode) >= 0) {
+				oldMode = ParseFileMode(ptr + DeletedFileMode.Length, eol);
+				newMode = FileMode.Missing;
+				changeType = DiffEntry.ChangeType.Delete;
 			}
-			else if (RawParseUtils.Match(buf, ptr, NEW_FILE_MODE) >= 0) {
+			else if (RawParseUtils.Match(buf, ptr, NewFileMode) >= 0) {
 				ParseNewFileMode(ptr, eol);
 			}
-			else if (RawParseUtils.Match(buf, ptr, COPY_FROM) >= 0) {
-				oldPath = ParseName(oldPath, ptr + COPY_FROM.Length, eol);
-				changeType = DiffEntry.ChangeType.COPY;
+			else if (RawParseUtils.Match(buf, ptr, CopyFrom) >= 0) {
+				oldPath = ParseName(oldPath, ptr + CopyFrom.Length, eol);
+				changeType = DiffEntry.ChangeType.Copy;
 			}
-			else if (RawParseUtils.Match(buf, ptr, COPY_TO) >= 0) {
-				newPath = ParseName(newPath, ptr + COPY_TO.Length, eol);
-				changeType = DiffEntry.ChangeType.COPY;
+			else if (RawParseUtils.Match(buf, ptr, CopyTo) >= 0) {
+				newPath = ParseName(newPath, ptr + CopyTo.Length, eol);
+				changeType = DiffEntry.ChangeType.Copy;
 			}
-			else if (RawParseUtils.Match(buf, ptr, RENAME_OLD) >= 0) {
-				oldPath = ParseName(oldPath, ptr + RENAME_OLD.Length, eol);
-				changeType = DiffEntry.ChangeType.RENAME;
+			else if (RawParseUtils.Match(buf, ptr, RenameOld) >= 0) {
+				oldPath = ParseName(oldPath, ptr + RenameOld.Length, eol);
+				changeType = DiffEntry.ChangeType.Rename;
 			}
-			else if (RawParseUtils.Match(buf, ptr, RENAME_NEW) >= 0) {
-				newPath = ParseName(newPath, ptr + RENAME_NEW.Length, eol);
-				changeType = DiffEntry.ChangeType.RENAME;
+			else if (RawParseUtils.Match(buf, ptr, RenameNew) >= 0) {
+				newPath = ParseName(newPath, ptr + RenameNew.Length, eol);
+				changeType = DiffEntry.ChangeType.Rename;
 			}
-			else if (RawParseUtils.Match(buf, ptr, RENAME_FROM) >= 0) {
-				oldPath = ParseName(oldPath, ptr + RENAME_FROM.Length, eol);
-				changeType = DiffEntry.ChangeType.RENAME;
+			else if (RawParseUtils.Match(buf, ptr, RenameFrom) >= 0) {
+				oldPath = ParseName(oldPath, ptr + RenameFrom.Length, eol);
+				changeType = DiffEntry.ChangeType.Rename;
 			}
-			else if (RawParseUtils.Match(buf, ptr, RENAME_TO) >= 0) {
-				newPath = ParseName(newPath, ptr + RENAME_TO.Length, eol);
-				changeType = DiffEntry.ChangeType.RENAME;
+			else if (RawParseUtils.Match(buf, ptr, RenameTo) >= 0) {
+				newPath = ParseName(newPath, ptr + RenameTo.Length, eol);
+				changeType = DiffEntry.ChangeType.Rename;
 			}
-			else if (RawParseUtils.Match(buf, ptr, SIMILARITY_INDEX) >= 0) {
-				score = RawParseUtils.ParseBase10(buf, ptr + SIMILARITY_INDEX.Length, null);
+			else if (RawParseUtils.Match(buf, ptr, SimilarityIndex) >= 0) {
+				score = RawParseUtils.ParseBase10(buf, ptr + SimilarityIndex.Length, null);
 			}
-			else if (RawParseUtils.Match(buf, ptr, DISSIMILARITY_INDEX) >= 0) {
-				score = RawParseUtils.ParseBase10(buf, ptr + DISSIMILARITY_INDEX.Length, null);
+			else if (RawParseUtils.Match(buf, ptr, DissimilarityIndex) >= 0) {
+				score = RawParseUtils.ParseBase10(buf, ptr + DissimilarityIndex.Length, null);
 			}
-			else if (RawParseUtils.Match(buf, ptr, INDEX) >= 0) {
-				ParseIndexLine(ptr + INDEX.Length, eol);
+			else if (RawParseUtils.Match(buf, ptr, Index) >= 0) {
+				ParseIndexLine(ptr + Index.Length, eol);
 			}
 			else {
 				// Probably an empty patch (stat dirty).
@@ -447,23 +447,23 @@ public class FileHeader : DiffEntry {
 	}
 
 	internal virtual void ParseOldName(int ptr, int eol) {
-		oldPath = P1(ParseName(oldPath, ptr + OLD_NAME.Length, eol));
-		if (ReferenceEquals(oldPath, DiffEntry.DEV_NULL)) {
-			changeType = DiffEntry.ChangeType.ADD;
+		oldPath = P1(ParseName(oldPath, ptr + OldName.Length, eol));
+		if (ReferenceEquals(oldPath, DiffEntry.DevNull)) {
+			changeType = DiffEntry.ChangeType.Add;
 		}
 	}
 
 	internal virtual void ParseNewName(int ptr, int eol) {
-		newPath = P1(ParseName(newPath, ptr + NEW_NAME.Length, eol));
-		if (ReferenceEquals(newPath, DiffEntry.DEV_NULL)) {
-			changeType = DiffEntry.ChangeType.DELETE;
+		newPath = P1(ParseName(newPath, ptr + NewName.Length, eol));
+		if (ReferenceEquals(newPath, DiffEntry.DevNull)) {
+			changeType = DiffEntry.ChangeType.Delete;
 		}
 	}
 
 	protected internal virtual void ParseNewFileMode(int ptr, int eol) {
-		oldMode = FileMode.MISSING;
-		newMode = ParseFileMode(ptr + NEW_FILE_MODE.Length, eol);
-		changeType = DiffEntry.ChangeType.ADD;
+		oldMode = FileMode.Missing;
+		newMode = ParseFileMode(ptr + NewFileMode.Length, eol);
+		changeType = DiffEntry.ChangeType.Add;
 	}
 
 	internal virtual int ParseTraditionalHeaders(int ptr, int end) {
@@ -473,10 +473,10 @@ public class FileHeader : DiffEntry {
 				// First hunk header; break out and parse them later.
 				break;
 			}
-			else if (RawParseUtils.Match(buf, ptr, OLD_NAME) >= 0) {
+			else if (RawParseUtils.Match(buf, ptr, OldName) >= 0) {
 				ParseOldName(ptr, eol);
 			}
-			else if (RawParseUtils.Match(buf, ptr, NEW_NAME) >= 0) {
+			else if (RawParseUtils.Match(buf, ptr, NewName) >= 0) {
 				ParseNewName(ptr, eol);
 			}
 			else {
@@ -496,7 +496,7 @@ public class FileHeader : DiffEntry {
 		if (buf[ptr] == '"') {
 			// New style GNU diff format
 			//
-			r = QuotedString.GIT_PATH.Dequote(buf, ptr, end - 1);
+			r = QuotedString.GitPath.Dequote(buf, ptr, end - 1);
 		}
 		else {
 			// Older style GNU diff format, an optional tab ends the name.
@@ -510,8 +510,8 @@ public class FileHeader : DiffEntry {
 			}
 			r = RawParseUtils.Decode(StandardCharsets.UTF_8, buf, ptr, tab - 1);
 		}
-		if (r.Equals(DiffEntry.DEV_NULL)) {
-			r = DiffEntry.DEV_NULL;
+		if (r.Equals(DiffEntry.DevNull)) {
+			r = DiffEntry.DevNull;
 		}
 		return r;
 	}

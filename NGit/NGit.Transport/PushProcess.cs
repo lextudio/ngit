@@ -28,7 +28,7 @@ using TransportException = NGit.Errors.TransportException;
 /// <seealso cref="Transport.Push"/>
 internal class PushProcess {
 	/// <summary>Task name for <see cref="ProgressMonitor"/> used during opening connection.</summary>
-	internal static readonly string PROGRESS_OPENING_CONNECTION = JGitText.Get().openingConnection;
+	[Sharpen.JavaName("PROGRESS_OPENING_CONNECTION")] internal static readonly string ProgressOpeningConnection = JGitText.Get().openingConnection;
 
 	/// <summary>Transport used to perform this operation.</summary>
 	private readonly Transport transport;
@@ -107,7 +107,7 @@ internal class PushProcess {
 	/// </remarks>
 	internal virtual PushResult Execute(ProgressMonitor monitor) {
 		try {
-			monitor.BeginTask(PROGRESS_OPENING_CONNECTION, ProgressMonitor.UNKNOWN);
+			monitor.BeginTask(ProgressOpeningConnection, ProgressMonitor.Unknown);
 			PushResult res = new PushResult();
 			connection = transport.OpenPush();
 			try {
@@ -189,18 +189,18 @@ internal class PushProcess {
 			if (rru.NewObjectId.Equals(advertisedOld)) {
 				if (rru.IsDelete) {
 					// ref does exist neither locally nor remotely
-					rru.SetStatus(RemoteRefUpdate.Status.NON_EXISTING);
+					rru.SetStatus(RemoteRefUpdate.Status.NonExisting);
 				}
 				else {
 					// same object - nothing to do
-					rru.SetStatus(RemoteRefUpdate.Status.UP_TO_DATE);
+					rru.SetStatus(RemoteRefUpdate.Status.UpToDate);
 				}
 				continue;
 			}
 			// caller has explicitly specified expected old object id, while it
 			// has been changed in the mean time - reject
 			if (rru.IsExpectingOldObjectId && !rru.ExpectedOldObjectId.Equals(advertisedOld)) {
-				rru.SetStatus(RemoteRefUpdate.Status.REJECTED_REMOTE_CHANGED);
+				rru.SetStatus(RemoteRefUpdate.Status.RejectedRemoteChanged);
 				if (atomic) {
 					return RejectAll();
 				}
@@ -219,7 +219,7 @@ internal class PushProcess {
 			bool fastForward = IsFastForward(advertisedOld, rru.NewObjectId);
 			rru.SetFastForward(fastForward);
 			if (!fastForward && !rru.IsForceUpdate) {
-				rru.SetStatus(RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD);
+				rru.SetStatus(RemoteRefUpdate.Status.RejectedNonfastforward);
 				if (atomic) {
 					return RejectAll();
 				}
@@ -306,7 +306,7 @@ internal class PushProcess {
 			Map<string, Ref> advertisement = connection.RefsMap;
 			Collection<RefSpec> fetchSpecs = match.FetchSpecs;
 			bool forceUpdate = match.IsForceUpdate;
-			foreach (Ref local in transport.local.RefDatabase.GetRefsByPrefix(Constants.R_HEADS)) {
+			foreach (Ref local in transport.local.RefDatabase.GetRefsByPrefix(Constants.RHeads)) {
 				if (local.IsSymbolic) {
 					continue;
 				}
@@ -336,8 +336,8 @@ internal class PushProcess {
 
 	private Map<string, RemoteRefUpdate> RejectAll() {
 		foreach (RemoteRefUpdate rru in toPush.Values()) {
-			if (rru.GetStatus() == RemoteRefUpdate.Status.NOT_ATTEMPTED) {
-				rru.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
+			if (rru.GetStatus() == RemoteRefUpdate.Status.NotAttempted) {
+				rru.SetStatus(RemoteRefUpdate.Status.RejectedOtherReason);
 				rru.SetMessage(JGitText.Get().transactionAborted);
 			}
 		}
@@ -346,8 +346,8 @@ internal class PushProcess {
 
 	private void ModifyUpdatesForDryRun() {
 		foreach (RemoteRefUpdate rru in toPush.Values()) {
-			if (rru.GetStatus() == RemoteRefUpdate.Status.NOT_ATTEMPTED) {
-				rru.SetStatus(RemoteRefUpdate.Status.OK);
+			if (rru.GetStatus() == RemoteRefUpdate.Status.NotAttempted) {
+				rru.SetStatus(RemoteRefUpdate.Status.Ok);
 			}
 		}
 	}
@@ -355,7 +355,7 @@ internal class PushProcess {
 	private void UpdateTrackingRefs() {
 		foreach (RemoteRefUpdate rru in toPush.Values()) {
 			RemoteRefUpdate.Status status = rru.GetStatus();
-			if (rru.HasTrackingRefUpdate() && (status == RemoteRefUpdate.Status.UP_TO_DATE || status == RemoteRefUpdate.Status.OK)) {
+			if (rru.HasTrackingRefUpdate() && (status == RemoteRefUpdate.Status.UpToDate || status == RemoteRefUpdate.Status.Ok)) {
 				// update local tracking branch only when there is a chance that
 				// it has changed; this is possible for:
 				// -updated (OK) status,

@@ -45,10 +45,10 @@ using UnsupportedPackVersionException = NGit.Errors.UnsupportedPackVersionExcept
 /// objects are similar.
 /// </summary>
 public class Pack : Iterable<PackIndex.MutableEntry> {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(Pack));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(Pack));
 
 	/// <summary>Sorts PackFiles to be most recently created to least recently created.</summary>
-	public static readonly Comparator<Pack> SORT = new ComparatorLambda<Pack>((a, b) => b.packLastModified.CompareTo(a.packLastModified));
+	[Sharpen.JavaName("SORT")] public static readonly Comparator<Pack> Sort = new ComparatorLambda<Pack>((a, b) => b.packLastModified.CompareTo(a.packLastModified));
 
 	private bool useStrongRefs;
 
@@ -109,7 +109,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	/// <param name="packFile">path of the <c>.pack</c> file holding the data.</param>
 	/// <param name="bitmapIdxFile">existing bitmap index file with the same base as the pack</param>
 	public Pack(Config cfg, File packFile, global::NGit.Internal.Storage.File.PackFile bitmapIdxFile) {
-		useStrongRefs = cfg.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_PACKED_INDEX_GIT_USE_STRONGREFS, WindowCache.GetInstance().IsPackedIndexGitUseStrongRefs);
+		useStrongRefs = cfg.GetBoolean(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyPackedIndexGitUseStrongrefs, WindowCache.GetInstance().IsPackedIndexGitUseStrongRefs);
 		this.packFile = new global::NGit.Internal.Storage.File.PackFile(packFile);
 		this.fileSnapshot = PackFileSnapshot.Save(packFile);
 		this.packLastModified = fileSnapshot.LastModifiedInstant();
@@ -154,17 +154,17 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 			}
 			try {
 				long start = JavaSystem.CurrentTimeMillis();
-				global::NGit.Internal.Storage.File.PackFile idxFile = packFile.Create(PackExt.INDEX);
+				global::NGit.Internal.Storage.File.PackFile idxFile = packFile.Create(PackExt.Index);
 				PackIndex idx = PackIndex.Open(idxFile);
-				if (LOG.IsDebugEnabled()) {
-					LOG.Debug(Strings.Format("Opening pack index %s, size %.3f MB took %d ms", idxFile.GetAbsolutePath(), Float.ValueOf(idxFile.Length() / (1024f * 1024)), Long.ValueOf(JavaSystem.CurrentTimeMillis() - start)));
+				if (Log.IsDebugEnabled()) {
+					Log.Debug(Strings.Format("Opening pack index %s, size %.3f MB took %d ms", idxFile.GetAbsolutePath(), Float.ValueOf(idxFile.Length() / (1024f * 1024)), Long.ValueOf(JavaSystem.CurrentTimeMillis() - start)));
 				}
 				if (packChecksum == null) {
 					packChecksum = idx.Checksum;
 					fileSnapshot.SetChecksum(ObjectId.FromRaw(packChecksum));
 				}
 				else if (!Arrays.Equals(packChecksum, idx.Checksum)) {
-					throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packChecksumMismatch, packFile.GetPath(), PackExt.PACK.Extension, Hex.ToHexString(packChecksum), PackExt.INDEX.Extension, Hex.ToHexString(idx.Checksum)));
+					throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packChecksumMismatch, packFile.GetPath(), PackExt.Pack.Extension, Hex.ToHexString(packChecksum), PackExt.Index.Extension, Hex.ToHexString(idx.Checksum)));
 				}
 				loadedIdx = Optionally<PackIndex>(idx);
 				return idx;
@@ -196,7 +196,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 			PackObjectSizeIndex sizeIdx;
 			try {
 				long start = JavaSystem.CurrentTimeMillis();
-				global::NGit.Internal.Storage.File.PackFile sizeIdxFile = packFile.Create(PackExt.OBJECT_SIZE_INDEX);
+				global::NGit.Internal.Storage.File.PackFile sizeIdxFile = packFile.Create(PackExt.ObjectSizeIndex);
 				if (attemptLoadObjSizeIdx || !sizeIdxFile.Exists()) {
 					attemptLoadObjSizeIdx = true;
 					return null;
@@ -206,8 +206,8 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 				{
 					sizeIdx = PackObjectSizeIndexLoader.Load(@in);
 				}
-				if (LOG.IsDebugEnabled()) {
-					LOG.Debug(Strings.Format("Opening obj size index %s, size %.3f MB took %d ms", sizeIdxFile.GetAbsolutePath(), Float.ValueOf(sizeIdxFile.Length() / (1024f * 1024)), Long.ValueOf(JavaSystem.CurrentTimeMillis() - start)));
+				if (Log.IsDebugEnabled()) {
+					Log.Debug(Strings.Format("Opening obj size index %s, size %.3f MB took %d ms", sizeIdxFile.GetAbsolutePath(), Float.ValueOf(sizeIdxFile.Length() / (1024f * 1024)), Long.ValueOf(JavaSystem.CurrentTimeMillis() - start)));
 				}
 				loadedObjSizeIdx = sizeIdx;
 			}
@@ -303,7 +303,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 	/// <returns>true if a .keep file exist.</returns>
 	public virtual bool ShouldBeKept() {
 		if (keepFile == null) {
-			keepFile = packFile.Create(PackExt.KEEP);
+			keepFile = packFile.Create(PackExt.Keep);
 		}
 		return keepFile.Exists();
 	}
@@ -454,7 +454,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 				inflatedLength += ((long)(c & 0x7f)) << shift;
 				shift += 7;
 			}
-			if (typeCode == Constants.OBJ_OFS_DELTA) {
+			if (typeCode == Constants.ObjOfsDelta) {
 				do {
 					c = buf[headerCnt++] & 0xff;
 				} while ((c & 128) != 0);
@@ -464,7 +464,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 					crc2.Update(buf, 0, headerCnt);
 				}
 			}
-			else if (typeCode == Constants.OBJ_REF_DELTA) {
+			else if (typeCode == Constants.ObjRefDelta) {
 				if (validate) {
 					System.Diagnostics.Debug.Assert((crc1 != null && crc2 != null));
 					crc1.Update(buf, 0, headerCnt);
@@ -862,7 +862,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		byte[] buf = new byte[20];
 		fd.Seek(0);
 		fd.ReadFully(buf, 0, 12);
-		if (RawParseUtils.Match(buf, 0, Constants.PACK_SIGNATURE) != 4) {
+		if (RawParseUtils.Match(buf, 0, Constants.PackSignature) != 4) {
 			throw new NoPackSignatureException(JGitText.Get().notAPACKFile);
 		}
 		long vers = NB.DecodeUInt32(buf, 4);
@@ -876,7 +876,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		fd.Seek(length - 20);
 		fd.ReadFully(buf, 0, 20);
 		if (!Arrays.Equals(buf, packChecksum)) {
-			throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packChecksumMismatch, PackFile, PackExt.PACK.Extension, Hex.ToHexString(buf), PackExt.INDEX.Extension, Hex.ToHexString(idx.Checksum)));
+			throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packChecksumMismatch, PackFile, PackExt.Pack.Extension, Hex.ToHexString(buf), PackExt.Index.Extension, Hex.ToHexString(idx.Checksum)));
 		}
 	}
 
@@ -885,7 +885,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 			byte[] ib = curs.tempId;
 			Pack.Delta delta = null;
 			byte[] data = null;
-			int type = Constants.OBJ_BAD;
+			int type = Constants.ObjBad;
 			bool cached = false;
 			for (; ; ) {
 				ReadFully(pos, ib, 0, 20, curs);
@@ -900,10 +900,10 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 					shift += 7;
 				}
 				switch (typeCode) {
-				case Constants.OBJ_COMMIT:
-				case Constants.OBJ_TREE:
-				case Constants.OBJ_BLOB:
-				case Constants.OBJ_TAG:
+				case Constants.ObjCommit:
+				case Constants.ObjTree:
+				case Constants.ObjBlob:
+				case Constants.ObjTag:
 					{
 						if (delta != null || sz < curs.StreamFileThreshold) {
 							data = Decompress(pos + p, (int)sz, curs);
@@ -917,7 +917,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 						}
 						return new LargePackedWholeObject(typeCode, sz, pos, p, this, curs.db);
 					}
-				case Constants.OBJ_OFS_DELTA:
+				case Constants.ObjOfsDelta:
 					{
 						c = ib[p++] & 0xff;
 						long @base = c & 127;
@@ -942,7 +942,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 						pos = @base;
 						goto SEARCH_continue;
 					}
-				case Constants.OBJ_REF_DELTA:
+				case Constants.ObjRefDelta:
 					{
 						ReadFully(pos + p, ib, 0, 20, curs);
 						long @base = FindDeltaBase(ObjectId.FromRaw(ib));
@@ -1062,12 +1062,12 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 			int c = ib[0] & 0xff;
 			int type = (c >> 4) & 7;
 			switch (type) {
-			case Constants.OBJ_COMMIT:
-			case Constants.OBJ_TREE:
-			case Constants.OBJ_BLOB:
-			case Constants.OBJ_TAG:
+			case Constants.ObjCommit:
+			case Constants.ObjTree:
+			case Constants.ObjBlob:
+			case Constants.ObjTag:
 				return type;
-			case Constants.OBJ_OFS_DELTA:
+			case Constants.ObjOfsDelta:
 				{
 					int p = 1;
 					while ((c & 0x80) != 0) {
@@ -1084,7 +1084,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 					pos = pos - ofs;
 					continue;
 				}
-			case Constants.OBJ_REF_DELTA:
+			case Constants.ObjRefDelta:
 				{
 					int p = 1;
 					while ((c & 0x80) != 0) {
@@ -1120,19 +1120,19 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		}
 		long deltaAt;
 		switch (type) {
-		case Constants.OBJ_COMMIT:
-		case Constants.OBJ_TREE:
-		case Constants.OBJ_BLOB:
-		case Constants.OBJ_TAG:
+		case Constants.ObjCommit:
+		case Constants.ObjTree:
+		case Constants.ObjBlob:
+		case Constants.ObjTag:
 			return sz;
-		case Constants.OBJ_OFS_DELTA:
+		case Constants.ObjOfsDelta:
 			c = ib[p++] & 0xff;
 			while ((c & 128) != 0) {
 				c = ib[p++] & 0xff;
 			}
 			deltaAt = pos + p;
 			break;
-		case Constants.OBJ_REF_DELTA:
+		case Constants.ObjRefDelta:
 			deltaAt = pos + p + 20;
 			break;
 		default:
@@ -1161,12 +1161,12 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 		}
 		long len = (FindEndOffset(pos) - pos);
 		switch (typeCode) {
-		case Constants.OBJ_COMMIT:
-		case Constants.OBJ_TREE:
-		case Constants.OBJ_BLOB:
-		case Constants.OBJ_TAG:
+		case Constants.ObjCommit:
+		case Constants.ObjTree:
+		case Constants.ObjBlob:
+		case Constants.ObjTag:
 			return LocalObjectRepresentation.NewWhole(this, pos, len - p);
-		case Constants.OBJ_OFS_DELTA:
+		case Constants.ObjOfsDelta:
 			{
 				c = ib[p++] & 0xff;
 				long ofs = c & 127;
@@ -1179,10 +1179,10 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 				ofs = pos - ofs;
 				return LocalObjectRepresentation.NewDelta(this, pos, len - p, ofs);
 			}
-		case Constants.OBJ_REF_DELTA:
+		case Constants.ObjRefDelta:
 			{
 				len -= p;
-				len -= Constants.OBJECT_ID_LENGTH;
+				len -= Constants.ObjectIdLength;
 				ReadFully(pos + p, ib, 0, 20, curs);
 				ObjectId id = ObjectId.FromRaw(ib);
 				return LocalObjectRepresentation.NewDelta(this, pos, len, id);
@@ -1283,7 +1283,7 @@ public class Pack : Iterable<PackIndex.MutableEntry> {
 			if (optional.IsPresent()) {
 				return optional.Get();
 			}
-			global::NGit.Internal.Storage.File.PackFile reverseIndexFile = packFile.Create(PackExt.REVERSE_INDEX);
+			global::NGit.Internal.Storage.File.PackFile reverseIndexFile = packFile.Create(PackExt.ReverseIndex);
 			PackReverseIndex revIdx = PackReverseIndexFactory.OpenOrCompute(reverseIndexFile, ObjectCount, new PackBitmapIndex.SupplierWithIOExceptionLambda<PackIndex>(() => Index));
 			revIdx.VerifyPackChecksum(PackFile.GetPath());
 			reverseIdx = Optionally<PackReverseIndex>(revIdx);

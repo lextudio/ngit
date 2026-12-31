@@ -36,7 +36,7 @@ public class JGitSshConfig : HostConfigEntryResolver {
 	}
 
 	public virtual HostConfigEntry ResolveEffectiveHost(string host, int port, SocketAddress localAddress, string username, string proxyJump, AttributeRepository attributes) {
-		SshConfigStore.HostConfig entry = configFile == null ? SshConfigStore.EMPTY_CONFIG : configFile.Lookup(host, port, username);
+		SshConfigStore.HostConfig entry = configFile == null ? SshConfigStore.EmptyConfig : configFile.Lookup(host, port, username);
 		JGitHostConfigEntry config = new JGitHostConfigEntry();
 		// Apache MINA conflates all keys, even multi-valued ones, in one map
 		// and puts multiple values separated by commas in one string. See
@@ -50,25 +50,25 @@ public class JGitSshConfig : HostConfigEntryResolver {
 		// The following is an extension from JGitHostConfigEntry
 		config.MultiValuedOptions = entry.MultiValuedOptions;
 		// Also make sure the underlying properties are set
-		string hostName = entry.GetValue(SshConstants.HOST_NAME);
+		string hostName = entry.GetValue(SshConstants.HostName);
 		if (hostName == null || hostName.IsEmpty()) {
 			hostName = host;
 		}
 		config.HostName = hostName;
-		config.SetProperty(SshConstants.HOST_NAME, hostName);
+		config.SetProperty(SshConstants.HostName, hostName);
 		config.Host = SshdSocketAddress.IsIPv6Address(hostName) ? "" : hostName;
 		//$NON-NLS-1$
-		string user = username != null && !username.IsEmpty() ? username : entry.GetValue(SshConstants.USER);
+		string user = username != null && !username.IsEmpty() ? username : entry.GetValue(SshConstants.User);
 		if (user == null || user.IsEmpty()) {
 			user = SshSessionFactory.GetLocalUserName();
 		}
 		config.SetUsername(user);
-		config.SetProperty(SshConstants.USER, user);
-		int p = port >= 0 ? port : OpenSshConfigFile.Positive(entry.GetValue(SshConstants.PORT));
-		config.Port = p >= 0 ? p : SshConstants.SSH_DEFAULT_PORT;
-		config.SetProperty(SshConstants.PORT, Integer.ToString(config.Port));
-		config.Identities = entry.GetValues(SshConstants.IDENTITY_FILE);
-		config.IsIdentitiesOnly = OpenSshConfigFile.Flag(entry.GetValue(SshConstants.IDENTITIES_ONLY));
+		config.SetProperty(SshConstants.User, user);
+		int p = port >= 0 ? port : OpenSshConfigFile.Positive(entry.GetValue(SshConstants.Port));
+		config.Port = p >= 0 ? p : SshConstants.SshDefaultPort;
+		config.SetProperty(SshConstants.Port, Integer.ToString(config.Port));
+		config.Identities = entry.GetValues(SshConstants.IdentityFile);
+		config.IsIdentitiesOnly = OpenSshConfigFile.Flag(entry.GetValue(SshConstants.IdentitiesOnly));
 		return config;
 	}
 }

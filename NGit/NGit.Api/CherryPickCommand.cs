@@ -50,9 +50,9 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 
 	private string ourCommitName = null;
 
-	private CherryPickCommitMessageProvider messageProvider = CherryPickCommitMessageProvider.ORIGINAL;
+	private CherryPickCommitMessageProvider messageProvider = CherryPickCommitMessageProvider.Original;
 
-	private MergeStrategy strategy = MergeStrategy.RECURSIVE;
+	private MergeStrategy strategy = MergeStrategy.Recursive;
 
 	private ContentMergeStrategy contentStrategy;
 
@@ -62,7 +62,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 
 	private bool noCommit = false;
 
-	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Constructor for CherryPickCommand</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
@@ -83,7 +83,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 			using (RevWalk revWalk = new RevWalk(repo))
 			{
 				// get the head commit
-				Ref headRef = repo.ExactRef(Constants.HEAD);
+				Ref headRef = repo.ExactRef(Constants.Head);
 				if (headRef == null) {
 					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}
@@ -100,7 +100,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 					// get the parent of the commit to cherry-pick
 					RevCommit srcParent = GetParentCommit(srcCommit, revWalk);
 					string ourName = CalculateOurName(headRef);
-					string cherryPickName = srcCommit.Id.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name() + " " + srcCommit.ShortMessage;
+					string cherryPickName = srcCommit.Id.Abbreviate(Constants.ObjectIdAbbrevStringLength).Name() + " " + srcCommit.ShortMessage;
 					//$NON-NLS-1$
 					Merger merger = strategy.NewMerger(repo);
 					merger.SetProgressMonitor(monitor);
@@ -150,7 +150,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 						// there are merge conflicts
 						string message;
 						if (unmergedPaths != null) {
-							CommitConfig cfg = repo.GetConfig().Get<CommitConfig>(CommitConfig.KEY);
+							CommitConfig cfg = repo.GetConfig().Get<CommitConfig>(CommitConfig.Key);
 							message = srcCommit.FullMessage;
 							char commentChar = cfg.GetCommentChar(message);
 							message = (new MergeMessageFormatter()).FormatWithConflicts(message, unmergedPaths, commentChar);
@@ -162,7 +162,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 							repo.WriteCherryPickHead(srcCommit.Id);
 						}
 						repo.WriteMergeCommitMsg(message);
-						return CherryPickResult.CONFLICT;
+						return CherryPickResult.Conflict;
 					}
 				}
 			}
@@ -219,7 +219,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 	/// <param name="commit">the Id of a commit which is cherry-picked to the current head</param>
 	/// <returns><c>this</c></returns>
 	public virtual CherryPickCommand Include(string name, AnyObjectId commit) {
-		return Include(new ObjectIdRef.Unpeeled(Ref.Storage.LOOSE, name, commit.Copy()));
+		return Include(new ObjectIdRef.Unpeeled(Ref.Storage.Loose, name, commit.Copy()));
 	}
 
 	/// <summary>Set the name that should be used in the "OURS" place for conflict markers</summary>
@@ -236,7 +236,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 	/// <summary>
 	/// Set a message provider for a target cherry-picked commit
 	/// By default original commit message is used (see
-	/// <see cref="CherryPickCommitMessageProvider.ORIGINAL"/>)
+	/// <see cref="CherryPickCommitMessageProvider.Original"/>)
 	/// </summary>
 	/// <param name="messageProvider">the commit message provider</param>
 	/// <returns><c>this</c></returns>
@@ -286,7 +286,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 	}
 
 	private MergeCommand.ConflictStyle GetConflictStyle() {
-		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.CONFIG_MERGE_SECTION, null, ConfigConstants.CONFIG_KEY_CONFLICTSTYLE, MergeCommand.ConflictStyle.MERGE);
+		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.ConfigMergeSection, null, ConfigConstants.ConfigKeyConflictstyle, MergeCommand.ConflictStyle.Merge);
 	}
 
 	/// <summary>Set the (1-based) parent number to diff against</summary>
@@ -324,7 +324,7 @@ public class CherryPickCommand : GitCommand<CherryPickResult> {
 	/// <returns><c>this</c></returns>
 	public virtual CherryPickCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
-			monitor = NullProgressMonitor.INSTANCE;
+			monitor = NullProgressMonitor.Instance;
 		}
 		this.monitor = monitor;
 		return this;

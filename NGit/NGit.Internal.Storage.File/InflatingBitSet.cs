@@ -16,7 +16,7 @@ using Sharpen;
 /// operation.
 /// </summary>
 internal sealed class InflatingBitSet {
-	private static readonly long[] EMPTY = new long[0];
+	[Sharpen.JavaName("EMPTY")] private static readonly long[] Empty = new long[0];
 
 	private readonly EWAHCompressedBitmap bitmap;
 
@@ -28,7 +28,7 @@ internal sealed class InflatingBitSet {
 
 	private readonly int sizeInBits;
 
-	internal InflatingBitSet(EWAHCompressedBitmap bitmap) : this(bitmap, EMPTY) {
+	internal InflatingBitSet(EWAHCompressedBitmap bitmap) : this(bitmap, Empty) {
 	}
 
 	private InflatingBitSet(EWAHCompressedBitmap orBitmap, long[] inflated) {

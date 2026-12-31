@@ -17,11 +17,11 @@ using RevCommit = NGit.Revwalk.RevCommit;
 /// <summary>A commit reference to a commit in the DAG.</summary>
 /// <seealso cref="PlotCommitList{L}"/>
 public class PlotCommit : RevCommit {
-	internal static readonly PlotCommit[] NO_CHILDREN = new PlotCommit[] {  };
+	[Sharpen.JavaName("NO_CHILDREN")] internal static readonly PlotCommit[] NoChildren = new PlotCommit[] {  };
 
-	internal static readonly PlotLane[] NO_LANES = new PlotLane[] {  };
+	[Sharpen.JavaName("NO_LANES")] internal static readonly PlotLane[] NoLanes = new PlotLane[] {  };
 
-	internal static readonly Ref[] NO_REFS = new Ref[] {  };
+	[Sharpen.JavaName("NO_REFS")] internal static readonly Ref[] NoRefs = new Ref[] {  };
 
 	internal PlotLane[] forkingOffLanes;
 
@@ -44,11 +44,11 @@ public class PlotCommit : RevCommit {
 	/// <param name="id">the identity of this commit.</param>
 	/// <param name="graphPosition">the position of this commit in the commit graph</param>
 	protected internal PlotCommit(AnyObjectId id, int graphPosition) : base(id, graphPosition) {
-		forkingOffLanes = NO_LANES;
-		passingLanes = NO_LANES;
-		mergingLanes = NO_LANES;
-		children = NO_CHILDREN;
-		refs = NO_REFS;
+		forkingOffLanes = NoLanes;
+		passingLanes = NoLanes;
+		mergingLanes = NoLanes;
+		children = NoChildren;
+		refs = NoRefs;
 	}
 
 	internal virtual void AddForkingOffLane(PlotLane f) {
@@ -154,10 +154,10 @@ public class PlotCommit : RevCommit {
 	public PlotLane Lane => lane;
 
 	public override void Reset() {
-		forkingOffLanes = NO_LANES;
-		passingLanes = NO_LANES;
-		mergingLanes = NO_LANES;
-		children = NO_CHILDREN;
+		forkingOffLanes = NoLanes;
+		passingLanes = NoLanes;
+		mergingLanes = NoLanes;
+		children = NoChildren;
 		lane = null;
 		base.Reset();
 	}

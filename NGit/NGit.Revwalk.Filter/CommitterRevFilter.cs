@@ -50,7 +50,7 @@ public class CommitterRevFilter {
 		byte[] raw = cmit.RawBuffer;
 		int b = RawParseUtils.Committer(raw, 0);
 		if (b < 0) {
-			return RawCharSequence.EMPTY;
+			return RawCharSequence.Empty;
 		}
 		int e = RawParseUtils.NextLF(raw, b, '>');
 		return new RawCharSequence(raw, b, e);

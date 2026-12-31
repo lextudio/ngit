@@ -91,7 +91,7 @@ public class RebaseTodoFile {
 				if (line != null) {
 					// successfully parsed as non-comment line
 					// mark this line as a comment explicitly
-					line.SetAction(RebaseTodoLine.Action.COMMENT);
+					line.SetAction(RebaseTodoLine.Action.Comment);
 					// use the read line as comment string
 					line.Comment = commentString;
 				}
@@ -182,7 +182,7 @@ public class RebaseTodoFile {
 			StringBuilder sb = new StringBuilder();
 			foreach (RebaseTodoLine step in steps) {
 				sb.SetLength(0);
-				if (RebaseTodoLine.Action.COMMENT.Equals(step.action)) {
+				if (RebaseTodoLine.Action.Comment.Equals(step.action)) {
 					sb.Append(step.Comment);
 				}
 				else {

@@ -25,12 +25,12 @@ public abstract class SHA1 {
 	/// <summary>SHA1 implementations available in JGit</summary>
 	public class Sha1Implementation : Sharpen.Enum {
 		/// <summary><see cref="SHA1Java"/> implemented in Java, supports collision detection.</summary>
-		public static readonly Sha1Implementation JAVA = (Sha1Implementation)new Sha1Implementation(typeof(SHA1Java)).Init("JAVA", 0);
+		[Sharpen.JavaName("JAVA")] public static readonly Sha1Implementation Java = (Sha1Implementation)new Sha1Implementation(typeof(SHA1Java)).Init("JAVA", 0);
 
 		/// <summary>Native implementation based on JDK's <c>MessageDigest</c>.</summary>
-		public static readonly Sha1Implementation JDKNATIVE = (Sha1Implementation)new Sha1Implementation(typeof(SHA1Native)).Init("JDKNATIVE", 1);
+		[Sharpen.JavaName("JDKNATIVE")] public static readonly Sha1Implementation Jdknative = (Sha1Implementation)new Sha1Implementation(typeof(SHA1Native)).Init("JDKNATIVE", 1);
 
-		private static readonly Sha1Implementation[] values_ = { JAVA, JDKNATIVE };
+		private static readonly Sha1Implementation[] values_ = { Java, Jdknative };
 
 		public static Sha1Implementation[] Values() {
 			return (Sha1Implementation[])values_.Clone();
@@ -55,13 +55,13 @@ public abstract class SHA1 {
 
 	private static SHA1.Sha1Implementation FromConfig() {
 		try {
-			return SystemReader.GetInstance().UserConfig.GetEnum<SHA1.Sha1Implementation>(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.SHA1_IMPLEMENTATION, SHA1.Sha1Implementation.JAVA);
+			return SystemReader.GetInstance().UserConfig.GetEnum<SHA1.Sha1Implementation>(ConfigConstants.ConfigCoreSection, null, ConfigConstants.Sha1Implementation, SHA1.Sha1Implementation.Java);
 		}
 		catch (ConfigInvalidException e) {
-			return SHA1.Sha1Implementation.JAVA;
+			return SHA1.Sha1Implementation.Java;
 		}
 		catch (System.IO.IOException e) {
-			return SHA1.Sha1Implementation.JAVA;
+			return SHA1.Sha1Implementation.Java;
 		}
 	}
 
@@ -71,11 +71,11 @@ public abstract class SHA1 {
 		if (fromSystemProperty == null) {
 			return SHA1_IMPLEMENTATION;
 		}
-		if (fromSystemProperty.EqualsIgnoreCase(SHA1.Sha1Implementation.JAVA.Name())) {
-			return SHA1.Sha1Implementation.JAVA;
+		if (fromSystemProperty.EqualsIgnoreCase(SHA1.Sha1Implementation.Java.Name())) {
+			return SHA1.Sha1Implementation.Java;
 		}
-		if (fromSystemProperty.EqualsIgnoreCase(SHA1.Sha1Implementation.JDKNATIVE.Name())) {
-			return SHA1.Sha1Implementation.JDKNATIVE;
+		if (fromSystemProperty.EqualsIgnoreCase(SHA1.Sha1Implementation.Jdknative.Name())) {
+			return SHA1.Sha1Implementation.Jdknative;
 		}
 		return SHA1_IMPLEMENTATION;
 	}
@@ -91,7 +91,7 @@ public abstract class SHA1 {
 	/// will be used which supports collision detection but is slower.
 	/// </remarks>
 	public static SHA1 NewInstance() {
-		if (GetImplementation() == SHA1.Sha1Implementation.JDKNATIVE) {
+		if (GetImplementation() == SHA1.Sha1Implementation.Jdknative) {
 			return new SHA1Native();
 		}
 		return new SHA1Java();

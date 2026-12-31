@@ -137,17 +137,17 @@ public interface SignatureVerifier {
 
 	/// <summary>The owner's trust in a public key.</summary>
 	public class TrustLevel : Sharpen.Enum {
-		public static readonly TrustLevel UNKNOWN = (TrustLevel)new TrustLevel().Init("UNKNOWN", 0);
+		[Sharpen.JavaName("UNKNOWN")] public static readonly TrustLevel Unknown = (TrustLevel)new TrustLevel().Init("UNKNOWN", 0);
 
-		public static readonly TrustLevel NEVER = (TrustLevel)new TrustLevel().Init("NEVER", 1);
+		[Sharpen.JavaName("NEVER")] public static readonly TrustLevel Never = (TrustLevel)new TrustLevel().Init("NEVER", 1);
 
-		public static readonly TrustLevel MARGINAL = (TrustLevel)new TrustLevel().Init("MARGINAL", 2);
+		[Sharpen.JavaName("MARGINAL")] public static readonly TrustLevel Marginal = (TrustLevel)new TrustLevel().Init("MARGINAL", 2);
 
-		public static readonly TrustLevel FULL = (TrustLevel)new TrustLevel().Init("FULL", 3);
+		[Sharpen.JavaName("FULL")] public static readonly TrustLevel Full = (TrustLevel)new TrustLevel().Init("FULL", 3);
 
-		public static readonly TrustLevel ULTIMATE = (TrustLevel)new TrustLevel().Init("ULTIMATE", 4);
+		[Sharpen.JavaName("ULTIMATE")] public static readonly TrustLevel Ultimate = (TrustLevel)new TrustLevel().Init("ULTIMATE", 4);
 
-		private static readonly TrustLevel[] values_ = { UNKNOWN, NEVER, MARGINAL, FULL, ULTIMATE };
+		private static readonly TrustLevel[] values_ = { Unknown, Never, Marginal, Full, Ultimate };
 
 		public static TrustLevel[] Values() {
 			return (TrustLevel[])values_.Clone();

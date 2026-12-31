@@ -138,7 +138,7 @@ public abstract class CommitTimeRevFilter : RevFilter {
 			// scanning if this commit is before the point in question.
 			//
 			if (cmit.CommitTime < when) {
-				throw StopWalkException.INSTANCE;
+				throw StopWalkException.Instance;
 			}
 			return true;
 		}

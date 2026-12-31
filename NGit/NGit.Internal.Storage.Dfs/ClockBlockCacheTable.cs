@@ -452,7 +452,7 @@ internal sealed class ClockBlockCacheTable : DfsBlockCacheTable {
 	}
 
 	private static bool IsIndexExtPos(int packExtPos) {
-		return packExtPos == PackExt.INDEX.Position || packExtPos == PackExt.REVERSE_INDEX.Position || packExtPos == PackExt.BITMAP_INDEX.Position;
+		return packExtPos == PackExt.Index.Position || packExtPos == PackExt.ReverseIndex.Position || packExtPos == PackExt.BitmapIndex.Position;
 	}
 
 	private static int TableSize(DfsBlockCacheConfig cfg) {

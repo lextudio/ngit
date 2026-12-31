@@ -114,9 +114,9 @@ internal class ReftableOutputStream : OutputStream {
 	}
 
 	internal virtual void WriteId(ObjectId id) {
-		EnsureBytesAvailableInBlockBuf(Constants.OBJECT_ID_LENGTH);
+		EnsureBytesAvailableInBlockBuf(Constants.ObjectIdLength);
 		id.CopyRawTo(blockBuf, cur);
-		cur += Constants.OBJECT_ID_LENGTH;
+		cur += Constants.ObjectIdLength;
 	}
 
 	internal virtual void WriteVarintString(string s) {
@@ -136,7 +136,7 @@ internal class ReftableOutputStream : OutputStream {
 	}
 
 	internal virtual void FlushFileHeader() {
-		if (cur == ReftableConstants.FILE_HEADER_LEN && @out.Count == 0) {
+		if (cur == ReftableConstants.FileHeaderLen && @out.Count == 0) {
 			@out.Write(blockBuf, 0, cur);
 			cur = 0;
 		}
@@ -150,11 +150,11 @@ internal class ReftableOutputStream : OutputStream {
 	}
 
 	internal virtual void FlushBlock() {
-		if (cur > blockSize && blockType != (sbyte)ReftableConstants.INDEX_BLOCK_TYPE) {
+		if (cur > blockSize && blockType != (sbyte)ReftableConstants.IndexBlockType) {
 			throw new System.IO.IOException(JGitText.Get().overflowedReftableBlock);
 		}
 		NB.EncodeInt32(blockBuf, blockStart, (blockType << 24) | cur);
-		if (blockType == (sbyte)ReftableConstants.LOG_BLOCK_TYPE) {
+		if (blockType == (sbyte)ReftableConstants.LogBlockType) {
 			// Log blocks are deflated after the block header.
 			@out.Write(blockBuf, 0, 4);
 			if (deflater != null) {

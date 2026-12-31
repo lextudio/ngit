@@ -24,7 +24,7 @@ using Ref = NGit.Ref;
 /// </remarks>
 public interface RefFilter {
 	/// <summary>The default filter, allows all refs to be shown.</summary>
-	public static readonly RefFilter DEFAULT = new RefFilterLambda((refs) => refs);
+	[Sharpen.JavaName("DEFAULT")] public static readonly RefFilter Default = new RefFilterLambda((refs) => refs);
 
 	/// <summary>Filters a <c>Map</c> of refs before it is advertised to the client.</summary>
 	/// <param name="refs">the refs which this method need to consider.</param>

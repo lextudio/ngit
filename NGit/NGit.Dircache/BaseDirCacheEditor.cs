@@ -158,7 +158,7 @@ public abstract class BaseDirCacheEditor {
 					break;
 				}
 				int s = NextSlash(nPath, prefixLen);
-				int m = s < nPath.Length ? FileMode.TYPE_TREE : n.RawMode;
+				int m = s < nPath.Length ? FileMode.TypeTree : n.RawMode;
 				int cmp = Paths.CompareSameName(ePath, prefixLen, ePath.Length, nPath, prefixLen, s, m);
 				if (cmp < 0) {
 					break;

@@ -39,51 +39,51 @@ public class RemoteRefUpdate {
 		/// Push process hasn't yet attempted to update this ref. This is the
 		/// default status, prior to push process execution.
 		/// </summary>
-		public static readonly Status NOT_ATTEMPTED = (Status)new Status().Init("NOT_ATTEMPTED", 0);
+		[Sharpen.JavaName("NOT_ATTEMPTED")] public static readonly Status NotAttempted = (Status)new Status().Init("NOT_ATTEMPTED", 0);
 
 		/// <summary>Remote ref was up to date, there was no need to update anything.</summary>
-		public static readonly Status UP_TO_DATE = (Status)new Status().Init("UP_TO_DATE", 1);
+		[Sharpen.JavaName("UP_TO_DATE")] public static readonly Status UpToDate = (Status)new Status().Init("UP_TO_DATE", 1);
 
 		/// <summary>
 		/// Remote ref update was rejected, as it would cause non fast-forward
 		/// update.
 		/// </summary>
-		public static readonly Status REJECTED_NONFASTFORWARD = (Status)new Status().Init("REJECTED_NONFASTFORWARD", 2);
+		[Sharpen.JavaName("REJECTED_NONFASTFORWARD")] public static readonly Status RejectedNonfastforward = (Status)new Status().Init("REJECTED_NONFASTFORWARD", 2);
 
 		/// <summary>
 		/// Remote ref update was rejected, because remote side doesn't
 		/// support/allow deleting refs.
 		/// </summary>
-		public static readonly Status REJECTED_NODELETE = (Status)new Status().Init("REJECTED_NODELETE", 3);
+		[Sharpen.JavaName("REJECTED_NODELETE")] public static readonly Status RejectedNodelete = (Status)new Status().Init("REJECTED_NODELETE", 3);
 
 		/// <summary>
 		/// Remote ref update was rejected, because old object id on remote
 		/// repository wasn't the same as defined expected old object.
 		/// </summary>
-		public static readonly Status REJECTED_REMOTE_CHANGED = (Status)new Status().Init("REJECTED_REMOTE_CHANGED", 4);
+		[Sharpen.JavaName("REJECTED_REMOTE_CHANGED")] public static readonly Status RejectedRemoteChanged = (Status)new Status().Init("REJECTED_REMOTE_CHANGED", 4);
 
 		/// <summary>
 		/// Remote ref update was rejected for other reason, possibly described
 		/// in <see cref="RemoteRefUpdate.Message"/>.
 		/// </summary>
-		public static readonly Status REJECTED_OTHER_REASON = (Status)new Status().Init("REJECTED_OTHER_REASON", 5);
+		[Sharpen.JavaName("REJECTED_OTHER_REASON")] public static readonly Status RejectedOtherReason = (Status)new Status().Init("REJECTED_OTHER_REASON", 5);
 
 		/// <summary>
 		/// Remote ref didn't exist. Can occur on delete request of a non
 		/// existing ref.
 		/// </summary>
-		public static readonly Status NON_EXISTING = (Status)new Status().Init("NON_EXISTING", 6);
+		[Sharpen.JavaName("NON_EXISTING")] public static readonly Status NonExisting = (Status)new Status().Init("NON_EXISTING", 6);
 
 		/// <summary>
 		/// Push process is awaiting update report from remote repository. This
 		/// is a temporary state or state after critical error in push process.
 		/// </summary>
-		public static readonly Status AWAITING_REPORT = (Status)new Status().Init("AWAITING_REPORT", 7);
+		[Sharpen.JavaName("AWAITING_REPORT")] public static readonly Status AwaitingReport = (Status)new Status().Init("AWAITING_REPORT", 7);
 
 		/// <summary>Remote ref was successfully updated.</summary>
-		public static readonly Status OK = (Status)new Status().Init("OK", 8);
+		[Sharpen.JavaName("OK")] public static readonly Status Ok = (Status)new Status().Init("OK", 8);
 
-		private static readonly Status[] values_ = { NOT_ATTEMPTED, UP_TO_DATE, REJECTED_NONFASTFORWARD, REJECTED_NODELETE, REJECTED_REMOTE_CHANGED, REJECTED_OTHER_REASON, NON_EXISTING, AWAITING_REPORT, OK };
+		private static readonly Status[] values_ = { NotAttempted, UpToDate, RejectedNonfastforward, RejectedNodelete, RejectedRemoteChanged, RejectedOtherReason, NonExisting, AwaitingReport, Ok };
 
 		public static Status[] Values() {
 			return (Status[])values_.Clone();
@@ -125,7 +125,7 @@ public class RemoteRefUpdate {
 	/// <summary>
 	/// Construct remote ref update request by providing an update specification.
 	/// Object is created with default
-	/// <see cref="RemoteRefUpdate.Status.NOT_ATTEMPTED"/>
+	/// <see cref="RemoteRefUpdate.Status.NotAttempted"/>
 	/// status and no message.
 	/// </summary>
 	/// <param name="localDb">local repository to push from.</param>
@@ -173,7 +173,7 @@ public class RemoteRefUpdate {
 	/// <summary>
 	/// Construct remote ref update request by providing an update specification.
 	/// Object is created with default
-	/// <see cref="RemoteRefUpdate.Status.NOT_ATTEMPTED"/>
+	/// <see cref="RemoteRefUpdate.Status.NotAttempted"/>
 	/// status and no message.
 	/// </summary>
 	/// <param name="localDb">local repository to push from.</param>
@@ -214,7 +214,7 @@ public class RemoteRefUpdate {
 	/// <summary>
 	/// Construct remote ref update request by providing an update specification.
 	/// Object is created with default
-	/// <see cref="RemoteRefUpdate.Status.NOT_ATTEMPTED"/>
+	/// <see cref="RemoteRefUpdate.Status.NotAttempted"/>
 	/// status and no message.
 	/// </summary>
 	/// <param name="localDb">local repository to push from.</param>
@@ -301,7 +301,7 @@ public class RemoteRefUpdate {
 		}
 		this.localDb = localDb;
 		this.expectedOldObjectId = expectedOldObjectId;
-		this.status = RemoteRefUpdate.Status.NOT_ATTEMPTED;
+		this.status = RemoteRefUpdate.Status.NotAttempted;
 	}
 
 	/// <summary>
@@ -337,7 +337,7 @@ public class RemoteRefUpdate {
 		this.srcRef = null;
 		this.remoteName = null;
 		this.newObjectId = null;
-		this.status = RemoteRefUpdate.Status.NOT_ATTEMPTED;
+		this.status = RemoteRefUpdate.Status.NotAttempted;
 	}
 
 	/// <summary>
@@ -422,7 +422,7 @@ public class RemoteRefUpdate {
 	/// <summary>
 	/// Check whether update was fast-forward. Note that this result is
 	/// meaningful only after successful update (when status is
-	/// <see cref="RemoteRefUpdate.Status.OK"/>).
+	/// <see cref="RemoteRefUpdate.Status.Ok"/>).
 	/// </summary>
 	/// <value>true if update was fast-forward; false otherwise.</value>
 	public virtual bool IsFastForward => fastForward;

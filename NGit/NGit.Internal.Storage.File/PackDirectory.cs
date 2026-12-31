@@ -37,11 +37,11 @@ using SearchForReuseTimeout = NGit.Errors.SearchForReuseTimeout;
 /// <see cref="Pack"/>s.
 /// </remarks>
 internal class PackDirectory {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(PackDirectory));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(PackDirectory));
 
-	private const int MAX_PACKLIST_RESCAN_ATTEMPTS = 5;
+	[Sharpen.JavaName("MAX_PACKLIST_RESCAN_ATTEMPTS")] private const int MaxPacklistRescanAttempts = 5;
 
-	private static readonly PackDirectory.PackList NO_PACKS = new PackDirectory.PackList(FileSnapshot.DIRTY, new Pack[0]);
+	[Sharpen.JavaName("NO_PACKS")] private static readonly PackDirectory.PackList NoPacks = new PackDirectory.PackList(FileSnapshot.Dirty, new Pack[0]);
 
 	private readonly Config config;
 
@@ -59,9 +59,9 @@ internal class PackDirectory {
 	internal PackDirectory(Config config, File directory) {
 		this.config = config;
 		this.directory = directory;
-		packList = new AtomicReference<PackDirectory.PackList>(NO_PACKS);
-		trustPackStat = config.Get<CoreConfig>(CoreConfig.KEY).TrustPackStat;
-		useMidx = config.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_MULTIPACKINDEX, true);
+		packList = new AtomicReference<PackDirectory.PackList>(NoPacks);
+		trustPackStat = config.Get<CoreConfig>(CoreConfig.Key).TrustPackStat;
+		useMidx = config.GetBoolean(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyMultipackindex, true);
 	}
 
 	/// <summary>Getter for the field <c>directory</c>.</summary>
@@ -74,7 +74,7 @@ internal class PackDirectory {
 
 	internal virtual void Close() {
 		PackDirectory.PackList packs = packList.Get();
-		if (packs != NO_PACKS && packList.CompareAndSet(packs, NO_PACKS)) {
+		if (packs != NoPacks && packList.CompareAndSet(packs, NoPacks)) {
 			Pack.Close(Set.Of<Pack>(packs.packs));
 		}
 	}
@@ -84,7 +84,7 @@ internal class PackDirectory {
 			PackDirectory.PackList list;
 			do {
 				list = packList.Get();
-				if (list == NO_PACKS) {
+				if (list == NoPacks) {
 					list = ScanPacks(list);
 				}
 			} while (SearchPacksAgain(list));
@@ -274,7 +274,7 @@ internal class PackDirectory {
 	}
 
 	private int CheckRescanPackThreshold(int retries, PackMismatchException e) {
-		if (retries++ > MAX_PACKLIST_RESCAN_ATTEMPTS) {
+		if (retries++ > MaxPacklistRescanAttempts) {
 			e.IsPermanent = true;
 			throw e;
 		}
@@ -302,28 +302,28 @@ internal class PackDirectory {
 			HandleTransientError(e, p, JGitText.Get().packInaccessible);
 		}
 		else {
-			if (LOG.IsDebugEnabled()) {
-				LOG.Debug(MessageFormat.Format(JGitText.Get().packWasDeleted, p.PackFile.GetAbsolutePath()), e);
+			if (Log.IsDebugEnabled()) {
+				Log.Debug(MessageFormat.Format(JGitText.Get().packWasDeleted, p.PackFile.GetAbsolutePath()), e);
 			}
 			Remove(p);
 		}
 	}
 
 	private void HandleCorruptPack(System.IO.IOException e, Pack p) {
-		LOG.Warn(MessageFormat.Format(JGitText.Get().corruptPack, p.PackFile.GetAbsolutePath()), e);
+		Log.Warn(MessageFormat.Format(JGitText.Get().corruptPack, p.PackFile.GetAbsolutePath()), e);
 		// Assume the pack is corrupted, and remove it from the list.
 		Remove(p);
 	}
 
 	private void HandleStaleFileHandle(System.IO.IOException e, Pack p) {
-		LOG.Warn(MessageFormat.Format(JGitText.Get().packHandleIsStale, p.PackFile.GetAbsolutePath()), e);
+		Log.Warn(MessageFormat.Format(JGitText.Get().packHandleIsStale, p.PackFile.GetAbsolutePath()), e);
 		Remove(p);
 	}
 
 	private void HandleTransientError(System.IO.IOException e, Pack p, string errorTemplate) {
 		int transientErrorCount = p.IncrementTransientErrorCount();
 		if (DoLogExponentialBackoff(transientErrorCount)) {
-			LOG.Error(MessageFormat.Format(errorTemplate, p.PackFile.GetAbsolutePath(), Integer.ValueOf(transientErrorCount)), e);
+			Log.Error(MessageFormat.Format(errorTemplate, p.PackFile.GetAbsolutePath(), Integer.ValueOf(transientErrorCount)), e);
 		}
 	}
 
@@ -440,8 +440,8 @@ internal class PackDirectory {
 		List<Pack> list = new ArrayList<Pack>(packFilesByExtById.Size());
 		bool foundNew = false;
 		foreach (Map<PackExt, PackFile> packFilesByExt in packFilesByExtById.Values()) {
-			PackFile packFile = packFilesByExt.Get(PackExt.PACK);
-			if (packFile == null || !packFilesByExt.ContainsKey(PackExt.INDEX)) {
+			PackFile packFile = packFilesByExt.Get(PackExt.Pack);
+			if (packFile == null || !packFilesByExt.ContainsKey(PackExt.Index)) {
 				// Sometimes C Git's HTTP fetch transport leaves a
 				// .idx file behind and does not download the .pack.
 				// We have to skip over such useless indexes.
@@ -452,17 +452,17 @@ internal class PackDirectory {
 			if (oldPack != null && !oldPack.FileSnapshot.IsModified(packFile)) {
 				forReuse.Remove(packFile.GetName());
 				list.Add(oldPack);
-				PackFile bitMaps = packFilesByExt.Get(PackExt.BITMAP_INDEX);
+				PackFile bitMaps = packFilesByExt.Get(PackExt.BitmapIndex);
 				if (bitMaps != null) {
 					oldPack.SetBitmapIndexFile(bitMaps);
 				}
 				continue;
 			}
-			list.Add(new Pack(config, packFile, packFilesByExt.Get(PackExt.BITMAP_INDEX)));
+			list.Add(new Pack(config, packFile, packFilesByExt.Get(PackExt.BitmapIndex)));
 			foundNew = true;
 		}
 		PackMidx theMidx = null;
-		File midx = new File(directory, Constants.MIDX_FILE);
+		File midx = new File(directory, Constants.MidxFile);
 		if (useMidx && midx.Exists()) {
 			Pack oldMidx = forReuse.Get(midx.GetName());
 			if (oldMidx != null && !oldMidx.FileSnapshot.IsModified(midx)) {
@@ -477,7 +477,7 @@ internal class PackDirectory {
 				}
 				catch (System.IO.IOException e) {
 					// pass
-					LOG.Warn(MessageFormat.Format(JGitText.Get().cannotOpenMidx, midx.GetAbsolutePath(), e.Message));
+					Log.Warn(MessageFormat.Format(JGitText.Get().cannotOpenMidx, midx.GetAbsolutePath(), e.Message));
 				}
 			}
 		}
@@ -492,7 +492,7 @@ internal class PackDirectory {
 		}
 		Pack.Close(new HashSet<Pack>(forReuse.Values()));
 		if (list.IsEmpty()) {
-			return new PackDirectory.PackList(snapshot, NO_PACKS.packs);
+			return new PackDirectory.PackList(snapshot, NoPacks.packs);
 		}
 		if (useMidx && theMidx != null) {
 			// Replace the covered packs with the midx in the list
@@ -500,11 +500,11 @@ internal class PackDirectory {
 			int packsBefore = list.Size();
 			list = list.Stream().Filter(new PredicateLambda<Pack>((p) => !coveredPackNames.Contains(p.PackName))).Collect<ArrayList<Pack>, object>(Collectors.ToCollection<Pack, ArrayList<Pack>>(new SupplierLambda<ArrayList<Pack>>(() => new ArrayList<Pack>())));
 			int packsAfter = list.Size();
-			LOG.Debug(Strings.Format("Mangling packlist: midx replaces %d packs (list went from %d to %d packs)", coveredPackNames.Size(), packsBefore, packsAfter));
+			Log.Debug(Strings.Format("Mangling packlist: midx replaces %d packs (list went from %d to %d packs)", coveredPackNames.Size(), packsBefore, packsAfter));
 			list.Add(theMidx);
 		}
 		Pack[] r = list.ToArray<Pack>(new Pack[0]);
-		Arrays.Sort<Pack>(r, Pack.SORT);
+		Arrays.Sort<Pack>(r, Pack.Sort);
 		return new PackDirectory.PackList(snapshot, r);
 	}
 
@@ -581,7 +581,7 @@ internal class PackDirectory {
 		/// <summary>State just before reading the pack directory.</summary>
 		internal readonly FileSnapshot snapshot;
 
-		/// <summary>All known packs, sorted by <see cref="Pack.SORT"/>.</summary>
+		/// <summary>All known packs, sorted by <see cref="Pack.Sort"/>.</summary>
 		internal readonly Pack[] packs;
 
 		internal PackList(FileSnapshot monitor, Pack[] packs) {

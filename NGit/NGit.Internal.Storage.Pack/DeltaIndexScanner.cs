@@ -30,8 +30,8 @@ internal class DeltaIndexScanner {
 		// Clip the length so it falls on a block boundary. We won't
 		// bother to scan the final partial block.
 		//
-		len -= (len % DeltaIndex.BLKSZ);
-		int worstCaseBlockCnt = len / DeltaIndex.BLKSZ;
+		len -= (len % DeltaIndex.Blksz);
+		int worstCaseBlockCnt = len / DeltaIndex.Blksz;
 		if (worstCaseBlockCnt < 1) {
 			table = new int[] {  };
 			tableMask = 0;
@@ -57,7 +57,7 @@ internal class DeltaIndexScanner {
 		// earlier match rather than the later match.
 		//
 		int lastHash = 0;
-		int ptr = end - DeltaIndex.BLKSZ;
+		int ptr = end - DeltaIndex.Blksz;
 		do {
 			int key = DeltaIndex.HashBlock(raw, ptr);
 			int tIdx = key & tableMask;
@@ -76,7 +76,7 @@ internal class DeltaIndexScanner {
 				table[tIdx] = eIdx;
 			}
 			lastHash = key;
-			ptr -= DeltaIndex.BLKSZ;
+			ptr -= DeltaIndex.Blksz;
 		} while (0 <= ptr);
 	}
 

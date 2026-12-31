@@ -29,24 +29,24 @@ public abstract class RefDatabase {
 	/// <c>""</c>, ensuring that absolute references are resolved without
 	/// further mangling.
 	/// </remarks>
-	protected internal static readonly string[] SEARCH_PATH = new string[] { "", Constants.R_REFS, Constants.R_TAGS, Constants.R_HEADS, Constants.R_REMOTES };
+	[Sharpen.JavaName("SEARCH_PATH")] protected internal static readonly string[] SearchPath = new string[] { "", Constants.RRefs, Constants.RTags, Constants.RHeads, Constants.RRemotes };
 
 	/// <summary>Maximum number of times a <see cref="SymbolicRef"/> can be traversed.</summary>
 	/// <remarks>
 	/// If the reference is nested deeper than this depth, the implementation
 	/// should either fail, or at least claim the reference does not exist.
 	/// </remarks>
-	public const int MAX_SYMBOLIC_REF_DEPTH = 5;
+	[Sharpen.JavaName("MAX_SYMBOLIC_REF_DEPTH")] public const int MaxSymbolicRefDepth = 5;
 
 	/// <summary>
 	/// Magic value for <see cref="RefDatabase.GetRefsByPrefix"/> to return all
 	/// references.
 	/// </summary>
-	public const string ALL = "";
+	[Sharpen.JavaName("ALL")] public const string All = "";
 
 	//$NON-NLS-1$
 	/// <summary>The names of additional refs</summary>
-	protected internal static readonly string[] additionalRefsNames = new string[] { Constants.MERGE_HEAD, Constants.FETCH_HEAD, Constants.ORIG_HEAD, Constants.CHERRY_PICK_HEAD, Constants.REVERT_HEAD };
+	protected internal static readonly string[] additionalRefsNames = new string[] { Constants.MergeHead, Constants.FetchHead, Constants.OrigHead, Constants.CherryPickHead, Constants.RevertHead };
 
 	/// <summary>Initialize a new reference database at this location.</summary>
 	/// <exception cref="System.IO.IOException">the database could not be created.</exception>
@@ -99,7 +99,7 @@ public abstract class RefDatabase {
 	/// <exception cref="System.IO.IOException">if an error occurred</exception>
 	/// <seealso cref="RefDatabase.IsNameConflicting"/>
 	public virtual Collection<string> GetConflictingNames(string name) {
-		Map<string, Ref> allRefs = GetRefs(ALL);
+		Map<string, Ref> allRefs = GetRefs(All);
 		// Cannot be nested within an existing reference.
 		int lastSlash = name.LastIndexOfOrdinal('/');
 		while (0 < lastSlash) {
@@ -178,13 +178,13 @@ public abstract class RefDatabase {
 	/// <summary>Read a single reference.</summary>
 	/// <param name="name">
 	/// the name of the reference. May be a short name which must be
-	///            searched for using the standard <see cref="RefDatabase.SEARCH_PATH"/>.
+	///            searched for using the standard <see cref="RefDatabase.SearchPath"/>.
 	/// </param>
 	/// <returns>the reference (if it exists); else <c>null</c>.</returns>
 	/// <exception cref="System.IO.IOException">the reference space cannot be accessed.</exception>
 	/// <remarks>
 	/// <para>
-	/// Aside from taking advantage of <see cref="RefDatabase.SEARCH_PATH"/>, this method may be
+	/// Aside from taking advantage of <see cref="RefDatabase.SearchPath"/>, this method may be
 	/// able to more quickly resolve a single reference name than obtaining the
 	/// complete namespace by <c>getRefs(ALL).get(name)</c>.
 	/// </para><para>
@@ -192,9 +192,9 @@ public abstract class RefDatabase {
 	/// <see cref="RefDatabase.ExactRef"/>.</para>
 	/// </remarks>
 	public Ref FindRef(string name) {
-		string[] names = new string[SEARCH_PATH.Length];
-		for (int i = 0; i < SEARCH_PATH.Length; i++) {
-			names[i] = SEARCH_PATH[i] + name;
+		string[] names = new string[SearchPath.Length];
+		for (int i = 0; i < SearchPath.Length; i++) {
+			names[i] = SearchPath[i] + name;
 		}
 		return FirstExactRef(names);
 	}
@@ -205,7 +205,7 @@ public abstract class RefDatabase {
 	/// <exception cref="System.IO.IOException">the reference space cannot be accessed.</exception>
 	/// <remarks>
 	/// Unlike <see cref="RefDatabase.FindRef"/>, this method expects an unshortened reference
-	/// name and does not search using the standard <see cref="RefDatabase.SEARCH_PATH"/>.
+	/// name and does not search using the standard <see cref="RefDatabase.SearchPath"/>.
 	/// </remarks>
 	public abstract Ref ExactRef(string name);
 
@@ -266,7 +266,7 @@ public abstract class RefDatabase {
 	/// <see cref="RefDatabase.GetRefsByPrefix"/> instead.</para>
 	/// </remarks>
 	public virtual List<Ref> GetRefs() {
-		return GetRefsByPrefix(ALL);
+		return GetRefsByPrefix(All);
 	}
 
 	/// <summary>Get the reflog reader</summary>
@@ -293,7 +293,7 @@ public abstract class RefDatabase {
 	/// <summary>Get a section of the reference namespace.</summary>
 	/// <param name="prefix">
 	/// prefix to search the namespace with; must end with <c>/</c>.
-	///            If the empty string (<see cref="RefDatabase.ALL"/>), obtain a complete snapshot
+	///            If the empty string (<see cref="RefDatabase.All"/>), obtain a complete snapshot
 	///            of all references.
 	/// </param>
 	/// <returns>
@@ -321,7 +321,7 @@ public abstract class RefDatabase {
 		Map<string, Ref> coarseRefs;
 		int lastSlash = prefix.LastIndexOfOrdinal('/');
 		if (lastSlash == -1) {
-			coarseRefs = GetRefs(ALL);
+			coarseRefs = GetRefs(All);
 		}
 		else {
 			coarseRefs = GetRefs(prefix.SubstringTo(0, lastSlash + 1));
@@ -471,7 +471,7 @@ public abstract class RefDatabase {
 		// nothing
 	}
 
-	/// <summary>Try to find the specified name in the ref map using <see cref="RefDatabase.SEARCH_PATH"/>.</summary>
+	/// <summary>Try to find the specified name in the ref map using <see cref="RefDatabase.SearchPath"/>.</summary>
 	/// <param name="map">
 	/// map of refs to search within. Names should be fully qualified,
 	///            e.g. "refs/heads/master".
@@ -482,7 +482,7 @@ public abstract class RefDatabase {
 	/// </param>
 	/// <returns>The first ref matching the name, or <c>null</c> if not found.</returns>
 	public static Ref FindRef(Map<string, Ref> map, string name) {
-		foreach (string prefix in SEARCH_PATH) {
+		foreach (string prefix in SearchPath) {
 			string fullname = prefix + name;
 			Ref @ref = map.Get(fullname);
 			if (@ref != null) {

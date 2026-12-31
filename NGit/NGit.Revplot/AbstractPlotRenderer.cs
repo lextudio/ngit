@@ -54,31 +54,31 @@ public abstract class AbstractPlotRenderer<TLane, TColor> where TLane : PlotLane
 			TLane passingLane = (TLane)(object)passing;
 			int cx = AbstractPlotRenderer.LaneC(passingLane);
 			TColor c = LaneColor(passingLane);
-			DrawLine(c, cx, 0, cx, h, AbstractPlotRenderer.LINE_WIDTH);
+			DrawLine(c, cx, 0, cx, h, AbstractPlotRenderer.LineWidth);
 			maxCenter = JavaMath.Max(maxCenter, cx);
 		}
 		int dotX = myLaneX - dotSize / 2 - 1;
 		int dotY = (h - dotSize) / 2;
 		int nParent = commit.ParentCount;
 		if (nParent > 0) {
-			DrawLine(myColor, myLaneX, h, myLaneX, (h + dotSize) / 2, AbstractPlotRenderer.LINE_WIDTH);
+			DrawLine(myColor, myLaneX, h, myLaneX, (h + dotSize) / 2, AbstractPlotRenderer.LineWidth);
 			foreach (PlotLane mergingLane in commit.mergingLanes) {
 				TLane pLane = (TLane)(object)mergingLane;
 				TColor pColor = LaneColor(pLane);
 				int cx = AbstractPlotRenderer.LaneC(pLane);
-				if (JavaMath.Abs(myLaneX - cx) > AbstractPlotRenderer.LANE_WIDTH) {
+				if (JavaMath.Abs(myLaneX - cx) > AbstractPlotRenderer.LaneWidth) {
 					int ix;
 					if (myLaneX < cx) {
-						ix = cx - AbstractPlotRenderer.LANE_WIDTH / 2;
+						ix = cx - AbstractPlotRenderer.LaneWidth / 2;
 					}
 					else {
-						ix = cx + AbstractPlotRenderer.LANE_WIDTH / 2;
+						ix = cx + AbstractPlotRenderer.LaneWidth / 2;
 					}
-					DrawLine(pColor, myLaneX, h / 2, ix, h / 2, AbstractPlotRenderer.LINE_WIDTH);
-					DrawLine(pColor, ix, h / 2, cx, h, AbstractPlotRenderer.LINE_WIDTH);
+					DrawLine(pColor, myLaneX, h / 2, ix, h / 2, AbstractPlotRenderer.LineWidth);
+					DrawLine(pColor, ix, h / 2, cx, h, AbstractPlotRenderer.LineWidth);
 				}
 				else {
-					DrawLine(pColor, myLaneX, h / 2, cx, h, AbstractPlotRenderer.LINE_WIDTH);
+					DrawLine(pColor, myLaneX, h / 2, cx, h, AbstractPlotRenderer.LineWidth);
 				}
 				maxCenter = JavaMath.Max(maxCenter, cx);
 			}
@@ -88,34 +88,34 @@ public abstract class AbstractPlotRenderer<TLane, TColor> where TLane : PlotLane
 				TLane childLane = (TLane)(object)forkingOffLane;
 				TColor cColor = LaneColor(childLane);
 				int cx = AbstractPlotRenderer.LaneC(childLane);
-				if (JavaMath.Abs(myLaneX - cx) > AbstractPlotRenderer.LANE_WIDTH) {
+				if (JavaMath.Abs(myLaneX - cx) > AbstractPlotRenderer.LaneWidth) {
 					int ix;
 					if (myLaneX < cx) {
-						ix = cx - AbstractPlotRenderer.LANE_WIDTH / 2;
+						ix = cx - AbstractPlotRenderer.LaneWidth / 2;
 					}
 					else {
-						ix = cx + AbstractPlotRenderer.LANE_WIDTH / 2;
+						ix = cx + AbstractPlotRenderer.LaneWidth / 2;
 					}
-					DrawLine(cColor, myLaneX, h / 2, ix, h / 2, AbstractPlotRenderer.LINE_WIDTH);
-					DrawLine(cColor, ix, h / 2, cx, 0, AbstractPlotRenderer.LINE_WIDTH);
+					DrawLine(cColor, myLaneX, h / 2, ix, h / 2, AbstractPlotRenderer.LineWidth);
+					DrawLine(cColor, ix, h / 2, cx, 0, AbstractPlotRenderer.LineWidth);
 				}
 				else {
-					DrawLine(cColor, myLaneX, h / 2, cx, 0, AbstractPlotRenderer.LINE_WIDTH);
+					DrawLine(cColor, myLaneX, h / 2, cx, 0, AbstractPlotRenderer.LineWidth);
 				}
 				maxCenter = JavaMath.Max(maxCenter, cx);
 			}
 			int nonForkingChildren = commit.ChildCount - commit.forkingOffLanes.Length;
 			if (nonForkingChildren > 0) {
-				DrawLine(myColor, myLaneX, 0, myLaneX, dotY, AbstractPlotRenderer.LINE_WIDTH);
+				DrawLine(myColor, myLaneX, 0, myLaneX, dotY, AbstractPlotRenderer.LineWidth);
 			}
 		}
-		if (commit.Has(RevFlag.UNINTERESTING)) {
+		if (commit.Has(RevFlag.Uninteresting)) {
 			DrawBoundaryDot(dotX, dotY, dotSize, dotSize);
 		}
 		else {
 			DrawCommitDot(dotX, dotY, dotSize, dotSize);
 		}
-		int textx = JavaMath.Max(maxCenter + AbstractPlotRenderer.LANE_WIDTH / 2, dotX + dotSize) + 8;
+		int textx = JavaMath.Max(maxCenter + AbstractPlotRenderer.LaneWidth / 2, dotX + dotSize) + 8;
 		int n = commit.refs.Length;
 		for (int i = 0; i < n; ++i) {
 			textx += DrawLabel(textx + dotSize, h / 2, commit.refs[i]);
@@ -192,24 +192,24 @@ public abstract class AbstractPlotRenderer<TLane, TColor> where TLane : PlotLane
 }
 
 public static class AbstractPlotRenderer {
-	internal const int LANE_WIDTH = 14;
+	[Sharpen.JavaName("LANE_WIDTH")] internal const int LaneWidth = 14;
 
-	internal const int LINE_WIDTH = 2;
+	[Sharpen.JavaName("LINE_WIDTH")] internal const int LineWidth = 2;
 
-	internal const int LEFT_PAD = 2;
+	[Sharpen.JavaName("LEFT_PAD")] internal const int LeftPad = 2;
 
 	internal static int ComputeDotSize(int h) {
-		int d = (int)(JavaMath.Min(h, AbstractPlotRenderer.LANE_WIDTH) * 0.50f);
+		int d = (int)(JavaMath.Min(h, AbstractPlotRenderer.LaneWidth) * 0.50f);
 		d += (d & 1);
 		return d;
 	}
 
 	internal static int LaneX(PlotLane myLane) {
 		int p = myLane != null ? myLane.Position : 0;
-		return AbstractPlotRenderer.LEFT_PAD + AbstractPlotRenderer.LANE_WIDTH * p;
+		return AbstractPlotRenderer.LeftPad + AbstractPlotRenderer.LaneWidth * p;
 	}
 
 	internal static int LaneC(PlotLane myLane) {
-		return AbstractPlotRenderer.LaneX(myLane) + AbstractPlotRenderer.LANE_WIDTH / 2;
+		return AbstractPlotRenderer.LaneX(myLane) + AbstractPlotRenderer.LaneWidth / 2;
 	}
 }

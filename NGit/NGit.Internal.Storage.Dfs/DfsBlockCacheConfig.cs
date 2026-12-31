@@ -21,15 +21,15 @@ using PackExt = NGit.Internal.Storage.Pack.PackExt;
 /// </summary>
 public class DfsBlockCacheConfig {
 	/// <summary>1024 (number of bytes in one kibibyte/kilobyte)</summary>
-	public const int KB = 1024;
+	[Sharpen.JavaName("KB")] public const int Kb = 1024;
 
-	/// <summary>1024 <see cref="DfsBlockCacheConfig.KB"/> (number of bytes in one mebibyte/megabyte)</summary>
-	public const int MB = 1024 * KB;
+	/// <summary>1024 <see cref="DfsBlockCacheConfig.Kb"/> (number of bytes in one mebibyte/megabyte)</summary>
+	[Sharpen.JavaName("MB")] public const int Mb = 1024 * Kb;
 
 	/// <summary>Default number of max cache hits.</summary>
-	public const int DEFAULT_CACHE_HOT_MAX = 1;
+	[Sharpen.JavaName("DEFAULT_CACHE_HOT_MAX")] public const int DefaultCacheHotMax = 1;
 
-	internal const string DEFAULT_NAME = "<default>";
+	[Sharpen.JavaName("DEFAULT_NAME")] internal const string DefaultName = "<default>";
 
 	//$NON-NLS-1$
 	private string name;
@@ -52,9 +52,9 @@ public class DfsBlockCacheConfig {
 
 	/// <summary>Create a default configuration.</summary>
 	public DfsBlockCacheConfig() {
-		name = DEFAULT_NAME;
-		SetBlockLimit(32 * MB);
-		SetBlockSize(64 * KB);
+		name = DefaultName;
+		SetBlockLimit(32 * Mb);
+		SetBlockSize(64 * Kb);
 		SetStreamRatio(0.30);
 		SetConcurrencyLevel(32);
 		cacheHotMap = Collections.EmptyMap<PackExt, int?>();
@@ -78,7 +78,7 @@ public class DfsBlockCacheConfig {
 	private void Print(string linePrefix, string pad, PrintWriter writer) {
 		string currentPrefixLevel = linePrefix;
 		if (!name.IsEmpty() || !packExtCacheConfigurations.IsEmpty()) {
-			writer.Println(linePrefix + "Name: " + (name.IsEmpty() ? DEFAULT_NAME : this.name));
+			writer.Println(linePrefix + "Name: " + (name.IsEmpty() ? DefaultName : this.name));
 			currentPrefixLevel += pad;
 		}
 		writer.Println(currentPrefixLevel + "BlockLimit: " + blockLimit);
@@ -278,14 +278,14 @@ public class DfsBlockCacheConfig {
 	/// config, for example that the block limit is a multiple of the block size.</para>
 	/// </remarks>
 	public virtual DfsBlockCacheConfig FromConfig(Config rc) {
-		FromConfig(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_DFS_SECTION, rc);
+		FromConfig(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigDfsSection, rc);
 		LoadPackExtConfigs(rc);
 		return this;
 	}
 
 	private void FromConfig(string section, string subSection, Config rc) {
-		long cfgBlockLimit = rc.GetLong(section, subSection, ConfigConstants.CONFIG_KEY_BLOCK_LIMIT, BlockLimit);
-		int cfgBlockSize = rc.GetInt(section, subSection, ConfigConstants.CONFIG_KEY_BLOCK_SIZE, BlockSize);
+		long cfgBlockLimit = rc.GetLong(section, subSection, ConfigConstants.ConfigKeyBlockLimit, BlockLimit);
+		int cfgBlockSize = rc.GetInt(section, subSection, ConfigConstants.ConfigKeyBlockSize, BlockSize);
 		if (cfgBlockLimit % cfgBlockSize != 0) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().blockLimitNotMultipleOfBlockSize, Long.ValueOf(cfgBlockLimit), Long.ValueOf(cfgBlockSize)));
 		}
@@ -296,32 +296,32 @@ public class DfsBlockCacheConfig {
 		}
 		SetBlockLimit(cfgBlockLimit);
 		SetBlockSize(cfgBlockSize);
-		SetConcurrencyLevel(rc.GetInt(section, subSection, ConfigConstants.CONFIG_KEY_CONCURRENCY_LEVEL, ConcurrencyLevel));
-		string v = rc.GetString(section, subSection, ConfigConstants.CONFIG_KEY_STREAM_RATIO);
+		SetConcurrencyLevel(rc.GetInt(section, subSection, ConfigConstants.ConfigKeyConcurrencyLevel, ConcurrencyLevel));
+		string v = rc.GetString(section, subSection, ConfigConstants.ConfigKeyStreamRatio);
 		if (v != null) {
 			try {
 				SetStreamRatio(Double.ParseDouble(v));
 			}
 			catch (NumberFormatException e) {
-				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().enumValueNotSupported3, section, subSection, ConfigConstants.CONFIG_KEY_STREAM_RATIO, v), e);
+				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().enumValueNotSupported3, section, subSection, ConfigConstants.ConfigKeyStreamRatio, v), e);
 			}
 		}
 	}
 
 	private void LoadPackExtConfigs(Config config) {
-		List<string> subSections = config.GetSubsections(ConfigConstants.CONFIG_CORE_SECTION).Stream().Filter(new PredicateLambda<string>((section) => section.StartsWithOrdinal(ConfigConstants.CONFIG_DFS_CACHE_PREFIX))).Collect<List<string>, object>(Collectors.ToList<string>());
+		List<string> subSections = config.GetSubsections(ConfigConstants.ConfigCoreSection).Stream().Filter(new PredicateLambda<string>((section) => section.StartsWithOrdinal(ConfigConstants.ConfigDfsCachePrefix))).Collect<List<string>, object>(Collectors.ToList<string>());
 		if (subSections.Size() == 0) {
 			return;
 		}
 		ArrayList<DfsBlockCacheConfig.DfsBlockCachePackExtConfig> cacheConfigs = new ArrayList<DfsBlockCacheConfig.DfsBlockCachePackExtConfig>();
 		Set<PackExt> extensionsSeen = new HashSet<PackExt>();
 		foreach (string subSection in subSections) {
-			DfsBlockCacheConfig.DfsBlockCachePackExtConfig cacheConfig = DfsBlockCacheConfig.DfsBlockCachePackExtConfig.FromConfig(config, ConfigConstants.CONFIG_CORE_SECTION, subSection);
+			DfsBlockCacheConfig.DfsBlockCachePackExtConfig cacheConfig = DfsBlockCacheConfig.DfsBlockCachePackExtConfig.FromConfig(config, ConfigConstants.ConfigCoreSection, subSection);
 			Set<PackExt> packExtsDuplicates = Intersection<PackExt>(extensionsSeen, cacheConfig.packExts);
 			if (packExtsDuplicates.Size() > 0) {
 				string duplicatePackExts = packExtsDuplicates.Stream().Map<string>(new FunctionLambda<PackExt, string>((a0_) => a0_.ToString())).Collect<string, object>(Collectors.Joining(Strings.Chars(",")));
 				//$NON-NLS-1$
-				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().duplicatePackExtensionsSet, ConfigConstants.CONFIG_CORE_SECTION, subSection, ConfigConstants.CONFIG_KEY_PACK_EXTENSIONS, duplicatePackExts));
+				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().duplicatePackExtensionsSet, ConfigConstants.ConfigCoreSection, subSection, ConfigConstants.ConfigKeyPackExtensions, duplicatePackExts));
 			}
 			extensionsSeen.AddAll(cacheConfig.packExts);
 			cacheConfigs.Add(cacheConfig);
@@ -436,7 +436,7 @@ public class DfsBlockCacheConfig {
 		}
 
 		internal static DfsBlockCacheConfig.DfsBlockCachePackExtConfig FromConfig(Config config, string section, string subSection) {
-			string packExtensions = config.GetString(section, subSection, ConfigConstants.CONFIG_KEY_PACK_EXTENSIONS);
+			string packExtensions = config.GetString(section, subSection, ConfigConstants.ConfigKeyPackExtensions);
 			if (packExtensions == null) {
 				throw new System.ArgumentException(JGitText.Get().noPackExtGivenForConfiguration);
 			}
@@ -448,7 +448,7 @@ public class DfsBlockCacheConfig {
 					packExts.Add(PackExt.ValueOf(extension));
 				}
 				catch (System.ArgumentException e) {
-					throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().unknownPackExtension, section, subSection, ConfigConstants.CONFIG_KEY_PACK_EXTENSIONS, extension), e);
+					throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().unknownPackExtension, section, subSection, ConfigConstants.ConfigKeyPackExtensions, extension), e);
 				}
 			}
 			DfsBlockCacheConfig dfsBlockCacheConfig = new DfsBlockCacheConfig();

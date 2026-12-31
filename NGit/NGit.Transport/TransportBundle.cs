@@ -25,5 +25,5 @@ using Sharpen;
 /// </remarks>
 public interface TransportBundle : PackTransport {
 	/// <summary>Bundle signature</summary>
-	public const string V2_BUNDLE_SIGNATURE = "# v2 git bundle";
+	[Sharpen.JavaName("V2_BUNDLE_SIGNATURE")] public const string V2BundleSignature = "# v2 git bundle";
 }

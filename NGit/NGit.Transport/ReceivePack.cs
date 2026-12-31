@@ -161,7 +161,7 @@ public class ReceivePack {
 
 	private StringBuilder advertiseError;
 
-	/// <summary>If <see cref="BasePackPushConnection.CAPABILITY_SIDE_BAND_64K"/> is enabled.</summary>
+	/// <summary>If <see cref="BasePackPushConnection.CapabilitySideBand64k"/> is enabled.</summary>
 	private bool sideBand;
 
 	private bool quiet;
@@ -215,7 +215,7 @@ public class ReceivePack {
 	/// <summary>Hook to report on the commands after execution.</summary>
 	private global::NGit.Transport.PostReceiveHook postReceive;
 
-	/// <summary>If <see cref="BasePackPushConnection.CAPABILITY_REPORT_STATUS"/> is enabled.</summary>
+	/// <summary>If <see cref="BasePackPushConnection.CapabilityReportStatus"/> is enabled.</summary>
 	private bool reportStatus;
 
 	/// <summary>Whether the client intends to use push options.</summary>
@@ -230,7 +230,7 @@ public class ReceivePack {
 		db = into;
 		walk = new global::NGit.Revwalk.RevWalk(db);
 		walk.RetainBody = false;
-		TransferConfig tc = db.GetConfig().Get<TransferConfig>(TransferConfig.KEY);
+		TransferConfig tc = db.GetConfig().Get<TransferConfig>(TransferConfig.Key);
 		objectChecker = tc.NewReceiveObjectChecker();
 		allowReceiveClientSID = tc.IsAllowReceiveClientSID;
 		ReceivePack.ReceiveConfig rc = db.GetConfig().Get<ReceivePack.ReceiveConfig>(new Config.SectionParserLambda<ReceivePack.ReceiveConfig>((a0_) => new ReceivePack.ReceiveConfig(a0_)));
@@ -242,13 +242,13 @@ public class ReceivePack {
 		allowPushOptions = rc.allowPushOptions;
 		maxCommandBytes = rc.maxCommandBytes;
 		maxDiscardBytes = rc.maxDiscardBytes;
-		advertiseRefsHook = global::NGit.Transport.AdvertiseRefsHook.DEFAULT;
-		refFilter = global::NGit.Transport.RefFilter.DEFAULT;
+		advertiseRefsHook = global::NGit.Transport.AdvertiseRefsHook.Default;
+		refFilter = global::NGit.Transport.RefFilter.Default;
 		advertisedHaves = new HashSet<ObjectId>();
 		clientShallowCommits = new HashSet<ObjectId>();
 		signedPushConfig = rc.signedPush;
-		preReceive = global::NGit.Transport.PreReceiveHook.NULL;
-		postReceive = global::NGit.Transport.PostReceiveHook.NULL;
+		preReceive = global::NGit.Transport.PreReceiveHook.Null;
+		postReceive = global::NGit.Transport.PostReceiveHook.Null;
 	}
 
 	/// <summary>Configuration for receive operations.</summary>
@@ -279,7 +279,7 @@ public class ReceivePack {
 			allowPushOptions = config.GetBoolean("receive", "pushoptions", false);
 			maxCommandBytes = config.GetLong("receive", "maxCommandBytes", 3 << 20);
 			maxDiscardBytes = config.GetLong("receive", "maxCommandDiscardBytes", -1);
-			signedPush = SignedPushConfig.KEY.Parse(config);
+			signedPush = SignedPushConfig.Key.Parse(config);
 		}
 	}
 
@@ -370,9 +370,9 @@ public class ReceivePack {
 		refs = allRefs != null ? allRefs : AllRefs;
 		refs = refFilter.Filter(refs);
 		advertisedHaves.Clear();
-		Ref head = refs.Get(Constants.HEAD);
+		Ref head = refs.Get(Constants.Head);
 		if (head != null && head.IsSymbolic) {
-			refs.Remove(Constants.HEAD);
+			refs.Remove(Constants.Head);
 		}
 		foreach (Ref @ref in refs.Values()) {
 			if (@ref.ObjectId != null) {
@@ -573,7 +573,7 @@ public class ReceivePack {
 				this.advertiseRefsHook = value;
 			}
 			else {
-				this.advertiseRefsHook = global::NGit.Transport.AdvertiseRefsHook.DEFAULT;
+				this.advertiseRefsHook = global::NGit.Transport.AdvertiseRefsHook.Default;
 			}
 		}
 	}
@@ -585,7 +585,7 @@ public class ReceivePack {
 			return refFilter;
 		}
 		set {
-			this.refFilter = value != null ? value : global::NGit.Transport.RefFilter.DEFAULT;
+			this.refFilter = value != null ? value : global::NGit.Transport.RefFilter.Default;
 		}
 	}
 
@@ -660,7 +660,7 @@ public class ReceivePack {
 	public virtual bool IsSideBand {
 		get {
 			CheckRequestWasRead();
-			return enabledCapabilities.ContainsKey(GitProtocolConstants.CAPABILITY_SIDE_BAND_64K);
+			return enabledCapabilities.ContainsKey(GitProtocolConstants.CapabilitySideBand64k);
 		}
 	}
 
@@ -739,7 +739,7 @@ public class ReceivePack {
 		if (enabledCapabilities == null || enabledCapabilities.IsEmpty()) {
 			return userAgent;
 		}
-		return enabledCapabilities.GetOrDefault(GitProtocolConstants.OPTION_AGENT, userAgent);
+		return enabledCapabilities.GetOrDefault(GitProtocolConstants.OptionAgent, userAgent);
 	}
 
 	/// <summary>Get all of the command received by the current request.</summary>
@@ -773,7 +773,7 @@ public class ReceivePack {
 	/// use
 	/// <see cref="ReceiveCommand.SetResult"/>
 	/// with a result status of
-	/// <see cref="ReceiveCommand.Result.REJECTED_OTHER_REASON"/>
+	/// <see cref="ReceiveCommand.Result.RejectedOtherReason"/>
 	/// to indicate any reasons for rejecting an update. Messages attached to a
 	/// command are much more likely to be returned to the client.</para>
 	/// </remarks>
@@ -964,7 +964,7 @@ public class ReceivePack {
 	/// <exception cref="ServiceMayNotContinueException">the hook denied advertisement.</exception>
 	public virtual void SendAdvertisedRefs(RefAdvertiser adv) {
 		if (advertiseError != null) {
-			adv.WriteOne(Strings.Chars(GitProtocolConstants.PACKET_ERR + advertiseError));
+			adv.WriteOne(Strings.Chars(GitProtocolConstants.PacketErr + advertiseError));
 			return;
 		}
 		try {
@@ -972,35 +972,35 @@ public class ReceivePack {
 		}
 		catch (ServiceMayNotContinueException fail) {
 			if (fail.Message != null) {
-				adv.WriteOne(Strings.Chars(GitProtocolConstants.PACKET_ERR + fail.Message));
+				adv.WriteOne(Strings.Chars(GitProtocolConstants.PacketErr + fail.Message));
 				fail.SetOutput();
 			}
 			throw fail;
 		}
 		adv.Init(db);
-		adv.AdvertiseCapability(GitProtocolConstants.CAPABILITY_SIDE_BAND_64K);
-		adv.AdvertiseCapability(GitProtocolConstants.CAPABILITY_DELETE_REFS);
-		adv.AdvertiseCapability(GitProtocolConstants.CAPABILITY_REPORT_STATUS);
+		adv.AdvertiseCapability(GitProtocolConstants.CapabilitySideBand64k);
+		adv.AdvertiseCapability(GitProtocolConstants.CapabilityDeleteRefs);
+		adv.AdvertiseCapability(GitProtocolConstants.CapabilityReportStatus);
 		if (allowReceiveClientSID) {
-			adv.AdvertiseCapability(GitProtocolConstants.OPTION_SESSION_ID);
+			adv.AdvertiseCapability(GitProtocolConstants.OptionSessionId);
 		}
 		if (allowQuiet) {
-			adv.AdvertiseCapability(GitProtocolConstants.CAPABILITY_QUIET);
+			adv.AdvertiseCapability(GitProtocolConstants.CapabilityQuiet);
 		}
 		string nonce = PushCertificateParser.AdvertiseNonce;
 		if (nonce != null) {
 			adv.AdvertiseCapability(nonce);
 		}
 		if (db.RefDatabase.PerformsAtomicTransactions()) {
-			adv.AdvertiseCapability(GitProtocolConstants.CAPABILITY_ATOMIC);
+			adv.AdvertiseCapability(GitProtocolConstants.CapabilityAtomic);
 		}
 		if (allowOfsDelta) {
-			adv.AdvertiseCapability(GitProtocolConstants.CAPABILITY_OFS_DELTA);
+			adv.AdvertiseCapability(GitProtocolConstants.CapabilityOfsDelta);
 		}
 		if (allowPushOptions) {
-			adv.AdvertiseCapability(GitProtocolConstants.CAPABILITY_PUSH_OPTIONS);
+			adv.AdvertiseCapability(GitProtocolConstants.CapabilityPushOptions);
 		}
-		adv.AdvertiseCapability(GitProtocolConstants.OPTION_AGENT, UserAgent.Get());
+		adv.AdvertiseCapability(GitProtocolConstants.OptionAgent, UserAgent.Get());
 		adv.Send(GetAdvertisedOrDefaultRefs().Values());
 		foreach (ObjectId obj in advertisedHaves) {
 			adv.AdvertiseHave(obj);
@@ -1053,9 +1053,9 @@ public class ReceivePack {
 				if (PacketLineIn.IsEnd(line)) {
 					break;
 				}
-				int len = GitProtocolConstants.PACKET_SHALLOW.Length + 40;
-				if (line.Length >= len && line.StartsWithOrdinal(GitProtocolConstants.PACKET_SHALLOW)) {
-					ParseShallow(line.SubstringTo(GitProtocolConstants.PACKET_SHALLOW.Length, len));
+				int len = GitProtocolConstants.PacketShallow.Length + 40;
+				if (line.Length >= len && line.StartsWithOrdinal(GitProtocolConstants.PacketShallow)) {
+					ParseShallow(line.SubstringTo(GitProtocolConstants.PacketShallow.Length, len));
 					continue;
 				}
 				if (firstPkt) {
@@ -1064,18 +1064,18 @@ public class ReceivePack {
 					enabledCapabilities = firstLine.Capabilities;
 					line = firstLine.Line;
 					EnableCapabilities();
-					if (line.Equals(GitProtocolConstants.OPTION_PUSH_CERT)) {
+					if (line.Equals(GitProtocolConstants.OptionPushCert)) {
 						certParser.ReceiveHeader(pck, !IsBiDirectionalPipe);
 						continue;
 					}
 				}
-				if (line.Equals(global::NGit.Transport.PushCertificateParser.BEGIN_SIGNATURE)) {
+				if (line.Equals(global::NGit.Transport.PushCertificateParser.BeginSignature)) {
 					certParser.ReceiveSignature(pck);
 					continue;
 				}
 				ReceiveCommand cmd = ParseCommand(line);
-				if (cmd.RefName.Equals(Constants.HEAD)) {
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_CURRENT_BRANCH);
+				if (cmd.RefName.Equals(Constants.Head)) {
+					cmd.SetResult(ReceiveCommand.Result.RejectedCurrentBranch);
 				}
 				else {
 					cmd.SetRef(refs.Get(cmd.RefName));
@@ -1143,7 +1143,7 @@ public class ReceivePack {
 		if (!Objects.Equals(certPushOptions, postOptions)) {
 			// Mark all commands as rejected like in C Git.
 			foreach (ReceiveCommand cmd in commands) {
-				cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().pushCertificateInconsistentPushOptions);
+				cmd.SetResult(ReceiveCommand.Result.RejectedOtherReason, JGitText.Get().pushCertificateInconsistentPushOptions);
 			}
 		}
 	}
@@ -1165,16 +1165,16 @@ public class ReceivePack {
 
 	/// <summary>Enable capabilities based on a previously read capabilities line.</summary>
 	private void EnableCapabilities() {
-		reportStatus = IsCapabilityEnabled(GitProtocolConstants.CAPABILITY_REPORT_STATUS);
-		usePushOptions = IsCapabilityEnabled(GitProtocolConstants.CAPABILITY_PUSH_OPTIONS);
-		sideBand = IsCapabilityEnabled(GitProtocolConstants.CAPABILITY_SIDE_BAND_64K);
-		quiet = allowQuiet && IsCapabilityEnabled(GitProtocolConstants.CAPABILITY_QUIET);
-		clientSID = enabledCapabilities.Get(GitProtocolConstants.OPTION_SESSION_ID);
+		reportStatus = IsCapabilityEnabled(GitProtocolConstants.CapabilityReportStatus);
+		usePushOptions = IsCapabilityEnabled(GitProtocolConstants.CapabilityPushOptions);
+		sideBand = IsCapabilityEnabled(GitProtocolConstants.CapabilitySideBand64k);
+		quiet = allowQuiet && IsCapabilityEnabled(GitProtocolConstants.CapabilityQuiet);
+		clientSID = enabledCapabilities.Get(GitProtocolConstants.OptionSessionId);
 		if (sideBand) {
 			OutputStream @out = rawOut;
-			rawOut = new SideBandOutputStream(SideBandOutputStream.CH_DATA, SideBandOutputStream.MAX_BUF, @out);
-			msgOut = new SideBandOutputStream(SideBandOutputStream.CH_PROGRESS, SideBandOutputStream.MAX_BUF, @out);
-			errOut = new SideBandOutputStream(SideBandOutputStream.CH_ERROR, SideBandOutputStream.MAX_BUF, @out);
+			rawOut = new SideBandOutputStream(SideBandOutputStream.ChData, SideBandOutputStream.MaxBuf, @out);
+			msgOut = new SideBandOutputStream(SideBandOutputStream.ChProgress, SideBandOutputStream.MaxBuf, @out);
+			errOut = new SideBandOutputStream(SideBandOutputStream.ChError, SideBandOutputStream.MaxBuf, @out);
 			pckOut = new PacketLineOut(rawOut);
 			pckOut.SetFlushOnEnd(false);
 		}
@@ -1197,7 +1197,7 @@ public class ReceivePack {
 	/// <returns><c>true</c> if a pack is expected based on the list of commands.</returns>
 	private bool NeedPack() {
 		foreach (ReceiveCommand cmd in commands) {
-			if (cmd.GetType() != ReceiveCommand.Type.DELETE) {
+			if (cmd.GetType() != ReceiveCommand.Type.Delete) {
 				return true;
 			}
 		}
@@ -1214,8 +1214,8 @@ public class ReceivePack {
 		if (timeoutIn != null) {
 			timeoutIn.Timeout = 10 * timeout * 1000;
 		}
-		ProgressMonitor receiving = NullProgressMonitor.INSTANCE;
-		ProgressMonitor resolving = NullProgressMonitor.INSTANCE;
+		ProgressMonitor receiving = NullProgressMonitor.Instance;
+		ProgressMonitor resolving = NullProgressMonitor.Instance;
 		if (sideBand && !quiet) {
 			resolving = new SideBandProgressMonitor(msgOut);
 		}
@@ -1277,13 +1277,13 @@ public class ReceivePack {
 		}
 		foreach (GitmoduleEntry entry in objectChecker.Gitsubmodules) {
 			AnyObjectId blobId = entry.BlobId;
-			ObjectLoader blob = odb.Open(blobId, Constants.OBJ_BLOB);
+			ObjectLoader blob = odb.Open(blobId, Constants.ObjBlob);
 			SubmoduleValidator.AssertValidGitModulesFile(Strings.New(blob.Bytes, StandardCharsets.UTF_8));
 		}
 	}
 
 	private void CheckConnectivity() {
-		ProgressMonitor checking = NullProgressMonitor.INSTANCE;
+		ProgressMonitor checking = NullProgressMonitor.Instance;
 		if (sideBand && !quiet) {
 			SideBandProgressMonitor m = new SideBandProgressMonitor(msgOut);
 			m.SetDelayStart(750, TimeUnit.MILLISECONDS);
@@ -1306,48 +1306,48 @@ public class ReceivePack {
 	private void ValidateCommands() {
 		foreach (ReceiveCommand cmd in commands) {
 			Ref @ref = cmd.Ref;
-			if (cmd.GetResult() != ReceiveCommand.Result.NOT_ATTEMPTED) {
+			if (cmd.GetResult() != ReceiveCommand.Result.NotAttempted) {
 				continue;
 			}
-			if (cmd.GetType() == ReceiveCommand.Type.DELETE) {
+			if (cmd.GetType() == ReceiveCommand.Type.Delete) {
 				if (!AllowDeletes) {
 					// Deletes are not supported on this repository.
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_NODELETE);
+					cmd.SetResult(ReceiveCommand.Result.RejectedNodelete);
 					continue;
 				}
-				if (!AllowBranchDeletes && @ref.Name.StartsWithOrdinal(Constants.R_HEADS)) {
+				if (!AllowBranchDeletes && @ref.Name.StartsWithOrdinal(Constants.RHeads)) {
 					// Branches cannot be deleted, but other refs can.
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_NODELETE);
+					cmd.SetResult(ReceiveCommand.Result.RejectedNodelete);
 					continue;
 				}
 			}
-			if (cmd.GetType() == ReceiveCommand.Type.CREATE) {
+			if (cmd.GetType() == ReceiveCommand.Type.Create) {
 				if (!AllowCreates) {
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_NOCREATE);
+					cmd.SetResult(ReceiveCommand.Result.RejectedNocreate);
 					continue;
 				}
 				if (@ref != null && !AllowNonFastForwards) {
 					// Creation over an existing ref is certainly not going
 					// to be a fast-forward update. We can reject it early.
 					//
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_NONFASTFORWARD);
+					cmd.SetResult(ReceiveCommand.Result.RejectedNonfastforward);
 					continue;
 				}
-				if (cmd.RefName.StartsWithOrdinal(Constants.R_REFS) && !global::NGit.Repository.IsValidRefName(cmd.RefName.Substring(Constants.R_REFS.Length))) {
+				if (cmd.RefName.StartsWithOrdinal(Constants.RRefs) && !global::NGit.Repository.IsValidRefName(cmd.RefName.Substring(Constants.RRefs.Length))) {
 					// Reject the creation of one level references such as
 					// refs/master to match cgit implementation.
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().funnyRefname);
+					cmd.SetResult(ReceiveCommand.Result.RejectedOtherReason, JGitText.Get().funnyRefname);
 					continue;
 				}
 				if (@ref != null) {
 					// A well behaved client shouldn't have sent us a
 					// create command for a ref we advertised to it.
 					//
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().refAlreadyExists);
+					cmd.SetResult(ReceiveCommand.Result.RejectedOtherReason, JGitText.Get().refAlreadyExists);
 					continue;
 				}
 			}
-			if (cmd.GetType() == ReceiveCommand.Type.DELETE && @ref != null) {
+			if (cmd.GetType() == ReceiveCommand.Type.Delete && @ref != null) {
 				ObjectId id = @ref.ObjectId;
 				if (id == null) {
 					id = ObjectId.ZeroId();
@@ -1357,28 +1357,28 @@ public class ReceivePack {
 					// advertised value, *OR* with the old id being 0{40}. Any
 					// other requested old id is invalid.
 					//
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().invalidOldIdSent);
+					cmd.SetResult(ReceiveCommand.Result.RejectedOtherReason, JGitText.Get().invalidOldIdSent);
 					continue;
 				}
 			}
-			if (cmd.GetType() == ReceiveCommand.Type.UPDATE) {
+			if (cmd.GetType() == ReceiveCommand.Type.Update) {
 				if (@ref == null) {
 					// The ref must have been advertised in order to be updated.
 					//
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().noSuchRef);
+					cmd.SetResult(ReceiveCommand.Result.RejectedOtherReason, JGitText.Get().noSuchRef);
 					continue;
 				}
 				ObjectId id = @ref.ObjectId;
 				if (id == null) {
 					// We cannot update unborn branch
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().cannotUpdateUnbornBranch);
+					cmd.SetResult(ReceiveCommand.Result.RejectedOtherReason, JGitText.Get().cannotUpdateUnbornBranch);
 					continue;
 				}
 				if (!id.Equals(cmd.OldId)) {
 					// A properly functioning client will send the same
 					// object id we advertised.
 					//
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().invalidOldIdSent);
+					cmd.SetResult(ReceiveCommand.Result.RejectedOtherReason, JGitText.Get().invalidOldIdSent);
 					continue;
 				}
 				// Is this possibly a non-fast-forward style update?
@@ -1405,7 +1405,7 @@ public class ReceivePack {
 							cmd.SetTypeFastForwardUpdate();
 						}
 						else {
-							cmd.SetType(ReceiveCommand.Type.UPDATE_NONFASTFORWARD);
+							cmd.SetType(ReceiveCommand.Type.UpdateNonfastforward);
 						}
 					}
 					catch (System.IO.IOException e) {
@@ -1413,18 +1413,18 @@ public class ReceivePack {
 					}
 				}
 				else {
-					cmd.SetType(ReceiveCommand.Type.UPDATE_NONFASTFORWARD);
+					cmd.SetType(ReceiveCommand.Type.UpdateNonfastforward);
 				}
-				if (cmd.GetType() == ReceiveCommand.Type.UPDATE_NONFASTFORWARD && !AllowNonFastForwards) {
-					cmd.SetResult(ReceiveCommand.Result.REJECTED_NONFASTFORWARD);
+				if (cmd.GetType() == ReceiveCommand.Type.UpdateNonfastforward && !AllowNonFastForwards) {
+					cmd.SetResult(ReceiveCommand.Result.RejectedNonfastforward);
 					continue;
 				}
 			}
-			if (!cmd.RefName.StartsWithOrdinal(Constants.R_REFS)) {
-				cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().funnyRefname);
+			if (!cmd.RefName.StartsWithOrdinal(Constants.RRefs)) {
+				cmd.SetResult(ReceiveCommand.Result.RejectedOtherReason, JGitText.Get().funnyRefname);
 			}
-			if (!global::NGit.Repository.IsValidRefName(cmd.RefName) && !(cmd.GetType() == ReceiveCommand.Type.DELETE && global::NGit.Repository.IsValidRefName(cmd.RefName.Substring(Constants.R_REFS.Length)))) {
-				cmd.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().funnyRefname);
+			if (!global::NGit.Repository.IsValidRefName(cmd.RefName) && !(cmd.GetType() == ReceiveCommand.Type.Delete && global::NGit.Repository.IsValidRefName(cmd.RefName.Substring(Constants.RRefs.Length)))) {
+				cmd.SetResult(ReceiveCommand.Result.RejectedOtherReason, JGitText.Get().funnyRefname);
 			}
 		}
 	}
@@ -1433,7 +1433,7 @@ public class ReceivePack {
 	/// <returns>if any commands have been rejected so far.</returns>
 	private bool AnyRejects() {
 		foreach (ReceiveCommand cmd in commands) {
-			if (cmd.GetResult() != ReceiveCommand.Result.NOT_ATTEMPTED && cmd.GetResult() != ReceiveCommand.Result.OK) {
+			if (cmd.GetResult() != ReceiveCommand.Result.NotAttempted && cmd.GetResult() != ReceiveCommand.Result.Ok) {
 				return true;
 			}
 		}
@@ -1457,11 +1457,11 @@ public class ReceivePack {
 
 	/// <summary>Execute commands to update references.</summary>
 	protected internal virtual void ExecuteCommands() {
-		List<ReceiveCommand> toApply = FilterCommands(ReceiveCommand.Result.NOT_ATTEMPTED);
+		List<ReceiveCommand> toApply = FilterCommands(ReceiveCommand.Result.NotAttempted);
 		if (toApply.IsEmpty()) {
 			return;
 		}
-		ProgressMonitor updating = NullProgressMonitor.INSTANCE;
+		ProgressMonitor updating = NullProgressMonitor.Instance;
 		if (sideBand) {
 			SideBandProgressMonitor pm = new SideBandProgressMonitor(msgOut);
 			pm.SetDelayStart(250, TimeUnit.MILLISECONDS);
@@ -1522,7 +1522,7 @@ public class ReceivePack {
 				//$NON-NLS-1$
 			}
 			foreach (ReceiveCommand cmd in commands) {
-				if (cmd.GetResult() == ReceiveCommand.Result.OK) {
+				if (cmd.GetResult() == ReceiveCommand.Result.Ok) {
 					if (reportStatus) {
 						@out.SendString("ok " + cmd.RefName);
 						//$NON-NLS-1$
@@ -1538,11 +1538,11 @@ public class ReceivePack {
 					r.Append(" ! [rejected] ").Append(cmd.RefName).Append(" (");
 					//$NON-NLS-1$
 				}
-				if (cmd.GetResult() == ReceiveCommand.Result.REJECTED_MISSING_OBJECT) {
+				if (cmd.GetResult() == ReceiveCommand.Result.RejectedMissingObject) {
 					if (cmd.Message == null) {
 						r.Append("missing object(s)");
 					}
-					else if (cmd.Message.Length == Constants.OBJECT_ID_STRING_LENGTH) {
+					else if (cmd.Message.Length == Constants.ObjectIdStringLength) {
 						// TODO: Using get/setMessage to store an OID is a
 						// misuse. The caller should set a full error message.
 						r.Append("object ");
@@ -1708,7 +1708,7 @@ public class ReceivePack {
 			return preReceive;
 		}
 		set {
-			preReceive = value != null ? value : global::NGit.Transport.PreReceiveHook.NULL;
+			preReceive = value != null ? value : global::NGit.Transport.PreReceiveHook.Null;
 		}
 	}
 
@@ -1719,7 +1719,7 @@ public class ReceivePack {
 			return postReceive;
 		}
 		set {
-			postReceive = value != null ? value : global::NGit.Transport.PostReceiveHook.NULL;
+			postReceive = value != null ? value : global::NGit.Transport.PostReceiveHook.Null;
 		}
 	}
 
@@ -1862,13 +1862,13 @@ public class ReceivePack {
 				Instant startProcessing = Instant.Now();
 				long timePreReceiveHooks = 0;
 				try {
-					IsAtomic = IsCapabilityEnabled(GitProtocolConstants.CAPABILITY_ATOMIC);
+					IsAtomic = IsCapabilityEnabled(GitProtocolConstants.CapabilityAtomic);
 					ValidateCommands();
 					if (atomic && AnyRejects()) {
 						FailPendingCommands();
 					}
 					Instant startPreReceive = Instant.Now();
-					preReceive.OnPreReceive(this, FilterCommands(ReceiveCommand.Result.NOT_ATTEMPTED));
+					preReceive.OnPreReceive(this, FilterCommands(ReceiveCommand.Result.NotAttempted));
 					timePreReceiveHooks = Duration.Between(startPreReceive, Instant.Now()).ToMillis();
 					if (atomic && AnyRejects()) {
 						FailPendingCommands();
@@ -1889,10 +1889,10 @@ public class ReceivePack {
 
 	private void AutoGc() {
 		global::NGit.Repository repo = Repository;
-		if (!repo.GetConfig().GetBoolean(ConfigConstants.CONFIG_RECEIVE_SECTION, ConfigConstants.CONFIG_KEY_AUTOGC, true)) {
+		if (!repo.GetConfig().GetBoolean(ConfigConstants.ConfigReceiveSection, ConfigConstants.ConfigKeyAutogc, true)) {
 			return;
 		}
-		repo.AutoGC(NullProgressMonitor.INSTANCE);
+		repo.AutoGC(NullProgressMonitor.Instance);
 	}
 
 	internal static ReceiveCommand ParseCommand(string line) {
@@ -1919,7 +1919,7 @@ public class ReceivePack {
 
 	internal class PostReceiveExecutor : AutoCloseable {
 		public virtual void Close() {
-			outer_.postReceive.OnPostReceive(this.outer_, outer_.FilterCommands(ReceiveCommand.Result.OK));
+			outer_.postReceive.OnPostReceive(this.outer_, outer_.FilterCommands(ReceiveCommand.Result.Ok));
 		}
 
 		public PostReceiveExecutor(ReceivePack outer_) {

@@ -20,10 +20,10 @@ using ObjectId = NGit.ObjectId;
 /// Example: "pack-0123456789012345678901234567890123456789.idx"
 /// </summary>
 public class PackFile : File {
-	private const string PREFIX = "pack-";
+	[Sharpen.JavaName("PREFIX")] private const string Prefix = "pack-";
 
 	//$NON-NLS-1$
-	private const string TMP_GC_PREFIX = ".tmp-";
+	[Sharpen.JavaName("TMP_GC_PREFIX")] private const string TmpGcPrefix = ".tmp-";
 
 	//$NON-NLS-1$
 	private readonly string @base;
@@ -38,7 +38,7 @@ public class PackFile : File {
 	private readonly global::NGit.Internal.Storage.Pack.PackExt packExt;
 
 	private static string CreateName(string id, global::NGit.Internal.Storage.Pack.PackExt extension) {
-		return PREFIX + id + '.' + extension.Extension;
+		return Prefix + id + '.' + extension.Extension;
 	}
 
 	/// <summary>Create a PackFile for a pack or related file.</summary>
@@ -78,7 +78,7 @@ public class PackFile : File {
 			string old = tail.SubstringTo(0, tail.Length - Extension.Length);
 			hasOldPrefix = old.Equals(GetExtPrefix(true));
 		}
-		id = @base.StartsWithOrdinal(PREFIX) ? @base.Substring(PREFIX.Length) : @base;
+		id = @base.StartsWithOrdinal(Prefix) ? @base.Substring(Prefix.Length) : @base;
 	}
 
 	/// <summary>Getter for the field <c>id</c>.</summary>
@@ -91,7 +91,7 @@ public class PackFile : File {
 
 	/// <summary>Whether the file is a temporary GC file</summary>
 	/// <value>whether the file is a temporary GC file</value>
-	public virtual bool IsTmpGCFile => id.StartsWithOrdinal(TMP_GC_PREFIX);
+	public virtual bool IsTmpGCFile => id.StartsWithOrdinal(TmpGcPrefix);
 
 	/// <summary>Create a new similar PackFile with the given extension instead.</summary>
 	/// <param name="ext">PackExt the extension to use.</param>

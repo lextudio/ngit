@@ -49,7 +49,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 	}
 
 	/// <summary>Has no work tree and cannot be used for normal editing.</summary>
-	public static readonly RepositoryState BARE = (RepositoryState)new RepositoryState_1().Init("BARE", 0);
+	[Sharpen.JavaName("BARE")] public static readonly RepositoryState Bare = (RepositoryState)new RepositoryState_1().Init("BARE", 0);
 
 	internal sealed class RepositoryState_2 : RepositoryState {
 		internal RepositoryState_2() {
@@ -77,7 +77,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 	}
 
 	/// <summary>A safe state for working normally</summary>
-	public static readonly RepositoryState SAFE = (RepositoryState)new RepositoryState_2().Init("SAFE", 1);
+	[Sharpen.JavaName("SAFE")] public static readonly RepositoryState Safe = (RepositoryState)new RepositoryState_2().Init("SAFE", 1);
 
 	internal sealed class RepositoryState_3 : RepositoryState {
 		internal RepositoryState_3() {
@@ -105,7 +105,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 	}
 
 	/// <summary>An unfinished merge. Must resolve or reset before continuing normally</summary>
-	public static readonly RepositoryState MERGING = (RepositoryState)new RepositoryState_3().Init("MERGING", 2);
+	[Sharpen.JavaName("MERGING")] public static readonly RepositoryState Merging = (RepositoryState)new RepositoryState_3().Init("MERGING", 2);
 
 	internal sealed class RepositoryState_4 : RepositoryState {
 		internal RepositoryState_4() {
@@ -136,7 +136,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 	/// An merge where all conflicts have been resolved. The index does not
 	/// contain any unmerged paths.
 	/// </summary>
-	public static readonly RepositoryState MERGING_RESOLVED = (RepositoryState)new RepositoryState_4().Init("MERGING_RESOLVED", 3);
+	[Sharpen.JavaName("MERGING_RESOLVED")] public static readonly RepositoryState MergingResolved = (RepositoryState)new RepositoryState_4().Init("MERGING_RESOLVED", 3);
 
 	internal sealed class RepositoryState_5 : RepositoryState {
 		internal RepositoryState_5() {
@@ -164,7 +164,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 	}
 
 	/// <summary>An unfinished cherry-pick. Must resolve or reset before continuing normally</summary>
-	public static readonly RepositoryState CHERRY_PICKING = (RepositoryState)new RepositoryState_5().Init("CHERRY_PICKING", 4);
+	[Sharpen.JavaName("CHERRY_PICKING")] public static readonly RepositoryState CherryPicking = (RepositoryState)new RepositoryState_5().Init("CHERRY_PICKING", 4);
 
 	internal sealed class RepositoryState_6 : RepositoryState {
 		internal RepositoryState_6() {
@@ -195,7 +195,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 	/// A cherry-pick where all conflicts have been resolved. The index does not
 	/// contain any unmerged paths.
 	/// </summary>
-	public static readonly RepositoryState CHERRY_PICKING_RESOLVED = (RepositoryState)new RepositoryState_6().Init("CHERRY_PICKING_RESOLVED", 5);
+	[Sharpen.JavaName("CHERRY_PICKING_RESOLVED")] public static readonly RepositoryState CherryPickingResolved = (RepositoryState)new RepositoryState_6().Init("CHERRY_PICKING_RESOLVED", 5);
 
 	internal sealed class RepositoryState_7 : RepositoryState {
 		internal RepositoryState_7() {
@@ -223,7 +223,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 	}
 
 	/// <summary>An unfinished revert. Must resolve or reset before continuing normally</summary>
-	public static readonly RepositoryState REVERTING = (RepositoryState)new RepositoryState_7().Init("REVERTING", 6);
+	[Sharpen.JavaName("REVERTING")] public static readonly RepositoryState Reverting = (RepositoryState)new RepositoryState_7().Init("REVERTING", 6);
 
 	internal sealed class RepositoryState_8 : RepositoryState {
 		internal RepositoryState_8() {
@@ -254,7 +254,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 	/// A revert where all conflicts have been resolved. The index does not
 	/// contain any unmerged paths.
 	/// </summary>
-	public static readonly RepositoryState REVERTING_RESOLVED = (RepositoryState)new RepositoryState_8().Init("REVERTING_RESOLVED", 7);
+	[Sharpen.JavaName("REVERTING_RESOLVED")] public static readonly RepositoryState RevertingResolved = (RepositoryState)new RepositoryState_8().Init("REVERTING_RESOLVED", 7);
 
 	internal sealed class RepositoryState_9 : RepositoryState {
 		internal RepositoryState_9() {
@@ -282,7 +282,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 	}
 
 	/// <summary>An unfinished rebase or am. Must resolve, skip or abort before normal work can take place</summary>
-	public static readonly RepositoryState REBASING = (RepositoryState)new RepositoryState_9().Init("REBASING", 8);
+	[Sharpen.JavaName("REBASING")] public static readonly RepositoryState Rebasing = (RepositoryState)new RepositoryState_9().Init("REBASING", 8);
 
 	internal sealed class RepositoryState_10 : RepositoryState {
 		internal RepositoryState_10() {
@@ -310,7 +310,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 	}
 
 	/// <summary>An unfinished rebase. Must resolve, skip or abort before normal work can take place</summary>
-	public static readonly RepositoryState REBASING_REBASING = (RepositoryState)new RepositoryState_10().Init("REBASING_REBASING", 9);
+	[Sharpen.JavaName("REBASING_REBASING")] public static readonly RepositoryState RebasingRebasing = (RepositoryState)new RepositoryState_10().Init("REBASING_REBASING", 9);
 
 	internal sealed class RepositoryState_11 : RepositoryState {
 		internal RepositoryState_11() {
@@ -338,7 +338,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 	}
 
 	/// <summary>An unfinished apply. Must resolve, skip or abort before normal work can take place</summary>
-	public static readonly RepositoryState APPLY = (RepositoryState)new RepositoryState_11().Init("APPLY", 10);
+	[Sharpen.JavaName("APPLY")] public static readonly RepositoryState Apply = (RepositoryState)new RepositoryState_11().Init("APPLY", 10);
 
 	internal sealed class RepositoryState_12 : RepositoryState {
 		internal RepositoryState_12() {
@@ -368,7 +368,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 	/// <summary>
 	/// An unfinished rebase with merge. Must resolve, skip or abort before normal work can take place
 	/// </summary>
-	public static readonly RepositoryState REBASING_MERGE = (RepositoryState)new RepositoryState_12().Init("REBASING_MERGE", 11);
+	[Sharpen.JavaName("REBASING_MERGE")] public static readonly RepositoryState RebasingMerge = (RepositoryState)new RepositoryState_12().Init("REBASING_MERGE", 11);
 
 	internal sealed class RepositoryState_13 : RepositoryState {
 		internal RepositoryState_13() {
@@ -398,7 +398,7 @@ public abstract class RepositoryState : Sharpen.Enum {
 	/// <summary>
 	/// An unfinished interactive rebase. Must resolve, skip or abort before normal work can take place
 	/// </summary>
-	public static readonly RepositoryState REBASING_INTERACTIVE = (RepositoryState)new RepositoryState_13().Init("REBASING_INTERACTIVE", 12);
+	[Sharpen.JavaName("REBASING_INTERACTIVE")] public static readonly RepositoryState RebasingInteractive = (RepositoryState)new RepositoryState_13().Init("REBASING_INTERACTIVE", 12);
 
 	internal sealed class RepositoryState_14 : RepositoryState {
 		internal RepositoryState_14() {
@@ -429,9 +429,9 @@ public abstract class RepositoryState : Sharpen.Enum {
 	}
 
 	/// <summary>Bisecting being done. Normal work may continue but is discouraged</summary>
-	public static readonly RepositoryState BISECTING = (RepositoryState)new RepositoryState_14().Init("BISECTING", 13);
+	[Sharpen.JavaName("BISECTING")] public static readonly RepositoryState Bisecting = (RepositoryState)new RepositoryState_14().Init("BISECTING", 13);
 
-	private static readonly RepositoryState[] values_ = { BARE, SAFE, MERGING, MERGING_RESOLVED, CHERRY_PICKING, CHERRY_PICKING_RESOLVED, REVERTING, REVERTING_RESOLVED, REBASING, REBASING_REBASING, APPLY, REBASING_MERGE, REBASING_INTERACTIVE, BISECTING };
+	private static readonly RepositoryState[] values_ = { Bare, Safe, Merging, MergingResolved, CherryPicking, CherryPickingResolved, Reverting, RevertingResolved, Rebasing, RebasingRebasing, Apply, RebasingMerge, RebasingInteractive, Bisecting };
 
 	public static RepositoryState[] Values() {
 		return (RepositoryState[])values_.Clone();

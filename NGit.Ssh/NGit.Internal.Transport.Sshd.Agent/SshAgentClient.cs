@@ -33,10 +33,10 @@ using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 /// </summary>
 /// <seealso href="https://tools.ietf.org/html/draft-miller-ssh-agent-04"/>
 public class SshAgentClient : SshAgent {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshAgentClient));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(SshAgentClient));
 
 	// OpenSSH limit
-	private const int MAX_NUMBER_OF_KEYS = 2048;
+	[Sharpen.JavaName("MAX_NUMBER_OF_KEYS")] private const int MaxNumberOfKeys = 2048;
 
 	private readonly AtomicBoolean closed = new AtomicBoolean();
 
@@ -55,7 +55,7 @@ public class SshAgentClient : SshAgent {
 	private bool Open(bool debugging) {
 		if (closed.Get()) {
 			if (debugging) {
-				LOG.Debug("SSH agent connection already closed");
+				Log.Debug("SSH agent connection already closed");
 				//$NON-NLS-1$
 			}
 			return false;
@@ -64,14 +64,14 @@ public class SshAgentClient : SshAgent {
 		try {
 			connected = connector != null && connector.Connect();
 			if (!connected && debugging) {
-				LOG.Debug("No SSH agent");
+				Log.Debug("No SSH agent");
 				//$NON-NLS-1$
 			}
 		}
 		catch (System.IO.IOException e) {
 			// Agent not running?
 			if (debugging) {
-				LOG.Debug("No SSH agent", e);
+				Log.Debug("No SSH agent", e);
 				//$NON-NLS-1$
 			}
 			throw e;
@@ -86,42 +86,42 @@ public class SshAgentClient : SshAgent {
 	}
 
 	public virtual Iterable<Map.Entry<PublicKey, string>> GetIdentities() {
-		bool debugging = LOG.IsDebugEnabled();
+		bool debugging = Log.IsDebugEnabled();
 		if (!Open(debugging)) {
 			return Collections.EmptyList<Map.Entry<PublicKey, string>>();
 		}
 		if (debugging) {
-			LOG.Debug("Requesting identities from SSH agent");
+			Log.Debug("Requesting identities from SSH agent");
 			//$NON-NLS-1$
 		}
 		try {
-			Buffer reply = Rpc(SshAgentConstants.SSH2_AGENTC_REQUEST_IDENTITIES);
+			Buffer reply = Rpc(SshAgentConstants.Ssh2AgentcRequestIdentities);
 			byte cmd = reply.GetByte();
-			if (cmd != SshAgentConstants.SSH2_AGENT_IDENTITIES_ANSWER) {
+			if (cmd != SshAgentConstants.Ssh2AgentIdentitiesAnswer) {
 				throw new SshException(MessageFormat.Format(SshdText.Get().sshAgentReplyUnexpected, SshAgentConstants.GetCommandMessageName((sbyte)cmd)));
 			}
 			int numberOfKeys = reply.GetInt();
-			if (numberOfKeys < 0 || numberOfKeys > MAX_NUMBER_OF_KEYS) {
+			if (numberOfKeys < 0 || numberOfKeys > MaxNumberOfKeys) {
 				throw new SshException(MessageFormat.Format(SshdText.Get().sshAgentWrongNumberOfKeys, Integer.ToString(numberOfKeys)));
 			}
 			if (numberOfKeys == 0) {
 				if (debugging) {
-					LOG.Debug("SSH agent has no keys");
+					Log.Debug("SSH agent has no keys");
 					//$NON-NLS-1$
 				}
 				return Collections.EmptyList<Map.Entry<PublicKey, string>>();
 			}
 			if (debugging) {
-				LOG.Debug("Got {} key(s) from the SSH agent", Integer.ToString(numberOfKeys));
+				Log.Debug("Got {} key(s) from the SSH agent", Integer.ToString(numberOfKeys));
 			}
-			bool tracing = LOG.IsTraceEnabled();
+			bool tracing = Log.IsTraceEnabled();
 			List<Map.Entry<PublicKey, string>> keys = new ArrayList<Map.Entry<PublicKey, string>>(numberOfKeys);
 			for (int i = 0; i < numberOfKeys; i++) {
 				PublicKey key = ReadKey(reply);
 				string comment = reply.GetString();
 				if (key != null) {
 					if (tracing) {
-						LOG.Trace("Got SSH agent {} key: {} {}", KeyUtils.GetKeyType(key), KeyUtils.GetFingerPrint(key), comment);
+						Log.Trace("Got SSH agent {} key: {} {}", KeyUtils.GetKeyType(key), KeyUtils.GetFingerPrint(key), comment);
 					}
 					keys.Add(new AbstractMap.SimpleImmutableEntry<PublicKey, string>(key, comment));
 				}
@@ -134,7 +134,7 @@ public class SshAgentClient : SshAgent {
 	}
 
 	public virtual Map.Entry<string, byte[]> Sign(SessionContext session, PublicKey key, string algorithm, byte[] data) {
-		bool debugging = LOG.IsDebugEnabled();
+		bool debugging = Log.IsDebugEnabled();
 		string keyType = KeyUtils.GetKeyType(key);
 		string signatureAlgorithm;
 		if (algorithm != null) {
@@ -151,12 +151,12 @@ public class SshAgentClient : SshAgent {
 		}
 		int flags = 0;
 		switch (signatureAlgorithm) {
-		case KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS:
-		case KeyUtils.RSA_SHA512_CERT_TYPE_ALIAS:
+		case KeyUtils.RsaSha512KeyTypeAlias:
+		case KeyUtils.RsaSha512CertTypeAlias:
 			flags = 4;
 			break;
-		case KeyUtils.RSA_SHA256_KEY_TYPE_ALIAS:
-		case KeyUtils.RSA_SHA256_CERT_TYPE_ALIAS:
+		case KeyUtils.RsaSha256KeyTypeAlias:
+		case KeyUtils.RsaSha256CertTypeAlias:
 			flags = 2;
 			break;
 		default:
@@ -164,27 +164,27 @@ public class SshAgentClient : SshAgent {
 		}
 		ByteArrayBuffer msg = new ByteArrayBuffer();
 		msg.PutInt(0);
-		msg.PutByte(SshAgentConstants.SSH2_AGENTC_SIGN_REQUEST);
+		msg.PutByte(SshAgentConstants.Ssh2AgentcSignRequest);
 		msg.PutPublicKey(key);
 		msg.PutBytes(data);
 		msg.PutInt(flags);
 		if (debugging) {
-			LOG.Debug("sign({}): signing request to SSH agent for {} key, {} signature; flags={}", session, keyType, signatureAlgorithm, Integer.ToString(flags));
+			Log.Debug("sign({}): signing request to SSH agent for {} key, {} signature; flags={}", session, keyType, signatureAlgorithm, Integer.ToString(flags));
 		}
-		Buffer reply = Rpc(SshAgentConstants.SSH2_AGENTC_SIGN_REQUEST, msg.CompactData);
+		Buffer reply = Rpc(SshAgentConstants.Ssh2AgentcSignRequest, msg.CompactData);
 		byte cmd = reply.GetByte();
-		if (cmd != SshAgentConstants.SSH2_AGENT_SIGN_RESPONSE) {
+		if (cmd != SshAgentConstants.Ssh2AgentSignResponse) {
 			throw new SshException(MessageFormat.Format(SshdText.Get().sshAgentReplyUnexpected, SshAgentConstants.GetCommandMessageName((sbyte)cmd)));
 		}
 		try {
 			Buffer signatureReply = new ByteArrayBuffer(reply.GetBytes());
 			string actualAlgorithm = signatureReply.GetString();
 			byte[] signature = signatureReply.GetBytes();
-			if (LOG.IsTraceEnabled()) {
-				LOG.Trace("sign({}): signature reply from SSH agent for {} key: {} signature={}", session, keyType, actualAlgorithm, BufferUtils.ToHex(':', signature));
+			if (Log.IsTraceEnabled()) {
+				Log.Trace("sign({}): signature reply from SSH agent for {} key: {} signature={}", session, keyType, actualAlgorithm, BufferUtils.ToHex(':', signature));
 			}
-			else if (LOG.IsDebugEnabled()) {
-				LOG.Debug("sign({}): signature reply from SSH agent for {} key, {} signature", session, keyType, actualAlgorithm);
+			else if (Log.IsDebugEnabled()) {
+				Log.Debug("sign({}): signature reply from SSH agent for {} key, {} signature", session, keyType, actualAlgorithm);
 			}
 			return new AbstractMap.SimpleImmutableEntry<string, byte[]>(actualAlgorithm, signature);
 		}
@@ -194,7 +194,7 @@ public class SshAgentClient : SshAgent {
 	}
 
 	public virtual void AddIdentity(KeyPair key, string comment, params SshAgentKeyConstraint[] constraints) {
-		bool debugging = LOG.IsDebugEnabled();
+		bool debugging = Log.IsDebugEnabled();
 		if (!Open(debugging)) {
 			return;
 		}
@@ -204,14 +204,14 @@ public class SshAgentClient : SshAgent {
 		// spec" with AddKeysToAgent, and not to use sk-* keys.
 		//
 		// With a true OpenSSH SSH agent, key constraints work.
-		byte cmd = (constraints != null && constraints.Length > 0) ? SshAgentConstants.SSH2_AGENTC_ADD_ID_CONSTRAINED : SshAgentConstants.SSH2_AGENTC_ADD_IDENTITY;
+		byte cmd = (constraints != null && constraints.Length > 0) ? SshAgentConstants.Ssh2AgentcAddIdConstrained : SshAgentConstants.Ssh2AgentcAddIdentity;
 		byte[] message = null;
 		ByteArrayBuffer msg = new ByteArrayBuffer();
 		try {
 			msg.PutInt(0);
 			msg.PutByte(cmd);
 			string keyType = KeyUtils.GetKeyType(key);
-			if (KeyPairProvider.SSH_ED25519.Equals(keyType)) {
+			if (KeyPairProvider.SshEd25519.Equals(keyType)) {
 				// Apache MINA sshd 2.8.0 lacks support for writing ed25519
 				// private keys to a buffer.
 				PutEd25519Key(msg, key);
@@ -227,7 +227,7 @@ public class SshAgentClient : SshAgent {
 				}
 			}
 			if (debugging) {
-				LOG.Debug("addIdentity: adding {} key {} to SSH agent; comment {}", keyType, KeyUtils.GetFingerPrint(key.GetPublic()), comment);
+				Log.Debug("addIdentity: adding {} key {} to SSH agent; comment {}", keyType, KeyUtils.GetFingerPrint(key.GetPublic()), comment);
 			}
 			message = msg.CompactData;
 		}
@@ -248,7 +248,7 @@ public class SshAgentClient : SshAgent {
 			throw new SshException(MessageFormat.Format(SshdText.Get().sshAgentReplyUnexpected, MessageFormat.Format(SshdText.Get().sshAgentPayloadLengthError, Integer.ValueOf(1), Integer.ValueOf(replyLength))));
 		}
 		cmd = reply.GetByte();
-		if (cmd != SshAgentConstants.SSH_AGENT_SUCCESS) {
+		if (cmd != SshAgentConstants.SshAgentSuccess) {
 			throw new SshException(MessageFormat.Format(SshdText.Get().sshAgentReplyUnexpected, SshAgentConstants.GetCommandMessageName((sbyte)cmd)));
 		}
 	}
@@ -265,7 +265,7 @@ public class SshAgentClient : SshAgent {
 		Buffer tmp = new ByteArrayBuffer(36);
 		tmp.PutRawPublicKeyBytes(key.GetPublic());
 		byte[] publicBytes = tmp.GetBytes();
-		msg.PutString(KeyPairProvider.SSH_ED25519);
+		msg.PutString(KeyPairProvider.SshEd25519);
 		msg.PutBytes(publicBytes);
 		// Next is the concatenation of the 32 byte private key value with the
 		// 32 bytes of the public key.
@@ -378,10 +378,10 @@ public class SshAgentClient : SshAgent {
 		// Limit subsequent reads to the public key blob
 		buffer.Wpos(afterKey);
 		try {
-			return buffer.GetRawPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.DEFAULT);
+			return buffer.GetRawPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.Default);
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-			LOG.Warn(SshdText.Get().sshAgentUnknownKey, e);
+			Log.Warn(SshdText.Get().sshAgentUnknownKey, e);
 			return null;
 		}
 		finally {

@@ -26,7 +26,7 @@ public abstract class ObjectIdRef : Ref {
 		/// current value of the ref. May be <c>null</c> to indicate
 		///            a ref that does not exist yet.
 		/// </param>
-		public Unpeeled(Ref.Storage st, string name, global::NGit.ObjectId id) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
+		public Unpeeled(Ref.Storage st, string name, global::NGit.ObjectId id) : base(st, name, id, Ref.UndefinedUpdateIndex) {
 		}
 
 		/// <summary>Create a new ref pairing with update index.</summary>
@@ -54,7 +54,7 @@ public abstract class ObjectIdRef : Ref {
 		/// <param name="name">name of this ref.</param>
 		/// <param name="id">current value of the ref.</param>
 		/// <param name="p">the first non-tag object that tag <c>id</c> points to.</param>
-		public PeeledTag(Ref.Storage st, string name, global::NGit.ObjectId id, global::NGit.ObjectId p) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
+		public PeeledTag(Ref.Storage st, string name, global::NGit.ObjectId id, global::NGit.ObjectId p) : base(st, name, id, Ref.UndefinedUpdateIndex) {
 			peeledObjectId = p;
 		}
 
@@ -85,7 +85,7 @@ public abstract class ObjectIdRef : Ref {
 		/// current value of the ref. May be <c>null</c> to indicate
 		///            a ref that does not exist yet.
 		/// </param>
-		public PeeledNonTag(Ref.Storage st, string name, global::NGit.ObjectId id) : base(st, name, id, Ref.UNDEFINED_UPDATE_INDEX) {
+		public PeeledNonTag(Ref.Storage st, string name, global::NGit.ObjectId id) : base(st, name, id, Ref.UndefinedUpdateIndex) {
 		}
 
 		/// <summary>Create a new ref pairing with update index.</summary>
@@ -146,7 +146,7 @@ public abstract class ObjectIdRef : Ref {
 
 	public virtual long UpdateIndex {
 		get {
-			if (updateIndex == Ref.UNDEFINED_UPDATE_INDEX) {
+			if (updateIndex == Ref.UndefinedUpdateIndex) {
 				throw new System.NotSupportedException();
 			}
 			return updateIndex;

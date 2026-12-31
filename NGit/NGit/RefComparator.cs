@@ -16,7 +16,7 @@ using Sharpen;
 /// <remarks>Useful for command line tools or writing out refs to file.</remarks>
 public class RefComparator : Comparator<Ref> {
 	/// <summary>Singleton instance of RefComparator</summary>
-	public static readonly RefComparator INSTANCE = new RefComparator();
+	[Sharpen.JavaName("INSTANCE")] public static readonly RefComparator Instance = new RefComparator();
 
 	public virtual int Compare(Ref o1, Ref o2) {
 		return CompareTo(o1, o2);
@@ -27,7 +27,7 @@ public class RefComparator : Comparator<Ref> {
 	/// <returns>sorted collection of refs</returns>
 	public static Collection<Ref> Sort(Collection<Ref> refs) {
 		List<Ref> r = new ArrayList<Ref>(refs);
-		Collections.Sort<Ref>(r, INSTANCE);
+		Collections.Sort<Ref>(r, Instance);
 		return r;
 	}
 

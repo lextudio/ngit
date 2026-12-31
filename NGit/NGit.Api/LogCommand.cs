@@ -88,11 +88,11 @@ public class LogCommand : GitCommand<Iterable<RevCommit>> {
 		CheckCallable();
 		List<TreeFilter> filters = new ArrayList<TreeFilter>();
 		if (!pathFilters.IsEmpty()) {
-			filters.Add(AndTreeFilter.Create(PathFilterGroup.Create(pathFilters), TreeFilter.ANY_DIFF));
+			filters.Add(AndTreeFilter.Create(PathFilterGroup.Create(pathFilters), TreeFilter.AnyDiff));
 		}
 		if (!excludeTreeFilters.IsEmpty()) {
 			foreach (TreeFilter f in excludeTreeFilters) {
-				filters.Add(AndTreeFilter.Create(f, TreeFilter.ANY_DIFF));
+				filters.Add(AndTreeFilter.Create(f, TreeFilter.AnyDiff));
 			}
 		}
 		if (!filters.IsEmpty()) {
@@ -114,7 +114,7 @@ public class LogCommand : GitCommand<Iterable<RevCommit>> {
 		}
 		if (!startSpecified) {
 			try {
-				ObjectId headId = repo.Resolve(Constants.HEAD);
+				ObjectId headId = repo.Resolve(Constants.Head);
 				if (headId == null) {
 					throw new NoHeadException(JGitText.Get().noHEADExistsAndNoExplicitStartingRevisionWasSpecified);
 				}

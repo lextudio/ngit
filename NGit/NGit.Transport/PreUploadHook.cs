@@ -42,7 +42,7 @@ public interface PreUploadHook {
 	}
 
 	/// <summary>A simple no-op hook.</summary>
-	public static readonly PreUploadHook NULL = new PreUploadHook_1();
+	[Sharpen.JavaName("NULL")] public static readonly PreUploadHook Null = new PreUploadHook_1();
 
 	/// <summary>Invoked before negotiation round is started.</summary>
 	/// <param name="up">the upload pack instance handling the connection.</param>

@@ -50,7 +50,7 @@ public interface BitmapIndex {
 		}
 
 		/// <summary>No-op instance</summary>
-		public static readonly BitmapIndex.BitmapLookupListener NOOP = new BitmapLookupListener_1();
+		[Sharpen.JavaName("NOOP")] public static readonly BitmapIndex.BitmapLookupListener Noop = new BitmapLookupListener_1();
 	}
 
 	/// <summary>
@@ -59,7 +59,7 @@ public interface BitmapIndex {
 	/// </summary>
 	/// <param name="listener">
 	/// instance listening to lookup events in the index. Never null.
-	///            Set to <see cref="BitmapIndex.BitmapLookupListener.NOOP"/> to disable.
+	///            Set to <see cref="BitmapIndex.BitmapLookupListener.Noop"/> to disable.
 	/// </param>
 	void AddBitmapLookupListener(BitmapIndex.BitmapLookupListener listener) {
 		// Empty implementation for API compatibility

@@ -24,9 +24,9 @@ using ObjectReader = NGit.ObjectReader;
 
 /// <summary>Parses raw Git trees from the canonical semi-text/semi-binary format.</summary>
 public class CanonicalTreeParser : AbstractTreeIterator {
-	private static readonly byte[] EMPTY = new byte[] {  };
+	[Sharpen.JavaName("EMPTY")] private static readonly byte[] Empty = new byte[] {  };
 
-	private static readonly byte[] ATTRS = Constants.Encode(Constants.DOT_GIT_ATTRIBUTES);
+	[Sharpen.JavaName("ATTRS")] private static readonly byte[] Attrs = Constants.Encode(Constants.DotGitAttributes);
 
 	private byte[] raw;
 
@@ -41,7 +41,7 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 
 	/// <summary>Create a new parser.</summary>
 	public CanonicalTreeParser() {
-		Reset(EMPTY);
+		Reset(Empty);
 	}
 
 	/// <summary>Create a new parser for a tree appearing in a subset of a repository.</summary>
@@ -145,14 +145,14 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 	/// </exception>
 	/// <exception cref="System.IO.IOException">a loose object or pack file could not be read.</exception>
 	public virtual void Reset(ObjectReader reader, AnyObjectId id) {
-		Reset(reader.Open(id, Constants.OBJ_TREE).CachedBytes);
+		Reset(reader.Open(id, Constants.ObjTree).CachedBytes);
 	}
 
 	public override CanonicalTreeParser CreateSubtreeIterator(ObjectReader reader, MutableObjectId idBuffer) {
 		idBuffer.FromRaw(IdBuffer(), IdOffset());
-		if (!FileMode.TREE.Equals(mode)) {
+		if (!FileMode.Tree.Equals(mode)) {
 			ObjectId me = idBuffer.ToObjectId();
-			throw new IncorrectObjectTypeException(me, Constants.TYPE_TREE);
+			throw new IncorrectObjectTypeException(me, Constants.TypeTree);
 		}
 		return CreateSubtreeIterator0(reader, idBuffer);
 	}
@@ -186,7 +186,7 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 	}
 
 	public override int IdOffset() {
-		return nextPtr - Constants.OBJECT_ID_LENGTH;
+		return nextPtr - Constants.ObjectIdLength;
 	}
 
 	public override void Reset() {
@@ -223,7 +223,7 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 			while (raw[ptr] != 0) {
 				ptr++;
 			}
-			ptr += Constants.OBJECT_ID_LENGTH + 1;
+			ptr += Constants.ObjectIdLength + 1;
 		}
 		if (delta != 0) {
 			throw new System.IndexOutOfRangeException(Throwables.TextOf(delta));
@@ -263,7 +263,7 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 			while (raw[ptr] != 0) {
 				ptr++;
 			}
-			ptr += Constants.OBJECT_ID_LENGTH + 1;
+			ptr += Constants.ObjectIdLength + 1;
 		}
 		if (trace[1] == -1) {
 			throw new System.IndexOutOfRangeException(Throwables.TextOf(delta));
@@ -298,7 +298,7 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 			path[tmp] = c;
 		}
 		pathLen = tmp;
-		nextPtr = ptr + Constants.OBJECT_ID_LENGTH;
+		nextPtr = ptr + Constants.ObjectIdLength;
 	}
 
 	/// <summary>
@@ -324,7 +324,7 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 	private AttributesNode FindAttributes(ObjectReader reader) {
 		CanonicalTreeParser itr = new CanonicalTreeParser();
 		itr.Reset(raw);
-		if (itr.FindFile(ATTRS)) {
+		if (itr.FindFile(Attrs)) {
 			return LoadAttributes(reader, itr.GetEntryObjectId());
 		}
 		return NoAttributes();
@@ -332,7 +332,7 @@ public class CanonicalTreeParser : AbstractTreeIterator {
 
 	private static AttributesNode LoadAttributes(ObjectReader reader, AnyObjectId id) {
 		AttributesNode r = new AttributesNode();
-		using (InputStream @in = reader.Open(id, Constants.OBJ_BLOB).OpenStream())
+		using (InputStream @in = reader.Open(id, Constants.ObjBlob).OpenStream())
 		{
 			r.Parse(@in);
 		}

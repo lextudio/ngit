@@ -56,9 +56,9 @@ public class PostUploadHookChain : PostUploadHook {
 	/// <param name="hooks">hooks to execute, in order.</param>
 	/// <returns>a new chain of the given hooks.</returns>
 	public static PostUploadHook NewChain(List<PostUploadHook> hooks) {
-		List<PostUploadHook> newHooks = hooks.Stream().Filter(new PredicateLambda<PostUploadHook>((hook) => !hook.Equals(PostUploadHook.NULL))).Collect<List<PostUploadHook>, object>(Collectors.ToList<PostUploadHook>());
+		List<PostUploadHook> newHooks = hooks.Stream().Filter(new PredicateLambda<PostUploadHook>((hook) => !hook.Equals(PostUploadHook.Null))).Collect<List<PostUploadHook>, object>(Collectors.ToList<PostUploadHook>());
 		if (newHooks.IsEmpty()) {
-			return PostUploadHook.NULL;
+			return PostUploadHook.Null;
 		}
 		else if (newHooks.Size() == 1) {
 			return newHooks.Get(0);

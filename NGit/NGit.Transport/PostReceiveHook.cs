@@ -18,7 +18,7 @@ using Sharpen;
 /// <remarks>
 /// <para>
 /// The hook is called after all commands have been processed. Only commands with
-/// a status of <see cref="ReceiveCommand.Result.OK"/> are
+/// a status of <see cref="ReceiveCommand.Result.Ok"/> are
 /// passed into the hook. To get all commands within the hook, see
 /// <see cref="ReceivePack.AllCommands"/>.
 /// </para><para>
@@ -31,7 +31,7 @@ using Sharpen;
 /// </remarks>
 public interface PostReceiveHook {
 	/// <summary>A simple no-op hook.</summary>
-	public static readonly PostReceiveHook NULL = new PostReceiveHookLambda((rp, commands) => {
+	[Sharpen.JavaName("NULL")] public static readonly PostReceiveHook Null = new PostReceiveHookLambda((rp, commands) => {
 		// Do nothing.
 	});
 

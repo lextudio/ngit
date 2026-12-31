@@ -73,7 +73,7 @@ internal sealed class NoteParser : CanonicalTreeParser {
 
 	private InMemoryNoteBucket ParseTree() {
 		for (; !Eof(); Next(1)) {
-			if (pathLen == pathPadding + Constants.OBJECT_ID_STRING_LENGTH && IsHex) {
+			if (pathLen == pathPadding + Constants.ObjectIdStringLength && IsHex) {
 				return ParseLeafTree();
 			}
 			else if (NameLength == 2 && IsHex && IsTree) {
@@ -102,7 +102,7 @@ internal sealed class NoteParser : CanonicalTreeParser {
 	}
 
 	private bool ParseObjectId(MutableObjectId id) {
-		if (pathLen == pathPadding + Constants.OBJECT_ID_STRING_LENGTH) {
+		if (pathLen == pathPadding + Constants.ObjectIdStringLength) {
 			try {
 				id.FromString(path, pathPadding);
 				return true;
@@ -155,7 +155,7 @@ internal sealed class NoteParser : CanonicalTreeParser {
 		lastNonNote = ent;
 	}
 
-	private bool IsTree => FileMode.TREE.Equals(mode);
+	private bool IsTree => FileMode.Tree.Equals(mode);
 
 	private bool IsHex {
 		get {

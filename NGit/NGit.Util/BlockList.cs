@@ -50,7 +50,7 @@ public class BlockList<T> : AbstractList<T> {
 	/// <param name="capacity">number of elements expected to be in the list.</param>
 	public BlockList(int capacity) {
 		int dirSize = BlockList.ToDirectoryIndex(capacity);
-		if ((capacity & BlockList.BLOCK_MASK) != 0 || dirSize == 0) {
+		if ((capacity & BlockList.BlockMask) != 0 || dirSize == 0) {
 			dirSize++;
 		}
 		directory = BlockList.NewDirectory<T>(dirSize);
@@ -100,7 +100,7 @@ public class BlockList<T> : AbstractList<T> {
 		}
 		int srcDirIdx = 0;
 		for (; srcDirIdx < src.tailDirIdx; srcDirIdx++) {
-			AddAll(src.directory[srcDirIdx], 0, BlockList.BLOCK_SIZE);
+			AddAll(src.directory[srcDirIdx], 0, BlockList.BlockSize);
 		}
 		if (src.tailBlkIdx != 0) {
 			AddAll(src.tailBlock, 0, src.tailBlkIdx);
@@ -114,7 +114,7 @@ public class BlockList<T> : AbstractList<T> {
 	public virtual void AddAll(T[] src, int srcIdx, int srcCnt) {
 		while (0 < srcCnt) {
 			int i = tailBlkIdx;
-			int n = JavaMath.Min(srcCnt, BlockList.BLOCK_SIZE - i);
+			int n = JavaMath.Min(srcCnt, BlockList.BlockSize - i);
 			if (n == 0) {
 				// Our tail is full, expand by one.
 				Add(src[srcIdx++]);
@@ -131,7 +131,7 @@ public class BlockList<T> : AbstractList<T> {
 
 	public override bool Add(T element) {
 		int i = tailBlkIdx;
-		if (i < BlockList.BLOCK_SIZE) {
+		if (i < BlockList.BlockSize) {
 			// Fast-path: Append to current tail block.
 			tailBlock[i] = element;
 			tailBlkIdx = i + 1;
@@ -241,7 +241,7 @@ public class BlockList<T> : AbstractList<T> {
 				throw new NoSuchElementException();
 			}
 			T res = block[blkIdx];
-			if (++blkIdx == BlockList.BLOCK_SIZE) {
+			if (++blkIdx == BlockList.BlockSize) {
 				if (++dirIdx < outer_.directory.Length) {
 					block = outer_.directory[dirIdx];
 				}
@@ -278,18 +278,18 @@ public class BlockList<T> : AbstractList<T> {
 }
 
 public static class BlockList {
-	internal const int BLOCK_BITS = 10;
+	[Sharpen.JavaName("BLOCK_BITS")] internal const int BlockBits = 10;
 
-	internal const int BLOCK_SIZE = 1 << BlockList.BLOCK_BITS;
+	[Sharpen.JavaName("BLOCK_SIZE")] internal const int BlockSize = 1 << BlockList.BlockBits;
 
-	internal const int BLOCK_MASK = BlockList.BLOCK_SIZE - 1;
+	[Sharpen.JavaName("BLOCK_MASK")] internal const int BlockMask = BlockList.BlockSize - 1;
 
 	internal static int ToDirectoryIndex(int index) {
-		return index >>> BlockList.BLOCK_BITS;
+		return index >>> BlockList.BlockBits;
 	}
 
 	internal static int ToBlockIndex(int index) {
-		return index & BlockList.BLOCK_MASK;
+		return index & BlockList.BlockMask;
 	}
 
 	internal static T[][] NewDirectory<T>(int size) {
@@ -297,6 +297,6 @@ public static class BlockList {
 	}
 
 	internal static T[] NewBlock<T>() {
-		return new T[BlockList.BLOCK_SIZE];
+		return new T[BlockList.BlockSize];
 	}
 }

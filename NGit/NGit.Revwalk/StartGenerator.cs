@@ -41,11 +41,11 @@ internal class StartGenerator : Generator {
 		RevFilter rf = w.RevFilter;
 		TreeFilter tf = w.TreeFilter;
 		AbstractRevQueue q = walker.queue;
-		if (rf == RevFilter.MERGE_BASE) {
+		if (rf == RevFilter.MergeBase) {
 			// Computing for merge bases is a special case and does not
 			// use the bulk of the generator pipeline.
 			//
-			if (tf != TreeFilter.ALL) {
+			if (tf != TreeFilter.All) {
 				throw new System.InvalidOperationException(MessageFormat.Format(JGitText.Get().cannotCombineTreeFilterWithRevFilter, tf, rf));
 			}
 			if (w.IsFirstParent) {
@@ -53,12 +53,12 @@ internal class StartGenerator : Generator {
 			}
 			MergeBaseGenerator mbg = new MergeBaseGenerator(w);
 			walker.pending = mbg;
-			walker.queue = AbstractRevQueue.EMPTY_QUEUE;
+			walker.queue = AbstractRevQueue.EmptyQueue;
 			mbg.Init(q);
 			return mbg.Next();
 		}
-		bool uninteresting = q.AnybodyHasFlag(RevWalk.UNINTERESTING);
-		bool boundary = walker.HasRevSort(RevSort.BOUNDARY);
+		bool uninteresting = q.AnybodyHasFlag(RevWalk.Uninteresting);
+		bool boundary = walker.HasRevSort(RevSort.Boundary);
 		if (!boundary && walker is ObjectWalk) {
 			// The object walker requires boundary support to color
 			// trees and blobs at the boundary uninteresting so it
@@ -81,11 +81,11 @@ internal class StartGenerator : Generator {
 		else {
 			pending = RevWalk.NewDateRevQueue(q);
 		}
-		if (tf != TreeFilter.ALL) {
+		if (tf != TreeFilter.All) {
 			int rewriteFlag;
 			if (w.RewriteParents) {
-				pendingOutputType |= Generator.HAS_REWRITE | Generator.NEEDS_REWRITE;
-				rewriteFlag = RevWalk.REWRITE;
+				pendingOutputType |= Generator.HasRewrite | Generator.NeedsRewrite;
+				rewriteFlag = RevWalk.Rewrite;
 			}
 			else {
 				rewriteFlag = 0;
@@ -93,7 +93,7 @@ internal class StartGenerator : Generator {
 			rf = AndRevFilter.Create(new TreeRevFilter(w, tf, rewriteFlag), rf);
 		}
 		walker.queue = q;
-		if (walker.HasRevSort(RevSort.TOPO) && walker.HasRevSort(RevSort.TOPO_KEEP_BRANCH_TOGETHER)) {
+		if (walker.HasRevSort(RevSort.Topo) && walker.HasRevSort(RevSort.TopoKeepBranchTogether)) {
 			throw new System.InvalidOperationException(JGitText.Get().cannotCombineTopoSortWithTopoKeepBranchTogetherSort);
 		}
 		if (walker is DepthWalk) {
@@ -105,19 +105,19 @@ internal class StartGenerator : Generator {
 			// commits we cannot allow the pending generator to dispose
 			// of them early.
 			//
-			bool canDispose = !walker.HasRevSort(RevSort.BOUNDARY);
+			bool canDispose = !walker.HasRevSort(RevSort.Boundary);
 			g = new PendingGenerator(w, pending, rf, pendingOutputType, canDispose);
 		}
-		if ((g.OutputType() & Generator.NEEDS_REWRITE) != 0) {
+		if ((g.OutputType() & Generator.NeedsRewrite) != 0) {
 			g = new RewriteGenerator(g);
 		}
-		if (walker.HasRevSort(RevSort.TOPO) && (g.OutputType() & Generator.SORT_TOPO) == 0) {
+		if (walker.HasRevSort(RevSort.Topo) && (g.OutputType() & Generator.SortTopo) == 0) {
 			g = new TopoSortGenerator(g);
 		}
-		else if (walker.HasRevSort(RevSort.TOPO_KEEP_BRANCH_TOGETHER) && (g.OutputType() & Generator.SORT_TOPO) == 0) {
+		else if (walker.HasRevSort(RevSort.TopoKeepBranchTogether) && (g.OutputType() & Generator.SortTopo) == 0) {
 			g = new TopoNonIntermixSortGenerator(g);
 		}
-		if (walker.HasRevSort(RevSort.REVERSE)) {
+		if (walker.HasRevSort(RevSort.Reverse)) {
 			g = new LIFORevQueue(g);
 		}
 		if (boundary) {

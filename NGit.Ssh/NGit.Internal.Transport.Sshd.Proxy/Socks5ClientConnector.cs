@@ -24,45 +24,45 @@ using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 /// <seealso href="https://tools.ietf.org/html/rfc1928"/>
 public class Socks5ClientConnector : AbstractClientProxyConnector {
 	// private static final byte SOCKS_VERSION_4 = 4;
-	private const byte SOCKS_VERSION_5 = 5;
+	[Sharpen.JavaName("SOCKS_VERSION_5")] private const byte SocksVersion5 = 5;
 
-	private const byte SOCKS_CMD_CONNECT = 1;
+	[Sharpen.JavaName("SOCKS_CMD_CONNECT")] private const byte SocksCmdConnect = 1;
 
 	// private static final byte SOCKS5_CMD_BIND = 2;
 	// private static final byte SOCKS5_CMD_UDP_ASSOCIATE = 3;
 	// Address types
 	private const byte SOCKS_ADDRESS_IPv4 = 1;
 
-	private const byte SOCKS_ADDRESS_FQDN = 3;
+	[Sharpen.JavaName("SOCKS_ADDRESS_FQDN")] private const byte SocksAddressFqdn = 3;
 
 	private const byte SOCKS_ADDRESS_IPv6 = 4;
 
 	// Reply codes
-	private const byte SOCKS_REPLY_SUCCESS = 0;
+	[Sharpen.JavaName("SOCKS_REPLY_SUCCESS")] private const byte SocksReplySuccess = 0;
 
-	private const byte SOCKS_REPLY_FAILURE = 1;
+	[Sharpen.JavaName("SOCKS_REPLY_FAILURE")] private const byte SocksReplyFailure = 1;
 
-	private const byte SOCKS_REPLY_FORBIDDEN = 2;
+	[Sharpen.JavaName("SOCKS_REPLY_FORBIDDEN")] private const byte SocksReplyForbidden = 2;
 
-	private const byte SOCKS_REPLY_NETWORK_UNREACHABLE = 3;
+	[Sharpen.JavaName("SOCKS_REPLY_NETWORK_UNREACHABLE")] private const byte SocksReplyNetworkUnreachable = 3;
 
-	private const byte SOCKS_REPLY_HOST_UNREACHABLE = 4;
+	[Sharpen.JavaName("SOCKS_REPLY_HOST_UNREACHABLE")] private const byte SocksReplyHostUnreachable = 4;
 
-	private const byte SOCKS_REPLY_CONNECTION_REFUSED = 5;
+	[Sharpen.JavaName("SOCKS_REPLY_CONNECTION_REFUSED")] private const byte SocksReplyConnectionRefused = 5;
 
-	private const byte SOCKS_REPLY_TTL_EXPIRED = 6;
+	[Sharpen.JavaName("SOCKS_REPLY_TTL_EXPIRED")] private const byte SocksReplyTtlExpired = 6;
 
-	private const byte SOCKS_REPLY_COMMAND_UNSUPPORTED = 7;
+	[Sharpen.JavaName("SOCKS_REPLY_COMMAND_UNSUPPORTED")] private const byte SocksReplyCommandUnsupported = 7;
 
-	private const byte SOCKS_REPLY_ADDRESS_UNSUPPORTED = 8;
+	[Sharpen.JavaName("SOCKS_REPLY_ADDRESS_UNSUPPORTED")] private const byte SocksReplyAddressUnsupported = 8;
 
 	/// <summary>Authentication methods for SOCKS5.</summary>
 	/// <seealso href="https://www.iana.org/assignments/socks-methods/socks-methods.xhtml"/>
 	internal class SocksAuthenticationMethod : Sharpen.Enum {
-		public static readonly SocksAuthenticationMethod ANONYMOUS = (SocksAuthenticationMethod)new SocksAuthenticationMethod(0).Init("ANONYMOUS", 0);
+		[Sharpen.JavaName("ANONYMOUS")] public static readonly SocksAuthenticationMethod Anonymous = (SocksAuthenticationMethod)new SocksAuthenticationMethod(0).Init("ANONYMOUS", 0);
 
 		// GSSAPI(1),
-		public static readonly SocksAuthenticationMethod PASSWORD = (SocksAuthenticationMethod)new SocksAuthenticationMethod(2).Init("PASSWORD", 1);
+		[Sharpen.JavaName("PASSWORD")] public static readonly SocksAuthenticationMethod Password = (SocksAuthenticationMethod)new SocksAuthenticationMethod(2).Init("PASSWORD", 1);
 
 		// CHALLENGE_HANDSHAKE(3),
 		// CHALLENGE_RESPONSE(5),
@@ -70,9 +70,9 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		// NDS(7),
 		// MULTI_AUTH(8),
 		// JSON(9),
-		public static readonly SocksAuthenticationMethod NONE_ACCEPTABLE = (SocksAuthenticationMethod)new SocksAuthenticationMethod(0xFF).Init("NONE_ACCEPTABLE", 2);
+		[Sharpen.JavaName("NONE_ACCEPTABLE")] public static readonly SocksAuthenticationMethod NoneAcceptable = (SocksAuthenticationMethod)new SocksAuthenticationMethod(0xFF).Init("NONE_ACCEPTABLE", 2);
 
-		private static readonly SocksAuthenticationMethod[] values_ = { ANONYMOUS, PASSWORD, NONE_ACCEPTABLE };
+		private static readonly SocksAuthenticationMethod[] values_ = { Anonymous, Password, NoneAcceptable };
 
 		public static SocksAuthenticationMethod[] Values() {
 			return (SocksAuthenticationMethod[])values_.Clone();
@@ -92,7 +92,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 	}
 
 	internal class ProtocolState : Sharpen.Enum {
-		public static readonly ProtocolState NONE = (ProtocolState)new ProtocolState().Init("NONE", 0);
+		[Sharpen.JavaName("NONE")] public static readonly ProtocolState None = (ProtocolState)new ProtocolState().Init("NONE", 0);
 
 		internal sealed class ProtocolState_1 : Socks5ClientConnector.ProtocolState {
 			internal ProtocolState_1() {
@@ -125,7 +125,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			}
 		}
 
-		public static readonly ProtocolState AUTHENTICATING = (ProtocolState)new ProtocolState_2().Init("AUTHENTICATING", 2);
+		[Sharpen.JavaName("AUTHENTICATING")] public static readonly ProtocolState Authenticating = (ProtocolState)new ProtocolState_2().Init("AUTHENTICATING", 2);
 
 		internal sealed class ProtocolState_3 : Socks5ClientConnector.ProtocolState {
 			internal ProtocolState_3() {
@@ -136,13 +136,13 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			}
 		}
 
-		public static readonly ProtocolState CONNECTING = (ProtocolState)new ProtocolState_3().Init("CONNECTING", 3);
+		[Sharpen.JavaName("CONNECTING")] public static readonly ProtocolState Connecting = (ProtocolState)new ProtocolState_3().Init("CONNECTING", 3);
 
-		public static readonly ProtocolState CONNECTED = (ProtocolState)new ProtocolState().Init("CONNECTED", 4);
+		[Sharpen.JavaName("CONNECTED")] public static readonly ProtocolState Connected = (ProtocolState)new ProtocolState().Init("CONNECTED", 4);
 
-		public static readonly ProtocolState FAILED = (ProtocolState)new ProtocolState().Init("FAILED", 5);
+		[Sharpen.JavaName("FAILED")] public static readonly ProtocolState Failed = (ProtocolState)new ProtocolState().Init("FAILED", 5);
 
-		private static readonly ProtocolState[] values_ = { NONE, INIT, AUTHENTICATING, CONNECTING, CONNECTED, FAILED };
+		private static readonly ProtocolState[] values_ = { None, INIT, Authenticating, Connecting, Connected, Failed };
 
 		public static ProtocolState[] Values() {
 			return (ProtocolState[])values_.Clone();
@@ -184,7 +184,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 	/// <param name="proxyUser">to authenticate at the proxy with</param>
 	/// <param name="proxyPassword">to authenticate at the proxy with</param>
 	public Socks5ClientConnector(InetSocketAddress proxyAddress, InetSocketAddress remoteAddress, string proxyUser, char[] proxyPassword) : base(proxyAddress, remoteAddress, proxyUser, proxyPassword) {
-		this.state = Socks5ClientConnector.ProtocolState.NONE;
+		this.state = Socks5ClientConnector.ProtocolState.None;
 	}
 
 	public override void SendClientProxyMetadata(ClientSession sshSession) {
@@ -192,7 +192,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		IoSession session = sshSession.IoSession;
 		// Send the initial request
 		Buffer buffer = new ByteArrayBuffer(5, false);
-		buffer.PutByte(SOCKS_VERSION_5);
+		buffer.PutByte(SocksVersion5);
 		authenticationProposals = AuthenticationProposals;
 		buffer.PutByte((byte)authenticationProposals.Length);
 		buffer.PutRawBytes(authenticationProposals);
@@ -204,8 +204,8 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		get {
 			byte[] proposals = new byte[2];
 			int i = 0;
-			proposals[i++] = Socks5ClientConnector.SocksAuthenticationMethod.ANONYMOUS.Value;
-			proposals[i++] = Socks5ClientConnector.SocksAuthenticationMethod.PASSWORD.Value;
+			proposals[i++] = Socks5ClientConnector.SocksAuthenticationMethod.Anonymous.Value;
+			proposals[i++] = Socks5ClientConnector.SocksAuthenticationMethod.Password.Value;
 			if (i == proposals.Length) {
 				return proposals;
 			}
@@ -230,7 +230,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 				// US_ASCII characters. Internal error, no translation.
 				throw new System.IO.IOException(MessageFormat.Format("Proxy host name too long for SOCKS (at most 255 characters): {0}", remoteAddress.GetHostString()));
 			}
-			type = SOCKS_ADDRESS_FQDN;
+			type = SocksAddressFqdn;
 			length = remoteName.Length + 1;
 		}
 		else {
@@ -238,8 +238,8 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			type = length == 4 ? SOCKS_ADDRESS_IPv4 : SOCKS_ADDRESS_IPv6;
 		}
 		Buffer buffer = new ByteArrayBuffer(4 + length + 2, false);
-		buffer.PutByte(SOCKS_VERSION_5);
-		buffer.PutByte(SOCKS_CMD_CONNECT);
+		buffer.PutByte(SocksVersion5);
+		buffer.PutByte(SocksCmdConnect);
 		buffer.PutByte(unchecked((byte)(0)));
 		// Reserved
 		buffer.PutByte(type);
@@ -252,11 +252,11 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 		}
 		int port = remoteAddress.GetPort();
 		if (port <= 0) {
-			port = SshConstants.SSH_DEFAULT_PORT;
+			port = SshConstants.SshDefaultPort;
 		}
 		buffer.PutByte((byte)((port >> 8) & 0xFF));
 		buffer.PutByte((byte)(port & 0xFF));
-		state = Socks5ClientConnector.ProtocolState.CONNECTING;
+		state = Socks5ClientConnector.ProtocolState.Connecting;
 		session.WriteBuffer(buffer).Verify(Timeout);
 	}
 
@@ -280,7 +280,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			authenticator.SetParams(null);
 			authenticator.Start();
 			buffer = authenticator.Token;
-			state = Socks5ClientConnector.ProtocolState.AUTHENTICATING;
+			state = Socks5ClientConnector.ProtocolState.Authenticating;
 			if (buffer == null) {
 				// Internal error; no translation
 				throw new System.IO.IOException("No data for proxy authentication with " + proxyAddress);
@@ -330,7 +330,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			return;
 		}
 		VersionCheck(reply.RawByte(reply.Rpos()));
-		if (reply.Available() >= 2 && reply.RawByte(reply.Rpos() + 1) != SOCKS_REPLY_SUCCESS) {
+		if (reply.Available() >= 2 && reply.RawByte(reply.Rpos() + 1) != SocksReplySuccess) {
 			// Fail at once; don't wait for the rest of a failure reply
 			pendingReply = null;
 			reply.GetByte();
@@ -367,7 +367,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			return 4 + 4 + 2;
 		case SOCKS_ADDRESS_IPv6:
 			return 4 + 16 + 2;
-		case SOCKS_ADDRESS_FQDN:
+		case SocksAddressFqdn:
 			if (reply.Available() < 5) {
 				return -1;
 			}
@@ -399,26 +399,26 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 	private void EstablishConnection(Buffer data) {
 		byte reply = data.GetByte();
 		switch (reply) {
-		case SOCKS_REPLY_SUCCESS:
+		case SocksReplySuccess:
 			SkipBoundAddress(data);
-			state = Socks5ClientConnector.ProtocolState.CONNECTED;
+			state = Socks5ClientConnector.ProtocolState.Connected;
 			SetDone(true, data);
 			return;
-		case SOCKS_REPLY_FAILURE:
+		case SocksReplyFailure:
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksFailureGeneral, proxyAddress));
-		case SOCKS_REPLY_FORBIDDEN:
+		case SocksReplyForbidden:
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksFailureForbidden, proxyAddress, remoteAddress));
-		case SOCKS_REPLY_NETWORK_UNREACHABLE:
+		case SocksReplyNetworkUnreachable:
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksFailureNetworkUnreachable, proxyAddress, remoteAddress));
-		case SOCKS_REPLY_HOST_UNREACHABLE:
+		case SocksReplyHostUnreachable:
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksFailureHostUnreachable, proxyAddress, remoteAddress));
-		case SOCKS_REPLY_CONNECTION_REFUSED:
+		case SocksReplyConnectionRefused:
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksFailureRefused, proxyAddress, remoteAddress));
-		case SOCKS_REPLY_TTL_EXPIRED:
+		case SocksReplyTtlExpired:
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksFailureTTL, proxyAddress));
-		case SOCKS_REPLY_COMMAND_UNSUPPORTED:
+		case SocksReplyCommandUnsupported:
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksFailureUnsupportedCommand, proxyAddress));
-		case SOCKS_REPLY_ADDRESS_UNSUPPORTED:
+		case SocksReplyAddressUnsupported:
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksFailureUnsupportedAddress, proxyAddress));
 		default:
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksFailureUnspecified, proxyAddress));
@@ -434,7 +434,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			state.HandleMessage(this, session, data);
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-			state = Socks5ClientConnector.ProtocolState.FAILED;
+			state = Socks5ClientConnector.ProtocolState.Failed;
 			pendingReply = null;
 			if (authenticator != null) {
 				authenticator.Close();
@@ -451,13 +451,13 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 	}
 
 	private void VersionCheck(byte version) {
-		if (version != SOCKS_VERSION_5) {
+		if (version != SocksVersion5) {
 			throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksUnexpectedVersion, Integer.ToString(version & 0xFF)));
 		}
 	}
 
 	private Socks5ClientConnector.SocksAuthenticationMethod GetAuthMethod(byte value) {
-		if (value != Socks5ClientConnector.SocksAuthenticationMethod.NONE_ACCEPTABLE.Value) {
+		if (value != Socks5ClientConnector.SocksAuthenticationMethod.NoneAcceptable.Value) {
 			foreach (byte proposed in authenticationProposals) {
 				if (proposed == value) {
 					foreach (Socks5ClientConnector.SocksAuthenticationMethod method in Socks5ClientConnector.SocksAuthenticationMethod.Values()) {
@@ -469,7 +469,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 				}
 			}
 		}
-		return Socks5ClientConnector.SocksAuthenticationMethod.NONE_ACCEPTABLE;
+		return Socks5ClientConnector.SocksAuthenticationMethod.NoneAcceptable;
 	}
 
 	private static byte[] GetRawAddress(InetSocketAddress address) {
@@ -487,9 +487,9 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 
 	/// <seealso href="https://tools.ietf.org/html/rfc1929"/>
 	internal class SocksBasicAuthentication : global::NGit.Internal.Transport.Sshd.Auth.BasicAuthentication<Buffer, Buffer> {
-		internal const byte SOCKS_BASIC_PROTOCOL_VERSION = 1;
+		[Sharpen.JavaName("SOCKS_BASIC_PROTOCOL_VERSION")] internal const byte SocksBasicProtocolVersion = 1;
 
-		internal const byte SOCKS_BASIC_AUTH_SUCCESS = 0;
+		[Sharpen.JavaName("SOCKS_BASIC_AUTH_SUCCESS")] internal const byte SocksBasicAuthSuccess = 0;
 
 		public SocksBasicAuthentication(Socks5ClientConnector outer_) : base(outer_.proxyAddress, outer_.proxyUser, outer_.proxyPassword) {
 			this.outer_ = outer_;
@@ -499,7 +499,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 			// Retries impossible. RFC 1929 specifies that the server MUST
 			// close the connection if authentication is unsuccessful.
 			done = true;
-			if (@params.GetByte() != SOCKS_BASIC_PROTOCOL_VERSION || @params.GetByte() != SOCKS_BASIC_AUTH_SUCCESS) {
+			if (@params.GetByte() != SocksBasicProtocolVersion || @params.GetByte() != SocksBasicAuthSuccess) {
 				throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksAuthenticationFailed, proxy));
 			}
 		}
@@ -523,7 +523,7 @@ public class Socks5ClientConnector : AbstractClientProxyConnector {
 						throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxySocksPasswordTooLong, proxy, Integer.ToString(password.Length)));
 					}
 					ByteArrayBuffer buffer = new ByteArrayBuffer(3 + rawUser.Length + password.Length, false);
-					buffer.PutByte(SOCKS_BASIC_PROTOCOL_VERSION);
+					buffer.PutByte(SocksBasicProtocolVersion);
 					buffer.PutByte((byte)rawUser.Length);
 					buffer.PutRawBytes(rawUser);
 					buffer.PutByte((byte)password.Length);

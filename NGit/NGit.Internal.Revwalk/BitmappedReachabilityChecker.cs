@@ -48,7 +48,7 @@ public class BitmappedReachabilityChecker : ReachabilityChecker {
 	public virtual Optional<RevCommit> AreAllReachable(Collection<RevCommit> targets, Stream<RevCommit> starters) {
 		List<RevCommit> remainingTargets = new ArrayList<RevCommit>(targets);
 		walk.Reset();
-		walk.Sort(RevSort.TOPO);
+		walk.Sort(RevSort.Topo);
 		// Filter emits only commits that are unreachable from previously
 		// visited commits. Internally it keeps a bitmap of everything
 		// reachable so far, which we use to discard reachable targets.
@@ -103,13 +103,13 @@ public class BitmappedReachabilityChecker : ReachabilityChecker {
 				return true;
 			}
 			// No bitmaps, keep going
-			reached.AddObject(cmit, Constants.OBJ_COMMIT);
+			reached.AddObject(cmit, Constants.ObjCommit);
 			return true;
 		}
 
 		internal static void DontFollow(RevCommit cmit) {
 			foreach (RevCommit p in cmit.Parents) {
-				p.Add(RevFlag.SEEN);
+				p.Add(RevFlag.Seen);
 			}
 		}
 

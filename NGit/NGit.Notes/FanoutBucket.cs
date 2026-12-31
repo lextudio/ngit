@@ -150,8 +150,8 @@ internal class FanoutBucket : InMemoryNoteBucket {
 
 	internal override int EstimateSize(AnyObjectId noteOn, ObjectReader or) {
 		// If most of this fan-out is full, estimate it should still be split.
-		if (LeafBucket.MAX_SIZE * 3 / 4 <= cnt) {
-			return 1 + LeafBucket.MAX_SIZE;
+		if (LeafBucket.MaxSize * 3 / 4 <= cnt) {
+			return 1 + LeafBucket.MaxSize;
 		}
 		// Due to the uniform distribution of ObjectIds, having less nodes full
 		// indicates a good chance the total number of children below here
@@ -166,7 +166,7 @@ internal class FanoutBucket : InMemoryNoteBucket {
 			}
 			id.SetByte(prefixLen >> 1, cell);
 			sz += b.EstimateSize(id, or);
-			if (LeafBucket.MAX_SIZE < sz) {
+			if (LeafBucket.MaxSize < sz) {
 				break;
 			}
 		}
@@ -201,7 +201,7 @@ internal class FanoutBucket : InMemoryNoteBucket {
 	}
 
 	internal virtual InMemoryNoteBucket ContractIfTooSmall(AnyObjectId noteOn, ObjectReader or) {
-		if (EstimateSize(noteOn, or) < LeafBucket.MAX_SIZE) {
+		if (EstimateSize(noteOn, or) < LeafBucket.MaxSize) {
 			// We are small enough to just contract to a single leaf.
 			InMemoryNoteBucket r = new LeafBucket(prefixLen);
 			for (global::Sharpen.Iterator<Note> i = Iterator(noteOn, or); i.HasNext(); ) {
@@ -245,7 +245,7 @@ internal class FanoutBucket : InMemoryNoteBucket {
 			}
 			nameBuf[0] = hexchar[cell >>> 4];
 			nameBuf[1] = hexchar[cell & 0x0f];
-			while (e != null && e.PathCompare(nameBuf, 0, 2, FileMode.TREE) < 0) {
+			while (e != null && e.PathCompare(nameBuf, 0, 2, FileMode.Tree) < 0) {
 				e.Format(fmt);
 				e = e.next;
 			}
@@ -256,7 +256,7 @@ internal class FanoutBucket : InMemoryNoteBucket {
 			else {
 				id = b.TreeId;
 			}
-			fmt.Append(nameBuf, 0, 2, FileMode.TREE, id);
+			fmt.Append(nameBuf, 0, 2, FileMode.Tree, id);
 		}
 		for (; e != null; e = e.next) {
 			e.Format(fmt);
@@ -265,7 +265,7 @@ internal class FanoutBucket : InMemoryNoteBucket {
 	}
 
 	private int TreeSize() {
-		int sz = cnt * TreeFormatter.EntrySize(FileMode.TREE, 2);
+		int sz = cnt * TreeFormatter.EntrySize(FileMode.Tree, 2);
 		for (NonNoteEntry e = nonNotes; e != null; e = e.next) {
 			sz += e.TreeEntrySize();
 		}

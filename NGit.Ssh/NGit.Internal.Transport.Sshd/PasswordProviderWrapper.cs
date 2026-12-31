@@ -24,7 +24,7 @@ using URIish = NGit.Transport.URIish;
 /// <see cref="KeyPasswordProvider"/> API.
 /// </summary>
 public class PasswordProviderWrapper : FilePasswordProvider {
-	private static readonly AttributeRepository.AttributeKey<PasswordProviderWrapper.PerSessionState> STATE = new AttributeRepository.AttributeKey<PasswordProviderWrapper.PerSessionState>();
+	[Sharpen.JavaName("STATE")] private static readonly AttributeRepository.AttributeKey<PasswordProviderWrapper.PerSessionState> State = new AttributeRepository.AttributeKey<PasswordProviderWrapper.PerSessionState>();
 
 	internal class PerSessionState {
 		internal Map<string, AtomicInteger> counts = new ConcurrentHashMap<string, AtomicInteger>();
@@ -43,13 +43,13 @@ public class PasswordProviderWrapper : FilePasswordProvider {
 	}
 
 	private PasswordProviderWrapper.PerSessionState GetState(SessionContext context) {
-		PasswordProviderWrapper.PerSessionState state = context != null ? context.GetAttribute<PasswordProviderWrapper.PerSessionState>(STATE) : noSessionState;
+		PasswordProviderWrapper.PerSessionState state = context != null ? context.GetAttribute<PasswordProviderWrapper.PerSessionState>(State) : noSessionState;
 		if (state == null) {
 			state = new PasswordProviderWrapper.PerSessionState();
 			state.@delegate = factory.Get();
-			state.@delegate.SetAttempts(CoreModuleProperties.PASSWORD_PROMPTS.RequiredDefault.IntValue());
+			state.@delegate.SetAttempts(CoreModuleProperties.PasswordPrompts.RequiredDefault.IntValue());
 			if (context != null) {
-				context.SetAttribute<PasswordProviderWrapper.PerSessionState>(STATE, state);
+				context.SetAttribute<PasswordProviderWrapper.PerSessionState>(State, state);
 			}
 			else {
 				noSessionState = state;
@@ -82,14 +82,14 @@ public class PasswordProviderWrapper : FilePasswordProvider {
 		FilePasswordProvider.ResourceDecodeResult result = null;
 		try {
 			if (state.@delegate.KeyLoaded(ToUri(key), numberOfAttempts, err)) {
-				result = FilePasswordProvider.ResourceDecodeResult.RETRY;
+				result = FilePasswordProvider.ResourceDecodeResult.Retry;
 			}
 			else {
-				result = FilePasswordProvider.ResourceDecodeResult.TERMINATE;
+				result = FilePasswordProvider.ResourceDecodeResult.Terminate;
 			}
 		}
 		finally {
-			if (result != FilePasswordProvider.ResourceDecodeResult.RETRY) {
+			if (result != FilePasswordProvider.ResourceDecodeResult.Retry) {
 				state.counts.Remove(key);
 			}
 		}

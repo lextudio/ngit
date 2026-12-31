@@ -52,17 +52,17 @@ using TooLargeObjectInPackException = NGit.Errors.TooLargeObjectInPackException;
 /// </remarks>
 public abstract class PackParser {
 	/// <summary>Size of the internal stream buffer.</summary>
-	private const int BUFFER_SIZE = 8192;
+	[Sharpen.JavaName("BUFFER_SIZE")] private const int BufferSize = 8192;
 
 	/// <summary>Location data is being obtained from.</summary>
 	public class Source : Sharpen.Enum {
 		/// <summary>Data is read from the incoming stream.</summary>
-		public static readonly Source INPUT = (Source)new Source().Init("INPUT", 0);
+		[Sharpen.JavaName("INPUT")] public static readonly Source Input = (Source)new Source().Init("INPUT", 0);
 
 		/// <summary>Data is read back from the database's buffers.</summary>
-		public static readonly Source DATABASE = (Source)new Source().Init("DATABASE", 1);
+		[Sharpen.JavaName("DATABASE")] public static readonly Source Database = (Source)new Source().Init("DATABASE", 1);
 
-		private static readonly Source[] values_ = { INPUT, DATABASE };
+		private static readonly Source[] values_ = { Input, Database };
 
 		public static Source[] Values() {
 			return (Source[])values_.Clone();
@@ -160,8 +160,8 @@ public abstract class PackParser {
 		@in = src;
 		inflater = new PackParser.InflaterStream(this);
 		readCurs = objectDatabase.NewReader();
-		buf = new byte[BUFFER_SIZE];
-		tempBuffer = new byte[BUFFER_SIZE];
+		buf = new byte[BufferSize];
+		tempBuffer = new byte[BufferSize];
 		hdrBuf = new byte[64];
 		tempObjectId = new MutableObjectId();
 		packDigest = Constants.NewMessageDigest();
@@ -408,10 +408,10 @@ public abstract class PackParser {
 	/// <exception cref="System.IO.IOException">the stream is malformed, or contains corrupt objects.</exception>
 	public virtual PackLock Parse(ProgressMonitor receiving, ProgressMonitor resolving) {
 		if (receiving == null) {
-			receiving = NullProgressMonitor.INSTANCE;
+			receiving = NullProgressMonitor.Instance;
 		}
 		if (resolving == null) {
-			resolving = NullProgressMonitor.INSTANCE;
+			resolving = NullProgressMonitor.Instance;
 		}
 		if (receiving == resolving) {
 			receiving.Start(2);
@@ -504,11 +504,11 @@ public abstract class PackParser {
 		visit.nextChild = children;
 		PackParser.ObjectTypeAndSize info = OpenDatabase(oe, new PackParser.ObjectTypeAndSize());
 		switch (info.type) {
-		case Constants.OBJ_COMMIT:
-		case Constants.OBJ_TREE:
-		case Constants.OBJ_BLOB:
-		case Constants.OBJ_TAG:
-			visit.data = InflateAndReturn(PackParser.Source.DATABASE, info.size);
+		case Constants.ObjCommit:
+		case Constants.ObjTree:
+		case Constants.ObjBlob:
+		case Constants.ObjTag:
+			visit.data = InflateAndReturn(PackParser.Source.Database, info.size);
 			visit.id = oe;
 			break;
 		default:
@@ -526,13 +526,13 @@ public abstract class PackParser {
 			progress.Update(1);
 			info = OpenDatabase(visit.delta, info);
 			switch (info.type) {
-			case Constants.OBJ_OFS_DELTA:
-			case Constants.OBJ_REF_DELTA:
+			case Constants.ObjOfsDelta:
+			case Constants.ObjRefDelta:
 				break;
 			default:
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unknownObjectType, Integer.ValueOf(info.type)));
 			}
-			byte[] delta = InflateAndReturn(PackParser.Source.DATABASE, info.size);
+			byte[] delta = InflateAndReturn(PackParser.Source.Database, info.size);
 			long finalSz = BinaryDelta.GetResultSize(delta);
 			CheckIfTooLarge(type, finalSz);
 			visit.data = BinaryDelta.Apply(visit.parent.data, delta);
@@ -567,13 +567,13 @@ public abstract class PackParser {
 	private void CheckIfTooLarge(int typeCode, long size) {
 		if (0 < maxObjectSizeLimit && maxObjectSizeLimit < size) {
 			switch (typeCode) {
-			case Constants.OBJ_COMMIT:
-			case Constants.OBJ_TREE:
-			case Constants.OBJ_BLOB:
-			case Constants.OBJ_TAG:
+			case Constants.ObjCommit:
+			case Constants.ObjTree:
+			case Constants.ObjBlob:
+			case Constants.ObjTag:
 				throw new TooLargeObjectInPackException(size, maxObjectSizeLimit);
-			case Constants.OBJ_OFS_DELTA:
-			case Constants.OBJ_REF_DELTA:
+			case Constants.ObjOfsDelta:
+			case Constants.ObjRefDelta:
 				throw new TooLargeObjectInPackException(size, maxObjectSizeLimit);
 			default:
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unknownObjectType, Integer.ValueOf(typeCode)));
@@ -599,39 +599,39 @@ public abstract class PackParser {
 	/// </remarks>
 	protected internal virtual PackParser.ObjectTypeAndSize ReadObjectHeader(PackParser.ObjectTypeAndSize info) {
 		int hdrPtr = 0;
-		int c = ReadFrom(PackParser.Source.DATABASE);
+		int c = ReadFrom(PackParser.Source.Database);
 		hdrBuf[hdrPtr++] = (byte)c;
 		info.type = (c >> 4) & 7;
 		long sz = c & 15;
 		int shift = 4;
 		while ((c & 0x80) != 0) {
-			c = ReadFrom(PackParser.Source.DATABASE);
+			c = ReadFrom(PackParser.Source.Database);
 			hdrBuf[hdrPtr++] = (byte)c;
 			sz += ((long)(c & 0x7f)) << shift;
 			shift += 7;
 		}
 		info.size = sz;
 		switch (info.type) {
-		case Constants.OBJ_COMMIT:
-		case Constants.OBJ_TREE:
-		case Constants.OBJ_BLOB:
-		case Constants.OBJ_TAG:
-			OnObjectHeader(PackParser.Source.DATABASE, hdrBuf, 0, hdrPtr);
+		case Constants.ObjCommit:
+		case Constants.ObjTree:
+		case Constants.ObjBlob:
+		case Constants.ObjTag:
+			OnObjectHeader(PackParser.Source.Database, hdrBuf, 0, hdrPtr);
 			break;
-		case Constants.OBJ_OFS_DELTA:
-			c = ReadFrom(PackParser.Source.DATABASE);
+		case Constants.ObjOfsDelta:
+			c = ReadFrom(PackParser.Source.Database);
 			hdrBuf[hdrPtr++] = (byte)c;
 			while ((c & 128) != 0) {
-				c = ReadFrom(PackParser.Source.DATABASE);
+				c = ReadFrom(PackParser.Source.Database);
 				hdrBuf[hdrPtr++] = (byte)c;
 			}
-			OnObjectHeader(PackParser.Source.DATABASE, hdrBuf, 0, hdrPtr);
+			OnObjectHeader(PackParser.Source.Database, hdrBuf, 0, hdrPtr);
 			break;
-		case Constants.OBJ_REF_DELTA:
-			JavaSystem.Arraycopy(buf, Fill(PackParser.Source.DATABASE, 20), hdrBuf, hdrPtr, 20);
+		case Constants.ObjRefDelta:
+			JavaSystem.Arraycopy(buf, Fill(PackParser.Source.Database, 20), hdrBuf, hdrPtr, 20);
 			hdrPtr += 20;
 			Use(20);
-			OnObjectHeader(PackParser.Source.DATABASE, hdrBuf, 0, hdrPtr);
+			OnObjectHeader(PackParser.Source.Database, hdrBuf, 0, hdrPtr);
 			break;
 		default:
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unknownObjectType, Integer.ValueOf(info.type)));
@@ -748,10 +748,10 @@ public abstract class PackParser {
 			}
 			@in.Mark(buf.Length);
 		}
-		int hdrln = Constants.PACK_SIGNATURE.Length + 4 + 4;
-		int p = Fill(PackParser.Source.INPUT, hdrln);
-		for (int k = 0; k < Constants.PACK_SIGNATURE.Length; k++) {
-			if (buf[p + k] != Constants.PACK_SIGNATURE[k]) {
+		int hdrln = Constants.PackSignature.Length + 4 + 4;
+		int p = Fill(PackParser.Source.Input, hdrln);
+		for (int k = 0; k < Constants.PackSignature.Length; k++) {
+			if (buf[p + k] != Constants.PackSignature[k]) {
 				throw new System.IO.IOException(JGitText.Get().notAPACKFile);
 			}
 		}
@@ -768,7 +768,7 @@ public abstract class PackParser {
 	private void ReadPackFooter() {
 		Sync();
 		byte[] actHash = packDigest.Digest();
-		int c = Fill(PackParser.Source.INPUT, 20);
+		int c = Fill(PackParser.Source.Input, 20);
 		byte[] srcHash = new byte[20];
 		JavaSystem.Arraycopy(buf, c, srcHash, 0, 20);
 		Use(20);
@@ -803,45 +803,45 @@ public abstract class PackParser {
 	private void IndexOneObject() {
 		long streamPosition = StreamPosition();
 		int hdrPtr = 0;
-		int c = ReadFrom(PackParser.Source.INPUT);
+		int c = ReadFrom(PackParser.Source.Input);
 		hdrBuf[hdrPtr++] = (byte)c;
 		int typeCode = (c >> 4) & 7;
 		long sz = c & 15;
 		int shift = 4;
 		while ((c & 0x80) != 0) {
-			c = ReadFrom(PackParser.Source.INPUT);
+			c = ReadFrom(PackParser.Source.Input);
 			hdrBuf[hdrPtr++] = (byte)c;
 			sz += ((long)(c & 0x7f)) << shift;
 			shift += 7;
 		}
 		CheckIfTooLarge(typeCode, sz);
 		switch (typeCode) {
-		case Constants.OBJ_COMMIT:
-		case Constants.OBJ_TREE:
-		case Constants.OBJ_BLOB:
-		case Constants.OBJ_TAG:
+		case Constants.ObjCommit:
+		case Constants.ObjTree:
+		case Constants.ObjBlob:
+		case Constants.ObjTag:
 			stats.AddWholeObject(typeCode);
 			OnBeginWholeObject(streamPosition, typeCode, sz);
-			OnObjectHeader(PackParser.Source.INPUT, hdrBuf, 0, hdrPtr);
+			OnObjectHeader(PackParser.Source.Input, hdrBuf, 0, hdrPtr);
 			Whole(streamPosition, typeCode, sz);
 			break;
-		case Constants.OBJ_OFS_DELTA:
+		case Constants.ObjOfsDelta:
 			{
 				stats.AddOffsetDelta();
-				c = ReadFrom(PackParser.Source.INPUT);
+				c = ReadFrom(PackParser.Source.Input);
 				hdrBuf[hdrPtr++] = (byte)c;
 				long ofs = c & 127;
 				while ((c & 128) != 0) {
 					ofs += 1;
-					c = ReadFrom(PackParser.Source.INPUT);
+					c = ReadFrom(PackParser.Source.Input);
 					hdrBuf[hdrPtr++] = (byte)c;
 					ofs <<= 7;
 					ofs += (c & 127);
 				}
 				long @base = streamPosition - ofs;
 				OnBeginOfsDelta(streamPosition, @base, sz);
-				OnObjectHeader(PackParser.Source.INPUT, hdrBuf, 0, hdrPtr);
-				InflateAndSkip(PackParser.Source.INPUT, sz);
+				OnObjectHeader(PackParser.Source.Input, hdrBuf, 0, hdrPtr);
+				InflateAndSkip(PackParser.Source.Input, sz);
 				PackParser.UnresolvedDelta n = OnEndDelta();
 				n.position = streamPosition;
 				n.next = baseByPos.Put(@base, n);
@@ -849,10 +849,10 @@ public abstract class PackParser {
 				deltaCount++;
 				break;
 			}
-		case Constants.OBJ_REF_DELTA:
+		case Constants.ObjRefDelta:
 			{
 				stats.AddRefDelta();
-				c = Fill(PackParser.Source.INPUT, 20);
+				c = Fill(PackParser.Source.Input, 20);
 				ObjectId @base = ObjectId.FromRaw(buf, c);
 				JavaSystem.Arraycopy(buf, c, hdrBuf, hdrPtr, 20);
 				hdrPtr += 20;
@@ -863,8 +863,8 @@ public abstract class PackParser {
 					baseById.Add<PackParser.DeltaChain>(r);
 				}
 				OnBeginRefDelta(streamPosition, @base, sz);
-				OnObjectHeader(PackParser.Source.INPUT, hdrBuf, 0, hdrPtr);
-				InflateAndSkip(PackParser.Source.INPUT, sz);
+				OnObjectHeader(PackParser.Source.Input, hdrBuf, 0, hdrPtr);
+				InflateAndSkip(PackParser.Source.Input, sz);
 				PackParser.UnresolvedDelta n = OnEndDelta();
 				n.position = streamPosition;
 				n.sizeBeforeInflating = StreamPosition() - streamPosition;
@@ -884,17 +884,17 @@ public abstract class PackParser {
 		objectDigest.Update(Constants.EncodeASCII(sz));
 		objectDigest.Update(unchecked((byte)(0)));
 		byte[] data;
-		if (type == Constants.OBJ_BLOB) {
+		if (type == Constants.ObjBlob) {
 			byte[] readBuffer = Buffer();
 			BlobObjectChecker checker = null;
 			if (objCheck != null) {
 				checker = objCheck.NewBlobObjectChecker(sz);
 			}
 			if (checker == null) {
-				checker = BlobObjectChecker.NULL_CHECKER;
+				checker = BlobObjectChecker.NullChecker;
 			}
 			long cnt = 0;
-			using (InputStream inf = Inflate(PackParser.Source.INPUT, sz))
+			using (InputStream inf = Inflate(PackParser.Source.Input, sz))
 			{
 				while (cnt < sz) {
 					int r = inf.Read(readBuffer);
@@ -911,7 +911,7 @@ public abstract class PackParser {
 			data = null;
 		}
 		else {
-			data = InflateAndReturn(PackParser.Source.INPUT, sz);
+			data = InflateAndReturn(PackParser.Source.Input, sz);
 			objectDigest.Update(data);
 			objectDigest.Digest(tempObjectId);
 			VerifySafeObject(tempObjectId, type, data);
@@ -971,7 +971,7 @@ public abstract class PackParser {
 				if (cur.Size != sz) {
 					throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().collisionOn, obj.Name()));
 				}
-				using (InputStream pck = Inflate(PackParser.Source.DATABASE, sz))
+				using (InputStream pck = Inflate(PackParser.Source.Database, sz))
 				{
 					while (0 < sz) {
 						int n = (int)JavaMath.Min(readBuffer.Length, sz);
@@ -1298,10 +1298,10 @@ public abstract class PackParser {
 	/// <param name="streamPosition">position of this object in the incoming stream.</param>
 	/// <param name="type">
 	/// type of the object; one of
-	///            <see cref="Constants.OBJ_COMMIT"/>,
-	///            <see cref="Constants.OBJ_TREE"/>,
-	///            <see cref="Constants.OBJ_BLOB"/>, or
-	///            <see cref="Constants.OBJ_TAG"/>.
+	///            <see cref="Constants.ObjCommit"/>,
+	///            <see cref="Constants.ObjTree"/>,
+	///            <see cref="Constants.ObjBlob"/>, or
+	///            <see cref="Constants.ObjTag"/>.
 	/// </param>
 	/// <param name="inflatedSize">
 	/// size of the object when fully inflated. The size stored within

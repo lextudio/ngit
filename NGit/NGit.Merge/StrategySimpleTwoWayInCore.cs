@@ -60,11 +60,11 @@ public class StrategySimpleTwoWayInCore : ThreeWayMergeStrategy {
 	}
 
 	internal class InCoreMerger : ThreeWayMerger {
-		internal const int T_BASE = 0;
+		[Sharpen.JavaName("T_BASE")] internal const int TBase = 0;
 
-		internal const int T_OURS = 1;
+		[Sharpen.JavaName("T_OURS")] internal const int TOurs = 1;
 
-		internal const int T_THEIRS = 2;
+		[Sharpen.JavaName("T_THEIRS")] internal const int TTheirs = 2;
 
 		internal readonly NameConflictTreeWalk tw;
 
@@ -91,30 +91,30 @@ public class StrategySimpleTwoWayInCore : ThreeWayMergeStrategy {
 			bool hasConflict = false;
 			builder = cache.Builder();
 			while (tw.Next()) {
-				int modeO = tw.GetRawMode(T_OURS);
-				int modeT = tw.GetRawMode(T_THEIRS);
-				if (modeO == modeT && tw.IdEqual(T_OURS, T_THEIRS)) {
-					Add(T_OURS, DirCacheEntry.STAGE_0);
+				int modeO = tw.GetRawMode(TOurs);
+				int modeT = tw.GetRawMode(TTheirs);
+				if (modeO == modeT && tw.IdEqual(TOurs, TTheirs)) {
+					Add(TOurs, DirCacheEntry.Stage0);
 					continue;
 				}
-				int modeB = tw.GetRawMode(T_BASE);
-				if (modeB == modeO && tw.IdEqual(T_BASE, T_OURS)) {
-					Add(T_THEIRS, DirCacheEntry.STAGE_0);
+				int modeB = tw.GetRawMode(TBase);
+				if (modeB == modeO && tw.IdEqual(TBase, TOurs)) {
+					Add(TTheirs, DirCacheEntry.Stage0);
 				}
-				else if (modeB == modeT && tw.IdEqual(T_BASE, T_THEIRS)) {
-					Add(T_OURS, DirCacheEntry.STAGE_0);
+				else if (modeB == modeT && tw.IdEqual(TBase, TTheirs)) {
+					Add(TOurs, DirCacheEntry.Stage0);
 				}
 				else {
 					if (NonTree(modeB)) {
-						Add(T_BASE, DirCacheEntry.STAGE_1);
+						Add(TBase, DirCacheEntry.Stage1);
 						hasConflict = true;
 					}
 					if (NonTree(modeO)) {
-						Add(T_OURS, DirCacheEntry.STAGE_2);
+						Add(TOurs, DirCacheEntry.Stage2);
 						hasConflict = true;
 					}
 					if (NonTree(modeT)) {
-						Add(T_THEIRS, DirCacheEntry.STAGE_3);
+						Add(TTheirs, DirCacheEntry.Stage3);
 						hasConflict = true;
 					}
 					if (tw.IsSubtree) {
@@ -140,13 +140,13 @@ public class StrategySimpleTwoWayInCore : ThreeWayMergeStrategy {
 		}
 
 		internal static bool NonTree(int mode) {
-			return mode != 0 && !FileMode.TREE.Equals(mode);
+			return mode != 0 && !FileMode.Tree.Equals(mode);
 		}
 
 		internal void Add(int tree, int stage) {
 			AbstractTreeIterator i = GetTree(tree);
 			if (i != null) {
-				if (FileMode.TREE.Equals(tw.GetRawMode(tree))) {
+				if (FileMode.Tree.Equals(tw.GetRawMode(tree))) {
 					builder.AddTree(tw.RawPath, stage, reader, tw.GetObjectId(tree));
 				}
 				else {

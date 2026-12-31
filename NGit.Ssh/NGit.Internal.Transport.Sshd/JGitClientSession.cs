@@ -58,23 +58,23 @@ public class JGitClientSession : ClientSessionImpl {
 	/// Attribute set by <see cref="JGitSshClient"/> to make the
 	/// <see cref="KeyPasswordProvider"/> factory accessible via the session.
 	/// </summary>
-	public static readonly AttributeRepository.AttributeKey<Supplier<KeyPasswordProvider>> KEY_PASSWORD_PROVIDER_FACTORY = new AttributeRepository.AttributeKey<Supplier<KeyPasswordProvider>>();
+	[Sharpen.JavaName("KEY_PASSWORD_PROVIDER_FACTORY")] public static readonly AttributeRepository.AttributeKey<Supplier<KeyPasswordProvider>> KeyPasswordProviderFactory = new AttributeRepository.AttributeKey<Supplier<KeyPasswordProvider>>();
 
 	/// <summary>
 	/// Default setting for the maximum number of bytes to read in the initial
 	/// protocol version exchange. 64kb is what OpenSSH &lt; 8.0 read; OpenSSH
 	/// 8.0 changed it to 8Mb, but that seems excessive for the purpose stated in
 	/// RFC 4253. The Apache MINA sshd default in
-	/// <see cref="CoreModuleProperties.MAX_IDENTIFICATION_SIZE"/>
+	/// <see cref="CoreModuleProperties.MaxIdentificationSize"/>
 	/// is 16kb.
 	/// </summary>
-	private const int DEFAULT_MAX_IDENTIFICATION_SIZE = 64 * 1024;
+	[Sharpen.JavaName("DEFAULT_MAX_IDENTIFICATION_SIZE")] private const int DefaultMaxIdentificationSize = 64 * 1024;
 
 	/// <summary>
 	/// Cipher implementations that we never ever want to use, even if Apache
 	/// MINA SSHD has implementations for them.
 	/// </summary>
-	private static readonly Set<CipherFactory> FORBIDDEN_CIPHERS = Collections.Singleton<CipherFactory>(BuiltinCiphers.none);
+	[Sharpen.JavaName("FORBIDDEN_CIPHERS")] private static readonly Set<CipherFactory> ForbiddenCiphers = Collections.Singleton<CipherFactory>(BuiltinCiphers.none);
 
 	private global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig;
 
@@ -203,35 +203,35 @@ public class JGitClientSession : ClientSessionImpl {
 
 	protected override string ResolveAvailableSignaturesProposal(global::SshdSharp.Common.FactoryManager manager) {
 		List<string> defaultSignatures = ((SignatureFactoriesHolder)this).SignatureFactoriesNames;
-		global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((Session)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HOST_CONFIG_ENTRY);
-		string algorithms = config.GetProperty(SshConstants.HOST_KEY_ALGORITHMS);
+		global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((Session)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HostConfigEntry);
+		string algorithms = config.GetProperty(SshConstants.HostKeyAlgorithms);
 		if (!StringUtils.IsEmptyOrNull(algorithms)) {
-			List<string> result = ModifyAlgorithmList(defaultSignatures, AllAvailableSignatureAlgorithms, algorithms, SshConstants.HOST_KEY_ALGORITHMS);
+			List<string> result = ModifyAlgorithmList(defaultSignatures, AllAvailableSignatureAlgorithms, algorithms, SshConstants.HostKeyAlgorithms);
 			if (!result.IsEmpty()) {
 				if (log.IsDebugEnabled()) {
-					log.Debug(SshConstants.HOST_KEY_ALGORITHMS + ' ' + result);
+					log.Debug(SshConstants.HostKeyAlgorithms + ' ' + result);
 				}
 				SetNewFactories(defaultSignatures, result);
 				return Strings.Join(",", result);
 				//$NON-NLS-1$
 			}
-			log.Warn(MessageFormat.Format(SshdText.Get().configNoKnownAlgorithms, SshConstants.HOST_KEY_ALGORITHMS, algorithms));
+			log.Warn(MessageFormat.Format(SshdText.Get().configNoKnownAlgorithms, SshConstants.HostKeyAlgorithms, algorithms));
 		}
 		// No HostKeyAlgorithms; using default -- change order to put existing
 		// keys first.
 		global::SshdSharp.Client.Keyverifier.ServerKeyVerifier verifier = ServerKeyVerifier;
 		if (verifier is ServerKeyLookup) {
-			SocketAddress remoteAddress = ResolvePeerAddress(((Session)this).ResolveAttribute<InetSocketAddress>(JGitSshClient.ORIGINAL_REMOTE_ADDRESS));
+			SocketAddress remoteAddress = ResolvePeerAddress(((Session)this).ResolveAttribute<InetSocketAddress>(JGitSshClient.OriginalRemoteAddress));
 			List<PublicKey> allKnownKeys = ((ServerKeyLookup)verifier).Lookup(this, remoteAddress);
 			Set<string> reordered = new LinkedHashSet<string>();
 			foreach (PublicKey key in allKnownKeys) {
 				if (key != null) {
 					string keyType = KeyUtils.GetKeyType(key);
 					if (keyType != null) {
-						if (KeyPairProvider.SSH_RSA.Equals(keyType)) {
+						if (KeyPairProvider.SshRsa.Equals(keyType)) {
 							// Add all available signatures for ssh-rsa.
-							reordered.Add(KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS);
-							reordered.Add(KeyUtils.RSA_SHA256_KEY_TYPE_ALIAS);
+							reordered.Add(KeyUtils.RsaSha512KeyTypeAlias);
+							reordered.Add(KeyUtils.RsaSha256KeyTypeAlias);
 						}
 						reordered.Add(keyType);
 					}
@@ -239,7 +239,7 @@ public class JGitClientSession : ClientSessionImpl {
 			}
 			reordered.AddAll(defaultSignatures);
 			if (log.IsDebugEnabled()) {
-				log.Debug(SshConstants.HOST_KEY_ALGORITHMS + ' ' + reordered);
+				log.Debug(SshConstants.HostKeyAlgorithms + ' ' + reordered);
 			}
 			// Make sure we actually have factories for them all.
 			if (reordered.Size() > defaultSignatures.Size()) {
@@ -249,7 +249,7 @@ public class JGitClientSession : ClientSessionImpl {
 			//$NON-NLS-1$
 		}
 		if (log.IsDebugEnabled()) {
-			log.Debug(SshConstants.HOST_KEY_ALGORITHMS + ' ' + defaultSignatures);
+			log.Debug(SshConstants.HostKeyAlgorithms + ' ' + defaultSignatures);
 		}
 		return Strings.Join(",", defaultSignatures);
 		//$NON-NLS-1$
@@ -258,13 +258,13 @@ public class JGitClientSession : ClientSessionImpl {
 	private List<string> DetermineKexProposal() {
 		List<KeyExchangeFactory> kexFactories = KeyExchangeFactories;
 		List<string> defaultKexMethods = NamedResource.GetNameList<KeyExchangeFactory>(kexFactories);
-		global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((Session)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HOST_CONFIG_ENTRY);
-		string algorithms = config.GetProperty(SshConstants.KEX_ALGORITHMS);
+		global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((Session)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HostConfigEntry);
+		string algorithms = config.GetProperty(SshConstants.KexAlgorithms);
 		if (!StringUtils.IsEmptyOrNull(algorithms)) {
 			Set<string> allAvailable = new HashSet<string>();
 			BuiltinDHFactories.VALUES.ForEach(new ConsumerLambda<BuiltinDHFactories>((s) => allAvailable.Add(s.Name)));
 			BuiltinDHFactories.GetRegisteredExtensions().ForEach(new ConsumerLambda<DHFactory>((s) => allAvailable.Add(s.Name)));
-			List<string> result = ModifyAlgorithmList(defaultKexMethods, allAvailable, algorithms, SshConstants.KEX_ALGORITHMS);
+			List<string> result = ModifyAlgorithmList(defaultKexMethods, allAvailable, algorithms, SshConstants.KexAlgorithms);
 			if (!result.IsEmpty()) {
 				// If new ones were added, update the installed factories
 				Set<string> configuredKexMethods = new HashSet<string>(defaultKexMethods);
@@ -279,7 +279,7 @@ public class JGitClientSession : ClientSessionImpl {
 							}
 						}
 						else {
-							newKexFactories.Add(ClientBuilder.DH2KEX.Apply(factory));
+							newKexFactories.Add(ClientBuilder.Dh2kex.Apply(factory));
 						}
 					}
 				}));
@@ -289,7 +289,7 @@ public class JGitClientSession : ClientSessionImpl {
 				}
 				return result;
 			}
-			log.Warn(MessageFormat.Format(SshdText.Get().configNoKnownAlgorithms, SshConstants.KEX_ALGORITHMS, algorithms));
+			log.Warn(MessageFormat.Format(SshdText.Get().configNoKnownAlgorithms, SshConstants.KexAlgorithms, algorithms));
 		}
 		return defaultKexMethods;
 	}
@@ -300,18 +300,18 @@ public class JGitClientSession : ClientSessionImpl {
 		if (isInitialKex) {
 			// First time
 			global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
-			if (extHandler != null && extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.PROPOSAL)) {
+			if (extHandler != null && extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.Proposal)) {
 				if (kexMethods.IsEmpty()) {
-					kexMethods = KexExtensions.CLIENT_KEX_EXTENSION;
+					kexMethods = KexExtensions.ClientKexExtension;
 				}
 				else {
-					kexMethods += ',' + KexExtensions.CLIENT_KEX_EXTENSION;
+					kexMethods += ',' + KexExtensions.ClientKexExtension;
 				}
 			}
 			isInitialKex = false;
 		}
 		if (log.IsDebugEnabled()) {
-			log.Debug(SshConstants.KEX_ALGORITHMS + ' ' + kexMethods);
+			log.Debug(SshConstants.KexAlgorithms + ' ' + kexMethods);
 		}
 		return kexMethods;
 	}
@@ -320,16 +320,16 @@ public class JGitClientSession : ClientSessionImpl {
 		get {
 			if (ciphers == null) {
 				List<global::SshdSharp.Common.NamedFactory<Cipher>> defaultCiphers = base.CipherFactories;
-				global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((Session)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HOST_CONFIG_ENTRY);
-				string algorithms = config.GetProperty(SshConstants.CIPHERS);
+				global::SshdSharp.Client.Config.Hosts.HostConfigEntry config = ((Session)this).ResolveAttribute<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(JGitSshClient.HostConfigEntry);
+				string algorithms = config.GetProperty(SshConstants.Ciphers);
 				if (!StringUtils.IsEmptyOrNull(algorithms)) {
 					List<string> defaultCipherNames = defaultCiphers.Stream().Map<string>(new FunctionLambda<global::SshdSharp.Common.NamedFactory<Cipher>, string>((a0_) => a0_.Name)).Collect<ArrayList<string>, object>(Collectors.ToCollection<string, ArrayList<string>>(new SupplierLambda<ArrayList<string>>(() => new ArrayList<string>())));
 					Set<string> allKnownCiphers = new HashSet<string>();
-					BuiltinCiphers.VALUES.Stream().Filter(new PredicateLambda<BuiltinCiphers>((c) => !FORBIDDEN_CIPHERS.Contains(c))).Filter(new PredicateLambda<BuiltinCiphers>((a0_) => a0_.IsSupported)).ForEach(new ConsumerLambda<BuiltinCiphers>((c) => allKnownCiphers.Add(c.Name)));
+					BuiltinCiphers.VALUES.Stream().Filter(new PredicateLambda<BuiltinCiphers>((c) => !ForbiddenCiphers.Contains(c))).Filter(new PredicateLambda<BuiltinCiphers>((a0_) => a0_.IsSupported)).ForEach(new ConsumerLambda<BuiltinCiphers>((c) => allKnownCiphers.Add(c.Name)));
 					BuiltinCiphers.GetRegisteredExtensions().Stream().Filter(new PredicateLambda<CipherFactory>((a0_) => a0_.IsSupported)).ForEach(new ConsumerLambda<CipherFactory>((c) => allKnownCiphers.Add(c.Name)));
-					List<string> sessionCipherNames = ModifyAlgorithmList(defaultCipherNames, allKnownCiphers, algorithms, SshConstants.CIPHERS);
+					List<string> sessionCipherNames = ModifyAlgorithmList(defaultCipherNames, allKnownCiphers, algorithms, SshConstants.Ciphers);
 					if (sessionCipherNames.IsEmpty()) {
-						log.Warn(MessageFormat.Format(SshdText.Get().configNoKnownAlgorithms, SshConstants.CIPHERS, algorithms));
+						log.Warn(MessageFormat.Format(SshdText.Get().configNoKnownAlgorithms, SshConstants.Ciphers, algorithms));
 						ciphers = defaultCiphers;
 					}
 					else {
@@ -450,11 +450,11 @@ public class JGitClientSession : ClientSessionImpl {
 			throw new System.InvalidOperationException("doReadIdentification of client called with server=true");
 			//$NON-NLS-1$
 		}
-		int? maxIdentLength = CoreModuleProperties.MAX_IDENTIFICATION_SIZE.Get(this).OrElse(null);
+		int? maxIdentLength = CoreModuleProperties.MaxIdentificationSize.Get(this).OrElse(null);
 		int maxIdentSize;
-		if (maxIdentLength == null || maxIdentLength.IntValue() < DEFAULT_MAX_IDENTIFICATION_SIZE) {
-			maxIdentSize = DEFAULT_MAX_IDENTIFICATION_SIZE;
-			CoreModuleProperties.MAX_IDENTIFICATION_SIZE.Set(this, Integer.ValueOf(maxIdentSize));
+		if (maxIdentLength == null || maxIdentLength.IntValue() < DefaultMaxIdentificationSize) {
+			maxIdentSize = DefaultMaxIdentificationSize;
+			CoreModuleProperties.MaxIdentificationSize.Set(this, Integer.ValueOf(maxIdentSize));
 		}
 		else {
 			maxIdentSize = maxIdentLength.IntValue();

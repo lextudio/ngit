@@ -47,28 +47,28 @@ public class JGitSshClient : SshClient {
 	/// before setConnectAddress() can have been called. So we have to remember
 	/// it in an attribute on the SshClient, from where we can then retrieve it.
 	/// </summary>
-	internal static readonly AttributeRepository.AttributeKey<HostConfigEntry> HOST_CONFIG_ENTRY = new AttributeRepository.AttributeKey<HostConfigEntry>();
+	[Sharpen.JavaName("HOST_CONFIG_ENTRY")] internal static readonly AttributeRepository.AttributeKey<global::SshdSharp.Client.Config.Hosts.HostConfigEntry> HostConfigEntry = new AttributeRepository.AttributeKey<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>();
 
-	internal static readonly AttributeRepository.AttributeKey<InetSocketAddress> ORIGINAL_REMOTE_ADDRESS = new AttributeRepository.AttributeKey<InetSocketAddress>();
+	[Sharpen.JavaName("ORIGINAL_REMOTE_ADDRESS")] internal static readonly AttributeRepository.AttributeKey<InetSocketAddress> OriginalRemoteAddress = new AttributeRepository.AttributeKey<InetSocketAddress>();
 
 	/// <summary>
 	/// An attribute key for the comma-separated list of default preferred
 	/// authentication mechanisms.
 	/// </summary>
-	public static readonly AttributeRepository.AttributeKey<string> PREFERRED_AUTHENTICATIONS = new AttributeRepository.AttributeKey<string>();
+	[Sharpen.JavaName("PREFERRED_AUTHENTICATIONS")] public static readonly AttributeRepository.AttributeKey<string> PreferredAuthentications = new AttributeRepository.AttributeKey<string>();
 
 	/// <summary>An attribute key for the home directory.</summary>
-	public static readonly AttributeRepository.AttributeKey<Path> HOME_DIRECTORY = new AttributeRepository.AttributeKey<Path>();
+	[Sharpen.JavaName("HOME_DIRECTORY")] public static readonly AttributeRepository.AttributeKey<Path> HomeDirectory = new AttributeRepository.AttributeKey<Path>();
 
 	/// <summary>
 	/// An attribute key for storing an alternate local address to connect to if
 	/// a local forward from a ProxyJump ssh config is present. If set,
 	/// <see cref="JGitSshClient.Connect"/>
-	/// will not connect to the address obtained from the <see cref="HostConfigEntry"/>
+	/// will not connect to the address obtained from the <see cref="global::SshdSharp.Client.Config.Hosts.HostConfigEntry"/>
 	/// but to the address stored in this key (which is assumed to forward the
 	/// <c>HostConfigEntry</c> address).
 	/// </summary>
-	public static readonly AttributeRepository.AttributeKey<SshdSocketAddress> LOCAL_FORWARD_ADDRESS = new AttributeRepository.AttributeKey<SshdSocketAddress>();
+	[Sharpen.JavaName("LOCAL_FORWARD_ADDRESS")] public static readonly AttributeRepository.AttributeKey<SshdSocketAddress> LocalForwardAddress = new AttributeRepository.AttributeKey<SshdSocketAddress>();
 
 	private KeyCache keyCache;
 
@@ -83,12 +83,12 @@ public class JGitSshClient : SshClient {
 		return new JGitSshClient.JGitSessionFactory(this);
 	}
 
-	public override ConnectFuture Connect(HostConfigEntry hostConfig, AttributeRepository context, SocketAddress localAddress) {
+	public override ConnectFuture Connect(global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig, AttributeRepository context, SocketAddress localAddress) {
 		if (connector == null) {
 			throw new System.InvalidOperationException("SshClient not started.");
 			//$NON-NLS-1$
 		}
-		Objects.RequireNonNull<HostConfigEntry>(hostConfig, "No host configuration");
+		Objects.RequireNonNull<global::SshdSharp.Client.Config.Hosts.HostConfigEntry>(hostConfig, "No host configuration");
 		//$NON-NLS-1$
 		string originalHost = ValidateUtils.CheckNotNullAndNotEmpty(hostConfig.HostName, "No target host");
 		//$NON-NLS-1$
@@ -99,7 +99,7 @@ public class JGitSshClient : SshClient {
 		string userName = hostConfig.Username;
 		string id = userName + '@' + originalAddress;
 		AttributeRepository attributes = Chain(context, this);
-		SshdSocketAddress localForward = attributes.ResolveAttribute<SshdSocketAddress>(LOCAL_FORWARD_ADDRESS);
+		SshdSocketAddress localForward = attributes.ResolveAttribute<SshdSocketAddress>(LocalForwardAddress);
 		if (localForward != null) {
 			targetAddress = new InetSocketAddress(localForward.HostName, localForward.Port);
 			id += '/' + targetAddress.ToString();
@@ -129,19 +129,19 @@ public class JGitSshClient : SshClient {
 		return new JGitClientSession.ChainingAttributes(self, parent);
 	}
 
-	private AttributeRepository SessionAttributes(AttributeRepository parent, HostConfigEntry hostConfig, InetSocketAddress originalAddress) {
+	private AttributeRepository SessionAttributes(AttributeRepository parent, global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig, InetSocketAddress originalAddress) {
 		// sshd needs some entries from the host config already in the
 		// constructor of the session. Put those into a dedicated
 		// AttributeRepository for the new session where it will find them.
 		// We can set the host config only once the session object has been
 		// created.
 		Map<object, object> data = new HashMap<object, object>();
-		data.Put(HOST_CONFIG_ENTRY, hostConfig);
-		data.Put(ORIGINAL_REMOTE_ADDRESS, originalAddress);
-		data.Put(ClientSessionCreator.TARGET_SERVER, new SshdSocketAddress(originalAddress));
-		string preferredAuths = hostConfig.GetProperty(SshConstants.PREFERRED_AUTHENTICATIONS, ((FactoryManager)this).ResolveAttribute<string>(PREFERRED_AUTHENTICATIONS));
+		data.Put(HostConfigEntry, hostConfig);
+		data.Put(OriginalRemoteAddress, originalAddress);
+		data.Put(ClientSessionCreator.TargetServer, new SshdSocketAddress(originalAddress));
+		string preferredAuths = hostConfig.GetProperty(SshConstants.PreferredAuthentications, ((FactoryManager)this).ResolveAttribute<string>(PreferredAuthentications));
 		if (!StringUtils.IsEmptyOrNull(preferredAuths)) {
-			data.Put(JGitClientSession.SessionAttributes.PROPERTIES, Collections.SingletonMap<string, string>(CoreModuleProperties.PREFERRED_AUTHS.Name, preferredAuths));
+			data.Put(JGitClientSession.SessionAttributes.PROPERTIES, Collections.SingletonMap<string, string>(CoreModuleProperties.PreferredAuths.Name, preferredAuths));
 		}
 		return new JGitClientSession.SessionAttributes(AttributeRepository.OfAttributesMap(data), parent, this);
 	}
@@ -174,7 +174,7 @@ public class JGitSshClient : SshClient {
 	}
 
 	internal sealed class SshFutureListener_1 : global::SshdSharp.Common.Future.SshFutureListener<IoConnectFuture> {
-		internal SshFutureListener_1(JGitSshClient outer_, ConnectFuture val_connectFuture, string val_username, InetSocketAddress val_address, HostConfigEntry val_hostConfig) {
+		internal SshFutureListener_1(JGitSshClient outer_, ConnectFuture val_connectFuture, string val_username, InetSocketAddress val_address, global::SshdSharp.Client.Config.Hosts.HostConfigEntry val_hostConfig) {
 			this.outer_ = outer_;
 			this.val_connectFuture = val_connectFuture;
 			this.val_username = val_username;
@@ -213,16 +213,16 @@ public class JGitSshClient : SshClient {
 
 		internal readonly InetSocketAddress val_address;
 
-		internal readonly HostConfigEntry val_hostConfig;
+		internal readonly global::SshdSharp.Client.Config.Hosts.HostConfigEntry val_hostConfig;
 
 		internal readonly JGitSshClient outer_;
 	}
 
-	private global::SshdSharp.Common.Future.SshFutureListener<IoConnectFuture> CreateConnectCompletionListener(ConnectFuture connectFuture, string username, InetSocketAddress address, HostConfigEntry hostConfig) {
+	private global::SshdSharp.Common.Future.SshFutureListener<IoConnectFuture> CreateConnectCompletionListener(ConnectFuture connectFuture, string username, InetSocketAddress address, global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig) {
 		return new SshFutureListener_1(this, connectFuture, username, address, hostConfig);
 	}
 
-	private JGitClientSession CreateSession(IoSession ioSession, string username, InetSocketAddress address, HostConfigEntry hostConfig) {
+	private JGitClientSession CreateSession(IoSession ioSession, string username, InetSocketAddress address, global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig) {
 		AbstractSession rawSession = AbstractSession.GetSession(ioSession);
 		if (!(rawSession is JGitClientSession)) {
 			throw new System.InvalidOperationException("Wrong session type: " + rawSession.GetType().GetCanonicalName());
@@ -235,14 +235,14 @@ public class JGitSshClient : SshClient {
 			session.CredentialsProvider = CredentialsProvider;
 		}
 		int numberOfPasswordPrompts = GetNumberOfPasswordPrompts(hostConfig);
-		CoreModuleProperties.PASSWORD_PROMPTS.Set(session, Integer.ValueOf(numberOfPasswordPrompts));
-		session.SetAttribute<Supplier<KeyPasswordProvider>>(JGitClientSession.KEY_PASSWORD_PROVIDER_FACTORY, KeyPasswordProviderFactory);
+		CoreModuleProperties.PasswordPrompts.Set(session, Integer.ValueOf(numberOfPasswordPrompts));
+		session.SetAttribute<Supplier<KeyPasswordProvider>>(JGitClientSession.KeyPasswordProviderFactory, KeyPasswordProviderFactory);
 		List<Path> identities = hostConfig.Identities.Stream().Map<Path>(new FunctionLambda<string, Path>((s) => {
 			try {
 				return Paths.Get(s);
 			}
 			catch (InvalidPathException e) {
-				log.Warn(MessageFormat.Format(SshdText.Get().configInvalidPath, SshConstants.IDENTITY_FILE, s), e);
+				log.Warn(MessageFormat.Format(SshdText.Get().configInvalidPath, SshConstants.IdentityFile, s), e);
 				return null;
 			}
 		})).Filter(new PredicateLambda<Path>((p) => p != null && Files.Exists(p))).Collect<List<Path>, object>(Collectors.ToList<Path>());
@@ -263,17 +263,17 @@ public class JGitSshClient : SshClient {
 		return session;
 	}
 
-	private int GetNumberOfPasswordPrompts(HostConfigEntry hostConfig) {
-		string prompts = hostConfig.GetProperty(SshConstants.NUMBER_OF_PASSWORD_PROMPTS);
+	private int GetNumberOfPasswordPrompts(global::SshdSharp.Client.Config.Hosts.HostConfigEntry hostConfig) {
+		string prompts = hostConfig.GetProperty(SshConstants.NumberOfPasswordPrompts);
 		if (prompts != null) {
 			prompts = prompts.TrimAscii();
 			int value = OpenSshConfigFile.Positive(prompts);
 			if (value > 0) {
 				return value;
 			}
-			log.Warn(MessageFormat.Format(SshdText.Get().configInvalidPositive, SshConstants.NUMBER_OF_PASSWORD_PROMPTS, prompts));
+			log.Warn(MessageFormat.Format(SshdText.Get().configInvalidPositive, SshConstants.NumberOfPasswordPrompts, prompts));
 		}
-		return CoreModuleProperties.PASSWORD_PROMPTS.RequiredDefault.IntValue();
+		return CoreModuleProperties.PasswordPrompts.RequiredDefault.IntValue();
 	}
 
 	/// <summary>

@@ -37,14 +37,14 @@ public class CleanFilter : FilterCommand {
 	/// The factory is responsible for creating instances of
 	/// <see cref="CleanFilter"/>
 	/// </summary>
-	public static readonly FilterCommandFactory FACTORY = new FilterCommandFactoryLambda((a0_, a1_, a2_) => new CleanFilter(a0_, a1_, a2_));
+	[Sharpen.JavaName("FACTORY")] public static readonly FilterCommandFactory Factory = new FilterCommandFactoryLambda((a0_, a1_, a2_) => new CleanFilter(a0_, a1_, a2_));
 
 	/// <summary>
 	/// Registers this filter by calling
 	/// <see cref="FilterCommandRegistry.Register"/>
 	/// </summary>
 	internal static void Register() {
-		FilterCommandRegistry.Register(Constants.BUILTIN_FILTER_PREFIX + global::NGit.Lfs.Lib.Constants.ATTR_FILTER_DRIVER_PREFIX + Constants.ATTR_FILTER_TYPE_CLEAN, FACTORY);
+		FilterCommandRegistry.Register(Constants.BuiltinFilterPrefix + global::NGit.Lfs.Lib.Constants.AttrFilterDriverPrefix + Constants.AttrFilterTypeClean, Factory);
 	}
 
 	// Used to compute the hash for the original content

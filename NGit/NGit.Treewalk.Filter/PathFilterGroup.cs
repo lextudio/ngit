@@ -119,7 +119,7 @@ public class PathFilterGroup {
 		public override bool Include(TreeWalk walker) {
 			int cmp = walker.IsPathPrefix(raw, raw.Length);
 			if (cmp > 0) {
-				throw StopWalkException.INSTANCE;
+				throw StopWalkException.Instance;
 			}
 			return cmp == 0;
 		}
@@ -214,7 +214,7 @@ public class PathFilterGroup {
 			}
 			int cmp = walker.IsPathPrefix(max, max.Length);
 			if (cmp > 0) {
-				throw StopWalkException.INSTANCE;
+				throw StopWalkException.Instance;
 			}
 			return false;
 		}

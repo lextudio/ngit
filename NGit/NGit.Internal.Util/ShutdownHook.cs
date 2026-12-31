@@ -24,9 +24,9 @@ using JGitText = NGit.Internal.JGitText;
 /// </remarks>
 public class ShutdownHook : Sharpen.Enum {
 	/// <summary>Singleton</summary>
-	public static readonly ShutdownHook INSTANCE = (ShutdownHook)new ShutdownHook().Init("INSTANCE", 0);
+	[Sharpen.JavaName("INSTANCE")] public static readonly ShutdownHook Instance = (ShutdownHook)new ShutdownHook().Init("INSTANCE", 0);
 
-	private static readonly ShutdownHook[] values_ = { INSTANCE };
+	private static readonly ShutdownHook[] values_ = { Instance };
 
 	public static ShutdownHook[] Values() {
 		return (ShutdownHook[])values_.Clone();
@@ -63,7 +63,7 @@ public class ShutdownHook : Sharpen.Enum {
 		}
 	}
 
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(ShutdownHook));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(ShutdownHook));
 
 	private readonly Set<ShutdownHook.Listener> listeners = ConcurrentHashMap.NewKeySet<ShutdownHook.Listener>();
 
@@ -102,12 +102,12 @@ public class ShutdownHook : Sharpen.Enum {
 	}
 
 	private void Notify(ShutdownHook.Listener l) {
-		LOG.Debug(JGitText.Get().shutdownCleanup, l);
+		Log.Debug(JGitText.Get().shutdownCleanup, l);
 		try {
 			l.OnShutdown();
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
-			LOG.Error(MessageFormat.Format(JGitText.Get().shutdownCleanupListenerFailed, l), e);
+			Log.Error(MessageFormat.Format(JGitText.Get().shutdownCleanupListenerFailed, l), e);
 		}
 	}
 
@@ -125,7 +125,7 @@ public class ShutdownHook : Sharpen.Enum {
 		if (shutdownInProgress.Get()) {
 			return listeners.Contains(l);
 		}
-		LOG.Debug("register {} with shutdown hook", l);
+		Log.Debug("register {} with shutdown hook", l);
 		//$NON-NLS-1$
 		listeners.Add(l);
 		return true;
@@ -145,7 +145,7 @@ public class ShutdownHook : Sharpen.Enum {
 		if (shutdownInProgress.Get()) {
 			return !listeners.Contains(l);
 		}
-		LOG.Debug("unregister {} from shutdown hook", l);
+		Log.Debug("unregister {} from shutdown hook", l);
 		//$NON-NLS-1$
 		listeners.Remove(l);
 		return true;

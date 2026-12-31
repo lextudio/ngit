@@ -54,15 +54,15 @@ using UnmergedPathException = NGit.Errors.UnmergedPathException;
 /// resolutions to be easily performed.</para>
 /// </remarks>
 public class DirCache {
-	private static readonly byte[] SIG_DIRC = new byte[] { unchecked((byte)('D')), unchecked((byte)('I')), unchecked((byte)('R')), unchecked((byte)('C')) };
+	[Sharpen.JavaName("SIG_DIRC")] private static readonly byte[] SigDirc = new byte[] { unchecked((byte)('D')), unchecked((byte)('I')), unchecked((byte)('R')), unchecked((byte)('C')) };
 
-	private const int EXT_TREE = 0x54524545;
+	[Sharpen.JavaName("EXT_TREE")] private const int ExtTree = 0x54524545;
 
-	private static readonly DirCacheEntry[] NO_ENTRIES = new DirCacheEntry[] {  };
+	[Sharpen.JavaName("NO_ENTRIES")] private static readonly DirCacheEntry[] NoEntries = new DirCacheEntry[] {  };
 
-	private static readonly byte[] NO_CHECKSUM = new byte[] {  };
+	[Sharpen.JavaName("NO_CHECKSUM")] private static readonly byte[] NoChecksum = new byte[] {  };
 
-	internal static readonly Comparator<DirCacheEntry> ENT_CMP = new ComparatorLambda<DirCacheEntry>((o1, o2) => {
+	[Sharpen.JavaName("ENT_CMP")] internal static readonly Comparator<DirCacheEntry> EntCmp = new ComparatorLambda<DirCacheEntry>((o1, o2) => {
 		int cr = Cmp(o1, o2);
 		if (cr != 0) {
 			return cr;
@@ -109,7 +109,7 @@ public class DirCache {
 	public static DirCache Read(ObjectReader reader, AnyObjectId treeId) {
 		DirCache d = NewInCore();
 		DirCacheBuilder b = d.Builder();
-		b.AddTree(null, DirCacheEntry.STAGE_0, reader, treeId);
+		b.AddTree(null, DirCacheEntry.Stage0, reader, treeId);
 		b.Finish();
 		return d;
 	}
@@ -406,10 +406,10 @@ public class DirCache {
 	/// <summary>Empty this index, removing all entries.</summary>
 	public virtual void Clear() {
 		snapshot = null;
-		sortedEntries = NO_ENTRIES;
+		sortedEntries = NoEntries;
 		entryCnt = 0;
 		tree = null;
-		readIndexChecksum = NO_CHECKSUM;
+		readIndexChecksum = NoChecksum;
 	}
 
 	private void ReadFrom(InputStream inStream) {
@@ -471,7 +471,7 @@ public class DirCache {
 			IO.SkipFully(@in, 8);
 			long sz = NB.DecodeUInt32(hdr, 4);
 			switch (NB.DecodeInt32(hdr, 0)) {
-			case EXT_TREE:
+			case ExtTree:
 				{
 					if (Integer.MAX_VALUE < sz) {
 						throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().DIRCExtensionIsTooLargeAt, FormatExtensionName(hdr), Long.ValueOf(sz)));
@@ -525,11 +525,11 @@ public class DirCache {
 	}
 
 	private static bool Is_DIRC(byte[] hdr) {
-		if (hdr.Length < SIG_DIRC.Length) {
+		if (hdr.Length < SigDirc.Length) {
 			return false;
 		}
-		for (int i = 0; i < SIG_DIRC.Length; i++) {
-			if (hdr[i] != SIG_DIRC[i]) {
+		for (int i = 0; i < SigDirc.Length; i++) {
+			if (hdr[i] != SigDirc[i]) {
 				return false;
 			}
 		}
@@ -601,11 +601,11 @@ public class DirCache {
 		ReadConfig();
 		MessageDigest foot = NewMessageDigest();
 		DigestOutputStream dos = new DigestOutputStream(os, foot);
-		if (version == null || version == DirCache.DirCacheVersion.DIRC_VERSION_MINIMUM) {
-			version = DirCache.DirCacheVersion.DIRC_VERSION_MINIMUM;
+		if (version == null || version == DirCache.DirCacheVersion.DircVersionMinimum) {
+			version = DirCache.DirCacheVersion.DircVersionMinimum;
 			for (int i = 0; i < entryCnt; i++) {
 				if (sortedEntries[i].IsExtended) {
-					version = DirCache.DirCacheVersion.DIRC_VERSION_EXTENDED;
+					version = DirCache.DirCacheVersion.DircVersionExtended;
 					break;
 				}
 			}
@@ -613,7 +613,7 @@ public class DirCache {
 		// Write the header.
 		//
 		byte[] tmp = new byte[128];
-		JavaSystem.Arraycopy(SIG_DIRC, 0, tmp, 0, SIG_DIRC.Length);
+		JavaSystem.Arraycopy(SigDirc, 0, tmp, 0, SigDirc.Length);
 		NB.EncodeInt32(tmp, 4, version.VersionCode);
 		NB.EncodeInt32(tmp, 8, entryCnt);
 		dos.Write(tmp, 0, 12);
@@ -650,7 +650,7 @@ public class DirCache {
 			try {
 				tree.Write(tmp, bb);
 				bb.Close();
-				NB.EncodeInt32(tmp, 0, EXT_TREE);
+				NB.EncodeInt32(tmp, 0, ExtTree);
 				NB.EncodeInt32(tmp, 4, (int)bb.Length());
 				dos.Write(tmp, 0, 8);
 				bb.WriteTo(dos, null);
@@ -936,7 +936,7 @@ public class DirCache {
 		List<string> paths = new ArrayList<string>(128);
 		using (TreeWalk walk = new TreeWalk(repository))
 		{
-			walk.SetOperationType(TreeWalk.OperationType.CHECKIN_OP);
+			walk.SetOperationType(TreeWalk.OperationType.CheckinOp);
 			for (int i = 0; i < entryCnt; i++) {
 				if (sortedEntries[i].IsSmudged()) {
 					paths.Add(sortedEntries[i].PathString);
@@ -973,10 +973,10 @@ public class DirCache {
 	/// <summary>DirCache versions</summary>
 	public class DirCacheVersion : Sharpen.Enum, Config.ConfigEnum {
 		/// <summary>Minimum index version on-disk format that we support.</summary>
-		public static readonly DirCacheVersion DIRC_VERSION_MINIMUM = (DirCacheVersion)new DirCacheVersion(2).Init("DIRC_VERSION_MINIMUM", 0);
+		[Sharpen.JavaName("DIRC_VERSION_MINIMUM")] public static readonly DirCacheVersion DircVersionMinimum = (DirCacheVersion)new DirCacheVersion(2).Init("DIRC_VERSION_MINIMUM", 0);
 
 		/// <summary>Version 3 supports extended flags.</summary>
-		public static readonly DirCacheVersion DIRC_VERSION_EXTENDED = (DirCacheVersion)new DirCacheVersion(3).Init("DIRC_VERSION_EXTENDED", 1);
+		[Sharpen.JavaName("DIRC_VERSION_EXTENDED")] public static readonly DirCacheVersion DircVersionExtended = (DirCacheVersion)new DirCacheVersion(3).Init("DIRC_VERSION_EXTENDED", 1);
 
 		/// <summary>
 		/// Version 4 adds very simple "path compression": it strips out the
@@ -985,9 +985,9 @@ public class DirCache {
 		/// "foo/bar/baz/b.txt" it only writes "b.txt" for the second entry.
 		/// </summary>
 		/// <remarks>It is also not padded.</remarks>
-		public static readonly DirCacheVersion DIRC_VERSION_PATHCOMPRESS = (DirCacheVersion)new DirCacheVersion(4).Init("DIRC_VERSION_PATHCOMPRESS", 2);
+		[Sharpen.JavaName("DIRC_VERSION_PATHCOMPRESS")] public static readonly DirCacheVersion DircVersionPathcompress = (DirCacheVersion)new DirCacheVersion(4).Init("DIRC_VERSION_PATHCOMPRESS", 2);
 
-		private static readonly DirCacheVersion[] values_ = { DIRC_VERSION_MINIMUM, DIRC_VERSION_EXTENDED, DIRC_VERSION_PATHCOMPRESS };
+		private static readonly DirCacheVersion[] values_ = { DircVersionMinimum, DircVersionExtended, DircVersionPathcompress };
 
 		public static DirCacheVersion[] Values() {
 			return (DirCacheVersion[])values_.Clone();
@@ -1039,9 +1039,9 @@ public class DirCache {
 		internal readonly bool skipHash;
 
 		public DirCacheConfig(Config cfg) {
-			bool manyFiles = cfg.GetBoolean(ConfigConstants.CONFIG_FEATURE_SECTION, ConfigConstants.CONFIG_KEY_MANYFILES, false);
-			indexVersion = cfg.GetEnum<DirCache.DirCacheVersion>(ConfigConstants.CONFIG_INDEX_SECTION, null, ConfigConstants.CONFIG_KEY_VERSION, manyFiles ? DirCache.DirCacheVersion.DIRC_VERSION_PATHCOMPRESS : DirCache.DirCacheVersion.DIRC_VERSION_EXTENDED);
-			skipHash = cfg.GetBoolean(ConfigConstants.CONFIG_INDEX_SECTION, ConfigConstants.CONFIG_KEY_SKIPHASH, false);
+			bool manyFiles = cfg.GetBoolean(ConfigConstants.ConfigFeatureSection, ConfigConstants.ConfigKeyManyfiles, false);
+			indexVersion = cfg.GetEnum<DirCache.DirCacheVersion>(ConfigConstants.ConfigIndexSection, null, ConfigConstants.ConfigKeyVersion, manyFiles ? DirCache.DirCacheVersion.DircVersionPathcompress : DirCache.DirCacheVersion.DircVersionExtended);
+			skipHash = cfg.GetBoolean(ConfigConstants.ConfigIndexSection, ConfigConstants.ConfigKeySkiphash, false);
 		}
 
 		public virtual DirCache.DirCacheVersion IndexVersion => indexVersion;

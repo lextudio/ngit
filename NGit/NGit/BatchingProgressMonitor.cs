@@ -143,7 +143,7 @@ public abstract class BatchingProgressMonitor : ProgressMonitor {
 		/// <summary>Title of the current task.</summary>
 		internal readonly string taskName;
 
-		/// <summary>Number of work units, or <see cref="ProgressMonitor.UNKNOWN"/>.</summary>
+		/// <summary>Number of work units, or <see cref="ProgressMonitor.Unknown"/>.</summary>
 		internal readonly int totalWork;
 
 		/// <summary>True when timer expires and output should occur on next update.</summary>
@@ -181,7 +181,7 @@ public abstract class BatchingProgressMonitor : ProgressMonitor {
 
 		internal virtual void Update(BatchingProgressMonitor pm, int completed) {
 			lastWork += completed;
-			if (totalWork == ProgressMonitor.UNKNOWN) {
+			if (totalWork == ProgressMonitor.Unknown) {
 				// Only display once per second, as the alarm fires.
 				if (display) {
 					pm.OnUpdate(taskName, lastWork, ElapsedTime());
@@ -213,7 +213,7 @@ public abstract class BatchingProgressMonitor : ProgressMonitor {
 
 		internal virtual void End(BatchingProgressMonitor pm) {
 			if (output) {
-				if (totalWork == ProgressMonitor.UNKNOWN) {
+				if (totalWork == ProgressMonitor.Unknown) {
 					pm.OnEndTask(taskName, lastWork, ElapsedTime());
 				}
 				else {

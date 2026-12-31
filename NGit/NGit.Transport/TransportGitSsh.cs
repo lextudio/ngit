@@ -35,7 +35,7 @@ using TransportException = NGit.Errors.TransportException;
 /// enumeration, save file modification and hook execution.</para>
 /// </remarks>
 public class TransportGitSsh : SshTransport, PackTransport {
-	private const string EXT = "ext";
+	[Sharpen.JavaName("EXT")] private const string Ext = "ext";
 
 	internal sealed class TransportProtocol_1 : TransportProtocol {
 		internal TransportProtocol_1() {
@@ -51,9 +51,9 @@ public class TransportGitSsh : SshTransport, PackTransport {
 
 		public override Set<string> Schemes => schemeSet;
 
-		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
+		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.Host, TransportProtocol.URIishField.Path));
 
-		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
+		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.User, TransportProtocol.URIishField.Pass, TransportProtocol.URIishField.Port));
 
 		public override int DefaultPort => 22;
 
@@ -79,7 +79,7 @@ public class TransportGitSsh : SshTransport, PackTransport {
 	}
 
 	//$NON-NLS-1$
-	internal static readonly TransportProtocol PROTO_SSH = new TransportProtocol_1();
+	[Sharpen.JavaName("PROTO_SSH")] internal static readonly TransportProtocol ProtoSsh = new TransportProtocol_1();
 
 	internal TransportGitSsh(Repository local, URIish uri) : base(local, uri) {
 		InitSshSessionFactory();
@@ -98,7 +98,7 @@ public class TransportGitSsh : SshTransport, PackTransport {
 			return new TransportGitSsh.ExtSession(this.outer_);
 		}
 
-		public override string Type => EXT;
+		public override string Type => Ext;
 
 		internal readonly TransportGitSsh outer_;
 	}
@@ -129,7 +129,7 @@ public class TransportGitSsh : SshTransport, PackTransport {
 		StringBuilder cmd = new StringBuilder();
 		cmd.Append(exe);
 		cmd.Append(' ');
-		cmd.Append(QuotedString.BOURNE.Quote(path));
+		cmd.Append(QuotedString.Bourne.Quote(path));
 		return cmd.ToString();
 	}
 
@@ -154,7 +154,7 @@ public class TransportGitSsh : SshTransport, PackTransport {
 		StringBuilder pfx = new StringBuilder();
 		pfx.Append("fatal: ");
 		//$NON-NLS-1$
-		pfx.Append(QuotedString.BOURNE.Quote(path));
+		pfx.Append(QuotedString.Bourne.Quote(path));
 		pfx.Append(": ");
 		//$NON-NLS-1$
 		if (why.StartsWithOrdinal(pfx.ToString())) {
@@ -215,11 +215,11 @@ public class TransportGitSsh : SshTransport, PackTransport {
 			}
 			File directory = outer_.local != null ? outer_.local.Directory : null;
 			if (directory != null) {
-				pb.Environment().Put(Constants.GIT_DIR_KEY, directory.GetPath());
+				pb.Environment().Put(Constants.GitDirKey, directory.GetPath());
 			}
 			File commonDirectory = outer_.local != null ? outer_.local.CommonDirectory : null;
 			if (commonDirectory != null) {
-				pb.Environment().Put(Constants.GIT_COMMON_DIR_KEY, commonDirectory.GetPath());
+				pb.Environment().Put(Constants.GitCommonDirKey, commonDirectory.GetPath());
 			}
 			return pb;
 		}
@@ -252,7 +252,7 @@ public class TransportGitSsh : SshTransport, PackTransport {
 					gitProtocol = TransferConfig.ProtocolVersion.V2;
 				}
 				if (session is RemoteSession2 && TransferConfig.ProtocolVersion.V2.Equals(gitProtocol)) {
-					process = ((RemoteSession2)session).Exec(outer_.CommandFor(outer_.OptionUploadPack), Collections.SingletonMap<string, string>(GitProtocolConstants.PROTOCOL_ENVIRONMENT_VARIABLE, GitProtocolConstants.VERSION_2_REQUEST), outer_.Timeout);
+					process = ((RemoteSession2)session).Exec(outer_.CommandFor(outer_.OptionUploadPack), Collections.SingletonMap<string, string>(GitProtocolConstants.ProtocolEnvironmentVariable, GitProtocolConstants.Version2Request), outer_.Timeout);
 				}
 				else {
 					process = session.Exec(outer_.CommandFor(outer_.OptionUploadPack), outer_.Timeout);

@@ -31,10 +31,10 @@ public abstract class GSSManagerFactory {
 	/// <c>false</c> for authentication to work.
 	/// </summary>
 	internal class DefaultGSSManagerFactory : GSSManagerFactory {
-		internal static readonly GSSManager INSTANCE = GSSManager.GetInstance();
+		[Sharpen.JavaName("INSTANCE")] internal static readonly GSSManager Instance = GSSManager.GetInstance();
 
 		public override GSSManager NewInstance(URL url) {
-			return INSTANCE;
+			return Instance;
 		}
 	}
 

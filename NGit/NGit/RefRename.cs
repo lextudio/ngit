@@ -26,7 +26,7 @@ public abstract class RefRename {
 	/// <summary>Update operation to create/overwrite the destination reference.</summary>
 	protected internal readonly RefUpdate destination;
 
-	private RefUpdate.Result result = RefUpdate.Result.NOT_ATTEMPTED;
+	private RefUpdate.Result result = RefUpdate.Result.NotAttempted;
 
 	/// <summary>Initialize a new rename operation.</summary>
 	/// <param name="src">operation to read and delete the source.</param>
@@ -36,7 +36,7 @@ public abstract class RefRename {
 		destination = dst;
 		string cmd = "";
 		//$NON-NLS-1$
-		if (source.Name.StartsWithOrdinal(Constants.R_HEADS) && destination.Name.StartsWithOrdinal(Constants.R_HEADS)) {
+		if (source.Name.StartsWithOrdinal(Constants.RHeads) && destination.Name.StartsWithOrdinal(Constants.RHeads)) {
 			cmd = "Branch: ";
 		}
 		//$NON-NLS-1$
@@ -92,7 +92,7 @@ public abstract class RefRename {
 			return result;
 		}
 		catch (System.IO.IOException err) {
-			result = RefUpdate.Result.IO_FAILURE;
+			result = RefUpdate.Result.IoFailure;
 			throw err;
 		}
 	}
@@ -112,7 +112,7 @@ public abstract class RefRename {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">the current value of <c>HEAD</c> cannot be read.</exception>
 	protected internal virtual bool NeedToUpdateHEAD() {
-		Ref head = source.RefDatabase.ExactRef(Constants.HEAD);
+		Ref head = source.RefDatabase.ExactRef(Constants.Head);
 		if (head != null && head.IsSymbolic) {
 			head = head.Target;
 			return head.Name.Equals(source.Name);

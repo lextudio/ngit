@@ -52,12 +52,12 @@ public class FileResolver<C> : RepositoryResolver<C> {
 			return db;
 		}
 		foreach (File @base in exportBase) {
-			File dir = RepositoryCache.FileKey.Resolve(new File(@base, name), FS.DETECTED);
+			File dir = RepositoryCache.FileKey.Resolve(new File(@base, name), FS.Detected);
 			if (dir == null) {
 				continue;
 			}
 			try {
-				RepositoryCache.FileKey key = RepositoryCache.FileKey.Exact(dir, FS.DETECTED);
+				RepositoryCache.FileKey key = RepositoryCache.FileKey.Exact(dir, FS.Detected);
 				db = RepositoryCache.Open(key, true);
 			}
 			catch (System.IO.IOException e) {

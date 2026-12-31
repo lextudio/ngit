@@ -37,7 +37,7 @@ internal sealed class FixUninterestingGenerator : Generator {
 			if (c == null) {
 				return null;
 			}
-			if ((c.flags & RevWalk.UNINTERESTING) == 0) {
+			if ((c.flags & RevWalk.Uninteresting) == 0) {
 				return c;
 			}
 		}

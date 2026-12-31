@@ -25,30 +25,30 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 /// <summary>A value class representing a change to a file</summary>
 public class DiffEntry {
 	/// <summary>Magical SHA1 used for file adds or deletes</summary>
-	internal static readonly AbbreviatedObjectId A_ZERO = AbbreviatedObjectId.FromObjectId(ObjectId.ZeroId());
+	[Sharpen.JavaName("A_ZERO")] internal static readonly AbbreviatedObjectId AZero = AbbreviatedObjectId.FromObjectId(ObjectId.ZeroId());
 
 	/// <summary>Magical file name used for file adds or deletes.</summary>
-	public const string DEV_NULL = "/dev/null";
+	[Sharpen.JavaName("DEV_NULL")] public const string DevNull = "/dev/null";
 
 	//$NON-NLS-1$
 	/// <summary>General type of change a single file-level patch describes.</summary>
 	public class ChangeType : Sharpen.Enum {
 		/// <summary>Add a new file to the project</summary>
-		public static readonly ChangeType ADD = (ChangeType)new ChangeType().Init("ADD", 0);
+		[Sharpen.JavaName("ADD")] public static readonly ChangeType Add = (ChangeType)new ChangeType().Init("ADD", 0);
 
 		/// <summary>Modify an existing file in the project (content and/or mode)</summary>
-		public static readonly ChangeType MODIFY = (ChangeType)new ChangeType().Init("MODIFY", 1);
+		[Sharpen.JavaName("MODIFY")] public static readonly ChangeType Modify = (ChangeType)new ChangeType().Init("MODIFY", 1);
 
 		/// <summary>Delete an existing file from the project</summary>
-		public static readonly ChangeType DELETE = (ChangeType)new ChangeType().Init("DELETE", 2);
+		[Sharpen.JavaName("DELETE")] public static readonly ChangeType Delete = (ChangeType)new ChangeType().Init("DELETE", 2);
 
 		/// <summary>Rename an existing file to a new location</summary>
-		public static readonly ChangeType RENAME = (ChangeType)new ChangeType().Init("RENAME", 3);
+		[Sharpen.JavaName("RENAME")] public static readonly ChangeType Rename = (ChangeType)new ChangeType().Init("RENAME", 3);
 
 		/// <summary>Copy an existing file to a new location, keeping the original</summary>
-		public static readonly ChangeType COPY = (ChangeType)new ChangeType().Init("COPY", 4);
+		[Sharpen.JavaName("COPY")] public static readonly ChangeType Copy = (ChangeType)new ChangeType().Init("COPY", 4);
 
-		private static readonly ChangeType[] values_ = { ADD, MODIFY, DELETE, RENAME, COPY };
+		private static readonly ChangeType[] values_ = { Add, Modify, Delete, Rename, Copy };
 
 		public static ChangeType[] Values() {
 			return (ChangeType[])values_.Clone();
@@ -62,12 +62,12 @@ public class DiffEntry {
 	/// <summary>Specify the old or new side for more generalized access.</summary>
 	public class Side : Sharpen.Enum {
 		/// <summary>The old side of a DiffEntry.</summary>
-		public static readonly Side OLD = (Side)new Side().Init("OLD", 0);
+		[Sharpen.JavaName("OLD")] public static readonly Side Old = (Side)new Side().Init("OLD", 0);
 
 		/// <summary>The new side of a DiffEntry.</summary>
-		public static readonly Side NEW = (Side)new Side().Init("NEW", 1);
+		[Sharpen.JavaName("NEW")] public static readonly Side New = (Side)new Side().Init("NEW", 1);
 
-		private static readonly Side[] values_ = { OLD, NEW };
+		private static readonly Side[] values_ = { Old, New };
 
 		public static Side[] Values() {
 			return (Side[])values_.Clone();
@@ -163,23 +163,23 @@ public class DiffEntry {
 			entry.newMode = walk.GetFileMode(1);
 			entry.newPath = entry.oldPath = walk.PathString;
 			if (walk.AttributesNodeProvider != null) {
-				entry.diffAttribute = walk.Attributes.Get(Constants.ATTR_DIFF);
+				entry.diffAttribute = walk.Attributes.Get(Constants.AttrDiff);
 			}
 			if (treeFilterMarker != null) {
 				entry.treeFilterMarks = treeFilterMarker.GetMarks(walk);
 			}
-			if (entry.oldMode == FileMode.MISSING) {
-				entry.oldPath = DEV_NULL;
-				entry.changeType = DiffEntry.ChangeType.ADD;
+			if (entry.oldMode == FileMode.Missing) {
+				entry.oldPath = DevNull;
+				entry.changeType = DiffEntry.ChangeType.Add;
 				r.Add(entry);
 			}
-			else if (entry.newMode == FileMode.MISSING) {
-				entry.newPath = DEV_NULL;
-				entry.changeType = DiffEntry.ChangeType.DELETE;
+			else if (entry.newMode == FileMode.Missing) {
+				entry.newPath = DevNull;
+				entry.changeType = DiffEntry.ChangeType.Delete;
 				r.Add(entry);
 			}
 			else if (!entry.oldId.Equals(entry.newId)) {
-				entry.changeType = DiffEntry.ChangeType.MODIFY;
+				entry.changeType = DiffEntry.ChangeType.Modify;
 				if (RenameDetector.SameType(entry.oldMode, entry.newMode)) {
 					r.Add(entry);
 				}
@@ -188,7 +188,7 @@ public class DiffEntry {
 				}
 			}
 			else if (entry.oldMode != entry.newMode) {
-				entry.changeType = DiffEntry.ChangeType.MODIFY;
+				entry.changeType = DiffEntry.ChangeType.Modify;
 				r.Add(entry);
 			}
 			if (includeTrees && walk.IsSubtree) {
@@ -200,35 +200,35 @@ public class DiffEntry {
 
 	internal static DiffEntry Add(string path, AnyObjectId id) {
 		DiffEntry e = new DiffEntry();
-		e.oldId = A_ZERO;
-		e.oldMode = FileMode.MISSING;
-		e.oldPath = DEV_NULL;
+		e.oldId = AZero;
+		e.oldMode = FileMode.Missing;
+		e.oldPath = DevNull;
 		e.newId = AbbreviatedObjectId.FromObjectId(id);
-		e.newMode = FileMode.REGULAR_FILE;
+		e.newMode = FileMode.RegularFile;
 		e.newPath = path;
-		e.changeType = DiffEntry.ChangeType.ADD;
+		e.changeType = DiffEntry.ChangeType.Add;
 		return e;
 	}
 
 	internal static DiffEntry Delete(string path, AnyObjectId id) {
 		DiffEntry e = new DiffEntry();
 		e.oldId = AbbreviatedObjectId.FromObjectId(id);
-		e.oldMode = FileMode.REGULAR_FILE;
+		e.oldMode = FileMode.RegularFile;
 		e.oldPath = path;
-		e.newId = A_ZERO;
-		e.newMode = FileMode.MISSING;
-		e.newPath = DEV_NULL;
-		e.changeType = DiffEntry.ChangeType.DELETE;
+		e.newId = AZero;
+		e.newMode = FileMode.Missing;
+		e.newPath = DevNull;
+		e.changeType = DiffEntry.ChangeType.Delete;
 		return e;
 	}
 
 	internal static DiffEntry Modify(string path) {
 		DiffEntry e = new DiffEntry();
-		e.oldMode = FileMode.REGULAR_FILE;
+		e.oldMode = FileMode.RegularFile;
 		e.oldPath = path;
-		e.newMode = FileMode.REGULAR_FILE;
+		e.newMode = FileMode.RegularFile;
 		e.newPath = path;
-		e.changeType = DiffEntry.ChangeType.MODIFY;
+		e.changeType = DiffEntry.ChangeType.Modify;
 		return e;
 	}
 
@@ -244,19 +244,19 @@ public class DiffEntry {
 		del.oldId = entry.OldId;
 		del.oldMode = entry.OldMode;
 		del.oldPath = entry.OldPath;
-		del.newId = A_ZERO;
-		del.newMode = FileMode.MISSING;
-		del.newPath = DEV_NULL;
-		del.changeType = DiffEntry.ChangeType.DELETE;
+		del.newId = AZero;
+		del.newMode = FileMode.Missing;
+		del.newPath = DevNull;
+		del.changeType = DiffEntry.ChangeType.Delete;
 		del.diffAttribute = entry.diffAttribute;
 		DiffEntry add = new DiffEntry();
-		add.oldId = A_ZERO;
-		add.oldMode = FileMode.MISSING;
-		add.oldPath = DEV_NULL;
+		add.oldId = AZero;
+		add.oldMode = FileMode.Missing;
+		add.oldPath = DevNull;
 		add.newId = entry.NewId;
 		add.newMode = entry.NewMode;
 		add.newPath = entry.NewPath;
-		add.changeType = DiffEntry.ChangeType.ADD;
+		add.changeType = DiffEntry.ChangeType.Add;
 		add.diffAttribute = entry.diffAttribute;
 		return Arrays.AsList<DiffEntry>(del, add);
 	}
@@ -345,7 +345,7 @@ public class DiffEntry {
 	/// <param name="side">which path to obtain.</param>
 	/// <returns>name for this file.</returns>
 	public virtual string GetPath(DiffEntry.Side side) {
-		return side == DiffEntry.Side.OLD ? OldPath : NewPath;
+		return side == DiffEntry.Side.Old ? OldPath : NewPath;
 	}
 
 	/// <summary>Get diff attribute</summary>
@@ -364,7 +364,7 @@ public class DiffEntry {
 	/// <param name="side">which mode to obtain.</param>
 	/// <returns>the mode.</returns>
 	public virtual FileMode GetMode(DiffEntry.Side side) {
-		return side == DiffEntry.Side.OLD ? OldMode : NewMode;
+		return side == DiffEntry.Side.Old ? OldMode : NewMode;
 	}
 
 	/// <summary>Get the change type</summary>
@@ -377,8 +377,8 @@ public class DiffEntry {
 	/// <value>
 	/// similarity score between <see cref="DiffEntry.OldPath"/> and
 	///         <see cref="DiffEntry.NewPath"/> if <see cref="DiffEntry.GetChangeType"/> is
-	///         <see cref="DiffEntry.ChangeType.COPY"/> or
-	///         <see cref="DiffEntry.ChangeType.RENAME"/>.
+	///         <see cref="DiffEntry.ChangeType.Copy"/> or
+	///         <see cref="DiffEntry.ChangeType.Rename"/>.
 	/// </value>
 	public virtual int Score => score;
 
@@ -430,7 +430,7 @@ public class DiffEntry {
 	/// <param name="side">the side of the id to get.</param>
 	/// <returns>the object id; null if there is no index line</returns>
 	public virtual AbbreviatedObjectId GetId(DiffEntry.Side side) {
-		return side == DiffEntry.Side.OLD ? OldId : NewId;
+		return side == DiffEntry.Side.Old ? OldId : NewId;
 	}
 
 	public override string ToString() {

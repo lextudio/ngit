@@ -29,7 +29,7 @@ using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 /// </remarks>
 public abstract class BasePackIndexWriter : PackIndexWriter {
 	/// <summary>Magic constant indicating post-version 1 format.</summary>
-	protected internal static readonly byte[] TOC = new byte[] { unchecked((byte)(-1)), unchecked((byte)('t')), unchecked((byte)('O')), unchecked((byte)('c')) };
+	[Sharpen.JavaName("TOC")] protected internal static readonly byte[] Toc = new byte[] { unchecked((byte)(-1)), unchecked((byte)('t')), unchecked((byte)('O')), unchecked((byte)('c')) };
 
 	/// <summary>Create a new writer for the oldest (most widely understood) format.</summary>
 	/// <param name="dst">
@@ -145,7 +145,7 @@ public abstract class BasePackIndexWriter : PackIndexWriter {
 	/// </param>
 	protected internal BasePackIndexWriter(OutputStream dst) {
 		@out = new DigestOutputStream(dst is BufferedOutputStream ? dst : new BufferedOutputStream(dst), Constants.NewMessageDigest());
-		tmp = new byte[4 + Constants.OBJECT_ID_LENGTH];
+		tmp = new byte[4 + Constants.ObjectIdLength];
 	}
 
 	/// <summary>Write all object entries to the index stream.</summary>
@@ -208,7 +208,7 @@ public abstract class BasePackIndexWriter : PackIndexWriter {
 	/// formatted index.
 	/// </remarks>
 	protected internal virtual void WriteTOC(int version) {
-		@out.Write(TOC);
+		@out.Write(Toc);
 		NB.EncodeInt32(tmp, 0, version);
 		@out.Write(tmp, 0, 4);
 	}

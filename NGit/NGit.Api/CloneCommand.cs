@@ -57,11 +57,11 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 
 	private RepositoryBuilderFactory repositoryBuilderFactory;
 
-	private string remote = Constants.DEFAULT_REMOTE_NAME;
+	private string remote = Constants.DefaultRemoteName;
 
-	private string branch = Constants.HEAD;
+	private string branch = Constants.Head;
 
-	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	private bool cloneAllBranches;
 
@@ -92,13 +92,13 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	private ShutdownHook.Listener shutdownListener;
 
 	internal class FETCH_TYPE : Sharpen.Enum {
-		public static readonly FETCH_TYPE MULTIPLE_BRANCHES = (FETCH_TYPE)new FETCH_TYPE().Init("MULTIPLE_BRANCHES", 0);
+		[Sharpen.JavaName("MULTIPLE_BRANCHES")] public static readonly FETCH_TYPE MultipleBranches = (FETCH_TYPE)new FETCH_TYPE().Init("MULTIPLE_BRANCHES", 0);
 
-		public static readonly FETCH_TYPE ALL_BRANCHES = (FETCH_TYPE)new FETCH_TYPE().Init("ALL_BRANCHES", 1);
+		[Sharpen.JavaName("ALL_BRANCHES")] public static readonly FETCH_TYPE AllBranches = (FETCH_TYPE)new FETCH_TYPE().Init("ALL_BRANCHES", 1);
 
-		public static readonly FETCH_TYPE MIRROR = (FETCH_TYPE)new FETCH_TYPE().Init("MIRROR", 2);
+		[Sharpen.JavaName("MIRROR")] public static readonly FETCH_TYPE Mirror = (FETCH_TYPE)new FETCH_TYPE().Init("MIRROR", 2);
 
-		private static readonly FETCH_TYPE[] values_ = { MULTIPLE_BRANCHES, ALL_BRANCHES, MIRROR };
+		private static readonly FETCH_TYPE[] values_ = { MultipleBranches, AllBranches, Mirror };
 
 		public static FETCH_TYPE[] Values() {
 			return (FETCH_TYPE[])values_.Clone();
@@ -155,7 +155,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		SetFetchType();
 		global::NGit.Repository repository = Init();
 		FetchResult fetchResult = null;
-		ShutdownHook.INSTANCE.Register(shutdownListener);
+		ShutdownHook.Instance.Register(shutdownListener);
 		try {
 			fetchResult = Fetch(repository, u);
 		}
@@ -188,7 +188,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 			throw e;
 		}
 		finally {
-			ShutdownHook.INSTANCE.Unregister(shutdownListener);
+			ShutdownHook.Instance.Unregister(shutdownListener);
 		}
 		try {
 			Checkout(repository, fetchResult);
@@ -210,18 +210,18 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 
 	private void SetFetchType() {
 		if (mirror) {
-			fetchType = CloneCommand.FETCH_TYPE.MIRROR;
+			fetchType = CloneCommand.FETCH_TYPE.Mirror;
 			SetBare(true);
 		}
 		else if (cloneAllBranches) {
-			fetchType = CloneCommand.FETCH_TYPE.ALL_BRANCHES;
+			fetchType = CloneCommand.FETCH_TYPE.AllBranches;
 		}
 		else if (branchesToClone != null && !branchesToClone.IsEmpty()) {
-			fetchType = CloneCommand.FETCH_TYPE.MULTIPLE_BRANCHES;
+			fetchType = CloneCommand.FETCH_TYPE.MultipleBranches;
 		}
 		else {
 			// Default: neither mirror nor all nor specific refs given
-			fetchType = CloneCommand.FETCH_TYPE.ALL_BRANCHES;
+			fetchType = CloneCommand.FETCH_TYPE.AllBranches;
 		}
 	}
 
@@ -235,7 +235,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 
 	internal virtual void VerifyDirectories(URIish u) {
 		if (directory == null && gitDir == null) {
-			directory = new File(u.HumanishName + (bare ? Constants.DOT_GIT_EXT : ""));
+			directory = new File(u.HumanishName + (bare ? Constants.DotGitExt : ""));
 			//$NON-NLS-1$
 		}
 		directoryExistsInitially = directory != null && directory.Exists();
@@ -272,9 +272,9 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		// create the remote config and save it
 		RemoteConfig config = new RemoteConfig(clonedRepo.GetConfig(), remote);
 		config.AddURI(u);
-		bool fetchAll = fetchType == CloneCommand.FETCH_TYPE.ALL_BRANCHES || fetchType == CloneCommand.FETCH_TYPE.MIRROR;
+		bool fetchAll = fetchType == CloneCommand.FETCH_TYPE.AllBranches || fetchType == CloneCommand.FETCH_TYPE.Mirror;
 		config.FetchRefSpecs = CalculateRefSpecs(fetchType, config.Name);
-		config.IsMirror = fetchType == CloneCommand.FETCH_TYPE.MIRROR;
+		config.IsMirror = fetchType == CloneCommand.FETCH_TYPE.Mirror;
 		if (tagOption != null) {
 			config.TagOpt = tagOption;
 		}
@@ -288,7 +288,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 			command.SetTagOpt(tagOption);
 		}
 		else {
-			command.SetTagOpt(fetchAll ? TagOpt.FETCH_TAGS : TagOpt.AUTO_FOLLOW);
+			command.SetTagOpt(fetchAll ? TagOpt.FetchTags : TagOpt.AutoFollow);
 		}
 		command.SetInitialBranch(branch);
 		if (depth != null) {
@@ -304,16 +304,16 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 
 	private List<RefSpec> CalculateRefSpecs(CloneCommand.FETCH_TYPE type, string remoteName) {
 		List<RefSpec> specs = new ArrayList<RefSpec>();
-		if (type == CloneCommand.FETCH_TYPE.MIRROR) {
-			specs.Add((new RefSpec()).SetForceUpdate(true).SetSourceDestination(Constants.R_REFS + '*', Constants.R_REFS + '*'));
+		if (type == CloneCommand.FETCH_TYPE.Mirror) {
+			specs.Add((new RefSpec()).SetForceUpdate(true).SetSourceDestination(Constants.RRefs + '*', Constants.RRefs + '*'));
 		}
 		else {
 			RefSpec heads = new RefSpec();
 			heads = heads.SetForceUpdate(true);
-			string dst = (bare ? Constants.R_HEADS : Constants.R_REMOTES + remoteName + '/') + '*';
-			heads = heads.SetSourceDestination(Constants.R_HEADS + '*', dst);
-			if (type == CloneCommand.FETCH_TYPE.MULTIPLE_BRANCHES) {
-				RefSpec tags = (new RefSpec()).SetForceUpdate(true).SetSourceDestination(Constants.R_TAGS + '*', Constants.R_TAGS + '*');
+			string dst = (bare ? Constants.RHeads : Constants.RRemotes + remoteName + '/') + '*';
+			heads = heads.SetSourceDestination(Constants.RHeads + '*', dst);
+			if (type == CloneCommand.FETCH_TYPE.MultipleBranches) {
+				RefSpec tags = (new RefSpec()).SetForceUpdate(true).SetSourceDestination(Constants.RTags + '*', Constants.RTags + '*');
 				foreach (string selectedRef in branchesToClone) {
 					if (heads.MatchSource(selectedRef)) {
 						specs.Add(heads.ExpandFromSource(selectedRef));
@@ -333,7 +333,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 
 	private void Checkout(global::NGit.Repository clonedRepo, FetchResult result) {
 		Ref head = null;
-		if (branch.Equals(Constants.HEAD)) {
+		if (branch.Equals(Constants.Head)) {
 			Ref foundBranch = FindBranchToCheckout(result);
 			if (foundBranch != null) {
 				head = foundBranch;
@@ -342,25 +342,25 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		if (head == null) {
 			head = result.GetAdvertisedRef(branch);
 			if (head == null) {
-				head = result.GetAdvertisedRef(Constants.R_HEADS + branch);
+				head = result.GetAdvertisedRef(Constants.RHeads + branch);
 			}
 			if (head == null) {
-				head = result.GetAdvertisedRef(Constants.R_TAGS + branch);
+				head = result.GetAdvertisedRef(Constants.RTags + branch);
 			}
 		}
 		if (head == null || head.ObjectId == null) {
 			return;
 		}
 		// TODO throw exception?
-		if (head.Name.StartsWithOrdinal(Constants.R_HEADS)) {
-			RefUpdate newHead = clonedRepo.UpdateRef(Constants.HEAD);
+		if (head.Name.StartsWithOrdinal(Constants.RHeads)) {
+			RefUpdate newHead = clonedRepo.UpdateRef(Constants.Head);
 			newHead.DisableRefLog();
 			newHead.Link(head.Name);
 			AddMergeConfig(clonedRepo, head);
 		}
 		RevCommit commit = ParseCommit(clonedRepo, head);
-		bool detached = !head.Name.StartsWithOrdinal(Constants.R_HEADS);
-		RefUpdate u = clonedRepo.UpdateRef(Constants.HEAD, detached);
+		bool detached = !head.Name.StartsWithOrdinal(Constants.RHeads);
+		RefUpdate u = clonedRepo.UpdateRef(Constants.Head, detached);
 		u.SetNewObjectId(commit.Id);
 		u.ForceUpdate();
 		if (!bare && !noCheckout) {
@@ -401,7 +401,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	}
 
 	private Ref FindBranchToCheckout(FetchResult result) {
-		Ref idHEAD = result.GetAdvertisedRef(Constants.HEAD);
+		Ref idHEAD = result.GetAdvertisedRef(Constants.Head);
 		ObjectId headId = idHEAD != null ? idHEAD.ObjectId : null;
 		if (headId == null) {
 			return null;
@@ -409,7 +409,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		if (idHEAD != null && idHEAD.IsSymbolic) {
 			return idHEAD.Target;
 		}
-		Ref master = result.GetAdvertisedRef(Constants.R_HEADS + Constants.MASTER);
+		Ref master = result.GetAdvertisedRef(Constants.RHeads + Constants.Master);
 		ObjectId objectId = master != null ? master.ObjectId : null;
 		if (headId.Equals(objectId)) {
 			return master;
@@ -417,7 +417,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		Ref foundBranch = null;
 		foreach (Ref r in result.AdvertisedRefs) {
 			string n = r.Name;
-			if (!n.StartsWithOrdinal(Constants.R_HEADS)) {
+			if (!n.StartsWithOrdinal(Constants.RHeads)) {
 				continue;
 			}
 			if (headId.Equals(r.ObjectId)) {
@@ -430,11 +430,11 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 
 	private void AddMergeConfig(global::NGit.Repository clonedRepo, Ref head) {
 		string branchName = global::NGit.Repository.ShortenRefName(head.Name);
-		clonedRepo.GetConfig().SetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REMOTE, remote);
-		clonedRepo.GetConfig().SetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_MERGE, head.Name);
-		string autosetupRebase = clonedRepo.GetConfig().GetString(ConfigConstants.CONFIG_BRANCH_SECTION, null, ConfigConstants.CONFIG_KEY_AUTOSETUPREBASE);
-		if (ConfigConstants.CONFIG_KEY_ALWAYS.Equals(autosetupRebase) || ConfigConstants.CONFIG_KEY_REMOTE.Equals(autosetupRebase)) {
-			clonedRepo.GetConfig().SetEnum<BranchConfig.BranchRebaseMode>(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REBASE, BranchConfig.BranchRebaseMode.REBASE);
+		clonedRepo.GetConfig().SetString(ConfigConstants.ConfigBranchSection, branchName, ConfigConstants.ConfigKeyRemote, remote);
+		clonedRepo.GetConfig().SetString(ConfigConstants.ConfigBranchSection, branchName, ConfigConstants.ConfigKeyMerge, head.Name);
+		string autosetupRebase = clonedRepo.GetConfig().GetString(ConfigConstants.ConfigBranchSection, null, ConfigConstants.ConfigKeyAutosetuprebase);
+		if (ConfigConstants.ConfigKeyAlways.Equals(autosetupRebase) || ConfigConstants.ConfigKeyRemote.Equals(autosetupRebase)) {
+			clonedRepo.GetConfig().SetEnum<BranchConfig.BranchRebaseMode>(ConfigConstants.ConfigBranchSection, branchName, ConfigConstants.ConfigKeyRebase, BranchConfig.BranchRebaseMode.Rebase);
 		}
 		clonedRepo.GetConfig().Save();
 	}
@@ -560,7 +560,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	/// clone operation. If no remote name is set, the default value of
 	/// <c>Constants.DEFAULT_REMOTE_NAME</c> will be used.
 	/// </summary>
-	/// <seealso cref="Constants.DEFAULT_REMOTE_NAME"/>
+	/// <seealso cref="Constants.DefaultRemoteName"/>
 	/// <param name="remote">
 	/// name that keeps track of the upstream repository.
 	///            <c>null</c> means to use DEFAULT_REMOTE_NAME.
@@ -568,7 +568,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	/// <returns>this instance</returns>
 	public virtual CloneCommand SetRemote(string remote) {
 		if (remote == null) {
-			remote = Constants.DEFAULT_REMOTE_NAME;
+			remote = Constants.DefaultRemoteName;
 		}
 		this.remote = remote;
 		return this;
@@ -586,7 +586,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	/// <returns>this instance</returns>
 	public virtual CloneCommand SetBranch(string branch) {
 		if (branch == null) {
-			branch = Constants.HEAD;
+			branch = Constants.Head;
 		}
 		this.branch = branch;
 		return this;
@@ -601,7 +601,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	/// <returns><c>this</c></returns>
 	public virtual CloneCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
-			monitor = NullProgressMonitor.INSTANCE;
+			monitor = NullProgressMonitor.Instance;
 		}
 		this.monitor = monitor;
 		return this;
@@ -680,7 +680,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 	/// </summary>
 	/// <returns><c>this</c></returns>
 	public virtual CloneCommand SetNoTags() {
-		return SetTagOption(TagOpt.NO_TAGS);
+		return SetTagOption(TagOpt.NoTags);
 	}
 
 	/// <summary>Set whether to skip checking out a branch</summary>
@@ -780,7 +780,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 		try {
 			if (directory != null) {
 				if (!directoryExistsInitially) {
-					FileUtils.Delete(directory, FileUtils.RECURSIVE | FileUtils.SKIP_MISSING | FileUtils.IGNORE_ERRORS);
+					FileUtils.Delete(directory, FileUtils.Recursive | FileUtils.SkipMissing | FileUtils.IgnoreErrors);
 				}
 				else {
 					DeleteChildren(directory);
@@ -788,7 +788,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 			}
 			if (gitDir != null) {
 				if (!gitDirExistsInitially) {
-					FileUtils.Delete(gitDir, FileUtils.RECURSIVE | FileUtils.SKIP_MISSING | FileUtils.IGNORE_ERRORS);
+					FileUtils.Delete(gitDir, FileUtils.Recursive | FileUtils.SkipMissing | FileUtils.IgnoreErrors);
 				}
 				else {
 					DeleteChildren(gitDir);
@@ -807,7 +807,7 @@ public class CloneCommand : TransportCommand<CloneCommand, Git> {
 			return;
 		}
 		foreach (File child in files) {
-			FileUtils.Delete(child, FileUtils.RECURSIVE | FileUtils.SKIP_MISSING | FileUtils.IGNORE_ERRORS);
+			FileUtils.Delete(child, FileUtils.Recursive | FileUtils.SkipMissing | FileUtils.IgnoreErrors);
 		}
 	}
 

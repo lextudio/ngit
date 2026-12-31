@@ -26,7 +26,7 @@ public class PackObjectSizeIndexLoader {
 	/// </exception>
 	public static PackObjectSizeIndex Load(InputStream @in) {
 		byte[] header = @in.ReadNBytes(4);
-		if (!Arrays.Equals(header, PackObjectSizeIndexWriter.HEADER)) {
+		if (!Arrays.Equals(header, PackObjectSizeIndexWriter.Header)) {
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unreadableObjectSizeIndex, Integer.ValueOf(header.Length), Arrays.ToString(header)));
 		}
 		int version = (sbyte)@in.ReadNBytes(1)[0];

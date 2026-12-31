@@ -28,7 +28,7 @@ public class BranchTrackingStatus {
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static BranchTrackingStatus Of(Repository repository, string branchName) {
 		string shortBranchName = Repository.ShortenRefName(branchName);
-		string fullBranchName = Constants.R_HEADS + shortBranchName;
+		string fullBranchName = Constants.RHeads + shortBranchName;
 		BranchConfig branchConfig = new BranchConfig(repository.GetConfig(), shortBranchName);
 		string trackingBranch = branchConfig.TrackingBranch;
 		if (trackingBranch == null) {
@@ -46,12 +46,12 @@ public class BranchTrackingStatus {
 		{
 			RevCommit localCommit = walk.ParseCommit(local.ObjectId);
 			RevCommit trackingCommit = walk.ParseCommit(tracking.ObjectId);
-			walk.RevFilter = RevFilter.MERGE_BASE;
+			walk.RevFilter = RevFilter.MergeBase;
 			walk.MarkStart(localCommit);
 			walk.MarkStart(trackingCommit);
 			RevCommit mergeBase = walk.Next();
 			walk.Reset();
-			walk.RevFilter = RevFilter.ALL;
+			walk.RevFilter = RevFilter.All;
 			int aheadCount = RevWalkUtils.Count(walk, localCommit, mergeBase);
 			int behindCount = RevWalkUtils.Count(walk, trackingCommit, mergeBase);
 			return new BranchTrackingStatus(trackingBranch, aheadCount, behindCount);

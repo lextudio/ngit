@@ -12,7 +12,7 @@ namespace NGit.Fnmatch;
 using Sharpen;
 
 internal sealed class LastHead : Head {
-	internal static readonly Head INSTANCE = new LastHead();
+	[Sharpen.JavaName("INSTANCE")] internal static readonly Head Instance = new LastHead();
 
 	/// <summary>Don't call this constructor, use <c>INSTANCE</c></summary>
 	private LastHead() {
@@ -20,6 +20,6 @@ internal sealed class LastHead : Head {
 	}
 
 	public List<Head> GetNextHeads(char c) {
-		return FileNameMatcher.EMPTY_HEAD_LIST;
+		return FileNameMatcher.EmptyHeadList;
 	}
 }

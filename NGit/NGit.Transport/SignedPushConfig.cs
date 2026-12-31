@@ -15,7 +15,7 @@ using Config = NGit.Config;
 /// <summary>Configuration for server-side signed push verification.</summary>
 public class SignedPushConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	public static readonly Config.SectionParser<SignedPushConfig> KEY = new Config.SectionParserLambda<SignedPushConfig>((a0_) => new SignedPushConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<SignedPushConfig> Key = new Config.SectionParserLambda<SignedPushConfig>((a0_) => new SignedPushConfig(a0_));
 
 	private string certNonceSeed;
 

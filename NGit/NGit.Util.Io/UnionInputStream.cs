@@ -32,7 +32,7 @@ public class UnionInputStream : InputStream {
 		}
 	}
 
-	private static readonly InputStream EOF = new InputStream_1();
+	[Sharpen.JavaName("EOF")] private static readonly InputStream Eof = new InputStream_1();
 
 	private readonly Deque<InputStream> streams = new ArrayDeque<InputStream>();
 
@@ -54,7 +54,7 @@ public class UnionInputStream : InputStream {
 	}
 
 	private InputStream Head() {
-		return streams.IsEmpty() ? EOF : streams.GetFirst();
+		return streams.IsEmpty() ? Eof : streams.GetFirst();
 	}
 
 	private void Pop() {
@@ -88,7 +88,7 @@ public class UnionInputStream : InputStream {
 			if (0 <= r) {
 				return r;
 			}
-			else if (@in == EOF) {
+			else if (@in == Eof) {
 				return -1;
 			}
 			else {
@@ -107,7 +107,7 @@ public class UnionInputStream : InputStream {
 			if (0 < n) {
 				return n;
 			}
-			else if (@in == EOF) {
+			else if (@in == Eof) {
 				return -1;
 			}
 			else {
@@ -130,7 +130,7 @@ public class UnionInputStream : InputStream {
 				skipped += n;
 				cnt -= n;
 			}
-			else if (@in == EOF) {
+			else if (@in == Eof) {
 				return skipped;
 			}
 			else {

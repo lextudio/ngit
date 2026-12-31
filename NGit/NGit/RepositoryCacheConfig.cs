@@ -18,13 +18,13 @@ public class RepositoryCacheConfig {
 	/// cache eviction. Expired cache entries will only be evicted when
 	/// RepositoryCache.clearExpired or RepositoryCache.clear are called.
 	/// </summary>
-	public const long NO_CLEANUP = 0;
+	[Sharpen.JavaName("NO_CLEANUP")] public const long NoCleanup = 0;
 
 	/// <summary>
 	/// Set cleanupDelayMillis to this value in order to auto-set it to minimum
 	/// of 1/10 of expireAfterMillis and 10 minutes
 	/// </summary>
-	public const long AUTO_CLEANUP_DELAY = -1;
+	[Sharpen.JavaName("AUTO_CLEANUP_DELAY")] public const long AutoCleanupDelay = -1;
 
 	private long expireAfterMillis;
 
@@ -33,7 +33,7 @@ public class RepositoryCacheConfig {
 	/// <summary>Create a default configuration.</summary>
 	public RepositoryCacheConfig() {
 		expireAfterMillis = TimeUnit.HOURS.ToMillis(1);
-		cleanupDelayMillis = AUTO_CLEANUP_DELAY;
+		cleanupDelayMillis = AutoCleanupDelay;
 	}
 
 	/// <summary>
@@ -84,7 +84,7 @@ public class RepositoryCacheConfig {
 	/// </remarks>
 	public virtual RepositoryCacheConfig FromConfig(Config config) {
 		ExpireAfter = config.GetTimeUnit("core", null, "repositoryCacheExpireAfter", ExpireAfter, TimeUnit.MILLISECONDS);
-		CleanupDelay = config.GetTimeUnit("core", null, "repositoryCacheCleanupDelay", AUTO_CLEANUP_DELAY, TimeUnit.MILLISECONDS);
+		CleanupDelay = config.GetTimeUnit("core", null, "repositoryCacheCleanupDelay", AutoCleanupDelay, TimeUnit.MILLISECONDS);
 		return this;
 	}
 

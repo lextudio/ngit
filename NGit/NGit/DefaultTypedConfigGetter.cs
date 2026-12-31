@@ -117,7 +117,7 @@ public class DefaultTypedConfigGetter : TypedConfigGetter {
 		if (val == null) {
 			return null;
 		}
-		if ((val.Value >= minValue && val.Value <= maxValue) || val.Value == TypedConfigGetter.UNSET_INT) {
+		if ((val.Value >= minValue && val.Value <= maxValue) || val.Value == TypedConfigGetter.UnsetInt) {
 			return val;
 		}
 		if (subsection == null) {

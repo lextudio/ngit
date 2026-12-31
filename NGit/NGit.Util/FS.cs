@@ -27,18 +27,18 @@ using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
 /// <summary>Abstraction to support various file system operations not in Java.</summary>
 public abstract class FS {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FS));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(FS));
 
 	/// <summary>
 	/// An empty array of entries, suitable as a return value for
 	/// <see cref="FS.List"/>.
 	/// </summary>
-	protected internal static readonly WorkingTreeIterator.Entry[] NO_ENTRIES = new WorkingTreeIterator.Entry[] {  };
+	[Sharpen.JavaName("NO_ENTRIES")] protected internal static readonly WorkingTreeIterator.Entry[] NoEntries = new WorkingTreeIterator.Entry[] {  };
 
-	private static readonly Pattern VERSION = Pattern.Compile("\\s(\\d+)\\.(\\d+)\\.(\\d+)");
+	[Sharpen.JavaName("VERSION")] private static readonly Pattern Version = Pattern.Compile("\\s(\\d+)\\.(\\d+)\\.(\\d+)");
 
 	//$NON-NLS-1$
-	private static readonly Pattern EMPTY_PATH = Pattern.Compile("^[\\p{javaWhitespace}" + File.pathSeparator + "]*$");
+	[Sharpen.JavaName("EMPTY_PATH")] private static readonly Pattern EmptyPath = Pattern.Compile("^[\\p{javaWhitespace}" + File.pathSeparator + "]*$");
 
 	//$NON-NLS-1$ //$NON-NLS-2$
 	private bool? supportSymlinks;
@@ -106,27 +106,27 @@ public abstract class FS {
 	/// <summary>Attributes of FileStores on this system</summary>
 	public sealed class FileStoreAttributes {
 		/// <summary>Marker to detect undefined values when reading from the config file.</summary>
-		internal static readonly Duration UNDEFINED_DURATION;
+		[Sharpen.JavaName("UNDEFINED_DURATION")] internal static readonly Duration UndefinedDuration;
 
 		/// <summary>
 		/// Fallback filesystem timestamp resolution. The worst case timestamp
 		/// resolution on FAT filesystems is 2 seconds.
 		/// </summary>
 		/// <remarks>Must be at least 1 second.</remarks>
-		public static readonly Duration FALLBACK_TIMESTAMP_RESOLUTION;
+		[Sharpen.JavaName("FALLBACK_TIMESTAMP_RESOLUTION")] public static readonly Duration FallbackTimestampResolution;
 
 		/// <summary>
 		/// Fallback FileStore attributes used when we can't measure the
 		/// filesystem timestamp resolution. The last modified time granularity
 		/// of FAT filesystems is 2 seconds.
 		/// </summary>
-		public static readonly FS.FileStoreAttributes FALLBACK_FILESTORE_ATTRIBUTES;
+		[Sharpen.JavaName("FALLBACK_FILESTORE_ATTRIBUTES")] public static readonly FS.FileStoreAttributes FallbackFilestoreAttributes;
 
-		internal static readonly long ONE_MICROSECOND;
+		[Sharpen.JavaName("ONE_MICROSECOND")] internal static readonly long OneMicrosecond;
 
-		internal static readonly long ONE_MILLISECOND;
+		[Sharpen.JavaName("ONE_MILLISECOND")] internal static readonly long OneMillisecond;
 
-		internal static readonly long ONE_SECOND;
+		[Sharpen.JavaName("ONE_SECOND")] internal static readonly long OneSecond;
 
 		/// <summary>
 		/// Minimum file system timestamp resolution granularity to check, in
@@ -135,12 +135,12 @@ public abstract class FS {
 		/// minimum value is 1 nanosecond.
 		/// </summary>
 		/// <remarks>Currently set to 1 microsecond, but could also be lower still.</remarks>
-		internal static readonly long MINIMUM_RESOLUTION_NANOS;
+		[Sharpen.JavaName("MINIMUM_RESOLUTION_NANOS")] internal static readonly long MinimumResolutionNanos;
 
-		internal static readonly string JAVA_VERSION_PREFIX;
+		[Sharpen.JavaName("JAVA_VERSION_PREFIX")] internal static readonly string JavaVersionPrefix;
 
 		//$NON-NLS-1$
-		internal static readonly Duration FALLBACK_MIN_RACY_INTERVAL;
+		[Sharpen.JavaName("FALLBACK_MIN_RACY_INTERVAL")] internal static readonly Duration FallbackMinRacyInterval;
 
 		internal static readonly Map<FileStore, FS.FileStoreAttributes> attributeCache;
 
@@ -163,12 +163,12 @@ public abstract class FS {
 		/// leave an inconsistent state on disk when the JVM shuts down. Use a
 		/// small keep-alive time to avoid delays on shut-down.
 		/// </remarks>
-		internal static readonly ExecutorService SAVE_RUNNER;
+		[Sharpen.JavaName("SAVE_RUNNER")] internal static readonly ExecutorService SaveRunner;
 
 		internal static void ShutdownSafeRunner() {
 			try {
-				SAVE_RUNNER.ShutdownNow();
-				SAVE_RUNNER.AwaitTermination(100, TimeUnit.MILLISECONDS);
+				SaveRunner.ShutdownNow();
+				SaveRunner.AwaitTermination(100, TimeUnit.MILLISECONDS);
 			}
 			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
 				// Ignore; we're shutting down
@@ -210,7 +210,7 @@ public abstract class FS {
 				path = path.ToAbsolutePath();
 				Path dir = Files.IsDirectory(path) ? path : path.GetParent();
 				if (dir == null) {
-					return FALLBACK_FILESTORE_ATTRIBUTES;
+					return FallbackFilestoreAttributes;
 				}
 				FS.FileStoreAttributes cached = attrCacheByPath.Get(dir);
 				if (cached != null) {
@@ -219,13 +219,13 @@ public abstract class FS {
 				FS.FileStoreAttributes attrs = GetFileStoreAttributes(dir);
 				if (attrs == null) {
 					// Don't cache, result might be late
-					return FALLBACK_FILESTORE_ATTRIBUTES;
+					return FallbackFilestoreAttributes;
 				}
 				attrCacheByPath.Put(dir, attrs);
 				return attrs;
 			}
 			catch (System.Security.SecurityException e) {
-				return FALLBACK_FILESTORE_ATTRIBUTES;
+				return FallbackFilestoreAttributes;
 			}
 		}
 
@@ -241,19 +241,19 @@ public abstract class FS {
 					}
 					if (!Files.IsWritable(dir)) {
 						// cannot measure resolution in a read-only directory
-						LOG.Debug("{}: cannot measure timestamp resolution in read-only directory {}", Thread.CurrentThread(), dir);
-						return FALLBACK_FILESTORE_ATTRIBUTES;
+						Log.Debug("{}: cannot measure timestamp resolution in read-only directory {}", Thread.CurrentThread(), dir);
+						return FallbackFilestoreAttributes;
 					}
 				}
 				else {
 					// cannot determine FileStore of an unborn directory
-					LOG.Debug("{}: cannot measure timestamp resolution of unborn directory {}", Thread.CurrentThread(), dir);
-					return FALLBACK_FILESTORE_ATTRIBUTES;
+					Log.Debug("{}: cannot measure timestamp resolution of unborn directory {}", Thread.CurrentThread(), dir);
+					return FallbackFilestoreAttributes;
 				}
 				f = CompletableFuture.SupplyAsync<Optional<FS.FileStoreAttributes>>(new SupplierLambda<Optional<FS.FileStoreAttributes>>(() => {
 					Lock @lock = locks.ComputeIfAbsent(s, new FunctionLambda<FileStore, Lock>((l) => new ReentrantLock()));
 					if (!@lock.TryLock()) {
-						LOG.Debug("{}: couldn't get lock to measure timestamp resolution in {}", Thread.CurrentThread(), dir);
+						Log.Debug("{}: couldn't get lock to measure timestamp resolution in {}", Thread.CurrentThread(), dir);
 						return Optional.Empty<FS.FileStoreAttributes>();
 					}
 					Optional<FS.FileStoreAttributes> attributes = Optional.Empty<FS.FileStoreAttributes>();
@@ -279,11 +279,11 @@ public abstract class FS {
 							if (c.fsTimestampResolution.ToNanos() < 100_000_000L) {
 								c.minimalRacyInterval = MeasureMinimalRacyInterval(dir);
 							}
-							if (LOG.IsDebugEnabled()) {
-								LOG.Debug(c.ToString());
+							if (Log.IsDebugEnabled()) {
+								Log.Debug(c.ToString());
 							}
 							FS.FileStoreAttributes newAttrs = c;
-							SAVE_RUNNER.Execute(new RunnableLambda(() => SaveToConfig(s, newAttrs)));
+							SaveRunner.Execute(new RunnableLambda(() => SaveToConfig(s, newAttrs)));
 						}
 						attributes = Optional.Of<FS.FileStoreAttributes>(c);
 					}
@@ -294,7 +294,7 @@ public abstract class FS {
 					return attributes;
 				}));
 				f = f.Exceptionally(new FunctionLambda<System.Exception, Optional<FS.FileStoreAttributes>>((e) => {
-					LOG.Error(e.Message, e);
+					Log.Error(e.Message, e);
 					return Optional.Empty<FS.FileStoreAttributes>();
 				}));
 				// even if measuring in background wait a little - if the result
@@ -312,15 +312,15 @@ public abstract class FS {
 			}
 			catch (System.IO.IOException e) {
 				Cancel(f);
-				LOG.Error(e.Message, e);
+				Log.Error(e.Message, e);
 			}
 			catch (ExecutionException e) {
 				Cancel(f);
-				LOG.Error(e.Message, e);
+				Log.Error(e.Message, e);
 			}
 			catch (CancellationException e) {
 				Cancel(f);
-				LOG.Error(e.Message, e);
+				Log.Error(e.Message, e);
 			}
 			catch (TimeoutException e) {
 				Cancel(f);
@@ -332,11 +332,11 @@ public abstract class FS {
 			}
 			catch (System.Threading.ThreadInterruptedException e) {
 				Cancel(f);
-				LOG.Error(e.Message, e);
+				Log.Error(e.Message, e);
 				Thread.CurrentThread().Interrupt();
 			}
-			LOG.Debug("{}: use fallback timestamp resolution for directory {}", Thread.CurrentThread(), dir);
-			return FALLBACK_FILESTORE_ATTRIBUTES;
+			Log.Debug("{}: use fallback timestamp resolution for directory {}", Thread.CurrentThread(), dir);
+			return FallbackFilestoreAttributes;
 		}
 
 		internal static void Cancel(CompletableFuture<Optional<FS.FileStoreAttributes>> f) {
@@ -346,7 +346,7 @@ public abstract class FS {
 		}
 
 		internal static Duration MeasureMinimalRacyInterval(Path dir) {
-			LOG.Debug("{}: start measure minimal racy interval in {}", Thread.CurrentThread(), dir);
+			Log.Debug("{}: start measure minimal racy interval in {}", Thread.CurrentThread(), dir);
 			int n = 0;
 			int failures = 0;
 			long racyNanos = 0;
@@ -373,8 +373,8 @@ public abstract class FS {
 				} while (Instant.Now().CompareTo(end) < 0);
 			}
 			catch (System.IO.IOException e) {
-				LOG.Error(e.Message, e);
-				return FALLBACK_MIN_RACY_INTERVAL;
+				Log.Error(e.Message, e);
+				return FallbackMinRacyInterval;
 			}
 			finally {
 				DeleteProbe(probe);
@@ -384,12 +384,12 @@ public abstract class FS {
 				foreach (long? d in deltas) {
 					stats.Add(d.Value);
 				}
-				LOG.Debug("delta [ns] since modification FileSnapshot failed to detect\n" + "count, failures, racy limit [ns], delta min [ns]," + " delta max [ns], delta avg [ns]," + " delta stddev [ns]\n" + "{}, {}, {}, {}, {}, {}, {}", n, failures, racyNanos, stats.Min(), stats.Max(), stats.Avg(), stats.Stddev());
+				Log.Debug("delta [ns] since modification FileSnapshot failed to detect\n" + "count, failures, racy limit [ns], delta min [ns]," + " delta max [ns], delta avg [ns]," + " delta stddev [ns]\n" + "{}, {}, {}, {}, {}, {}, {}", n, failures, racyNanos, stats.Min(), stats.Max(), stats.Avg(), stats.Stddev());
 				return Duration.OfNanos(Double.ValueOf(stats.Max()).LongValue());
 			}
 			// since no failures occurred using the measured filesystem
 			// timestamp resolution there is no need for minimal racy interval
-			LOG.Debug("{}: no failures when measuring minimal racy interval", Thread.CurrentThread());
+			Log.Debug("{}: no failures when measuring minimal racy interval", Thread.CurrentThread());
 			return Duration.ZERO;
 		}
 
@@ -410,8 +410,8 @@ public abstract class FS {
 		}
 
 		internal static Optional<Duration> MeasureFsTimestampResolution(FileStore s, Path dir) {
-			if (LOG.IsDebugEnabled()) {
-				LOG.Debug("{}: start measure timestamp resolution {} in {}", Thread.CurrentThread(), s, dir);
+			if (Log.IsDebugEnabled()) {
+				Log.Debug("{}: start measure timestamp resolution {} in {}", Thread.CurrentThread(), s, dir);
 			}
 			Path probe = dir.Resolve(".probe-" + UUID.RandomUUID());
 			//$NON-NLS-1$
@@ -421,8 +421,8 @@ public abstract class FS {
 				Duration fsResolution = GetFsResolution(s, dir, probe);
 				Duration clockResolution = MeasureClockResolution();
 				fsResolution = fsResolution.Plus(clockResolution);
-				if (LOG.IsDebugEnabled()) {
-					LOG.Debug("{}: end measure timestamp resolution {} in {}; got {}", Thread.CurrentThread(), s, dir, fsResolution);
+				if (Log.IsDebugEnabled()) {
+					Log.Debug("{}: end measure timestamp resolution {} in {}; got {}", Thread.CurrentThread(), s, dir, fsResolution);
 				}
 				return Optional.Of<Duration>(fsResolution);
 			}
@@ -430,14 +430,14 @@ public abstract class FS {
 				// Log it here; most likely deleteProbe() below will also run
 				// into a SecurityException, and then this one will be lost
 				// without trace.
-				LOG.Warn(e.Message, e);
+				Log.Warn(e.Message, e);
 			}
 			catch (AccessDeniedException e) {
-				LOG.Warn(e.Message, e);
+				Log.Warn(e.Message, e);
 				// see bug 548648
 			}
 			catch (System.IO.IOException e) {
-				LOG.Error(e.Message, e);
+				Log.Error(e.Message, e);
 			}
 			finally {
 				DeleteProbe(probe);
@@ -450,15 +450,15 @@ public abstract class FS {
 			FileTime t1 = Files.GetLastModifiedTime(probe);
 			Instant t1i = t1.ToInstant();
 			FileTime t2;
-			Duration last = FALLBACK_TIMESTAMP_RESOLUTION;
-			long minScale = MINIMUM_RESOLUTION_NANOS;
-			long scale = ONE_SECOND;
+			Duration last = FallbackTimestampResolution;
+			long minScale = MinimumResolutionNanos;
+			long scale = OneSecond;
 			long high = TimeUnit.MILLISECONDS.ToSeconds(last.ToMillis());
 			long low = 0;
 			// Try up-front at microsecond and millisecond
-			long[] tries = new long[] { ONE_MICROSECOND, ONE_MILLISECOND };
+			long[] tries = new long[] { OneMicrosecond, OneMillisecond };
 			foreach (long interval in tries) {
-				if (interval >= ONE_MILLISECOND) {
+				if (interval >= OneMillisecond) {
 					probeFile.SetLastModified(t1i.PlusNanos(interval).ToEpochMilli());
 				}
 				else {
@@ -494,7 +494,7 @@ public abstract class FS {
 					mid = (high + low) / 2;
 				}
 				long delta = mid * scale;
-				if (scale >= ONE_MILLISECOND) {
+				if (scale >= OneMillisecond) {
 					probeFile.SetLastModified(t1i.PlusNanos(delta).ToEpochMilli());
 				}
 				else {
@@ -506,17 +506,17 @@ public abstract class FS {
 					high = mid;
 					Duration diff = Duration.Between(t1i, t2.ToInstant());
 					if (diff.IsZero() || diff.IsNegative()) {
-						LOG.Warn(JGitText.Get().logInconsistentFiletimeDiff, Thread.CurrentThread(), s, dir, t2, t1, diff, last);
+						Log.Warn(JGitText.Get().logInconsistentFiletimeDiff, Thread.CurrentThread(), s, dir, t2, t1, diff, last);
 						break;
 					}
 					else if (diff.CompareTo(last) > 0) {
-						LOG.Warn(JGitText.Get().logLargerFiletimeDiff, Thread.CurrentThread(), s, dir, diff, last);
+						Log.Warn(JGitText.Get().logLargerFiletimeDiff, Thread.CurrentThread(), s, dir, diff, last);
 						break;
 					}
 					last = diff;
 				}
 				else if (cmp < 0) {
-					LOG.Warn(JGitText.Get().logSmallerFiletime, Thread.CurrentThread(), s, dir, t2, t1, last);
+					Log.Warn(JGitText.Get().logSmallerFiletime, Thread.CurrentThread(), s, dir, t2, t1, last);
 					break;
 				}
 				else {
@@ -545,10 +545,10 @@ public abstract class FS {
 
 		internal static void DeleteProbe(Path probe) {
 			try {
-				FileUtils.Delete(probe.ToFile(), FileUtils.SKIP_MISSING | FileUtils.RETRY);
+				FileUtils.Delete(probe.ToFile(), FileUtils.SkipMissing | FileUtils.Retry);
 			}
 			catch (System.IO.IOException e) {
-				LOG.Error(e.Message, e);
+				Log.Error(e.Message, e);
 			}
 		}
 
@@ -558,21 +558,21 @@ public abstract class FS {
 				userConfig = SystemReader.GetInstance().UserConfig;
 			}
 			catch (System.IO.IOException e) {
-				LOG.Error(JGitText.Get().readFileStoreAttributesFailed, e);
+				Log.Error(JGitText.Get().readFileStoreAttributesFailed, e);
 				return Optional.Empty<FS.FileStoreAttributes>();
 			}
 			catch (ConfigInvalidException e) {
-				LOG.Error(JGitText.Get().readFileStoreAttributesFailed, e);
+				Log.Error(JGitText.Get().readFileStoreAttributesFailed, e);
 				return Optional.Empty<FS.FileStoreAttributes>();
 			}
 			string key = GetConfigKey(s);
-			Duration resolution = Duration.OfNanos(userConfig.GetTimeUnit(ConfigConstants.CONFIG_FILESYSTEM_SECTION, key, ConfigConstants.CONFIG_KEY_TIMESTAMP_RESOLUTION, UNDEFINED_DURATION.ToNanos(), TimeUnit.NANOSECONDS));
-			if (UNDEFINED_DURATION.Equals(resolution)) {
+			Duration resolution = Duration.OfNanos(userConfig.GetTimeUnit(ConfigConstants.ConfigFilesystemSection, key, ConfigConstants.ConfigKeyTimestampResolution, UndefinedDuration.ToNanos(), TimeUnit.NANOSECONDS));
+			if (UndefinedDuration.Equals(resolution)) {
 				return Optional.Empty<FS.FileStoreAttributes>();
 			}
-			Duration minRacyThreshold = Duration.OfNanos(userConfig.GetTimeUnit(ConfigConstants.CONFIG_FILESYSTEM_SECTION, key, ConfigConstants.CONFIG_KEY_MIN_RACY_THRESHOLD, UNDEFINED_DURATION.ToNanos(), TimeUnit.NANOSECONDS));
+			Duration minRacyThreshold = Duration.OfNanos(userConfig.GetTimeUnit(ConfigConstants.ConfigFilesystemSection, key, ConfigConstants.ConfigKeyMinRacyThreshold, UndefinedDuration.ToNanos(), TimeUnit.NANOSECONDS));
 			FS.FileStoreAttributes c = new FS.FileStoreAttributes(resolution);
-			if (!UNDEFINED_DURATION.Equals(minRacyThreshold)) {
+			if (!UndefinedDuration.Equals(minRacyThreshold)) {
 				c.minimalRacyInterval = minRacyThreshold;
 			}
 			return Optional.Of<FS.FileStoreAttributes>(c);
@@ -584,11 +584,11 @@ public abstract class FS {
 				jgitConfig = SystemReader.GetInstance().JGitConfig;
 			}
 			catch (System.IO.IOException e) {
-				LOG.Error(JGitText.Get().saveFileStoreAttributesFailed, e);
+				Log.Error(JGitText.Get().saveFileStoreAttributesFailed, e);
 				return;
 			}
 			catch (ConfigInvalidException e) {
-				LOG.Error(JGitText.Get().saveFileStoreAttributesFailed, e);
+				Log.Error(JGitText.Get().saveFileStoreAttributesFailed, e);
 				return;
 			}
 			long resolution = c.FsTimestampResolution.ToNanos();
@@ -603,8 +603,8 @@ public abstract class FS {
 			string key = GetConfigKey(s);
 			while (!succeeded && retries < max_retries) {
 				try {
-					jgitConfig.SetString(ConfigConstants.CONFIG_FILESYSTEM_SECTION, key, ConfigConstants.CONFIG_KEY_TIMESTAMP_RESOLUTION, Strings.Format("%d %s", Long.ValueOf(resolutionValue), resolutionUnit.Name().ToLowerCase()));
-					jgitConfig.SetString(ConfigConstants.CONFIG_FILESYSTEM_SECTION, key, ConfigConstants.CONFIG_KEY_MIN_RACY_THRESHOLD, Strings.Format("%d %s", Long.ValueOf(minRacyThresholdValue), minRacyThresholdUnit.Name().ToLowerCase()));
+					jgitConfig.SetString(ConfigConstants.ConfigFilesystemSection, key, ConfigConstants.ConfigKeyTimestampResolution, Strings.Format("%d %s", Long.ValueOf(resolutionValue), resolutionUnit.Name().ToLowerCase()));
+					jgitConfig.SetString(ConfigConstants.ConfigFilesystemSection, key, ConfigConstants.ConfigKeyMinRacyThreshold, Strings.Format("%d %s", Long.ValueOf(minRacyThresholdValue), minRacyThresholdUnit.Name().ToLowerCase()));
 					jgitConfig.Save();
 					succeeded = true;
 				}
@@ -614,10 +614,10 @@ public abstract class FS {
 						retries++;
 						if (retries < max_retries) {
 							Thread.Sleep(100);
-							LOG.Debug("locking {} failed, retries {}/{}", jgitConfig, Integer.ValueOf(retries), Integer.ValueOf(max_retries));
+							Log.Debug("locking {} failed, retries {}/{}", jgitConfig, Integer.ValueOf(retries), Integer.ValueOf(max_retries));
 						}
 						else {
-							LOG.Warn(MessageFormat.Format(JGitText.Get().lockFailedRetry, jgitConfig, Integer.ValueOf(retries)));
+							Log.Warn(MessageFormat.Format(JGitText.Get().lockFailedRetry, jgitConfig, Integer.ValueOf(retries)));
 						}
 					}
 					catch (System.Threading.ThreadInterruptedException e1) {
@@ -626,7 +626,7 @@ public abstract class FS {
 					}
 				}
 				catch (System.IO.IOException e) {
-					LOG.Error(MessageFormat.Format(JGitText.Get().cannotSaveConfig, jgitConfig), e);
+					Log.Error(MessageFormat.Format(JGitText.Get().cannotSaveConfig, jgitConfig), e);
 					break;
 				}
 			}
@@ -653,7 +653,7 @@ public abstract class FS {
 			else {
 				storeKey = s.Name();
 			}
-			return JAVA_VERSION_PREFIX + storeKey;
+			return JavaVersionPrefix + storeKey;
 		}
 
 		internal static TimeUnit GetUnit(long nanos) {
@@ -701,21 +701,21 @@ public abstract class FS {
 		}
 
 		static FileStoreAttributes() {
-			UNDEFINED_DURATION = Duration.OfNanos(Long.MAX_VALUE);
-			FALLBACK_TIMESTAMP_RESOLUTION = Duration.OfSeconds(2);
-			FALLBACK_FILESTORE_ATTRIBUTES = new FS.FileStoreAttributes(FALLBACK_TIMESTAMP_RESOLUTION);
-			ONE_MICROSECOND = TimeUnit.MICROSECONDS.ToNanos(1);
-			ONE_MILLISECOND = TimeUnit.MILLISECONDS.ToNanos(1);
-			ONE_SECOND = TimeUnit.SECONDS.ToNanos(1);
-			MINIMUM_RESOLUTION_NANOS = ONE_MICROSECOND;
-			JAVA_VERSION_PREFIX = JavaSystem.GetProperty("java.vendor") + '|' + JavaSystem.GetProperty("java.version") + '|';
-			FALLBACK_MIN_RACY_INTERVAL = Duration.OfMillis(10);
+			UndefinedDuration = Duration.OfNanos(Long.MAX_VALUE);
+			FallbackTimestampResolution = Duration.OfSeconds(2);
+			FallbackFilestoreAttributes = new FS.FileStoreAttributes(FallbackTimestampResolution);
+			OneMicrosecond = TimeUnit.MICROSECONDS.ToNanos(1);
+			OneMillisecond = TimeUnit.MILLISECONDS.ToNanos(1);
+			OneSecond = TimeUnit.SECONDS.ToNanos(1);
+			MinimumResolutionNanos = OneMicrosecond;
+			JavaVersionPrefix = JavaSystem.GetProperty("java.vendor") + '|' + JavaSystem.GetProperty("java.version") + '|';
+			FallbackMinRacyInterval = Duration.OfMillis(10);
 			attributeCache = new ConcurrentHashMap<FileStore, FS.FileStoreAttributes>();
 			attrCacheByPath = new SimpleLruCache<Path, FS.FileStoreAttributes>(100, 0.2f);
 			background = new AtomicBoolean();
 			locks = new ConcurrentHashMap<FileStore, Lock>();
 			threadNumber = new AtomicInteger(1);
-			SAVE_RUNNER = new ThreadPoolExecutor(0, 1, 1L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), new ThreadFactoryLambda((runnable) => {
+			SaveRunner = new ThreadPoolExecutor(0, 1, 1L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), new ThreadFactoryLambda((runnable) => {
 				Thread t = new Thread(runnable, "JGit-FileStoreAttributeWriter-" + threadNumber.GetAndIncrement());
 				// Make sure these threads do finish
 				t.SetDaemon(false);
@@ -723,13 +723,13 @@ public abstract class FS {
 			}));
 			{
 				// Shut down the SAVE_RUNNER on System.exit()
-				ShutdownHook.INSTANCE.Register(new ShutdownHook.ListenerLambda(() => ShutdownSafeRunner()));
+				ShutdownHook.Instance.Register(new ShutdownHook.ListenerLambda(() => ShutdownSafeRunner()));
 			}
 		}
 	}
 
 	/// <summary>The auto-detected implementation selected for this operating system and JRE.</summary>
-	public static readonly FS DETECTED = Detect();
+	[Sharpen.JavaName("DETECTED")] public static readonly FS Detected = Detect();
 
 	private static volatile FS.FSFactory factory;
 
@@ -862,7 +862,7 @@ public abstract class FS {
 					FileUtils.Delete(tempFile);
 				}
 				catch (System.IO.IOException e) {
-					LOG.Error(JGitText.Get().cannotDeleteFile, tempFile);
+					Log.Error(JGitText.Get().cannotDeleteFile, tempFile);
 				}
 			}
 		}
@@ -1000,7 +1000,7 @@ public abstract class FS {
 			}
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
-			LOG.Error(JGitText.Get().exceptionWhileFindingUserHome, e);
+			Log.Error(JGitText.Get().exceptionWhileFindingUserHome, e);
 		}
 		home = DefaultUserHomeImpl();
 		if (home != null) {
@@ -1009,7 +1009,7 @@ public abstract class FS {
 				return home;
 			}
 			catch (InvalidPathException e) {
-				LOG.Error(MessageFormat.Format(JGitText.Get().invalidHomeDirectory, home), e);
+				Log.Error(MessageFormat.Format(JGitText.Get().invalidHomeDirectory, home), e);
 			}
 		}
 		return null;
@@ -1062,7 +1062,7 @@ public abstract class FS {
 	/// <param name="lookFor">Files to search for in the given path</param>
 	/// <returns>the first match found, or null</returns>
 	protected internal static File SearchPath(string path, params string[] lookFor) {
-		if (StringUtils.IsEmptyOrNull(path) || EMPTY_PATH.Matcher(Strings.Chars(path)).Find()) {
+		if (StringUtils.IsEmptyOrNull(path) || EmptyPath.Matcher(Strings.Chars(path)).Find()) {
 			return null;
 		}
 		foreach (string p in path.SplitRegex(File.pathSeparator)) {
@@ -1074,7 +1074,7 @@ public abstract class FS {
 					}
 				}
 				catch (System.Security.SecurityException e) {
-					LOG.Warn(MessageFormat.Format(JGitText.Get().skipNotAccessiblePath, file.GetPath()));
+					Log.Warn(MessageFormat.Format(JGitText.Get().skipNotAccessiblePath, file.GetPath()));
 				}
 			}
 		}
@@ -1108,10 +1108,10 @@ public abstract class FS {
 	/// </returns>
 	/// <exception cref="CommandFailedException">thrown when the command failed (return code was non-zero)</exception>
 	protected internal static string ReadPipe(File dir, string[] command, string encoding, Map<string, string> env) {
-		bool debug = LOG.IsDebugEnabled();
+		bool debug = Log.IsDebugEnabled();
 		try {
 			if (debug) {
-				LOG.Debug("readpipe {},{}", Arrays.AsList<string>(command), dir);
+				Log.Debug("readpipe {},{}", Arrays.AsList<string>(command), dir);
 				//$NON-NLS-1$
 			}
 			ProcessBuilder pb = new ProcessBuilder(command);
@@ -1143,12 +1143,12 @@ public abstract class FS {
 			{
 				r = lineRead.ReadLine();
 				if (debug) {
-					LOG.Debug("readpipe may return '{}'", StringUtils.EscapeControls(r));
-					LOG.Debug("remaining output:\n");
+					Log.Debug("readpipe may return '{}'", StringUtils.EscapeControls(r));
+					Log.Debug("remaining output:\n");
 					//$NON-NLS-1$
 					string l;
 					while ((l = lineRead.ReadLine()) != null) {
-						LOG.Debug("{}", StringUtils.EscapeControls(l));
+						Log.Debug("{}", StringUtils.EscapeControls(l));
 						//$NON-NLS-1$
 					}
 				}
@@ -1161,7 +1161,7 @@ public abstract class FS {
 						return r;
 					}
 					if (debug) {
-						LOG.Debug("readpipe rc=" + rc);
+						Log.Debug("readpipe rc=" + rc);
 						//$NON-NLS-1$
 					}
 					throw new CommandFailedException(rc, gobbler.errorMessage.Get(), gobbler.exception.Get());
@@ -1172,11 +1172,11 @@ public abstract class FS {
 			}
 		}
 		catch (System.IO.IOException e) {
-			LOG.Error("Caught exception in FS.readPipe()", e);
+			Log.Error("Caught exception in FS.readPipe()", e);
 			//$NON-NLS-1$
 		}
 		if (debug) {
-			LOG.Debug("readpipe returns null");
+			Log.Debug("readpipe returns null");
 			//$NON-NLS-1$
 		}
 		return null;
@@ -1184,7 +1184,7 @@ public abstract class FS {
 
 	internal class GobblerThread : Thread {
 		/* The process has 5 seconds to exit after closing stderr */
-		internal const int PROCESS_EXIT_TIMEOUT = 5;
+		[Sharpen.JavaName("PROCESS_EXIT_TIMEOUT")] internal const int ProcessExitTimeout = 5;
 
 		internal readonly Process p;
 
@@ -1237,8 +1237,8 @@ public abstract class FS {
 
 		internal bool WaitForProcessCompletion(System.IO.IOException originalError) {
 			try {
-				if (!p.WaitFor(PROCESS_EXIT_TIMEOUT, TimeUnit.SECONDS)) {
-					SetError(originalError, MessageFormat.Format(JGitText.Get().commandClosedStderrButDidntExit, desc, PROCESS_EXIT_TIMEOUT), -1);
+				if (!p.WaitFor(ProcessExitTimeout, TimeUnit.SECONDS)) {
+					SetError(originalError, MessageFormat.Format(JGitText.Get().commandClosedStderrButDidntExit, desc, ProcessExitTimeout), -1);
 					fail.Set(true);
 					return false;
 				}
@@ -1280,7 +1280,7 @@ public abstract class FS {
 			v = ReadPipe(gitExe.GetParentFile(), new string[] { gitExe.GetPath(), "--version" }, SystemReader.GetInstance().DefaultCharset.Name());
 		}
 		catch (CommandFailedException e) {
-			LOG.Warn(e.Message);
+			Log.Warn(e.Message);
 			return null;
 		}
 		if (StringUtils.IsEmptyOrNull(v) || (v != null && v.StartsWithOrdinal("jgit"))) {
@@ -1300,7 +1300,7 @@ public abstract class FS {
 				w = ReadPipe(gitExe.GetParentFile(), new string[] { gitExe.GetPath(), "config", "--system", "--edit" }, SystemReader.GetInstance().DefaultCharset.Name(), env);
 			}
 			catch (CommandFailedException e) {
-				LOG.Warn(e.Message);
+				Log.Warn(e.Message);
 				return null;
 			}
 			if (StringUtils.IsEmptyOrNull(w)) {
@@ -1314,8 +1314,8 @@ public abstract class FS {
 		}
 		catch (CommandFailedException e) {
 			// This command fails if the system config doesn't exist
-			if (LOG.IsDebugEnabled()) {
-				LOG.Debug(e.Message);
+			if (Log.IsDebugEnabled()) {
+				Log.Debug(e.Message);
 			}
 			return null;
 		}
@@ -1339,7 +1339,7 @@ public abstract class FS {
 	}
 
 	private long ParseVersion(string version) {
-		Matcher m = VERSION.Matcher(Strings.Chars(version));
+		Matcher m = Version.Matcher(Strings.Chars(version));
 		if (m.Find()) {
 			try {
 				return MakeVersion(Integer.ParseInt(m.Group(1)), Integer.ParseInt(m.Group(2)), Integer.ParseInt(m.Group(3)));
@@ -1502,7 +1502,7 @@ public abstract class FS {
 				Files.Delete(p);
 			}
 			catch (System.IO.IOException e) {
-				LOG.Error(MessageFormat.Format(JGitText.Get().closeLockTokenFailed, this), e);
+				Log.Error(MessageFormat.Format(JGitText.Get().closeLockTokenFailed, this), e);
 			}
 		}
 
@@ -1552,7 +1552,7 @@ public abstract class FS {
 	public virtual WorkingTreeIterator.Entry[] List(File directory, FileTreeIterator.FileModeStrategy fileModeStrategy) {
 		File[] all = directory.ListFiles();
 		if (all == null) {
-			return NO_ENTRIES;
+			return NoEntries;
 		}
 		WorkingTreeIterator.Entry[] result = new WorkingTreeIterator.Entry[all.Length];
 		for (int i = 0; i < result.Length; i++) {
@@ -1615,7 +1615,7 @@ public abstract class FS {
 	///             interrupted process or I/O errors.
 	/// </exception>
 	public virtual ProcessResult RunHookIfPresent(Repository repository, string hookName, string[] args, OutputStream outRedirect, OutputStream errRedirect, string stdinArgs) {
-		return new ProcessResult(ProcessResult.Status.NOT_SUPPORTED);
+		return new ProcessResult(ProcessResult.Status.NotSupported);
 	}
 
 	/// <summary>
@@ -1651,23 +1651,23 @@ public abstract class FS {
 	protected internal virtual ProcessResult InternalRunHookIfPresent(Repository repository, string hookName, string[] args, OutputStream outRedirect, OutputStream errRedirect, string stdinArgs) {
 		File hookFile = FindHook(repository, hookName);
 		if (hookFile == null || hookName == null) {
-			return new ProcessResult(ProcessResult.Status.NOT_PRESENT);
+			return new ProcessResult(ProcessResult.Status.NotPresent);
 		}
 		File runDirectory = GetRunDirectory(repository, hookName);
 		if (runDirectory == null) {
-			return new ProcessResult(ProcessResult.Status.NOT_PRESENT);
+			return new ProcessResult(ProcessResult.Status.NotPresent);
 		}
 		string cmd = hookFile.GetAbsolutePath();
 		ProcessBuilder hookProcess = RunInShell(ShellQuote(cmd), args);
 		hookProcess.Directory(runDirectory.GetAbsoluteFile());
 		Map<string, string> environment = hookProcess.Environment();
-		environment.Put(Constants.GIT_DIR_KEY, repository.Directory.GetAbsolutePath());
+		environment.Put(Constants.GitDirKey, repository.Directory.GetAbsolutePath());
 		if (!repository.IsBare) {
-			environment.Put(Constants.GIT_COMMON_DIR_KEY, repository.CommonDirectory.GetAbsolutePath());
-			environment.Put(Constants.GIT_WORK_TREE_KEY, repository.WorkTree.GetAbsolutePath());
+			environment.Put(Constants.GitCommonDirKey, repository.CommonDirectory.GetAbsolutePath());
+			environment.Put(Constants.GitWorkTreeKey, repository.WorkTree.GetAbsolutePath());
 		}
 		try {
-			return new ProcessResult(RunProcess(hookProcess, outRedirect, errRedirect, stdinArgs), ProcessResult.Status.OK);
+			return new ProcessResult(RunProcess(hookProcess, outRedirect, errRedirect, stdinArgs), ProcessResult.Status.Ok);
 		}
 		catch (System.IO.IOException e) {
 			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().exceptionCaughtDuringExecutionOfHook, hookName), e);
@@ -1706,7 +1706,7 @@ public abstract class FS {
 		}
 		File hookFile = new File(hookDir, hookName);
 		if (hookFile.IsAbsolute()) {
-			if (!hookFile.Exists() || (DETECTED.SupportsExecute() && !DETECTED.CanExecute(hookFile))) {
+			if (!hookFile.Exists() || (Detected.SupportsExecute() && !Detected.CanExecute(hookFile))) {
 				return null;
 			}
 		}
@@ -1719,7 +1719,7 @@ public abstract class FS {
 				Path hookPath = runDirectory.GetAbsoluteFile().ToPath().Resolve(hookFile.ToPath());
 				FS fs = repository.FS;
 				if (fs == null) {
-					fs = DETECTED;
+					fs = Detected;
 				}
 				if (!Files.Exists(hookPath) || (fs.SupportsExecute() && !fs.CanExecute(hookPath.ToFile()))) {
 					return null;
@@ -1727,7 +1727,7 @@ public abstract class FS {
 				hookFile = hookPath.ToFile();
 			}
 			catch (InvalidPathException e) {
-				LOG.Warn(MessageFormat.Format(JGitText.Get().invalidHooksPath, hookFile));
+				Log.Warn(MessageFormat.Format(JGitText.Get().invalidHooksPath, hookFile));
 				return null;
 			}
 		}
@@ -1757,12 +1757,12 @@ public abstract class FS {
 
 	private File GetHooksDirectory(Repository repository) {
 		Config config = repository.GetConfig();
-		string hooksDir = config.GetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_HOOKS_PATH);
+		string hooksDir = config.GetString(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyHooksPath);
 		if (hooksDir != null) {
 			return new File(hooksDir);
 		}
 		File dir = repository.CommonDirectory;
-		return dir == null ? null : new File(dir, Constants.HOOKS);
+		return dir == null ? null : new File(dir, Constants.Hooks);
 	}
 
 	/// <summary>
@@ -2106,7 +2106,7 @@ public abstract class FS {
 		// first the GIT_COMMON_DIR is same as GIT_DIR
 		File commonDir = dir;
 		// now check if commondir file exists (e.g. worktree repository)
-		File commonDirFile = new File(dir, Constants.COMMONDIR_FILE);
+		File commonDirFile = new File(dir, Constants.CommondirFile);
 		if (commonDirFile.IsFile()) {
 			string commonDirPath = (Strings.New(IO.ReadFully(commonDirFile))).TrimAscii();
 			commonDir = new File(commonDirPath);

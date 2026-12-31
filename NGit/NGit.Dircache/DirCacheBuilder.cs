@@ -146,7 +146,7 @@ public class DirCacheBuilder : BaseDirCacheEditor {
 	}
 
 	private static bool IsTree(CanonicalTreeParser p) {
-		return (p.EntryRawMode & FileMode.TYPE_MASK) == FileMode.TYPE_TREE;
+		return (p.EntryRawMode & FileMode.TypeMask) == FileMode.TypeTree;
 	}
 
 	private static CanonicalTreeParser EnterTree(CanonicalTreeParser p, ObjectReader reader) {
@@ -203,7 +203,7 @@ public class DirCacheBuilder : BaseDirCacheEditor {
 	}
 
 	private void Resort() {
-		Arrays.Sort<DirCacheEntry>(entries, 0, entryCnt, global::NGit.Dircache.DirCache.ENT_CMP);
+		Arrays.Sort<DirCacheEntry>(entries, 0, entryCnt, global::NGit.Dircache.DirCache.EntCmp);
 		for (int entryIdx = 1; entryIdx < entryCnt; entryIdx++) {
 			DirCacheEntry pe = entries[entryIdx - 1];
 			DirCacheEntry ce = entries[entryIdx];

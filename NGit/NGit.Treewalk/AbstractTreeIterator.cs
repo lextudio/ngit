@@ -47,10 +47,10 @@ using TreeFilter = NGit.Treewalk.Filter.TreeFilter;
 /// </remarks>
 public abstract class AbstractTreeIterator {
 	/// <summary>Default size for the <see cref="AbstractTreeIterator.path"/> buffer.</summary>
-	protected internal const int DEFAULT_PATH_SIZE = 128;
+	[Sharpen.JavaName("DEFAULT_PATH_SIZE")] protected internal const int DefaultPathSize = 128;
 
 	/// <summary>A dummy object id buffer that matches the zero ObjectId.</summary>
-	protected internal static readonly byte[] zeroid = new byte[Constants.OBJECT_ID_LENGTH];
+	protected internal static readonly byte[] zeroid = new byte[Constants.ObjectIdLength];
 
 	/// <summary>Iterator for the parent tree; null if we are the root iterator.</summary>
 	/// <remarks>Used by <see cref="TreeWalk"/> and <see cref="AttributesHandler"/></remarks>
@@ -103,7 +103,7 @@ public abstract class AbstractTreeIterator {
 	/// <summary>Create a new iterator with no parent.</summary>
 	protected internal AbstractTreeIterator() {
 		parent = null;
-		path = new byte[DEFAULT_PATH_SIZE];
+		path = new byte[DefaultPathSize];
 		pathOffset = 0;
 	}
 
@@ -127,7 +127,7 @@ public abstract class AbstractTreeIterator {
 			ByteBuffer b;
 			b = StandardCharsets.UTF_8.Encode(CharBuffer.Wrap(Strings.Chars(prefix)));
 			pathLen = b.Limit();
-			path = new byte[JavaMath.Max(DEFAULT_PATH_SIZE, pathLen + 1)];
+			path = new byte[JavaMath.Max(DefaultPathSize, pathLen + 1)];
 			b.Get(path, 0, pathLen);
 			if (path[pathLen - 1] != '/') {
 				path[pathLen++] = unchecked((byte)('/'));
@@ -135,7 +135,7 @@ public abstract class AbstractTreeIterator {
 			pathOffset = pathLen;
 		}
 		else {
-			path = new byte[DEFAULT_PATH_SIZE];
+			path = new byte[DefaultPathSize];
 			pathOffset = 0;
 		}
 	}
@@ -158,7 +158,7 @@ public abstract class AbstractTreeIterator {
 		parent = null;
 		if (prefix != null && prefix.Length > 0) {
 			pathLen = prefix.Length;
-			path = new byte[JavaMath.Max(DEFAULT_PATH_SIZE, pathLen + 1)];
+			path = new byte[JavaMath.Max(DefaultPathSize, pathLen + 1)];
 			JavaSystem.Arraycopy(prefix, 0, path, 0, pathLen);
 			if (path[pathLen - 1] != '/') {
 				path[pathLen++] = unchecked((byte)('/'));
@@ -166,7 +166,7 @@ public abstract class AbstractTreeIterator {
 			pathOffset = pathLen;
 		}
 		else {
-			path = new byte[DEFAULT_PATH_SIZE];
+			path = new byte[DefaultPathSize];
 			pathOffset = 0;
 		}
 	}

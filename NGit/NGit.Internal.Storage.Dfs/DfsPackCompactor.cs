@@ -228,7 +228,7 @@ public class DfsPackCompactor {
 	/// <exception cref="System.IO.IOException">the packs cannot be compacted.</exception>
 	public virtual void Compact(ProgressMonitor pm) {
 		if (pm == null) {
-			pm = NullProgressMonitor.INSTANCE;
+			pm = NullProgressMonitor.Instance;
 		}
 		DfsObjDatabase objdb = repo.ObjectDatabase;
 		try {
@@ -297,7 +297,7 @@ public class DfsPackCompactor {
 		// the same from individual pack files.
 		long size = 32;
 		foreach (DfsPackFile pack in srcPacks) {
-			size += pack.PackDescription.GetFileSize(PackExt.PACK) - 32;
+			size += pack.PackDescription.GetFileSize(PackExt.Pack) - 32;
 		}
 		return size;
 	}
@@ -307,21 +307,21 @@ public class DfsPackCompactor {
 		Collections.Sort<DfsReftable>(srcReftables, objdb.ReftableComparator());
 		InitOutDesc(objdb);
 		using (DfsReftableStack stack = DfsReftableStack.Open(ctx, srcReftables))
-		using (DfsOutputStream @out = objdb.WriteFile(outDesc, PackExt.REFTABLE))
+		using (DfsOutputStream @out = objdb.WriteFile(outDesc, PackExt.Reftable))
 		{
 			ReftableCompactor compact = new ReftableCompactor(@out);
 			compact.AddAll(stack.Readers());
 			compact.SetIncludeDeletes(true);
 			compact.SetConfig(ConfigureReftable(reftableConfig, @out));
 			compact.Compact();
-			outDesc.AddFileExt(PackExt.REFTABLE);
+			outDesc.AddFileExt(PackExt.Reftable);
 			outDesc.SetReftableStats(compact.Stats);
 		}
 	}
 
 	private void InitOutDesc(DfsObjDatabase objdb) {
 		if (outDesc == null) {
-			outDesc = objdb.NewPack(DfsObjDatabase.PackSource.COMPACT, EstimatePackSize());
+			outDesc = objdb.NewPack(DfsObjDatabase.PackSource.Compact, EstimatePackSize());
 		}
 	}
 
@@ -362,13 +362,13 @@ public class DfsPackCompactor {
 		}
 		for (Iterator<DfsPackDescription> i = packs.Iterator(); i.HasNext(); ) {
 			DfsPackDescription d = i.Next();
-			if (d.HasFileExt(PackExt.REFTABLE) && !reftables.Contains(d)) {
+			if (d.HasFileExt(PackExt.Reftable) && !reftables.Contains(d)) {
 				i.Remove();
 			}
 		}
 		for (Iterator<DfsPackDescription> i = reftables.Iterator(); i.HasNext(); ) {
 			DfsPackDescription d = i.Next();
-			if (d.HasFileExt(PackExt.PACK) && !packs.Contains(d)) {
+			if (d.HasFileExt(PackExt.Pack) && !packs.Contains(d)) {
 				i.Remove();
 			}
 		}
@@ -390,7 +390,7 @@ public class DfsPackCompactor {
 		isBase = rw.NewFlag("IS_BASE");
 		//$NON-NLS-1$
 		List<RevObject> baseObjects = new global::NGit.Util.BlockList<RevObject>();
-		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.UNKNOWN);
+		pm.BeginTask(JGitText.Get().countingObjects, ProgressMonitor.Unknown);
 		foreach (DfsPackFile src in srcPacks) {
 			List<DfsPackCompactor.ObjectIdWithOffset> want = ToInclude(src, ctx);
 			if (want.IsEmpty()) {
@@ -408,7 +408,7 @@ public class DfsPackCompactor {
 				pw.AddObject(obj);
 				obj.Add(added);
 				src.FillRepresentation(rep, id.offset, ctx, rev);
-				if (rep.Format != StoredObjectRepresentation.PACK_DELTA) {
+				if (rep.Format != StoredObjectRepresentation.PackDelta) {
 					continue;
 				}
 				RevObject @base = rw.LookupAny(rep.DeltaBase, type);
@@ -450,11 +450,11 @@ public class DfsPackCompactor {
 	}
 
 	private static void WritePack(DfsObjDatabase objdb, DfsPackDescription pack, PackWriter pw, ProgressMonitor pm) {
-		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.PACK))
+		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.Pack))
 		{
 			pw.WritePack(pm, pm, @out);
-			pack.AddFileExt(PackExt.PACK);
-			pack.SetBlockSize(PackExt.PACK, @out.BlockSize());
+			pack.AddFileExt(PackExt.Pack);
+			pack.SetBlockSize(PackExt.Pack, @out.BlockSize());
 		}
 	}
 
@@ -463,14 +463,14 @@ public class DfsPackCompactor {
 	}
 
 	private static void WriteObjectSizeIndex(DfsObjDatabase objdb, DfsPackDescription pack, PackWriter pw) {
-		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.OBJECT_SIZE_INDEX))
+		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.ObjectSizeIndex))
 		{
 			CountingOutputStream cnt = new CountingOutputStream(@out);
 			pw.WriteObjectSizeIndex(cnt);
 			if (cnt.Count > 0) {
-				pack.AddFileExt(PackExt.OBJECT_SIZE_INDEX);
-				pack.SetFileSize(PackExt.OBJECT_SIZE_INDEX, cnt.Count);
-				pack.SetBlockSize(PackExt.OBJECT_SIZE_INDEX, @out.BlockSize());
+				pack.AddFileExt(PackExt.ObjectSizeIndex);
+				pack.SetFileSize(PackExt.ObjectSizeIndex, cnt.Count);
+				pack.SetBlockSize(PackExt.ObjectSizeIndex, @out.BlockSize());
 			}
 		}
 	}

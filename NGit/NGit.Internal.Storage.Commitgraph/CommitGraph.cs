@@ -56,7 +56,7 @@ public interface CommitGraph {
 	}
 
 	/// <summary>Empty <see cref="CommitGraph"/> with no results.</summary>
-	public static readonly CommitGraph EMPTY = new CommitGraph_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly CommitGraph Empty = new CommitGraph_1();
 
 	/// <summary>Find the position in the commit-graph of the commit.</summary>
 	/// <param name="commit">the commit for which the commit-graph position will be found.</param>
@@ -119,7 +119,7 @@ public interface CommitGraph {
 		/// <summary>Get the generation number (the distance from the root) of the commit.</summary>
 		/// <value>
 		/// the generation number or
-		///         <see cref="Constants.COMMIT_GENERATION_NOT_COMPUTED"/>
+		///         <see cref="Constants.CommitGenerationNotComputed"/>
 		///         if the writer didn't calculate it.
 		/// </value>
 		int Generation { get; }

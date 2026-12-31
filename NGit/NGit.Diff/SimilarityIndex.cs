@@ -30,17 +30,17 @@ public class SimilarityIndex {
 	/// <summary>
 	/// A special <see cref="SimilarityIndex.TableFullException"/> used in place of OutOfMemoryError.
 	/// </summary>
-	public static readonly SimilarityIndex.TableFullException TABLE_FULL_OUT_OF_MEMORY = new SimilarityIndex.TableFullException();
+	[Sharpen.JavaName("TABLE_FULL_OUT_OF_MEMORY")] public static readonly SimilarityIndex.TableFullException TableFullOutOfMemory = new SimilarityIndex.TableFullException();
 
 	/// <summary>Shift to apply before storing a key.</summary>
 	/// <remarks>
 	/// Within the 64 bit table record space, we leave the highest bit unset so
 	/// all values are positive. The lower 32 bits to count bytes.
 	/// </remarks>
-	private const int KEY_SHIFT = 32;
+	[Sharpen.JavaName("KEY_SHIFT")] private const int KeyShift = 32;
 
 	/// <summary>Maximum value of the count field, also mask to extract the count.</summary>
-	private const long MAX_COUNT = (1L << KEY_SHIFT) - 1;
+	[Sharpen.JavaName("MAX_COUNT")] private const long MaxCount = (1L << KeyShift) - 1;
 
 	/// <summary>
 	/// Total amount of bytes hashed into the structure, including \n. This is
@@ -322,10 +322,10 @@ public class SimilarityIndex {
 	}
 
 	private static long Pair(int key, long cnt) {
-		if (MAX_COUNT < cnt) {
+		if (MaxCount < cnt) {
 			throw new SimilarityIndex.TableFullException();
 		}
-		return (((long)key) << KEY_SHIFT) | cnt;
+		return (((long)key) << KeyShift) | cnt;
 	}
 
 	private int Slot(int key) {
@@ -352,7 +352,7 @@ public class SimilarityIndex {
 			idHash = new long[1 << idHashBits];
 		}
 		catch (System.OutOfMemoryException noMemory) {
-			throw TABLE_FULL_OUT_OF_MEMORY;
+			throw TableFullOutOfMemory;
 		}
 		for (int i = 0; i < oldSize; i++) {
 			long v = oldHash[i];
@@ -369,11 +369,11 @@ public class SimilarityIndex {
 	}
 
 	private static int KeyOf(long v) {
-		return (int)(v >>> KEY_SHIFT);
+		return (int)(v >>> KeyShift);
 	}
 
 	private static long CountOf(long v) {
-		return v & MAX_COUNT;
+		return v & MaxCount;
 	}
 
 	/// <summary>Thrown by <c>create()</c> when file is too large.</summary>

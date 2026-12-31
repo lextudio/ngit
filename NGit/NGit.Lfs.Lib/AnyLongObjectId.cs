@@ -79,7 +79,7 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 	/// <param name="index">
 	/// index of the byte to obtain from the raw form of the
 	///            LongObjectId. Must be in range [0,
-	///            <see cref="Constants.LONG_OBJECT_ID_LENGTH"/>).
+	///            <see cref="Constants.LongObjectIdLength"/>).
 	/// </param>
 	/// <returns>
 	/// the value of the requested byte at <c>index</c>. Returned values
@@ -88,9 +88,9 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 	/// </returns>
 	/// <remarks>
 	/// Throws <c>java.lang.ArrayIndexOutOfBoundsException</c> <c>index</c> is less than 0, equal to
-	///             <see cref="Constants.LONG_OBJECT_ID_LENGTH"/>,
+	///             <see cref="Constants.LongObjectIdLength"/>,
 	///             or greater than
-	///             <see cref="Constants.LONG_OBJECT_ID_LENGTH"/>.
+	///             <see cref="Constants.LongObjectIdLength"/>.
 	/// </remarks>
 	public int GetByte(int index) {
 		long w;
@@ -290,7 +290,7 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 	}
 
 	private byte[] ToHexByteArray() {
-		byte[] dst = new byte[Constants.LONG_OBJECT_ID_STRING_LENGTH];
+		byte[] dst = new byte[Constants.LongObjectIdStringLength];
 		FormatHexByte(dst, 0, w1);
 		FormatHexByte(dst, 16, w2);
 		FormatHexByte(dst, 32, w3);
@@ -328,7 +328,7 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 	/// <exception cref="System.IO.IOException">the stream writing failed.</exception>
 	public virtual void CopyTo(char[] tmp, Writer w) {
 		ToHexCharArray(tmp);
-		w.Write(tmp, 0, Constants.LONG_OBJECT_ID_STRING_LENGTH);
+		w.Write(tmp, 0, Constants.LongObjectIdStringLength);
 	}
 
 	/// <summary>Copy this LongObjectId to a StringBuilder in hex format.</summary>
@@ -340,11 +340,11 @@ public abstract class AnyLongObjectId : Comparable<AnyLongObjectId> {
 	/// <param name="w">the string to append onto.</param>
 	public virtual void CopyTo(char[] tmp, StringBuilder w) {
 		ToHexCharArray(tmp);
-		w.Append(tmp, 0, Constants.LONG_OBJECT_ID_STRING_LENGTH);
+		w.Append(tmp, 0, Constants.LongObjectIdStringLength);
 	}
 
 	internal virtual char[] ToHexCharArray() {
-		char[] dst = new char[Constants.LONG_OBJECT_ID_STRING_LENGTH];
+		char[] dst = new char[Constants.LongObjectIdStringLength];
 		ToHexCharArray(dst);
 		return dst;
 	}

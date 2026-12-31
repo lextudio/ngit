@@ -34,18 +34,18 @@ public class Edit {
 	/// <summary>Type of edit</summary>
 	public class Type : Sharpen.Enum {
 		/// <summary>Sequence B has inserted the region.</summary>
-		public static readonly Type INSERT = (Type)new Type().Init("INSERT", 0);
+		[Sharpen.JavaName("INSERT")] public static readonly Type Insert = (Type)new Type().Init("INSERT", 0);
 
 		/// <summary>Sequence B has removed the region.</summary>
-		public static readonly Type DELETE = (Type)new Type().Init("DELETE", 1);
+		[Sharpen.JavaName("DELETE")] public static readonly Type Delete = (Type)new Type().Init("DELETE", 1);
 
 		/// <summary>Sequence B has replaced the region with different content.</summary>
-		public static readonly Type REPLACE = (Type)new Type().Init("REPLACE", 2);
+		[Sharpen.JavaName("REPLACE")] public static readonly Type Replace = (Type)new Type().Init("REPLACE", 2);
 
 		/// <summary>Sequence A and B have zero length, describing nothing.</summary>
-		public static readonly Type EMPTY = (Type)new Type().Init("EMPTY", 3);
+		[Sharpen.JavaName("EMPTY")] public static readonly Type Empty = (Type)new Type().Init("EMPTY", 3);
 
-		private static readonly Type[] values_ = { INSERT, DELETE, REPLACE, EMPTY };
+		private static readonly Type[] values_ = { Insert, Delete, Replace, Empty };
 
 		public static Type[] Values() {
 			return (Type[])values_.Clone();
@@ -87,15 +87,15 @@ public class Edit {
 	public Edit.Type GetType() {
 		if (beginA < endA) {
 			if (beginB < endB) {
-				return Edit.Type.REPLACE;
+				return Edit.Type.Replace;
 			}
-			return Edit.Type.DELETE;
+			return Edit.Type.Delete;
 		}
 		if (beginB < endB) {
-			return Edit.Type.INSERT;
+			return Edit.Type.Insert;
 		}
 		// beginB == endB)
-		return Edit.Type.EMPTY;
+		return Edit.Type.Empty;
 	}
 
 	/// <summary>Whether edit is empty</summary>

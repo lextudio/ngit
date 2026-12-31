@@ -38,9 +38,9 @@ internal sealed class ProtocolV2Parser {
 	 * in the line).
 	 */
 	private static string ConsumeCapabilities(PacketLineIn pckIn, Consumer<string> serverOptionConsumer, Consumer<string> agentConsumer, Consumer<string> clientSIDConsumer) {
-		string serverOptionPrefix = GitProtocolConstants.OPTION_SERVER_OPTION + '=';
-		string agentPrefix = GitProtocolConstants.OPTION_AGENT + '=';
-		string clientSIDPrefix = GitProtocolConstants.OPTION_SESSION_ID + '=';
+		string serverOptionPrefix = GitProtocolConstants.OptionServerOption + '=';
+		string agentPrefix = GitProtocolConstants.OptionAgent + '=';
+		string clientSIDPrefix = GitProtocolConstants.OptionSessionId + '=';
 		string line = pckIn.ReadString();
 		while (!PacketLineIn.IsDelimiter(line) && !PacketLineIn.IsEnd(line)) {
 			if (line.StartsWithOrdinal(serverOptionPrefix)) {
@@ -78,7 +78,7 @@ internal sealed class ProtocolV2Parser {
 		FetchV2Request.Builder reqBuilder = FetchV2Request.DoBuilder();
 		// Packs are always sent multiplexed and using full 64K
 		// lengths.
-		reqBuilder.AddClientCapability(GitProtocolConstants.OPTION_SIDE_BAND_64K);
+		reqBuilder.AddClientCapability(GitProtocolConstants.OptionSideBand64k);
 		string line = ConsumeCapabilities(pckIn, new ConsumerLambda<string>((serverOption) => reqBuilder.AddServerOption(serverOption)), new ConsumerLambda<string>((agent) => reqBuilder.SetAgent(agent)), new ConsumerLambda<string>((clientSID) => reqBuilder.SetClientSID(clientSID)));
 		if (PacketLineIn.IsEnd(line)) {
 			return reqBuilder.Build();
@@ -88,42 +88,42 @@ internal sealed class ProtocolV2Parser {
 		}
 		bool filterReceived = false;
 		foreach (string line2 in pckIn.ReadStrings()) {
-			if (line2.StartsWithOrdinal(GitProtocolConstants.PACKET_WANT)) {
-				reqBuilder.AddWantId(ObjectId.FromString(line2.Substring(GitProtocolConstants.PACKET_WANT.Length)));
+			if (line2.StartsWithOrdinal(GitProtocolConstants.PacketWant)) {
+				reqBuilder.AddWantId(ObjectId.FromString(line2.Substring(GitProtocolConstants.PacketWant.Length)));
 			}
-			else if (transferConfig.IsAllowRefInWant && line2.StartsWithOrdinal(GitProtocolConstants.PACKET_WANT_REF)) {
-				string refName = line2.Substring(GitProtocolConstants.PACKET_WANT_REF.Length);
+			else if (transferConfig.IsAllowRefInWant && line2.StartsWithOrdinal(GitProtocolConstants.PacketWantRef)) {
+				string refName = line2.Substring(GitProtocolConstants.PacketWantRef.Length);
 				if (!IsValidRefName(refName)) {
 					throw new PackProtocolException(MessageFormat.Format(JGitText.Get().invalidRefName, refName));
 				}
 				reqBuilder.AddWantedRef(refName);
 			}
-			else if (line2.StartsWithOrdinal(GitProtocolConstants.PACKET_HAVE)) {
-				reqBuilder.AddPeerHas(ObjectId.FromString(line2.Substring(GitProtocolConstants.PACKET_HAVE.Length)));
+			else if (line2.StartsWithOrdinal(GitProtocolConstants.PacketHave)) {
+				reqBuilder.AddPeerHas(ObjectId.FromString(line2.Substring(GitProtocolConstants.PacketHave.Length)));
 			}
-			else if (line2.Equals(GitProtocolConstants.PACKET_DONE)) {
+			else if (line2.Equals(GitProtocolConstants.PacketDone)) {
 				reqBuilder.SetDoneReceived();
 			}
-			else if (line2.Equals(GitProtocolConstants.OPTION_WAIT_FOR_DONE)) {
+			else if (line2.Equals(GitProtocolConstants.OptionWaitForDone)) {
 				reqBuilder.SetWaitForDone();
 			}
-			else if (line2.Equals(GitProtocolConstants.OPTION_THIN_PACK)) {
-				reqBuilder.AddClientCapability(GitProtocolConstants.OPTION_THIN_PACK);
+			else if (line2.Equals(GitProtocolConstants.OptionThinPack)) {
+				reqBuilder.AddClientCapability(GitProtocolConstants.OptionThinPack);
 			}
-			else if (line2.Equals(GitProtocolConstants.OPTION_NO_PROGRESS)) {
-				reqBuilder.AddClientCapability(GitProtocolConstants.OPTION_NO_PROGRESS);
+			else if (line2.Equals(GitProtocolConstants.OptionNoProgress)) {
+				reqBuilder.AddClientCapability(GitProtocolConstants.OptionNoProgress);
 			}
-			else if (line2.Equals(GitProtocolConstants.OPTION_INCLUDE_TAG)) {
-				reqBuilder.AddClientCapability(GitProtocolConstants.OPTION_INCLUDE_TAG);
+			else if (line2.Equals(GitProtocolConstants.OptionIncludeTag)) {
+				reqBuilder.AddClientCapability(GitProtocolConstants.OptionIncludeTag);
 			}
-			else if (line2.Equals(GitProtocolConstants.OPTION_OFS_DELTA)) {
-				reqBuilder.AddClientCapability(GitProtocolConstants.OPTION_OFS_DELTA);
+			else if (line2.Equals(GitProtocolConstants.OptionOfsDelta)) {
+				reqBuilder.AddClientCapability(GitProtocolConstants.OptionOfsDelta);
 			}
-			else if (line2.StartsWithOrdinal(GitProtocolConstants.PACKET_SHALLOW)) {
-				reqBuilder.AddClientShallowCommit(ObjectId.FromString(line2.Substring(GitProtocolConstants.PACKET_SHALLOW.Length)));
+			else if (line2.StartsWithOrdinal(GitProtocolConstants.PacketShallow)) {
+				reqBuilder.AddClientShallowCommit(ObjectId.FromString(line2.Substring(GitProtocolConstants.PacketShallow.Length)));
 			}
-			else if (line2.StartsWithOrdinal(GitProtocolConstants.PACKET_DEEPEN)) {
-				int parsedDepth = Integer.ParseInt(line2.Substring(GitProtocolConstants.PACKET_DEEPEN.Length));
+			else if (line2.StartsWithOrdinal(GitProtocolConstants.PacketDeepen)) {
+				int parsedDepth = Integer.ParseInt(line2.Substring(GitProtocolConstants.PacketDeepen.Length));
 				if (parsedDepth <= 0) {
 					throw new PackProtocolException(MessageFormat.Format(JGitText.Get().invalidDepth, Integer.ValueOf(parsedDepth)));
 				}
@@ -135,17 +135,17 @@ internal sealed class ProtocolV2Parser {
 				}
 				reqBuilder.SetDepth(parsedDepth);
 			}
-			else if (line2.StartsWithOrdinal(GitProtocolConstants.PACKET_DEEPEN_NOT)) {
-				reqBuilder.AddDeepenNot(line2.Substring(GitProtocolConstants.PACKET_DEEPEN_NOT.Length));
+			else if (line2.StartsWithOrdinal(GitProtocolConstants.PacketDeepenNot)) {
+				reqBuilder.AddDeepenNot(line2.Substring(GitProtocolConstants.PacketDeepenNot.Length));
 				if (reqBuilder.Depth != 0) {
 					throw new PackProtocolException(JGitText.Get().deepenNotWithDeepen);
 				}
 			}
-			else if (line2.Equals(GitProtocolConstants.OPTION_DEEPEN_RELATIVE)) {
-				reqBuilder.AddClientCapability(GitProtocolConstants.OPTION_DEEPEN_RELATIVE);
+			else if (line2.Equals(GitProtocolConstants.OptionDeepenRelative)) {
+				reqBuilder.AddClientCapability(GitProtocolConstants.OptionDeepenRelative);
 			}
-			else if (line2.StartsWithOrdinal(GitProtocolConstants.PACKET_DEEPEN_SINCE)) {
-				int ts = Integer.ParseInt(line2.Substring(GitProtocolConstants.PACKET_DEEPEN_SINCE.Length));
+			else if (line2.StartsWithOrdinal(GitProtocolConstants.PacketDeepenSince)) {
+				int ts = Integer.ParseInt(line2.Substring(GitProtocolConstants.PacketDeepenSince.Length));
 				if (ts <= 0) {
 					throw new PackProtocolException(MessageFormat.Format(JGitText.Get().invalidTimestamp, line2));
 				}
@@ -154,14 +154,14 @@ internal sealed class ProtocolV2Parser {
 				}
 				reqBuilder.SetDeepenSince(ts);
 			}
-			else if (transferConfig.IsAllowFilter && line2.StartsWithOrdinal(GitProtocolConstants.OPTION_FILTER + ' ')) {
+			else if (transferConfig.IsAllowFilter && line2.StartsWithOrdinal(GitProtocolConstants.OptionFilter + ' ')) {
 				if (filterReceived) {
 					throw new PackProtocolException(JGitText.Get().tooManyFilters);
 				}
 				filterReceived = true;
-				reqBuilder.SetFilterSpec(FilterSpec.FromFilterLine(line2.Substring(GitProtocolConstants.OPTION_FILTER.Length + 1)));
+				reqBuilder.SetFilterSpec(FilterSpec.FromFilterLine(line2.Substring(GitProtocolConstants.OptionFilter.Length + 1)));
 			}
-			else if (transferConfig.IsAllowSidebandAll && line2.Equals(GitProtocolConstants.OPTION_SIDEBAND_ALL)) {
+			else if (transferConfig.IsAllowSidebandAll && line2.Equals(GitProtocolConstants.OptionSidebandAll)) {
 				reqBuilder.SetSidebandAll(true);
 			}
 			else if (line2.StartsWithOrdinal("packfile-uris ")) {
@@ -238,7 +238,7 @@ internal sealed class ProtocolV2Parser {
 	}
 
 	private static bool IsValidRefName(string name) {
-		return Constants.HEAD.Equals(name) || Repository.IsValidRefName(name);
+		return Constants.Head.Equals(name) || Repository.IsValidRefName(name);
 	}
 
 	internal ObjectInfoRequest ParseObjectInfoRequest(PacketLineIn pckIn) {

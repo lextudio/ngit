@@ -22,23 +22,23 @@ using Reftable = NGit.Internal.Storage.Reftable.Reftable;
 
 /// <summary>This class keeps git repository core parameters.</summary>
 public class CoreConfig {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(CoreConfig));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(CoreConfig));
 
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	public static readonly Config.SectionParser<CoreConfig> KEY = new Config.SectionParserLambda<CoreConfig>((a0_) => new CoreConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<CoreConfig> Key = new Config.SectionParserLambda<CoreConfig>((a0_) => new CoreConfig(a0_));
 
 	/// <summary>Permissible values for <c>core.autocrlf</c>.</summary>
 	public class AutoCRLF : Sharpen.Enum {
 		/// <summary>Automatic CRLF-&gt;LF conversion is disabled.</summary>
-		public static readonly AutoCRLF FALSE = (AutoCRLF)new AutoCRLF().Init("FALSE", 0);
+		[Sharpen.JavaName("FALSE")] public static readonly AutoCRLF False = (AutoCRLF)new AutoCRLF().Init("FALSE", 0);
 
 		/// <summary>Automatic CRLF-&gt;LF conversion is enabled.</summary>
-		public static readonly AutoCRLF TRUE = (AutoCRLF)new AutoCRLF().Init("TRUE", 1);
+		[Sharpen.JavaName("TRUE")] public static readonly AutoCRLF True = (AutoCRLF)new AutoCRLF().Init("TRUE", 1);
 
 		/// <summary>CRLF-&gt;LF performed, but no LF-&gt;CRLF.</summary>
-		public static readonly AutoCRLF INPUT = (AutoCRLF)new AutoCRLF().Init("INPUT", 2);
+		[Sharpen.JavaName("INPUT")] public static readonly AutoCRLF Input = (AutoCRLF)new AutoCRLF().Init("INPUT", 2);
 
-		private static readonly AutoCRLF[] values_ = { FALSE, TRUE, INPUT };
+		private static readonly AutoCRLF[] values_ = { False, True, Input };
 
 		public static AutoCRLF[] Values() {
 			return (AutoCRLF[])values_.Clone();
@@ -53,15 +53,15 @@ public class CoreConfig {
 	/// <remarks>https://git-scm.com/docs/gitattributes</remarks>
 	public class EOL : Sharpen.Enum {
 		/// <summary>Check in with LF, check out with CRLF.</summary>
-		public static readonly EOL CRLF = (EOL)new EOL().Init("CRLF", 0);
+		[Sharpen.JavaName("CRLF")] public static readonly EOL Crlf = (EOL)new EOL().Init("CRLF", 0);
 
 		/// <summary>Check in with LF, check out without conversion.</summary>
-		public static readonly EOL LF = (EOL)new EOL().Init("LF", 1);
+		[Sharpen.JavaName("LF")] public static readonly EOL Lf = (EOL)new EOL().Init("LF", 1);
 
 		/// <summary>Use the platform's native line ending.</summary>
-		public static readonly EOL NATIVE = (EOL)new EOL().Init("NATIVE", 2);
+		[Sharpen.JavaName("NATIVE")] public static readonly EOL Native = (EOL)new EOL().Init("NATIVE", 2);
 
-		private static readonly EOL[] values_ = { CRLF, LF, NATIVE };
+		private static readonly EOL[] values_ = { Crlf, Lf, Native };
 
 		public static EOL[] Values() {
 			return (EOL[])values_.Clone();
@@ -75,21 +75,21 @@ public class CoreConfig {
 	/// <summary>EOL stream conversion protocol.</summary>
 	public class EolStreamType : Sharpen.Enum {
 		/// <summary>Convert to CRLF without binary detection.</summary>
-		public static readonly EolStreamType TEXT_CRLF = (EolStreamType)new EolStreamType().Init("TEXT_CRLF", 0);
+		[Sharpen.JavaName("TEXT_CRLF")] public static readonly EolStreamType TextCrlf = (EolStreamType)new EolStreamType().Init("TEXT_CRLF", 0);
 
 		/// <summary>Convert to LF without binary detection.</summary>
-		public static readonly EolStreamType TEXT_LF = (EolStreamType)new EolStreamType().Init("TEXT_LF", 1);
+		[Sharpen.JavaName("TEXT_LF")] public static readonly EolStreamType TextLf = (EolStreamType)new EolStreamType().Init("TEXT_LF", 1);
 
 		/// <summary>Convert to CRLF with binary detection.</summary>
-		public static readonly EolStreamType AUTO_CRLF = (EolStreamType)new EolStreamType().Init("AUTO_CRLF", 2);
+		[Sharpen.JavaName("AUTO_CRLF")] public static readonly EolStreamType AutoCrlf = (EolStreamType)new EolStreamType().Init("AUTO_CRLF", 2);
 
 		/// <summary>Convert to LF with binary detection.</summary>
-		public static readonly EolStreamType AUTO_LF = (EolStreamType)new EolStreamType().Init("AUTO_LF", 3);
+		[Sharpen.JavaName("AUTO_LF")] public static readonly EolStreamType AutoLf = (EolStreamType)new EolStreamType().Init("AUTO_LF", 3);
 
 		/// <summary>Do not convert.</summary>
-		public static readonly EolStreamType DIRECT = (EolStreamType)new EolStreamType().Init("DIRECT", 4);
+		[Sharpen.JavaName("DIRECT")] public static readonly EolStreamType Direct = (EolStreamType)new EolStreamType().Init("DIRECT", 4);
 
-		private static readonly EolStreamType[] values_ = { TEXT_CRLF, TEXT_LF, AUTO_CRLF, AUTO_LF, DIRECT };
+		private static readonly EolStreamType[] values_ = { TextCrlf, TextLf, AutoCrlf, AutoLf, Direct };
 
 		public static EolStreamType[] Values() {
 			return (EolStreamType[])values_.Clone();
@@ -106,15 +106,15 @@ public class CoreConfig {
 		/// Only check the size and whole second part of time stamp when
 		/// comparing the stat info in the dircache with actual file stat info.
 		/// </summary>
-		public static readonly CheckStat MINIMAL = (CheckStat)new CheckStat().Init("MINIMAL", 0);
+		[Sharpen.JavaName("MINIMAL")] public static readonly CheckStat Minimal = (CheckStat)new CheckStat().Init("MINIMAL", 0);
 
 		/// <summary>
 		/// Check as much of the dircache stat info as possible. Implementation
 		/// limits may apply.
 		/// </summary>
-		public static readonly CheckStat DEFAULT = (CheckStat)new CheckStat().Init("DEFAULT", 1);
+		[Sharpen.JavaName("DEFAULT")] public static readonly CheckStat Default = (CheckStat)new CheckStat().Init("DEFAULT", 1);
 
-		private static readonly CheckStat[] values_ = { MINIMAL, DEFAULT };
+		private static readonly CheckStat[] values_ = { Minimal, Default };
 
 		public static CheckStat[] Values() {
 			return (CheckStat[])values_.Clone();
@@ -128,18 +128,18 @@ public class CoreConfig {
 	/// <summary>Permissible values for <c>core.logAllRefUpdates</c>.</summary>
 	public class LogRefUpdates : Sharpen.Enum {
 		/// <summary>Don't create ref logs; default for bare repositories.</summary>
-		public static readonly LogRefUpdates FALSE = (LogRefUpdates)new LogRefUpdates().Init("FALSE", 0);
+		[Sharpen.JavaName("FALSE")] public static readonly LogRefUpdates False = (LogRefUpdates)new LogRefUpdates().Init("FALSE", 0);
 
 		/// <summary>
 		/// Create ref logs for refs/heads/**, refs/remotes/**, refs/notes/**,
 		/// and for HEAD. Default for non-bare repositories.
 		/// </summary>
-		public static readonly LogRefUpdates TRUE = (LogRefUpdates)new LogRefUpdates().Init("TRUE", 1);
+		[Sharpen.JavaName("TRUE")] public static readonly LogRefUpdates True = (LogRefUpdates)new LogRefUpdates().Init("TRUE", 1);
 
 		/// <summary>Create ref logs for all refs/** and for HEAD.</summary>
-		public static readonly LogRefUpdates ALWAYS = (LogRefUpdates)new LogRefUpdates().Init("ALWAYS", 2);
+		[Sharpen.JavaName("ALWAYS")] public static readonly LogRefUpdates Always = (LogRefUpdates)new LogRefUpdates().Init("ALWAYS", 2);
 
-		private static readonly LogRefUpdates[] values_ = { FALSE, TRUE, ALWAYS };
+		private static readonly LogRefUpdates[] values_ = { False, True, Always };
 
 		public static LogRefUpdates[] Values() {
 			return (LogRefUpdates[])values_.Clone();
@@ -151,30 +151,30 @@ public class CoreConfig {
 	}
 
 	/// <summary>Default value of commit graph enable option:</summary>
-	public const bool DEFAULT_COMMIT_GRAPH_ENABLE = false;
+	[Sharpen.JavaName("DEFAULT_COMMIT_GRAPH_ENABLE")] public const bool DefaultCommitGraphEnable = false;
 
 	/// <summary>Default value of multipack index enable option:</summary>
-	public const bool DEFAULT_MULTIPACK_INDEX_ENABLE = false;
+	[Sharpen.JavaName("DEFAULT_MULTIPACK_INDEX_ENABLE")] public const bool DefaultMultipackIndexEnable = false;
 
 	/// <summary>Permissible values for <c>core.trustPackedRefsStat</c>.</summary>
 	/// <remarks>Deprecated. use <see cref="CoreConfig.TrustStat"/> instead</remarks>
 	public class TrustPackedRefsStat : Sharpen.Enum {
 		/// <summary>Do not trust file attributes of the packed-refs file.</summary>
-		public static readonly TrustPackedRefsStat NEVER = (TrustPackedRefsStat)new TrustPackedRefsStat().Init("NEVER", 0);
+		[Sharpen.JavaName("NEVER")] public static readonly TrustPackedRefsStat Never = (TrustPackedRefsStat)new TrustPackedRefsStat().Init("NEVER", 0);
 
 		/// <summary>Trust file attributes of the packed-refs file.</summary>
-		public static readonly TrustPackedRefsStat ALWAYS = (TrustPackedRefsStat)new TrustPackedRefsStat().Init("ALWAYS", 1);
+		[Sharpen.JavaName("ALWAYS")] public static readonly TrustPackedRefsStat Always = (TrustPackedRefsStat)new TrustPackedRefsStat().Init("ALWAYS", 1);
 
 		/// <summary>
 		/// Open and close the packed-refs file to refresh its file attributes
 		/// and then trust it.
 		/// </summary>
-		public static readonly TrustPackedRefsStat AFTER_OPEN = (TrustPackedRefsStat)new TrustPackedRefsStat().Init("AFTER_OPEN", 2);
+		[Sharpen.JavaName("AFTER_OPEN")] public static readonly TrustPackedRefsStat AfterOpen = (TrustPackedRefsStat)new TrustPackedRefsStat().Init("AFTER_OPEN", 2);
 
 		/// <summary><c>core.trustPackedRefsStat</c> defaults to this when it is not set</summary>
-		public static readonly TrustPackedRefsStat UNSET = (TrustPackedRefsStat)new TrustPackedRefsStat().Init("UNSET", 3);
+		[Sharpen.JavaName("UNSET")] public static readonly TrustPackedRefsStat Unset = (TrustPackedRefsStat)new TrustPackedRefsStat().Init("UNSET", 3);
 
-		private static readonly TrustPackedRefsStat[] values_ = { NEVER, ALWAYS, AFTER_OPEN, UNSET };
+		private static readonly TrustPackedRefsStat[] values_ = { Never, Always, AfterOpen, Unset };
 
 		public static TrustPackedRefsStat[] Values() {
 			return (TrustPackedRefsStat[])values_.Clone();
@@ -189,15 +189,15 @@ public class CoreConfig {
 	/// <remarks>Deprecated. use <see cref="CoreConfig.TrustStat"/> instead</remarks>
 	public class TrustLooseRefStat : Sharpen.Enum {
 		/// <summary>Trust file attributes of the loose ref.</summary>
-		public static readonly TrustLooseRefStat ALWAYS = (TrustLooseRefStat)new TrustLooseRefStat().Init("ALWAYS", 0);
+		[Sharpen.JavaName("ALWAYS")] public static readonly TrustLooseRefStat Always = (TrustLooseRefStat)new TrustLooseRefStat().Init("ALWAYS", 0);
 
 		/// <summary>
 		/// Open and close parent directories of the loose ref file until the
 		/// repository root to refresh its file attributes and then trust it.
 		/// </summary>
-		public static readonly TrustLooseRefStat AFTER_OPEN = (TrustLooseRefStat)new TrustLooseRefStat().Init("AFTER_OPEN", 1);
+		[Sharpen.JavaName("AFTER_OPEN")] public static readonly TrustLooseRefStat AfterOpen = (TrustLooseRefStat)new TrustLooseRefStat().Init("AFTER_OPEN", 1);
 
-		private static readonly TrustLooseRefStat[] values_ = { ALWAYS, AFTER_OPEN };
+		private static readonly TrustLooseRefStat[] values_ = { Always, AfterOpen };
 
 		public static TrustLooseRefStat[] Values() {
 			return (TrustLooseRefStat[])values_.Clone();
@@ -211,24 +211,24 @@ public class CoreConfig {
 	/// <summary>Values for <c>core.trustXXX</c> options.</summary>
 	public class TrustStat : Sharpen.Enum {
 		/// <summary>Do not trust file attributes of a File.</summary>
-		public static readonly TrustStat NEVER = (TrustStat)new TrustStat().Init("NEVER", 0);
+		[Sharpen.JavaName("NEVER")] public static readonly TrustStat Never = (TrustStat)new TrustStat().Init("NEVER", 0);
 
 		/// <summary>Always trust file attributes of a File.</summary>
-		public static readonly TrustStat ALWAYS = (TrustStat)new TrustStat().Init("ALWAYS", 1);
+		[Sharpen.JavaName("ALWAYS")] public static readonly TrustStat Always = (TrustStat)new TrustStat().Init("ALWAYS", 1);
 
 		/// <summary>
 		/// Open and close the File to refresh its file attributes
 		/// and then trust it.
 		/// </summary>
-		public static readonly TrustStat AFTER_OPEN = (TrustStat)new TrustStat().Init("AFTER_OPEN", 2);
+		[Sharpen.JavaName("AFTER_OPEN")] public static readonly TrustStat AfterOpen = (TrustStat)new TrustStat().Init("AFTER_OPEN", 2);
 
 		/// <summary>
 		/// Used for specific options to inherit value from value set for
 		/// core.trustStat.
 		/// </summary>
-		public static readonly TrustStat INHERIT = (TrustStat)new TrustStat().Init("INHERIT", 3);
+		[Sharpen.JavaName("INHERIT")] public static readonly TrustStat Inherit = (TrustStat)new TrustStat().Init("INHERIT", 3);
 
-		private static readonly TrustStat[] values_ = { NEVER, ALWAYS, AFTER_OPEN, INHERIT };
+		private static readonly TrustStat[] values_ = { Never, Always, AfterOpen, Inherit };
 
 		public static TrustStat[] Values() {
 			return (TrustStat[])values_.Clone();
@@ -266,12 +266,12 @@ public class CoreConfig {
 	/// <summary>Options for symlink handling</summary>
 	public class SymLinks : Sharpen.Enum {
 		/// <summary>Check out symbolic links as plain files .</summary>
-		public static readonly SymLinks FALSE = (SymLinks)new SymLinks().Init("FALSE", 0);
+		[Sharpen.JavaName("FALSE")] public static readonly SymLinks False = (SymLinks)new SymLinks().Init("FALSE", 0);
 
 		/// <summary>Check out symbolic links as links.</summary>
-		public static readonly SymLinks TRUE = (SymLinks)new SymLinks().Init("TRUE", 1);
+		[Sharpen.JavaName("TRUE")] public static readonly SymLinks True = (SymLinks)new SymLinks().Init("TRUE", 1);
 
-		private static readonly SymLinks[] values_ = { FALSE, TRUE };
+		private static readonly SymLinks[] values_ = { False, True };
 
 		public static SymLinks[] Values() {
 			return (SymLinks[])values_.Clone();
@@ -285,15 +285,15 @@ public class CoreConfig {
 	/// <summary>Options for hiding files whose names start with a period.</summary>
 	public class HideDotFiles : Sharpen.Enum {
 		/// <summary>Do not hide .files.</summary>
-		public static readonly HideDotFiles FALSE = (HideDotFiles)new HideDotFiles().Init("FALSE", 0);
+		[Sharpen.JavaName("FALSE")] public static readonly HideDotFiles False = (HideDotFiles)new HideDotFiles().Init("FALSE", 0);
 
 		/// <summary>Hide add .files.</summary>
-		public static readonly HideDotFiles TRUE = (HideDotFiles)new HideDotFiles().Init("TRUE", 1);
+		[Sharpen.JavaName("TRUE")] public static readonly HideDotFiles True = (HideDotFiles)new HideDotFiles().Init("TRUE", 1);
 
 		/// <summary>Hide only .git.</summary>
-		public static readonly HideDotFiles DOTGITONLY = (HideDotFiles)new HideDotFiles().Init("DOTGITONLY", 2);
+		[Sharpen.JavaName("DOTGITONLY")] public static readonly HideDotFiles Dotgitonly = (HideDotFiles)new HideDotFiles().Init("DOTGITONLY", 2);
 
-		private static readonly HideDotFiles[] values_ = { FALSE, TRUE, DOTGITONLY };
+		private static readonly HideDotFiles[] values_ = { False, True, Dotgitonly };
 
 		public static HideDotFiles[] Values() {
 			return (HideDotFiles[])values_.Clone();
@@ -307,12 +307,12 @@ public class CoreConfig {
 	/// <summary>Create a new core configuration from the passed configuration.</summary>
 	/// <param name="rc">git configuration</param>
 	internal CoreConfig(Config rc) {
-		compression = rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_COMPRESSION, Deflater.DEFAULT_COMPRESSION);
-		packIndexVersion = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_INDEXVERSION, 2);
-		excludesfile = rc.GetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_EXCLUDESFILE);
-		attributesfile = rc.GetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_ATTRIBUTESFILE);
-		commitGraph = rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_COMMIT_GRAPH, DEFAULT_COMMIT_GRAPH_ENABLE);
-		multiPackIndex = rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_MULTIPACKINDEX, DEFAULT_MULTIPACK_INDEX_ENABLE);
+		compression = rc.GetInt(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyCompression, Deflater.DEFAULT_COMPRESSION);
+		packIndexVersion = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyIndexversion, 2);
+		excludesfile = rc.GetString(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyExcludesfile);
+		attributesfile = rc.GetString(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyAttributesfile);
+		commitGraph = rc.GetBoolean(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigCommitGraph, DefaultCommitGraphEnable);
+		multiPackIndex = rc.GetBoolean(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyMultipackindex, DefaultMultipackIndexEnable);
 		trustStat = ParseTrustStat(rc);
 		trustPackedRefsStat = ParseTrustPackedRefsStat(rc);
 		trustLooseRefStat = ParseTrustLooseRefStat(rc);
@@ -322,49 +322,49 @@ public class CoreConfig {
 	}
 
 	private static CoreConfig.TrustStat ParseTrustStat(Config rc) {
-		bool? tfs = rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_TRUSTFOLDERSTAT);
-		CoreConfig.TrustStat ts = rc.GetEnum<CoreConfig.TrustStat>(CoreConfig.TrustStat.Values(), ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_TRUST_STAT);
+		bool? tfs = rc.GetBoolean(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyTrustfolderstat);
+		CoreConfig.TrustStat ts = rc.GetEnum<CoreConfig.TrustStat>(CoreConfig.TrustStat.Values(), ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyTrustStat);
 		if (tfs != null) {
 			if (ts == null) {
-				LOG.Warn(JGitText.Get().deprecatedTrustFolderStat);
-				return tfs.BooleanValue() ? CoreConfig.TrustStat.ALWAYS : CoreConfig.TrustStat.NEVER;
+				Log.Warn(JGitText.Get().deprecatedTrustFolderStat);
+				return tfs.BooleanValue() ? CoreConfig.TrustStat.Always : CoreConfig.TrustStat.Never;
 			}
-			LOG.Warn(JGitText.Get().precedenceTrustConfig);
+			Log.Warn(JGitText.Get().precedenceTrustConfig);
 		}
 		if (ts == null) {
-			ts = CoreConfig.TrustStat.ALWAYS;
+			ts = CoreConfig.TrustStat.Always;
 		}
-		else if (ts == CoreConfig.TrustStat.INHERIT) {
-			LOG.Warn(JGitText.Get().invalidTrustStat);
-			ts = CoreConfig.TrustStat.ALWAYS;
+		else if (ts == CoreConfig.TrustStat.Inherit) {
+			Log.Warn(JGitText.Get().invalidTrustStat);
+			ts = CoreConfig.TrustStat.Always;
 		}
 		return ts;
 	}
 
 	private CoreConfig.TrustStat ParseTrustPackedRefsStat(Config rc) {
-		return InheritParseTrustStat(rc, ConfigConstants.CONFIG_KEY_TRUST_PACKED_REFS_STAT);
+		return InheritParseTrustStat(rc, ConfigConstants.ConfigKeyTrustPackedRefsStat);
 	}
 
 	private CoreConfig.TrustStat ParseTrustLooseRefStat(Config rc) {
-		return InheritParseTrustStat(rc, ConfigConstants.CONFIG_KEY_TRUST_LOOSE_REF_STAT);
+		return InheritParseTrustStat(rc, ConfigConstants.ConfigKeyTrustLooseRefStat);
 	}
 
 	private CoreConfig.TrustStat ParseTrustPackFileStat(Config rc) {
-		return InheritParseTrustStat(rc, ConfigConstants.CONFIG_KEY_TRUST_PACK_STAT);
+		return InheritParseTrustStat(rc, ConfigConstants.ConfigKeyTrustPackStat);
 	}
 
 	private CoreConfig.TrustStat ParseTrustLooseObjectFileStat(Config rc) {
-		return InheritParseTrustStat(rc, ConfigConstants.CONFIG_KEY_TRUST_LOOSE_OBJECT_STAT);
+		return InheritParseTrustStat(rc, ConfigConstants.ConfigKeyTrustLooseObjectStat);
 	}
 
 	private CoreConfig.TrustStat InheritParseTrustStat(Config rc, string key) {
-		CoreConfig.TrustStat t = rc.GetEnum<CoreConfig.TrustStat>(ConfigConstants.CONFIG_CORE_SECTION, null, key, CoreConfig.TrustStat.INHERIT);
-		return t == CoreConfig.TrustStat.INHERIT ? trustStat : t;
+		CoreConfig.TrustStat t = rc.GetEnum<CoreConfig.TrustStat>(ConfigConstants.ConfigCoreSection, null, key, CoreConfig.TrustStat.Inherit);
+		return t == CoreConfig.TrustStat.Inherit ? trustStat : t;
 	}
 
 	private CoreConfig.TrustStat ParseTablesListStat(Config rc) {
-		CoreConfig.TrustStat t = rc.GetEnum<CoreConfig.TrustStat>(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_TRUST_TABLESLIST_STAT, CoreConfig.TrustStat.INHERIT);
-		return t == CoreConfig.TrustStat.INHERIT ? trustStat : t;
+		CoreConfig.TrustStat t = rc.GetEnum<CoreConfig.TrustStat>(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyTrustTableslistStat, CoreConfig.TrustStat.Inherit);
+		return t == CoreConfig.TrustStat.Inherit ? trustStat : t;
 	}
 
 	/// <summary>Get the compression level to use when storing loose objects</summary>

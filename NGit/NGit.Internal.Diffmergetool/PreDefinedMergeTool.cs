@@ -35,7 +35,7 @@ public class PreDefinedMergeTool : UserDefinedMergeTool {
 
 	/// <summary>Creates the pre-defined merge tool</summary>
 	/// <param name="tool">the command line merge tool</param>
-	public PreDefinedMergeTool(CommandLineMergeTool tool) : this(tool.Name(), tool.Path, tool.GetParameters(true), tool.GetParameters(false), tool.IsExitCodeTrustable ? BooleanTriState.TRUE : BooleanTriState.FALSE) {
+	public PreDefinedMergeTool(CommandLineMergeTool tool) : this(tool.Name(), tool.Path, tool.GetParameters(true), tool.GetParameters(false), tool.IsExitCodeTrustable ? BooleanTriState.True : BooleanTriState.False) {
 	}
 
 	/// <param name="trustExitCode">the "trust exit code" option</param>

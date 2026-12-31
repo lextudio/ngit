@@ -15,7 +15,7 @@ using MissingObjectException = NGit.Errors.MissingObjectException;
 
 /// <summary>Sorts commits in topological order without intermixing lines of history.</summary>
 internal class TopoNonIntermixSortGenerator : Generator {
-	private const int TOPO_QUEUED = RevWalk.TOPO_QUEUED;
+	[Sharpen.JavaName("TOPO_QUEUED")] private const int TopoQueued = RevWalk.TopoQueued;
 
 	private readonly FIFORevQueue pending;
 
@@ -33,14 +33,14 @@ internal class TopoNonIntermixSortGenerator : Generator {
 	/// </remarks>
 	internal TopoNonIntermixSortGenerator(Generator s) : base(s.firstParent) {
 		pending = new FIFORevQueue(firstParent);
-		outputType = s.OutputType() | Generator.SORT_TOPO;
+		outputType = s.OutputType() | Generator.SortTopo;
 		s.ShareFreeList(pending);
 		for (; ; ) {
 			RevCommit c = s.Next();
 			if (c == null) {
 				break;
 			}
-			if ((c.flags & TOPO_QUEUED) == 0) {
+			if ((c.flags & TopoQueued) == 0) {
 				foreach (RevCommit p in c.Parents) {
 					p.inDegree++;
 					if (firstParent) {
@@ -48,7 +48,7 @@ internal class TopoNonIntermixSortGenerator : Generator {
 					}
 				}
 			}
-			c.flags |= TOPO_QUEUED;
+			c.flags |= TopoQueued;
 			pending.Add(c);
 		}
 	}
@@ -73,14 +73,14 @@ internal class TopoNonIntermixSortGenerator : Generator {
 				//
 				continue;
 			}
-			if ((c.flags & TOPO_QUEUED) == 0) {
+			if ((c.flags & TopoQueued) == 0) {
 				// c is a parent that already produced or a parent that
 				// was never in the priority queue and should never produce.
 				//
 				continue;
 			}
 			foreach (RevCommit p in c.Parents) {
-				if (--p.inDegree == 0 && (p.flags & TOPO_QUEUED) != 0) {
+				if (--p.inDegree == 0 && (p.flags & TopoQueued) != 0) {
 					// The parent has no unproduced interesting children. unpop
 					// the parent so it goes right behind this child. This means
 					// that this parent commit may appear in "pending" more than
@@ -94,7 +94,7 @@ internal class TopoNonIntermixSortGenerator : Generator {
 					break;
 				}
 			}
-			c.flags &= ~TOPO_QUEUED;
+			c.flags &= ~TopoQueued;
 			return c;
 		}
 	}

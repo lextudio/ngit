@@ -14,9 +14,9 @@ using NB = NGit.Util.NB;
 
 /// <summary>Represents the BIDX and BDAT data found in a commit graph file.</summary>
 internal class GraphChangedPathFilterData {
-	private const int BIDX_BYTES_PER_ENTRY = 4;
+	[Sharpen.JavaName("BIDX_BYTES_PER_ENTRY")] private const int BidxBytesPerEntry = 4;
 
-	private const int BDAT_HEADER_BYTES = 12;
+	[Sharpen.JavaName("BDAT_HEADER_BYTES")] private const int BdatHeaderBytes = 12;
 
 	private readonly byte[] bloomFilterIndex;
 
@@ -30,7 +30,7 @@ internal class GraphChangedPathFilterData {
 			bloomFilterIndex = null;
 			bloomFilterData = null;
 		}
-		if (bloomFilterData != null && (NB.DecodeUInt32(bloomFilterData, 4) != ChangedPathFilter.PATH_HASH_COUNT || NB.DecodeUInt32(bloomFilterData, 8) != ChangedPathFilter.BITS_PER_ENTRY)) {
+		if (bloomFilterData != null && (NB.DecodeUInt32(bloomFilterData, 4) != ChangedPathFilter.PathHashCount || NB.DecodeUInt32(bloomFilterData, 8) != ChangedPathFilter.BitsPerEntry)) {
 			bloomFilterIndex = null;
 			bloomFilterData = null;
 		}
@@ -42,8 +42,8 @@ internal class GraphChangedPathFilterData {
 		if (bloomFilterIndex == null) {
 			return null;
 		}
-		int priorCumul = graphPos == 0 ? 0 : NB.DecodeInt32(bloomFilterIndex, graphPos * BIDX_BYTES_PER_ENTRY - BIDX_BYTES_PER_ENTRY);
-		int cumul = NB.DecodeInt32(bloomFilterIndex, graphPos * BIDX_BYTES_PER_ENTRY);
-		return ChangedPathFilter.FromFile(bloomFilterData, priorCumul + BDAT_HEADER_BYTES, cumul - priorCumul);
+		int priorCumul = graphPos == 0 ? 0 : NB.DecodeInt32(bloomFilterIndex, graphPos * BidxBytesPerEntry - BidxBytesPerEntry);
+		int cumul = NB.DecodeInt32(bloomFilterIndex, graphPos * BidxBytesPerEntry);
+		return ChangedPathFilter.FromFile(bloomFilterData, priorCumul + BdatHeaderBytes, cumul - priorCumul);
 	}
 }

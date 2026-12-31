@@ -37,13 +37,13 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 	/// Default value of maximum delta chain depth during aggressive garbage
 	/// collection:
 	/// </summary>
-	public const int DEFAULT_GC_AGGRESSIVE_DEPTH = 250;
+	[Sharpen.JavaName("DEFAULT_GC_AGGRESSIVE_DEPTH")] public const int DefaultGcAggressiveDepth = 250;
 
 	/// <summary>
 	/// Default window size during packing during aggressive garbage collection:
 	/// *
 	/// </summary>
-	public const int DEFAULT_GC_AGGRESSIVE_WINDOW = 250;
+	[Sharpen.JavaName("DEFAULT_GC_AGGRESSIVE_WINDOW")] public const int DefaultGcAggressiveWindow = 250;
 
 	private ProgressMonitor monitor;
 
@@ -59,7 +59,7 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	protected internal GarbageCollectCommand(global::NGit.Repository repo) : base(repo) {
 		pconfig = new PackConfig(repo);
-		gcConfig = repo.GetConfig().Get<GcConfig>(GcConfig.KEY);
+		gcConfig = repo.GetConfig().Get<GcConfig>(GcConfig.Key);
 	}
 
 	/// <summary>Set progress monitor</summary>
@@ -113,8 +113,8 @@ public class GarbageCollectCommand : GitCommand<Properties> {
 	public virtual GarbageCollectCommand SetAggressive(bool aggressive) {
 		if (aggressive) {
 			StoredConfig repoConfig = repo.GetConfig();
-			pconfig.DeltaSearchWindowSize = repoConfig.GetInt(ConfigConstants.CONFIG_GC_SECTION, ConfigConstants.CONFIG_KEY_AGGRESSIVE_WINDOW, DEFAULT_GC_AGGRESSIVE_WINDOW);
-			pconfig.MaxDeltaDepth = repoConfig.GetInt(ConfigConstants.CONFIG_GC_SECTION, ConfigConstants.CONFIG_KEY_AGGRESSIVE_DEPTH, DEFAULT_GC_AGGRESSIVE_DEPTH);
+			pconfig.DeltaSearchWindowSize = repoConfig.GetInt(ConfigConstants.ConfigGcSection, ConfigConstants.ConfigKeyAggressiveWindow, DefaultGcAggressiveWindow);
+			pconfig.MaxDeltaDepth = repoConfig.GetInt(ConfigConstants.ConfigGcSection, ConfigConstants.ConfigKeyAggressiveDepth, DefaultGcAggressiveDepth);
 			pconfig.IsReuseObjects = false;
 		}
 		else {

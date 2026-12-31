@@ -47,7 +47,7 @@ public class RemoteRemoveCommand : GitCommand<RemoteConfig> {
 		try {
 			StoredConfig config = repo.GetConfig();
 			RemoteConfig remote = new RemoteConfig(config, remoteName);
-			config.UnsetSection(ConfigConstants.CONFIG_KEY_REMOTE, remoteName);
+			config.UnsetSection(ConfigConstants.ConfigKeyRemote, remoteName);
 			config.Save();
 			return remote;
 		}

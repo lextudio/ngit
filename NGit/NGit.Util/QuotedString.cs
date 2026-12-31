@@ -15,13 +15,13 @@ using Constants = NGit.Constants;
 /// <summary>Utility functions related to quoted string handling.</summary>
 public abstract class QuotedString {
 	/// <summary>Quoting style that obeys the rules Git applies to file names</summary>
-	public static readonly QuotedString.GitPathStyle GIT_PATH = new QuotedString.GitPathStyle(true);
+	[Sharpen.JavaName("GIT_PATH")] public static readonly QuotedString.GitPathStyle GitPath = new QuotedString.GitPathStyle(true);
 
 	/// <summary>
 	/// Quoting style that obeys the rules Git applies to file names when
 	/// <c>core.quotePath = false</c>.
 	/// </summary>
-	public static readonly QuotedString GIT_PATH_MINIMAL = new QuotedString.GitPathStyle(false);
+	[Sharpen.JavaName("GIT_PATH_MINIMAL")] public static readonly QuotedString GitPathMinimal = new QuotedString.GitPathStyle(false);
 
 	/// <summary>Quoting style used by the Bourne shell.</summary>
 	/// <remarks>
@@ -29,10 +29,10 @@ public abstract class QuotedString {
 	/// protects shell meta-characters like <c>$</c> or <c>~</c> from
 	/// being recognized as special.
 	/// </remarks>
-	public static readonly QuotedString.BourneStyle BOURNE = new QuotedString.BourneStyle();
+	[Sharpen.JavaName("BOURNE")] public static readonly QuotedString.BourneStyle Bourne = new QuotedString.BourneStyle();
 
 	/// <summary>Bourne style, but permits <c>~user</c> at the start of the string.</summary>
-	public static readonly QuotedString.BourneUserPathStyle BOURNE_USER_PATH = new QuotedString.BourneUserPathStyle();
+	[Sharpen.JavaName("BOURNE_USER_PATH")] public static readonly QuotedString.BourneUserPathStyle BourneUserPath = new QuotedString.BourneUserPathStyle();
 
 	/// <summary>Quote an input string by the quoting rules.</summary>
 	/// <param name="in">any non-null Unicode string.</param>

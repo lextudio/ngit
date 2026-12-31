@@ -31,7 +31,7 @@ public class AddNoteCommand : GitCommand<Note> {
 
 	private string message;
 
-	private string notesRef = Constants.R_NOTES_COMMITS;
+	private string notesRef = Constants.RNotesCommits;
 
 	/// <summary>Constructor for AddNoteCommand</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
@@ -110,11 +110,11 @@ public class AddNoteCommand : GitCommand<Note> {
 	/// <summary>Set name of a <c>Ref</c> to read notes from</summary>
 	/// <param name="notesRef">
 	/// the ref to read notes from. Note, the default value of
-	///            <see cref="Constants.R_NOTES_COMMITS"/> will be
+	///            <see cref="Constants.RNotesCommits"/> will be
 	///            used if nothing is set
 	/// </param>
 	/// <returns><c>this</c></returns>
-	/// <seealso cref="Constants.R_NOTES_COMMITS"/>
+	/// <seealso cref="Constants.RNotesCommits"/>
 	public virtual AddNoteCommand SetNotesRef(string notesRef) {
 		CheckCallable();
 		this.notesRef = notesRef;

@@ -69,7 +69,7 @@ public class TestProtocol<C> : TransportProtocol {
 
 	public override string Name => JGitText.Get().transportProtoTest;
 
-	public override Set<string> Schemes => Collections.Singleton<string>(TestProtocol.SCHEME);
+	public override Set<string> Schemes => Collections.Singleton<string>(TestProtocol.Scheme);
 
 	public override Transport Open(URIish uri, Repository local, string remoteName) {
 		TestProtocol<C>.Handle h = handles.Get(uri);
@@ -79,7 +79,7 @@ public class TestProtocol<C> : TransportProtocol {
 		return new TestProtocol<C>.TransportInternal(this, local, uri, h);
 	}
 
-	public override Set<TransportProtocol.URIishField> RequiredFields => EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH);
+	public override Set<TransportProtocol.URIishField> RequiredFields => EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.Host, TransportProtocol.URIishField.Path);
 
 	public override Set<TransportProtocol.URIishField> OptionalFields => Collections.EmptySet<TransportProtocol.URIishField>();
 
@@ -100,7 +100,7 @@ public class TestProtocol<C> : TransportProtocol {
 			URIish uri;
 			try {
 				int n = handles.Size();
-				uri = new URIish(TestProtocol.SCHEME + "://test/conn" + n);
+				uri = new URIish(TestProtocol.Scheme + "://test/conn" + n);
 				//$NON-NLS-1$
 			}
 			catch (URISyntaxException e) {
@@ -150,7 +150,7 @@ public class TestProtocol<C> : TransportProtocol {
 }
 
 public static class TestProtocol {
-	internal const string SCHEME = "test";
+	[Sharpen.JavaName("SCHEME")] internal const string Scheme = "test";
 
 	//$NON-NLS-1$
 	internal static BasePackFetchConnection.FetchConfig fetchConfig;

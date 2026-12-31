@@ -25,27 +25,27 @@ public class MergeChunk {
 	/// </summary>
 	public class ConflictState : Sharpen.Enum {
 		/// <summary>This chunk does not belong to a conflict</summary>
-		public static readonly ConflictState NO_CONFLICT = (ConflictState)new ConflictState().Init("NO_CONFLICT", 0);
+		[Sharpen.JavaName("NO_CONFLICT")] public static readonly ConflictState NoConflict = (ConflictState)new ConflictState().Init("NO_CONFLICT", 0);
 
 		/// <summary>
 		/// This chunk does belong to a conflict and is the ours section of the
 		/// conflicting chunks
 		/// </summary>
-		public static readonly ConflictState FIRST_CONFLICTING_RANGE = (ConflictState)new ConflictState().Init("FIRST_CONFLICTING_RANGE", 1);
+		[Sharpen.JavaName("FIRST_CONFLICTING_RANGE")] public static readonly ConflictState FirstConflictingRange = (ConflictState)new ConflictState().Init("FIRST_CONFLICTING_RANGE", 1);
 
 		/// <summary>
 		/// This chunk does belong to a conflict and is the base section of the
 		/// conflicting chunks
 		/// </summary>
-		public static readonly ConflictState BASE_CONFLICTING_RANGE = (ConflictState)new ConflictState().Init("BASE_CONFLICTING_RANGE", 2);
+		[Sharpen.JavaName("BASE_CONFLICTING_RANGE")] public static readonly ConflictState BaseConflictingRange = (ConflictState)new ConflictState().Init("BASE_CONFLICTING_RANGE", 2);
 
 		/// <summary>
 		/// This chunk does belong to a conflict and is the theirs section of
 		/// the conflicting chunks. It's a subsequent one.
 		/// </summary>
-		public static readonly ConflictState NEXT_CONFLICTING_RANGE = (ConflictState)new ConflictState().Init("NEXT_CONFLICTING_RANGE", 3);
+		[Sharpen.JavaName("NEXT_CONFLICTING_RANGE")] public static readonly ConflictState NextConflictingRange = (ConflictState)new ConflictState().Init("NEXT_CONFLICTING_RANGE", 3);
 
-		private static readonly ConflictState[] values_ = { NO_CONFLICT, FIRST_CONFLICTING_RANGE, BASE_CONFLICTING_RANGE, NEXT_CONFLICTING_RANGE };
+		private static readonly ConflictState[] values_ = { NoConflict, FirstConflictingRange, BaseConflictingRange, NextConflictingRange };
 
 		public static ConflictState[] Values() {
 			return (ConflictState[])values_.Clone();

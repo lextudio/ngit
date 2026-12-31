@@ -24,29 +24,29 @@ using Repository = NGit.Repository;
 /// </remarks>
 public abstract class MergeStrategy {
 	/// <summary>Simple strategy that sets the output tree to the first input tree.</summary>
-	public static readonly MergeStrategy OURS;
+	[Sharpen.JavaName("OURS")] public static readonly MergeStrategy Ours;
 
 	//$NON-NLS-1$
 	/// <summary>Simple strategy that sets the output tree to the second input tree.</summary>
-	public static readonly MergeStrategy THEIRS;
+	[Sharpen.JavaName("THEIRS")] public static readonly MergeStrategy Theirs;
 
 	//$NON-NLS-1$
 	/// <summary>Simple strategy to merge paths, without simultaneous edits.</summary>
-	public static readonly ThreeWayMergeStrategy SIMPLE_TWO_WAY_IN_CORE;
+	[Sharpen.JavaName("SIMPLE_TWO_WAY_IN_CORE")] public static readonly ThreeWayMergeStrategy SimpleTwoWayInCore;
 
 	/// <summary>
 	/// Simple strategy to merge paths. It tries to merge also contents. Multiple
 	/// merge bases are not supported
 	/// </summary>
-	public static readonly ThreeWayMergeStrategy RESOLVE;
+	[Sharpen.JavaName("RESOLVE")] public static readonly ThreeWayMergeStrategy Resolve;
 
 	/// <summary>
 	/// Recursive strategy to merge paths. It tries to merge also contents.
 	/// Multiple merge bases are supported
 	/// </summary>
-	public static readonly ThreeWayMergeStrategy RECURSIVE;
+	[Sharpen.JavaName("RECURSIVE")] public static readonly ThreeWayMergeStrategy Recursive;
 
-	private static readonly HashMap<string, MergeStrategy> STRATEGIES;
+	[Sharpen.JavaName("STRATEGIES")] private static readonly HashMap<string, MergeStrategy> Strategies;
 
 	/// <summary>Register a merge strategy so it can later be obtained by name.</summary>
 	/// <param name="imp">the strategy to register.</param>
@@ -61,10 +61,10 @@ public abstract class MergeStrategy {
 	/// <exception cref="System.ArgumentException">a strategy by the same name has already been registered.</exception>
 	public static void Register(string name, MergeStrategy imp) {
 		lock (typeof(MergeStrategy)) {
-			if (STRATEGIES.ContainsKey(name)) {
+			if (Strategies.ContainsKey(name)) {
 				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().mergeStrategyAlreadyExistsAsDefault, name));
 			}
-			STRATEGIES.Put(name, imp);
+			Strategies.Put(name, imp);
 		}
 	}
 
@@ -73,7 +73,7 @@ public abstract class MergeStrategy {
 	/// <returns>the strategy instance; null if no strategy matches the name.</returns>
 	public static MergeStrategy Get(string name) {
 		lock (typeof(MergeStrategy)) {
-			return STRATEGIES.Get(name);
+			return Strategies.Get(name);
 		}
 	}
 
@@ -85,8 +85,8 @@ public abstract class MergeStrategy {
 	/// </returns>
 	public static MergeStrategy[] Get() {
 		lock (typeof(MergeStrategy)) {
-			MergeStrategy[] r = new MergeStrategy[STRATEGIES.Size()];
-			STRATEGIES.Values().ToArray<MergeStrategy>(r);
+			MergeStrategy[] r = new MergeStrategy[Strategies.Size()];
+			Strategies.Values().ToArray<MergeStrategy>(r);
 			return r;
 		}
 	}
@@ -128,18 +128,18 @@ public abstract class MergeStrategy {
 	public abstract Merger NewMerger(ObjectInserter inserter, Config config);
 
 	static MergeStrategy() {
-		OURS = new StrategyOneSided("ours", 0);
-		THEIRS = new StrategyOneSided("theirs", 1);
-		SIMPLE_TWO_WAY_IN_CORE = new StrategySimpleTwoWayInCore();
-		RESOLVE = new StrategyResolve();
-		RECURSIVE = new StrategyRecursive();
-		STRATEGIES = new HashMap<string, MergeStrategy>();
+		Ours = new StrategyOneSided("ours", 0);
+		Theirs = new StrategyOneSided("theirs", 1);
+		SimpleTwoWayInCore = new StrategySimpleTwoWayInCore();
+		Resolve = new StrategyResolve();
+		Recursive = new StrategyRecursive();
+		Strategies = new HashMap<string, MergeStrategy>();
 		{
-			Register(OURS);
-			Register(THEIRS);
-			Register(SIMPLE_TWO_WAY_IN_CORE);
-			Register(RESOLVE);
-			Register(RECURSIVE);
+			Register(Ours);
+			Register(Theirs);
+			Register(SimpleTwoWayInCore);
+			Register(Resolve);
+			Register(Recursive);
 		}
 	}
 }

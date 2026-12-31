@@ -89,6 +89,6 @@ internal class LocalCachedPack : CachedPack {
 
 	private string GetPackFilePath(string packName) {
 		File packDir = odb.PackDirectory;
-		return (new PackFile(packDir, packName, PackExt.PACK)).GetPath();
+		return (new PackFile(packDir, packName, PackExt.Pack)).GetPath();
 	}
 }

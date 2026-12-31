@@ -42,9 +42,9 @@ public class ListBranchCommand : GitCommand<List<Ref>> {
 		public static readonly ListMode ALL = (ListMode)new ListMode().Init("ALL", 0);
 
 		/// <summary>Corresponds to the -r option (remote branches only)</summary>
-		public static readonly ListMode REMOTE = (ListMode)new ListMode().Init("REMOTE", 1);
+		[Sharpen.JavaName("REMOTE")] public static readonly ListMode Remote = (ListMode)new ListMode().Init("REMOTE", 1);
 
-		private static readonly ListMode[] values_ = { ALL, REMOTE };
+		private static readonly ListMode[] values_ = { ALL, Remote };
 
 		public static ListMode[] Values() {
 			return (ListMode[])values_.Clone();
@@ -66,18 +66,18 @@ public class ListBranchCommand : GitCommand<List<Ref>> {
 		try {
 			Collection<Ref> refs = new ArrayList<Ref>();
 			// Also return HEAD if it's detached
-			Ref head = repo.ExactRef(Constants.HEAD);
-			if (head != null && head.Leaf.Name.Equals(Constants.HEAD)) {
+			Ref head = repo.ExactRef(Constants.Head);
+			if (head != null && head.Leaf.Name.Equals(Constants.Head)) {
 				refs.Add(head);
 			}
 			if (listMode == null) {
-				refs.AddAll(repo.RefDatabase.GetRefsByPrefix(Constants.R_HEADS));
+				refs.AddAll(repo.RefDatabase.GetRefsByPrefix(Constants.RHeads));
 			}
-			else if (listMode == ListBranchCommand.ListMode.REMOTE) {
-				refs.AddAll(repo.RefDatabase.GetRefsByPrefix(Constants.R_REMOTES));
+			else if (listMode == ListBranchCommand.ListMode.Remote) {
+				refs.AddAll(repo.RefDatabase.GetRefsByPrefix(Constants.RRemotes));
 			}
 			else {
-				refs.AddAll(repo.RefDatabase.GetRefsByPrefix(Constants.R_HEADS, Constants.R_REMOTES));
+				refs.AddAll(repo.RefDatabase.GetRefsByPrefix(Constants.RHeads, Constants.RRemotes));
 			}
 			resultRefs = new ArrayList<Ref>(FilterRefs(refs));
 		}

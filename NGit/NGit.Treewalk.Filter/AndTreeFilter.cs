@@ -30,10 +30,10 @@ public abstract class AndTreeFilter : TreeFilter {
 	/// <param name="b">second filter to test.</param>
 	/// <returns>a filter that must match both input filters.</returns>
 	public static TreeFilter Create(TreeFilter a, TreeFilter b) {
-		if (a == TreeFilter.ALL) {
+		if (a == TreeFilter.All) {
 			return b;
 		}
-		if (b == TreeFilter.ALL) {
+		if (b == TreeFilter.All) {
 			return a;
 		}
 		return new AndTreeFilter.Binary(a, b);

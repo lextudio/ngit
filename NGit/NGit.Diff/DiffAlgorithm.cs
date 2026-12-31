@@ -26,12 +26,12 @@ public abstract class DiffAlgorithm {
 	/// <summary>Supported diff algorithm</summary>
 	public class SupportedAlgorithm : Sharpen.Enum {
 		/// <summary>Myers diff algorithm</summary>
-		public static readonly SupportedAlgorithm MYERS = (SupportedAlgorithm)new SupportedAlgorithm().Init("MYERS", 0);
+		[Sharpen.JavaName("MYERS")] public static readonly SupportedAlgorithm Myers = (SupportedAlgorithm)new SupportedAlgorithm().Init("MYERS", 0);
 
 		/// <summary>Histogram diff algorithm</summary>
-		public static readonly SupportedAlgorithm HISTOGRAM = (SupportedAlgorithm)new SupportedAlgorithm().Init("HISTOGRAM", 1);
+		[Sharpen.JavaName("HISTOGRAM")] public static readonly SupportedAlgorithm Histogram = (SupportedAlgorithm)new SupportedAlgorithm().Init("HISTOGRAM", 1);
 
-		private static readonly SupportedAlgorithm[] values_ = { MYERS, HISTOGRAM };
+		private static readonly SupportedAlgorithm[] values_ = { Myers, Histogram };
 
 		public static SupportedAlgorithm[] Values() {
 			return (SupportedAlgorithm[])values_.Clone();
@@ -51,7 +51,7 @@ public abstract class DiffAlgorithm {
 	public static DiffAlgorithm GetAlgorithm(DiffAlgorithm.SupportedAlgorithm alg) {
 		switch (alg.Ordinal()) {
 		case 0 /* MYERS */:
-			return MyersDiff.INSTANCE;
+			return MyersDiff.Instance;
 		case 1 /* HISTOGRAM */:
 			return new HistogramDiff();
 		default:
@@ -119,8 +119,8 @@ public abstract class DiffAlgorithm {
 	/// </returns>
 	/// <remarks>
 	/// <para>
-	/// <c>DiffAlgorithms</c> may return <see cref="Edit.Type.INSERT"/> or
-	/// <see cref="Edit.Type.DELETE"/> edits that can be "shifted". For
+	/// <c>DiffAlgorithms</c> may return <see cref="Edit.Type.Insert"/> or
+	/// <see cref="Edit.Type.Delete"/> edits that can be "shifted". For
 	/// example, the deleted section
 	/// <code>
 	/// -a
@@ -184,12 +184,12 @@ public abstract class DiffAlgorithm {
 			Edit.Type curType = cur.GetType();
 			int maxA = (prev == null) ? a.Size() : prev.beginA;
 			int maxB = (prev == null) ? b.Size() : prev.beginB;
-			if (curType == Edit.Type.INSERT) {
+			if (curType == Edit.Type.Insert) {
 				while (cur.endA < maxA && cur.endB < maxB && cmp.Equals(b, cur.beginB, b, cur.endB)) {
 					cur.Shift(1);
 				}
 			}
-			else if (curType == Edit.Type.DELETE) {
+			else if (curType == Edit.Type.Delete) {
 				while (cur.endA < maxA && cur.endB < maxB && cmp.Equals(a, cur.beginA, a, cur.endA)) {
 					cur.Shift(1);
 				}

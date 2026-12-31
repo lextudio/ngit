@@ -18,7 +18,7 @@ using JGitText = NGit.Internal.JGitText;
 
 /// <summary>A compressed bitmap representation of the entire object graph.</summary>
 public class BitmapIndexImpl : BitmapIndex {
-	private const int EXTRA_BITS = 10 * 1024;
+	[Sharpen.JavaName("EXTRA_BITS")] private const int ExtraBits = 10 * 1024;
 
 	internal readonly global::NGit.Internal.Storage.File.PackBitmapIndex packIndex;
 
@@ -26,7 +26,7 @@ public class BitmapIndexImpl : BitmapIndex {
 
 	internal readonly int indexObjectCount;
 
-	private BitmapIndex.BitmapLookupListener listener = BitmapIndex.BitmapLookupListener.NOOP;
+	private BitmapIndex.BitmapLookupListener listener = BitmapIndex.BitmapLookupListener.Noop;
 
 	/// <summary>Creates a BitmapIndex that is back by Compressed bitmaps.</summary>
 	/// <param name="packIndex">the bitmap index for the pack.</param>
@@ -158,7 +158,7 @@ public class BitmapIndexImpl : BitmapIndex {
 			}
 			if (inflatingBitmap.MaybeContains(position)) {
 				if (toRemove == null) {
-					toRemove = new BitSet(position + EXTRA_BITS);
+					toRemove = new BitSet(position + ExtraBits);
 				}
 				toRemove.Set(position);
 			}
@@ -169,7 +169,7 @@ public class BitmapIndexImpl : BitmapIndex {
 				toRemove.Clear(position);
 			}
 			if (toAdd == null) {
-				toAdd = new BitSet(position + EXTRA_BITS);
+				toAdd = new BitSet(position + ExtraBits);
 			}
 			toAdd.Set(position);
 		}
@@ -355,19 +355,19 @@ public class BitmapIndexImpl : BitmapIndex {
 			public bool HasNext() {
 				if (!cached.HasNext()) {
 					if (val_commits.HasNext()) {
-						type = Constants.OBJ_COMMIT;
+						type = Constants.ObjCommit;
 						cached = val_commits;
 					}
 					else if (val_trees.HasNext()) {
-						type = Constants.OBJ_TREE;
+						type = Constants.ObjTree;
 						cached = val_trees;
 					}
 					else if (val_blobs.HasNext()) {
-						type = Constants.OBJ_BLOB;
+						type = Constants.ObjBlob;
 						cached = val_blobs;
 					}
 					else if (val_tags.HasNext()) {
-						type = Constants.OBJ_TAG;
+						type = Constants.ObjTag;
 						cached = val_tags;
 					}
 					else {
@@ -418,10 +418,10 @@ public class BitmapIndexImpl : BitmapIndex {
 
 		public global::Sharpen.Iterator<BitmapObject> Iterator() {
 			IntIterator dynamic = bitmap.AndNot(BitmapIndexImpl.Ones(bitmapIndex.indexObjectCount)).IntIterator();
-			IntIterator commits = OfObjectType(Constants.OBJ_COMMIT);
-			IntIterator trees = OfObjectType(Constants.OBJ_TREE);
-			IntIterator blobs = OfObjectType(Constants.OBJ_BLOB);
-			IntIterator tags = OfObjectType(Constants.OBJ_TAG);
+			IntIterator commits = OfObjectType(Constants.ObjCommit);
+			IntIterator trees = OfObjectType(Constants.ObjTree);
+			IntIterator blobs = OfObjectType(Constants.ObjBlob);
+			IntIterator tags = OfObjectType(Constants.ObjTag);
 			return new Iterator_1(this, dynamic, commits, trees, blobs, tags);
 		}
 

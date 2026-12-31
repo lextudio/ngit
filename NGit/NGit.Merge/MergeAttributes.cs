@@ -23,18 +23,18 @@ public interface MergeAttributes {
 		internal MergeAttributes_1() {
 		}
 
-		internal static readonly Attributes EMPTY_ATTRIBUTES = new Attributes();
+		[Sharpen.JavaName("EMPTY_ATTRIBUTES")] internal static readonly Attributes EmptyAttributes = new Attributes();
 
 		public Attributes Base() {
-			return EMPTY_ATTRIBUTES;
+			return EmptyAttributes;
 		}
 
 		public Attributes Ours() {
-			return EMPTY_ATTRIBUTES;
+			return EmptyAttributes;
 		}
 
 		public Attributes Theirs() {
-			return EMPTY_ATTRIBUTES;
+			return EmptyAttributes;
 		}
 	}
 
@@ -42,7 +42,7 @@ public interface MergeAttributes {
 	/// Attributes used when the <see cref="TreeWalk"/> has no
 	/// <see cref="AttributesNodeProvider"/>
 	/// </summary>
-	public static readonly MergeAttributes NO_ATTRIBUTES = new MergeAttributes_1();
+	[Sharpen.JavaName("NO_ATTRIBUTES")] public static readonly MergeAttributes NoAttributes = new MergeAttributes_1();
 
 	/// <summary>
 	/// Retrieve the <see cref="Attributes"/> for the common base between ours and

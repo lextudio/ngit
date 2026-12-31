@@ -50,8 +50,8 @@ using StopWalkException = NGit.Errors.StopWalkException;
 /// <para>
 /// Merge filters:
 /// </para><list type="bullet">
-/// <item><description>Skip all merges: <see cref="RevFilter.NO_MERGES"/>.</description></item>
-/// <item><description>Skip all non-merges: <see cref="RevFilter.ONLY_MERGES"/></description></item>
+/// <item><description>Skip all merges: <see cref="RevFilter.NoMerges"/>.</description></item>
+/// <item><description>Skip all non-merges: <see cref="RevFilter.OnlyMerges"/></description></item>
 /// </list>
 ///
 /// <para>
@@ -64,7 +64,7 @@ using StopWalkException = NGit.Errors.StopWalkException;
 /// </remarks>
 public abstract class RevFilter {
 	/// <summary>Default filter that always returns true (thread safe).</summary>
-	public static readonly RevFilter ALL = new RevFilter.AllFilter();
+	[Sharpen.JavaName("ALL")] public static readonly RevFilter All = new RevFilter.AllFilter();
 
 	internal sealed class AllFilter : RevFilter {
 		public override bool Include(RevWalk walker, RevCommit c) {
@@ -86,7 +86,7 @@ public abstract class RevFilter {
 	}
 
 	/// <summary>Default filter that always returns false (thread safe).</summary>
-	public static readonly RevFilter NONE = new RevFilter.NoneFilter();
+	[Sharpen.JavaName("NONE")] public static readonly RevFilter None = new RevFilter.NoneFilter();
 
 	internal sealed class NoneFilter : RevFilter {
 		public override bool Include(RevWalk walker, RevCommit c) {
@@ -111,7 +111,7 @@ public abstract class RevFilter {
 	/// Filter including only merge commits, excluding all commits with less than
 	/// two parents (thread safe).
 	/// </summary>
-	public static readonly RevFilter ONLY_MERGES = new RevFilter.OnlyMergesFilter();
+	[Sharpen.JavaName("ONLY_MERGES")] public static readonly RevFilter OnlyMerges = new RevFilter.OnlyMergesFilter();
 
 	internal sealed class OnlyMergesFilter : RevFilter {
 		public override bool Include(RevWalk walker, RevCommit c) {
@@ -133,7 +133,7 @@ public abstract class RevFilter {
 	}
 
 	/// <summary>Excludes commits with more than one parent (thread safe).</summary>
-	public static readonly RevFilter NO_MERGES = new RevFilter.NoMergesFilter();
+	[Sharpen.JavaName("NO_MERGES")] public static readonly RevFilter NoMerges = new RevFilter.NoMergesFilter();
 
 	internal sealed class NoMergesFilter : RevFilter {
 		public override bool Include(RevWalk walker, RevCommit c) {
@@ -161,7 +161,7 @@ public abstract class RevFilter {
 	/// information beyond the arguments is necessary to determine if the
 	/// supplied commit is a merge base.
 	/// </remarks>
-	public static readonly RevFilter MERGE_BASE = new RevFilter.MergeBaseFilter();
+	[Sharpen.JavaName("MERGE_BASE")] public static readonly RevFilter MergeBase = new RevFilter.MergeBaseFilter();
 
 	internal sealed class MergeBaseFilter : RevFilter {
 		public override bool Include(RevWalk walker, RevCommit c) {

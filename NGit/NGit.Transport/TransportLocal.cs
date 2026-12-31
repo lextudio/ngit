@@ -83,14 +83,14 @@ internal class TransportLocal : Transport, PackTransport {
 		}
 
 		public override Transport Open(URIish uri) {
-			File path = FS.DETECTED.Resolve(new File("."), uri.Path);
+			File path = FS.Detected.Resolve(new File("."), uri.Path);
 			//$NON-NLS-1$
 			// If the reference is to a local file, C Git behavior says
 			// assume this is a bundle, since repositories are directories.
 			if (path.IsFile()) {
 				return new TransportBundleFile(uri, path);
 			}
-			File gitDir = RepositoryCache.FileKey.Resolve(path, FS.DETECTED);
+			File gitDir = RepositoryCache.FileKey.Resolve(path, FS.Detected);
 			if (gitDir == null) {
 				throw new NoRemoteRepositoryException(uri, JGitText.Get().notFound);
 			}
@@ -98,7 +98,7 @@ internal class TransportLocal : Transport, PackTransport {
 		}
 	}
 
-	internal static readonly TransportProtocol PROTO_LOCAL = new TransportProtocol_1();
+	[Sharpen.JavaName("PROTO_LOCAL")] internal static readonly TransportProtocol ProtoLocal = new TransportProtocol_1();
 
 	private readonly File remoteGitDir;
 
@@ -120,7 +120,7 @@ internal class TransportLocal : Transport, PackTransport {
 
 	private Repository OpenRepo() {
 		try {
-			return (new RepositoryBuilder()).SetFS(local != null ? local.FS : FS.DETECTED).SetGitDir(remoteGitDir).Build();
+			return (new RepositoryBuilder()).SetFS(local != null ? local.FS : FS.Detected).SetGitDir(remoteGitDir).Build();
 		}
 		catch (System.IO.IOException err) {
 			TransportException te = new TransportException(uri, JGitText.Get().notAGitDirectory);
@@ -196,7 +196,7 @@ internal class TransportLocal : Transport, PackTransport {
 			env.Remove("GIT_NO_REPLACE_OBJECTS");
 			//$NON-NLS-1$
 			if (TransferConfig.ProtocolVersion.V2.Equals(protocolVersion)) {
-				env.Put(GitProtocolConstants.PROTOCOL_ENVIRONMENT_VARIABLE, GitProtocolConstants.VERSION_2_REQUEST);
+				env.Put(GitProtocolConstants.ProtocolEnvironmentVariable, GitProtocolConstants.Version2Request);
 			}
 			return proc.Start();
 		}

@@ -16,7 +16,7 @@ public class GpgConfig {
 	/// <summary>Config values for gpg.format.</summary>
 	public class GpgFormat : Sharpen.Enum, Config.ConfigEnum {
 		/// <summary>Value for openpgp</summary>
-		public static readonly GpgFormat OPENPGP = (GpgFormat)new GpgFormat("openpgp").Init("OPENPGP", 0);
+		[Sharpen.JavaName("OPENPGP")] public static readonly GpgFormat Openpgp = (GpgFormat)new GpgFormat("openpgp").Init("OPENPGP", 0);
 
 		//$NON-NLS-1$
 		/// <summary>Value for x509</summary>
@@ -24,9 +24,9 @@ public class GpgConfig {
 
 		//$NON-NLS-1$
 		/// <summary>Value for ssh.</summary>
-		public static readonly GpgFormat SSH = (GpgFormat)new GpgFormat("ssh").Init("SSH", 2);
+		[Sharpen.JavaName("SSH")] public static readonly GpgFormat Ssh = (GpgFormat)new GpgFormat("ssh").Init("SSH", 2);
 
-		private static readonly GpgFormat[] values_ = { OPENPGP, X509, SSH };
+		private static readonly GpgFormat[] values_ = { Openpgp, X509, Ssh };
 
 		public static GpgFormat[] Values() {
 			return (GpgFormat[])values_.Clone();
@@ -73,19 +73,19 @@ public class GpgConfig {
 	/// <summary>Create a new GPG config that reads the configuration from config.</summary>
 	/// <param name="config">the config to read from</param>
 	public GpgConfig(Config config) {
-		keyFormat = config.GetEnum<GpgConfig.GpgFormat>(ConfigConstants.CONFIG_GPG_SECTION, null, ConfigConstants.CONFIG_KEY_FORMAT, GpgConfig.GpgFormat.OPENPGP);
-		signingKey = config.GetString(ConfigConstants.CONFIG_USER_SECTION, null, ConfigConstants.CONFIG_KEY_SIGNINGKEY);
-		string exe = config.GetString(ConfigConstants.CONFIG_GPG_SECTION, keyFormat.ToConfigValue(), ConfigConstants.CONFIG_KEY_PROGRAM);
-		if (exe == null && GpgConfig.GpgFormat.OPENPGP.Equals(keyFormat)) {
-			exe = config.GetString(ConfigConstants.CONFIG_GPG_SECTION, null, ConfigConstants.CONFIG_KEY_PROGRAM);
+		keyFormat = config.GetEnum<GpgConfig.GpgFormat>(ConfigConstants.ConfigGpgSection, null, ConfigConstants.ConfigKeyFormat, GpgConfig.GpgFormat.Openpgp);
+		signingKey = config.GetString(ConfigConstants.ConfigUserSection, null, ConfigConstants.ConfigKeySigningkey);
+		string exe = config.GetString(ConfigConstants.ConfigGpgSection, keyFormat.ToConfigValue(), ConfigConstants.ConfigKeyProgram);
+		if (exe == null && GpgConfig.GpgFormat.Openpgp.Equals(keyFormat)) {
+			exe = config.GetString(ConfigConstants.ConfigGpgSection, null, ConfigConstants.ConfigKeyProgram);
 		}
 		program = exe;
-		signCommits = config.GetBoolean(ConfigConstants.CONFIG_COMMIT_SECTION, ConfigConstants.CONFIG_KEY_GPGSIGN, false);
-		signAllTags = config.GetBoolean(ConfigConstants.CONFIG_TAG_SECTION, ConfigConstants.CONFIG_KEY_GPGSIGN, false);
-		forceAnnotated = config.GetBoolean(ConfigConstants.CONFIG_TAG_SECTION, ConfigConstants.CONFIG_KEY_FORCE_SIGN_ANNOTATED, false);
-		sshDefaultKeyCommand = config.GetString(ConfigConstants.CONFIG_GPG_SECTION, ConfigConstants.CONFIG_SSH_SUBSECTION, ConfigConstants.CONFIG_KEY_SSH_DEFAULT_KEY_COMMAND);
-		sshAllowedSignersFile = config.GetString(ConfigConstants.CONFIG_GPG_SECTION, ConfigConstants.CONFIG_SSH_SUBSECTION, ConfigConstants.CONFIG_KEY_SSH_ALLOWED_SIGNERS_FILE);
-		sshRevocationFile = config.GetString(ConfigConstants.CONFIG_GPG_SECTION, ConfigConstants.CONFIG_SSH_SUBSECTION, ConfigConstants.CONFIG_KEY_SSH_REVOCATION_FILE);
+		signCommits = config.GetBoolean(ConfigConstants.ConfigCommitSection, ConfigConstants.ConfigKeyGpgsign, false);
+		signAllTags = config.GetBoolean(ConfigConstants.ConfigTagSection, ConfigConstants.ConfigKeyGpgsign, false);
+		forceAnnotated = config.GetBoolean(ConfigConstants.ConfigTagSection, ConfigConstants.ConfigKeyForceSignAnnotated, false);
+		sshDefaultKeyCommand = config.GetString(ConfigConstants.ConfigGpgSection, ConfigConstants.ConfigSshSubsection, ConfigConstants.ConfigKeySshDefaultKeyCommand);
+		sshAllowedSignersFile = config.GetString(ConfigConstants.ConfigGpgSection, ConfigConstants.ConfigSshSubsection, ConfigConstants.ConfigKeySshAllowedSignersFile);
+		sshRevocationFile = config.GetString(ConfigConstants.ConfigGpgSection, ConfigConstants.ConfigSshSubsection, ConfigConstants.ConfigKeySshRevocationFile);
 	}
 
 	/// <summary>Retrieves the config value of gpg.format.</summary>

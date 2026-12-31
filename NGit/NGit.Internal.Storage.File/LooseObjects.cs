@@ -27,13 +27,13 @@ using ObjectLoader = NGit.ObjectLoader;
 /// <see cref="ObjectId"/>.
 /// </remarks>
 internal class LooseObjects {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(LooseObjects));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(LooseObjects));
 
 	/// <summary>
 	/// Maximum number of attempts to read a loose object for which a stale file
 	/// handle exception is thrown
 	/// </summary>
-	private const int MAX_STALE_READ_RETRIES = 5;
+	[Sharpen.JavaName("MAX_STALE_READ_RETRIES")] private const int MaxStaleReadRetries = 5;
 
 	private readonly File directory;
 
@@ -47,7 +47,7 @@ internal class LooseObjects {
 	internal LooseObjects(Config config, File dir) {
 		directory = dir;
 		unpackedObjectCache = new global::NGit.Internal.Storage.File.UnpackedObjectCache();
-		trustLooseObjectStat = config.Get<CoreConfig>(CoreConfig.KEY).TrustLooseObjectStat;
+		trustLooseObjectStat = config.Get<CoreConfig>(CoreConfig.Key).TrustLooseObjectStat;
 	}
 
 	/// <summary>Getter for the field <c>directory</c>.</summary>
@@ -76,7 +76,7 @@ internal class LooseObjects {
 	/// <returns><c>true</c> if the specified object is stored as a loose object.</returns>
 	internal virtual bool Has(AnyObjectId objectId) {
 		bool exists = HasWithoutRefresh(objectId);
-		if (trustLooseObjectStat == CoreConfig.TrustStat.ALWAYS || exists) {
+		if (trustLooseObjectStat == CoreConfig.TrustStat.Always || exists) {
 			return exists;
 		}
 		try {
@@ -114,7 +114,7 @@ internal class LooseObjects {
 		string[] entries = (new File(directory, fanOut)).List();
 		if (entries != null) {
 			foreach (string e in entries) {
-				if (e.Length != Constants.OBJECT_ID_STRING_LENGTH - 2) {
+				if (e.Length != Constants.ObjectIdStringLength - 2) {
 					continue;
 				}
 				try {
@@ -136,7 +136,7 @@ internal class LooseObjects {
 
 	internal virtual ObjectLoader Open(WindowCursor curs, AnyObjectId id) {
 		File path = FileFor(id);
-		for (int retries = 0; retries < MAX_STALE_READ_RETRIES; retries++) {
+		for (int retries = 0; retries < MaxStaleReadRetries; retries++) {
 			bool reload = true;
 			switch (trustLooseObjectStat.Ordinal()) {
 			case 0 /* NEVER */:
@@ -178,8 +178,8 @@ internal class LooseObjects {
 					if (!FileUtils.IsStaleFileHandleInCausalChain(e)) {
 						throw e;
 					}
-					if (LOG.IsDebugEnabled()) {
-						LOG.Debug(MessageFormat.Format(JGitText.Get().looseObjectHandleIsStale, id.Name(), Integer.ValueOf(retries), Integer.ValueOf(MAX_STALE_READ_RETRIES)));
+					if (Log.IsDebugEnabled()) {
+						Log.Debug(MessageFormat.Format(JGitText.Get().looseObjectHandleIsStale, id.Name(), Integer.ValueOf(retries), Integer.ValueOf(MaxStaleReadRetries)));
 					}
 				}
 			}
@@ -199,7 +199,7 @@ internal class LooseObjects {
 			return GetObjectLoaderWithoutRefresh(curs, path, id);
 		}
 		catch (System.IO.FileNotFoundException e) {
-			if (trustLooseObjectStat == CoreConfig.TrustStat.ALWAYS) {
+			if (trustLooseObjectStat == CoreConfig.TrustStat.Always) {
 				throw e;
 			}
 			try {
@@ -242,7 +242,7 @@ internal class LooseObjects {
 		}
 		catch (System.IO.FileNotFoundException noFile) {
 			try {
-				if (trustLooseObjectStat == CoreConfig.TrustStat.ALWAYS) {
+				if (trustLooseObjectStat == CoreConfig.TrustStat.Always) {
 					throw noFile;
 				}
 				try {
@@ -283,8 +283,8 @@ internal class LooseObjects {
 			// that already exists. We can't be sure renameTo() would
 			// fail on all platforms if dst exists, so we check first.
 			//
-			FileUtils.Delete(tmp, FileUtils.RETRY | FileUtils.SKIP_MISSING);
-			return FileObjectDatabase.InsertLooseObjectResult.EXISTS_LOOSE;
+			FileUtils.Delete(tmp, FileUtils.Retry | FileUtils.SkipMissing);
+			return FileObjectDatabase.InsertLooseObjectResult.ExistsLoose;
 		}
 		try {
 			return TryMove(tmp, dst, id);
@@ -301,9 +301,9 @@ internal class LooseObjects {
 		catch (System.IO.IOException e) {
 			// Any other IO error is considered a failure.
 			//
-			LOG.Error(e.Message, e);
-			FileUtils.Delete(tmp, FileUtils.RETRY | FileUtils.SKIP_MISSING);
-			return FileObjectDatabase.InsertLooseObjectResult.FAILURE;
+			Log.Error(e.Message, e);
+			FileUtils.Delete(tmp, FileUtils.Retry | FileUtils.SkipMissing);
+			return FileObjectDatabase.InsertLooseObjectResult.Failure;
 		}
 		try {
 			return TryMove(tmp, dst, id);
@@ -313,9 +313,9 @@ internal class LooseObjects {
 			// it doesn't exist in the repository either. We really don't
 			// know what went wrong, so fail.
 			//
-			LOG.Error(e.Message, e);
-			FileUtils.Delete(tmp, FileUtils.RETRY | FileUtils.SKIP_MISSING);
-			return FileObjectDatabase.InsertLooseObjectResult.FAILURE;
+			Log.Error(e.Message, e);
+			FileUtils.Delete(tmp, FileUtils.Retry | FileUtils.SkipMissing);
+			return FileObjectDatabase.InsertLooseObjectResult.Failure;
 		}
 	}
 
@@ -323,7 +323,7 @@ internal class LooseObjects {
 		Files.Move(FileUtils.ToPath(tmp), FileUtils.ToPath(dst), StandardCopyOption.ATOMIC_MOVE);
 		dst.SetReadOnly();
 		UnpackedObjectCache().Add(id);
-		return FileObjectDatabase.InsertLooseObjectResult.INSERTED;
+		return FileObjectDatabase.InsertLooseObjectResult.Inserted;
 	}
 
 	/// <summary>Compute the location of a loose object file.</summary>

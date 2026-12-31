@@ -14,20 +14,20 @@ using Sharpen;
 /// <summary>GC configuration settings.</summary>
 public class GcConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	public static readonly Config.SectionParser<GcConfig> KEY = new Config.SectionParserLambda<GcConfig>((a0_) => new GcConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<GcConfig> Key = new Config.SectionParserLambda<GcConfig>((a0_) => new GcConfig(a0_));
 
 	/// <summary>Whether to pack refs during gc.</summary>
 	public class PackRefsMode : Sharpen.Enum {
 		/// <summary>Pack no refs.</summary>
-		public static readonly PackRefsMode FALSE = (PackRefsMode)new PackRefsMode().Init("FALSE", 0);
+		[Sharpen.JavaName("FALSE")] public static readonly PackRefsMode False = (PackRefsMode)new PackRefsMode().Init("FALSE", 0);
 
 		/// <summary>Pack all refs except symbolic refs.</summary>
-		public static readonly PackRefsMode TRUE = (PackRefsMode)new PackRefsMode().Init("TRUE", 1);
+		[Sharpen.JavaName("TRUE")] public static readonly PackRefsMode True = (PackRefsMode)new PackRefsMode().Init("TRUE", 1);
 
 		/// <summary>Pack all refs except symbolic refs within all non-bare repositories.</summary>
-		public static readonly PackRefsMode NOTBARE = (PackRefsMode)new PackRefsMode().Init("NOTBARE", 2);
+		[Sharpen.JavaName("NOTBARE")] public static readonly PackRefsMode Notbare = (PackRefsMode)new PackRefsMode().Init("NOTBARE", 2);
 
-		private static readonly PackRefsMode[] values_ = { FALSE, TRUE, NOTBARE };
+		private static readonly PackRefsMode[] values_ = { False, True, Notbare };
 
 		public static PackRefsMode[] Values() {
 			return (PackRefsMode[])values_.Clone();
@@ -43,7 +43,7 @@ public class GcConfig {
 	/// <summary>Create a new gc configuration from the passed configuration.</summary>
 	/// <param name="rc">git configuration</param>
 	public GcConfig(Config rc) {
-		this.packRefs = rc.GetEnum<GcConfig.PackRefsMode>(ConfigConstants.CONFIG_GC_SECTION, null, ConfigConstants.CONFIG_KEY_PACK_REFS, GcConfig.PackRefsMode.TRUE);
+		this.packRefs = rc.GetEnum<GcConfig.PackRefsMode>(ConfigConstants.ConfigGcSection, null, ConfigConstants.ConfigKeyPackRefs, GcConfig.PackRefsMode.True);
 	}
 
 	/// <summary>Create a new gc configuration with the given settings.</summary>

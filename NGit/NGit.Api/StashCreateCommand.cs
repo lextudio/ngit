@@ -48,20 +48,20 @@ using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 /// </summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-stash.html"/>
 public class StashCreateCommand : GitCommand<RevCommit> {
-	private const string MSG_INDEX = "index on {0}: {1} {2}";
+	[Sharpen.JavaName("MSG_INDEX")] private const string MsgIndex = "index on {0}: {1} {2}";
 
 	//$NON-NLS-1$
-	private const string MSG_UNTRACKED = "untracked files on {0}: {1} {2}";
+	[Sharpen.JavaName("MSG_UNTRACKED")] private const string MsgUntracked = "untracked files on {0}: {1} {2}";
 
 	//$NON-NLS-1$
-	private const string MSG_WORKING_DIR = "WIP on {0}: {1} {2}";
+	[Sharpen.JavaName("MSG_WORKING_DIR")] private const string MsgWorkingDir = "WIP on {0}: {1} {2}";
 
 	//$NON-NLS-1$
-	private string indexMessage = MSG_INDEX;
+	private string indexMessage = MsgIndex;
 
-	private string workingDirectoryMessage = MSG_WORKING_DIR;
+	private string workingDirectoryMessage = MsgWorkingDir;
 
-	private string @ref = Constants.R_STASH;
+	private string @ref = Constants.RStash;
 
 	private PersonIdent person;
 
@@ -114,7 +114,7 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 	/// </summary>
 	/// <param name="ref">the name of the <c>Ref</c> to update</param>
 	/// <returns><c>this</c></returns>
-	/// <remarks>This value defaults to <see cref="Constants.R_STASH"/></remarks>
+	/// <remarks>This value defaults to <see cref="Constants.RStash"/></remarks>
 	public virtual StashCreateCommand SetRef(string @ref) {
 		this.@ref = @ref;
 		return this;
@@ -168,7 +168,7 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 	private Ref Head {
 		get {
 			try {
-				Ref head = repo.ExactRef(Constants.HEAD);
+				Ref head = repo.ExactRef(Constants.Head);
 				if (head == null || head.ObjectId == null) {
 					throw new NoHeadException(JGitText.Get().headRequiredToStash);
 				}
@@ -254,7 +254,7 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 								long contentLength = wtIter.GetEntryContentLength();
 								using (InputStream @in = wtIter.OpenEntryStream())
 								{
-									entry.SetObjectId(inserter.Insert(Constants.OBJ_BLOB, contentLength, @in));
+									entry.SetObjectId(inserter.Insert(Constants.ObjBlob, contentLength, @in));
 								}
 								if (indexIter == null && headIter == null) {
 									untracked.Add(entry);
@@ -276,7 +276,7 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 						CommitBuilder builder = CreateBuilder();
 						builder.SetParentId(headCommit);
 						builder.SetTreeId(cache.WriteTree(inserter));
-						builder.Message = MessageFormat.Format(indexMessage, branch, headCommit.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name(), headCommit.ShortMessage);
+						builder.Message = MessageFormat.Format(indexMessage, branch, headCommit.Abbreviate(Constants.ObjectIdAbbrevStringLength).Name(), headCommit.ShortMessage);
 						ObjectId indexCommit = inserter.Insert(builder);
 						// Commit untracked changes
 						ObjectId untrackedCommit = null;
@@ -289,7 +289,7 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 							untrackedBuilder.Finish();
 							builder.SetParentIds(new ObjectId[0]);
 							builder.SetTreeId(untrackedDirCache.WriteTree(inserter));
-							builder.Message = MessageFormat.Format(MSG_UNTRACKED, branch, headCommit.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name(), headCommit.ShortMessage);
+							builder.Message = MessageFormat.Format(MsgUntracked, branch, headCommit.Abbreviate(Constants.ObjectIdAbbrevStringLength).Name(), headCommit.ShortMessage);
 							untrackedCommit = inserter.Insert(builder);
 						}
 						// Commit working tree changes
@@ -308,7 +308,7 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 						if (untrackedCommit != null) {
 							builder.AddParentId(untrackedCommit);
 						}
-						builder.Message = MessageFormat.Format(workingDirectoryMessage, branch, headCommit.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name(), headCommit.ShortMessage);
+						builder.Message = MessageFormat.Format(workingDirectoryMessage, branch, headCommit.Abbreviate(Constants.ObjectIdAbbrevStringLength).Name(), headCommit.ShortMessage);
 						builder.SetTreeId(cache.WriteTree(inserter));
 						commitId = inserter.Insert(builder);
 						inserter.Flush();
@@ -328,7 +328,7 @@ public class StashCreateCommand : GitCommand<RevCommit> {
 					cache.Unlock();
 				}
 				// Hard reset to HEAD
-				(new ResetCommand(repo)).SetMode(ResetCommand.ResetType.HARD).Call();
+				(new ResetCommand(repo)).SetMode(ResetCommand.ResetType.Hard).Call();
 				// Return stashed commit
 				return ParseCommit(reader, commitId);
 			}

@@ -55,21 +55,21 @@ public abstract class TransportProtocol {
 	/// <summary>Fields within a <see cref="URIish"/> that a transport uses.</summary>
 	public class URIishField : Sharpen.Enum {
 		/// <summary>the user field</summary>
-		public static readonly URIishField USER = (URIishField)new URIishField().Init("USER", 0);
+		[Sharpen.JavaName("USER")] public static readonly URIishField User = (URIishField)new URIishField().Init("USER", 0);
 
 		/// <summary>the pass (aka password) field</summary>
-		public static readonly URIishField PASS = (URIishField)new URIishField().Init("PASS", 1);
+		[Sharpen.JavaName("PASS")] public static readonly URIishField Pass = (URIishField)new URIishField().Init("PASS", 1);
 
 		/// <summary>the host field</summary>
-		public static readonly URIishField HOST = (URIishField)new URIishField().Init("HOST", 2);
+		[Sharpen.JavaName("HOST")] public static readonly URIishField Host = (URIishField)new URIishField().Init("HOST", 2);
 
 		/// <summary>the port field</summary>
-		public static readonly URIishField PORT = (URIishField)new URIishField().Init("PORT", 3);
+		[Sharpen.JavaName("PORT")] public static readonly URIishField Port = (URIishField)new URIishField().Init("PORT", 3);
 
 		/// <summary>the path field</summary>
-		public static readonly URIishField PATH = (URIishField)new URIishField().Init("PATH", 4);
+		[Sharpen.JavaName("PATH")] public static readonly URIishField Path = (URIishField)new URIishField().Init("PATH", 4);
 
-		private static readonly URIishField[] values_ = { USER, PASS, HOST, PORT, PATH };
+		private static readonly URIishField[] values_ = { User, Pass, Host, Port, Path };
 
 		public static URIishField[] Values() {
 			return (URIishField[])values_.Clone();
@@ -90,7 +90,7 @@ public abstract class TransportProtocol {
 
 	/// <summary>Get immutable set of URIishFields that must be filled in.</summary>
 	/// <value>immutable set of URIishFields that must be filled in.</value>
-	public virtual Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.PATH));
+	public virtual Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.Path));
 
 	/// <summary>Get immutable set of URIishFields that may be filled in.</summary>
 	/// <value>immutable set of URIishFields that may be filled in.</value>
@@ -182,19 +182,19 @@ public abstract class TransportProtocol {
 		}
 		Set<TransportProtocol.URIishField> canHave = EnumSet.CopyOf<TransportProtocol.URIishField>(RequiredFields);
 		canHave.AddAll(OptionalFields);
-		if (uri.User != null && !canHave.Contains(TransportProtocol.URIishField.USER)) {
+		if (uri.User != null && !canHave.Contains(TransportProtocol.URIishField.User)) {
 			return false;
 		}
-		if (uri.Pass != null && !canHave.Contains(TransportProtocol.URIishField.PASS)) {
+		if (uri.Pass != null && !canHave.Contains(TransportProtocol.URIishField.Pass)) {
 			return false;
 		}
-		if (uri.Host != null && !canHave.Contains(TransportProtocol.URIishField.HOST)) {
+		if (uri.Host != null && !canHave.Contains(TransportProtocol.URIishField.Host)) {
 			return false;
 		}
-		if (uri.Port > 0 && !canHave.Contains(TransportProtocol.URIishField.PORT)) {
+		if (uri.Port > 0 && !canHave.Contains(TransportProtocol.URIishField.Port)) {
 			return false;
 		}
-		if (uri.Path != null && !canHave.Contains(TransportProtocol.URIishField.PATH)) {
+		if (uri.Path != null && !canHave.Contains(TransportProtocol.URIishField.Path)) {
 			return false;
 		}
 		return true;

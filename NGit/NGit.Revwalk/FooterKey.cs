@@ -15,15 +15,15 @@ using Constants = NGit.Constants;
 /// <summary>Case insensitive key for a <see cref="FooterLine"/>.</summary>
 public sealed class FooterKey {
 	/// <summary>Standard <c>Signed-off-by</c></summary>
-	public static readonly FooterKey SIGNED_OFF_BY = new FooterKey("Signed-off-by");
+	[Sharpen.JavaName("SIGNED_OFF_BY")] public static readonly FooterKey SignedOffBy = new FooterKey("Signed-off-by");
 
 	//$NON-NLS-1$
 	/// <summary>Standard <c>Acked-by</c></summary>
-	public static readonly FooterKey ACKED_BY = new FooterKey("Acked-by");
+	[Sharpen.JavaName("ACKED_BY")] public static readonly FooterKey AckedBy = new FooterKey("Acked-by");
 
 	//$NON-NLS-1$
 	/// <summary>Standard <c>CC</c></summary>
-	public static readonly FooterKey CC = new FooterKey("CC");
+	[Sharpen.JavaName("CC")] public static readonly FooterKey Cc = new FooterKey("CC");
 
 	//$NON-NLS-1$
 	private readonly string name;

@@ -57,8 +57,8 @@ public class FileReftableDatabase : RefDatabase {
 
 	internal FileReftableDatabase(FileRepository repo) {
 		this.fileRepository = repo;
-		this.autoRefresh = repo.GetConfig().GetBoolean(ConfigConstants.CONFIG_REFTABLE_SECTION, ConfigConstants.CONFIG_KEY_AUTOREFRESH, false);
-		this.reftableStack = new FileReftableStack(new File(fileRepository.CommonDirectory, Constants.REFTABLE), new RunnableLambda(() => fileRepository.FireEvent<RefsChangedListener>(new RefsChangedEvent())), new SupplierLambda<Config>(() => fileRepository.GetConfig()));
+		this.autoRefresh = repo.GetConfig().GetBoolean(ConfigConstants.ConfigReftableSection, ConfigConstants.ConfigKeyAutorefresh, false);
+		this.reftableStack = new FileReftableStack(new File(fileRepository.CommonDirectory, Constants.Reftable), new RunnableLambda(() => fileRepository.FireEvent<RefsChangedListener>(new RefsChangedEvent())), new SupplierLambda<Config>(() => fileRepository.GetConfig()));
 		this.reftableDatabase = new ReftableDatabase_1(this);
 	}
 
@@ -74,7 +74,7 @@ public class FileReftableDatabase : RefDatabase {
 	/// <param name="repoDir">the repository's metadata directory</param>
 	/// <returns>whether the given repo uses reftable for refdb storage.</returns>
 	public static bool IsReftable(File repoDir) {
-		return (new File(repoDir, Constants.REFTABLE)).IsDirectory();
+		return (new File(repoDir, Constants.Reftable)).IsDirectory();
 	}
 
 	public override bool HasFastTipsWithSha1() {
@@ -120,7 +120,7 @@ public class FileReftableDatabase : RefDatabase {
 		bool detachingSymbolicRef = false;
 		Ref @ref = ExactRef(refName);
 		if (@ref == null) {
-			@ref = new ObjectIdRef.Unpeeled(Ref.Storage.NEW, refName, null);
+			@ref = new ObjectIdRef.Unpeeled(Ref.Storage.New, refName, null);
 		}
 		else {
 			detachingSymbolicRef = detach && @ref.IsSymbolic;
@@ -218,16 +218,16 @@ public class FileReftableDatabase : RefDatabase {
 		{
 			RevObject obj = rw.ParseAny(leaf.ObjectId);
 			if (obj is RevTag) {
-				return new ObjectIdRef.PeeledTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, rw.Peel(obj).Copy(), HasVersioning() ? leaf.UpdateIndex : Ref.UNDEFINED_UPDATE_INDEX);
+				return new ObjectIdRef.PeeledTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, rw.Peel(obj).Copy(), HasVersioning() ? leaf.UpdateIndex : Ref.UndefinedUpdateIndex);
 			}
-			return new ObjectIdRef.PeeledNonTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, HasVersioning() ? leaf.UpdateIndex : Ref.UNDEFINED_UPDATE_INDEX);
+			return new ObjectIdRef.PeeledNonTag(leaf.GetStorage(), leaf.Name, leaf.ObjectId, HasVersioning() ? leaf.UpdateIndex : Ref.UndefinedUpdateIndex);
 		}
 	}
 
 	private static Ref Recreate(Ref old, Ref leaf, bool hasVersioning) {
 		if (old.IsSymbolic) {
 			Ref dst = Recreate(old.Target, leaf, hasVersioning);
-			return new SymbolicRef(old.Name, dst, hasVersioning ? old.UpdateIndex : Ref.UNDEFINED_UPDATE_INDEX);
+			return new SymbolicRef(old.Name, dst, hasVersioning ? old.UpdateIndex : Ref.UndefinedUpdateIndex);
 		}
 		return leaf;
 	}
@@ -242,15 +242,15 @@ public class FileReftableDatabase : RefDatabase {
 			w.SetMinUpdateIndex(idx).SetMaxUpdateIndex(idx).Begin();
 			List<Ref> refs = new ArrayList<Ref>(3);
 			Ref dest = destination.Ref;
-			Ref head = outer_.ExactRef(Constants.HEAD);
+			Ref head = outer_.ExactRef(Constants.Head);
 			if (head != null && head.IsSymbolic && head.Leaf.Name.Equals(source.Name)) {
-				head = new SymbolicRef(Constants.HEAD, dest, idx);
+				head = new SymbolicRef(Constants.Head, dest, idx);
 				refs.Add(head);
 			}
 			ObjectId objId = source.Ref.ObjectId;
 			// XXX should we check if the source is a Tag vs. NonTag?
-			refs.Add(new ObjectIdRef.PeeledNonTag(Ref.Storage.NEW, destination.Name, objId));
-			refs.Add(new ObjectIdRef.Unpeeled(Ref.Storage.NEW, source.Name, null));
+			refs.Add(new ObjectIdRef.PeeledNonTag(Ref.Storage.New, destination.Name, objId));
+			refs.Add(new ObjectIdRef.Unpeeled(Ref.Storage.New, source.Name, null));
 			w.SortAndWriteRefs(refs);
 			PersonIdent who = destination.RefLogIdent;
 			if (who == null) {
@@ -260,8 +260,8 @@ public class FileReftableDatabase : RefDatabase {
 				List<string> refnames = refs.Stream().Map<string>(new FunctionLambda<Ref, string>((r) => r.Name)).Collect<List<string>, object>(Collectors.ToList<string>());
 				Collections.Sort<string>(refnames);
 				foreach (string s in refnames) {
-					ObjectId old = (Constants.HEAD.Equals(s) || s.Equals(source.Name)) ? objId : ObjectId.ZeroId();
-					ObjectId newId = (Constants.HEAD.Equals(s) || s.Equals(destination.Name)) ? objId : ObjectId.ZeroId();
+					ObjectId old = (Constants.Head.Equals(s) || s.Equals(source.Name)) ? objId : ObjectId.ZeroId();
+					ObjectId newId = (Constants.Head.Equals(s) || s.Equals(destination.Name)) ? objId : ObjectId.ZeroId();
 					w.WriteLog(s, idx, who, old, newId, destination.RefLogMessage);
 				}
 			}
@@ -270,16 +270,16 @@ public class FileReftableDatabase : RefDatabase {
 		protected internal override RefUpdate.Result DoRename() {
 			Ref src = outer_.ExactRef(source.Name);
 			if (outer_.ExactRef(destination.Name) != null || src == null || !source.OldObjectId.Equals(src.ObjectId)) {
-				return RefUpdate.Result.LOCK_FAILURE;
+				return RefUpdate.Result.LockFailure;
 			}
 			if (src.IsSymbolic) {
 				// We could support this, but this is easier and compatible.
-				return RefUpdate.Result.IO_FAILURE;
+				return RefUpdate.Result.IoFailure;
 			}
 			if (!outer_.AddReftable(new FileReftableStack.WriterLambda((a0_) => this.WriteRename(a0_)))) {
-				return RefUpdate.Result.LOCK_FAILURE;
+				return RefUpdate.Result.LockFailure;
 			}
-			return RefUpdate.Result.RENAMED;
+			return RefUpdate.Result.Renamed;
 		}
 
 		internal readonly FileReftableDatabase outer_;
@@ -300,7 +300,7 @@ public class FileReftableDatabase : RefDatabase {
 	}
 
 	public override void Create() {
-		FileUtils.Mkdir(new File(fileRepository.CommonDirectory, Constants.REFTABLE), true);
+		FileUtils.Mkdir(new File(fileRepository.CommonDirectory, Constants.Reftable), true);
 	}
 
 	// Visible for testing
@@ -334,8 +334,8 @@ public class FileReftableDatabase : RefDatabase {
 		protected internal override void ApplyUpdates(List<Ref> newRefs, List<ReceiveCommand> pending) {
 			if (!outer_.AddReftable(new FileReftableStack.WriterLambda((rw) => Write(rw, newRefs, pending)))) {
 				foreach (ReceiveCommand c in pending) {
-					if (c.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
-						c.SetResult(RefUpdate.Result.LOCK_FAILURE);
+					if (c.GetResult() == ReceiveCommand.Result.NotAttempted) {
+						c.SetResult(RefUpdate.Result.LockFailure);
 					}
 				}
 			}
@@ -388,11 +388,11 @@ public class FileReftableDatabase : RefDatabase {
 			if (rw != null && !ObjectId.ZeroId().Equals(NewObjectId)) {
 				RevObject obj = rw.ParseAny(NewObjectId);
 				if (obj is RevTag) {
-					newRef = new ObjectIdRef.PeeledTag(global::NGit.Ref.Storage.PACKED, dstRef.Name, NewObjectId, rw.Peel(obj).Copy());
+					newRef = new ObjectIdRef.PeeledTag(global::NGit.Ref.Storage.Packed, dstRef.Name, NewObjectId, rw.Peel(obj).Copy());
 				}
 			}
 			if (newRef == null) {
-				newRef = new ObjectIdRef.PeeledNonTag(global::NGit.Ref.Storage.PACKED, dstRef.Name, NewObjectId);
+				newRef = new ObjectIdRef.PeeledNonTag(global::NGit.Ref.Storage.Packed, dstRef.Name, NewObjectId);
 			}
 			long idx = outer_.reftableDatabase.NextUpdateIndex();
 			w.SetMinUpdateIndex(idx).SetMaxUpdateIndex(idx).Begin().WriteRef(newRef);
@@ -414,7 +414,7 @@ public class FileReftableDatabase : RefDatabase {
 		}
 
 		internal virtual void WriteDelete(ReftableWriter w) {
-			global::NGit.Ref newRef = new ObjectIdRef.Unpeeled(global::NGit.Ref.Storage.NEW, dstRef.Name, null);
+			global::NGit.Ref newRef = new ObjectIdRef.Unpeeled(global::NGit.Ref.Storage.New, dstRef.Name, null);
 			long idx = outer_.reftableDatabase.NextUpdateIndex();
 			w.SetMinUpdateIndex(idx).SetMaxUpdateIndex(idx).Begin().WriteRef(newRef);
 			ObjectId oldId = ObjectId.ZeroId();
@@ -433,7 +433,7 @@ public class FileReftableDatabase : RefDatabase {
 				SetRefLogMessage(RefLogMessage + ": " + desiredResult.ToString(), false);
 			}
 			if (!outer_.AddReftable(new FileReftableStack.WriterLambda((a0_) => this.WriteUpdate(a0_)))) {
-				return RefUpdate.Result.LOCK_FAILURE;
+				return RefUpdate.Result.LockFailure;
 			}
 			return desiredResult;
 		}
@@ -443,7 +443,7 @@ public class FileReftableDatabase : RefDatabase {
 				SetRefLogMessage(RefLogMessage + ": " + desiredResult.ToString(), false);
 			}
 			if (!outer_.AddReftable(new FileReftableStack.WriterLambda((a0_) => this.WriteDelete(a0_)))) {
-				return RefUpdate.Result.LOCK_FAILURE;
+				return RefUpdate.Result.LockFailure;
 			}
 			return desiredResult;
 		}
@@ -469,16 +469,16 @@ public class FileReftableDatabase : RefDatabase {
 
 		protected internal override RefUpdate.Result DoLink(string target) {
 			if (IsRefLogIncludingResult) {
-				SetRefLogMessage(RefLogMessage + ": " + RefUpdate.Result.FORCED.ToString(), false);
+				SetRefLogMessage(RefLogMessage + ": " + RefUpdate.Result.Forced.ToString(), false);
 			}
 			bool exists = outer_.ExactRef(Name) != null;
-			dstRef = new SymbolicRef(Name, new ObjectIdRef.Unpeeled(global::NGit.Ref.Storage.NEW, target, null), outer_.reftableDatabase.NextUpdateIndex());
+			dstRef = new SymbolicRef(Name, new ObjectIdRef.Unpeeled(global::NGit.Ref.Storage.New, target, null), outer_.reftableDatabase.NextUpdateIndex());
 			if (!outer_.AddReftable(new FileReftableStack.WriterLambda((a0_) => this.WriteLink(a0_)))) {
-				return RefUpdate.Result.LOCK_FAILURE;
+				return RefUpdate.Result.LockFailure;
 			}
 			// XXX unclear if we should support FORCED here. Baseclass says
 			// NEW is OK ?
-			return exists ? RefUpdate.Result.FORCED : RefUpdate.Result.NEW;
+			return exists ? RefUpdate.Result.Forced : RefUpdate.Result.New;
 		}
 
 		internal readonly FileReftableDatabase outer_;
@@ -488,7 +488,7 @@ public class FileReftableDatabase : RefDatabase {
 		List<Ref> refs = new ArrayList<Ref>(refDb.GetRefs());
 		// getRefs() omits an unresolved symbolic HEAD. Include it first so
 		// reflogs (written in list order) keep "HEAD" before "refs/".
-		Ref head = refDb.ExactRef(Constants.HEAD);
+		Ref head = refDb.ExactRef(Constants.Head);
 		if (head != null && head.IsSymbolic && head.Target.ObjectId == null) {
 			refs.Add(0, head);
 		}
@@ -532,7 +532,7 @@ public class FileReftableDatabase : RefDatabase {
 
 	private static Ref RefForWrite(RevWalk rw, Ref r) {
 		if (r.IsSymbolic) {
-			return new SymbolicRef(r.Name, new ObjectIdRef.Unpeeled(Ref.Storage.NEW, r.Target.Name, null));
+			return new SymbolicRef(r.Name, new ObjectIdRef.Unpeeled(Ref.Storage.New, r.Target.Name, null));
 		}
 		ObjectId newId = r.ObjectId;
 		RevObject peel = null;
@@ -546,9 +546,9 @@ public class FileReftableDatabase : RefDatabase {
 			/* ignore this error and copy the dangling object ID into reftable too. */
 		}
 		if (peel != null) {
-			return new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, r.Name, newId, peel.Copy());
+			return new ObjectIdRef.PeeledTag(Ref.Storage.Packed, r.Name, newId, peel.Copy());
 		}
-		return new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, r.Name, newId);
+		return new ObjectIdRef.PeeledNonTag(Ref.Storage.Packed, r.Name, newId);
 	}
 
 	/// <summary>Convert FileRepository to a FileReftableDatabase</summary>
@@ -556,7 +556,7 @@ public class FileReftableDatabase : RefDatabase {
 	/// <param name="writeLogs">whether to write reflogs</param>
 	/// <exception cref="System.IO.IOException">on IO error</exception>
 	public static void ConvertFrom(FileRepository repo, bool writeLogs) {
-		File reftableDir = new File(repo.CommonDirectory, Constants.REFTABLE);
+		File reftableDir = new File(repo.CommonDirectory, Constants.Reftable);
 		if (!reftableDir.IsDirectory()) {
 			reftableDir.Mkdir();
 		}

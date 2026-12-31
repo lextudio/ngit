@@ -193,25 +193,25 @@ public class FsckPackParser : PackParser {
 			inPack.Add<FsckPackParser.ObjFromPack>(new FsckPackParser.ObjFromPack(entry));
 			long offs = idx.FindOffset(entry);
 			if (offs == -1) {
-				throw new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().missingObject, Integer.ValueOf(entry.Type), entry.GetName()), CorruptPackIndexException.ErrorType.MISSING_OBJ);
+				throw new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().missingObject, Integer.ValueOf(entry.Type), entry.GetName()), CorruptPackIndexException.ErrorType.MissingObj);
 			}
 			else if (offs != entry.Offset) {
-				throw new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().mismatchOffset, entry.GetName()), CorruptPackIndexException.ErrorType.MISMATCH_OFFSET);
+				throw new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().mismatchOffset, entry.GetName()), CorruptPackIndexException.ErrorType.MismatchOffset);
 			}
 			try {
 				if (idx.HasCRC32Support() && (int)idx.FindCRC32(entry) != entry.CRC) {
-					throw new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().mismatchCRC, entry.GetName()), CorruptPackIndexException.ErrorType.MISMATCH_CRC);
+					throw new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().mismatchCRC, entry.GetName()), CorruptPackIndexException.ErrorType.MismatchCrc);
 				}
 			}
 			catch (MissingObjectException e) {
-				CorruptPackIndexException cpe = new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().missingCRC, entry.GetName()), CorruptPackIndexException.ErrorType.MISSING_CRC);
+				CorruptPackIndexException cpe = new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().missingCRC, entry.GetName()), CorruptPackIndexException.ErrorType.MissingCrc);
 				cpe.InitCause(e);
 				throw cpe;
 			}
 		}
 		foreach (PackIndex.MutableEntry entry in idx) {
 			if (!inPack.Contains(entry.ToObjectId())) {
-				throw new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().unknownObjectInIndex, entry.Name()), CorruptPackIndexException.ErrorType.UNKNOWN_OBJ);
+				throw new CorruptPackIndexException(MessageFormat.Format(JGitText.Get().unknownObjectInIndex, entry.Name()), CorruptPackIndexException.ErrorType.UnknownObj);
 			}
 		}
 	}

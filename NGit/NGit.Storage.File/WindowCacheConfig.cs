@@ -18,10 +18,10 @@ using WindowCache = NGit.Internal.Storage.File.WindowCache;
 /// <summary>Configuration parameters for JVM-wide buffer cache used by JGit.</summary>
 public class WindowCacheConfig {
 	/// <summary>1024 (number of bytes in one kibibyte/kilobyte)</summary>
-	public const int KB = 1024;
+	[Sharpen.JavaName("KB")] public const int Kb = 1024;
 
-	/// <summary>1024 <see cref="WindowCacheConfig.KB"/> (number of bytes in one mebibyte/megabyte)</summary>
-	public const int MB = 1024 * KB;
+	/// <summary>1024 <see cref="WindowCacheConfig.Kb"/> (number of bytes in one mebibyte/megabyte)</summary>
+	[Sharpen.JavaName("MB")] public const int Mb = 1024 * Kb;
 
 	private int packedGitOpenFiles;
 
@@ -44,13 +44,13 @@ public class WindowCacheConfig {
 	/// <summary>Create a default configuration.</summary>
 	public WindowCacheConfig() {
 		packedGitOpenFiles = 128;
-		packedGitLimit = 10 * MB;
+		packedGitLimit = 10 * Mb;
 		useStrongRefs = false;
 		useStrongIndexRefs = true;
-		packedGitWindowSize = 8 * KB;
+		packedGitWindowSize = 8 * Kb;
 		packedGitMMAP = false;
-		deltaBaseCacheLimit = 10 * MB;
-		streamFileThreshold = PackConfig.DEFAULT_BIG_FILE_THRESHOLD;
+		deltaBaseCacheLimit = 10 * Mb;
+		streamFileThreshold = PackConfig.DefaultBigFileThreshold;
 		exposeStats = true;
 	}
 
@@ -213,15 +213,15 @@ public class WindowCacheConfig {
 	/// unmodified.
 	/// </remarks>
 	public virtual WindowCacheConfig FromConfig(Config rc) {
-		IsPackedGitUseStrongRefs = rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_PACKED_GIT_USE_STRONGREFS, IsPackedGitUseStrongRefs);
-		IsPackedIndexGitUseStrongRefs = rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_PACKED_INDEX_GIT_USE_STRONGREFS, IsPackedIndexGitUseStrongRefs);
-		PackedGitOpenFiles = rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PACKED_GIT_OPENFILES, PackedGitOpenFiles);
-		PackedGitLimit = rc.GetLong(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PACKED_GIT_LIMIT, PackedGitLimit);
-		PackedGitWindowSize = rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PACKED_GIT_WINDOWSIZE, PackedGitWindowSize);
-		IsPackedGitMMAP = rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PACKED_GIT_MMAP, IsPackedGitMMAP);
-		DeltaBaseCacheLimit = rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_DELTA_BASE_CACHE_LIMIT, DeltaBaseCacheLimit);
+		IsPackedGitUseStrongRefs = rc.GetBoolean(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyPackedGitUseStrongrefs, IsPackedGitUseStrongRefs);
+		IsPackedIndexGitUseStrongRefs = rc.GetBoolean(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyPackedIndexGitUseStrongrefs, IsPackedIndexGitUseStrongRefs);
+		PackedGitOpenFiles = rc.GetInt(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyPackedGitOpenfiles, PackedGitOpenFiles);
+		PackedGitLimit = rc.GetLong(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyPackedGitLimit, PackedGitLimit);
+		PackedGitWindowSize = rc.GetInt(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyPackedGitWindowsize, PackedGitWindowSize);
+		IsPackedGitMMAP = rc.GetBoolean(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyPackedGitMmap, IsPackedGitMMAP);
+		DeltaBaseCacheLimit = rc.GetInt(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyDeltaBaseCacheLimit, DeltaBaseCacheLimit);
 		long maxMem = Runtime.GetRuntime().MaxMemory();
-		long sft = rc.GetLong(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_STREAM_FILE_THRESHOLD, StreamFileThreshold);
+		long sft = rc.GetLong(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyStreamFileThreshold, StreamFileThreshold);
 		sft = JavaMath.Min(sft, maxMem / 4);
 		// don't use more than 1/4 of the heap
 		sft = JavaMath.Min(sft, Integer.MAX_VALUE);

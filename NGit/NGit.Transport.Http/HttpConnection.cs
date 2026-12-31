@@ -18,41 +18,41 @@ using Sharpen;
 /// </summary>
 public interface HttpConnection {
 	/// <summary>HttpURLConnection#HTTP_OK</summary>
-	public const int HTTP_OK = HttpURLConnection.HTTP_OK;
+	[Sharpen.JavaName("HTTP_OK")] public const int HttpOk = HttpURLConnection.HTTP_OK;
 
 	/// <summary>HttpURLConnection#HTTP_CREATED</summary>
-	public const int HTTP_CREATED = HttpURLConnection.HTTP_CREATED;
+	[Sharpen.JavaName("HTTP_CREATED")] public const int HttpCreated = HttpURLConnection.HTTP_CREATED;
 
 	/// <summary>HttpURLConnection#HTTP_NOT_AUTHORITATIVE</summary>
-	public const int HTTP_NOT_AUTHORITATIVE = HttpURLConnection.HTTP_NOT_AUTHORITATIVE;
+	[Sharpen.JavaName("HTTP_NOT_AUTHORITATIVE")] public const int HttpNotAuthoritative = HttpURLConnection.HTTP_NOT_AUTHORITATIVE;
 
 	/// <summary>HttpURLConnection#HTTP_MOVED_PERM</summary>
-	public const int HTTP_MOVED_PERM = HttpURLConnection.HTTP_MOVED_PERM;
+	[Sharpen.JavaName("HTTP_MOVED_PERM")] public const int HttpMovedPerm = HttpURLConnection.HTTP_MOVED_PERM;
 
 	/// <summary>HttpURLConnection#HTTP_MOVED_TEMP</summary>
-	public const int HTTP_MOVED_TEMP = HttpURLConnection.HTTP_MOVED_TEMP;
+	[Sharpen.JavaName("HTTP_MOVED_TEMP")] public const int HttpMovedTemp = HttpURLConnection.HTTP_MOVED_TEMP;
 
 	/// <summary>HttpURLConnection#HTTP_SEE_OTHER</summary>
-	public const int HTTP_SEE_OTHER = HttpURLConnection.HTTP_SEE_OTHER;
+	[Sharpen.JavaName("HTTP_SEE_OTHER")] public const int HttpSeeOther = HttpURLConnection.HTTP_SEE_OTHER;
 
 	/// <summary>HTTP 1.1 additional "temporary redirect" status code; value = 307.</summary>
-	/// <seealso cref="HttpConnection.HTTP_MOVED_TEMP"/>
+	/// <seealso cref="HttpConnection.HttpMovedTemp"/>
 	/// <seealso href="https://tools.ietf.org/html/rfc7231#section-6.4.7"/>
-	public const int HTTP_11_MOVED_TEMP = 307;
+	[Sharpen.JavaName("HTTP_11_MOVED_TEMP")] public const int Http11MovedTemp = 307;
 
 	/// <summary>HTTP 1.1 additional "permanent redirect" status code; value = 308.</summary>
-	/// <seealso cref="HttpConnection.HTTP_MOVED_TEMP"/>
+	/// <seealso cref="HttpConnection.HttpMovedTemp"/>
 	/// <seealso href="https://tools.ietf.org/html/rfc7538#section-3"/>
-	public const int HTTP_11_MOVED_PERM = 308;
+	[Sharpen.JavaName("HTTP_11_MOVED_PERM")] public const int Http11MovedPerm = 308;
 
 	/// <summary>HttpURLConnection#HTTP_NOT_FOUND</summary>
-	public const int HTTP_NOT_FOUND = HttpURLConnection.HTTP_NOT_FOUND;
+	[Sharpen.JavaName("HTTP_NOT_FOUND")] public const int HttpNotFound = HttpURLConnection.HTTP_NOT_FOUND;
 
 	/// <summary>HttpURLConnection#HTTP_UNAUTHORIZED</summary>
-	public const int HTTP_UNAUTHORIZED = HttpURLConnection.HTTP_UNAUTHORIZED;
+	[Sharpen.JavaName("HTTP_UNAUTHORIZED")] public const int HttpUnauthorized = HttpURLConnection.HTTP_UNAUTHORIZED;
 
 	/// <summary>HttpURLConnection#HTTP_FORBIDDEN</summary>
-	public const int HTTP_FORBIDDEN = HttpURLConnection.HTTP_FORBIDDEN;
+	[Sharpen.JavaName("HTTP_FORBIDDEN")] public const int HttpForbidden = HttpURLConnection.HTTP_FORBIDDEN;
 
 	/// <summary>Get response code</summary>
 	/// <value>the HTTP Status-Code, or -1</value>

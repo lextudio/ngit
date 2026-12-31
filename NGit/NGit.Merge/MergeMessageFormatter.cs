@@ -34,15 +34,15 @@ public class MergeMessageFormatter {
 		List<string> commits = new ArrayList<string>();
 		List<string> others = new ArrayList<string>();
 		foreach (Ref @ref in refsToMerge) {
-			if (@ref.Name.StartsWithOrdinal(Constants.R_HEADS)) {
+			if (@ref.Name.StartsWithOrdinal(Constants.RHeads)) {
 				branches.Add("'" + Repository.ShortenRefName(@ref.Name) + "'");
 				//$NON-NLS-1$
 			}
-			else if (@ref.Name.StartsWithOrdinal(Constants.R_REMOTES)) {
+			else if (@ref.Name.StartsWithOrdinal(Constants.RRemotes)) {
 				remoteBranches.Add("'" + Repository.ShortenRefName(@ref.Name) + "'");
 				//$NON-NLS-1$
 			}
-			else if (@ref.Name.StartsWithOrdinal(Constants.R_TAGS)) {
+			else if (@ref.Name.StartsWithOrdinal(Constants.RTags)) {
 				tags.Add("'" + Repository.ShortenRefName(@ref.Name) + "'");
 				//$NON-NLS-1$ //$NON-NLS-2$
 			}
@@ -81,7 +81,7 @@ public class MergeMessageFormatter {
 		sb.Append(StringUtils.Join(listings, ", "));
 		//$NON-NLS-1$
 		string targetName = target.Leaf.Name;
-		if (!targetName.Equals(Constants.R_HEADS + Constants.MASTER)) {
+		if (!targetName.Equals(Constants.RHeads + Constants.Master)) {
 			string targetShortName = Repository.ShortenRefName(targetName);
 			sb.Append(" into " + targetShortName);
 			//$NON-NLS-1$

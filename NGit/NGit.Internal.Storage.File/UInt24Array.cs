@@ -18,9 +18,9 @@ using Sharpen;
 /// byte[]{aa,bb,cc} becomes the int 0x00aabbcc
 /// </summary>
 internal sealed class UInt24Array {
-	public static readonly UInt24Array EMPTY = new UInt24Array(new byte[0]);
+	[Sharpen.JavaName("EMPTY")] public static readonly UInt24Array Empty = new UInt24Array(new byte[0]);
 
-	private const int ENTRY_SZ = 3;
+	[Sharpen.JavaName("ENTRY_SZ")] private const int EntrySz = 3;
 
 	private readonly byte[] data;
 
@@ -28,7 +28,7 @@ internal sealed class UInt24Array {
 
 	internal UInt24Array(byte[] data) {
 		this.data = data;
-		this.size = data.Length / ENTRY_SZ;
+		this.size = data.Length / EntrySz;
 	}
 
 	internal bool IsEmpty => size == 0;
@@ -41,7 +41,7 @@ internal sealed class UInt24Array {
 		if (index < 0 || index >= size) {
 			throw new System.IndexOutOfRangeException(Throwables.TextOf(index));
 		}
-		int offset = index * ENTRY_SZ;
+		int offset = index * EntrySz;
 		int e = data[offset] & 0xff;
 		e <<= 8;
 		e |= data[offset + 1] & 0xff;

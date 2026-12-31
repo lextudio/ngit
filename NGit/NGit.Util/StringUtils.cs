@@ -15,7 +15,7 @@ using JGitText = NGit.Internal.JGitText;
 
 /// <summary>Miscellaneous string comparison utility methods.</summary>
 public sealed class StringUtils {
-	private const string EMPTY = "";
+	[Sharpen.JavaName("EMPTY")] private const string Empty = "";
 
 	//$NON-NLS-1$
 	private const long KiB = 1024;
@@ -24,7 +24,7 @@ public sealed class StringUtils {
 
 	private const long GiB = 1024 * MiB;
 
-	private static readonly char[] LC;
+	[Sharpen.JavaName("LC")] private static readonly char[] Lc;
 
 	private StringUtils() {
 		// Do not create instances
@@ -40,7 +40,7 @@ public sealed class StringUtils {
 	/// they otherwise would have a lowercase character equivalent.
 	/// </remarks>
 	public static char ToLowerCase(char c) {
-		return c <= 'Z' ? LC[c] : c;
+		return c <= 'Z' ? Lc[c] : c;
 	}
 
 	/// <summary>Convert the input string to lower case, according to the "C" locale.</summary>
@@ -244,7 +244,7 @@ public sealed class StringUtils {
 		}
 		// Whole string is c
 		if (endPos == -1) {
-			return EMPTY;
+			return Empty;
 		}
 		int startPos = 0;
 		while (startPos < endPos && str[startPos] == c) {
@@ -258,16 +258,16 @@ public sealed class StringUtils {
 	}
 
 	/// <summary>
-	/// Appends <see cref="Constants.DOT_GIT_EXT"/> unless the given name already ends
+	/// Appends <see cref="Constants.DotGitExt"/> unless the given name already ends
 	/// with that suffix.
 	/// </summary>
 	/// <param name="name">to complete</param>
-	/// <returns>the name ending with <see cref="Constants.DOT_GIT_EXT"/></returns>
+	/// <returns>the name ending with <see cref="Constants.DotGitExt"/></returns>
 	public static string NameWithDotGit(string name) {
-		if (name.EndsWithOrdinal(Constants.DOT_GIT_EXT)) {
+		if (name.EndsWithOrdinal(Constants.DotGitExt)) {
 			return name;
 		}
-		return name + Constants.DOT_GIT_EXT;
+		return name + Constants.DotGitExt;
 	}
 
 	/// <summary>Test if a string is empty or null.</summary>
@@ -434,11 +434,11 @@ public sealed class StringUtils {
 	/// <returns>common prefix of all Strings</returns>
 	public static string CommonPrefix(params string[] strings) {
 		if (strings == null || strings.Length == 0) {
-			return EMPTY;
+			return Empty;
 		}
 		string first = strings[0];
 		if (first == null) {
-			return EMPTY;
+			return Empty;
 		}
 		if (strings.Length == 1) {
 			return first;
@@ -448,7 +448,7 @@ public sealed class StringUtils {
 			for (int j = 1; j < strings.Length; j++) {
 				string str = strings[j];
 				if (str == null) {
-					return EMPTY;
+					return Empty;
 				}
 				if (str.Length == i || currentChar != str[i]) {
 					return str.SubstringTo(0, i);
@@ -488,12 +488,12 @@ public sealed class StringUtils {
 
 	static StringUtils() {
 		{
-			LC = new char['Z' + 1];
-			for (char c = unchecked((char)(0)); c < LC.Length; c++) {
-				LC[c] = c;
+			Lc = new char['Z' + 1];
+			for (char c = unchecked((char)(0)); c < Lc.Length; c++) {
+				Lc[c] = c;
 			}
 			for (char c = 'A'; c <= 'Z'; c++) {
-				LC[c] = (char)('a' + (c - 'A'));
+				Lc[c] = (char)('a' + (c - 'A'));
 			}
 		}
 	}

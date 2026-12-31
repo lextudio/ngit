@@ -26,17 +26,17 @@ internal class SimilarityRenameDetector {
 	/// rename pass. The other 8 bits are used to store the score, while staying
 	/// under 127 so the long doesn't go negative.
 	/// </remarks>
-	private const int BITS_PER_INDEX = 28;
+	[Sharpen.JavaName("BITS_PER_INDEX")] private const int BitsPerIndex = 28;
 
-	private const int INDEX_MASK = (1 << BITS_PER_INDEX) - 1;
+	[Sharpen.JavaName("INDEX_MASK")] private const int IndexMask = (1 << BitsPerIndex) - 1;
 
-	private const int SCORE_SHIFT = 2 * BITS_PER_INDEX;
+	[Sharpen.JavaName("SCORE_SHIFT")] private const int ScoreShift = 2 * BitsPerIndex;
 
 	private ContentSource.Pair reader;
 
 	/// <summary>All sources to consider for copies or renames.</summary>
 	/// <remarks>
-	/// A source is typically a <see cref="DiffEntry.ChangeType.DELETE"/> change, but could be
+	/// A source is typically a <see cref="DiffEntry.ChangeType.Delete"/> change, but could be
 	/// another type when trying to perform copy detection concurrently with
 	/// rename detection.
 	/// </remarks>
@@ -44,7 +44,7 @@ internal class SimilarityRenameDetector {
 
 	/// <summary>All destinations to consider looking for a rename.</summary>
 	/// <remarks>
-	/// A destination is typically an <see cref="DiffEntry.ChangeType.ADD"/>, as the name has
+	/// A destination is typically an <see cref="DiffEntry.ChangeType.Add"/>, as the name has
 	/// just come into existence, and we want to discover where its initial
 	/// content came from.
 	/// </remarks>
@@ -72,7 +72,7 @@ internal class SimilarityRenameDetector {
 	/// File size threshold (in bytes) for detecting renames. Files larger
 	/// than this size will not be processed for renames.
 	/// </summary>
-	private int bigFileThreshold = PackConfig.DEFAULT_BIG_FILE_THRESHOLD;
+	private int bigFileThreshold = PackConfig.DefaultBigFileThreshold;
 
 	/// <summary>Skip content renames for binary files.</summary>
 	private bool skipBinaryFiles = false;
@@ -102,7 +102,7 @@ internal class SimilarityRenameDetector {
 
 	internal virtual void Compute(ProgressMonitor pm) {
 		if (pm == null) {
-			pm = NullProgressMonitor.INSTANCE;
+			pm = NullProgressMonitor.Instance;
 		}
 		pm.BeginTask(JGitText.Get().renamesFindingByContent, 2 * srcs.Size() * dsts.Size());
 		int mNext = BuildMatrix(pm);
@@ -125,16 +125,16 @@ internal class SimilarityRenameDetector {
 				// was already matched earlier
 			}
 			DiffEntry.ChangeType type;
-			if (s.changeType == DiffEntry.ChangeType.DELETE) {
+			if (s.changeType == DiffEntry.ChangeType.Delete) {
 				// First use of this source file. Tag it as a rename so we
 				// later know it is already been used as a rename, other
 				// matches (if any) will claim themselves as copies instead.
 				//
-				s.changeType = DiffEntry.ChangeType.RENAME;
-				type = DiffEntry.ChangeType.RENAME;
+				s.changeType = DiffEntry.ChangeType.Rename;
+				type = DiffEntry.ChangeType.Rename;
 			}
 			else {
-				type = DiffEntry.ChangeType.COPY;
+				type = DiffEntry.ChangeType.Copy;
 			}
 			@out.Add(DiffEntry.Pair(type, s, d, Score(ent)));
 			dsts.Set(dIdx, null);
@@ -157,7 +157,7 @@ internal class SimilarityRenameDetector {
 	private static List<DiffEntry> CompactSrcList(List<DiffEntry> @in) {
 		ArrayList<DiffEntry> r = new ArrayList<DiffEntry>(@in.Size());
 		foreach (DiffEntry e in @in) {
-			if (e.changeType == DiffEntry.ChangeType.DELETE) {
+			if (e.changeType == DiffEntry.ChangeType.Delete) {
 				r.Add(e);
 			}
 		}
@@ -213,12 +213,12 @@ internal class SimilarityRenameDetector {
 				}
 				long srcSize = srcSizes[srcIdx];
 				if (srcSize == 0) {
-					srcSize = Size(DiffEntry.Side.OLD, srcEnt) + 1;
+					srcSize = Size(DiffEntry.Side.Old, srcEnt) + 1;
 					srcSizes[srcIdx] = srcSize;
 				}
 				long dstSize = dstSizes[dstIdx];
 				if (dstSize == 0) {
-					dstSize = Size(DiffEntry.Side.NEW, dstEnt) + 1;
+					dstSize = Size(DiffEntry.Side.New, dstEnt) + 1;
 					dstSizes[dstIdx] = dstSize;
 				}
 				long max = JavaMath.Max(srcSize, dstSize);
@@ -234,7 +234,7 @@ internal class SimilarityRenameDetector {
 				}
 				if (s == null) {
 					try {
-						ObjectLoader loader = reader.Open(DiffEntry.Side.OLD, srcEnt);
+						ObjectLoader loader = reader.Open(DiffEntry.Side.Old, srcEnt);
 						if (skipBinaryFiles && SimilarityIndex.IsBinary(loader)) {
 							pm.Update(1);
 							goto SRC_continue;
@@ -248,7 +248,7 @@ internal class SimilarityRenameDetector {
 				}
 				SimilarityIndex d;
 				try {
-					ObjectLoader loader = reader.Open(DiffEntry.Side.NEW, dstEnt);
+					ObjectLoader loader = reader.Open(DiffEntry.Side.New, dstEnt);
 					if (skipBinaryFiles && SimilarityIndex.IsBinary(loader)) {
 						pm.Update(1);
 						continue;
@@ -342,19 +342,19 @@ internal class SimilarityRenameDetector {
 	}
 
 	private static int Score(long value) {
-		return (int)(value >>> SCORE_SHIFT);
+		return (int)(value >>> ScoreShift);
 	}
 
 	internal static int SrcFile(long value) {
-		return DecodeFile(((int)(value >>> BITS_PER_INDEX)) & INDEX_MASK);
+		return DecodeFile(((int)(value >>> BitsPerIndex)) & IndexMask);
 	}
 
 	internal static int DstFile(long value) {
-		return DecodeFile(((int)value) & INDEX_MASK);
+		return DecodeFile(((int)value) & IndexMask);
 	}
 
 	internal static long Encode(int score, int srcIdx, int dstIdx) {
-		return (((long)score) << SCORE_SHIFT) | (EncodeFile(srcIdx) << BITS_PER_INDEX) | EncodeFile(dstIdx);
+		return (((long)score) << ScoreShift) | (EncodeFile(srcIdx) << BitsPerIndex) | EncodeFile(dstIdx);
 	}
 
 	private static long EncodeFile(int idx) {
@@ -362,14 +362,14 @@ internal class SimilarityRenameDetector {
 		// later in the table. This permits us to break ties favoring
 		// earlier names over later ones.
 		//
-		return INDEX_MASK - idx;
+		return IndexMask - idx;
 	}
 
 	private static int DecodeFile(int v) {
-		return INDEX_MASK - v;
+		return IndexMask - v;
 	}
 
 	private static bool IsFile(FileMode mode) {
-		return (mode.Bits & FileMode.TYPE_MASK) == FileMode.TYPE_FILE;
+		return (mode.Bits & FileMode.TypeMask) == FileMode.TypeFile;
 	}
 }

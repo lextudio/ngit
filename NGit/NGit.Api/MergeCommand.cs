@@ -52,7 +52,7 @@ using WorkingTreeModifiedListener = NGit.Events.WorkingTreeModifiedListener;
 /// </summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-merge.html"/>
 public class MergeCommand : GitCommand<MergeResult> {
-	private MergeStrategy mergeStrategy = MergeStrategy.RECURSIVE;
+	private MergeStrategy mergeStrategy = MergeStrategy.Recursive;
 
 	private ContentMergeStrategy contentStrategy;
 
@@ -68,17 +68,17 @@ public class MergeCommand : GitCommand<MergeResult> {
 
 	private bool insertChangeId;
 
-	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Values for the "merge.conflictStyle" git config.</summary>
 	public class ConflictStyle : Sharpen.Enum {
 		/// <summary>"merge" style: only ours/theirs. This is the default.</summary>
-		public static readonly ConflictStyle MERGE = (ConflictStyle)new ConflictStyle().Init("MERGE", 0);
+		[Sharpen.JavaName("MERGE")] public static readonly ConflictStyle Merge = (ConflictStyle)new ConflictStyle().Init("MERGE", 0);
 
 		/// <summary>"diff3" style: ours/base/theirs.</summary>
-		public static readonly ConflictStyle DIFF3 = (ConflictStyle)new ConflictStyle().Init("DIFF3", 1);
+		[Sharpen.JavaName("DIFF3")] public static readonly ConflictStyle Diff3 = (ConflictStyle)new ConflictStyle().Init("DIFF3", 1);
 
-		private static readonly ConflictStyle[] values_ = { MERGE, DIFF3 };
+		private static readonly ConflictStyle[] values_ = { Merge, Diff3 };
 
 		public static ConflictStyle[] Values() {
 			return (ConflictStyle[])values_.Clone();
@@ -99,21 +99,21 @@ public class MergeCommand : GitCommand<MergeResult> {
 		/// Corresponds to the default --ff option (for a fast forward update the
 		/// branch pointer only).
 		/// </summary>
-		public static readonly FastForwardMode FF = (FastForwardMode)new FastForwardMode().Init("FF", 0);
+		[Sharpen.JavaName("FF")] public static readonly FastForwardMode Ff = (FastForwardMode)new FastForwardMode().Init("FF", 0);
 
 		/// <summary>
 		/// Corresponds to the --no-ff option (create a merge commit even for a
 		/// fast forward).
 		/// </summary>
-		public static readonly FastForwardMode NO_FF = (FastForwardMode)new FastForwardMode().Init("NO_FF", 1);
+		[Sharpen.JavaName("NO_FF")] public static readonly FastForwardMode NoFf = (FastForwardMode)new FastForwardMode().Init("NO_FF", 1);
 
 		/// <summary>
 		/// Corresponds to the --ff-only option (abort unless the merge is a fast
 		/// forward).
 		/// </summary>
-		public static readonly FastForwardMode FF_ONLY = (FastForwardMode)new FastForwardMode().Init("FF_ONLY", 2);
+		[Sharpen.JavaName("FF_ONLY")] public static readonly FastForwardMode FfOnly = (FastForwardMode)new FastForwardMode().Init("FF_ONLY", 2);
 
-		private static readonly FastForwardMode[] values_ = { FF, NO_FF, FF_ONLY };
+		private static readonly FastForwardMode[] values_ = { Ff, NoFf, FfOnly };
 
 		public static FastForwardMode[] Values() {
 			return (FastForwardMode[])values_.Clone();
@@ -143,16 +143,16 @@ public class MergeCommand : GitCommand<MergeResult> {
 		/// options under <c>merge.ff</c>.
 		/// </summary>
 		public class Merge : Sharpen.Enum {
-			/// <summary><see cref="MergeCommand.FastForwardMode.FF"/>.</summary>
-			public static readonly Merge TRUE = (Merge)new Merge().Init("TRUE", 0);
+			/// <summary><see cref="MergeCommand.FastForwardMode.Ff"/>.</summary>
+			[Sharpen.JavaName("TRUE")] public static readonly Merge True = (Merge)new Merge().Init("TRUE", 0);
 
-			/// <summary><see cref="MergeCommand.FastForwardMode.NO_FF"/>.</summary>
-			public static readonly Merge FALSE = (Merge)new Merge().Init("FALSE", 1);
+			/// <summary><see cref="MergeCommand.FastForwardMode.NoFf"/>.</summary>
+			[Sharpen.JavaName("FALSE")] public static readonly Merge False = (Merge)new Merge().Init("FALSE", 1);
 
-			/// <summary><see cref="MergeCommand.FastForwardMode.FF_ONLY"/>.</summary>
-			public static readonly Merge ONLY = (Merge)new Merge().Init("ONLY", 2);
+			/// <summary><see cref="MergeCommand.FastForwardMode.FfOnly"/>.</summary>
+			[Sharpen.JavaName("ONLY")] public static readonly Merge Only = (Merge)new Merge().Init("ONLY", 2);
 
-			private static readonly Merge[] values_ = { TRUE, FALSE, ONLY };
+			private static readonly Merge[] values_ = { True, False, Only };
 
 			public static Merge[] Values() {
 				return (Merge[])values_.Clone();
@@ -171,11 +171,11 @@ public class MergeCommand : GitCommand<MergeResult> {
 			public static MergeCommand.FastForwardMode.Merge ValueOf(MergeCommand.FastForwardMode ffMode) {
 				switch (ffMode.Ordinal()) {
 				case 1 /* NO_FF */:
-					return FALSE;
+					return False;
 				case 2 /* FF_ONLY */:
-					return ONLY;
+					return Only;
 				default:
-					return TRUE;
+					return True;
 				}
 			}
 		}
@@ -189,11 +189,11 @@ public class MergeCommand : GitCommand<MergeResult> {
 		public static MergeCommand.FastForwardMode ValueOf(MergeCommand.FastForwardMode.Merge ffMode) {
 			switch (ffMode.Ordinal()) {
 			case 1 /* FALSE */:
-				return NO_FF;
+				return NoFf;
 			case 2 /* ONLY */:
-				return FF_ONLY;
+				return FfOnly;
 			default:
-				return FF;
+				return Ff;
 			}
 		}
 	}
@@ -219,7 +219,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 		try {
 			using (RevWalk revWalk = new RevWalk(repo))
 			{
-				Ref head = repo.ExactRef(Constants.HEAD);
+				Ref head = repo.ExactRef(Constants.Head);
 				if (head == null) {
 					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}
@@ -248,21 +248,21 @@ public class MergeCommand : GitCommand<MergeResult> {
 					refUpdate.SetExpectedOldObjectId(null);
 					refUpdate.SetRefLogMessage("initial pull", false);
 					//$NON-NLS-1$
-					if (refUpdate.Update() != RefUpdate.Result.NEW) {
+					if (refUpdate.Update() != RefUpdate.Result.New) {
 						throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 					}
 					SetCallable(false);
-					return new MergeResult(srcCommit, srcCommit, new ObjectId[] { null, srcCommit }, MergeResult.MergeStatus.FAST_FORWARD, mergeStrategy, null, null);
+					return new MergeResult(srcCommit, srcCommit, new ObjectId[] { null, srcCommit }, MergeResult.MergeStatus.FastForward, mergeStrategy, null, null);
 				}
 				RevCommit headCommit = revWalk.LookupCommit(headId);
 				if (revWalk.IsMergedInto(srcCommit, headCommit)) {
 					SetCallable(false);
-					return new MergeResult(headCommit, srcCommit, new ObjectId[] { headCommit, srcCommit }, MergeResult.MergeStatus.ALREADY_UP_TO_DATE, mergeStrategy, null, null);
+					return new MergeResult(headCommit, srcCommit, new ObjectId[] { headCommit, srcCommit }, MergeResult.MergeStatus.AlreadyUpToDate, mergeStrategy, null, null);
 				}
-				else if (revWalk.IsMergedInto(headCommit, srcCommit) && fastForwardMode != MergeCommand.FastForwardMode.NO_FF) {
+				else if (revWalk.IsMergedInto(headCommit, srcCommit) && fastForwardMode != MergeCommand.FastForwardMode.NoFf) {
 					// FAST_FORWARD detected: skip doing a real merge but only
 					// update HEAD
-					refLogMessage.Append(": " + MergeResult.MergeStatus.FAST_FORWARD);
+					refLogMessage.Append(": " + MergeResult.MergeStatus.FastForward);
 					//$NON-NLS-1$
 					dco = new DirCacheCheckout(repo, headCommit.Tree, repo.LockDirCache(), srcCommit.Tree);
 					dco.SetProgressMonitor(monitor);
@@ -275,12 +275,12 @@ public class MergeCommand : GitCommand<MergeResult> {
 					if (!squash.Value) {
 						UpdateHead(refLogMessage, srcCommit, headId);
 						newHead = @base = srcCommit;
-						mergeStatus = MergeResult.MergeStatus.FAST_FORWARD;
+						mergeStatus = MergeResult.MergeStatus.FastForward;
 					}
 					else {
 						msg = JGitText.Get().squashCommitNotUpdatingHEAD;
 						newHead = @base = headId;
-						mergeStatus = MergeResult.MergeStatus.FAST_FORWARD_SQUASHED;
+						mergeStatus = MergeResult.MergeStatus.FastForwardSquashed;
 						List<RevCommit> squashedCommits = RevWalkUtils.Find(revWalk, srcCommit, headCommit);
 						string squashMessage = (new SquashMessageFormatter()).Format(squashedCommits, head);
 						repo.WriteSquashCommitMsg(squashMessage);
@@ -289,8 +289,8 @@ public class MergeCommand : GitCommand<MergeResult> {
 					return new MergeResult(newHead, @base, new ObjectId[] { headCommit, srcCommit }, mergeStatus, mergeStrategy, null, msg);
 				}
 				else {
-					if (fastForwardMode == MergeCommand.FastForwardMode.FF_ONLY) {
-						return new MergeResult(headCommit, srcCommit, new ObjectId[] { headCommit, srcCommit }, MergeResult.MergeStatus.ABORTED, mergeStrategy, null, null);
+					if (fastForwardMode == MergeCommand.FastForwardMode.FfOnly) {
+						return new MergeResult(headCommit, srcCommit, new ObjectId[] { headCommit, srcCommit }, MergeResult.MergeStatus.Aborted, mergeStrategy, null, null);
 					}
 					string mergeMessage = "";
 					//$NON-NLS-1$
@@ -351,36 +351,36 @@ public class MergeCommand : GitCommand<MergeResult> {
 						ObjectId newHeadId = null;
 						MergeResult.MergeStatus mergeStatus = null;
 						if (!commit.Value && squash.Value) {
-							mergeStatus = MergeResult.MergeStatus.MERGED_SQUASHED_NOT_COMMITTED;
+							mergeStatus = MergeResult.MergeStatus.MergedSquashedNotCommitted;
 						}
 						if (!commit.Value && !squash.Value) {
-							mergeStatus = MergeResult.MergeStatus.MERGED_NOT_COMMITTED;
+							mergeStatus = MergeResult.MergeStatus.MergedNotCommitted;
 						}
 						if (commit.Value && !squash.Value) {
 							using (Git git = new Git(Repository))
 							{
 								newHeadId = git.Commit().SetReflogComment(refLogMessage.ToString()).SetInsertChangeId(insertChangeId).Call().Id;
 							}
-							mergeStatus = MergeResult.MergeStatus.MERGED;
+							mergeStatus = MergeResult.MergeStatus.Merged;
 							Repository.AutoGC(monitor);
 						}
 						if (commit.Value && squash.Value) {
 							msg = JGitText.Get().squashCommitNotUpdatingHEAD;
 							newHeadId = headCommit.Id;
-							mergeStatus = MergeResult.MergeStatus.MERGED_SQUASHED;
+							mergeStatus = MergeResult.MergeStatus.MergedSquashed;
 						}
 						return new MergeResult(newHeadId, null, new ObjectId[] { headCommit.Id, srcCommit.Id }, mergeStatus, mergeStrategy, null, msg);
 					}
 					if (failingPaths != null) {
 						repo.WriteMergeCommitMsg(null);
 						repo.WriteMergeHeads((List<ObjectId>)null);
-						return new MergeResult(null, merger.BaseCommitId, new ObjectId[] { headCommit.Id, srcCommit.Id }, MergeResult.MergeStatus.FAILED, mergeStrategy, lowLevelResults, failingPaths, null);
+						return new MergeResult(null, merger.BaseCommitId, new ObjectId[] { headCommit.Id, srcCommit.Id }, MergeResult.MergeStatus.Failed, mergeStrategy, lowLevelResults, failingPaths, null);
 					}
-					CommitConfig cfg = repo.GetConfig().Get<CommitConfig>(CommitConfig.KEY);
+					CommitConfig cfg = repo.GetConfig().Get<CommitConfig>(CommitConfig.Key);
 					char commentChar = cfg.GetCommentChar(message);
 					string mergeMessageWithConflicts = (new MergeMessageFormatter()).FormatWithConflicts(mergeMessage, unmergedPaths, commentChar);
 					repo.WriteMergeCommitMsg(mergeMessageWithConflicts);
-					return new MergeResult(null, merger.BaseCommitId, new ObjectId[] { headCommit.Id, srcCommit.Id }, MergeResult.MergeStatus.CONFLICTING, mergeStrategy, lowLevelResults, null);
+					return new MergeResult(null, merger.BaseCommitId, new ObjectId[] { headCommit.Id, srcCommit.Id }, MergeResult.MergeStatus.Conflicting, mergeStrategy, lowLevelResults, null);
 				}
 			}
 		}
@@ -394,7 +394,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 	}
 
 	private void CheckParameters() {
-		if (squash.BooleanValue() && fastForwardMode == MergeCommand.FastForwardMode.NO_FF) {
+		if (squash.BooleanValue() && fastForwardMode == MergeCommand.FastForwardMode.NoFf) {
 			throw new JGitInternalException(JGitText.Get().cannotCombineSquashWithNoff);
 		}
 		if (commits.Size() != 1) {
@@ -423,7 +423,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 	}
 
 	private void UpdateHead(StringBuilder refLogMessage, ObjectId newHeadId, ObjectId oldHeadID) {
-		RefUpdate refUpdate = repo.UpdateRef(Constants.HEAD);
+		RefUpdate refUpdate = repo.UpdateRef(Constants.Head);
 		refUpdate.SetNewObjectId(newHeadId);
 		refUpdate.SetRefLogMessage(refLogMessage.ToString(), false);
 		refUpdate.SetExpectedOldObjectId(oldHeadID);
@@ -436,7 +436,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 		case 1 /* LOCK_FAILURE */:
 			throw new ConcurrentRefUpdateException(JGitText.Get().couldNotLockHEAD, refUpdate.Ref, rc);
 		default:
-			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().updatingRefFailed, Constants.HEAD, newHeadId.ToString(), rc));
+			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().updatingRefFailed, Constants.Head, newHeadId.ToString(), rc));
 		}
 	}
 
@@ -491,7 +491,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 	/// <param name="aCommit">the Id of a commit which is merged with the current head</param>
 	/// <returns><c>this</c></returns>
 	public virtual MergeCommand Include(string name, AnyObjectId aCommit) {
-		return Include(new ObjectIdRef.Unpeeled(Ref.Storage.LOOSE, name, aCommit.Copy()));
+		return Include(new ObjectIdRef.Unpeeled(Ref.Storage.Loose, name, aCommit.Copy()));
 	}
 
 	/// <summary>
@@ -504,8 +504,8 @@ public class MergeCommand : GitCommand<MergeResult> {
 	/// <remarks>
 	/// In case the merge was successful but this flag was set to
 	/// <c>true</c> a <see cref="MergeResult"/> with status
-	/// <see cref="MergeResult.MergeStatus.MERGED_SQUASHED"/> or
-	/// <see cref="MergeResult.MergeStatus.FAST_FORWARD_SQUASHED"/>
+	/// <see cref="MergeResult.MergeStatus.MergedSquashed"/> or
+	/// <see cref="MergeResult.MergeStatus.FastForwardSquashed"/>
 	/// is returned.
 	/// </remarks>
 	public virtual MergeCommand SetSquash(bool squash) {
@@ -539,7 +539,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 	///            set to <c>false</c> a
 	///            <see cref="MergeResult"/> with type
 	///            <see cref="MergeResult"/> with status
-	///            <see cref="MergeResult.MergeStatus.MERGED_NOT_COMMITTED"/>
+	///            <see cref="MergeResult.MergeStatus.MergedNotCommitted"/>
 	///            is returned
 	/// </param>
 	/// <returns><c>this</c></returns>
@@ -582,7 +582,7 @@ public class MergeCommand : GitCommand<MergeResult> {
 	/// <returns>this instance</returns>
 	public virtual MergeCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
-			monitor = NullProgressMonitor.INSTANCE;
+			monitor = NullProgressMonitor.Instance;
 		}
 		this.monitor = monitor;
 		return this;

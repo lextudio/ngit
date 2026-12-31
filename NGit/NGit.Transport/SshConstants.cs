@@ -18,122 +18,122 @@ public sealed class SshConstants {
 	}
 
 	/// <summary>IANA assigned port number for ssh.</summary>
-	public const int SSH_DEFAULT_PORT = 22;
+	[Sharpen.JavaName("SSH_DEFAULT_PORT")] public const int SshDefaultPort = 22;
 
 	/// <summary>URI scheme for ssh.</summary>
-	public const string SSH_SCHEME = "ssh";
+	[Sharpen.JavaName("SSH_SCHEME")] public const string SshScheme = "ssh";
 
 	/// <summary>URI scheme for sftp.</summary>
-	public const string SFTP_SCHEME = "sftp";
+	[Sharpen.JavaName("SFTP_SCHEME")] public const string SftpScheme = "sftp";
 
 	/// <summary>Default name for a ssh directory.</summary>
-	public const string SSH_DIR = ".ssh";
+	[Sharpen.JavaName("SSH_DIR")] public const string SshDir = ".ssh";
 
 	/// <summary>Name of the ssh config file.</summary>
-	public const string CONFIG = "config";
+	[Sharpen.JavaName("CONFIG")] public const string Config = "config";
 
 	/// <summary>Default name of the user "known hosts" file.</summary>
-	public const string KNOWN_HOSTS = "known_hosts";
+	[Sharpen.JavaName("KNOWN_HOSTS")] public const string KnownHosts = "known_hosts";
 
 	// Config file keys
 	/// <summary>
 	/// Property to control whether private keys are added to an SSH agent, if
 	/// one is running, after having been loaded.
 	/// </summary>
-	public const string ADD_KEYS_TO_AGENT = "AddKeysToAgent";
+	[Sharpen.JavaName("ADD_KEYS_TO_AGENT")] public const string AddKeysToAgent = "AddKeysToAgent";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string BATCH_MODE = "BatchMode";
+	[Sharpen.JavaName("BATCH_MODE")] public const string BatchMode = "BatchMode";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string CANONICAL_DOMAINS = "CanonicalDomains";
+	[Sharpen.JavaName("CANONICAL_DOMAINS")] public const string CanonicalDomains = "CanonicalDomains";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string CERTIFICATE_FILE = "CertificateFile";
+	[Sharpen.JavaName("CERTIFICATE_FILE")] public const string CertificateFile = "CertificateFile";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string CIPHERS = "Ciphers";
+	[Sharpen.JavaName("CIPHERS")] public const string Ciphers = "Ciphers";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string COMPRESSION = "Compression";
+	[Sharpen.JavaName("COMPRESSION")] public const string Compression = "Compression";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string CONNECTION_ATTEMPTS = "ConnectionAttempts";
+	[Sharpen.JavaName("CONNECTION_ATTEMPTS")] public const string ConnectionAttempts = "ConnectionAttempts";
 
 	/// <summary>
 	/// An OpenSSH time value for the connection timeout. In OpenSSH, this
 	/// includes everything until the end of the initial key exchange; in JGit it
 	/// covers only the underlying TCP connect.
 	/// </summary>
-	public const string CONNECT_TIMEOUT = "ConnectTimeout";
+	[Sharpen.JavaName("CONNECT_TIMEOUT")] public const string ConnectTimeout = "ConnectTimeout";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string CONTROL_PATH = "ControlPath";
+	[Sharpen.JavaName("CONTROL_PATH")] public const string ControlPath = "ControlPath";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string GLOBAL_KNOWN_HOSTS_FILE = "GlobalKnownHostsFile";
+	[Sharpen.JavaName("GLOBAL_KNOWN_HOSTS_FILE")] public const string GlobalKnownHostsFile = "GlobalKnownHostsFile";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string HASH_KNOWN_HOSTS = "HashKnownHosts";
+	[Sharpen.JavaName("HASH_KNOWN_HOSTS")] public const string HashKnownHosts = "HashKnownHosts";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string HOST = "Host";
+	[Sharpen.JavaName("HOST")] public const string Host = "Host";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string HOST_KEY_ALGORITHMS = "HostKeyAlgorithms";
+	[Sharpen.JavaName("HOST_KEY_ALGORITHMS")] public const string HostKeyAlgorithms = "HostKeyAlgorithms";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string HOST_NAME = "HostName";
+	[Sharpen.JavaName("HOST_NAME")] public const string HostName = "HostName";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string IDENTITIES_ONLY = "IdentitiesOnly";
+	[Sharpen.JavaName("IDENTITIES_ONLY")] public const string IdentitiesOnly = "IdentitiesOnly";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string IDENTITY_AGENT = "IdentityAgent";
+	[Sharpen.JavaName("IDENTITY_AGENT")] public const string IdentityAgent = "IdentityAgent";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string IDENTITY_FILE = "IdentityFile";
+	[Sharpen.JavaName("IDENTITY_FILE")] public const string IdentityFile = "IdentityFile";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string KEX_ALGORITHMS = "KexAlgorithms";
+	[Sharpen.JavaName("KEX_ALGORITHMS")] public const string KexAlgorithms = "KexAlgorithms";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string LOCAL_COMMAND = "LocalCommand";
+	[Sharpen.JavaName("LOCAL_COMMAND")] public const string LocalCommand = "LocalCommand";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string LOCAL_FORWARD = "LocalForward";
+	[Sharpen.JavaName("LOCAL_FORWARD")] public const string LocalForward = "LocalForward";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string MACS = "MACs";
+	[Sharpen.JavaName("MACS")] public const string Macs = "MACs";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string NUMBER_OF_PASSWORD_PROMPTS = "NumberOfPasswordPrompts";
+	[Sharpen.JavaName("NUMBER_OF_PASSWORD_PROMPTS")] public const string NumberOfPasswordPrompts = "NumberOfPasswordPrompts";
 
 	/// <summary>Path to a shared library of a PKCS11 key provider, or "none".</summary>
 	/// <remarks>If set and not "none", the provider's keys should be used.</remarks>
-	public const string PKCS11_PROVIDER = "PKCS11Provider";
+	[Sharpen.JavaName("PKCS11_PROVIDER")] public const string Pkcs11Provider = "PKCS11Provider";
 
 	/// <summary>
 	/// Non-standard JGit addition: specify the PKCS#11 slot list index of the
 	/// token to use. A positive number; defaults to zero; ignored if negative
 	/// (in which case zero is used, too).
 	/// </summary>
-	public const string PKCS11_SLOT_LIST_INDEX = "PKCS11SlotListIndex";
+	[Sharpen.JavaName("PKCS11_SLOT_LIST_INDEX")] public const string Pkcs11SlotListIndex = "PKCS11SlotListIndex";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string PORT = "Port";
+	[Sharpen.JavaName("PORT")] public const string Port = "Port";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string PREFERRED_AUTHENTICATIONS = "PreferredAuthentications";
+	[Sharpen.JavaName("PREFERRED_AUTHENTICATIONS")] public const string PreferredAuthentications = "PreferredAuthentications";
 
 	/// <summary>
 	/// Key in an ssh config file; defines signature algorithms for public key
 	/// authentication as a comma-separated list.
 	/// </summary>
-	public const string PUBKEY_ACCEPTED_ALGORITHMS = "PubkeyAcceptedAlgorithms";
+	[Sharpen.JavaName("PUBKEY_ACCEPTED_ALGORITHMS")] public const string PubkeyAcceptedAlgorithms = "PubkeyAcceptedAlgorithms";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string PROXY_COMMAND = "ProxyCommand";
+	[Sharpen.JavaName("PROXY_COMMAND")] public const string ProxyCommand = "ProxyCommand";
 
 	/// <summary>
 	/// Comma-separated list of jump hosts, defining a jump host chain in
@@ -161,55 +161,55 @@ public sealed class SshConstants {
 	///   ProxyJump A
 	/// </code>
 	/// </remarks>
-	public const string PROXY_JUMP = "ProxyJump";
+	[Sharpen.JavaName("PROXY_JUMP")] public const string ProxyJump = "ProxyJump";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string REMOTE_COMMAND = "RemoteCommand";
+	[Sharpen.JavaName("REMOTE_COMMAND")] public const string RemoteCommand = "RemoteCommand";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string REMOTE_FORWARD = "RemoteForward";
+	[Sharpen.JavaName("REMOTE_FORWARD")] public const string RemoteForward = "RemoteForward";
 
 	/// <summary>
 	/// (Absolute) path to a middleware library the SSH agent shall use to load
 	/// SK (U2F) keys.
 	/// </summary>
-	public const string SECURITY_KEY_PROVIDER = "SecurityKeyProvider";
+	[Sharpen.JavaName("SECURITY_KEY_PROVIDER")] public const string SecurityKeyProvider = "SecurityKeyProvider";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string SEND_ENV = "SendEnv";
+	[Sharpen.JavaName("SEND_ENV")] public const string SendEnv = "SendEnv";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string STRICT_HOST_KEY_CHECKING = "StrictHostKeyChecking";
+	[Sharpen.JavaName("STRICT_HOST_KEY_CHECKING")] public const string StrictHostKeyChecking = "StrictHostKeyChecking";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string USER = "User";
+	[Sharpen.JavaName("USER")] public const string User = "User";
 
 	/// <summary>Key in an ssh config file.</summary>
-	public const string USER_KNOWN_HOSTS_FILE = "UserKnownHostsFile";
+	[Sharpen.JavaName("USER_KNOWN_HOSTS_FILE")] public const string UserKnownHostsFile = "UserKnownHostsFile";
 
 	// Values
 	/// <summary>Flag value.</summary>
-	public const string YES = "yes";
+	[Sharpen.JavaName("YES")] public const string Yes = "yes";
 
 	/// <summary>Flag value.</summary>
-	public const string ON = "on";
+	[Sharpen.JavaName("ON")] public const string On = "on";
 
 	/// <summary>Flag value.</summary>
-	public const string TRUE = "true";
+	[Sharpen.JavaName("TRUE")] public const string True = "true";
 
 	/// <summary>Flag value.</summary>
-	public const string NO = "no";
+	[Sharpen.JavaName("NO")] public const string No = "no";
 
 	/// <summary>Flag value.</summary>
-	public const string OFF = "off";
+	[Sharpen.JavaName("OFF")] public const string Off = "off";
 
 	/// <summary>Flag value.</summary>
-	public const string FALSE = "false";
+	[Sharpen.JavaName("FALSE")] public const string False = "false";
 
 	/// <summary>
 	/// Property value. Some keys accept a special 'none' value to override and
 	/// clear a setting otherwise contributed by another host entry, for instance
-	/// <see cref="SshConstants.PROXY_COMMAND"/> or <see cref="SshConstants.PROXY_JUMP"/>. Example:
+	/// <see cref="SshConstants.ProxyCommand"/> or <see cref="SshConstants.ProxyJump"/>. Example:
 	/// </summary>
 	/// <remarks>
 	/// <code>
@@ -223,27 +223,27 @@ public sealed class SshConstants {
 	/// OpenSSH supports this since OpenSSH 7.8.
 	/// </para>
 	/// </remarks>
-	public const string NONE = "none";
+	[Sharpen.JavaName("NONE")] public const string None = "none";
 
 	// Default identity file names
 	/// <summary>Name of the default RSA private identity file.</summary>
-	public const string ID_RSA = "id_rsa";
+	[Sharpen.JavaName("ID_RSA")] public const string IdRsa = "id_rsa";
 
 	/// <summary>Name of the default DSA private identity file.</summary>
-	public const string ID_DSA = "id_dsa";
+	[Sharpen.JavaName("ID_DSA")] public const string IdDsa = "id_dsa";
 
 	/// <summary>Name of the default ECDSA private identity file.</summary>
-	public const string ID_ECDSA = "id_ecdsa";
+	[Sharpen.JavaName("ID_ECDSA")] public const string IdEcdsa = "id_ecdsa";
 
 	/// <summary>Name of the default ED25519 private identity file.</summary>
-	public const string ID_ED25519 = "id_ed25519";
+	[Sharpen.JavaName("ID_ED25519")] public const string IdEd25519 = "id_ed25519";
 
 	/// <summary>All known default identity file names.</summary>
-	public static readonly string[] DEFAULT_IDENTITIES = new string[] { ID_RSA, ID_DSA, ID_ECDSA, ID_ED25519 };
+	[Sharpen.JavaName("DEFAULT_IDENTITIES")] public static readonly string[] DefaultIdentities = new string[] { IdRsa, IdDsa, IdEcdsa, IdEd25519 };
 
 	/// <summary>
 	/// Name of the environment variable holding the Unix domain socket for
 	/// communication with an SSH agent.
 	/// </summary>
-	public const string ENV_SSH_AUTH_SOCKET = "SSH_AUTH_SOCK";
+	[Sharpen.JavaName("ENV_SSH_AUTH_SOCKET")] public const string EnvSshAuthSocket = "SSH_AUTH_SOCK";
 }

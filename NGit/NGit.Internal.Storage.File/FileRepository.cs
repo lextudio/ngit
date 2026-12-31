@@ -76,7 +76,7 @@ using SystemReader = NGit.Util.SystemReader;
 public class FileRepository : Repository {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FileRepository));
 
-	private const string UNNAMED = "Unnamed repository; edit this file to name it for gitweb.";
+	[Sharpen.JavaName("UNNAMED")] private const string Unnamed = "Unnamed repository; edit this file to name it for gitweb.";
 
 	//$NON-NLS-1$
 	private readonly FileBasedConfig repoConfig;
@@ -136,11 +136,11 @@ public class FileRepository : Repository {
 			LOG.Error(e.Message, e);
 			throw new System.IO.IOException(e.Message, e);
 		}
-		repoConfig = new FileBasedConfig(userConfig, FS.Resolve(CommonDirectory, Constants.CONFIG), FS);
+		repoConfig = new FileBasedConfig(userConfig, FS.Resolve(CommonDirectory, Constants.Config), FS);
 		LoadRepoConfig();
 		repoConfig.AddChangeListener(new ConfigChangedListenerLambda((a0_) => this.FireEvent<ConfigChangedListener>(a0_)));
-		long repositoryFormatVersion = GetConfig().GetLong(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_REPO_FORMAT_VERSION, 0);
-		string reftype = repoConfig.GetString(ConfigConstants.CONFIG_EXTENSIONS_SECTION, null, ConfigConstants.CONFIG_KEY_REF_STORAGE);
+		long repositoryFormatVersion = GetConfig().GetLong(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyRepoFormatVersion, 0);
+		string reftype = repoConfig.GetString(ConfigConstants.ConfigExtensionsSection, null, ConfigConstants.ConfigKeyRefStorage);
 		bool creating = !repoConfig.File.Exists();
 		string requestedFormat = options.RefStorageFormat;
 		if (creating && requestedFormat == null) {
@@ -152,7 +152,7 @@ public class FileRepository : Repository {
 			reftable = reftableRequested;
 		}
 		else if (!creating && repositoryFormatVersion >= 1 && reftype != null) {
-			if (StringUtils.EqualsIgnoreCase(reftype, ConfigConstants.CONFIG_REF_STORAGE_REFTABLE)) {
+			if (StringUtils.EqualsIgnoreCase(reftype, ConfigConstants.ConfigRefStorageReftable)) {
 				reftable = true;
 			}
 			else {
@@ -171,7 +171,7 @@ public class FileRepository : Repository {
 		else {
 			refs = new RefDirectory(this);
 		}
-		objectDatabase = new ObjectDirectory(repoConfig, options.ObjectDirectory, options.AlternateObjectDirectories, FS, new File(CommonDirectory, Constants.SHALLOW));
+		objectDatabase = new ObjectDirectory(repoConfig, options.ObjectDirectory, options.AlternateObjectDirectories, FS, new File(CommonDirectory, Constants.Shallow));
 		if (objectDatabase.Exists()) {
 			if (repositoryFormatVersion > 1) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unknownRepositoryFormat2, Long.ValueOf(repositoryFormatVersion)));
@@ -183,11 +183,11 @@ public class FileRepository : Repository {
 	}
 
 	private static string DefaultRefStorageFormat(StoredConfig config) {
-		string format = SystemReader.GetInstance().Getenv(Constants.GIT_DEFAULT_REF_FORMAT_KEY);
+		string format = SystemReader.GetInstance().Getenv(Constants.GitDefaultRefFormatKey);
 		if (format != null) {
 			return format;
 		}
-		format = config.GetString(ConfigConstants.CONFIG_INIT_SECTION, null, ConfigConstants.CONFIG_KEY_DEFAULT_REF_FORMAT);
+		format = config.GetString(ConfigConstants.ConfigInitSection, null, ConfigConstants.ConfigKeyDefaultRefFormat);
 		if (format != null && RefStorageFormat.FromConfigValue(format) == null) {
 			// Like git init, warn and fall back for an unknown config default.
 			LOG.Warn(MessageFormat.Format(JGitText.Get().unknownRefStorageFormat, format));
@@ -197,10 +197,10 @@ public class FileRepository : Repository {
 	}
 
 	private static bool IsReftableFormat(string format) {
-		if (ConfigConstants.CONFIG_REF_STORAGE_REFTABLE.Equals(format)) {
+		if (ConfigConstants.ConfigRefStorageReftable.Equals(format)) {
 			return true;
 		}
-		if (ConfigConstants.CONFIG_REF_STORAGE_FILES.Equals(format)) {
+		if (ConfigConstants.ConfigRefStorageFiles.Equals(format)) {
 			return false;
 		}
 		throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unknownRefStorageFormat, format));
@@ -250,8 +250,8 @@ public class FileRepository : Repository {
 			throw new System.InvalidOperationException(MessageFormat.Format(JGitText.Get().repositoryAlreadyExists, Directory));
 		}
 		FileUtils.Mkdirs(Directory, true);
-		CoreConfig.HideDotFiles hideDotFiles = GetConfig().GetEnum<CoreConfig.HideDotFiles>(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_HIDEDOTFILES, CoreConfig.HideDotFiles.DOTGITONLY);
-		if (hideDotFiles != CoreConfig.HideDotFiles.FALSE && !IsBare && Directory.GetName().StartsWithOrdinal(".")) {
+		CoreConfig.HideDotFiles hideDotFiles = GetConfig().GetEnum<CoreConfig.HideDotFiles>(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyHidedotfiles, CoreConfig.HideDotFiles.Dotgitonly);
+		if (hideDotFiles != CoreConfig.HideDotFiles.False && !IsBare && Directory.GetName().StartsWithOrdinal(".")) {
 			FS.SetHidden(Directory, true);
 		}
 		refs.Create();
@@ -260,9 +260,9 @@ public class FileRepository : Repository {
 		//$NON-NLS-1$
 		FileUtils.Mkdir(new File(Directory, "hooks"));
 		//$NON-NLS-1$
-		RefUpdate head = UpdateRef(Constants.HEAD);
+		RefUpdate head = UpdateRef(Constants.Head);
 		head.DisableRefLog();
-		head.Link(Constants.R_HEADS + InitialBranch);
+		head.Link(Constants.RHeads + InitialBranch);
 		// The active backend, not the config, decides the layout.
 		bool reftable = refs is FileReftableDatabase;
 		if (reftable) {
@@ -282,7 +282,7 @@ public class FileRepository : Repository {
 		else {
 			fileMode = false;
 		}
-		CoreConfig.SymLinks symLinks = CoreConfig.SymLinks.FALSE;
+		CoreConfig.SymLinks symLinks = CoreConfig.SymLinks.False;
 		if (FS.SupportsSymlinks()) {
 			File tmp = new File(Directory, "tmplink");
 			//$NON-NLS-1$
@@ -297,17 +297,17 @@ public class FileRepository : Repository {
 			}
 		}
 		if (symLinks != null) {
-			cfg.SetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_SYMLINKS, symLinks.Name().ToLowerCase(Locale.ROOT));
+			cfg.SetString(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeySymlinks, symLinks.Name().ToLowerCase(Locale.ROOT));
 		}
-		cfg.SetInt(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_REPO_FORMAT_VERSION, reftable ? 1 : 0);
+		cfg.SetInt(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyRepoFormatVersion, reftable ? 1 : 0);
 		if (reftable) {
-			cfg.SetString(ConfigConstants.CONFIG_EXTENSIONS_SECTION, null, ConfigConstants.CONFIG_KEY_REF_STORAGE, ConfigConstants.CONFIG_REF_STORAGE_REFTABLE);
+			cfg.SetString(ConfigConstants.ConfigExtensionsSection, null, ConfigConstants.ConfigKeyRefStorage, ConfigConstants.ConfigRefStorageReftable);
 		}
-		cfg.SetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_FILEMODE, fileMode);
+		cfg.SetBoolean(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyFilemode, fileMode);
 		if (bare) {
-			cfg.SetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_BARE, true);
+			cfg.SetBoolean(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyBare, true);
 		}
-		cfg.SetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_LOGALLREFUPDATES, !bare);
+		cfg.SetBoolean(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyLogallrefupdates, !bare);
 		// Like C git, probe the file system instead of guessing from the OS
 		File caseProbe = File.CreateTempFile("try", "case", Directory);
 		//$NON-NLS-1$ //$NON-NLS-2$
@@ -316,13 +316,13 @@ public class FileRepository : Repository {
 			ignoreCase = FS.Exists(new File(Directory, caseProbe.GetName().ToUpperCase(Locale.ROOT)));
 		}
 		finally {
-			FileUtils.Delete(caseProbe, FileUtils.RETRY);
+			FileUtils.Delete(caseProbe, FileUtils.Retry);
 		}
 		if (ignoreCase) {
-			cfg.SetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_IGNORECASE, true);
+			cfg.SetBoolean(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyIgnorecase, true);
 		}
 		if (SystemReader.GetInstance().IsMacOS) {
-			cfg.SetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_PRECOMPOSEUNICODE, true);
+			cfg.SetBoolean(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyPrecomposeunicode, true);
 		}
 		if (!bare) {
 			File workTree = WorkTree;
@@ -339,11 +339,11 @@ public class FileRepository : Repository {
 					workTreePath = WorkTree.GetAbsolutePath();
 					gitDirPath = Directory.GetAbsolutePath();
 				}
-				cfg.SetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_WORKTREE, workTreePath);
-				LockFile dotGitLockFile = new LockFile(new File(workTree, Constants.DOT_GIT));
+				cfg.SetString(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyWorktree, workTreePath);
+				LockFile dotGitLockFile = new LockFile(new File(workTree, Constants.DotGit));
 				try {
 					if (dotGitLockFile.Lock()) {
-						dotGitLockFile.Write(Constants.Encode(Constants.GITDIR + gitDirPath));
+						dotGitLockFile.Write(Constants.Encode(Constants.Gitdir + gitDirPath));
 						dotGitLockFile.Commit();
 					}
 				}
@@ -400,7 +400,7 @@ public class FileRepository : Repository {
 			}
 			if (d != null) {
 				d = d.TrimAscii();
-				if (d.IsEmpty() || UNNAMED.Equals(d)) {
+				if (d.IsEmpty() || Unnamed.Equals(d)) {
 					return null;
 				}
 			}
@@ -575,7 +575,7 @@ public class FileRepository : Repository {
 	}
 
 	private bool ShouldAutoDetach() {
-		return GetConfig().GetBoolean(ConfigConstants.CONFIG_GC_SECTION, ConfigConstants.CONFIG_KEY_AUTODETACH, true);
+		return GetConfig().GetBoolean(ConfigConstants.ConfigGcSection, ConfigConstants.ConfigKeyAutodetach, true);
 	}
 
 	public override void AutoGC(ProgressMonitor monitor) {
@@ -613,7 +613,7 @@ public class FileRepository : Repository {
 	internal virtual void ConvertToPackedRefs(bool writeLogs, bool backup) {
 		File commonDirectory = CommonDirectory;
 		List<Ref> all = FileReftableDatabase.GetRefsForConversion(refs);
-		File packedRefs = new File(commonDirectory, Constants.PACKED_REFS);
+		File packedRefs = new File(commonDirectory, Constants.PackedRefs);
 		if (packedRefs.Exists()) {
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().fileAlreadyExists, packedRefs.GetName()));
 		}
@@ -621,7 +621,7 @@ public class FileRepository : Repository {
 		//$NON-NLS-1$
 		File refsHeadsFile = new File(refsFile, "heads");
 		//$NON-NLS-1$
-		File headFile = new File(commonDirectory, Constants.HEAD);
+		File headFile = new File(commonDirectory, Constants.Head);
 		FileReftableDatabase oldDb = (FileReftableDatabase)refs;
 		// Remove the dummy files that ensure compatibility with older git
 		// versions (see convertToReftable). First make room for refs/heads/
@@ -657,12 +657,12 @@ public class FileRepository : Repository {
 		}
 		using (RevWalk rw = new RevWalk(this))
 		{
-			bru.Execute(rw, NullProgressMonitor.INSTANCE);
+			bru.Execute(rw, NullProgressMonitor.Instance);
 		}
 		oldDb.Close();
 		List<string> failed = new ArrayList<string>();
 		foreach (ReceiveCommand cmd in bru.Commands) {
-			if (cmd.GetResult() != ReceiveCommand.Result.OK) {
+			if (cmd.GetResult() != ReceiveCommand.Result.Ok) {
 				failed.Add(cmd.RefName + ": " + cmd.GetResult());
 				//$NON-NLS-1$
 			}
@@ -676,17 +676,17 @@ public class FileRepository : Repository {
 			up.DisableRefLog();
 			up.IsForceUpdate = true;
 			RefUpdate.Result res = up.Link(s.Target.Name);
-			if (res != RefUpdate.Result.NEW && res != RefUpdate.Result.NO_CHANGE) {
+			if (res != RefUpdate.Result.New && res != RefUpdate.Result.NoChange) {
 				throw new System.IO.IOException(Strings.Format("ref %s: %s", s.Name, res));
 				//$NON-NLS-1$
 			}
 		}
 		if (!backup) {
-			File reftableDir = new File(commonDirectory, Constants.REFTABLE);
-			FileUtils.Delete(reftableDir, FileUtils.RECURSIVE | FileUtils.IGNORE_ERRORS);
+			File reftableDir = new File(commonDirectory, Constants.Reftable);
+			FileUtils.Delete(reftableDir, FileUtils.Recursive | FileUtils.IgnoreErrors);
 		}
-		repoConfig.Unset(ConfigConstants.CONFIG_EXTENSIONS_SECTION, null, ConfigConstants.CONFIG_KEY_REF_STORAGE);
-		repoConfig.SetLong(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_REPO_FORMAT_VERSION, 0);
+		repoConfig.Unset(ConfigConstants.ConfigExtensionsSection, null, ConfigConstants.ConfigKeyRefStorage);
+		repoConfig.SetLong(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyRepoFormatVersion, 0);
 		repoConfig.Save();
 	}
 
@@ -708,8 +708,8 @@ public class FileRepository : Repository {
 	internal virtual void ConvertToReftable(bool writeLogs, bool backup) {
 		File commonDirectory = CommonDirectory;
 		File directory = Directory;
-		File reftableDir = new File(commonDirectory, Constants.REFTABLE);
-		File headFile = new File(directory, Constants.HEAD);
+		File reftableDir = new File(commonDirectory, Constants.Reftable);
+		File headFile = new File(directory, Constants.Head);
 		if (reftableDir.Exists() && FileUtils.HasFiles(reftableDir.ToPath())) {
 			throw new System.IO.IOException(JGitText.Get().reftableDirExists);
 		}
@@ -717,34 +717,34 @@ public class FileRepository : Repository {
 		FileReftableDatabase.ConvertFrom(this, writeLogs);
 		File refsFile = new File(commonDirectory, "refs");
 		// non-atomic: remove old data.
-		File packedRefs = new File(commonDirectory, Constants.PACKED_REFS);
-		File logsDir = new File(commonDirectory, Constants.LOGS);
+		File packedRefs = new File(commonDirectory, Constants.PackedRefs);
+		File logsDir = new File(commonDirectory, Constants.Logs);
 		List<string> additional = RefDatabase.GetAdditionalRefs().Stream().Map<string>(new FunctionLambda<Ref, string>((a0_) => a0_.Name)).Collect<List<string>, object>(Collectors.ToList<string>());
-		additional.Add(Constants.HEAD);
+		additional.Add(Constants.Head);
 		if (backup) {
 			FileUtils.Rename(refsFile, new File(commonDirectory, "refs.old"));
 			if (packedRefs.Exists()) {
-				FileUtils.Rename(packedRefs, new File(commonDirectory, Constants.PACKED_REFS + ".old"));
+				FileUtils.Rename(packedRefs, new File(commonDirectory, Constants.PackedRefs + ".old"));
 			}
 			if (logsDir.Exists()) {
-				FileUtils.Rename(logsDir, new File(commonDirectory, Constants.LOGS + ".old"));
+				FileUtils.Rename(logsDir, new File(commonDirectory, Constants.Logs + ".old"));
 			}
 			foreach (string r in additional) {
 				FileUtils.Rename(new File(commonDirectory, r), new File(commonDirectory, r + ".old"));
 			}
 		}
 		else {
-			FileUtils.Delete(packedRefs, FileUtils.SKIP_MISSING);
-			FileUtils.Delete(headFile, FileUtils.SKIP_MISSING);
-			FileUtils.Delete(logsDir, FileUtils.RECURSIVE | FileUtils.SKIP_MISSING);
-			FileUtils.Delete(refsFile, FileUtils.RECURSIVE | FileUtils.SKIP_MISSING);
+			FileUtils.Delete(packedRefs, FileUtils.SkipMissing);
+			FileUtils.Delete(headFile, FileUtils.SkipMissing);
+			FileUtils.Delete(logsDir, FileUtils.Recursive | FileUtils.SkipMissing);
+			FileUtils.Delete(refsFile, FileUtils.Recursive | FileUtils.SkipMissing);
 			foreach (string r in additional) {
 				(new File(commonDirectory, r)).Delete();
 			}
 		}
 		CreateReftableCompatLayout();
-		repoConfig.SetString(ConfigConstants.CONFIG_EXTENSIONS_SECTION, null, ConfigConstants.CONFIG_KEY_REF_STORAGE, ConfigConstants.CONFIG_REF_STORAGE_REFTABLE);
-		repoConfig.SetLong(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_REPO_FORMAT_VERSION, 1);
+		repoConfig.SetString(ConfigConstants.ConfigExtensionsSection, null, ConfigConstants.ConfigKeyRefStorage, ConfigConstants.ConfigRefStorageReftable);
+		repoConfig.SetLong(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyRepoFormatVersion, 1);
 		repoConfig.Save();
 		refs.Close();
 		refs = new FileReftableDatabase(this);
@@ -759,7 +759,7 @@ public class FileRepository : Repository {
 	private void CreateReftableCompatLayout() {
 		File commonDirectory = CommonDirectory;
 		File refsFile = new File(commonDirectory, "refs");
-		File headFile = new File(Directory, Constants.HEAD);
+		File headFile = new File(Directory, Constants.Head);
 		FileUtils.Mkdir(refsFile, true);
 		// By putting in a dummy HEAD, old versions of Git still detect a repo
 		// (that they can't read).
@@ -769,7 +769,7 @@ public class FileRepository : Repository {
 		}
 		// Some tools might write directly into .git/refs/heads/BRANCH. By
 		// putting a file here, this fails spectacularly.
-		using (OutputStream os = new FileOutputStream(new File(refsFile, Constants.HEADS)))
+		using (OutputStream os = new FileOutputStream(new File(refsFile, Constants.Heads)))
 		{
 			os.Write(Constants.EncodeASCII("this repository uses the reftable format\n"));
 		}
@@ -790,7 +790,7 @@ public class FileRepository : Repository {
 				ConvertToReftable(writeLogs, backup);
 			}
 		}
-		else if (ConfigConstants.CONFIG_REF_STORAGE_FILES.Equals(format) || format.Equals("refdir")) {
+		else if (ConfigConstants.ConfigRefStorageFiles.Equals(format) || format.Equals("refdir")) {
 			//$NON-NLS-1$
 			if (refs is FileReftableDatabase) {
 				ConvertToPackedRefs(writeLogs, backup);

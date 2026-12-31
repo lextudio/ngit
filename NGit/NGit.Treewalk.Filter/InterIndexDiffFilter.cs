@@ -16,7 +16,7 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 
 /// <summary>
 /// A filter for extracting changes between two versions of the dircache. In
-/// addition to what <see cref="TreeFilter.ANY_DIFF"/>
+/// addition to what <see cref="TreeFilter.AnyDiff"/>
 /// would do, it also detects changes that will affect decorations and show up in
 /// an attempt to commit.
 /// </summary>
@@ -24,7 +24,7 @@ public sealed class InterIndexDiffFilter : TreeFilter {
 	private const int baseTree = 0;
 
 	/// <summary>Predefined InterIndexDiffFilter for finding changes between two dircaches</summary>
-	public static readonly TreeFilter INSTANCE = new InterIndexDiffFilter();
+	[Sharpen.JavaName("INSTANCE")] public static readonly TreeFilter Instance = new InterIndexDiffFilter();
 
 	public override bool Include(TreeWalk walker) {
 		int n = walker.TreeCount;

@@ -18,7 +18,7 @@ using UserAuthPublicKeyFactory = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKeyF
 /// <summary>A customized authentication factory for public key user authentication.</summary>
 public class JGitPublicKeyAuthFactory : UserAuthPublicKeyFactory {
 	/// <summary>The singleton <see cref="JGitPublicKeyAuthFactory"/>.</summary>
-	public static readonly JGitPublicKeyAuthFactory FACTORY = new JGitPublicKeyAuthFactory();
+	[Sharpen.JavaName("FACTORY")] public static readonly JGitPublicKeyAuthFactory Factory = new JGitPublicKeyAuthFactory();
 
 	private JGitPublicKeyAuthFactory() {
 	}

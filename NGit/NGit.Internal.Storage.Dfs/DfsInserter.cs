@@ -37,7 +37,7 @@ using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 /// <summary>Inserts objects into the DFS.</summary>
 public class DfsInserter : ObjectInserter {
 	/// <summary>Always produce version 2 indexes, to get CRC data.</summary>
-	private const int INDEX_VERSION = 2;
+	[Sharpen.JavaName("INDEX_VERSION")] private const int IndexVersion = 2;
 
 	internal readonly DfsObjDatabase db;
 
@@ -65,7 +65,7 @@ public class DfsInserter : ObjectInserter {
 	/// <param name="db">database the inserter writes to.</param>
 	protected internal DfsInserter(DfsObjDatabase db) {
 		this.db = db;
-		this.minBytesForObjectSizeIndex = db.Repository.GetConfig().GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_MIN_BYTES_OBJ_SIZE_INDEX, -1);
+		this.minBytesForObjectSizeIndex = db.Repository.GetConfig().GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyMinBytesObjSizeIndex, -1);
 	}
 
 	internal virtual void SetCompressionLevel(int compression) {
@@ -153,8 +153,8 @@ public class DfsInserter : ObjectInserter {
 			throw new System.IO.IOException();
 		}
 		byte[] packHash = packOut.WritePackFooter();
-		packDsc.AddFileExt(PackExt.PACK);
-		packDsc.SetFileSize(PackExt.PACK, packOut.Count);
+		packDsc.AddFileExt(PackExt.Pack);
+		packDsc.SetFileSize(PackExt.Pack, packOut.Count);
 		packOut.Close();
 		packOut = null;
 		SortObjectsById();
@@ -234,14 +234,14 @@ public class DfsInserter : ObjectInserter {
 		objectMap = new global::NGit.ObjectIdOwnerMap<PackedObjectInfo>();
 		cache = DfsBlockCache.GetInstance();
 		rollback = true;
-		packDsc = db.NewPack(DfsObjDatabase.PackSource.INSERT);
-		DfsOutputStream dfsOut = db.WriteFile(packDsc, PackExt.PACK);
-		packDsc.SetBlockSize(PackExt.PACK, dfsOut.BlockSize());
+		packDsc = db.NewPack(DfsObjDatabase.PackSource.Insert);
+		DfsOutputStream dfsOut = db.WriteFile(packDsc, PackExt.Pack);
+		packDsc.SetBlockSize(PackExt.Pack, dfsOut.BlockSize());
 		packOut = new DfsInserter.PackStream(this, dfsOut);
-		packKey = packDsc.GetStreamKey(PackExt.PACK);
+		packKey = packDsc.GetStreamKey(PackExt.Pack);
 		// Write the header as though it were a single object pack.
 		byte[] buf = packOut.hdrBuf;
-		JavaSystem.Arraycopy(Constants.PACK_SIGNATURE, 0, buf, 0, 4);
+		JavaSystem.Arraycopy(Constants.PackSignature, 0, buf, 0, 4);
 		NB.EncodeInt32(buf, 4, 2);
 		// Always use pack version 2.
 		NB.EncodeInt32(buf, 8, 1);
@@ -261,14 +261,14 @@ public class DfsInserter : ObjectInserter {
 	}
 
 	internal virtual PackIndex WritePackIndex(DfsPackDescription pack, byte[] packHash, List<PackedObjectInfo> list) {
-		pack.SetIndexVersion(INDEX_VERSION);
+		pack.SetIndexVersion(IndexVersion);
 		pack.SetObjectCount(list.Size());
 		// If there are less than 58,000 objects, the entire index fits in under
 		// 2 MiB. Callers will probably need the index immediately, so buffer
 		// the index in process and load from the buffer.
 		PackIndex packIndex = null;
 		using (TemporaryBuffer.Heap buf = MaybeGetTemporaryBuffer(list))
-		using (DfsOutputStream os = db.WriteFile(pack, PackExt.INDEX))
+		using (DfsOutputStream os = db.WriteFile(pack, PackExt.Index))
 		using (CountingOutputStream cnt = new CountingOutputStream(os))
 		{
 			if (buf != null) {
@@ -279,28 +279,28 @@ public class DfsInserter : ObjectInserter {
 			else {
 				Index(cnt, packHash, list);
 			}
-			pack.AddFileExt(PackExt.INDEX);
-			pack.SetBlockSize(PackExt.INDEX, os.BlockSize());
-			pack.SetFileSize(PackExt.INDEX, cnt.Count);
+			pack.AddFileExt(PackExt.Index);
+			pack.SetBlockSize(PackExt.Index, os.BlockSize());
+			pack.SetFileSize(PackExt.Index, cnt.Count);
 		}
 		return packIndex;
 	}
 
 	private static void Index(OutputStream @out, byte[] packHash, List<PackedObjectInfo> list) {
-		BasePackIndexWriter.CreateVersion(@out, INDEX_VERSION).Write(list, packHash);
+		BasePackIndexWriter.CreateVersion(@out, IndexVersion).Write(list, packHash);
 	}
 
 	internal virtual void WriteObjectSizeIndex(DfsPackDescription pack, List<PackedObjectInfo> packedObjs) {
 		if (minBytesForObjectSizeIndex < 0) {
 			return;
 		}
-		using (DfsOutputStream os = db.WriteFile(pack, PackExt.OBJECT_SIZE_INDEX))
+		using (DfsOutputStream os = db.WriteFile(pack, PackExt.ObjectSizeIndex))
 		using (CountingOutputStream cnt = new CountingOutputStream(os))
 		{
 			PackObjectSizeIndexWriter.CreateWriter(os, minBytesForObjectSizeIndex).Write(packedObjs);
-			pack.AddFileExt(PackExt.OBJECT_SIZE_INDEX);
-			pack.SetBlockSize(PackExt.OBJECT_SIZE_INDEX, os.BlockSize());
-			pack.SetFileSize(PackExt.OBJECT_SIZE_INDEX, cnt.Count);
+			pack.AddFileExt(PackExt.ObjectSizeIndex);
+			pack.SetBlockSize(PackExt.ObjectSizeIndex, os.BlockSize());
+			pack.SetFileSize(PackExt.ObjectSizeIndex, cnt.Count);
 		}
 	}
 
@@ -547,10 +547,10 @@ public class DfsInserter : ObjectInserter {
 			}
 			int c = buf[0] & 0xff;
 			int type = (c >> 4) & 7;
-			if (type == Constants.OBJ_OFS_DELTA || type == Constants.OBJ_REF_DELTA) {
+			if (type == Constants.ObjOfsDelta || type == Constants.ObjRefDelta) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().cannotReadBackDelta, Integer.ToString(type)));
 			}
-			if (typeHint != ObjectReader.OBJ_ANY && type != typeHint) {
+			if (typeHint != ObjectReader.ObjAny && type != typeHint) {
 				throw new IncorrectObjectTypeException(objectId.Copy(), typeHint);
 			}
 			long sz = c & 0x0f;
@@ -579,7 +579,7 @@ public class DfsInserter : ObjectInserter {
 				return outer_.packOut.Inflate(ctx, zpos, sz);
 			}
 			catch (DataFormatException dfe) {
-				throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(obj.Offset), outer_.packDsc.GetFileName(PackExt.PACK)), dfe);
+				throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().objectAtHasBadZlibStream, Long.ValueOf(obj.Offset), outer_.packDsc.GetFileName(PackExt.Pack)), dfe);
 			}
 		}
 

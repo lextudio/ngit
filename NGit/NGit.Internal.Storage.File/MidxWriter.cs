@@ -32,7 +32,7 @@ using RevCommit = NGit.Revwalk.RevCommit;
 /// <summary>Helper to write multipack indexes.</summary>
 public class MidxWriter {
 	/// <summary>Do not build a midx if there are less than this amount of packs to cover.</summary>
-	private const int MIN_PACKS_FOR_MIDX = 2;
+	[Sharpen.JavaName("MIN_PACKS_FOR_MIDX")] private const int MinPacksForMidx = 2;
 
 	/// <summary>Write a mdix over the packs</summary>
 	/// <param name="pm">a progress monitor</param>
@@ -43,7 +43,7 @@ public class MidxWriter {
 	/// <exception cref="System.IO.IOException">an error reading any of the input packs or indexes</exception>
 	public static void WriteMidx(ProgressMonitor pm, Repository repo, Collection<Pack> packs, File midxOut, PackConfig packConfig) {
 		List<Pack> packList = FlattenMidxPackList(packs).Stream().Sorted(Comparator.Comparing<Pack, string>(new FunctionLambda<Pack, string>((a0_) => a0_.PackName))).ToList();
-		if (packList.Size() < MIN_PACKS_FOR_MIDX) {
+		if (packList.Size() < MinPacksForMidx) {
 			return;
 		}
 		using (WindowCursor ctx = (WindowCursor)repo.NewObjectReader())
@@ -56,7 +56,7 @@ public class MidxWriter {
 				if (pack is PackMidx) {
 					throw new System.ArgumentException("Building midx from other midx not supported yet");
 				}
-				PackFile packFile = pack.PackFile.Create(PackExt.INDEX);
+				PackFile packFile = pack.PackFile.Create(PackExt.Index);
 				builder.AddPack(packFile.GetName(), pack.Index, new PackIndexMerger.ObjectTypeLookupLambda((offset) => pack.GetObjectType(ctx, offset)));
 				pm.Update(1);
 			}
@@ -66,24 +66,24 @@ public class MidxWriter {
 			if (midxOut.Exists()) {
 				MidxMetadataReader.MidxMetadata midxMetadata = MidxMetadataReader.Read(midxOut);
 				byte[] checksum = midxMetadata.Checksum();
-				string midxBitmapsPath = midxOut.GetAbsoluteFile() + "-" + ObjectId.FromRaw(checksum).Name() + "." + PackExt.BITMAP_INDEX.Extension;
+				string midxBitmapsPath = midxOut.GetAbsoluteFile() + "-" + ObjectId.FromRaw(checksum).Name() + "." + PackExt.BitmapIndex.Extension;
 				File previousBitmaps = new File(midxBitmapsPath);
 				if (previousBitmaps.Exists()) {
 					oldMidxBitmaps = previousBitmaps;
 				}
 			}
 			string midxFilename = midxOut.GetAbsolutePath();
-			File midxOutTmp = new File(midxFilename + PackExt.BITMAP_INDEX.TmpExtension);
+			File midxOutTmp = new File(midxFilename + PackExt.BitmapIndex.TmpExtension);
 			MultiPackIndexWriter writer = new MultiPackIndexWriter();
 			MultiPackIndexWriter.Result result;
 			using (FileOutputStream @out = new FileOutputStream(midxOutTmp.GetAbsolutePath()))
 			{
 				result = writer.Write(pm, @out, data);
 			}
-			File midxOutBitmaps = new File(midxOut.GetAbsoluteFile() + "-" + ObjectId.FromRaw(Base64.Decode(result.Checksum())).Name() + "." + PackExt.BITMAP_INDEX.Extension);
+			File midxOutBitmaps = new File(midxOut.GetAbsoluteFile() + "-" + ObjectId.FromRaw(Base64.Decode(result.Checksum())).Name() + "." + PackExt.BitmapIndex.Extension);
 			File midxOutBitmapsTmp = null;
 			if (packConfig != null) {
-				midxOutBitmapsTmp = new File(midxOut.GetAbsolutePath() + "-" + ObjectId.FromRaw(Base64.Decode(result.Checksum())).Name() + PackExt.BITMAP_INDEX.TmpExtension);
+				midxOutBitmapsTmp = new File(midxOut.GetAbsolutePath() + "-" + ObjectId.FromRaw(Base64.Decode(result.Checksum())).Name() + PackExt.BitmapIndex.TmpExtension);
 				CreateAndAttachBitmaps(pm, repo, midxOutBitmapsTmp, Base64.Decode(result.Checksum()), data, new PackConfig(repo));
 			}
 			FileUtils.Rename(midxOutTmp.GetAbsoluteFile(), midxOut.GetAbsoluteFile(), StandardCopyOption.ATOMIC_MOVE);
@@ -99,7 +99,7 @@ public class MidxWriter {
 	private static void CreateAndAttachBitmaps(ProgressMonitor pm, Repository repo, File midxBitmapsOut, byte[] checksum, PackIndexMerger data, PackConfig cfg) {
 		// TODO(ifrade): Verify we duplicate the behaviour about tags of regular
 		// bitmapping
-		List<ObjectId> allHeads = repo.RefDatabase.GetRefsByPrefix(Constants.R_HEADS).Stream().Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => a0_.ObjectId)).Filter(new PredicateLambda<ObjectId>((a0_) => Objects.NonNull(a0_))).ToList();
+		List<ObjectId> allHeads = repo.RefDatabase.GetRefsByPrefix(Constants.RHeads).Stream().Map<ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => a0_.ObjectId)).Filter(new PredicateLambda<ObjectId>((a0_) => Objects.NonNull(a0_))).ToList();
 		if (allHeads.IsEmpty()) {
 			return;
 		}
@@ -111,7 +111,7 @@ public class MidxWriter {
 		int commitCount = writeBitmaps.Commits.Cardinality();
 		PackBitmapCalculator calculator = new PackBitmapCalculator(cfg);
 		// This will do ctx.getBitmapIndex() to reuse/copy previous bitmaps
-		calculator.Calculate(repo.NewObjectReader(), NullProgressMonitor.INSTANCE, commitCount, inPack, new HashSet<ObjectId>(), writeBitmaps);
+		calculator.Calculate(repo.NewObjectReader(), NullProgressMonitor.Instance, commitCount, inPack, new HashSet<ObjectId>(), writeBitmaps);
 		using (FileOutputStream @out = new FileOutputStream(midxBitmapsOut.GetAbsolutePath()))
 		{
 			PackBitmapIndexWriter pbiWriter = new PackBitmapIndexWriterV1(@out);

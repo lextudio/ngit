@@ -38,11 +38,11 @@ using TransportException = NGit.Errors.TransportException;
 /// </summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-fetch.html"/>
 public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
-	private string remote = Constants.DEFAULT_REMOTE_NAME;
+	private string remote = Constants.DefaultRemoteName;
 
 	private List<RefSpec> refSpecs;
 
-	private global::NGit.ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private global::NGit.ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	private bool checkFetchedObjects;
 
@@ -50,7 +50,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 
 	private bool dryRun;
 
-	private bool thin = Transport.DEFAULT_FETCH_THIN;
+	private bool thin = Transport.DefaultFetchThin;
 
 	private TagOpt tagOption;
 
@@ -95,17 +95,17 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 			return submoduleRecurseMode;
 		}
 		// Fall back to submodule.name.fetchRecurseSubmodules, if set
-		SubmoduleConfig.FetchRecurseSubmodulesMode mode = repo.GetConfig().GetEnum<SubmoduleConfig.FetchRecurseSubmodulesMode>(SubmoduleConfig.FetchRecurseSubmodulesMode.Values(), ConfigConstants.CONFIG_SUBMODULE_SECTION, path, ConfigConstants.CONFIG_KEY_FETCH_RECURSE_SUBMODULES);
+		SubmoduleConfig.FetchRecurseSubmodulesMode mode = repo.GetConfig().GetEnum<SubmoduleConfig.FetchRecurseSubmodulesMode>(SubmoduleConfig.FetchRecurseSubmodulesMode.Values(), ConfigConstants.ConfigSubmoduleSection, path, ConfigConstants.ConfigKeyFetchRecurseSubmodules);
 		if (mode != null) {
 			return mode;
 		}
 		// Fall back to fetch.recurseSubmodules, if set
-		mode = repo.GetConfig().GetEnum<SubmoduleConfig.FetchRecurseSubmodulesMode>(SubmoduleConfig.FetchRecurseSubmodulesMode.Values(), ConfigConstants.CONFIG_FETCH_SECTION, null, ConfigConstants.CONFIG_KEY_RECURSE_SUBMODULES);
+		mode = repo.GetConfig().GetEnum<SubmoduleConfig.FetchRecurseSubmodulesMode>(SubmoduleConfig.FetchRecurseSubmodulesMode.Values(), ConfigConstants.ConfigFetchSection, null, ConfigConstants.ConfigKeyRecurseSubmodules);
 		if (mode != null) {
 			return mode;
 		}
 		// Default to on-demand mode
-		return SubmoduleConfig.FetchRecurseSubmodulesMode.ON_DEMAND;
+		return SubmoduleConfig.FetchRecurseSubmodulesMode.OnDemand;
 	}
 
 	private void FetchSubmodules(FetchResult results) {
@@ -114,11 +114,11 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 			using (RevWalk revWalk = new RevWalk(repo))
 			{
 				// Walk over submodules in the parent repository's FETCH_HEAD.
-				ObjectId fetchHead = repo.Resolve(Constants.FETCH_HEAD);
+				ObjectId fetchHead = repo.Resolve(Constants.FetchHead);
 				if (fetchHead == null) {
 					return;
 				}
-				if (revWalk.ParseAny(fetchHead).Type == Constants.OBJ_BLOB) {
+				if (revWalk.ParseAny(fetchHead).Type == Constants.ObjBlob) {
 					return;
 				}
 				walk.SetTree(revWalk.ParseTree(fetchHead));
@@ -136,7 +136,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 						// mode is "on demand", we only fetch if the submodule's
 						// revision was updated to an object that is not currently
 						// present in the submodule.
-						if ((recurseMode == SubmoduleConfig.FetchRecurseSubmodulesMode.ON_DEMAND && !submoduleRepo.ObjectDatabase.Has(walk.ObjectId)) || recurseMode == SubmoduleConfig.FetchRecurseSubmodulesMode.YES) {
+						if ((recurseMode == SubmoduleConfig.FetchRecurseSubmodulesMode.OnDemand && !submoduleRepo.ObjectDatabase.Has(walk.ObjectId)) || recurseMode == SubmoduleConfig.FetchRecurseSubmodulesMode.Yes) {
 							FetchCommand f = (new FetchCommand(submoduleRepo)).SetProgressMonitor(monitor).SetTagOpt(tagOption).SetCheckFetchedObjects(checkFetchedObjects).SetRemoveDeletedRefs(IsRemoveDeletedRefs()).SetThin(thin).SetRefSpecs(ApplyOptions(refSpecs)).SetDryRun(dryRun).SetRecurseSubmodules(recurseMode);
 							Configure<FetchCommand, FetchResult>(f);
 							if (callback != null) {
@@ -181,7 +181,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 					if (depth != null) {
 						throw new System.InvalidOperationException(JGitText.Get().depthWithUnshallow);
 					}
-					transport.SetDepth(Constants.INFINITE_DEPTH);
+					transport.SetDepth(Constants.InfiniteDepth);
 				}
 				if (deepenSince != null) {
 					transport.DeepenSince = deepenSince;
@@ -243,7 +243,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	/// set, the default value of <c>Constants.DEFAULT_REMOTE_NAME</c> will
 	/// be used.
 	/// </summary>
-	/// <seealso cref="Constants.DEFAULT_REMOTE_NAME"/>
+	/// <seealso cref="Constants.DefaultRemoteName"/>
 	/// <param name="remote">name of a remote</param>
 	/// <returns><c>this</c></returns>
 	public virtual FetchCommand SetRemote(string remote) {
@@ -282,8 +282,8 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 		// fall back to configuration
 		bool result = false;
 		StoredConfig config = repo.GetConfig();
-		result = config.GetBoolean(ConfigConstants.CONFIG_FETCH_SECTION, null, ConfigConstants.CONFIG_KEY_PRUNE, result);
-		result = config.GetBoolean(ConfigConstants.CONFIG_REMOTE_SECTION, remote, ConfigConstants.CONFIG_KEY_PRUNE, result);
+		result = config.GetBoolean(ConfigConstants.ConfigFetchSection, null, ConfigConstants.ConfigKeyPrune, result);
+		result = config.GetBoolean(ConfigConstants.ConfigRemoteSection, remote, ConfigConstants.ConfigKeyPrune, result);
 		return result;
 	}
 
@@ -313,7 +313,7 @@ public class FetchCommand : TransportCommand<FetchCommand, FetchResult> {
 	public virtual FetchCommand SetProgressMonitor(global::NGit.ProgressMonitor monitor) {
 		CheckCallable();
 		if (monitor == null) {
-			monitor = NullProgressMonitor.INSTANCE;
+			monitor = NullProgressMonitor.Instance;
 		}
 		this.monitor = monitor;
 		return this;

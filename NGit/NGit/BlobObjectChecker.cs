@@ -32,7 +32,7 @@ public interface BlobObjectChecker {
 	}
 
 	/// <summary>No-op implementation of <see cref="BlobObjectChecker"/>.</summary>
-	public static readonly BlobObjectChecker NULL_CHECKER = new BlobObjectChecker_1();
+	[Sharpen.JavaName("NULL_CHECKER")] public static readonly BlobObjectChecker NullChecker = new BlobObjectChecker_1();
 
 	/// <summary>Check a new fragment of the blob.</summary>
 	/// <param name="in">input array of bytes.</param>

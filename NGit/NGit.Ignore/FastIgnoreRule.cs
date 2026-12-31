@@ -21,10 +21,10 @@ using Strings = NGit.Ignore.Internal.Strings;
 /// </summary>
 /// <remarks>This class is immutable and thread safe.</remarks>
 public class FastIgnoreRule {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FastIgnoreRule));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(FastIgnoreRule));
 
 	/// <summary>Character used as default path separator for ignore entries</summary>
-	public const char PATH_SEPARATOR = '/';
+	[Sharpen.JavaName("PATH_SEPARATOR")] public const char PathSeparator = '/';
 
 	private IMatcher matcher;
 
@@ -42,12 +42,12 @@ public class FastIgnoreRule {
 			Parse(pattern);
 		}
 		catch (InvalidPatternException e) {
-			LOG.Error(MessageFormat.Format(JGitText.Get().badIgnorePattern, e.Pattern), e);
+			Log.Error(MessageFormat.Format(JGitText.Get().badIgnorePattern, e.Pattern), e);
 		}
 	}
 
 	internal FastIgnoreRule() {
-		matcher = IMatcher.NO_MATCH;
+		matcher = IMatcher.NoMatch;
 	}
 
 	internal virtual void Parse(string pattern) {
@@ -58,7 +58,7 @@ public class FastIgnoreRule {
 		if (pattern.IsEmpty() || pattern[0] == '#') {
 			dirOnly = false;
 			inverse = false;
-			this.matcher = IMatcher.NO_MATCH;
+			this.matcher = IMatcher.NoMatch;
 			return;
 		}
 		inverse = pattern[0] == '!';
@@ -66,20 +66,20 @@ public class FastIgnoreRule {
 			pattern = pattern.Substring(1);
 			if (pattern.IsEmpty() || (pattern.Length == 1 && pattern[0] == '\\')) {
 				dirOnly = false;
-				this.matcher = IMatcher.NO_MATCH;
+				this.matcher = IMatcher.NoMatch;
 				return;
 			}
 		}
 		dirOnly = Strings.IsDirectoryPattern(pattern);
 		if (dirOnly) {
 			pattern = pattern.StripTrailing();
-			pattern = Strings.StripTrailing(pattern, PATH_SEPARATOR);
+			pattern = Strings.StripTrailing(pattern, PathSeparator);
 			if (pattern.IsEmpty() || (pattern.Length == 1 && pattern[0] == '\\')) {
-				this.matcher = IMatcher.NO_MATCH;
+				this.matcher = IMatcher.NoMatch;
 				return;
 			}
 		}
-		this.matcher = PathMatcher.CreatePathMatcher(pattern, Character.ValueOf(PATH_SEPARATOR), dirOnly);
+		this.matcher = PathMatcher.CreatePathMatcher(pattern, Character.ValueOf(PathSeparator), dirOnly);
 	}
 
 	/// <summary>
@@ -158,7 +158,7 @@ public class FastIgnoreRule {
 	/// <c>true</c> if the rule never matches (comment line or broken
 	///         pattern)
 	/// </value>
-	public virtual bool IsEmpty => matcher == IMatcher.NO_MATCH;
+	public virtual bool IsEmpty => matcher == IMatcher.NoMatch;
 
 	public override string ToString() {
 		StringBuilder sb = new StringBuilder();
@@ -167,7 +167,7 @@ public class FastIgnoreRule {
 		}
 		sb.Append(matcher);
 		if (dirOnly) {
-			sb.Append(PATH_SEPARATOR);
+			sb.Append(PathSeparator);
 		}
 		return sb.ToString();
 	}

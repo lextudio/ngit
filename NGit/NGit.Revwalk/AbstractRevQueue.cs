@@ -12,7 +12,7 @@ namespace NGit.Revwalk;
 using Sharpen;
 
 public abstract class AbstractRevQueue : Generator {
-	internal static readonly AbstractRevQueue EMPTY_QUEUE = new AbstractRevQueue.AlwaysEmptyQueue();
+	[Sharpen.JavaName("EMPTY_QUEUE")] internal static readonly AbstractRevQueue EmptyQueue = new AbstractRevQueue.AlwaysEmptyQueue();
 
 	/// <summary>Current output flags set for this generator instance.</summary>
 	internal int outputType;

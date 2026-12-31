@@ -30,8 +30,8 @@ public abstract class OrTreeFilter : TreeFilter {
 	/// <param name="b">second filter to test.</param>
 	/// <returns>a filter that must match at least one input filter.</returns>
 	public static TreeFilter Create(TreeFilter a, TreeFilter b) {
-		if (a == TreeFilter.ALL || b == TreeFilter.ALL) {
-			return TreeFilter.ALL;
+		if (a == TreeFilter.All || b == TreeFilter.All) {
+			return TreeFilter.All;
 		}
 		return new OrTreeFilter.Binary(a, b);
 	}

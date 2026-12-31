@@ -41,7 +41,7 @@ public interface DepthWalk {
 	 */
 	/// <summary>Get flag marking commits that should become unshallow.</summary>
 	/// <value>flag marking commits that should become unshallow.</value>
-	/// <remarks>Deprecated. use <see cref="RevFlag.UNSHALLOW"/> instead</remarks>
+	/// <remarks>Deprecated. use <see cref="RevFlag.Unshallow"/> instead</remarks>
 	RevFlag UnshallowFlag { get; }
 
 	/// <summary>Get flag marking commits that are interesting again.</summary>
@@ -166,8 +166,8 @@ public interface DepthWalk {
 			this.deepenNots = Objects.RequireNonNull<List<ObjectId>>(deepenNots);
 		}
 
-		/// <remarks>Deprecated. use <see cref="RevFlag.UNSHALLOW"/> instead</remarks>
-		public virtual RevFlag UnshallowFlag => RevFlag.UNSHALLOW;
+		/// <remarks>Deprecated. use <see cref="RevFlag.Unshallow"/> instead</remarks>
+		public virtual RevFlag UnshallowFlag => RevFlag.Unshallow;
 
 		public virtual RevFlag ReinterestingFlag => REINTERESTING;
 
@@ -249,7 +249,7 @@ public interface DepthWalk {
 		/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 		public virtual void MarkUnshallow(RevObject c) {
 			if (c is RevCommit) {
-				c.Add(RevFlag.UNSHALLOW);
+				c.Add(RevFlag.Unshallow);
 			}
 			base.MarkStart(c);
 		}
@@ -264,8 +264,8 @@ public interface DepthWalk {
 
 		public virtual List<ObjectId> DeepenNots => deepenNots;
 
-		/// <remarks>Deprecated. use <see cref="RevFlag.UNSHALLOW"/> instead</remarks>
-		public virtual RevFlag UnshallowFlag => RevFlag.UNSHALLOW;
+		/// <remarks>Deprecated. use <see cref="RevFlag.Unshallow"/> instead</remarks>
+		public virtual RevFlag UnshallowFlag => RevFlag.Unshallow;
 
 		public virtual RevFlag ReinterestingFlag => REINTERESTING;
 

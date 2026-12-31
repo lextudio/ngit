@@ -28,7 +28,7 @@ public class RevFlag {
 	/// </para><para>
 	/// This is a static flag. Its RevWalk is not available.</para>
 	/// </remarks>
-	public static readonly RevFlag UNINTERESTING = new RevFlag.StaticRevFlag("UNINTERESTING", RevWalk.UNINTERESTING);
+	[Sharpen.JavaName("UNINTERESTING")] public static readonly RevFlag Uninteresting = new RevFlag.StaticRevFlag("UNINTERESTING", RevWalk.Uninteresting);
 
 	//$NON-NLS-1$
 	/// <summary>Set on RevCommit instances added to <c>RevWalk.pending</c> queue.</summary>
@@ -39,7 +39,7 @@ public class RevFlag {
 	/// </para><para>
 	/// This is a static flag. Its RevWalk is not available.</para>
 	/// </remarks>
-	public static readonly RevFlag SEEN = new RevFlag.StaticRevFlag("SEEN", RevWalk.SEEN);
+	[Sharpen.JavaName("SEEN")] public static readonly RevFlag Seen = new RevFlag.StaticRevFlag("SEEN", RevWalk.Seen);
 
 	//$NON-NLS-1$
 	/// <summary>Set on RevObject instances when generating a navigation for unshallow request.</summary>
@@ -49,7 +49,7 @@ public class RevFlag {
 	/// returned to the caller as UNINTERESTING so that their blobs/trees
 	/// can be marked appropriately in the pack writer.
 	/// </remarks>
-	public static readonly RevFlag UNSHALLOW = new RevFlag.StaticRevFlag("UNSHALLOW", RevWalk.UNSHALLOW);
+	[Sharpen.JavaName("UNSHALLOW")] public static readonly RevFlag Unshallow = new RevFlag.StaticRevFlag("UNSHALLOW", RevWalk.Unshallow);
 
 	//$NON-NLS-1$
 	internal readonly RevWalk walker;

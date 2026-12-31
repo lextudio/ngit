@@ -55,7 +55,7 @@ public sealed class SignatureUtils {
 			msg = JGitText.Get().verifySignatureBad;
 		}
 		result.Append(MessageFormat.Format(msg, verification.KeyUser()));
-		if (!SignatureVerifier.TrustLevel.UNKNOWN.Equals(verification.TrustLevel())) {
+		if (!SignatureVerifier.TrustLevel.Unknown.Equals(verification.TrustLevel())) {
 			result.Append(' ' + MessageFormat.Format(JGitText.Get().verifySignatureTrust, verification.TrustLevel().Name().ToLowerCase(Locale.ROOT)));
 		}
 		result.Append('\n');

@@ -37,7 +37,7 @@ public sealed class AbbreviatedLongObjectId {
 	/// <returns>true if the string can converted into an AbbreviatedObjectId.</returns>
 	/// <remarks>If true the string can be parsed with <see cref="AbbreviatedLongObjectId.FromString"/>.</remarks>
 	public static bool IsId(string id) {
-		if (id.Length < 2 || Constants.LONG_OBJECT_ID_STRING_LENGTH < id.Length) {
+		if (id.Length < 2 || Constants.LongObjectIdStringLength < id.Length) {
 			return false;
 		}
 		try {
@@ -60,8 +60,8 @@ public sealed class AbbreviatedLongObjectId {
 	/// </param>
 	/// <returns>the converted object id.</returns>
 	public static AbbreviatedLongObjectId FromString(byte[] buf, int offset, int end) {
-		if (end - offset > Constants.LONG_OBJECT_ID_STRING_LENGTH) {
-			throw new System.ArgumentException(MessageFormat.Format(LfsText.Get().invalidLongIdLength, Integer.ValueOf(end - offset), Integer.ValueOf(Constants.LONG_OBJECT_ID_STRING_LENGTH)));
+		if (end - offset > Constants.LongObjectIdStringLength) {
+			throw new System.ArgumentException(MessageFormat.Format(LfsText.Get().invalidLongIdLength, Integer.ValueOf(end - offset), Integer.ValueOf(Constants.LongObjectIdStringLength)));
 		}
 		return FromHexString(buf, offset, end);
 	}
@@ -77,14 +77,14 @@ public sealed class AbbreviatedLongObjectId {
 	/// (see <see cref="AbbreviatedLongObjectId.IsComplete"/>).
 	/// </remarks>
 	public static AbbreviatedLongObjectId FromLongObjectId(AnyLongObjectId id) {
-		return new AbbreviatedLongObjectId(Constants.LONG_OBJECT_ID_STRING_LENGTH, id.w1, id.w2, id.w3, id.w4);
+		return new AbbreviatedLongObjectId(Constants.LongObjectIdStringLength, id.w1, id.w2, id.w3, id.w4);
 	}
 
 	/// <summary>Convert an AbbreviatedLongObjectId from hex characters.</summary>
 	/// <param name="str">the string to read from. Must be &lt;= 64 characters.</param>
 	/// <returns>the converted object id.</returns>
 	public static AbbreviatedLongObjectId FromString(string str) {
-		if (str.Length > Constants.LONG_OBJECT_ID_STRING_LENGTH) {
+		if (str.Length > Constants.LongObjectIdStringLength) {
 			throw new System.ArgumentException(MessageFormat.Format(LfsText.Get().invalidLongId, str));
 		}
 		byte[] b = global::NGit.Constants.EncodeASCII(str);
@@ -163,7 +163,7 @@ public sealed class AbbreviatedLongObjectId {
 
 	/// <summary>Check if this id is complete</summary>
 	/// <value>true if this ObjectId is actually a complete id.</value>
-	public bool IsComplete => Length() == Constants.LONG_OBJECT_ID_STRING_LENGTH;
+	public bool IsComplete => Length() == Constants.LongObjectIdStringLength;
 
 	/// <summary>Convert to LongObjectId</summary>
 	/// <returns>a complete ObjectId; null if <see cref="AbbreviatedLongObjectId.IsComplete"/> is false.</returns>
@@ -280,7 +280,7 @@ public sealed class AbbreviatedLongObjectId {
 	/// <summary>name.</summary>
 	/// <returns>string form of the abbreviation, in lower case hexadecimal.</returns>
 	public string Name() {
-		char[] b = new char[Constants.LONG_OBJECT_ID_STRING_LENGTH];
+		char[] b = new char[Constants.LongObjectIdStringLength];
 		AnyLongObjectId.FormatHexChar(b, 0, w1);
 		if (nibbles <= 16) {
 			return Strings.New(b, 0, nibbles);

@@ -151,7 +151,7 @@ public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, global:
 		CloneCommand clone = Git.CloneRepository();
 		Configure<CloneCommand, Git>(clone);
 		clone.SetDirectory(moduleDirectory);
-		clone.SetGitDir(new File(new File(repo.CommonDirectory, Constants.MODULES), path));
+		clone.SetGitDir(new File(new File(repo.CommonDirectory, Constants.Modules), path));
 		clone.SetRelativePaths(true);
 		clone.SetURI(resolvedUri);
 		if (monitor != null) {
@@ -165,7 +165,7 @@ public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, global:
 		}
 		// Save submodule URL to parent repository's config
 		StoredConfig config = repo.GetConfig();
-		config.SetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, name, ConfigConstants.CONFIG_KEY_URL, resolvedUri);
+		config.SetString(ConfigConstants.ConfigSubmoduleSection, name, ConfigConstants.ConfigKeyUrl, resolvedUri);
 		try {
 			config.Save();
 		}
@@ -173,11 +173,11 @@ public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, global:
 			throw new JGitInternalException(e.Message, e);
 		}
 		// Save path and URL to parent repository's .gitmodules file
-		FileBasedConfig modulesConfig = new FileBasedConfig(new File(repo.WorkTree, Constants.DOT_GIT_MODULES), repo.FS);
+		FileBasedConfig modulesConfig = new FileBasedConfig(new File(repo.WorkTree, Constants.DotGitModules), repo.FS);
 		try {
 			modulesConfig.Load();
-			modulesConfig.SetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, name, ConfigConstants.CONFIG_KEY_PATH, path);
-			modulesConfig.SetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, name, ConfigConstants.CONFIG_KEY_URL, uri);
+			modulesConfig.SetString(ConfigConstants.ConfigSubmoduleSection, name, ConfigConstants.ConfigKeyPath, path);
+			modulesConfig.SetString(ConfigConstants.ConfigSubmoduleSection, name, ConfigConstants.ConfigKeyUrl, uri);
 			modulesConfig.Save();
 		}
 		catch (System.IO.IOException e) {
@@ -188,7 +188,7 @@ public class SubmoduleAddCommand : TransportCommand<SubmoduleAddCommand, global:
 		}
 		AddCommand add = new AddCommand(repo);
 		// Add .gitmodules file to parent repository's index
-		add.AddFilepattern(Constants.DOT_GIT_MODULES);
+		add.AddFilepattern(Constants.DotGitModules);
 		// Add submodule directory to parent repository's index
 		add.AddFilepattern(path);
 		try {

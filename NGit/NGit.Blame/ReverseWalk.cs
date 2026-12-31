@@ -35,9 +35,9 @@ internal sealed class ReverseWalk : RevWalk {
 	}
 
 	internal sealed class ReverseCommit : RevCommit {
-		internal static readonly ReverseWalk.ReverseCommit[] NO_CHILDREN = new ReverseWalk.ReverseCommit[] {  };
+		[Sharpen.JavaName("NO_CHILDREN")] internal static readonly ReverseWalk.ReverseCommit[] NoChildren = new ReverseWalk.ReverseCommit[] {  };
 
-		internal ReverseWalk.ReverseCommit[] children = NO_CHILDREN;
+		internal ReverseWalk.ReverseCommit[] children = NoChildren;
 
 		internal ReverseCommit(AnyObjectId id, int graphPosition) : base(id, graphPosition) {
 		}

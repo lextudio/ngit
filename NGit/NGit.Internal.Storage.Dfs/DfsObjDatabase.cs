@@ -39,16 +39,16 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		}
 	}
 
-	private static readonly DfsObjDatabase.PackList NO_PACKS = new PackList_1(new DfsPackFile[0], new DfsReftable[0]);
+	[Sharpen.JavaName("NO_PACKS")] private static readonly DfsObjDatabase.PackList NoPacks = new PackList_1(new DfsPackFile[0], new DfsReftable[0]);
 
 	/// <summary>Sources for a pack file.</summary>
 	/// <remarks>
 	/// Note: When sorting packs by source, do not use the default
-	/// comparator based on <c>Enum.compareTo</c>. Prefer <see cref="DfsObjDatabase.PackSource.DEFAULT_COMPARATOR"/> or your own <see cref="DfsObjDatabase.PackSource.ComparatorBuilder"/>.
+	/// comparator based on <c>Enum.compareTo</c>. Prefer <see cref="DfsObjDatabase.PackSource.DefaultComparator"/> or your own <see cref="DfsObjDatabase.PackSource.ComparatorBuilder"/>.
 	/// </remarks>
 	public class PackSource : Sharpen.Enum {
 		/// <summary>The pack is created by ObjectInserter due to local activity.</summary>
-		public static readonly PackSource INSERT = (PackSource)new PackSource().Init("INSERT", 0);
+		[Sharpen.JavaName("INSERT")] public static readonly PackSource Insert = (PackSource)new PackSource().Init("INSERT", 0);
 
 		/// <summary>The pack is created by PackParser due to a network event.</summary>
 		/// <remarks>
@@ -58,7 +58,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		/// storage layout preferred by this version. Received packs are likely
 		/// to be either compacted or garbage collected in the future.
 		/// </remarks>
-		public static readonly PackSource RECEIVE = (PackSource)new PackSource().Init("RECEIVE", 1);
+		[Sharpen.JavaName("RECEIVE")] public static readonly PackSource Receive = (PackSource)new PackSource().Init("RECEIVE", 1);
 
 		/// <summary>The pack was created by compacting multiple packs together.</summary>
 		/// <seealso cref="DfsPackCompactor"/>
@@ -67,13 +67,13 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		/// efficient as a fully garbage collected repository, but may save disk
 		/// space by reducing redundant copies of base objects.
 		/// </remarks>
-		public static readonly PackSource COMPACT = (PackSource)new PackSource().Init("COMPACT", 2);
+		[Sharpen.JavaName("COMPACT")] public static readonly PackSource Compact = (PackSource)new PackSource().Init("COMPACT", 2);
 
 		/// <summary>
 		/// Pack was created by Git incremental garbage collection from
 		/// heads/tags.
 		/// </summary>
-		public static readonly PackSource GC_PART = (PackSource)new PackSource().Init("GC_PART", 3);
+		[Sharpen.JavaName("GC_PART")] public static readonly PackSource GcPart = (PackSource)new PackSource().Init("GC_PART", 3);
 
 		/// <summary>Pack was created by Git garbage collection by this implementation.</summary>
 		/// <seealso cref="DfsGarbageCollector"/>
@@ -82,13 +82,13 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		/// builds a pack file by traversing the object graph and copying all
 		/// reachable objects into a new pack stream.
 		/// </remarks>
-		public static readonly PackSource GC = (PackSource)new PackSource().Init("GC", 4);
+		[Sharpen.JavaName("GC")] public static readonly PackSource Gc = (PackSource)new PackSource().Init("GC", 4);
 
 		/// <summary>Created from non-heads by incremental garbage collection.</summary>
-		public static readonly PackSource GC_REST_PART = (PackSource)new PackSource().Init("GC_REST_PART", 5);
+		[Sharpen.JavaName("GC_REST_PART")] public static readonly PackSource GcRestPart = (PackSource)new PackSource().Init("GC_REST_PART", 5);
 
 		/// <summary>Created from non-heads by <see cref="DfsGarbageCollector"/>.</summary>
-		public static readonly PackSource GC_REST = (PackSource)new PackSource().Init("GC_REST", 6);
+		[Sharpen.JavaName("GC_REST")] public static readonly PackSource GcRest = (PackSource)new PackSource().Init("GC_REST", 6);
 
 		/// <summary>Pack was created by Git garbage collection.</summary>
 		/// <remarks>
@@ -96,9 +96,9 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		/// last GC pass. It is retained in a new pack until it is safe to prune
 		/// these objects from the repository.
 		/// </remarks>
-		public static readonly PackSource UNREACHABLE_GARBAGE = (PackSource)new PackSource().Init("UNREACHABLE_GARBAGE", 7);
+		[Sharpen.JavaName("UNREACHABLE_GARBAGE")] public static readonly PackSource UnreachableGarbage = (PackSource)new PackSource().Init("UNREACHABLE_GARBAGE", 7);
 
-		private static readonly PackSource[] values_ = { INSERT, RECEIVE, COMPACT, GC_PART, GC, GC_REST_PART, GC_REST, UNREACHABLE_GARBAGE };
+		private static readonly PackSource[] values_ = { Insert, Receive, Compact, GcPart, Gc, GcRestPart, GcRest, UnreachableGarbage };
 
 		public static PackSource[] Values() {
 			return (PackSource[])values_.Clone();
@@ -113,7 +113,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		/// Sorts generally newer, smaller types such as <c>INSERT</c> and <c>RECEIVE</c> earlier; older, larger types such as <c>GC</c> later; and
 		/// <c>UNREACHABLE_GARBAGE</c> at the end.
 		/// </remarks>
-		public static readonly Comparator<DfsObjDatabase.PackSource> DEFAULT_COMPARATOR = (new DfsObjDatabase.PackSource.ComparatorBuilder()).Add(INSERT, RECEIVE).Add(COMPACT).Add(GC_PART).Add(GC).Add(GC_REST_PART).Add(GC_REST).Add(UNREACHABLE_GARBAGE).Build();
+		[Sharpen.JavaName("DEFAULT_COMPARATOR")] public static readonly Comparator<DfsObjDatabase.PackSource> DefaultComparator = (new DfsObjDatabase.PackSource.ComparatorBuilder()).Add(Insert, Receive).Add(Compact).Add(GcPart).Add(Gc).Add(GcRestPart).Add(GcRest).Add(UnreachableGarbage).Build();
 
 		/// <summary>
 		/// Builder for describing <see cref="DfsObjDatabase.PackSource"/> ordering where some values are
@@ -186,10 +186,10 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	/// <param name="options">how readers should access the object database.</param>
 	protected internal DfsObjDatabase(DfsRepository repository, DfsReaderOptions options) {
 		this.repository = repository;
-		this.packList = new AtomicReference<DfsObjDatabase.PackList>(NO_PACKS);
+		this.packList = new AtomicReference<DfsObjDatabase.PackList>(NoPacks);
 		this.readerOptions = options;
 		this.packComparator = DfsPackDescription.ObjectLookupComparator();
-		this.useMultipackIndex = repository.GetConfig().GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_MULTIPACKINDEX, false);
+		this.useMultipackIndex = repository.GetConfig().GetBoolean(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyMultipackindex, false);
 	}
 
 	/// <summary>Get configured reader options, such as read-ahead.</summary>
@@ -256,7 +256,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">the pack list cannot be initialized.</exception>
 	public virtual DfsObjDatabase.PackList GetPackList() {
-		return ScanPacks(NO_PACKS);
+		return ScanPacks(NoPacks);
 	}
 
 	/// <summary>Get repository owning this object database.</summary>
@@ -450,7 +450,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		DfsObjDatabase.PackList n;
 		do {
 			o = packList.Get();
-			if (o == NO_PACKS) {
+			if (o == NoPacks) {
 				// The repository may not have needed any existing objects to
 				// complete the current task of creating a pack (e.g. push of a
 				// pack with no external deltas). Because we don't scan for
@@ -478,7 +478,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		DfsObjDatabase.PackList n;
 		do {
 			o = packList.Get();
-			if (o == NO_PACKS) {
+			if (o == NoPacks) {
 				o = ScanPacks(o);
 				foreach (DfsReftable t in o.reftables) {
 					if (t.PackDescription.Equals(add)) {
@@ -535,7 +535,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	/// </param>
 	/// <returns>a packlist with the new/reused DfsPackFile instances</returns>
 	public virtual DfsObjDatabase.PackList DescTreeToPackList(List<DfsPackDescription> descTree) {
-		return DescTreeToPackList(descTree, NO_PACKS);
+		return DescTreeToPackList(descTree, NoPacks);
 	}
 
 	private DfsObjDatabase.PackList DescTreeToPackList(List<DfsPackDescription> descTree, DfsObjDatabase.PackList old) {
@@ -550,15 +550,15 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 			if (oldPack != null) {
 				newPacks.Add(oldPack);
 			}
-			else if (dsc.HasFileExt(PackExt.PACK)) {
+			else if (dsc.HasFileExt(PackExt.Pack)) {
 				newPacks.Add(CreateDfsPackFile(cache, dsc));
 				foundNew = true;
 			}
-			else if (dsc.HasFileExt(PackExt.MULTI_PACK_INDEX)) {
+			else if (dsc.HasFileExt(PackExt.MultiPackIndex)) {
 				newPacks.Add(CreateDfsPackFileMidx(cache, dsc, packsWithReftables));
 				foundNew = true;
 			}
-			if (dsc.HasFileExt(PackExt.REFTABLE)) {
+			if (dsc.HasFileExt(PackExt.Reftable)) {
 				packsWithReftables.Add(dsc);
 			}
 		}
@@ -568,13 +568,13 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 			if (oldReftable != null) {
 				newReftables.Add(oldReftable);
 			}
-			else if (dsc.HasFileExt(PackExt.REFTABLE)) {
+			else if (dsc.HasFileExt(PackExt.Reftable)) {
 				newReftables.Add(new DfsReftable(cache, dsc));
 				foundNew = true;
 			}
 		}
 		if (newPacks.IsEmpty() && newReftables.IsEmpty()) {
-			return new DfsObjDatabase.PackList(NO_PACKS.packs, NO_PACKS.reftables);
+			return new DfsObjDatabase.PackList(NoPacks.packs, NoPacks.reftables);
 		}
 		if (!foundNew) {
 			return old;
@@ -610,7 +610,7 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 		// at the same time. In that case, we will have it under two
 		// different DfsPackFile instances.
 		List<DfsPackFile> coveredPacks = dsc.CoveredPacks.Stream().Map<DfsPackFile>(new FunctionLambda<DfsPackDescription, DfsPackFile>((desc) => CreateDfsPackFile(cache, desc))).Collect<List<DfsPackFile>, object>(Collectors.ToUnmodifiableList<DfsPackFile>());
-		dsc.CoveredPacks.Stream().Filter(new PredicateLambda<DfsPackDescription>((d) => d.HasFileExt(PackExt.REFTABLE))).ForEach(new ConsumerLambda<DfsPackDescription>((arg0) => containsReftables.Add(arg0)));
+		dsc.CoveredPacks.Stream().Filter(new PredicateLambda<DfsPackDescription>((d) => d.HasFileExt(PackExt.Reftable))).ForEach(new ConsumerLambda<DfsPackDescription>((arg0) => containsReftables.Add(arg0)));
 		return DfsPackFileMidx.Create(cache, dsc, coveredPacks, @base);
 	}
 
@@ -642,11 +642,11 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 
 	/// <summary>Clears the cached list of packs, forcing them to be scanned again.</summary>
 	protected internal virtual void ClearCache() {
-		packList.Set(NO_PACKS);
+		packList.Set(NoPacks);
 	}
 
 	public override void Close() {
-		packList.Set(NO_PACKS);
+		packList.Set(NoPacks);
 	}
 
 	/// <summary>Snapshot of packs scanned in a single pass.</summary>
@@ -693,14 +693,14 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	/// </exception>
 	public virtual PackBitmapIndexWriter GetPackBitmapIndexWriter(DfsPackDescription pack) {
 		return new PackBitmapIndexWriterLambda((bitmaps, packDataChecksum) => {
-			using (DfsOutputStream @out = WriteFile(pack, PackExt.BITMAP_INDEX))
+			using (DfsOutputStream @out = WriteFile(pack, PackExt.BitmapIndex))
 			{
 				CountingOutputStream cnt = new CountingOutputStream(@out);
 				PackBitmapIndexWriterV1 iw = new PackBitmapIndexWriterV1(cnt);
 				iw.Write(bitmaps, packDataChecksum);
-				pack.AddFileExt(PackExt.BITMAP_INDEX);
-				pack.SetFileSize(PackExt.BITMAP_INDEX, cnt.Count);
-				pack.SetBlockSize(PackExt.BITMAP_INDEX, @out.BlockSize());
+				pack.AddFileExt(PackExt.BitmapIndex);
+				pack.SetFileSize(PackExt.BitmapIndex, cnt.Count);
+				pack.SetBlockSize(PackExt.BitmapIndex, @out.BlockSize());
 			}
 		});
 	}
@@ -715,14 +715,14 @@ public abstract class DfsObjDatabase : ObjectDatabase {
 	/// </exception>
 	public virtual PackIndexWriter GetPackIndexWriter(DfsPackDescription pack, int indexVersion) {
 		return new PackIndexWriterLambda((objectsToStore, packDataChecksum) => {
-			using (DfsOutputStream @out = WriteFile(pack, PackExt.INDEX))
+			using (DfsOutputStream @out = WriteFile(pack, PackExt.Index))
 			using (CountingOutputStream cnt = new CountingOutputStream(@out))
 			{
 				PackIndexWriter iw = BasePackIndexWriter.CreateVersion(cnt, indexVersion);
 				iw.Write(objectsToStore, packDataChecksum);
-				pack.AddFileExt(PackExt.INDEX);
-				pack.SetFileSize(PackExt.INDEX, cnt.Count);
-				pack.SetBlockSize(PackExt.INDEX, @out.BlockSize());
+				pack.AddFileExt(PackExt.Index);
+				pack.SetFileSize(PackExt.Index, cnt.Count);
+				pack.SetBlockSize(PackExt.Index, @out.BlockSize());
 				pack.SetIndexVersion(indexVersion);
 			}
 		});

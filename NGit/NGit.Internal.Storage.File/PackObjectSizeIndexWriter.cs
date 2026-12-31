@@ -17,7 +17,7 @@ using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 
 /// <summary>Write an object index in the output stream</summary>
 public abstract class PackObjectSizeIndexWriter {
-	private const int MAX_24BITS_UINT = 0xffffff;
+	[Sharpen.JavaName("MAX_24BITS_UINT")] private const int Max24bitsUint = 0xffffff;
 
 	internal sealed class PackObjectSizeIndexWriter_1 : PackObjectSizeIndexWriter {
 		internal PackObjectSizeIndexWriter_1() {
@@ -28,10 +28,10 @@ public abstract class PackObjectSizeIndexWriter {
 		}
 	}
 
-	private static readonly PackObjectSizeIndexWriter NULL_WRITER = new PackObjectSizeIndexWriter_1();
+	[Sharpen.JavaName("NULL_WRITER")] private static readonly PackObjectSizeIndexWriter NullWriter = new PackObjectSizeIndexWriter_1();
 
 	/// <summary>Magic constant for the object size index file</summary>
-	protected internal static readonly byte[] HEADER = new byte[] { unchecked((byte)(-1)), unchecked((byte)('s')), unchecked((byte)('i')), unchecked((byte)('z')) };
+	[Sharpen.JavaName("HEADER")] protected internal static readonly byte[] Header = new byte[] { unchecked((byte)(-1)), unchecked((byte)('s')), unchecked((byte)('i')), unchecked((byte)('z')) };
 
 	/// <summary>Returns a writer for the latest index version</summary>
 	/// <param name="os">Output stream where to write the index</param>
@@ -43,7 +43,7 @@ public abstract class PackObjectSizeIndexWriter {
 	/// <returns>the index writer</returns>
 	public static PackObjectSizeIndexWriter CreateWriter(OutputStream os, int minSize) {
 		if (minSize < 0) {
-			return NULL_WRITER;
+			return NullWriter;
 		}
 		return new PackObjectSizeIndexWriter.PackObjectSizeWriterV1(os, minSize);
 	}
@@ -132,7 +132,7 @@ public abstract class PackObjectSizeIndexWriter {
 		}
 
 		public override void Write<T0_>(List<T0_> allObjects) {
-			os.Write(HEADER);
+			os.Write(Header);
 			WriteUInt8(1);
 			// Version
 			WriteInt32(minObjSize);
@@ -232,7 +232,7 @@ public abstract class PackObjectSizeIndexWriter {
 				if (o.FullSize > Integer.MAX_VALUE) {
 					stats.sizeOver2GB++;
 				}
-				if (i <= MAX_24BITS_UINT) {
+				if (i <= Max24bitsUint) {
 					stats.pos24Bits++;
 				}
 				else {
@@ -244,7 +244,7 @@ public abstract class PackObjectSizeIndexWriter {
 		}
 
 		internal bool ShouldIndex(PackedObjectInfo o) {
-			return (o.Type == Constants.OBJ_BLOB) && (o.FullSize >= minObjSize);
+			return (o.Type == Constants.ObjBlob) && (o.FullSize >= minObjSize);
 		}
 
 		internal class PackedObjectStats {

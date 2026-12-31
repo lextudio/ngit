@@ -18,18 +18,18 @@ using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 
 /// <summary>
 /// A performance optimized variant of
-/// <see cref="TreeFilter.ANY_DIFF"/> which should be
+/// <see cref="TreeFilter.AnyDiff"/> which should be
 /// used when among the walked trees there is a
 /// <see cref="DirCacheIterator"/> and a
 /// <see cref="WorkingTreeIterator"/>. Please see the
-/// documentation of <see cref="TreeFilter.ANY_DIFF"/>
+/// documentation of <see cref="TreeFilter.AnyDiff"/>
 /// for a basic description of the semantics.
 /// </summary>
 /// <remarks>
 /// <para>
 /// This filter tries to avoid computing content ids of the files in the
 /// working-tree. In contrast to
-/// <see cref="TreeFilter.ANY_DIFF"/> this filter
+/// <see cref="TreeFilter.AnyDiff"/> this filter
 /// takes care to first compare the entry from the
 /// <see cref="DirCacheIterator"/> with the entries from all
 /// other iterators besides the
@@ -126,7 +126,7 @@ public class IndexDiffFilter : TreeFilter {
 			// contain only untracked files and add it to
 			// untrackedParentFolders. If we later find tracked files we will
 			// remove it from this list
-			if (FileMode.TREE.Equals(wm) && !(honorIgnores && wi.IsEntryIgnored())) {
+			if (FileMode.Tree.Equals(wm) && !(honorIgnores && wi.IsEntryIgnored())) {
 				// Clean untrackedParentFolders. This potentially moves entries
 				// from untrackedParentFolders to untrackedFolders
 				CopyUntrackedFolders(path);
@@ -139,7 +139,7 @@ public class IndexDiffFilter : TreeFilter {
 			// it.
 			for (int i = 0; i < cnt; i++) {
 				int rmode = tw.GetRawMode(i);
-				if (i != workingTree && rmode != FileMode.TYPE_MISSING && FileMode.TREE.Equals(rmode)) {
+				if (i != workingTree && rmode != FileMode.TypeMissing && FileMode.Tree.Equals(rmode)) {
 					// Only entries that are actual ancestors of the current
 					// path are known to be tracked here. Unrelated folders
 					// elsewhere in the walk -- e.g. a sibling subtree that is
@@ -161,7 +161,7 @@ public class IndexDiffFilter : TreeFilter {
 		// we can avoid returning a result here, but only if its not in any
 		// other tree.
 		int dm = tw.GetRawMode(dirCache);
-		if (dm == FileMode.TYPE_MISSING) {
+		if (dm == FileMode.TypeMissing) {
 			if (honorIgnores && wi.IsEntryIgnored()) {
 				ignoredPaths.Add(wi.EntryPathString);
 				int i = 0;
@@ -169,7 +169,7 @@ public class IndexDiffFilter : TreeFilter {
 					if (i == dirCache || i == workingTree) {
 						continue;
 					}
-					if (tw.GetRawMode(i) != FileMode.TYPE_MISSING) {
+					if (tw.GetRawMode(i) != FileMode.TypeMissing) {
 						break;
 					}
 				}

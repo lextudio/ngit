@@ -18,28 +18,28 @@ public class ChangedPathFilter {
 	/// gitformat-commit-graph(5). The value of this constant is the only value
 	/// JGit currently supports.
 	/// </summary>
-	public const int PATH_HASH_COUNT = 7;
+	[Sharpen.JavaName("PATH_HASH_COUNT")] public const int PathHashCount = 7;
 
 	/// <summary>
 	/// The minimum bits per entry, as described in man
 	/// gitformat-commit-graph(5). The value of this constant is the only value
 	/// JGit currently supports.
 	/// </summary>
-	public const int BITS_PER_ENTRY = 10;
+	[Sharpen.JavaName("BITS_PER_ENTRY")] public const int BitsPerEntry = 10;
 
 	/// <summary>What hash version is this class computing</summary>
-	public const int BLOOM_FILTER_VERSION = 2;
+	[Sharpen.JavaName("BLOOM_FILTER_VERSION")] public const int BloomFilterVersion = 2;
 
 	/// <summary>Seed value as described in man gitformat-commit-graph(5).</summary>
-	private const int SEED1 = 0x293ae76f;
+	[Sharpen.JavaName("SEED1")] private const int Seed1 = 0x293ae76f;
 
 	/// <summary>Seed value as described in man gitformat-commit-graph(5).</summary>
-	private const int SEED2 = 0x7e646e2c;
+	[Sharpen.JavaName("SEED2")] private const int Seed2 = 0x7e646e2c;
 
 	/// <summary>A filter that matches every path.</summary>
-	public static readonly ChangedPathFilter FULL = new ChangedPathFilter(new byte[] { unchecked((byte)(0xff)) }, 0, 1);
+	[Sharpen.JavaName("FULL")] public static readonly ChangedPathFilter Full = new ChangedPathFilter(new byte[] { unchecked((byte)(0xff)) }, 0, 1);
 
-	private static readonly ChangedPathFilter EMPTY = new ChangedPathFilter(new byte[] { unchecked((byte)(0)) }, 0, 1);
+	[Sharpen.JavaName("EMPTY")] private static readonly ChangedPathFilter Empty = new ChangedPathFilter(new byte[] { unchecked((byte)(0)) }, 0, 1);
 
 	private readonly byte[] data;
 
@@ -66,9 +66,9 @@ public class ChangedPathFilter {
 	/// </remarks>
 	public static ChangedPathFilter FromPaths(Set<ByteBuffer> paths) {
 		if (paths.IsEmpty()) {
-			return EMPTY;
+			return Empty;
 		}
-		byte[] bloom = new byte[-JavaMath.FloorDiv(-paths.Size() * BITS_PER_ENTRY, 8)];
+		byte[] bloom = new byte[-JavaMath.FloorDiv(-paths.Size() * BitsPerEntry, 8)];
 		foreach (ByteBuffer path in paths) {
 			Add(bloom, path.Array(), path.Position(), path.Limit() - path.Position());
 		}
@@ -85,9 +85,9 @@ public class ChangedPathFilter {
 	}
 
 	private static void Add(byte[] changedPathFilterData, byte[] path, int offset, int length) {
-		int hash0 = MurmurHash3.Hash32x86(path, offset, length, SEED1);
-		int hash1 = MurmurHash3.Hash32x86(path, offset, length, SEED2);
-		for (int i = 0; i < PATH_HASH_COUNT; i++) {
+		int hash0 = MurmurHash3.Hash32x86(path, offset, length, Seed1);
+		int hash1 = MurmurHash3.Hash32x86(path, offset, length, Seed2);
+		for (int i = 0; i < PathHashCount; i++) {
 			int pos = Integer.RemainderUnsigned(hash0 + i * hash1, changedPathFilterData.Length * 8);
 			changedPathFilterData[pos / 8] |= (byte)(1 << (pos % 8));
 		}
@@ -100,10 +100,10 @@ public class ChangedPathFilter {
 	///         definitely does not contain path
 	/// </returns>
 	public virtual bool MaybeContains(byte[] path) {
-		int hash0 = MurmurHash3.Hash32x86(path, 0, path.Length, SEED1);
-		int hash1 = MurmurHash3.Hash32x86(path, 0, path.Length, SEED2);
+		int hash0 = MurmurHash3.Hash32x86(path, 0, path.Length, Seed1);
+		int hash1 = MurmurHash3.Hash32x86(path, 0, path.Length, Seed2);
 		int bloomFilterBits = length * 8;
-		for (int i = 0; i < PATH_HASH_COUNT; i++) {
+		for (int i = 0; i < PathHashCount; i++) {
 			int pos = Integer.RemainderUnsigned(hash0 + i * hash1, bloomFilterBits);
 			if (((sbyte)data[offset + (pos / 8)] & (sbyte)((byte)(1 << (pos % 8)))) == 0) {
 				return false;

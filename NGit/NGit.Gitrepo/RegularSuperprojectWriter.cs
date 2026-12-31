@@ -113,7 +113,7 @@ internal class RegularSuperprojectWriter {
 
 	private static string FindRef(string @ref, Repository repo) {
 		if (!ObjectId.IsId(@ref)) {
-			Ref r = repo.ExactRef(Constants.R_REMOTES + Constants.DEFAULT_REMOTE_NAME + "/" + @ref);
+			Ref r = repo.ExactRef(Constants.RRemotes + Constants.DefaultRemoteName + "/" + @ref);
 			//$NON-NLS-1$
 			if (r != null) {
 				return r.Name;

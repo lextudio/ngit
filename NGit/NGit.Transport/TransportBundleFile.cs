@@ -44,7 +44,7 @@ internal class TransportBundleFile : Transport, TransportBundle {
 		public override Transport Open(URIish uri, Repository local, string remoteName) {
 			if ("bundle".Equals(uri.Scheme)) {
 				//$NON-NLS-1$
-				File path = FS.DETECTED.Resolve(new File("."), uri.Path);
+				File path = FS.Detected.Resolve(new File("."), uri.Path);
 				//$NON-NLS-1$
 				return new TransportBundleFile(local, uri, path);
 			}
@@ -53,17 +53,17 @@ internal class TransportBundleFile : Transport, TransportBundle {
 			// resolve the path and figure out which type it is by testing
 			// the target.
 			//
-			return TransportLocal.PROTO_LOCAL.Open(uri, local, remoteName);
+			return TransportLocal.ProtoLocal.Open(uri, local, remoteName);
 		}
 
 		public override Transport Open(URIish uri) {
 			if ("bundle".Equals(uri.Scheme)) {
 				//$NON-NLS-1$
-				File path = FS.DETECTED.Resolve(new File("."), uri.Path);
+				File path = FS.Detected.Resolve(new File("."), uri.Path);
 				//$NON-NLS-1$
 				return new TransportBundleFile(uri, path);
 			}
-			return TransportLocal.PROTO_LOCAL.Open(uri);
+			return TransportLocal.ProtoLocal.Open(uri);
 		}
 
 		private void Init_() {
@@ -71,7 +71,7 @@ internal class TransportBundleFile : Transport, TransportBundle {
 		}
 	}
 
-	internal static readonly TransportProtocol PROTO_BUNDLE = new TransportProtocol_1();
+	[Sharpen.JavaName("PROTO_BUNDLE")] internal static readonly TransportProtocol ProtoBundle = new TransportProtocol_1();
 
 	private readonly File bundle;
 

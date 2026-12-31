@@ -106,10 +106,10 @@ internal class OpenSshKrl : ModifiableFileWatcher {
 	private static OpenSshKrl.State Reload(global::Sharpen.Path path) {
 		using (BufferedInputStream @in = new BufferedInputStream(Files.NewInputStream(path)))
 		{
-			byte[] magic = new byte[OpenSshBinaryKrl.MAGIC.Length];
+			byte[] magic = new byte[OpenSshBinaryKrl.Magic.Length];
 			@in.Mark(magic.Length);
 			IO.ReadFully(@in, magic);
-			if (Arrays.Equals(magic, OpenSshBinaryKrl.MAGIC)) {
+			if (Arrays.Equals(magic, OpenSshBinaryKrl.Magic)) {
 				return new OpenSshKrl.State(null, OpenSshBinaryKrl.Load(@in, true));
 			}
 			// Otherwise try reading it textually

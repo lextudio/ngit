@@ -16,7 +16,7 @@ using ObjectId = NGit.ObjectId;
 
 /// <summary>Represent the collection of <see cref="CommitGraph.CommitData"/>.</summary>
 internal class GraphCommitData {
-	private static readonly int[] NO_PARENTS = new int[] {  };
+	[Sharpen.JavaName("NO_PARENTS")] private static readonly int[] NoParents = new int[] {  };
 
 	private readonly byte[] data;
 
@@ -34,7 +34,7 @@ internal class GraphCommitData {
 		this.data = commitData;
 		this.extraList = extraList;
 		this.hashLength = hashLength;
-		this.commitDataLength = hashLength + CommitGraphConstants.COMMIT_DATA_WIDTH;
+		this.commitDataLength = hashLength + CommitGraphConstants.CommitDataWidth;
 	}
 
 	/// <summary>Get the metadata of a commit。</summary>
@@ -52,19 +52,19 @@ internal class GraphCommitData {
 		int generation = NB.DecodeInt32(data, dataIdx + hashLength + 8) >> 2;
 		// parse first parent
 		int parent1 = NB.DecodeInt32(data, dataIdx + hashLength);
-		if (parent1 == CommitGraphConstants.GRAPH_NO_PARENT) {
-			return new GraphCommitData.CommitDataImpl(tree, NO_PARENTS, commitTime, generation);
+		if (parent1 == CommitGraphConstants.GraphNoParent) {
+			return new GraphCommitData.CommitDataImpl(tree, NoParents, commitTime, generation);
 		}
 		// parse second parent
 		int parent2 = NB.DecodeInt32(data, dataIdx + hashLength + 4);
-		if (parent2 == CommitGraphConstants.GRAPH_NO_PARENT) {
+		if (parent2 == CommitGraphConstants.GraphNoParent) {
 			return new GraphCommitData.CommitDataImpl(tree, new int[] { parent1 }, commitTime, generation);
 		}
-		if ((parent2 & CommitGraphConstants.GRAPH_EXTRA_EDGES_NEEDED) == 0) {
+		if ((parent2 & CommitGraphConstants.GraphExtraEdgesNeeded) == 0) {
 			return new GraphCommitData.CommitDataImpl(tree, new int[] { parent1, parent2 }, commitTime, generation);
 		}
 		// parse parents for octopus merge
-		return new GraphCommitData.CommitDataImpl(tree, FindParentsForOctopusMerge(parent1, parent2 & CommitGraphConstants.GRAPH_EDGE_LAST_MASK), commitTime, generation);
+		return new GraphCommitData.CommitDataImpl(tree, FindParentsForOctopusMerge(parent1, parent2 & CommitGraphConstants.GraphEdgeLastMask), commitTime, generation);
 	}
 
 	private int[] FindParentsForOctopusMerge(int parent1, int extraEdgePos) {
@@ -83,8 +83,8 @@ internal class GraphCommitData {
 				pList = Arrays.CopyOf(pList, pList.Length + 32);
 			}
 			parentPosition = NB.DecodeInt32(extraList, offset);
-			if ((parentPosition & CommitGraphConstants.GRAPH_LAST_EDGE) != 0) {
-				pList[count++] = parentPosition & CommitGraphConstants.GRAPH_EDGE_LAST_MASK;
+			if ((parentPosition & CommitGraphConstants.GraphLastEdge) != 0) {
+				pList[count++] = parentPosition & CommitGraphConstants.GraphEdgeLastMask;
 				break;
 			}
 			pList[count++] = parentPosition;

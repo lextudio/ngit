@@ -24,23 +24,23 @@ using Sharpen;
 /// </remarks>
 public class PrepareCommitMsgHook : GitHook<string> {
 	/// <summary>Constant indicating the name of the prepare-commit-msg hook.</summary>
-	public const string NAME = "prepare-commit-msg";
+	[Sharpen.JavaName("NAME")] public const string Name = "prepare-commit-msg";
 
 	//$NON-NLS-1$
 	/// <summary>The source of the commit message passed to the hook.</summary>
 	public class MessageSource : Sharpen.Enum {
 		/// <summary>The message was given explicitly.</summary>
-		public static readonly MessageSource MESSAGE = (MessageSource)new MessageSource("message").Init("MESSAGE", 0);
+		[Sharpen.JavaName("MESSAGE")] public static readonly MessageSource Message = (MessageSource)new MessageSource("message").Init("MESSAGE", 0);
 
 		//$NON-NLS-1$
 		/// <summary>The commit concludes a merge.</summary>
-		public static readonly MessageSource MERGE = (MessageSource)new MessageSource("merge").Init("MERGE", 1);
+		[Sharpen.JavaName("MERGE")] public static readonly MessageSource Merge = (MessageSource)new MessageSource("merge").Init("MERGE", 1);
 
 		//$NON-NLS-1$
 		/// <summary>The message stems from a squash.</summary>
-		public static readonly MessageSource SQUASH = (MessageSource)new MessageSource("squash").Init("SQUASH", 2);
+		[Sharpen.JavaName("SQUASH")] public static readonly MessageSource Squash = (MessageSource)new MessageSource("squash").Init("SQUASH", 2);
 
-		private static readonly MessageSource[] values_ = { MESSAGE, MERGE, SQUASH };
+		private static readonly MessageSource[] values_ = { Message, Merge, Squash };
 
 		public static MessageSource[] Values() {
 			return (MessageSource[])values_.Clone();
@@ -91,7 +91,7 @@ public class PrepareCommitMsgHook : GitHook<string> {
 		return commitMessage;
 	}
 
-	public override string HookName => NAME;
+	public override string HookName => Name;
 
 	protected internal override string[] Parameters {
 		get {

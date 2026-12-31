@@ -291,7 +291,7 @@ public class DfsGarbageCollector {
 	/// </remarks>
 	public virtual bool Pack(ProgressMonitor pm) {
 		if (pm == null) {
-			pm = NullProgressMonitor.INSTANCE;
+			pm = NullProgressMonitor.Instance;
 		}
 		if (packConfig.IndexVersion != 2) {
 			throw new System.InvalidOperationException(JGitText.Get().supportOnlyPackIndexVersion2);
@@ -365,7 +365,7 @@ public class DfsGarbageCollector {
 			all.AddAll(refs);
 			// add additional refs which start with refs/
 			foreach (Ref r in addl) {
-				if (r.Name.StartsWithOrdinal(Constants.R_REFS)) {
+				if (r.Name.StartsWithOrdinal(Constants.RRefs)) {
 					all.Add(r);
 				}
 			}
@@ -382,7 +382,7 @@ public class DfsGarbageCollector {
 		long now = SystemReader.GetInstance().Now().ToEpochMilli();
 		foreach (DfsPackFile p in packs) {
 			DfsPackDescription d = p.PackDescription;
-			if (d.PackSource != DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE) {
+			if (d.PackSource != DfsObjDatabase.PackSource.UnreachableGarbage) {
 				packsBefore.Add(p);
 			}
 			else if (PackIsExpiredGarbage(d, now)) {
@@ -423,7 +423,7 @@ public class DfsGarbageCollector {
 		// sufficient time to identify an object is not in the graph and should
 		// have a new copy written, rather than relying on something from an
 		// UNREACHABLE_GARBAGE pack.
-		return d.PackSource == DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE && garbageTtlMillis > 0 && now - d.LastModified >= garbageTtlMillis;
+		return d.PackSource == DfsObjDatabase.PackSource.UnreachableGarbage && garbageTtlMillis > 0 && now - d.LastModified >= garbageTtlMillis;
 	}
 
 	private bool PackIsCoalesceableGarbage(DfsPackDescription d, long now) {
@@ -445,7 +445,7 @@ public class DfsGarbageCollector {
 		// garbageTtl + (garbageTtl / 3) and would limit the number of garbage
 		// packs to a maximum number of 4 (assuming all of them are less than
 		// the size of coalesceGarbageLimit).
-		if (d.PackSource != DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE || d.GetFileSize(PackExt.PACK) >= coalesceGarbageLimit) {
+		if (d.PackSource != DfsObjDatabase.PackSource.UnreachableGarbage || d.GetFileSize(PackExt.Pack) >= coalesceGarbageLimit) {
 			return false;
 		}
 		if (garbageTtlMillis == 0) {
@@ -519,10 +519,10 @@ public class DfsGarbageCollector {
 		using (PackWriter pw = NewPackWriter())
 		{
 			pw.SetTagTargets(tagTargets);
-			pw.PreparePack(pm, allHeadsAndTags, PackWriter.NONE, PackWriter.NONE, allTags);
+			pw.PreparePack(pm, allHeadsAndTags, PackWriter.None, PackWriter.None, allTags);
 			if (0 < pw.ObjectCount) {
-				long estSize = EstimateGcPackSize(DfsObjDatabase.PackSource.INSERT, DfsObjDatabase.PackSource.RECEIVE, DfsObjDatabase.PackSource.COMPACT, DfsObjDatabase.PackSource.GC);
-				WritePack(DfsObjDatabase.PackSource.GC, pw, pm, estSize);
+				long estSize = EstimateGcPackSize(DfsObjDatabase.PackSource.Insert, DfsObjDatabase.PackSource.Receive, DfsObjDatabase.PackSource.Compact, DfsObjDatabase.PackSource.Gc);
+				WritePack(DfsObjDatabase.PackSource.Gc, pw, pm, estSize);
 			}
 			else {
 				WriteReftable();
@@ -541,7 +541,7 @@ public class DfsGarbageCollector {
 			}
 			pw.PreparePack(pm, nonHeads, allHeadsAndTags);
 			if (0 < pw.ObjectCount) {
-				WritePack(DfsObjDatabase.PackSource.GC_REST, pw, pm, EstimateGcPackSize(DfsObjDatabase.PackSource.INSERT, DfsObjDatabase.PackSource.RECEIVE, DfsObjDatabase.PackSource.COMPACT, DfsObjDatabase.PackSource.GC_REST));
+				WritePack(DfsObjDatabase.PackSource.GcRest, pw, pm, EstimateGcPackSize(DfsObjDatabase.PackSource.Insert, DfsObjDatabase.PackSource.Receive, DfsObjDatabase.PackSource.Compact, DfsObjDatabase.PackSource.GcRest));
 			}
 		}
 	}
@@ -564,7 +564,7 @@ public class DfsGarbageCollector {
 			foreach (DfsPackFile oldPack in packsBefore) {
 				PackIndex oldIdx = oldPack.GetPackIndex(ctx);
 				PackReverseIndex oldRevIdx = oldPack.GetReverseIdx(ctx);
-				long maxOffset = oldPack.PackDescription.GetFileSize(PackExt.PACK) - 20;
+				long maxOffset = oldPack.PackDescription.GetFileSize(PackExt.Pack) - 20;
 				// pack size - trailer size.
 				foreach (PackIndex.MutableEntry ent in oldIdx) {
 					pm.Update(1);
@@ -581,7 +581,7 @@ public class DfsGarbageCollector {
 			}
 			pm.EndTask();
 			if (0 < pw.ObjectCount) {
-				WritePack(DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE, pw, pm, estimatedPackSize);
+				WritePack(DfsObjDatabase.PackSource.UnreachableGarbage, pw, pm, estimatedPackSize);
 			}
 		}
 	}
@@ -596,11 +596,11 @@ public class DfsGarbageCollector {
 	}
 
 	private static bool IsHead(Ref @ref) {
-		return @ref.Name.StartsWithOrdinal(Constants.R_HEADS);
+		return @ref.Name.StartsWithOrdinal(Constants.RHeads);
 	}
 
 	private static bool IsTag(Ref @ref) {
-		return @ref.Name.StartsWithOrdinal(Constants.R_TAGS);
+		return @ref.Name.StartsWithOrdinal(Constants.RTags);
 	}
 
 	private int ObjectsBefore() {
@@ -626,7 +626,7 @@ public class DfsGarbageCollector {
 		long size = 32;
 		foreach (DfsPackDescription pack in SourcePacks) {
 			if (sourceSet.Contains(pack.PackSource)) {
-				size += pack.GetFileSize(PackExt.PACK) - 32;
+				size += pack.GetFileSize(PackExt.Pack) - 32;
 			}
 		}
 		return size;
@@ -634,27 +634,27 @@ public class DfsGarbageCollector {
 
 	private DfsPackDescription WritePack(DfsObjDatabase.PackSource source, PackWriter pw, ProgressMonitor pm, long estimatedPackSize) {
 		DfsPackDescription pack = repo.ObjectDatabase.NewPack(source, estimatedPackSize);
-		if (source == DfsObjDatabase.PackSource.GC && reftableConfig != null) {
+		if (source == DfsObjDatabase.PackSource.Gc && reftableConfig != null) {
 			WriteReftable(pack);
 		}
-		if (source == DfsObjDatabase.PackSource.GC) {
+		if (source == DfsObjDatabase.PackSource.Gc) {
 			WriteCommitGraph(pack, pm);
 		}
-		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.PACK))
+		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.Pack))
 		{
 			pw.WritePack(pm, pm, @out);
-			pack.AddFileExt(PackExt.PACK);
-			pack.SetBlockSize(PackExt.PACK, @out.BlockSize());
+			pack.AddFileExt(PackExt.Pack);
+			pack.SetBlockSize(PackExt.Pack, @out.BlockSize());
 		}
 		pw.WriteIndex(objdb.GetPackIndexWriter(pack, pw.IndexVersion));
-		if (source != DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE && packConfig.MinBytesForObjSizeIndex >= 0) {
-			using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.OBJECT_SIZE_INDEX))
+		if (source != DfsObjDatabase.PackSource.UnreachableGarbage && packConfig.MinBytesForObjSizeIndex >= 0) {
+			using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.ObjectSizeIndex))
 			{
 				CountingOutputStream cnt = new CountingOutputStream(@out);
 				pw.WriteObjectSizeIndex(cnt);
-				pack.AddFileExt(PackExt.OBJECT_SIZE_INDEX);
-				pack.SetFileSize(PackExt.OBJECT_SIZE_INDEX, cnt.Count);
-				pack.SetBlockSize(PackExt.OBJECT_SIZE_INDEX, @out.BlockSize());
+				pack.AddFileExt(PackExt.ObjectSizeIndex);
+				pack.SetFileSize(PackExt.ObjectSizeIndex, cnt.Count);
+				pack.SetBlockSize(PackExt.ObjectSizeIndex, @out.BlockSize());
 			}
 		}
 		if (pw.PrepareBitmapIndex(pm)) {
@@ -671,7 +671,7 @@ public class DfsGarbageCollector {
 
 	private void WriteReftable() {
 		if (reftableConfig != null) {
-			DfsPackDescription pack = objdb.NewPack(DfsObjDatabase.PackSource.GC);
+			DfsPackDescription pack = objdb.NewPack(DfsObjDatabase.PackSource.Gc);
 			newPackDesc.Add(pack);
 			newPackStats.Add(null);
 			WriteReftable(pack);
@@ -684,7 +684,7 @@ public class DfsGarbageCollector {
 			return;
 		}
 		using (DfsReftableStack stack = DfsReftableStack.Open(ctx, reftablesBefore))
-		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.REFTABLE))
+		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.Reftable))
 		{
 			ReftableCompactor compact = new ReftableCompactor(@out);
 			compact.AddAll(stack.Readers());
@@ -694,14 +694,14 @@ public class DfsGarbageCollector {
 				compact.SetReflogExpireOldestReflogTimeMillis(refLogExpire.ToEpochMilli());
 			}
 			compact.Compact();
-			pack.AddFileExt(PackExt.REFTABLE);
+			pack.AddFileExt(PackExt.Reftable);
 			pack.SetReftableStats(compact.Stats);
 		}
 	}
 
 	private bool HasGcReftable() {
 		foreach (DfsReftable table in reftablesBefore) {
-			if (table.PackDescription.PackSource == DfsObjDatabase.PackSource.GC) {
+			if (table.PackDescription.PackSource == DfsObjDatabase.PackSource.Gc) {
 				return true;
 			}
 		}
@@ -709,11 +709,11 @@ public class DfsGarbageCollector {
 	}
 
 	private void WriteReftable(DfsPackDescription pack, Collection<Ref> refs) {
-		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.REFTABLE))
+		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.Reftable))
 		{
 			ReftableConfig cfg = DfsPackCompactor.ConfigureReftable(reftableConfig, @out);
 			ReftableWriter writer = (new ReftableWriter(cfg, @out)).SetMinUpdateIndex(reftableInitialMinUpdateIndex).SetMaxUpdateIndex(reftableInitialMaxUpdateIndex).Begin().SortAndWriteRefs(refs).Finish();
-			pack.AddFileExt(PackExt.REFTABLE);
+			pack.AddFileExt(PackExt.Reftable);
 			pack.SetReftableStats(writer.GetStats());
 		}
 	}
@@ -722,16 +722,16 @@ public class DfsGarbageCollector {
 		if (!writeCommitGraph || !objdb.ShallowCommits.IsEmpty()) {
 			return;
 		}
-		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.COMMIT_GRAPH))
+		using (DfsOutputStream @out = objdb.WriteFile(pack, PackExt.CommitGraph))
 		using (RevWalk pool = new RevWalk(ctx))
 		{
 			GraphCommits gcs = GraphCommits.FromWalk(pm, allHeadsAndTags, pool);
 			CountingOutputStream cnt = new CountingOutputStream(@out);
 			CommitGraphWriter writer = new CommitGraphWriter(gcs, writeBloomFilter);
 			CommitGraphWriter.Stats stats = writer.Write(pm, cnt);
-			pack.AddFileExt(PackExt.COMMIT_GRAPH);
-			pack.SetFileSize(PackExt.COMMIT_GRAPH, cnt.Count);
-			pack.SetBlockSize(PackExt.COMMIT_GRAPH, @out.BlockSize());
+			pack.AddFileExt(PackExt.CommitGraph);
+			pack.SetFileSize(PackExt.CommitGraph, cnt.Count);
+			pack.SetBlockSize(PackExt.CommitGraph, @out.BlockSize());
 			pack.SetCommitGraphStats(stats);
 		}
 	}

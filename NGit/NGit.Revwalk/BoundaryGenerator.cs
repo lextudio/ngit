@@ -13,7 +13,7 @@ namespace NGit.Revwalk;
 using Sharpen;
 
 internal class BoundaryGenerator : Generator {
-	internal const int UNINTERESTING = RevWalk.UNINTERESTING;
+	[Sharpen.JavaName("UNINTERESTING")] internal const int Uninteresting = RevWalk.Uninteresting;
 
 	internal Generator g;
 
@@ -22,7 +22,7 @@ internal class BoundaryGenerator : Generator {
 	}
 
 	internal override int OutputType() {
-		return g.OutputType() | Generator.HAS_UNINTERESTING;
+		return g.OutputType() | Generator.HasUninteresting;
 	}
 
 	public override void ShareFreeList(BlockRevQueue q) {
@@ -34,9 +34,9 @@ internal class BoundaryGenerator : Generator {
 	}
 
 	internal class InitialGenerator : Generator {
-		internal const int PARSED = RevWalk.PARSED;
+		[Sharpen.JavaName("PARSED")] internal const int Parsed = RevWalk.Parsed;
 
-		internal const int DUPLICATE = RevWalk.TEMP_MARK;
+		[Sharpen.JavaName("DUPLICATE")] internal const int Duplicate = RevWalk.TempMark;
 
 		internal readonly RevWalk walk;
 
@@ -69,7 +69,7 @@ internal class BoundaryGenerator : Generator {
 						break;
 					}
 					RevCommit p = c.GetParent(i);
-					if ((p.flags & UNINTERESTING) != 0 && !p.Has(RevFlag.UNSHALLOW)) {
+					if ((p.flags & Uninteresting) != 0 && !p.Has(RevFlag.Unshallow)) {
 						held.Add(p);
 					}
 				}
@@ -82,16 +82,16 @@ internal class BoundaryGenerator : Generator {
 				if (c == null) {
 					break;
 				}
-				if ((c.flags & DUPLICATE) != 0) {
+				if ((c.flags & Duplicate) != 0) {
 					continue;
 				}
-				if ((c.flags & PARSED) == 0) {
+				if ((c.flags & Parsed) == 0) {
 					c.ParseHeaders(walk);
 				}
-				c.flags |= DUPLICATE;
+				c.flags |= Duplicate;
 				boundary.Add(c);
 			}
-			boundary.RemoveFlag(DUPLICATE);
+			boundary.RemoveFlag(Duplicate);
 			outer_.g = boundary;
 			return boundary.Next();
 		}

@@ -21,15 +21,15 @@ using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
 
 public abstract class FileObjectDatabase : ObjectDatabase {
 	internal class InsertLooseObjectResult : Sharpen.Enum {
-		public static readonly InsertLooseObjectResult INSERTED = (InsertLooseObjectResult)new InsertLooseObjectResult().Init("INSERTED", 0);
+		[Sharpen.JavaName("INSERTED")] public static readonly InsertLooseObjectResult Inserted = (InsertLooseObjectResult)new InsertLooseObjectResult().Init("INSERTED", 0);
 
-		public static readonly InsertLooseObjectResult EXISTS_PACKED = (InsertLooseObjectResult)new InsertLooseObjectResult().Init("EXISTS_PACKED", 1);
+		[Sharpen.JavaName("EXISTS_PACKED")] public static readonly InsertLooseObjectResult ExistsPacked = (InsertLooseObjectResult)new InsertLooseObjectResult().Init("EXISTS_PACKED", 1);
 
-		public static readonly InsertLooseObjectResult EXISTS_LOOSE = (InsertLooseObjectResult)new InsertLooseObjectResult().Init("EXISTS_LOOSE", 2);
+		[Sharpen.JavaName("EXISTS_LOOSE")] public static readonly InsertLooseObjectResult ExistsLoose = (InsertLooseObjectResult)new InsertLooseObjectResult().Init("EXISTS_LOOSE", 2);
 
-		public static readonly InsertLooseObjectResult FAILURE = (InsertLooseObjectResult)new InsertLooseObjectResult().Init("FAILURE", 3);
+		[Sharpen.JavaName("FAILURE")] public static readonly InsertLooseObjectResult Failure = (InsertLooseObjectResult)new InsertLooseObjectResult().Init("FAILURE", 3);
 
-		private static readonly InsertLooseObjectResult[] values_ = { INSERTED, EXISTS_PACKED, EXISTS_LOOSE, FAILURE };
+		private static readonly InsertLooseObjectResult[] values_ = { Inserted, ExistsPacked, ExistsLoose, Failure };
 
 		public static InsertLooseObjectResult[] Values() {
 			return (InsertLooseObjectResult[])values_.Clone();

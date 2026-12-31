@@ -18,21 +18,21 @@ using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 /// <summary>Provides some utility methods for implementing <see cref="Connector"/>s.</summary>
 public abstract class AbstractConnector : Connector {
 	// A somewhat sane lower bound for the maximum reply length
-	private const int MIN_REPLY_LENGTH = 8 * 1024;
+	[Sharpen.JavaName("MIN_REPLY_LENGTH")] private const int MinReplyLength = 8 * 1024;
 
 	/// <summary>Default maximum reply length. 256kB is the OpenSSH limit.</summary>
-	protected internal const int DEFAULT_MAX_REPLY_LENGTH = 256 * 1024;
+	[Sharpen.JavaName("DEFAULT_MAX_REPLY_LENGTH")] protected internal const int DefaultMaxReplyLength = 256 * 1024;
 
 	private readonly int maxReplyLength;
 
-	/// <summary>Creates a new instance using the <see cref="AbstractConnector.DEFAULT_MAX_REPLY_LENGTH"/>.</summary>
-	protected internal AbstractConnector() : this(DEFAULT_MAX_REPLY_LENGTH) {
+	/// <summary>Creates a new instance using the <see cref="AbstractConnector.DefaultMaxReplyLength"/>.</summary>
+	protected internal AbstractConnector() : this(DefaultMaxReplyLength) {
 	}
 
 	/// <summary>Creates a new instance.</summary>
 	/// <param name="maxReplyLength">maximum number of payload bytes we're ready to accept</param>
 	protected internal AbstractConnector(int maxReplyLength) {
-		if (maxReplyLength < MIN_REPLY_LENGTH) {
+		if (maxReplyLength < MinReplyLength) {
 			throw new System.ArgumentException("Maximum payload length too small");
 			//$NON-NLS-1$
 		}

@@ -28,7 +28,7 @@ public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 		}
 	}
 
-	private static readonly long DEFAULT_PROXY_TIMEOUT_NANOS = TimeUnit.SECONDS.ToNanos(30L);
+	[Sharpen.JavaName("DEFAULT_PROXY_TIMEOUT_NANOS")] private static readonly long DefaultProxyTimeoutNanos = TimeUnit.SECONDS.ToNanos(30L);
 
 	/// <summary>Guards <c>done</c> and <c>bufferedCommands</c>.</summary>
 	private readonly object @lock = new object();
@@ -39,7 +39,7 @@ public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 
 	private AtomicReference<Runnable> unregister = new AtomicReference<Runnable>();
 
-	private long remainingProxyProtocolTime = DEFAULT_PROXY_TIMEOUT_NANOS;
+	private long remainingProxyProtocolTime = DefaultProxyTimeoutNanos;
 
 	private long lastProxyOperationTime = 0L;
 
@@ -75,8 +75,8 @@ public abstract class AbstractClientProxyConnector : StatefulProxyConnector {
 	/// </summary>
 	/// <param name="session">to initialize for</param>
 	protected internal virtual void Init(ClientSession session) {
-		long millis = session.GetLongProperty(StatefulProxyConnector.TIMEOUT_PROPERTY, 0);
-		remainingProxyProtocolTime = (millis > 0) ? TimeUnit.MILLISECONDS.ToNanos(millis) : DEFAULT_PROXY_TIMEOUT_NANOS;
+		long millis = session.GetLongProperty(StatefulProxyConnector.TimeoutProperty, 0);
+		remainingProxyProtocolTime = (millis > 0) ? TimeUnit.MILLISECONDS.ToNanos(millis) : DefaultProxyTimeoutNanos;
 		if (session is JGitClientSession) {
 			JGitClientSession s = (JGitClientSession)session;
 			unregister.Set(new RunnableLambda(() => s.SetProxyHandler(null)));

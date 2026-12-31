@@ -54,9 +54,9 @@ public class TransportSftp : SshTransport, WalkTransport {
 			}
 		}
 
-		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
+		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.Host, TransportProtocol.URIishField.Path));
 
-		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.USER, TransportProtocol.URIishField.PASS, TransportProtocol.URIishField.PORT));
+		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.User, TransportProtocol.URIishField.Pass, TransportProtocol.URIishField.Port));
 
 		public override int DefaultPort => 22;
 
@@ -65,7 +65,7 @@ public class TransportSftp : SshTransport, WalkTransport {
 		}
 	}
 
-	internal static readonly TransportProtocol PROTO_SFTP = new TransportProtocol_1();
+	[Sharpen.JavaName("PROTO_SFTP")] internal static readonly TransportProtocol ProtoSftp = new TransportProtocol_1();
 
 	internal TransportSftp(Repository local, URIish uri) : base(local, uri) {
 	}
@@ -106,7 +106,7 @@ public class TransportSftp : SshTransport, WalkTransport {
 			try {
 				ftp = outer_.NewSftp();
 				ftp.Cd(path);
-				ftp.Cd(Constants.OBJECTS);
+				ftp.Cd(Constants.Objects);
 				objectsPath = ftp.Pwd();
 			}
 			catch (FtpChannel.FtpException f) {
@@ -139,7 +139,7 @@ public class TransportSftp : SshTransport, WalkTransport {
 
 		internal override Collection<WalkRemoteObjectDatabase> GetAlternates() {
 			try {
-				return ReadAlternates(Constants.INFO_ALTERNATES);
+				return ReadAlternates(Constants.InfoAlternates);
 			}
 			catch (System.IO.FileNotFoundException err) {
 				return null;
@@ -184,7 +184,7 @@ public class TransportSftp : SshTransport, WalkTransport {
 				return new WalkRemoteObjectDatabase.FileStream(ftp.Get(path));
 			}
 			catch (FtpChannel.FtpException f) {
-				if (f.Status == FtpChannel.FtpException.NO_SUCH_FILE) {
+				if (f.Status == FtpChannel.FtpException.NoSuchFile) {
 					throw new System.IO.FileNotFoundException(path);
 				}
 				throw new TransportException(MessageFormat.Format(JGitText.Get().cannotGetObjectsPath, objectsPath, path, f.Message), f);
@@ -227,7 +227,7 @@ public class TransportSftp : SshTransport, WalkTransport {
 				Mkdir_p(path);
 			}
 			catch (FtpChannel.FtpException je) {
-				if (je.Status == FtpChannel.FtpException.NO_SUCH_FILE) {
+				if (je.Status == FtpChannel.FtpException.NoSuchFile) {
 					Mkdir_p(path);
 				}
 				else {
@@ -246,7 +246,7 @@ public class TransportSftp : SshTransport, WalkTransport {
 		}
 
 		internal override void WriteFile(string path, byte[] data) {
-			string @lock = path + Constants.LOCK_SUFFIX;
+			string @lock = path + Constants.LockSuffix;
 			try {
 				base.WriteFile(@lock, data);
 				try {
@@ -283,7 +283,7 @@ public class TransportSftp : SshTransport, WalkTransport {
 				Mkdir_p(path);
 			}
 			catch (FtpChannel.FtpException je) {
-				if (je.Status == FtpChannel.FtpException.NO_SUCH_FILE) {
+				if (je.Status == FtpChannel.FtpException.NoSuchFile) {
 					Mkdir_p(path);
 				}
 				else {
@@ -305,8 +305,8 @@ public class TransportSftp : SshTransport, WalkTransport {
 		internal virtual Map<string, Ref> ReadAdvertisedRefs() {
 			TreeMap<string, Ref> avail = new TreeMap<string, Ref>();
 			ReadPackedRefs(avail);
-			ReadRef(avail, WalkRemoteObjectDatabase.ROOT_DIR + Constants.HEAD, Constants.HEAD);
-			ReadLooseRefs(avail, WalkRemoteObjectDatabase.ROOT_DIR + "refs", "refs/");
+			ReadRef(avail, WalkRemoteObjectDatabase.RootDir + Constants.Head, Constants.Head);
+			ReadLooseRefs(avail, WalkRemoteObjectDatabase.RootDir + "refs", "refs/");
 			//$NON-NLS-1$ //$NON-NLS-2$
 			return avail;
 		}
@@ -359,10 +359,10 @@ public class TransportSftp : SshTransport, WalkTransport {
 				//$NON-NLS-1$
 				Ref r = avail.Get(target);
 				if (r == null) {
-					r = ReadRef(avail, WalkRemoteObjectDatabase.ROOT_DIR + target, target);
+					r = ReadRef(avail, WalkRemoteObjectDatabase.RootDir + target, target);
 				}
 				if (r == null) {
-					r = new ObjectIdRef.Unpeeled(Ref.Storage.NEW, target, null);
+					r = new ObjectIdRef.Unpeeled(Ref.Storage.New, target, null);
 				}
 				r = new SymbolicRef(name, r);
 				avail.Put(r.Name, r);
@@ -377,10 +377,10 @@ public class TransportSftp : SshTransport, WalkTransport {
 		}
 
 		internal Ref.Storage Loose(Ref r) {
-			if (r != null && r.GetStorage() == Ref.Storage.PACKED) {
-				return Ref.Storage.LOOSE_PACKED;
+			if (r != null && r.GetStorage() == Ref.Storage.Packed) {
+				return Ref.Storage.LoosePacked;
 			}
-			return Ref.Storage.LOOSE;
+			return Ref.Storage.Loose;
 		}
 
 		internal override void Close() {

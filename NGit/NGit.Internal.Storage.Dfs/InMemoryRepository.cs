@@ -111,7 +111,7 @@ public class InMemoryRepository : DfsRepository {
 				n.AddAll(packs);
 				if (replace != null) {
 					n.RemoveAll(replace);
-					MidxDescList midxs = MidxDescList.Create(packs.Stream().Filter(new PredicateLambda<DfsPackDescription>((p) => p.HasFileExt(PackExt.MULTI_PACK_INDEX))).Collect<List<DfsPackDescription>, object>(Collectors.ToUnmodifiableList<DfsPackDescription>()));
+					MidxDescList midxs = MidxDescList.Create(packs.Stream().Filter(new PredicateLambda<DfsPackDescription>((p) => p.HasFileExt(PackExt.MultiPackIndex))).Collect<List<DfsPackDescription>, object>(Collectors.ToUnmodifiableList<DfsPackDescription>()));
 					Set<DfsPackDescription> affectedMidxs = midxs.FindAllCoveringMidxs(replace);
 					n.RemoveAll(affectedMidxs);
 				}

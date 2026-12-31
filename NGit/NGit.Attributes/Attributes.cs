@@ -103,52 +103,52 @@ public sealed class Attributes {
 	/// <returns>the state (never returns <c>null</c>)</returns>
 	public Attribute.State GetState(string key) {
 		Attribute a = map.Get(key);
-		return a != null ? a.GetState() : Attribute.State.UNSPECIFIED;
+		return a != null ? a.GetState() : Attribute.State.Unspecified;
 	}
 
 	/// <summary>Whether the attribute is set</summary>
 	/// <param name="key">a <c>java.lang.String</c> object.</param>
 	/// <returns>
 	/// true if the key is
-	///         <see cref="Attribute.State.SET"/>, false in
+	///         <see cref="Attribute.State.Set"/>, false in
 	///         all other cases
 	/// </returns>
 	public bool IsSet(string key) {
-		return (GetState(key) == Attribute.State.SET);
+		return (GetState(key) == Attribute.State.Set);
 	}
 
 	/// <summary>Whether the attribute is unset</summary>
 	/// <param name="key">a <c>java.lang.String</c> object.</param>
 	/// <returns>
 	/// true if the key is
-	///         <see cref="Attribute.State.UNSET"/>, false
+	///         <see cref="Attribute.State.Unset"/>, false
 	///         in all other cases
 	/// </returns>
 	public bool IsUnset(string key) {
-		return (GetState(key) == Attribute.State.UNSET);
+		return (GetState(key) == Attribute.State.Unset);
 	}
 
 	/// <summary>Whether the attribute with the given key is unspecified</summary>
 	/// <param name="key">a <c>java.lang.String</c> object.</param>
 	/// <returns>
 	/// true if the key is
-	///         <see cref="Attribute.State.UNSPECIFIED"/>,
+	///         <see cref="Attribute.State.Unspecified"/>,
 	///         false in all other cases
 	/// </returns>
 	public bool IsUnspecified(string key) {
-		return (GetState(key) == Attribute.State.UNSPECIFIED);
+		return (GetState(key) == Attribute.State.Unspecified);
 	}
 
 	/// <summary>Is this a custom attribute</summary>
 	/// <param name="key">a <c>java.lang.String</c> object.</param>
 	/// <returns>
 	/// true if the key is
-	///         <see cref="Attribute.State.CUSTOM"/>, false
+	///         <see cref="Attribute.State.Custom"/>, false
 	///         in all other cases see <see cref="Attributes.GetValue"/> for the value of
 	///         the key
 	/// </returns>
 	public bool IsCustom(string key) {
-		return (GetState(key) == Attribute.State.CUSTOM);
+		return (GetState(key) == Attribute.State.Custom);
 	}
 
 	/// <summary>Get attribute value</summary>
@@ -169,10 +169,10 @@ public sealed class Attributes {
 	///         <c>false</c> otherwise
 	/// </returns>
 	public bool CanBeContentMerged() {
-		if (IsUnset(Constants.ATTR_MERGE)) {
+		if (IsUnset(Constants.AttrMerge)) {
 			return false;
 		}
-		else if (IsCustom(Constants.ATTR_MERGE) && GetValue(Constants.ATTR_MERGE).Equals(Constants.ATTR_BUILTIN_BINARY_MERGER)) {
+		else if (IsCustom(Constants.AttrMerge) && GetValue(Constants.AttrMerge).Equals(Constants.AttrBuiltinBinaryMerger)) {
 			return false;
 		}
 		return true;

@@ -23,7 +23,7 @@ using ObjectToPack = NGit.Internal.Storage.Pack.ObjectToPack;
 /// <see cref="PackBitmapIndex"/>es.
 /// </summary>
 public class PackBitmapIndexBuilder : BasePackBitmapIndex {
-	private const int MAX_XOR_OFFSET_SEARCH = 10;
+	[Sharpen.JavaName("MAX_XOR_OFFSET_SEARCH")] private const int MaxXorOffsetSearch = 10;
 
 	private readonly EWAHCompressedBitmap commits;
 
@@ -63,16 +63,16 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 		for (int i = 0; i < objects.Size(); i++) {
 			int type = objects.Get(i).Type;
 			switch (type) {
-			case Constants.OBJ_COMMIT:
+			case Constants.ObjCommit:
 				commits.Set(i);
 				break;
-			case Constants.OBJ_TREE:
+			case Constants.ObjTree:
 				trees.Set(i);
 				break;
-			case Constants.OBJ_BLOB:
+			case Constants.ObjBlob:
 				blobs.Set(i);
 				break;
-			case Constants.OBJ_TAG:
+			case Constants.ObjTag:
 				tags.Set(i);
 				break;
 			default:
@@ -137,7 +137,7 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 		compressed.Trim();
 		BasePackBitmapIndex.StoredBitmap newest = new BasePackBitmapIndex.StoredBitmap(c, compressed, null, flags);
 		bitmapsToWriteXorBuffer.Add(newest);
-		if (bitmapsToWriteXorBuffer.Size() > MAX_XOR_OFFSET_SEARCH) {
+		if (bitmapsToWriteXorBuffer.Size() > MaxXorOffsetSearch) {
 			bitmapsToWrite.Add(GenerateStoredEntry(bitmapsToWriteXorBuffer.PollFirst()));
 		}
 		if (c.IsAddToIndex) {
@@ -181,13 +181,13 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 
 	public override EWAHCompressedBitmap OfObjectType(EWAHCompressedBitmap bitmap, int type) {
 		switch (type) {
-		case Constants.OBJ_BLOB:
+		case Constants.ObjBlob:
 			return Blobs.And(bitmap);
-		case Constants.OBJ_TREE:
+		case Constants.ObjTree:
 			return Trees.And(bitmap);
-		case Constants.OBJ_COMMIT:
+		case Constants.ObjCommit:
 			return Commits.And(bitmap);
-		case Constants.OBJ_TAG:
+		case Constants.ObjTag:
 			return Tags.And(bitmap);
 		}
 		throw new System.ArgumentException();
@@ -227,7 +227,7 @@ public class PackBitmapIndexBuilder : BasePackBitmapIndex {
 
 	/// <summary>Get the index storage options.</summary>
 	/// <value>the index storage options.</value>
-	public virtual int Options => PackBitmapIndexV1.OPT_FULL;
+	public virtual int Options => PackBitmapIndexV1.OptFull;
 
 	public override int GetBitmapCount() {
 		return bitmapsToWriteXorBuffer.Size() + bitmapsToWrite.Size();

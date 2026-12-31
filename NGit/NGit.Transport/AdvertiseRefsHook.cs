@@ -64,7 +64,7 @@ public interface AdvertiseRefsHook {
 	/// see <see cref="UploadPack.SetAdvertisedRefs"/> and
 	/// <see cref="ReceivePack.SetAdvertisedRefs"/>.
 	/// </remarks>
-	public static readonly AdvertiseRefsHook DEFAULT = new AdvertiseRefsHook_1();
+	[Sharpen.JavaName("DEFAULT")] public static readonly AdvertiseRefsHook Default = new AdvertiseRefsHook_1();
 
 	/// <summary>Advertise refs for upload-pack.</summary>
 	/// <param name="uploadPack">

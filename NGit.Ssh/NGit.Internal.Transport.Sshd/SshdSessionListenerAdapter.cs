@@ -22,7 +22,7 @@ using SshdSessionListener = NGit.Transport.Sshd.SshdSessionListener;
 /// <see cref="SshdSessionListener"/> without exposing Apache MINA sshd types.
 /// </summary>
 public sealed class SshdSessionListenerAdapter : SessionListener {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshdSessionListenerAdapter));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(SshdSessionListenerAdapter));
 
 	private readonly SshdSessionListener listener;
 
@@ -80,7 +80,7 @@ public sealed class SshdSessionListenerAdapter : SessionListener {
 
 	private void Dispatch(Session session, Consumer<SshdSessionContext> action) {
 		if (!(session is ClientSession clientSession)) {
-			LOG.Warn("Expected ClientSession, got {}", session != null ? session.GetType().GetName() : "null");
+			Log.Warn("Expected ClientSession, got {}", session != null ? session.GetType().GetName() : "null");
 			//$NON-NLS-1$
 			return;
 		}

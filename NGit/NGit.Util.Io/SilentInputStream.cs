@@ -13,7 +13,7 @@ using Sharpen;
 
 /// <summary>An <c>InputStream</c> that swallows exceptions on <c>close()</c>.</summary>
 public class SilentInputStream : FilterInputStream {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SilentInputStream));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(SilentInputStream));
 
 	/// <summary>Wraps an existing <c>InputStream</c>.</summary>
 	/// <param name="in"><c>InputStream</c> to wrap</param>
@@ -25,8 +25,8 @@ public class SilentInputStream : FilterInputStream {
 			base.Close();
 		}
 		catch (System.IO.IOException e) {
-			if (LOG.IsDebugEnabled()) {
-				LOG.Debug("Exception ignored while closing input stream", e);
+			if (Log.IsDebugEnabled()) {
+				Log.Debug("Exception ignored while closing input stream", e);
 				//$NON-NLS-1$
 			}
 		}

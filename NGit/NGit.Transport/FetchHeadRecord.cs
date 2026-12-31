@@ -33,20 +33,20 @@ internal class FetchHeadRecord {
 		}
 		string type;
 		string name;
-		if (sourceName.StartsWithOrdinal(Constants.R_HEADS)) {
+		if (sourceName.StartsWithOrdinal(Constants.RHeads)) {
 			type = "branch";
 			//$NON-NLS-1$
-			name = sourceName.Substring(Constants.R_HEADS.Length);
+			name = sourceName.Substring(Constants.RHeads.Length);
 		}
-		else if (sourceName.StartsWithOrdinal(Constants.R_TAGS)) {
+		else if (sourceName.StartsWithOrdinal(Constants.RTags)) {
 			type = "tag";
 			//$NON-NLS-1$
-			name = sourceName.Substring(Constants.R_TAGS.Length);
+			name = sourceName.Substring(Constants.RTags.Length);
 		}
-		else if (sourceName.StartsWithOrdinal(Constants.R_REMOTES)) {
+		else if (sourceName.StartsWithOrdinal(Constants.RRemotes)) {
 			type = "remote branch";
 			//$NON-NLS-1$
-			name = sourceName.Substring(Constants.R_REMOTES.Length);
+			name = sourceName.Substring(Constants.RRemotes.Length);
 		}
 		else {
 			type = "";

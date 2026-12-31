@@ -14,7 +14,7 @@ using ObjectWalk = NGit.Revwalk.ObjectWalk;
 /// </remarks>
 public abstract class ObjectFilter {
 	/// <summary>Default filter that always returns true.</summary>
-	public static readonly ObjectFilter ALL = new ObjectFilter.AllFilter();
+	[Sharpen.JavaName("ALL")] public static readonly ObjectFilter All = new ObjectFilter.AllFilter();
 
 	internal sealed class AllFilter : ObjectFilter {
 		public override bool Include(ObjectWalk walker, AnyObjectId o) {

@@ -84,31 +84,31 @@ public interface Protocol {
 	}
 
 	/// <summary>The "download" operation</summary>
-	public const string OPERATION_DOWNLOAD = "download";
+	[Sharpen.JavaName("OPERATION_DOWNLOAD")] public const string OperationDownload = "download";
 
 	//$NON-NLS-1$
 	/// <summary>The "upload" operation</summary>
-	public const string OPERATION_UPLOAD = "upload";
+	[Sharpen.JavaName("OPERATION_UPLOAD")] public const string OperationUpload = "upload";
 
 	//$NON-NLS-1$
 	/// <summary>The contenttype used in LFS requests</summary>
-	public const string CONTENTTYPE_VND_GIT_LFS_JSON = "application/vnd.git-lfs+json; charset=utf-8";
+	[Sharpen.JavaName("CONTENTTYPE_VND_GIT_LFS_JSON")] public const string ContenttypeVndGitLfsJson = "application/vnd.git-lfs+json; charset=utf-8";
 
 	//$NON-NLS-1$
 	/// <summary>Authorization header when auto-discovering via SSH.</summary>
-	public const string HDR_AUTH = "Authorization";
+	[Sharpen.JavaName("HDR_AUTH")] public const string HdrAuth = "Authorization";
 
 	//$NON-NLS-1$
 	/// <summary>Prefix of authentication token obtained through SSH.</summary>
-	public const string HDR_AUTH_SSH_PREFIX = "Ssh: ";
+	[Sharpen.JavaName("HDR_AUTH_SSH_PREFIX")] public const string HdrAuthSshPrefix = "Ssh: ";
 
 	//$NON-NLS-1$
 	/// <summary>Path to the LFS info servlet.</summary>
-	public const string INFO_LFS_ENDPOINT = "/info/lfs";
+	[Sharpen.JavaName("INFO_LFS_ENDPOINT")] public const string InfoLfsEndpoint = "/info/lfs";
 
 	//$NON-NLS-1$
 	/// <summary>Path to the LFS objects servlet.</summary>
-	public const string OBJECTS_LFS_ENDPOINT = "/objects/batch";
+	[Sharpen.JavaName("OBJECTS_LFS_ENDPOINT")] public const string ObjectsLfsEndpoint = "/objects/batch";
 
 	//$NON-NLS-1$
 	/// <summary>Gson instance for handling this protocol</summary>

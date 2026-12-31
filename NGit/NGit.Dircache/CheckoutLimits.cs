@@ -31,7 +31,7 @@ public sealed class CheckoutLimits {
 	}
 
 	/// <summary>No write limits on checkout operations.</summary>
-	public static readonly CheckoutLimits UNLIMITED = new CheckoutLimits(0L, 0);
+	[Sharpen.JavaName("UNLIMITED")] public static readonly CheckoutLimits Unlimited = new CheckoutLimits(0L, 0);
 
 	/// <summary>
 	/// Returns a copy with the maximum bytes written during a single checkout

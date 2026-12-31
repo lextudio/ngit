@@ -14,20 +14,20 @@ using Sharpen;
 /// <summary>Headers defined on the packed-refs file.</summary>
 public class PackedRefsTrait : Sharpen.Enum {
 	/// <summary>If in the header, denotes the file has sorted data.</summary>
-	public static readonly PackedRefsTrait SORTED = (PackedRefsTrait)new PackedRefsTrait(" sorted").Init("SORTED", 0);
+	[Sharpen.JavaName("SORTED")] public static readonly PackedRefsTrait Sorted = (PackedRefsTrait)new PackedRefsTrait(" sorted").Init("SORTED", 0);
 
 	//$NON-NLS-1$
 	/// <summary>If in the header, denotes the file has peeled data for (refs/tags/...).</summary>
-	public static readonly PackedRefsTrait PEELED = (PackedRefsTrait)new PackedRefsTrait(" peeled").Init("PEELED", 1);
+	[Sharpen.JavaName("PEELED")] public static readonly PackedRefsTrait Peeled = (PackedRefsTrait)new PackedRefsTrait(" peeled").Init("PEELED", 1);
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// If in the header, denotes the file has peeled data for all the refs which
 	/// are peelable.
 	/// </summary>
-	public static readonly PackedRefsTrait FULLY_PEELED = (PackedRefsTrait)new PackedRefsTrait(" fully-peeled").Init("FULLY_PEELED", 2);
+	[Sharpen.JavaName("FULLY_PEELED")] public static readonly PackedRefsTrait FullyPeeled = (PackedRefsTrait)new PackedRefsTrait(" fully-peeled").Init("FULLY_PEELED", 2);
 
-	private static readonly PackedRefsTrait[] values_ = { SORTED, PEELED, FULLY_PEELED };
+	private static readonly PackedRefsTrait[] values_ = { Sorted, Peeled, FullyPeeled };
 
 	public static PackedRefsTrait[] Values() {
 		return (PackedRefsTrait[])values_.Clone();

@@ -22,7 +22,7 @@ public class DeltaEncoder {
 	/// Historical limitations have this at 64k, even though current delta
 	/// decoders recognize larger copy instructions.
 	/// </remarks>
-	private const int MAX_V2_COPY = 0x10000;
+	[Sharpen.JavaName("MAX_V2_COPY")] private const int MaxV2Copy = 0x10000;
 
 	/*
 	 * Maximum number of bytes to be copied in pack v3 format.
@@ -33,14 +33,14 @@ public class DeltaEncoder {
 	 */
 	// private static final int MAX_V3_COPY = (0xff << 16) | (0xff << 8) | 0xff;
 	/// <summary>Maximum number of bytes used by a copy instruction.</summary>
-	private const int MAX_COPY_CMD_SIZE = 8;
+	[Sharpen.JavaName("MAX_COPY_CMD_SIZE")] private const int MaxCopyCmdSize = 8;
 
 	/// <summary>Maximum length that an insert command can encode at once.</summary>
-	private const int MAX_INSERT_DATA_SIZE = 127;
+	[Sharpen.JavaName("MAX_INSERT_DATA_SIZE")] private const int MaxInsertDataSize = 127;
 
 	private readonly OutputStream @out;
 
-	private readonly byte[] buf = new byte[MAX_COPY_CMD_SIZE * 4];
+	private readonly byte[] buf = new byte[MaxCopyCmdSize * 4];
 
 	private readonly int limit;
 
@@ -136,8 +136,8 @@ public class DeltaEncoder {
 			return true;
 		}
 		if (limit != 0) {
-			int hdrs = cnt / MAX_INSERT_DATA_SIZE;
-			if (cnt % MAX_INSERT_DATA_SIZE != 0) {
+			int hdrs = cnt / MaxInsertDataSize;
+			if (cnt % MaxInsertDataSize != 0) {
 				hdrs++;
 			}
 			if (limit < size + hdrs + cnt) {
@@ -145,7 +145,7 @@ public class DeltaEncoder {
 			}
 		}
 		do {
-			int n = JavaMath.Min(MAX_INSERT_DATA_SIZE, cnt);
+			int n = JavaMath.Min(MaxInsertDataSize, cnt);
 			@out.Write((sbyte)((byte)n));
 			@out.Write(text, off, n);
 			off += n;
@@ -175,11 +175,11 @@ public class DeltaEncoder {
 		// command, so encode that much and start a new command.
 		// This limit is imposed by the pack file format rules.
 		//
-		while (MAX_V2_COPY < cnt) {
-			p = EncodeCopy(p, offset, MAX_V2_COPY);
-			offset += MAX_V2_COPY;
-			cnt -= MAX_V2_COPY;
-			if (buf.Length < p + MAX_COPY_CMD_SIZE) {
+		while (MaxV2Copy < cnt) {
+			p = EncodeCopy(p, offset, MaxV2Copy);
+			offset += MaxV2Copy;
+			cnt -= MaxV2Copy;
+			if (buf.Length < p + MaxCopyCmdSize) {
 				if (limit != 0 && limit < size + p) {
 					return false;
 				}
@@ -218,7 +218,7 @@ public class DeltaEncoder {
 			cmd |= 0x08;
 			buf[p++] = b;
 		}
-		if (cnt != MAX_V2_COPY) {
+		if (cnt != MaxV2Copy) {
 			if ((b = (byte)(cnt & 0xff)) != 0) {
 				cmd |= 0x10;
 				buf[p++] = b;

@@ -57,27 +57,27 @@ public class IndexDiff {
 	/// <remarks>This is used for figuring out what kind of conflict occurred.</remarks>
 	public class StageState : Sharpen.Enum {
 		/// <summary>Exists in base, but neither in ours nor in theirs.</summary>
-		public static readonly StageState BOTH_DELETED = (StageState)new StageState(1).Init("BOTH_DELETED", 0);
+		[Sharpen.JavaName("BOTH_DELETED")] public static readonly StageState BothDeleted = (StageState)new StageState(1).Init("BOTH_DELETED", 0);
 
 		/// <summary>Only exists in ours.</summary>
-		public static readonly StageState ADDED_BY_US = (StageState)new StageState(2).Init("ADDED_BY_US", 1);
+		[Sharpen.JavaName("ADDED_BY_US")] public static readonly StageState AddedByUs = (StageState)new StageState(2).Init("ADDED_BY_US", 1);
 
 		/// <summary>Exists in base and ours, but no in theirs.</summary>
-		public static readonly StageState DELETED_BY_THEM = (StageState)new StageState(3).Init("DELETED_BY_THEM", 2);
+		[Sharpen.JavaName("DELETED_BY_THEM")] public static readonly StageState DeletedByThem = (StageState)new StageState(3).Init("DELETED_BY_THEM", 2);
 
 		/// <summary>Only exists in theirs.</summary>
-		public static readonly StageState ADDED_BY_THEM = (StageState)new StageState(4).Init("ADDED_BY_THEM", 3);
+		[Sharpen.JavaName("ADDED_BY_THEM")] public static readonly StageState AddedByThem = (StageState)new StageState(4).Init("ADDED_BY_THEM", 3);
 
 		/// <summary>Exists in base and theirs, but not in ours.</summary>
-		public static readonly StageState DELETED_BY_US = (StageState)new StageState(5).Init("DELETED_BY_US", 4);
+		[Sharpen.JavaName("DELETED_BY_US")] public static readonly StageState DeletedByUs = (StageState)new StageState(5).Init("DELETED_BY_US", 4);
 
 		/// <summary>Exists in ours and theirs, but not in base.</summary>
-		public static readonly StageState BOTH_ADDED = (StageState)new StageState(6).Init("BOTH_ADDED", 5);
+		[Sharpen.JavaName("BOTH_ADDED")] public static readonly StageState BothAdded = (StageState)new StageState(6).Init("BOTH_ADDED", 5);
 
 		/// <summary>Exists in all stages, content conflict.</summary>
-		public static readonly StageState BOTH_MODIFIED = (StageState)new StageState(7).Init("BOTH_MODIFIED", 6);
+		[Sharpen.JavaName("BOTH_MODIFIED")] public static readonly StageState BothModified = (StageState)new StageState(7).Init("BOTH_MODIFIED", 6);
 
-		private static readonly StageState[] values_ = { BOTH_DELETED, ADDED_BY_US, DELETED_BY_THEM, ADDED_BY_THEM, DELETED_BY_US, BOTH_ADDED, BOTH_MODIFIED };
+		private static readonly StageState[] values_ = { BothDeleted, AddedByUs, DeletedByThem, AddedByThem, DeletedByUs, BothAdded, BothModified };
 
 		public static StageState[] Values() {
 			return (StageState[])values_.Clone();
@@ -118,25 +118,25 @@ public class IndexDiff {
 			switch (stageMask) {
 			case 1:
 				// 0b001
-				return BOTH_DELETED;
+				return BothDeleted;
 			case 2:
 				// 0b010
-				return ADDED_BY_US;
+				return AddedByUs;
 			case 3:
 				// 0b011
-				return DELETED_BY_THEM;
+				return DeletedByThem;
 			case 4:
 				// 0b100
-				return ADDED_BY_THEM;
+				return AddedByThem;
 			case 5:
 				// 0b101
-				return DELETED_BY_US;
+				return DeletedByUs;
 			case 6:
 				// 0b110
-				return BOTH_ADDED;
+				return BothAdded;
 			case 7:
 				// 0b111
-				return BOTH_MODIFIED;
+				return BothModified;
 			default:
 				return null;
 			}
@@ -172,7 +172,7 @@ public class IndexDiff {
 					monitor.Update(stepSize);
 				}
 				if (monitor.IsCancelled) {
-					throw StopWalkException.INSTANCE;
+					throw StopWalkException.Instance;
 				}
 			}
 			return true;
@@ -183,11 +183,11 @@ public class IndexDiff {
 		}
 	}
 
-	private const int TREE = 0;
+	[Sharpen.JavaName("TREE")] private const int Tree = 0;
 
-	private const int INDEX = 1;
+	[Sharpen.JavaName("INDEX")] private const int Index = 1;
 
-	private const int WORKDIR = 2;
+	[Sharpen.JavaName("WORKDIR")] private const int Workdir = 2;
 
 	private readonly Repository repository;
 
@@ -380,7 +380,7 @@ public class IndexDiff {
 		dirCache = repository.ReadDirCache();
 		using (TreeWalk treeWalk = new TreeWalk(repository))
 		{
-			treeWalk.SetOperationType(TreeWalk.OperationType.CHECKIN_OP);
+			treeWalk.SetOperationType(TreeWalk.OperationType.CheckinOp);
 			treeWalk.IsRecursive = true;
 			// add the trees (tree, dirchache, workdir)
 			if (tree != null) {
@@ -406,15 +406,15 @@ public class IndexDiff {
 			if (filter != null) {
 				filters.Add(filter);
 			}
-			filters.Add(new SkipWorkTreeFilter(INDEX));
-			indexDiffFilter = new IndexDiffFilter(INDEX, WORKDIR);
+			filters.Add(new SkipWorkTreeFilter(Index));
+			indexDiffFilter = new IndexDiffFilter(Index, Workdir);
 			filters.Add(indexDiffFilter);
 			treeWalk.Filter = AndTreeFilter.Create(filters);
 			fileModes.Clear();
 			while (treeWalk.Next()) {
-				AbstractTreeIterator treeIterator = treeWalk.GetTree<AbstractTreeIterator>(TREE, typeof(AbstractTreeIterator));
-				DirCacheIterator dirCacheIterator = treeWalk.GetTree<DirCacheIterator>(INDEX, typeof(DirCacheIterator));
-				WorkingTreeIterator workingTreeIterator = treeWalk.GetTree<WorkingTreeIterator>(WORKDIR, typeof(WorkingTreeIterator));
+				AbstractTreeIterator treeIterator = treeWalk.GetTree<AbstractTreeIterator>(Tree, typeof(AbstractTreeIterator));
+				DirCacheIterator dirCacheIterator = treeWalk.GetTree<DirCacheIterator>(Index, typeof(DirCacheIterator));
+				WorkingTreeIterator workingTreeIterator = treeWalk.GetTree<WorkingTreeIterator>(Workdir, typeof(WorkingTreeIterator));
 				if (dirCacheIterator != null) {
 					DirCacheEntry dirCacheEntry = dirCacheIterator.DirCacheEntry;
 					if (dirCacheEntry != null) {
@@ -474,7 +474,7 @@ public class IndexDiff {
 					else {
 						if (workingTreeIterator.IsModified(dirCacheIterator.DirCacheEntry, true, treeWalk.ObjectReader)) {
 							// in index, in workdir, content differs => modified
-							if (!IsEntryGitLink(dirCacheIterator) || !IsEntryGitLink(workingTreeIterator) || (ignoreSubmoduleMode != SubmoduleWalk.IgnoreSubmoduleMode.ALL && ignoreSubmoduleMode != SubmoduleWalk.IgnoreSubmoduleMode.DIRTY)) {
+							if (!IsEntryGitLink(dirCacheIterator) || !IsEntryGitLink(workingTreeIterator) || (ignoreSubmoduleMode != SubmoduleWalk.IgnoreSubmoduleMode.ALL && ignoreSubmoduleMode != SubmoduleWalk.IgnoreSubmoduleMode.Dirty)) {
 								modified.Add(treeWalk.PathString);
 							}
 						}
@@ -517,20 +517,20 @@ public class IndexDiff {
 							//$NON-NLS-1$
 							if (subHead != null && !subHead.Equals(smw.ObjectId)) {
 								modified.Add(subRepoPath);
-								RecordFileMode(subRepoPath, FileMode.GITLINK);
+								RecordFileMode(subRepoPath, FileMode.Gitlink);
 							}
-							else if (localIgnoreSubmoduleMode != SubmoduleWalk.IgnoreSubmoduleMode.DIRTY) {
+							else if (localIgnoreSubmoduleMode != SubmoduleWalk.IgnoreSubmoduleMode.Dirty) {
 								IndexDiff smid = submoduleIndexDiffs.Get(smw.Path);
 								if (smid == null) {
 									smid = new IndexDiff(subRepo, smw.ObjectId, wTreeIt.GetWorkingTreeIterator(subRepo));
 									submoduleIndexDiffs.Put(subRepoPath, smid);
 								}
 								if (smid.Diff(factory)) {
-									if (localIgnoreSubmoduleMode == SubmoduleWalk.IgnoreSubmoduleMode.UNTRACKED && smid.Added.IsEmpty() && smid.Changed.IsEmpty() && smid.Conflicting.IsEmpty() && smid.Missing.IsEmpty() && smid.Modified.IsEmpty() && smid.Removed.IsEmpty()) {
+									if (localIgnoreSubmoduleMode == SubmoduleWalk.IgnoreSubmoduleMode.Untracked && smid.Added.IsEmpty() && smid.Changed.IsEmpty() && smid.Conflicting.IsEmpty() && smid.Missing.IsEmpty() && smid.Modified.IsEmpty() && smid.Removed.IsEmpty()) {
 										continue;
 									}
 									modified.Add(subRepoPath);
-									RecordFileMode(subRepoPath, FileMode.GITLINK);
+									RecordFileMode(subRepoPath, FileMode.Gitlink);
 								}
 							}
 						}
@@ -538,7 +538,7 @@ public class IndexDiff {
 							// If the directory is there and empty but the
 							// submodule repository in .git/modules doesn't
 							// exist yet it isn't "missing".
-							File gitDir = new File(new File(repository.CommonDirectory, Constants.MODULES), subRepoPath);
+							File gitDir = new File(new File(repository.CommonDirectory, Constants.Modules), subRepoPath);
 							if (!gitDir.IsDirectory()) {
 								File dir = SubmoduleWalk.GetSubmoduleDirectory(repository, subRepoPath);
 								if (dir.IsDirectory() && !HasFiles(dir)) {
@@ -588,7 +588,7 @@ public class IndexDiff {
 	}
 
 	private bool IsEntryGitLink(AbstractTreeIterator ti) {
-		return ((ti != null) && (ti.EntryRawMode == FileMode.GITLINK.Bits));
+		return ((ti != null) && (ti.EntryRawMode == FileMode.Gitlink.Bits));
 	}
 
 	private void AddConflict(string path, int stage) {
@@ -684,7 +684,7 @@ public class IndexDiff {
 	/// <returns>file mode</returns>
 	public virtual FileMode GetIndexMode(string path) {
 		DirCacheEntry entry = dirCache.GetEntry(path);
-		return entry != null ? entry.FileMode : FileMode.MISSING;
+		return entry != null ? entry.FileMode : FileMode.Missing;
 	}
 
 	/// <summary>

@@ -18,7 +18,7 @@ using SilentFileInputStream = NGit.Util.Io.SilentFileInputStream;
 
 /// <summary>The loader returns the representation of the MultiPackIndex file content.</summary>
 public class MultiPackIndexLoader {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(MultiPackIndexLoader));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(MultiPackIndexLoader));
 
 	/// <summary>Open an existing MultiPackIndex file for reading.</summary>
 	/// <param name="midxFile">existing multi-pack-index to read.</param>
@@ -71,7 +71,7 @@ public class MultiPackIndexLoader {
 		byte[] hdr = new byte[12];
 		IO.ReadFully(fd, hdr, 0, hdr.Length);
 		int magic = NB.DecodeInt32(hdr, 0);
-		if (magic != MultiPackIndexConstants.MIDX_SIGNATURE) {
+		if (magic != MultiPackIndexConstants.MidxSignature) {
 			throw new MultiPackIndexLoader.MultiPackIndexFormatException(JGitText.Get().notAMIDX);
 		}
 		// Check MultiPackIndex version
@@ -98,7 +98,7 @@ public class MultiPackIndexLoader {
 		// int numberOfMultiPackIndexFiles = hdr[7];
 		// Number of packfiles (4 bytes)
 		int packCount = NB.DecodeInt32(hdr, 8);
-		byte[] lookupBuffer = new byte[MultiPackIndexConstants.CHUNK_LOOKUP_WIDTH * (chunkCount + 1)];
+		byte[] lookupBuffer = new byte[MultiPackIndexConstants.ChunkLookupWidth * (chunkCount + 1)];
 		IO.ReadFully(fd, lookupBuffer, 0, lookupBuffer.Length);
 		List<MultiPackIndexLoader.ChunkSegment> chunks = new ArrayList<MultiPackIndexLoader.ChunkSegment>(chunkCount + 1);
 		for (int i = 0; i <= chunkCount; i++) {
@@ -116,14 +116,14 @@ public class MultiPackIndexLoader {
 			int chunkId = chunks.Get(i).id;
 			long len = chunks.Get(i + 1).offset - chunkOffset;
 			switch (chunkId) {
-			case MultiPackIndexConstants.MIDX_CHUNKID_OIDFANOUT:
+			case MultiPackIndexConstants.MidxChunkidOidfanout:
 				builder.AddOidFanout(ReadChunk(fd, chunkId, len));
 				if (pendingOidLookup != null) {
-					builder.AddOidLookUp(ReadOidLookupBuckets(new ByteArrayInputStream(pendingOidLookup), builder.OidBucketFanout, builder.HashLength, MultiPackIndexConstants.MIDX_CHUNKID_OIDLOOKUP, pendingOidLookup.Length));
+					builder.AddOidLookUp(ReadOidLookupBuckets(new ByteArrayInputStream(pendingOidLookup), builder.OidBucketFanout, builder.HashLength, MultiPackIndexConstants.MidxChunkidOidlookup, pendingOidLookup.Length));
 					pendingOidLookup = null;
 				}
 				break;
-			case MultiPackIndexConstants.MIDX_CHUNKID_OIDLOOKUP:
+			case MultiPackIndexConstants.MidxChunkidOidlookup:
 				if (builder.HasOidFanout()) {
 					builder.AddOidLookUp(ReadOidLookupBuckets(fd, builder.OidBucketFanout, builder.HashLength, chunkId, len));
 				}
@@ -137,23 +137,23 @@ public class MultiPackIndexLoader {
 					pendingOidLookup = ReadChunk(fd, chunkId, len);
 				}
 				break;
-			case MultiPackIndexConstants.MIDX_CHUNKID_PACKNAMES:
+			case MultiPackIndexConstants.MidxChunkidPacknames:
 				builder.AddPackNames(ReadChunk(fd, chunkId, len));
 				break;
-			case MultiPackIndexConstants.MIDX_CHUNKID_BITMAPPEDPACKS:
+			case MultiPackIndexConstants.MidxChunkidBitmappedpacks:
 				builder.AddBitmappedPacks(ReadChunk(fd, chunkId, len));
 				break;
-			case MultiPackIndexConstants.MIDX_CHUNKID_OBJECTOFFSETS:
+			case MultiPackIndexConstants.MidxChunkidObjectoffsets:
 				builder.AddObjectOffsets(ReadChunk(fd, chunkId, len));
 				break;
-			case MultiPackIndexConstants.MIDX_CHUNKID_LARGEOFFSETS:
+			case MultiPackIndexConstants.MidxChunkidLargeoffsets:
 				builder.AddObjectLargeOffsets(ReadChunk(fd, chunkId, len));
 				break;
-			case MultiPackIndexConstants.MIDX_CHUNKID_REVINDEX:
+			case MultiPackIndexConstants.MidxChunkidRevindex:
 				builder.AddReverseIndex(ReadChunk(fd, chunkId, len));
 				break;
 			default:
-				LOG.Warn(MessageFormat.Format(JGitText.Get().midxChunkUnknown, Integer.ToHexString(chunkId)));
+				Log.Warn(MessageFormat.Format(JGitText.Get().midxChunkUnknown, Integer.ToHexString(chunkId)));
 				IO.SkipFully(fd, len);
 				break;
 			}
@@ -188,7 +188,7 @@ public class MultiPackIndexLoader {
 				throw new MultiPackIndexLoader.MultiPackIndexFormatException(MessageFormat.Format(JGitText.Get().midxChunkTooBig, Integer.ValueOf(chunkId), Long.ValueOf(bucketLen)));
 			}
 			if (bucketLen == 0) {
-				buckets[b] = MultiPackIndexV1.EMPTY_BUCKET;
+				buckets[b] = MultiPackIndexV1.EmptyBucket;
 			}
 			else {
 				byte[] bucket = new byte[(int)bucketLen];
@@ -269,7 +269,7 @@ public class MultiPackIndexLoader {
 		/// <summary>Create builder</summary>
 		/// <returns>A builder of <see cref="MultiPackIndex"/>.</returns>
 		internal static MultiPackIndexLoader.MultiPackIndexBuilder Builder() {
-			return new MultiPackIndexLoader.MultiPackIndexBuilder(Constants.OBJECT_ID_LENGTH);
+			return new MultiPackIndexLoader.MultiPackIndexBuilder(Constants.ObjectIdLength);
 		}
 
 		internal virtual MultiPackIndexLoader.MultiPackIndexBuilder SetPackCount(int packCount) {
@@ -278,7 +278,7 @@ public class MultiPackIndexLoader {
 		}
 
 		internal virtual MultiPackIndexLoader.MultiPackIndexBuilder AddOidFanout(byte[] buffer) {
-			AssertChunkNotSeenYet(oidBucketFanout, MultiPackIndexConstants.MIDX_CHUNKID_OIDFANOUT);
+			AssertChunkNotSeenYet(oidBucketFanout, MultiPackIndexConstants.MidxChunkidOidfanout);
 			oidBucketFanout = MultiPackIndexV1.ParseFanoutTable(buffer);
 			return this;
 		}
@@ -292,47 +292,47 @@ public class MultiPackIndexLoader {
 		internal virtual int[] OidBucketFanout => oidBucketFanout;
 
 		internal virtual MultiPackIndexLoader.MultiPackIndexBuilder AddOidLookUp(byte[][] buckets) {
-			AssertChunkNotSeenYet(oidBuckets, MultiPackIndexConstants.MIDX_CHUNKID_OIDLOOKUP);
+			AssertChunkNotSeenYet(oidBuckets, MultiPackIndexConstants.MidxChunkidOidlookup);
 			oidBuckets = buckets;
 			return this;
 		}
 
 		internal virtual MultiPackIndexLoader.MultiPackIndexBuilder AddPackNames(byte[] buffer) {
-			AssertChunkNotSeenYet(packNames, MultiPackIndexConstants.MIDX_CHUNKID_PACKNAMES);
+			AssertChunkNotSeenYet(packNames, MultiPackIndexConstants.MidxChunkidPacknames);
 			packNames = (Strings.New(buffer, StandardCharsets.UTF_8)).SplitRegex("\u0000");
 			//$NON-NLS-1$
 			return this;
 		}
 
 		internal virtual MultiPackIndexLoader.MultiPackIndexBuilder AddBitmappedPacks(byte[] buffer) {
-			AssertChunkNotSeenYet(bitmappedPackfiles, MultiPackIndexConstants.MIDX_CHUNKID_BITMAPPEDPACKS);
+			AssertChunkNotSeenYet(bitmappedPackfiles, MultiPackIndexConstants.MidxChunkidBitmappedpacks);
 			bitmappedPackfiles = buffer;
 			return this;
 		}
 
 		internal virtual MultiPackIndexLoader.MultiPackIndexBuilder AddObjectOffsets(byte[] buffer) {
-			AssertChunkNotSeenYet(objectOffsets, MultiPackIndexConstants.MIDX_CHUNKID_OBJECTOFFSETS);
+			AssertChunkNotSeenYet(objectOffsets, MultiPackIndexConstants.MidxChunkidObjectoffsets);
 			objectOffsets = buffer;
 			return this;
 		}
 
 		internal virtual MultiPackIndexLoader.MultiPackIndexBuilder AddObjectLargeOffsets(byte[] buffer) {
-			AssertChunkNotSeenYet(largeObjectOffsets, MultiPackIndexConstants.MIDX_CHUNKID_LARGEOFFSETS);
+			AssertChunkNotSeenYet(largeObjectOffsets, MultiPackIndexConstants.MidxChunkidLargeoffsets);
 			largeObjectOffsets = buffer;
 			return this;
 		}
 
 		internal virtual MultiPackIndexLoader.MultiPackIndexBuilder AddReverseIndex(byte[] buffer) {
-			AssertChunkNotSeenYet(bitmapPackOrder, MultiPackIndexConstants.MIDX_CHUNKID_REVINDEX);
+			AssertChunkNotSeenYet(bitmapPackOrder, MultiPackIndexConstants.MidxChunkidRevindex);
 			bitmapPackOrder = buffer;
 			return this;
 		}
 
 		internal virtual MultiPackIndex Build() {
-			AssertChunkNotNull(oidBucketFanout, MultiPackIndexConstants.MIDX_CHUNKID_OIDFANOUT);
-			AssertChunkNotNull(oidBuckets, MultiPackIndexConstants.MIDX_CHUNKID_OIDLOOKUP);
-			AssertChunkNotNull(packNames, MultiPackIndexConstants.MIDX_CHUNKID_PACKNAMES);
-			AssertChunkNotNull(objectOffsets, MultiPackIndexConstants.MIDX_CHUNKID_OBJECTOFFSETS);
+			AssertChunkNotNull(oidBucketFanout, MultiPackIndexConstants.MidxChunkidOidfanout);
+			AssertChunkNotNull(oidBuckets, MultiPackIndexConstants.MidxChunkidOidlookup);
+			AssertChunkNotNull(packNames, MultiPackIndexConstants.MidxChunkidPacknames);
+			AssertChunkNotNull(objectOffsets, MultiPackIndexConstants.MidxChunkidObjectoffsets);
 			AssertPackCounts(packCount, packNames.Length);
 			return new MultiPackIndexV1(hashLength, oidBucketFanout, oidBuckets, packNames, bitmappedPackfiles, objectOffsets, largeObjectOffsets, bitmapPackOrder, checksum);
 		}

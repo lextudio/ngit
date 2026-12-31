@@ -58,8 +58,8 @@ internal sealed class ProtocolV0Parser {
 			if (PacketLineIn.IsEnd(line)) {
 				break;
 			}
-			if (line.StartsWithOrdinal(GitProtocolConstants.PACKET_DEEPEN)) {
-				int depth = Integer.ParseInt(line.Substring(GitProtocolConstants.PACKET_DEEPEN.Length));
+			if (line.StartsWithOrdinal(GitProtocolConstants.PacketDeepen)) {
+				int depth = Integer.ParseInt(line.Substring(GitProtocolConstants.PacketDeepen.Length));
 				if (depth <= 0) {
 					throw new PackProtocolException(MessageFormat.Format(JGitText.Get().invalidDepth, Integer.ValueOf(depth)));
 				}
@@ -72,16 +72,16 @@ internal sealed class ProtocolV0Parser {
 				reqBuilder.SetDepth(depth);
 				continue;
 			}
-			if (line.StartsWithOrdinal(GitProtocolConstants.PACKET_DEEPEN_NOT)) {
-				reqBuilder.AddDeepenNot(line.Substring(GitProtocolConstants.PACKET_DEEPEN_NOT.Length));
+			if (line.StartsWithOrdinal(GitProtocolConstants.PacketDeepenNot)) {
+				reqBuilder.AddDeepenNot(line.Substring(GitProtocolConstants.PacketDeepenNot.Length));
 				if (reqBuilder.Depth != 0) {
 					throw new PackProtocolException(JGitText.Get().deepenNotWithDeepen);
 				}
 				continue;
 			}
-			if (line.StartsWithOrdinal(GitProtocolConstants.PACKET_DEEPEN_SINCE)) {
+			if (line.StartsWithOrdinal(GitProtocolConstants.PacketDeepenSince)) {
 				// TODO: timestamps should be long
-				int ts = Integer.ParseInt(line.Substring(GitProtocolConstants.PACKET_DEEPEN_SINCE.Length));
+				int ts = Integer.ParseInt(line.Substring(GitProtocolConstants.PacketDeepenSince.Length));
 				if (ts <= 0) {
 					throw new PackProtocolException(MessageFormat.Format(JGitText.Get().invalidTimestamp, line));
 				}
@@ -91,13 +91,13 @@ internal sealed class ProtocolV0Parser {
 				reqBuilder.SetDeepenSince(ts);
 				continue;
 			}
-			if (line.StartsWithOrdinal(GitProtocolConstants.PACKET_SHALLOW)) {
-				reqBuilder.AddClientShallowCommit(ObjectId.FromString(line.Substring(GitProtocolConstants.PACKET_SHALLOW.Length)));
+			if (line.StartsWithOrdinal(GitProtocolConstants.PacketShallow)) {
+				reqBuilder.AddClientShallowCommit(ObjectId.FromString(line.Substring(GitProtocolConstants.PacketShallow.Length)));
 				continue;
 			}
-			if (transferConfig.IsAllowFilter && line.StartsWithOrdinal(GitProtocolConstants.OPTION_FILTER + " ")) {
+			if (transferConfig.IsAllowFilter && line.StartsWithOrdinal(GitProtocolConstants.OptionFilter + " ")) {
 				//$NON-NLS-1$
-				string arg = line.Substring(GitProtocolConstants.OPTION_FILTER.Length + 1);
+				string arg = line.Substring(GitProtocolConstants.OptionFilter.Length + 1);
 				if (filterReceived) {
 					throw new PackProtocolException(JGitText.Get().tooManyFilters);
 				}
@@ -105,7 +105,7 @@ internal sealed class ProtocolV0Parser {
 				reqBuilder.SetFilterSpec(FilterSpec.FromFilterLine(arg));
 				continue;
 			}
-			if (!line.StartsWithOrdinal(GitProtocolConstants.PACKET_WANT) || line.Length < 45) {
+			if (!line.StartsWithOrdinal(GitProtocolConstants.PacketWant) || line.Length < 45) {
 				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, "want", line));
 				//$NON-NLS-1$
 			}
@@ -118,7 +118,7 @@ internal sealed class ProtocolV0Parser {
 					line = firstLine.Line;
 				}
 			}
-			reqBuilder.AddWantId(ObjectId.FromString(line.Substring(GitProtocolConstants.PACKET_WANT.Length)));
+			reqBuilder.AddWantId(ObjectId.FromString(line.Substring(GitProtocolConstants.PacketWant.Length)));
 			isFirst = false;
 		}
 		return reqBuilder.Build();

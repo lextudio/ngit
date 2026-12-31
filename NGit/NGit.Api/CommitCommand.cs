@@ -116,7 +116,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 
 	private CredentialsProvider credentialsProvider;
 
-	private CommitConfig.CleanupMode cleanupMode = CommitConfig.CleanupMode.VERBATIM;
+	private CommitConfig.CleanupMode cleanupMode = CommitConfig.CleanupMode.Verbatim;
 
 	private bool cleanDefaultIsStrip = true;
 
@@ -149,7 +149,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 					throw new WrongRepositoryStateException(MessageFormat.Format(JGitText.Get().cannotCommitOnARepoWithState, state.Name()));
 				}
 				if (!noVerify) {
-					Hooks.PreCommit(repo, hookOutRedirect.Get(PreCommitHook.NAME), hookErrRedirect.Get(PreCommitHook.NAME)).Call();
+					Hooks.PreCommit(repo, hookOutRedirect.Get(PreCommitHook.Name), hookErrRedirect.Get(PreCommitHook.Name)).Call();
 				}
 				PrepareCommitMsgHook.MessageSource messageSource = ProcessOptions(state, rw);
 				if (all && !repo.IsBare) {
@@ -164,12 +164,12 @@ public class CommitCommand : GitCommand<RevCommit> {
 						throw new JGitInternalException(e.Message, e);
 					}
 				}
-				Ref head = repo.ExactRef(Constants.HEAD);
+				Ref head = repo.ExactRef(Constants.Head);
 				if (head == null) {
 					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}
 				// determine the current HEAD and the commit it is referring to
-				ObjectId headId = repo.Resolve(Constants.HEAD + "^{commit}");
+				ObjectId headId = repo.Resolve(Constants.Head + "^{commit}");
 				//$NON-NLS-1$
 				if (headId == null && amend) {
 					throw new WrongRepositoryStateException(JGitText.Get().commitAmendOnInitialNotPossible);
@@ -192,7 +192,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 				bool modifiedByPrepareCommitMessageHook = false;
 				if (!skipPrepareCommitMsgHook) {
 					string originalMessage = message;
-					message = Hooks.PrepareCommitMsg(repo, hookOutRedirect.Get(PrepareCommitMsgHook.NAME), hookErrRedirect.Get(PrepareCommitMsgHook.NAME)).SetCommitMessage(message).SetMessageSource(messageSource).Call();
+					message = Hooks.PrepareCommitMsg(repo, hookOutRedirect.Get(PrepareCommitMsgHook.Name), hookErrRedirect.Get(PrepareCommitMsgHook.Name)).SetCommitMessage(message).SetMessageSource(messageSource).Call();
 					// null if the hook deleted COMMIT_EDITMSG
 					if (message == null) {
 						throw new NoMessageException(JGitText.Get().commitMessageNotSpecified);
@@ -200,25 +200,25 @@ public class CommitCommand : GitCommand<RevCommit> {
 					modifiedByPrepareCommitMessageHook = !message.Equals(originalMessage);
 				}
 				if (!noVerify) {
-					message = Hooks.CommitMsg(repo, hookOutRedirect.Get(CommitMsgHook.NAME), hookErrRedirect.Get(CommitMsgHook.NAME)).SetCommitMessage(message).Call();
+					message = Hooks.CommitMsg(repo, hookOutRedirect.Get(CommitMsgHook.Name), hookErrRedirect.Get(CommitMsgHook.Name)).SetCommitMessage(message).Call();
 				}
 				CommitConfig config = null;
-				if (CommitConfig.CleanupMode.DEFAULT.Equals(cleanupMode)) {
-					config = repo.GetConfig().Get<CommitConfig>(CommitConfig.KEY);
+				if (CommitConfig.CleanupMode.Default.Equals(cleanupMode)) {
+					config = repo.GetConfig().Get<CommitConfig>(CommitConfig.Key);
 					cleanupMode = config.Resolve(cleanupMode, cleanDefaultIsStrip);
 				}
 				char comments = unchecked((char)(0));
-				if (CommitConfig.CleanupMode.STRIP.Equals(cleanupMode) || CommitConfig.CleanupMode.SCISSORS.Equals(cleanupMode)) {
+				if (CommitConfig.CleanupMode.Strip.Equals(cleanupMode) || CommitConfig.CleanupMode.Scissors.Equals(cleanupMode)) {
 					if (commentChar == null) {
 						if (config == null) {
-							config = repo.GetConfig().Get<CommitConfig>(CommitConfig.KEY);
+							config = repo.GetConfig().Get<CommitConfig>(CommitConfig.Key);
 						}
 						if (config.IsAutoCommentChar) {
 							// We're supposed to pick a character that isn't used,
 							// but then cleaning up won't remove any lines. So don't
 							// bother.
 							comments = unchecked((char)(0));
-							cleanupMode = CommitConfig.CleanupMode.WHITESPACE;
+							cleanupMode = CommitConfig.CleanupMode.Whitespace;
 						}
 						else {
 							comments = config.CommentChar;
@@ -271,7 +271,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 					index.Unlock();
 				}
 				try {
-					Hooks.PostCommit(repo, hookOutRedirect.Get(PostCommitHook.NAME), hookErrRedirect.Get(PostCommitHook.NAME)).Call();
+					Hooks.PostCommit(repo, hookOutRedirect.Get(PostCommitHook.Name), hookErrRedirect.Get(PostCommitHook.Name)).Call();
 				}
 				catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
 					log.Error(MessageFormat.Format(JGitText.Get().postCommitHookFailed, e.Message), e);
@@ -311,7 +311,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 	}
 
 	private void UpdateRef(RepositoryState state, ObjectId headId, RevCommit revCommit, ObjectId commitId) {
-		RefUpdate ru = repo.UpdateRef(Constants.HEAD);
+		RefUpdate ru = repo.UpdateRef(Constants.Head);
 		ru.SetNewObjectId(commitId);
 		if (!useDefaultReflogMessage) {
 			ru.SetRefLogMessage(reflogComment, false);
@@ -334,21 +334,21 @@ public class CommitCommand : GitCommand<RevCommit> {
 		case 5 /* FAST_FORWARD */:
 			{
 				SetCallable(false);
-				if (state == RepositoryState.MERGING_RESOLVED || IsMergeDuringRebase(state)) {
+				if (state == RepositoryState.MergingResolved || IsMergeDuringRebase(state)) {
 					// Commit was successful. Now delete the files
 					// used for merge commits
 					repo.WriteMergeCommitMsg(null);
 					repo.WriteMergeHeads((List<ObjectId>)null);
 				}
-				else if (state == RepositoryState.CHERRY_PICKING_RESOLVED) {
+				else if (state == RepositoryState.CherryPickingResolved) {
 					repo.WriteMergeCommitMsg(null);
 					repo.WriteCherryPickHead(null);
 				}
-				else if (state == RepositoryState.REVERTING_RESOLVED) {
+				else if (state == RepositoryState.RevertingResolved) {
 					repo.WriteMergeCommitMsg(null);
 					repo.WriteRevertHead(null);
 				}
-				else if (state == RepositoryState.SAFE) {
+				else if (state == RepositoryState.Safe) {
 					// As in native git, any successful commit concludes a squash
 					// merge, also one with an explicit message
 					repo.WriteSquashCommitMsg(null);
@@ -359,7 +359,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 		case 1 /* LOCK_FAILURE */:
 			throw new ConcurrentRefUpdateException(JGitText.Get().couldNotLockHEAD, ru.Ref, rc);
 		default:
-			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().updatingRefFailed, Constants.HEAD, commitId.ToString(), rc));
+			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().updatingRefFailed, Constants.Head, commitId.ToString(), rc));
 		}
 	}
 
@@ -388,7 +388,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 		bool emptyCommit = true;
 		using (TreeWalk treeWalk = new TreeWalk(repo))
 		{
-			treeWalk.SetOperationType(TreeWalk.OperationType.CHECKIN_OP);
+			treeWalk.SetOperationType(TreeWalk.OperationType.CheckinOp);
 			int dcIdx = treeWalk.AddTree(new DirCacheBuildIterator(existingBuilder));
 			FileTreeIterator fti = new FileTreeIterator(repo);
 			fti.SetDirCacheIterator(treeWalk, 0);
@@ -435,7 +435,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 							dcEntry.SetObjectId(fTree.GetEntryObjectId());
 						}
 						else {
-							if (FileMode.GITLINK.Equals(dcEntry.FileMode)) {
+							if (FileMode.Gitlink.Equals(dcEntry.FileMode)) {
 								dcEntry.SetObjectId(fTree.GetEntryObjectId());
 							}
 							else {
@@ -446,7 +446,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 								long contentLength = fTree.GetEntryContentLength();
 								using (InputStream inputStream = fTree.OpenEntryStream())
 								{
-									dcEntry.SetObjectId(inserter.Insert(Constants.OBJ_BLOB, contentLength, inputStream));
+									dcEntry.SetObjectId(inserter.Insert(Constants.ObjBlob, contentLength, inputStream));
 								}
 							}
 						}
@@ -540,7 +540,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 	/// <exception cref="NoMessageException">if the commit message has not been specified</exception>
 	/// <exception cref="UnsupportedSigningFormatException">if the configured gpg.format is not supported</exception>
 	private PrepareCommitMsgHook.MessageSource ProcessOptions(RepositoryState state, RevWalk rw) {
-		PrepareCommitMsgHook.MessageSource messageSource = message != null ? PrepareCommitMsgHook.MessageSource.MESSAGE : null;
+		PrepareCommitMsgHook.MessageSource messageSource = message != null ? PrepareCommitMsgHook.MessageSource.Message : null;
 		if (committer == null) {
 			committer = new PersonIdent(repo);
 		}
@@ -551,7 +551,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 			allowEmpty = only.IsEmpty() ? Boolean.TRUE : Boolean.FALSE;
 		}
 		// when doing a merge commit parse MERGE_HEAD and MERGE_MSG files
-		if (state == RepositoryState.MERGING_RESOLVED || IsMergeDuringRebase(state)) {
+		if (state == RepositoryState.MergingResolved || IsMergeDuringRebase(state)) {
 			try {
 				parents = repo.ReadMergeHeads();
 				if (parents != null) {
@@ -564,27 +564,27 @@ public class CommitCommand : GitCommand<RevCommit> {
 				}
 			}
 			catch (System.IO.IOException e) {
-				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().exceptionOccurredDuringReadingOfGIT_DIR, Constants.MERGE_HEAD, e), e);
+				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().exceptionOccurredDuringReadingOfGIT_DIR, Constants.MergeHead, e), e);
 			}
 			if (message == null) {
-				messageSource = PrepareCommitMsgHook.MessageSource.MERGE;
+				messageSource = PrepareCommitMsgHook.MessageSource.Merge;
 				try {
 					message = repo.ReadMergeCommitMsg();
 				}
 				catch (System.IO.IOException e) {
-					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().exceptionOccurredDuringReadingOfGIT_DIR, Constants.MERGE_MSG, e), e);
+					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().exceptionOccurredDuringReadingOfGIT_DIR, Constants.MergeMsg, e), e);
 				}
 			}
 		}
-		else if (state == RepositoryState.SAFE && message == null) {
+		else if (state == RepositoryState.Safe && message == null) {
 			try {
 				message = repo.ReadSquashCommitMsg();
 				if (message != null) {
-					messageSource = PrepareCommitMsgHook.MessageSource.SQUASH;
+					messageSource = PrepareCommitMsgHook.MessageSource.Squash;
 				}
 			}
 			catch (System.IO.IOException e) {
-				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().exceptionOccurredDuringReadingOfGIT_DIR, Constants.SQUASH_MSG, e), e);
+				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().exceptionOccurredDuringReadingOfGIT_DIR, Constants.SquashMsg, e), e);
 			}
 		}
 		if (message == null) {
@@ -600,14 +600,14 @@ public class CommitCommand : GitCommand<RevCommit> {
 	}
 
 	private bool IsMergeDuringRebase(RepositoryState state) {
-		if (state != RepositoryState.REBASING_INTERACTIVE && state != RepositoryState.REBASING_MERGE) {
+		if (state != RepositoryState.RebasingInteractive && state != RepositoryState.RebasingMerge) {
 			return false;
 		}
 		try {
 			return repo.ReadMergeHeads() != null;
 		}
 		catch (System.IO.IOException e) {
-			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().exceptionOccurredDuringReadingOfGIT_DIR, Constants.MERGE_HEAD, e), e);
+			throw new JGitInternalException(MessageFormat.Format(JGitText.Get().exceptionOccurredDuringReadingOfGIT_DIR, Constants.MergeHead, e), e);
 		}
 	}
 
@@ -622,7 +622,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 
 	/// <summary>
 	/// Sets the <see cref="CommitConfig.CleanupMode"/> to apply to the commit message. If not
-	/// called, <see cref="CommitCommand"/> applies <see cref="CommitConfig.CleanupMode.VERBATIM"/>.
+	/// called, <see cref="CommitCommand"/> applies <see cref="CommitConfig.CleanupMode.Verbatim"/>.
 	/// </summary>
 	/// <param name="mode"><see cref="CommitConfig.CleanupMode"/> to set</param>
 	/// <returns><c>this</c></returns>
@@ -637,8 +637,8 @@ public class CommitCommand : GitCommand<RevCommit> {
 	/// <c>commit.cleanup = default</c> or is not set.
 	/// </summary>
 	/// <param name="strip">
-	/// if <c>true</c>, default to <see cref="CommitConfig.CleanupMode.STRIP"/>;
-	///            otherwise default to <see cref="CommitConfig.CleanupMode.WHITESPACE"/>
+	/// if <c>true</c>, default to <see cref="CommitConfig.CleanupMode.Strip"/>;
+	///            otherwise default to <see cref="CommitConfig.CleanupMode.Whitespace"/>
 	/// </param>
 	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetDefaultClean(bool strip) {
@@ -649,8 +649,8 @@ public class CommitCommand : GitCommand<RevCommit> {
 
 	/// <summary>
 	/// Sets the comment character to apply when cleaning a commit message. If
-	/// <c>null</c> (the default) and the <see cref="CommitCommand.SetCleanupMode">clean-up mode</see> is <see cref="CommitConfig.CleanupMode.STRIP"/> or
-	/// <see cref="CommitConfig.CleanupMode.SCISSORS"/>, the value of git config
+	/// <c>null</c> (the default) and the <see cref="CommitCommand.SetCleanupMode">clean-up mode</see> is <see cref="CommitConfig.CleanupMode.Strip"/> or
+	/// <see cref="CommitConfig.CleanupMode.Scissors"/>, the value of git config
 	/// <c>core.commentChar</c> will be used.
 	/// </summary>
 	/// <param name="commentChar">
@@ -878,10 +878,10 @@ public class CommitCommand : GitCommand<RevCommit> {
 	/// <param name="hookStdOut">the output stream for hook scripts executed by this command</param>
 	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetHookOutputStream(PrintStream hookStdOut) {
-		SetHookOutputStream(PreCommitHook.NAME, hookStdOut);
-		SetHookOutputStream(PrepareCommitMsgHook.NAME, hookStdOut);
-		SetHookOutputStream(CommitMsgHook.NAME, hookStdOut);
-		SetHookOutputStream(PostCommitHook.NAME, hookStdOut);
+		SetHookOutputStream(PreCommitHook.Name, hookStdOut);
+		SetHookOutputStream(PrepareCommitMsgHook.Name, hookStdOut);
+		SetHookOutputStream(CommitMsgHook.Name, hookStdOut);
+		SetHookOutputStream(PostCommitHook.Name, hookStdOut);
 		return this;
 	}
 
@@ -893,10 +893,10 @@ public class CommitCommand : GitCommand<RevCommit> {
 	/// <param name="hookStdErr">the error stream for hook scripts executed by this command</param>
 	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetHookErrorStream(PrintStream hookStdErr) {
-		SetHookErrorStream(PreCommitHook.NAME, hookStdErr);
-		SetHookErrorStream(PrepareCommitMsgHook.NAME, hookStdErr);
-		SetHookErrorStream(CommitMsgHook.NAME, hookStdErr);
-		SetHookErrorStream(PostCommitHook.NAME, hookStdErr);
+		SetHookErrorStream(PreCommitHook.Name, hookStdErr);
+		SetHookErrorStream(PrepareCommitMsgHook.Name, hookStdErr);
+		SetHookErrorStream(CommitMsgHook.Name, hookStdErr);
+		SetHookErrorStream(PostCommitHook.Name, hookStdErr);
 		return this;
 	}
 
@@ -909,7 +909,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 	/// <param name="hookStdOut">the output stream to use for the selected hook</param>
 	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetHookOutputStream(string hookName, PrintStream hookStdOut) {
-		if (!(PreCommitHook.NAME.Equals(hookName) || PrepareCommitMsgHook.NAME.Equals(hookName) || CommitMsgHook.NAME.Equals(hookName) || PostCommitHook.NAME.Equals(hookName))) {
+		if (!(PreCommitHook.Name.Equals(hookName) || PrepareCommitMsgHook.Name.Equals(hookName) || CommitMsgHook.Name.Equals(hookName) || PostCommitHook.Name.Equals(hookName))) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().illegalHookName, hookName));
 		}
 		hookOutRedirect.Put(hookName, hookStdOut);
@@ -925,7 +925,7 @@ public class CommitCommand : GitCommand<RevCommit> {
 	/// <param name="hookStdErr">the output stream to use for the selected hook</param>
 	/// <returns><c>this</c></returns>
 	public virtual CommitCommand SetHookErrorStream(string hookName, PrintStream hookStdErr) {
-		if (!(PreCommitHook.NAME.Equals(hookName) || PrepareCommitMsgHook.NAME.Equals(hookName) || CommitMsgHook.NAME.Equals(hookName) || PostCommitHook.NAME.Equals(hookName))) {
+		if (!(PreCommitHook.Name.Equals(hookName) || PrepareCommitMsgHook.Name.Equals(hookName) || CommitMsgHook.Name.Equals(hookName) || PostCommitHook.Name.Equals(hookName))) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().illegalHookName, hookName));
 		}
 		hookErrRedirect.Put(hookName, hookStdErr);

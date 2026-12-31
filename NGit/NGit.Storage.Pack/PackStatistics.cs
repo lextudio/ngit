@@ -261,10 +261,10 @@ public class PackStatistics {
 		private void Init_() {
 			{
 				objectTypes = new PackStatistics.ObjectType.Accumulator[5];
-				objectTypes[Constants.OBJ_COMMIT] = new PackStatistics.ObjectType.Accumulator();
-				objectTypes[Constants.OBJ_TREE] = new PackStatistics.ObjectType.Accumulator();
-				objectTypes[Constants.OBJ_BLOB] = new PackStatistics.ObjectType.Accumulator();
-				objectTypes[Constants.OBJ_TAG] = new PackStatistics.ObjectType.Accumulator();
+				objectTypes[Constants.ObjCommit] = new PackStatistics.ObjectType.Accumulator();
+				objectTypes[Constants.ObjTree] = new PackStatistics.ObjectType.Accumulator();
+				objectTypes[Constants.ObjBlob] = new PackStatistics.ObjectType.Accumulator();
+				objectTypes[Constants.ObjTag] = new PackStatistics.ObjectType.Accumulator();
 			}
 		}
 	}
@@ -544,10 +544,10 @@ public class PackStatistics {
 	public virtual Map<int?, PackStatistics.ObjectType> ObjectTypes {
 		get {
 			HashMap<int?, PackStatistics.ObjectType> map = new HashMap<int?, PackStatistics.ObjectType>();
-			map.Put(Integer.ValueOf(Constants.OBJ_BLOB), new PackStatistics.ObjectType(statistics.objectTypes[Constants.OBJ_BLOB]));
-			map.Put(Integer.ValueOf(Constants.OBJ_COMMIT), new PackStatistics.ObjectType(statistics.objectTypes[Constants.OBJ_COMMIT]));
-			map.Put(Integer.ValueOf(Constants.OBJ_TAG), new PackStatistics.ObjectType(statistics.objectTypes[Constants.OBJ_TAG]));
-			map.Put(Integer.ValueOf(Constants.OBJ_TREE), new PackStatistics.ObjectType(statistics.objectTypes[Constants.OBJ_TREE]));
+			map.Put(Integer.ValueOf(Constants.ObjBlob), new PackStatistics.ObjectType(statistics.objectTypes[Constants.ObjBlob]));
+			map.Put(Integer.ValueOf(Constants.ObjCommit), new PackStatistics.ObjectType(statistics.objectTypes[Constants.ObjCommit]));
+			map.Put(Integer.ValueOf(Constants.ObjTag), new PackStatistics.ObjectType(statistics.objectTypes[Constants.ObjTag]));
+			map.Put(Integer.ValueOf(Constants.ObjTree), new PackStatistics.ObjectType(statistics.objectTypes[Constants.ObjTree]));
 			return map;
 		}
 	}

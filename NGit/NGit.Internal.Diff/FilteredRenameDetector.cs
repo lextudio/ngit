@@ -66,7 +66,7 @@ public class FilteredRenameDetector {
 		// For new path: skip ADD's that don't match given paths
 		foreach (DiffEntry diff in changes) {
 			DiffEntry.ChangeType changeType = diff.GetChangeType();
-			if (changeType != DiffEntry.ChangeType.ADD || paths.Contains(diff.NewPath)) {
+			if (changeType != DiffEntry.ChangeType.Add || paths.Contains(diff.NewPath)) {
 				filtered.Add(diff);
 			}
 		}
@@ -77,7 +77,7 @@ public class FilteredRenameDetector {
 		// For old path: skip DELETE's that don't match given paths
 		foreach (DiffEntry diff in changes) {
 			DiffEntry.ChangeType changeType = diff.GetChangeType();
-			if (changeType != DiffEntry.ChangeType.DELETE || paths.Contains(diff.OldPath)) {
+			if (changeType != DiffEntry.ChangeType.Delete || paths.Contains(diff.OldPath)) {
 				filtered.Add(diff);
 			}
 		}

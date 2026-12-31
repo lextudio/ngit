@@ -22,9 +22,9 @@ using NB = NGit.Util.NB;
 using ObjectId = NGit.ObjectId;
 
 internal class PackIndexV1 : PackIndex {
-	private const int IDX_HDR_LEN = 256 * 4;
+	[Sharpen.JavaName("IDX_HDR_LEN")] private const int IdxHdrLen = 256 * 4;
 
-	private const int RECORD_SIZE = 4 + Constants.OBJECT_ID_LENGTH;
+	[Sharpen.JavaName("RECORD_SIZE")] private const int RecordSize = 4 + Constants.ObjectIdLength;
 
 	private readonly long[] idxHeader;
 
@@ -36,9 +36,9 @@ internal class PackIndexV1 : PackIndex {
 	private long objectCnt;
 
 	internal PackIndexV1(InputStream fd, byte[] hdr) {
-		byte[] fanoutTable = new byte[IDX_HDR_LEN];
+		byte[] fanoutTable = new byte[IdxHdrLen];
 		JavaSystem.Arraycopy(hdr, 0, fanoutTable, 0, hdr.Length);
-		IO.ReadFully(fd, fanoutTable, hdr.Length, IDX_HDR_LEN - hdr.Length);
+		IO.ReadFully(fd, fanoutTable, hdr.Length, IdxHdrLen - hdr.Length);
 		idxHeader = new long[256];
 		// really unsigned 32-bit...
 		for (int k = 0; k < idxHeader.Length; k++) {
@@ -54,7 +54,7 @@ internal class PackIndexV1 : PackIndex {
 				n = idxHeader[k] - idxHeader[k - 1];
 			}
 			if (n > 0) {
-				long len = n * (Constants.OBJECT_ID_LENGTH + 4);
+				long len = n * (Constants.ObjectIdLength + 4);
 				if (len > Integer.MAX_VALUE - 8) {
 					throw new System.IO.IOException(JGitText.Get().indexFileIsTooLargeForJgit);
 				}
@@ -117,7 +117,7 @@ internal class PackIndexV1 : PackIndex {
 	public virtual long GetOffset(long nthPosition) {
 		int levelOne = FindLevelOne(nthPosition);
 		int levelTwo = GetLevelTwo(nthPosition, levelOne);
-		int p = (4 + Constants.OBJECT_ID_LENGTH) * levelTwo;
+		int p = (4 + Constants.ObjectIdLength) * levelTwo;
 		return NB.DecodeUInt32(idxdata[levelOne], p);
 	}
 
@@ -143,7 +143,7 @@ internal class PackIndexV1 : PackIndex {
 			return -1;
 		}
 		long objsBefore = levelOne == 0 ? 0 : idxHeader[levelOne - 1];
-		return (int)objsBefore + ((levelTwo - 4) / RECORD_SIZE);
+		return (int)objsBefore + ((levelTwo - 4) / RecordSize);
 	}
 
 	/// <summary>
@@ -165,7 +165,7 @@ internal class PackIndexV1 : PackIndex {
 		if (data == null || data.Length == 0) {
 			return -1;
 		}
-		int high = data.Length / (4 + Constants.OBJECT_ID_LENGTH);
+		int high = data.Length / (4 + Constants.ObjectIdLength);
 		int low = 0;
 		do {
 			int mid = (low + high) >>> 1;
@@ -201,7 +201,7 @@ internal class PackIndexV1 : PackIndex {
 		if (data == null) {
 			return;
 		}
-		int max = data.Length / (4 + Constants.OBJECT_ID_LENGTH);
+		int max = data.Length / (4 + Constants.ObjectIdLength);
 		int high = max;
 		int low = 0;
 		do {
@@ -232,13 +232,13 @@ internal class PackIndexV1 : PackIndex {
 	}
 
 	private static int IdOffset(int mid) {
-		return (RECORD_SIZE * mid) + 4;
+		return (RecordSize * mid) + 4;
 	}
 
 	public virtual byte[] Checksum => packChecksum;
 
 	public virtual long GetMemorySize() {
-		return RECORD_SIZE * objectCnt;
+		return RecordSize * objectCnt;
 	}
 
 	internal class EntriesIteratorV1 : PackIndex.EntriesIterator {
@@ -259,8 +259,8 @@ internal class PackIndexV1 : PackIndex {
 				}
 				if (levelTwo < packIndex.idxdata[levelOne].Length) {
 					base.SetOffset(NB.DecodeUInt32(packIndex.idxdata[levelOne], levelTwo));
-					this.levelTwo += Constants.OBJECT_ID_LENGTH + 4;
-					base.SetIdBuffer(packIndex.idxdata[levelOne], levelTwo - Constants.OBJECT_ID_LENGTH);
+					this.levelTwo += Constants.ObjectIdLength + 4;
+					base.SetIdBuffer(packIndex.idxdata[levelOne], levelTwo - Constants.ObjectIdLength);
 					return;
 				}
 				levelTwo = 0;

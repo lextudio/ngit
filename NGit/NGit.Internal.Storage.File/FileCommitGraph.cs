@@ -22,14 +22,14 @@ using JGitText = NGit.Internal.JGitText;
 /// call to <c>FileCommitGraph.get()</c> will recheck for newer versions.
 /// </remarks>
 public class FileCommitGraph {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FileCommitGraph));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(FileCommitGraph));
 
 	private readonly AtomicReference<FileCommitGraph.GraphSnapshot> baseGraph;
 
 	/// <summary>Initialize a reference to an on-disk commit-graph.</summary>
 	/// <param name="objectsDir">the location of the <c>objects</c> directory.</param>
 	internal FileCommitGraph(File objectsDir) {
-		this.baseGraph = new AtomicReference<FileCommitGraph.GraphSnapshot>(new FileCommitGraph.GraphSnapshot(new File(objectsDir, Constants.INFO_COMMIT_GRAPH)));
+		this.baseGraph = new AtomicReference<FileCommitGraph.GraphSnapshot>(new FileCommitGraph.GraphSnapshot(new File(objectsDir, Constants.InfoCommitGraph)));
 	}
 
 	/// <summary>
@@ -103,10 +103,10 @@ public class FileCommitGraph {
 			}
 			catch (System.IO.IOException e) {
 				if (e is CommitGraphFormatException) {
-					LOG.Warn(MessageFormat.Format(JGitText.Get().corruptCommitGraph, file), e);
+					Log.Warn(MessageFormat.Format(JGitText.Get().corruptCommitGraph, file), e);
 				}
 				else {
-					LOG.Error(MessageFormat.Format(JGitText.Get().exceptionWhileLoadingCommitGraph, file), e);
+					Log.Error(MessageFormat.Format(JGitText.Get().exceptionWhileLoadingCommitGraph, file), e);
 				}
 				return null;
 			}

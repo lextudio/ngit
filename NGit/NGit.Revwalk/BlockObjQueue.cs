@@ -76,13 +76,13 @@ internal class BlockObjQueue {
 	}
 
 	internal sealed class Block {
-		internal const int BLOCK_SIZE = 256;
+		[Sharpen.JavaName("BLOCK_SIZE")] internal const int BlockSize = 256;
 
 		/// <summary>Next block in our chain of blocks; null if we are the last.</summary>
 		internal BlockObjQueue.Block next;
 
 		/// <summary>Our table of queued objects.</summary>
-		internal readonly RevObject[] objects = new RevObject[BLOCK_SIZE];
+		internal readonly RevObject[] objects = new RevObject[BlockSize];
 
 		/// <summary>Next valid entry in <c>objects</c>.</summary>
 		internal int headIndex;
@@ -90,7 +90,7 @@ internal class BlockObjQueue {
 		/// <summary>Next free entry in <c>objects</c> for addition at.</summary>
 		internal int tailIndex;
 
-		internal bool IsFull => tailIndex == BLOCK_SIZE;
+		internal bool IsFull => tailIndex == BlockSize;
 
 		internal bool IsEmpty => headIndex == tailIndex;
 

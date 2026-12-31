@@ -17,7 +17,7 @@ public class SubmoduleConfig {
 	/// <summary>Config values for submodule.[name].fetchRecurseSubmodules.</summary>
 	public class FetchRecurseSubmodulesMode : Sharpen.Enum, Config.ConfigEnum {
 		/// <summary>Unconditionally recurse into all populated submodules.</summary>
-		public static readonly FetchRecurseSubmodulesMode YES = (FetchRecurseSubmodulesMode)new FetchRecurseSubmodulesMode("true").Init("YES", 0);
+		[Sharpen.JavaName("YES")] public static readonly FetchRecurseSubmodulesMode Yes = (FetchRecurseSubmodulesMode)new FetchRecurseSubmodulesMode("true").Init("YES", 0);
 
 		//$NON-NLS-1$
 		/// <summary>
@@ -25,13 +25,13 @@ public class SubmoduleConfig {
 		/// retrieves a commit that updates the submodule's reference to a commit
 		/// that isn't already in the local submodule clone.
 		/// </summary>
-		public static readonly FetchRecurseSubmodulesMode ON_DEMAND = (FetchRecurseSubmodulesMode)new FetchRecurseSubmodulesMode("on-demand").Init("ON_DEMAND", 1);
+		[Sharpen.JavaName("ON_DEMAND")] public static readonly FetchRecurseSubmodulesMode OnDemand = (FetchRecurseSubmodulesMode)new FetchRecurseSubmodulesMode("on-demand").Init("ON_DEMAND", 1);
 
 		//$NON-NLS-1$
 		/// <summary>Completely disable recursion.</summary>
-		public static readonly FetchRecurseSubmodulesMode NO = (FetchRecurseSubmodulesMode)new FetchRecurseSubmodulesMode("false").Init("NO", 2);
+		[Sharpen.JavaName("NO")] public static readonly FetchRecurseSubmodulesMode No = (FetchRecurseSubmodulesMode)new FetchRecurseSubmodulesMode("false").Init("NO", 2);
 
-		private static readonly FetchRecurseSubmodulesMode[] values_ = { YES, ON_DEMAND, NO };
+		private static readonly FetchRecurseSubmodulesMode[] values_ = { Yes, OnDemand, No };
 
 		public static FetchRecurseSubmodulesMode[] Values() {
 			return (FetchRecurseSubmodulesMode[])values_.Clone();

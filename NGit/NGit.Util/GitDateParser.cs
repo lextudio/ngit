@@ -26,7 +26,7 @@ public class GitDateParser {
 	/// The Date representing never. Though this is a concrete value, most
 	/// callers are adviced to avoid depending on the actual value.
 	/// </summary>
-	public static readonly Date NEVER = new Date(Long.MAX_VALUE);
+	[Sharpen.JavaName("NEVER")] public static readonly Date Never = new Date(Long.MAX_VALUE);
 
 	internal sealed class ThreadLocal_1 : ThreadLocal<Map<Locale, Map<GitDateParser.ParseableSimpleDateFormat, SimpleDateFormat>>> {
 		internal ThreadLocal_1() {
@@ -73,30 +73,30 @@ public class GitDateParser {
 	// are not listed here because they are parsed without the help of a
 	// SimpleDateFormat.
 	internal class ParseableSimpleDateFormat : Sharpen.Enum {
-		public static readonly ParseableSimpleDateFormat ISO = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("yyyy-MM-dd HH:mm:ss Z").Init("ISO", 0);
+		[Sharpen.JavaName("ISO")] public static readonly ParseableSimpleDateFormat Iso = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("yyyy-MM-dd HH:mm:ss Z").Init("ISO", 0);
 
 		// //$NON-NLS-1$
-		public static readonly ParseableSimpleDateFormat RFC = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z").Init("RFC", 1);
+		[Sharpen.JavaName("RFC")] public static readonly ParseableSimpleDateFormat Rfc = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z").Init("RFC", 1);
 
 		// //$NON-NLS-1$
-		public static readonly ParseableSimpleDateFormat SHORT = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("yyyy-MM-dd").Init("SHORT", 2);
+		[Sharpen.JavaName("SHORT")] public static readonly ParseableSimpleDateFormat Short = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("yyyy-MM-dd").Init("SHORT", 2);
 
 		// //$NON-NLS-1$
-		public static readonly ParseableSimpleDateFormat SHORT_WITH_DOTS_REVERSE = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("dd.MM.yyyy").Init("SHORT_WITH_DOTS_REVERSE", 3);
+		[Sharpen.JavaName("SHORT_WITH_DOTS_REVERSE")] public static readonly ParseableSimpleDateFormat ShortWithDotsReverse = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("dd.MM.yyyy").Init("SHORT_WITH_DOTS_REVERSE", 3);
 
 		// //$NON-NLS-1$
-		public static readonly ParseableSimpleDateFormat SHORT_WITH_DOTS = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("yyyy.MM.dd").Init("SHORT_WITH_DOTS", 4);
+		[Sharpen.JavaName("SHORT_WITH_DOTS")] public static readonly ParseableSimpleDateFormat ShortWithDots = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("yyyy.MM.dd").Init("SHORT_WITH_DOTS", 4);
 
 		// //$NON-NLS-1$
-		public static readonly ParseableSimpleDateFormat SHORT_WITH_SLASH = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("MM/dd/yyyy").Init("SHORT_WITH_SLASH", 5);
+		[Sharpen.JavaName("SHORT_WITH_SLASH")] public static readonly ParseableSimpleDateFormat ShortWithSlash = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("MM/dd/yyyy").Init("SHORT_WITH_SLASH", 5);
 
 		// //$NON-NLS-1$
-		public static readonly ParseableSimpleDateFormat DEFAULT = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("EEE MMM dd HH:mm:ss yyyy Z").Init("DEFAULT", 6);
+		[Sharpen.JavaName("DEFAULT")] public static readonly ParseableSimpleDateFormat Default = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("EEE MMM dd HH:mm:ss yyyy Z").Init("DEFAULT", 6);
 
 		// //$NON-NLS-1$
-		public static readonly ParseableSimpleDateFormat LOCAL = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("EEE MMM dd HH:mm:ss yyyy").Init("LOCAL", 7);
+		[Sharpen.JavaName("LOCAL")] public static readonly ParseableSimpleDateFormat Local = (ParseableSimpleDateFormat)new ParseableSimpleDateFormat("EEE MMM dd HH:mm:ss yyyy").Init("LOCAL", 7);
 
-		private static readonly ParseableSimpleDateFormat[] values_ = { ISO, RFC, SHORT, SHORT_WITH_DOTS_REVERSE, SHORT_WITH_DOTS, SHORT_WITH_SLASH, DEFAULT, LOCAL };
+		private static readonly ParseableSimpleDateFormat[] values_ = { Iso, Rfc, Short, ShortWithDotsReverse, ShortWithDots, ShortWithSlash, Default, Local };
 
 		public static ParseableSimpleDateFormat[] Values() {
 			return (ParseableSimpleDateFormat[])values_.Clone();
@@ -195,7 +195,7 @@ public class GitDateParser {
 		dateStr = dateStr.TrimAscii();
 		Date ret;
 		if ("never".EqualsIgnoreCase(dateStr)) {
-			return NEVER;
+			return Never;
 		}
 		ret = Parse_relative(dateStr, now);
 		if (ret != null) {

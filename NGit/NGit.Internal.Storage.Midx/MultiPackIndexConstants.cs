@@ -12,10 +12,10 @@ namespace NGit.Internal.Storage.Midx;
 using Sharpen;
 
 internal class MultiPackIndexConstants {
-	internal const int MIDX_SIGNATURE = 0x4d494458;
+	[Sharpen.JavaName("MIDX_SIGNATURE")] internal const int MidxSignature = 0x4d494458;
 
 	/* MIDX */
-	internal const byte MIDX_VERSION = 1;
+	[Sharpen.JavaName("MIDX_VERSION")] internal const byte MidxVersion = 1;
 
 	/// <summary>We infer the length of object IDs (OIDs) from this value:</summary>
 	/// <remarks>
@@ -24,36 +24,36 @@ internal class MultiPackIndexConstants {
 	/// 2 =&gt; SHA-256
 	/// </code>
 	/// </remarks>
-	internal const byte OID_HASH_VERSION = 1;
+	[Sharpen.JavaName("OID_HASH_VERSION")] internal const byte OidHashVersion = 1;
 
-	internal const int MULTIPACK_INDEX_FANOUT_SIZE = 4 * 256;
+	[Sharpen.JavaName("MULTIPACK_INDEX_FANOUT_SIZE")] internal const int MultipackIndexFanoutSize = 4 * 256;
 
 	/// <summary>
 	/// First 4 bytes describe the chunk id. Value 0 is a terminating label.
 	/// Other 8 bytes provide the byte-offset in current file for chunk to start.
 	/// </summary>
-	internal const int CHUNK_LOOKUP_WIDTH = 12;
+	[Sharpen.JavaName("CHUNK_LOOKUP_WIDTH")] internal const int ChunkLookupWidth = 12;
 
 	/// <summary>"PNAM" chunk</summary>
-	internal const int MIDX_CHUNKID_PACKNAMES = 0x504e414d;
+	[Sharpen.JavaName("MIDX_CHUNKID_PACKNAMES")] internal const int MidxChunkidPacknames = 0x504e414d;
 
 	/// <summary>"OIDF" chunk</summary>
-	internal const int MIDX_CHUNKID_OIDFANOUT = 0x4f494446;
+	[Sharpen.JavaName("MIDX_CHUNKID_OIDFANOUT")] internal const int MidxChunkidOidfanout = 0x4f494446;
 
 	/// <summary>"OIDL" chunk</summary>
-	internal const int MIDX_CHUNKID_OIDLOOKUP = 0x4f49444c;
+	[Sharpen.JavaName("MIDX_CHUNKID_OIDLOOKUP")] internal const int MidxChunkidOidlookup = 0x4f49444c;
 
 	/// <summary>"OOFF" chunk</summary>
-	internal const int MIDX_CHUNKID_OBJECTOFFSETS = 0x4f4f4646;
+	[Sharpen.JavaName("MIDX_CHUNKID_OBJECTOFFSETS")] internal const int MidxChunkidObjectoffsets = 0x4f4f4646;
 
 	/// <summary>"LOFF" chunk</summary>
-	internal const int MIDX_CHUNKID_LARGEOFFSETS = 0x4c4f4646;
+	[Sharpen.JavaName("MIDX_CHUNKID_LARGEOFFSETS")] internal const int MidxChunkidLargeoffsets = 0x4c4f4646;
 
 	/// <summary>"RIDX" chunk</summary>
-	internal const int MIDX_CHUNKID_REVINDEX = 0x52494458;
+	[Sharpen.JavaName("MIDX_CHUNKID_REVINDEX")] internal const int MidxChunkidRevindex = 0x52494458;
 
 	/// <summary>"BTMP" chunk</summary>
-	internal const int MIDX_CHUNKID_BITMAPPEDPACKS = 0x42544D50;
+	[Sharpen.JavaName("MIDX_CHUNKID_BITMAPPEDPACKS")] internal const int MidxChunkidBitmappedpacks = 0x42544D50;
 
 	private MultiPackIndexConstants() {
 	}

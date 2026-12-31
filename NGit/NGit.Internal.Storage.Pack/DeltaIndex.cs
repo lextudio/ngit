@@ -34,7 +34,7 @@ using Sharpen;
 /// </remarks>
 public class DeltaIndex {
 	/// <summary>Number of bytes in a block.</summary>
-	internal const int BLKSZ = 16;
+	[Sharpen.JavaName("BLKSZ")] internal const int Blksz = 16;
 
 	// must be 16, see unrolled loop in hashBlock
 	/// <summary>Estimate the size of an index for a given source.</summary>
@@ -51,7 +51,7 @@ public class DeltaIndex {
 	/// The chain size is capped to ensure delta encoding stays linear time at
 	/// O(len_src + len_dst) rather than quadratic at O(len_src * len_dst).
 	/// </remarks>
-	private const int MAX_CHAIN_LENGTH = 64;
+	[Sharpen.JavaName("MAX_CHAIN_LENGTH")] private const int MaxChainLength = 64;
 
 	/// <summary>Original source file that we indexed.</summary>
 	private readonly byte[] src;
@@ -116,7 +116,7 @@ public class DeltaIndex {
 			}
 			int len = 0;
 			do {
-				if (++len == MAX_CHAIN_LENGTH) {
+				if (++len == MaxChainLength) {
 					scan.next[h] = 0;
 					break;
 				}
@@ -240,14 +240,14 @@ public class DeltaIndex {
 		// smaller than our block size is never delta encoded as the delta
 		// will always be larger than the file itself would be.
 		//
-		if (end < BLKSZ || table.Length == 0) {
+		if (end < Blksz || table.Length == 0) {
 			return enc.Insert(res);
 		}
 		// Bootstrap the scan by constructing a hash for the first block
 		// in the input.
 		//
 		int blkPtr = 0;
-		int blkEnd = BLKSZ;
+		int blkEnd = Blksz;
 		int hash = HashBlock(res, 0);
 		int resPtr = 0;
 		while (blkEnd < end) {
@@ -291,7 +291,7 @@ public class DeltaIndex {
 					break;
 				}
 			} while (bestLen < 4096 && entryIdx < entries.Length);
-			if (bestLen < BLKSZ) {
+			if (bestLen < Blksz) {
 				// All of the locations were false positives, or the copy
 				// is shorter than a block. In the latter case this won't
 				// give us a very great copy instruction, so delay and try
@@ -317,7 +317,7 @@ public class DeltaIndex {
 			}
 			blkPtr += bestLen;
 			resPtr = blkPtr;
-			blkEnd = blkPtr + BLKSZ;
+			blkEnd = blkPtr + Blksz;
 			// If we don't have a full block available to us, abort now.
 			//
 			if (end <= blkEnd) {

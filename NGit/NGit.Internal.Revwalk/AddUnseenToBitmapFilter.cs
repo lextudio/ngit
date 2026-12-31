@@ -58,11 +58,11 @@ public class AddUnseenToBitmapFilter : RevFilter {
 			bitmap.Or(visitedBitmap);
 		}
 		else {
-			bitmap.AddObject(cmit, Constants.OBJ_COMMIT);
+			bitmap.AddObject(cmit, Constants.ObjCommit);
 			return true;
 		}
 		foreach (RevCommit p in cmit.Parents) {
-			p.Add(RevFlag.SEEN);
+			p.Add(RevFlag.Seen);
 		}
 		return false;
 	}

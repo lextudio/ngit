@@ -100,7 +100,7 @@ public class RecursiveMerger : ResolveMerger {
 	protected internal virtual RevCommit GetBaseCommit(RevCommit a, RevCommit b, int callDepth) {
 		ArrayList<RevCommit> baseCommits = new ArrayList<RevCommit>();
 		walk.Reset();
-		walk.RevFilter = RevFilter.MERGE_BASE;
+		walk.RevFilter = RevFilter.MergeBase;
 		walk.MarkStart(a);
 		walk.MarkStart(b);
 		RevCommit c;
@@ -114,7 +114,7 @@ public class RecursiveMerger : ResolveMerger {
 			return baseCommits.Get(0);
 		}
 		if (baseCommits.Size() >= MAX_BASES) {
-			throw new NoMergeBaseException(NoMergeBaseException.MergeBaseFailureReason.TOO_MANY_MERGE_BASES, MessageFormat.Format(JGitText.Get().mergeRecursiveTooManyMergeBasesFor, Integer.ValueOf(MAX_BASES), a.Name(), b.Name(), Integer.ValueOf(baseCommits.Size())));
+			throw new NoMergeBaseException(NoMergeBaseException.MergeBaseFailureReason.TooManyMergeBases, MessageFormat.Format(JGitText.Get().mergeRecursiveTooManyMergeBasesFor, Integer.ValueOf(MAX_BASES), a.Name(), b.Name(), Integer.ValueOf(baseCommits.Size())));
 		}
 		// We know we have more than one base commit. We have to do merges now
 		// to determine a single base commit. We don't want to spoil the current
@@ -135,7 +135,7 @@ public class RecursiveMerger : ResolveMerger {
 			for (int commitIdx = 1; commitIdx < baseCommits.Size(); commitIdx++) {
 				RevCommit nextBase = baseCommits.Get(commitIdx);
 				if (commitIdx >= MAX_BASES) {
-					throw new NoMergeBaseException(NoMergeBaseException.MergeBaseFailureReason.TOO_MANY_MERGE_BASES, MessageFormat.Format(JGitText.Get().mergeRecursiveTooManyMergeBasesFor, Integer.ValueOf(MAX_BASES), a.Name(), b.Name(), Integer.ValueOf(baseCommits.Size())));
+					throw new NoMergeBaseException(NoMergeBaseException.MergeBaseFailureReason.TooManyMergeBases, MessageFormat.Format(JGitText.Get().mergeRecursiveTooManyMergeBasesFor, Integer.ValueOf(MAX_BASES), a.Name(), b.Name(), Integer.ValueOf(baseCommits.Size())));
 				}
 				parents.Add(nextBase);
 				RevCommit bc = GetBaseCommit(currentBase, nextBase, callDepth + 1);
@@ -145,7 +145,7 @@ public class RecursiveMerger : ResolveMerger {
 				}
 				else {
 					string failedPaths = FailingPathsMessage();
-					throw new NoMergeBaseException(NoMergeBaseException.MergeBaseFailureReason.CONFLICTS_DURING_MERGE_BASE_CALCULATION, MessageFormat.Format(JGitText.Get().mergeRecursiveConflictsWhenMergingCommonAncestors, currentBase.GetName(), nextBase.GetName(), failedPaths));
+					throw new NoMergeBaseException(NoMergeBaseException.MergeBaseFailureReason.ConflictsDuringMergeBaseCalculation, MessageFormat.Format(JGitText.Get().mergeRecursiveConflictsWhenMergingCommonAncestors, currentBase.GetName(), nextBase.GetName(), failedPaths));
 				}
 			}
 		}

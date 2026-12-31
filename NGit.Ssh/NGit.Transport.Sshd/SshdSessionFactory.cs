@@ -52,7 +52,7 @@ using UserAuthPasswordFactory = SshdSharp.Client.Auth.Password.UserAuthPasswordF
 /// sshd interfaces change.
 /// </summary>
 public class SshdSessionFactory : SshSessionFactory, Closeable {
-	private const string MINA_SSHD = "mina-sshd";
+	[Sharpen.JavaName("MINA_SSHD")] private const string MinaSshd = "mina-sshd";
 
 	//$NON-NLS-1$
 	private readonly AtomicBoolean closing = new AtomicBoolean();
@@ -130,7 +130,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 		BCryptKdfOptions.SetMaxAllowedRounds(16384);
 	}
 
-	public override string Type => MINA_SSHD;
+	public override string Type => MinaSshd;
 
 	/// <summary>A simple general map key.</summary>
 	internal sealed class Tuple {
@@ -170,11 +170,11 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 					// It makes no sense to have different "user home"
 					// directories depending on what file system a repository
 					// is.
-					home = FS.DETECTED.UserHome();
+					home = FS.Detected.UserHome();
 				}
 				File sshDir = SshDirectory;
 				if (sshDir == null) {
-					sshDir = new File(home, SshConstants.SSH_DIR);
+					sshDir = new File(home, SshConstants.SshDir);
 				}
 				HostConfigEntryResolver configFile = GetHostConfigEntryResolver(home, sshDir);
 				KeyIdentityProvider defaultKeysProvider = ToKeyIdentityProvider(GetDefaultKeys(sshDir));
@@ -195,11 +195,11 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 				jgitClient.KeyPasswordProviderFactory = keyPasswordProvider;
 				string defaultAuths = DefaultPreferredAuthentications;
 				if (defaultAuths != null) {
-					jgitClient.SetAttribute<string>(JGitSshClient.PREFERRED_AUTHENTICATIONS, defaultAuths);
+					jgitClient.SetAttribute<string>(JGitSshClient.PreferredAuthentications, defaultAuths);
 				}
 				if (home != null) {
 					try {
-						jgitClient.SetAttribute<Path>(JGitSshClient.HOME_DIRECTORY, home.GetAbsoluteFile().ToPath());
+						jgitClient.SetAttribute<Path>(JGitSshClient.HomeDirectory, home.GetAbsoluteFile().ToPath());
 					}
 					catch (System.Security.SecurityException e) {
 						// Ignore
@@ -328,7 +328,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	///         shall be used
 	/// </returns>
 	protected internal virtual File GetSshConfig(File sshDir) {
-		return new File(sshDir, SshConstants.CONFIG);
+		return new File(sshDir, SshConstants.Config);
 	}
 
 	/// <summary>
@@ -391,7 +391,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	/// <param name="sshDir">directory containing ssh configurations</param>
 	/// <returns>the possibly empty list of default known host file paths.</returns>
 	protected internal virtual List<Path> GetDefaultKnownHostsFiles(File sshDir) {
-		return Arrays.AsList<Path>(sshDir.ToPath().Resolve(SshConstants.KNOWN_HOSTS), sshDir.ToPath().Resolve(SshConstants.KNOWN_HOSTS + '2'));
+		return Arrays.AsList<Path>(sshDir.ToPath().Resolve(SshConstants.KnownHosts), sshDir.ToPath().Resolve(SshConstants.KnownHosts + '2'));
 	}
 
 	/// <summary>
@@ -446,7 +446,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	/// Gets a list of default identities, i.e., private key files that shall
 	/// always be tried for public key authentication. Typically those are
 	/// ~/.ssh/id_dsa, ~/.ssh/id_rsa, and so on. The default implementation
-	/// returns the files defined in <see cref="SshConstants.DEFAULT_IDENTITIES"/>.
+	/// returns the files defined in <see cref="SshConstants.DefaultIdentities"/>.
 	/// </summary>
 	/// <param name="sshDir">the directory that represents ~/.ssh/</param>
 	/// <returns>
@@ -454,7 +454,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 	///         (private keys)
 	/// </returns>
 	protected internal virtual List<Path> GetDefaultIdentities(File sshDir) {
-		return Arrays.AsList<string>(SshConstants.DEFAULT_IDENTITIES).Stream().Map<Path>(new FunctionLambda<string, Path>((s) => (new File(sshDir, s)).ToPath())).Filter(new PredicateLambda<Path>((a0_) => Files.Exists(a0_))).Collect<List<Path>, object>(Collectors.ToList<Path>());
+		return Arrays.AsList<string>(SshConstants.DefaultIdentities).Stream().Map<Path>(new FunctionLambda<string, Path>((s) => (new File(sshDir, s)).ToPath())).Filter(new PredicateLambda<Path>((a0_) => Files.Exists(a0_))).Collect<List<Path>, object>(Collectors.ToList<Path>());
 	}
 
 	/// <summary>Obtains the <see cref="global::NGit.Transport.Sshd.KeyCache"/> to use to cache loaded keys.</summary>
@@ -504,7 +504,7 @@ public class SshdSessionFactory : SshSessionFactory, Closeable {
 			// About the order of password and keyboard-interactive, see upstream
 			// bug https://issues.apache.org/jira/projects/SSHD/issues/SSHD-866 .
 			// Password auth doesn't have this problem.
-			return Collections.UnmodifiableList<UserAuthFactory>(Collections.ListOf<UserAuthFactory>(Arrays.AsList<AbstractUserAuthFactory>(JGitPublicKeyAuthFactory.FACTORY, UserAuthPasswordFactory.INSTANCE, UserAuthKeyboardInteractiveFactory.INSTANCE)));
+			return Collections.UnmodifiableList<UserAuthFactory>(Collections.ListOf<UserAuthFactory>(Arrays.AsList<AbstractUserAuthFactory>(JGitPublicKeyAuthFactory.Factory, UserAuthPasswordFactory.Instance, UserAuthKeyboardInteractiveFactory.Instance)));
 		}
 	}
 

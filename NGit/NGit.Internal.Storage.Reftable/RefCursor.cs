@@ -43,7 +43,7 @@ public abstract class RefCursor : AutoCloseable {
 	/// <returns><c>true</c> if the current reference was deleted.</returns>
 	public virtual bool WasDeleted() {
 		global::NGit.Ref r = Ref;
-		return r.GetStorage() == global::NGit.Ref.Storage.NEW && r.ObjectId == null;
+		return r.GetStorage() == global::NGit.Ref.Storage.New && r.ObjectId == null;
 	}
 
 	public abstract void Close();

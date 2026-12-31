@@ -45,9 +45,9 @@ public class JGitSshAgentFactory : SshAgentFactory {
 		string identityAgent = null;
 		if (session is JGitClientSession) {
 			HostConfigEntry hostConfig = ((JGitClientSession)session).HostConfigEntry;
-			identityAgent = hostConfig.GetProperty(SshConstants.IDENTITY_AGENT, null);
+			identityAgent = hostConfig.GetProperty(SshConstants.IdentityAgent, null);
 		}
-		if (SshConstants.NONE.Equals(identityAgent)) {
+		if (SshConstants.None.Equals(identityAgent)) {
 			return null;
 		}
 		return new SshAgentClient(factory.Create(identityAgent, homeDir));

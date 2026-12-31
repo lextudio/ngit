@@ -32,13 +32,13 @@ using RawParseUtils = NGit.Util.RawParseUtils;
 /// </remarks>
 public class RawText : Sequence {
 	/// <summary>A RawText of length 0</summary>
-	public static readonly RawText EMPTY_TEXT = new RawText(new byte[0]);
+	[Sharpen.JavaName("EMPTY_TEXT")] public static readonly RawText EmptyText = new RawText(new byte[0]);
 
 	/// <summary>Default and minimum for <c>BUFFER_SIZE</c>.</summary>
-	private const int FIRST_FEW_BYTES = 8 * 1024;
+	[Sharpen.JavaName("FIRST_FEW_BYTES")] private const int FirstFewBytes = 8 * 1024;
 
 	/// <summary>Number of bytes to check for heuristics in <see cref="RawText.IsBinary"/>.</summary>
-	private static readonly AtomicInteger BUFFER_SIZE = new AtomicInteger(FIRST_FEW_BYTES);
+	[Sharpen.JavaName("BUFFER_SIZE")] private static readonly AtomicInteger BufferSize = new AtomicInteger(FirstFewBytes);
 
 	/// <summary>The file content for this sequence.</summary>
 	protected internal readonly byte[] content;
@@ -212,7 +212,7 @@ public class RawText : Sequence {
 	/// </summary>
 	/// <returns>the buffer size, by default <c>FIRST_FEW_BYTES</c> bytes</returns>
 	public static int GetBufferSize() {
-		return BUFFER_SIZE.Get();
+		return BufferSize.Get();
 	}
 
 	/// <summary>
@@ -224,8 +224,8 @@ public class RawText : Sequence {
 	/// <param name="bufferSize">Size to set</param>
 	/// <returns>the size actually set</returns>
 	public static int SetBufferSize(int bufferSize) {
-		int newSize = JavaMath.Max(FIRST_FEW_BYTES, bufferSize);
-		return BUFFER_SIZE.UpdateAndGet(new IntUnaryOperatorLambda((curr) => newSize));
+		int newSize = JavaMath.Max(FirstFewBytes, bufferSize);
+		return BufferSize.UpdateAndGet(new IntUnaryOperatorLambda((curr) => newSize));
 	}
 
 	/// <summary>

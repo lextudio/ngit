@@ -120,7 +120,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 		InitRefIndex();
 		byte[] key = refName.GetBytes(StandardCharsets.UTF_8);
 		ReftableReader.RefCursorImpl i = new ReftableReader.RefCursorImpl(this, refEnd, key, false);
-		i.block = Seek(ReftableConstants.REF_BLOCK_TYPE, key, refIndex, 0, refEnd);
+		i.block = Seek(ReftableConstants.RefBlockType, key, refIndex, 0, refEnd);
 		return i;
 	}
 
@@ -128,7 +128,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 		InitRefIndex();
 		byte[] key = prefix.GetBytes(StandardCharsets.UTF_8);
 		ReftableReader.RefCursorImpl i = new ReftableReader.RefCursorImpl(this, refEnd, key, true);
-		i.block = Seek(ReftableConstants.REF_BLOCK_TYPE, key, refIndex, 0, refEnd);
+		i.block = Seek(ReftableConstants.RefBlockType, key, refIndex, 0, refEnd);
 		return i;
 	}
 
@@ -161,7 +161,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 			byte[] key = BlockWriter.LogEntry.Key(refName, updateIndex);
 			byte[] match = refName.GetBytes(StandardCharsets.UTF_8);
 			ReftableReader.LogCursorImpl i = new ReftableReader.LogCursorImpl(this, logEnd, match);
-			i.block = Seek(ReftableConstants.LOG_BLOCK_TYPE, key, logIndex, logPosition, logEnd);
+			i.block = Seek(ReftableConstants.LogBlockType, key, logIndex, logPosition, logEnd);
 			return i;
 		}
 		return new EmptyLogCursor();
@@ -177,16 +177,16 @@ public class ReftableReader : Reftable, AutoCloseable {
 				}
 				long pos = block.ReadPositionFromIndex();
 				block = ReadBlock(pos, endPos);
-			} while (block.Type() == ReftableConstants.INDEX_BLOCK_TYPE);
+			} while (block.Type() == ReftableConstants.IndexBlockType);
 			block.SeekKey(key);
 			return block;
 		}
-		if (blockType == ReftableConstants.LOG_BLOCK_TYPE) {
+		if (blockType == ReftableConstants.LogBlockType) {
 			// No index. Log blocks are irregularly sized, so we can't do binary
 			// search between blocks. Scan over blocks instead.
 			BlockReader block = ReadBlock(startPos, endPos);
 			for (; ; ) {
-				if (block == null || block.Type() != ReftableConstants.LOG_BLOCK_TYPE) {
+				if (block == null || block.Type() != ReftableConstants.LogBlockType) {
 					return null;
 				}
 				int result = block.SeekKey(key);
@@ -240,11 +240,11 @@ public class ReftableReader : Reftable, AutoCloseable {
 	}
 
 	private void ReadFileHeader() {
-		ReadHeaderOrFooter(0, ReftableConstants.FILE_HEADER_LEN);
+		ReadHeaderOrFooter(0, ReftableConstants.FileHeaderLen);
 	}
 
 	private void ReadFileFooter() {
-		int ftrLen = ReftableConstants.FILE_FOOTER_LEN;
+		int ftrLen = ReftableConstants.FileFooterLen;
 		byte[] ftr = ReadHeaderOrFooter(src.Size() - ftrLen, ftrLen);
 		CRC32 crc = new CRC32();
 		crc.Update(ftr, 0, ftrLen - 4);
@@ -304,7 +304,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 		}
 		int v = NB.DecodeInt32(tmp, 4);
 		int version = v >>> 24;
-		if ((sbyte)ReftableConstants.VERSION_1 != version) {
+		if ((sbyte)ReftableConstants.Version1 != version) {
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unsupportedReftableVersion, Integer.ValueOf(version)));
 		}
 		if (blockSize == -1) {
@@ -351,7 +351,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 	}
 
 	private int ReadBlockLen(long pos) {
-		int sz = pos == 0 ? ReftableConstants.FILE_HEADER_LEN + 4 : 4;
+		int sz = pos == 0 ? ReftableConstants.FileHeaderLen + 4 : 4;
 		ByteBuffer tmp = src.Read(pos, sz);
 		if (tmp.Position() < sz) {
 			throw new System.IO.IOException(JGitText.Get().invalidReftableFile);
@@ -365,10 +365,10 @@ public class ReftableReader : Reftable, AutoCloseable {
 			tmp.Flip();
 			tmp.Get(buf);
 		}
-		if (pos == 0 && buf[ReftableConstants.FILE_HEADER_LEN] == ReftableConstants.FILE_BLOCK_TYPE) {
-			return ReftableConstants.FILE_HEADER_LEN;
+		if (pos == 0 && buf[ReftableConstants.FileHeaderLen] == ReftableConstants.FileBlockType) {
+			return ReftableConstants.FileHeaderLen;
 		}
-		int p = pos == 0 ? ReftableConstants.FILE_HEADER_LEN : 0;
+		int p = pos == 0 ? ReftableConstants.FileHeaderLen : 0;
 		return BlockReader.DecodeBlockLen(NB.DecodeInt32(buf, p));
 	}
 
@@ -389,7 +389,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 		}
 		BlockReader b_1 = new BlockReader();
 		b_1.ReadBlock(src, pos, sz);
-		if (b_1.Type() == ReftableConstants.INDEX_BLOCK_TYPE) {
+		if (b_1.Type() == ReftableConstants.IndexBlockType) {
 			if (indexCache == null) {
 				indexCache = new global::NGit.Util.LongMap<BlockReader>();
 			}
@@ -434,7 +434,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 
 		public override bool Next() {
 			for (; ; ) {
-				if (block == null || block.Type() != ReftableConstants.REF_BLOCK_TYPE) {
+				if (block == null || block.Type() != ReftableConstants.RefBlockType) {
 					return false;
 				}
 				else if (!block.Next()) {
@@ -468,7 +468,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 			// UTF_8 character when translated into bytes, since 0xFF can never be a part of
 			// a UTF_8 string.
 			byteBuffer.Put(unchecked((byte)(0xFF)));
-			block = outer_.Seek(ReftableConstants.REF_BLOCK_TYPE, byteBuffer.Array(), outer_.refIndex, 0, outer_.refEnd);
+			block = outer_.Seek(ReftableConstants.RefBlockType, byteBuffer.Array(), outer_.refIndex, 0, outer_.refEnd);
 		}
 
 		public override global::NGit.Ref Ref => @ref;
@@ -504,7 +504,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 
 		public override bool Next() {
 			for (; ; ) {
-				if (block == null || block.Type() != ReftableConstants.LOG_BLOCK_TYPE) {
+				if (block == null || block.Type() != ReftableConstants.LogBlockType) {
 					return false;
 				}
 				else if (!block.Next()) {
@@ -543,7 +543,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 		internal readonly ReftableReader outer_;
 	}
 
-	internal static readonly LongList EMPTY_LONG_LIST = new LongList(0);
+	[Sharpen.JavaName("EMPTY_LONG_LIST")] internal static readonly LongList EmptyLongList = new LongList(0);
 
 	internal class ObjCursorImpl : RefCursor {
 		internal readonly long scanEnd;
@@ -565,18 +565,18 @@ public class ReftableReader : Reftable, AutoCloseable {
 		}
 
 		internal virtual void InitSeek() {
-			byte[] rawId = new byte[Constants.OBJECT_ID_LENGTH];
+			byte[] rawId = new byte[Constants.ObjectIdLength];
 			match.CopyRawTo(rawId, 0);
 			byte[] key = Arrays.CopyOf(rawId, outer_.objIdLen);
 			BlockReader b = outer_.objIndex;
 			do {
 				if (b.SeekKey(key) > 0) {
-					blockPos = EMPTY_LONG_LIST;
+					blockPos = EmptyLongList;
 					return;
 				}
 				long pos = b.ReadPositionFromIndex();
 				b = outer_.ReadBlock(pos, outer_.objEnd);
-			} while (b.Type() == ReftableConstants.INDEX_BLOCK_TYPE);
+			} while (b.Type() == ReftableConstants.IndexBlockType);
 			b.SeekKey(key);
 			while (b.Next()) {
 				b.ParseKey();
@@ -591,7 +591,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 				b.SkipValue();
 			}
 			if (blockPos == null) {
-				blockPos = EMPTY_LONG_LIST;
+				blockPos = EmptyLongList;
 			}
 			if (blockPos.Size() > 0) {
 				long pos = blockPos.Get(listIdx++);
@@ -605,7 +605,7 @@ public class ReftableReader : Reftable, AutoCloseable {
 
 		public override bool Next() {
 			for (; ; ) {
-				if (block == null || block.Type() != ReftableConstants.REF_BLOCK_TYPE) {
+				if (block == null || block.Type() != ReftableConstants.RefBlockType) {
 					return false;
 				}
 				else if (!block.Next()) {

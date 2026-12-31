@@ -64,7 +64,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	/// commits to the remote peer as 'have' lines without an ACK response before
 	/// we give up.
 	/// </remarks>
-	private const int MAX_HAVES = 256;
+	[Sharpen.JavaName("MAX_HAVES")] private const int MaxHaves = 256;
 
 	/// <summary>Amount of data the client sends before starting to read.</summary>
 	/// <remarks>
@@ -73,52 +73,52 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	/// input stream. If the output stream blocks before this many bytes are in
 	/// the send queue, the system will deadlock.
 	/// </remarks>
-	protected internal const int MIN_CLIENT_BUFFER = 2 * 32 * 46 + 8;
+	[Sharpen.JavaName("MIN_CLIENT_BUFFER")] protected internal const int MinClientBuffer = 2 * 32 * 46 + 8;
 
 	/// <summary>Include tags if we are also including the referenced objects.</summary>
-	public const string OPTION_INCLUDE_TAG = "include-tag";
+	[Sharpen.JavaName("OPTION_INCLUDE_TAG")] public const string OptionIncludeTag = "include-tag";
 
 	/// <summary>Multi-ACK support for improved negotiation.</summary>
-	public const string OPTION_MULTI_ACK = "multi_ack";
+	[Sharpen.JavaName("OPTION_MULTI_ACK")] public const string OptionMultiAck = "multi_ack";
 
 	/// <summary>Multi-ACK detailed support for improved negotiation.</summary>
-	public const string OPTION_MULTI_ACK_DETAILED = "multi_ack_detailed";
+	[Sharpen.JavaName("OPTION_MULTI_ACK_DETAILED")] public const string OptionMultiAckDetailed = "multi_ack_detailed";
 
 	/// <summary>The client supports packs with deltas but not their bases.</summary>
-	public const string OPTION_THIN_PACK = "thin-pack";
+	[Sharpen.JavaName("OPTION_THIN_PACK")] public const string OptionThinPack = "thin-pack";
 
 	/// <summary>The client supports using the side-band for progress messages.</summary>
-	public const string OPTION_SIDE_BAND = "side-band";
+	[Sharpen.JavaName("OPTION_SIDE_BAND")] public const string OptionSideBand = "side-band";
 
 	/// <summary>The client supports using the 64K side-band for progress messages.</summary>
-	public const string OPTION_SIDE_BAND_64K = "side-band-64k";
+	[Sharpen.JavaName("OPTION_SIDE_BAND_64K")] public const string OptionSideBand64k = "side-band-64k";
 
 	/// <summary>The client supports packs with OFS deltas.</summary>
-	public const string OPTION_OFS_DELTA = "ofs-delta";
+	[Sharpen.JavaName("OPTION_OFS_DELTA")] public const string OptionOfsDelta = "ofs-delta";
 
 	/// <summary>The client supports shallow fetches.</summary>
-	public const string OPTION_SHALLOW = "shallow";
+	[Sharpen.JavaName("OPTION_SHALLOW")] public const string OptionShallow = "shallow";
 
 	/// <summary>The client does not want progress messages and will ignore them.</summary>
-	public const string OPTION_NO_PROGRESS = "no-progress";
+	[Sharpen.JavaName("OPTION_NO_PROGRESS")] public const string OptionNoProgress = "no-progress";
 
 	/// <summary>The client supports receiving a pack before it has sent "done".</summary>
-	public const string OPTION_NO_DONE = "no-done";
+	[Sharpen.JavaName("OPTION_NO_DONE")] public const string OptionNoDone = "no-done";
 
 	/// <summary>
 	/// The client supports fetching objects at the tip of any ref, even if not
 	/// advertised.
 	/// </summary>
-	public const string OPTION_ALLOW_TIP_SHA1_IN_WANT = "allow-tip-sha1-in-want";
+	[Sharpen.JavaName("OPTION_ALLOW_TIP_SHA1_IN_WANT")] public const string OptionAllowTipSha1InWant = "allow-tip-sha1-in-want";
 
 	/// <summary>
 	/// The client supports fetching objects that are reachable from a tip of a
 	/// ref that is allowed to fetch.
 	/// </summary>
-	public const string OPTION_ALLOW_REACHABLE_SHA1_IN_WANT = "allow-reachable-sha1-in-want";
+	[Sharpen.JavaName("OPTION_ALLOW_REACHABLE_SHA1_IN_WANT")] public const string OptionAllowReachableSha1InWant = "allow-reachable-sha1-in-want";
 
 	/// <summary>The client specified a filter expression.</summary>
-	public const string OPTION_FILTER = "filter";
+	[Sharpen.JavaName("OPTION_FILTER")] public const string OptionFilter = "filter";
 
 	private readonly RevWalk walk;
 
@@ -137,7 +137,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	/// <summary>Marks a commit listed in the advertised refs.</summary>
 	internal readonly RevFlag ADVERTISED;
 
-	private GitProtocolConstants.MultiAck multiAck = GitProtocolConstants.MultiAck.OFF;
+	private GitProtocolConstants.MultiAck multiAck = GitProtocolConstants.MultiAck.Off;
 
 	private bool thinPack;
 
@@ -194,7 +194,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			maxHaves = Integer.MAX_VALUE;
 			useNegotiationTip = false;
 		}
-		includeTags = transport.TagOpt != TagOpt.NO_TAGS;
+		includeTags = transport.TagOpt != TagOpt.NoTags;
 		thinPack = transport.FetchThin;
 		filterSpec = transport.FilterSpec;
 		depth = transport.Depth;
@@ -299,7 +299,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	/// <summary>Execute common ancestor negotiation and fetch the objects.</summary>
 	/// <param name="monitor">
 	/// progress monitor to receive status updates. If the monitor is
-	///            the <see cref="NullProgressMonitor.INSTANCE"/>, then the no-progress
+	///            the <see cref="NullProgressMonitor.Instance"/>, then the no-progress
 	///            option enabled.
 	/// </param>
 	/// <param name="want">the advertised remote references the caller wants to fetch.</param>
@@ -313,7 +313,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	protected internal virtual void DoFetch(ProgressMonitor monitor, Collection<Ref> want, Set<ObjectId> have, OutputStream outputStream) {
 		bool hasObjects = !have.IsEmpty();
 		try {
-			noProgress = (object)monitor == (object)NullProgressMonitor.INSTANCE;
+			noProgress = (object)monitor == (object)NullProgressMonitor.Instance;
 			if (hasObjects) {
 				MarkRefsAdvertised();
 			}
@@ -343,7 +343,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			if (SendWants(want, output, hasObjects)) {
 				bool mayHaveShallow = depth != null || deepenSince != null || !deepenNots.IsEmpty();
 				Set<ObjectId> shallowCommits = local.ObjectDatabase.ShallowCommits;
-				if (IsCapableOf(GitProtocolConstants.CAPABILITY_SHALLOW)) {
+				if (IsCapableOf(GitProtocolConstants.CapabilityShallow)) {
 					SendShallow(shallowCommits, output);
 				}
 				else if (mayHaveShallow) {
@@ -379,15 +379,15 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	private void DoFetchV2(ProgressMonitor monitor, Collection<Ref> want, OutputStream outputStream, bool hasObjects) {
 		sideband = true;
 		NegotiateBegin();
-		pckState.WriteString("command=" + GitProtocolConstants.COMMAND_FETCH);
+		pckState.WriteString("command=" + GitProtocolConstants.CommandFetch);
 		//$NON-NLS-1$
 		// Capabilities are sent as command arguments in protocol V2
 		string agent = UserAgent.Get();
-		if (agent != null && IsCapableOf(GitProtocolConstants.OPTION_AGENT)) {
-			pckState.WriteString(GitProtocolConstants.OPTION_AGENT + '=' + agent);
+		if (agent != null && IsCapableOf(GitProtocolConstants.OptionAgent)) {
+			pckState.WriteString(GitProtocolConstants.OptionAgent + '=' + agent);
 		}
 		Set<string> capabilities = new HashSet<string>();
-		string advertised = GetCapability(GitProtocolConstants.COMMAND_FETCH);
+		string advertised = GetCapability(GitProtocolConstants.CommandFetch);
 		if (!StringUtils.IsEmptyOrNull(advertised)) {
 			capabilities.AddAll(Arrays.AsList<string>(advertised.SplitRegex("\\s+")));
 			//$NON-NLS-1$
@@ -404,7 +404,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			return;
 		}
 		Set<ObjectId> shallowCommits = local.ObjectDatabase.ShallowCommits;
-		if (capabilities.Contains(GitProtocolConstants.CAPABILITY_SHALLOW)) {
+		if (capabilities.Contains(GitProtocolConstants.CapabilityShallow)) {
 			SendShallow(shallowCommits, pckState);
 		}
 		else if (depth != null || deepenSince != null || !deepenNots.IsEmpty()) {
@@ -436,20 +436,20 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		ClearState();
 		string line = pckIn.ReadString();
 		// If we sent a done, we may have an error reply here.
-		if (sentDone && line.StartsWithOrdinal(GitProtocolConstants.PACKET_ERR)) {
+		if (sentDone && line.StartsWithOrdinal(GitProtocolConstants.PacketErr)) {
 			throw new RemoteRepositoryException(uri, line.Substring(4));
 		}
-		if (GitProtocolConstants.SECTION_SHALLOW_INFO.Equals(line)) {
+		if (GitProtocolConstants.SectionShallowInfo.Equals(line)) {
 			line = HandleShallowUnshallow(shallowCommits, pckIn);
 			if (!PacketLineIn.IsDelimiter(line)) {
-				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, GitProtocolConstants.PACKET_DELIM, line));
+				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, GitProtocolConstants.PacketDelim, line));
 			}
 			line = pckIn.ReadString();
 		}
 		// "wanted-refs" and "packfile-uris" would have to be
 		// handled here in that order.
-		if (!GitProtocolConstants.SECTION_PACKFILE.Equals(line)) {
-			throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, GitProtocolConstants.SECTION_PACKFILE, line));
+		if (!GitProtocolConstants.SectionPackfile.Equals(line)) {
+			throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, GitProtocolConstants.SectionPackfile, line));
 		}
 		ReceivePack(monitor, outputStream);
 	}
@@ -474,15 +474,15 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			if (c == null) {
 				break;
 			}
-			output.WriteString(GitProtocolConstants.PACKET_HAVE + c.Id.Name() + '\n');
+			output.WriteString(GitProtocolConstants.PacketHave + c.Id.Name() + '\n');
 			n++;
 			if (n % 10 == 0 && monitor.IsCancelled) {
 				throw new BasePackFetchConnection.CancelledException();
 			}
 		}
 		fetchState.havesTotal += n;
-		if (n == 0 || (fetchState.hadAcks && fetchState.havesWithoutAck > MAX_HAVES) || fetchState.havesTotal > maxHaves) {
-			output.WriteString(GitProtocolConstants.PACKET_DONE + '\n');
+		if (n == 0 || (fetchState.hadAcks && fetchState.havesWithoutAck > MaxHaves) || fetchState.havesTotal > maxHaves) {
+			output.WriteString(GitProtocolConstants.PacketDone + '\n');
 			output.End();
 			return true;
 		}
@@ -510,8 +510,8 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	/// <remarks>Throws <c>CancelledException</c> on cancellation</remarks>
 	private bool ReadAcknowledgments(BasePackFetchConnection.FetchStateV2 fetchState, PacketLineIn input, ProgressMonitor monitor) {
 		string line = input.ReadString();
-		if (!GitProtocolConstants.SECTION_ACKNOWLEDGMENTS.Equals(line)) {
-			throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, GitProtocolConstants.SECTION_ACKNOWLEDGMENTS, line));
+		if (!GitProtocolConstants.SectionAcknowledgments.Equals(line)) {
+			throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, GitProtocolConstants.SectionAcknowledgments, line));
 		}
 		MutableObjectId returnedId = new MutableObjectId();
 		line = input.ReadString();
@@ -523,13 +523,13 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			// having checked them for being valid. (Normally, the "ready"
 			// should be the last line anyway.)
 			if (!gotReady) {
-				if (ack == PacketLineIn.AckNackResult.ACK_COMMON) {
+				if (ack == PacketLineIn.AckNackResult.AckCommon) {
 					// markCommon appends the object to the "state"
 					MarkCommon(walk.ParseAny(returnedId), ack, true);
 					fetchState.havesWithoutAck = 0;
 					fetchState.hadAcks = true;
 				}
-				else if (ack == PacketLineIn.AckNackResult.ACK_READY) {
+				else if (ack == PacketLineIn.AckNackResult.AckReady) {
 					gotReady = true;
 				}
 			}
@@ -541,11 +541,11 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		}
 		if (gotReady) {
 			if (!PacketLineIn.IsDelimiter(line)) {
-				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, GitProtocolConstants.PACKET_DELIM, line));
+				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, GitProtocolConstants.PacketDelim, line));
 			}
 		}
 		else if (!PacketLineIn.IsEnd(line)) {
-			throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, GitProtocolConstants.PACKET_END, line));
+			throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, GitProtocolConstants.PacketEnd, line));
 		}
 		return gotReady;
 	}
@@ -608,7 +608,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			// can avoid asking for something we already happen to have.
 			//
 			Instant maxWhen = Instant.OfEpochSecond(maxTime);
-			walk.Sort(RevSort.COMMIT_TIME_DESC);
+			walk.Sort(RevSort.CommitTimeDesc);
 			walk.MarkStart(reachableCommits);
 			walk.RevFilter = CommitTimeRevFilter.DoAfter(maxWhen);
 			for (; ; ) {
@@ -684,7 +684,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 				}
 			}
 			StringBuilder line = new StringBuilder(46);
-			line.Append(GitProtocolConstants.PACKET_WANT).Append(objectId.Name());
+			line.Append(GitProtocolConstants.PacketWant).Append(objectId.Name());
 			if (first && TransferConfig.ProtocolVersion.V0.Equals(ProtocolVersion)) {
 				line.Append(EnableCapabilities());
 			}
@@ -705,18 +705,18 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		Set<string> capabilities = new LinkedHashSet<string>();
 		// Protocol V2 is implicitly capable of all these.
 		if (noProgress) {
-			capabilities.Add(OPTION_NO_PROGRESS);
+			capabilities.Add(OptionNoProgress);
 		}
 		if (includeTags) {
-			capabilities.Add(OPTION_INCLUDE_TAG);
+			capabilities.Add(OptionIncludeTag);
 		}
 		if (allowOfsDelta) {
-			capabilities.Add(OPTION_OFS_DELTA);
+			capabilities.Add(OptionOfsDelta);
 		}
 		if (thinPack) {
-			capabilities.Add(OPTION_THIN_PACK);
+			capabilities.Add(OptionThinPack);
 		}
-		if (!filterSpec.IsNoOp() && !advertisedCapabilities.Contains(OPTION_FILTER)) {
+		if (!filterSpec.IsNoOp() && !advertisedCapabilities.Contains(OptionFilter)) {
 			throw new PackProtocolException(uri, JGitText.Get().filterRequiresCapability);
 		}
 		// The FilterSpec will be added later in sendWants().
@@ -726,43 +726,43 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	private string EnableCapabilities() {
 		StringBuilder line = new StringBuilder();
 		if (noProgress) {
-			WantCapability(line, OPTION_NO_PROGRESS);
+			WantCapability(line, OptionNoProgress);
 		}
 		if (includeTags) {
-			includeTags = WantCapability(line, OPTION_INCLUDE_TAG);
+			includeTags = WantCapability(line, OptionIncludeTag);
 		}
 		if (allowOfsDelta) {
-			WantCapability(line, OPTION_OFS_DELTA);
+			WantCapability(line, OptionOfsDelta);
 		}
-		if (WantCapability(line, OPTION_MULTI_ACK_DETAILED)) {
-			multiAck = GitProtocolConstants.MultiAck.DETAILED;
+		if (WantCapability(line, OptionMultiAckDetailed)) {
+			multiAck = GitProtocolConstants.MultiAck.Detailed;
 			if (statelessRPC) {
-				noDone = WantCapability(line, OPTION_NO_DONE);
+				noDone = WantCapability(line, OptionNoDone);
 			}
 		}
-		else if (WantCapability(line, OPTION_MULTI_ACK)) {
-			multiAck = GitProtocolConstants.MultiAck.CONTINUE;
+		else if (WantCapability(line, OptionMultiAck)) {
+			multiAck = GitProtocolConstants.MultiAck.Continue;
 		}
 		else {
-			multiAck = GitProtocolConstants.MultiAck.OFF;
+			multiAck = GitProtocolConstants.MultiAck.Off;
 		}
 		if (thinPack) {
-			thinPack = WantCapability(line, OPTION_THIN_PACK);
+			thinPack = WantCapability(line, OptionThinPack);
 		}
-		if (WantCapability(line, OPTION_SIDE_BAND_64K)) {
+		if (WantCapability(line, OptionSideBand64k)) {
 			sideband = true;
 		}
-		else if (WantCapability(line, OPTION_SIDE_BAND)) {
+		else if (WantCapability(line, OptionSideBand)) {
 			sideband = true;
 		}
-		if (statelessRPC && multiAck != GitProtocolConstants.MultiAck.DETAILED) {
+		if (statelessRPC && multiAck != GitProtocolConstants.MultiAck.Detailed) {
 			// Our stateless RPC implementation relies upon the detailed
 			// ACK status to tell us common objects for reuse in future
 			// requests. If its not enabled, we can't talk to the peer.
 			//
-			throw new PackProtocolException(uri, MessageFormat.Format(JGitText.Get().statelessRPCRequiresOptionToBeEnabled, OPTION_MULTI_ACK_DETAILED));
+			throw new PackProtocolException(uri, MessageFormat.Format(JGitText.Get().statelessRPCRequiresOptionToBeEnabled, OptionMultiAckDetailed));
 		}
-		if (!filterSpec.IsNoOp() && !WantCapability(line, OPTION_FILTER)) {
+		if (!filterSpec.IsNoOp() && !WantCapability(line, OptionFilter)) {
 			throw new PackProtocolException(uri, JGitText.Get().filterRequiresCapability);
 		}
 		AddUserAgentCapability(line);
@@ -787,7 +787,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 				goto SEND_HAVES_break;
 			}
 			ObjectId o = c.Id;
-			pckOut.WriteString(GitProtocolConstants.PACKET_HAVE + o.Name() + '\n');
+			pckOut.WriteString(GitProtocolConstants.PacketHave + o.Name() + '\n');
 			havesSent++;
 			havesSinceLastContinue++;
 			if ((31 & havesSent) != 0) {
@@ -825,7 +825,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 					// to send us. There is no further negotiation and
 					// we can break out immediately.
 					//
-					multiAck = GitProtocolConstants.MultiAck.OFF;
+					multiAck = GitProtocolConstants.MultiAck.Off;
 					resultsPending = 0;
 					receivedAck = true;
 					if (statelessRPC) {
@@ -844,7 +844,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 					receivedAck = true;
 					receivedContinue = true;
 					havesSinceLastContinue = 0;
-					if (anr == PacketLineIn.AckNackResult.ACK_READY) {
+					if (anr == PacketLineIn.AckNackResult.AckReady) {
 						receivedReady = true;
 					}
 					break;
@@ -860,7 +860,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			if (statelessRPC) {
 				state.WriteTo(@out, null);
 			}
-			if ((receivedContinue && havesSinceLastContinue > MAX_HAVES) || havesSent >= maxHaves) {
+			if ((receivedContinue && havesSinceLastContinue > MaxHaves) || havesSent >= maxHaves) {
 				// Our history must be really different from the remote's.
 				// We just sent a whole slew of have lines, and it did not
 				// recognize any of them. Avoid sending our entire history
@@ -880,7 +880,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			// loop above while in the middle of a request. This allows us
 			// to just write done immediately.
 			//
-			pckOut.WriteString(GitProtocolConstants.PACKET_DONE + '\n');
+			pckOut.WriteString(GitProtocolConstants.PacketDone + '\n');
 			pckOut.Flush();
 		}
 		if (!receivedAck) {
@@ -888,16 +888,16 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			// there is one more result expected from the done we
 			// just sent to the remote.
 			//
-			multiAck = GitProtocolConstants.MultiAck.OFF;
+			multiAck = GitProtocolConstants.MultiAck.Off;
 			resultsPending++;
 		}
 		if (mayHaveShallow) {
 			string line = HandleShallowUnshallow(shallowCommits, pckIn);
 			if (!PacketLineIn.IsEnd(line)) {
-				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, GitProtocolConstants.PACKET_END, line));
+				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().expectedGot, GitProtocolConstants.PacketEnd, line));
 			}
 		}
-		while (resultsPending > 0 || multiAck != GitProtocolConstants.MultiAck.OFF) {
+		while (resultsPending > 0 || multiAck != GitProtocolConstants.MultiAck.Off) {
 			PacketLineIn.AckNackResult anr = pckIn.ReadACK(ackId);
 			resultsPending--;
 			switch (anr.Ordinal()) {
@@ -916,7 +916,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 			case 4 /* ACK_READY */:
 				// We will expect a normal ACK to break out of the loop.
 				//
-				multiAck = GitProtocolConstants.MultiAck.CONTINUE;
+				multiAck = GitProtocolConstants.MultiAck.Continue;
 				break;
 			}
 			if (monitor.IsCancelled) {
@@ -958,7 +958,7 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	private void NegotiateBegin() {
 		walk.ResetRetain(REACHABLE, ADVERTISED);
 		walk.MarkStart(reachableCommits);
-		walk.Sort(RevSort.COMMIT_TIME_DESC);
+		walk.Sort(RevSort.CommitTimeDesc);
 		walk.RevFilter = new RevFilter_1(this);
 	}
 
@@ -981,8 +981,8 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 	}
 
 	private void MarkCommon(RevObject obj, PacketLineIn.AckNackResult anr, bool useState) {
-		if (useState && anr == PacketLineIn.AckNackResult.ACK_COMMON && !obj.Has(STATE)) {
-			pckState.WriteString(GitProtocolConstants.PACKET_HAVE + obj.Name() + '\n');
+		if (useState && anr == PacketLineIn.AckNackResult.AckCommon && !obj.Has(STATE)) {
+			pckState.WriteString(GitProtocolConstants.PacketHave + obj.Name() + '\n');
 			obj.Add(STATE);
 		}
 		obj.Add(COMMON);
@@ -1019,17 +1019,17 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 
 	private void SendShallow(Set<ObjectId> shallowCommits, PacketLineOut output) {
 		foreach (ObjectId shallowCommit in shallowCommits) {
-			output.WriteString(GitProtocolConstants.PACKET_SHALLOW + shallowCommit.Name());
+			output.WriteString(GitProtocolConstants.PacketShallow + shallowCommit.Name());
 		}
 		if (depth != null) {
-			output.WriteString(GitProtocolConstants.PACKET_DEEPEN + Strings.Of(depth));
+			output.WriteString(GitProtocolConstants.PacketDeepen + Strings.Of(depth));
 		}
 		if (deepenSince != null) {
-			output.WriteString(GitProtocolConstants.PACKET_DEEPEN_SINCE + deepenSince.GetEpochSecond());
+			output.WriteString(GitProtocolConstants.PacketDeepenSince + deepenSince.GetEpochSecond());
 		}
 		if (deepenNots != null) {
 			foreach (string deepenNotRef in deepenNots) {
-				output.WriteString(GitProtocolConstants.PACKET_DEEPEN_NOT + deepenNotRef);
+				output.WriteString(GitProtocolConstants.PacketDeepenNot + deepenNotRef);
 			}
 		}
 	}
@@ -1039,11 +1039,11 @@ public abstract class BasePackFetchConnection : BasePackConnection, FetchConnect
 		ObjectDatabase objectDatabase = local.ObjectDatabase;
 		HashSet<ObjectId> newShallowCommits = new HashSet<ObjectId>(advertisedShallowCommits);
 		while (!PacketLineIn.IsDelimiter(line) && !PacketLineIn.IsEnd(line)) {
-			if (line.StartsWithOrdinal(GitProtocolConstants.PACKET_SHALLOW)) {
-				newShallowCommits.Add(ObjectId.FromString(line.Substring(GitProtocolConstants.PACKET_SHALLOW.Length)));
+			if (line.StartsWithOrdinal(GitProtocolConstants.PacketShallow)) {
+				newShallowCommits.Add(ObjectId.FromString(line.Substring(GitProtocolConstants.PacketShallow.Length)));
 			}
-			else if (line.StartsWithOrdinal(GitProtocolConstants.PACKET_UNSHALLOW)) {
-				ObjectId unshallow = ObjectId.FromString(line.Substring(GitProtocolConstants.PACKET_UNSHALLOW.Length));
+			else if (line.StartsWithOrdinal(GitProtocolConstants.PacketUnshallow)) {
+				ObjectId unshallow = ObjectId.FromString(line.Substring(GitProtocolConstants.PacketUnshallow.Length));
 				if (!advertisedShallowCommits.Contains(unshallow)) {
 					throw new PackProtocolException(MessageFormat.Format(JGitText.Get().notShallowedUnshallow, unshallow.Name()));
 				}

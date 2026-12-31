@@ -34,7 +34,7 @@ public class PedestrianObjectReachabilityChecker : ObjectReachabilityChecker {
 	public virtual Optional<RevObject> AreAllReachable(Collection<RevObject> targets, Stream<RevObject> starters) {
 		try {
 			walk.Reset();
-			walk.Sort(RevSort.TOPO);
+			walk.Sort(RevSort.Topo);
 			foreach (RevObject target in targets) {
 				walk.MarkStart(target);
 			}

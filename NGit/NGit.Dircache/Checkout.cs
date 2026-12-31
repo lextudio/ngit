@@ -69,7 +69,7 @@ public class Checkout {
 	/// <param name="limits">explicit per-operation checkout limits</param>
 	public Checkout(Repository repo, global::NGit.Treewalk.WorkingTreeOptions options, CheckoutLimits limits) {
 		this.cache = new FileModeCache(repo);
-		this.options = options != null ? options : repo.GetConfig().Get<global::NGit.Treewalk.WorkingTreeOptions>(global::NGit.Treewalk.WorkingTreeOptions.KEY);
+		this.options = options != null ? options : repo.GetConfig().Get<global::NGit.Treewalk.WorkingTreeOptions>(global::NGit.Treewalk.WorkingTreeOptions.Key);
 		this.limiter = CheckoutLimiter.Create(Objects.RequireNonNull<CheckoutLimits>(limits));
 	}
 
@@ -125,7 +125,7 @@ public class Checkout {
 		File parentDir = gitlinkDir.GetParentFile();
 		FileModeCache.CacheItem cachedParent = cache.SafeCreateDirectory(path, parentDir, false);
 		FileUtils.Mkdirs(gitlinkDir, true);
-		cachedParent.Insert(path.Substring(path.LastIndexOfOrdinal('/') + 1), FileMode.GITLINK);
+		cachedParent.Insert(path.Substring(path.LastIndexOfOrdinal('/') + 1), FileMode.Gitlink);
 		entry.SetLastModified(fs.LastModifiedInstant(gitlinkDir));
 	}
 
@@ -150,7 +150,7 @@ public class Checkout {
 		string path = gitPath != null ? gitPath : entry.PathString;
 		File f = new File(cache.Repository.WorkTree, path);
 		File parentDir = f.GetParentFile();
-		bool isSymlink = Objects.Equals(entry.FileMode, FileMode.SYMLINK) && options.SymLinks == CoreConfig.SymLinks.TRUE;
+		bool isSymlink = Objects.Equals(entry.FileMode, FileMode.Symlink) && options.SymLinks == CoreConfig.SymLinks.True;
 		if (isSymlink) {
 			if (limiter.HasByteLimit()) {
 				// Charge exact symlink target size before loading into memory.
@@ -161,10 +161,10 @@ public class Checkout {
 			byte[] bytes = ol.Bytes;
 			string target = RawParseUtils.Decode(bytes);
 			if (recursiveDelete && Files.IsDirectory(f.ToPath(), LinkOption.NOFOLLOW_LINKS)) {
-				FileUtils.Delete(f, FileUtils.RECURSIVE);
+				FileUtils.Delete(f, FileUtils.Recursive);
 			}
 			fs.CreateSymLink(f, target);
-			cachedParent.Insert(f.GetName(), FileMode.SYMLINK);
+			cachedParent.Insert(f.GetName(), FileMode.Symlink);
 			entry.Length = bytes.Length;
 			entry.SetLastModified(fs.LastModifiedInstant(f));
 			return;
@@ -180,14 +180,14 @@ public class Checkout {
 		// content was filtered (either by autocrlf handling or smudge
 		// filters) ask the file system again for the length. Otherwise the
 		// object loader knows the size
-		if (metadata.eolStreamType == CoreConfig.EolStreamType.DIRECT && metadata.smudgeFilterCommand == null) {
+		if (metadata.eolStreamType == CoreConfig.EolStreamType.Direct && metadata.smudgeFilterCommand == null) {
 			entry.SetLength(ol_1.Size);
 		}
 		else {
 			entry.SetLength(tmpFile.Length());
 		}
 		if (options.IsFileMode && fs.SupportsExecute()) {
-			if (FileMode.EXECUTABLE_FILE.Equals(entry.RawMode)) {
+			if (FileMode.ExecutableFile.Equals(entry.RawMode)) {
 				if (!fs.CanExecute(tmpFile)) {
 					fs.SetExecute(tmpFile, true);
 				}
@@ -246,7 +246,7 @@ public class Checkout {
 		}
 		catch (System.Exception t) {
 			try {
-				FileUtils.Delete(tmpFile, FileUtils.SKIP_MISSING);
+				FileUtils.Delete(tmpFile, FileUtils.SkipMissing);
 			}
 			catch (System.IO.IOException cleanupEx) {
 				t.AddSuppressed(cleanupEx);
@@ -260,14 +260,14 @@ public class Checkout {
 		try {
 			bool isDir = Files.IsDirectory(f.ToPath(), LinkOption.NOFOLLOW_LINKS);
 			if (recursiveDelete && isDir) {
-				FileUtils.Delete(f, FileUtils.RECURSIVE);
+				FileUtils.Delete(f, FileUtils.Recursive);
 			}
 			if (cache.Repository.IsWorkTreeCaseInsensitive && !isDir) {
 				// We cannot rely on rename via Files.move() to work correctly
 				// if the target exists in a case variant. For instance with JDK
 				// 17 on Mac OS, the existing case-variant name is kept. On
 				// Windows 11 it would work and use the name given in 'f'.
-				FileUtils.Delete(f, FileUtils.SKIP_MISSING);
+				FileUtils.Delete(f, FileUtils.SkipMissing);
 			}
 			FileUtils.Rename(tmpFile, f, StandardCopyOption.ATOMIC_MOVE);
 			cachedParent.Remove(f.GetName());
@@ -311,11 +311,11 @@ public class Checkout {
 	}
 
 	private static bool MayShrinkDuringCheckout(DirCacheCheckout.CheckoutMetadata metadata) {
-		return metadata.smudgeFilterCommand != null || metadata.eolStreamType == CoreConfig.EolStreamType.TEXT_LF || metadata.eolStreamType == CoreConfig.EolStreamType.AUTO_LF;
+		return metadata.smudgeFilterCommand != null || metadata.eolStreamType == CoreConfig.EolStreamType.TextLf || metadata.eolStreamType == CoreConfig.EolStreamType.AutoLf;
 	}
 
 	private static long GetBlobSize(ObjectReader reader, ObjectId blobId) {
-		long rawSize = reader.GetObjectSize(blobId, Constants.OBJ_BLOB);
+		long rawSize = reader.GetObjectSize(blobId, Constants.ObjBlob);
 		if (rawSize < 0L) {
 			throw new CorruptObjectException(blobId, JGitText.Get().corruptObjectNegativeSize);
 		}

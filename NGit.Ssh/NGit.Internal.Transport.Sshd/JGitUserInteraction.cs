@@ -128,11 +128,11 @@ public class JGitUserInteraction : UserInteraction {
 	/// <summary>Creates a <see cref="URIish"/> from the given remote address and user name.</summary>
 	/// <param name="userName">for the uri</param>
 	/// <param name="remote">address of the remote host</param>
-	/// <returns>the uri, with <see cref="SshConstants.SSH_SCHEME"/> as scheme</returns>
+	/// <returns>the uri, with <see cref="SshConstants.SshScheme"/> as scheme</returns>
 	public static URIish ToURI(string userName, InetSocketAddress remote) {
 		string host = remote.GetHostString();
 		int port = remote.GetPort();
-		return (new URIish()).SetScheme(SshConstants.SSH_SCHEME).SetHost(host).SetPort(port).SetUser(userName);
+		return (new URIish()).SetScheme(SshConstants.SshScheme).SetHost(host).SetPort(port).SetUser(userName);
 	}
 
 	/// <summary>

@@ -39,7 +39,7 @@ public class MaxCountRevFilter : RevFilter {
 	public override bool Include(RevWalk walker, RevCommit cmit) {
 		count++;
 		if (count > maxCount) {
-			throw StopWalkException.INSTANCE;
+			throw StopWalkException.Instance;
 		}
 		return true;
 	}

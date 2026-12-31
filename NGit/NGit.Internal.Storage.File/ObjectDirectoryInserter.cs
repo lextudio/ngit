@@ -34,7 +34,7 @@ public class ObjectDirectoryInserter : ObjectInserter {
 
 	internal ObjectDirectoryInserter(FileObjectDatabase dest, Config cfg) {
 		db = dest;
-		config = cfg.Get<WriteConfig>(WriteConfig.KEY);
+		config = cfg.Get<WriteConfig>(WriteConfig.Key);
 	}
 
 	public override ObjectId Insert(int type, byte[] data, int off, int len) {
@@ -169,7 +169,7 @@ public class ObjectDirectoryInserter : ObjectInserter {
 		}
 		finally {
 			if (delete) {
-				FileUtils.Delete(tmp, FileUtils.RETRY | FileUtils.SKIP_MISSING);
+				FileUtils.Delete(tmp, FileUtils.Retry | FileUtils.SkipMissing);
 			}
 		}
 	}
@@ -201,7 +201,7 @@ public class ObjectDirectoryInserter : ObjectInserter {
 		}
 		finally {
 			if (delete) {
-				FileUtils.Delete(tmp, FileUtils.RETRY | FileUtils.SKIP_MISSING);
+				FileUtils.Delete(tmp, FileUtils.Retry | FileUtils.SkipMissing);
 			}
 		}
 	}

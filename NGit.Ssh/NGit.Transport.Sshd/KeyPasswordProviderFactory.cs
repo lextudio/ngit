@@ -27,9 +27,9 @@ public sealed class KeyPasswordProviderFactory {
 		}
 	}
 
-	private static readonly KeyPasswordProviderFactory.KeyPasswordProviderCreator DEFAULT = new KeyPasswordProviderFactory.KeyPasswordProviderCreatorLambda((a0_) => new IdentityPasswordProvider(a0_));
+	[Sharpen.JavaName("DEFAULT")] private static readonly KeyPasswordProviderFactory.KeyPasswordProviderCreator Default = new KeyPasswordProviderFactory.KeyPasswordProviderCreatorLambda((a0_) => new IdentityPasswordProvider(a0_));
 
-	private static AtomicReference<KeyPasswordProviderFactory.KeyPasswordProviderCreator> INSTANCE = new AtomicReference<KeyPasswordProviderFactory.KeyPasswordProviderCreator>(DEFAULT);
+	private static AtomicReference<KeyPasswordProviderFactory.KeyPasswordProviderCreator> INSTANCE = new AtomicReference<KeyPasswordProviderFactory.KeyPasswordProviderCreator>(Default);
 
 	private KeyPasswordProviderFactory() {
 		// No instantiation
@@ -48,7 +48,7 @@ public sealed class KeyPasswordProviderFactory {
 	/// <returns>the previously set <see cref="KeyPasswordProviderFactory.KeyPasswordProviderCreator"/></returns>
 	public static KeyPasswordProviderFactory.KeyPasswordProviderCreator SetInstance(KeyPasswordProviderFactory.KeyPasswordProviderCreator provider) {
 		if (provider == null) {
-			return INSTANCE.GetAndSet(DEFAULT);
+			return INSTANCE.GetAndSet(Default);
 		}
 		return INSTANCE.GetAndSet(provider);
 	}

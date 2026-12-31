@@ -35,7 +35,7 @@ public class DiffCommand : GitCommand<List<DiffEntry>> {
 
 	private bool cached;
 
-	private TreeFilter pathFilter = TreeFilter.ALL;
+	private TreeFilter pathFilter = TreeFilter.All;
 
 	private bool showNameAndStatusOnly;
 
@@ -49,14 +49,14 @@ public class DiffCommand : GitCommand<List<DiffEntry>> {
 
 	private string destinationPrefix;
 
-	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Constructor for DiffCommand</summary>
 	/// <param name="repo">a <see cref="global::NGit.Repository"/> object.</param>
 	protected internal DiffCommand(global::NGit.Repository repo) : base(repo) {
 	}
 
-	private global::NGit.Diff.DiffFormatter DiffFormatter => @out != null && !showNameAndStatusOnly && !showNameOnly ? new global::NGit.Diff.DiffFormatter(new BufferedOutputStream(@out)) : new global::NGit.Diff.DiffFormatter(NullOutputStream.INSTANCE);
+	private global::NGit.Diff.DiffFormatter DiffFormatter => @out != null && !showNameAndStatusOnly && !showNameOnly ? new global::NGit.Diff.DiffFormatter(new BufferedOutputStream(@out)) : new global::NGit.Diff.DiffFormatter(NullOutputStream.Instance);
 
 	/// <summary>
 	/// Executes the <c>Diff</c> command with all the options and parameters
@@ -72,7 +72,7 @@ public class DiffCommand : GitCommand<List<DiffEntry>> {
 				diffFmt.SetProgressMonitor(monitor);
 				if (cached) {
 					if (oldTree == null) {
-						ObjectId head = repo.Resolve(Constants.HEAD + "^{tree}");
+						ObjectId head = repo.Resolve(Constants.Head + "^{tree}");
 						//$NON-NLS-1$
 						if (head == null) {
 							throw new NoHeadException(JGitText.Get().cannotReadTree);
@@ -207,7 +207,7 @@ public class DiffCommand : GitCommand<List<DiffEntry>> {
 	/// <returns>this instance</returns>
 	public virtual DiffCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
-			monitor = NullProgressMonitor.INSTANCE;
+			monitor = NullProgressMonitor.Instance;
 		}
 		this.monitor = monitor;
 		return this;

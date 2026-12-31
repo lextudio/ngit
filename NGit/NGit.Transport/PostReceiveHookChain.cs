@@ -28,13 +28,13 @@ public class PostReceiveHookChain : PostReceiveHook {
 		PostReceiveHook[] newHooks = new PostReceiveHook[hooks.Size()];
 		int i = 0;
 		foreach (PostReceiveHook hook in hooks) {
-			if (hook != PostReceiveHook.NULL) {
+			if (hook != PostReceiveHook.Null) {
 				newHooks[i++] = hook;
 			}
 		}
 		switch (i) {
 		case 0:
-			return PostReceiveHook.NULL;
+			return PostReceiveHook.Null;
 		case 1:
 			return newHooks[0];
 		default:

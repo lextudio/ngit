@@ -27,7 +27,7 @@ using RevWalk = NGit.Revwalk.RevWalk;
 /// This is useful for big repos with enormous number of references.
 /// </summary>
 public class IterativeConnectivityChecker : ConnectivityChecker {
-	private const int MAXIMUM_PARENTS_TO_CHECK = 128;
+	[Sharpen.JavaName("MAXIMUM_PARENTS_TO_CHECK")] private const int MaximumParentsToCheck = 128;
 
 	private readonly ConnectivityChecker @delegate;
 
@@ -67,10 +67,10 @@ public class IterativeConnectivityChecker : ConnectivityChecker {
 
 	private static Stream<ObjectId> GetAllObjectIds(List<ReceiveCommand> commands) {
 		return commands.Stream().FlatMap<ObjectId>(new FunctionLambda<ReceiveCommand, Stream<ObjectId>>((cmd) => {
-			if (cmd.GetType() == ReceiveCommand.Type.UPDATE || cmd.GetType() == ReceiveCommand.Type.UPDATE_NONFASTFORWARD) {
+			if (cmd.GetType() == ReceiveCommand.Type.Update || cmd.GetType() == ReceiveCommand.Type.UpdateNonfastforward) {
 				return Stream.Of<ObjectId>(cmd.OldId, cmd.NewId);
 			}
-			else if (cmd.GetType() == ReceiveCommand.Type.CREATE) {
+			else if (cmd.GetType() == ReceiveCommand.Type.Create) {
 				return Stream.Of<ObjectId>(cmd.NewId);
 			}
 			return Stream.Of<ObjectId>();
@@ -89,7 +89,7 @@ public class IterativeConnectivityChecker : ConnectivityChecker {
 			RevObject @object = rw.ParseAny(newRef);
 			if (@object is RevCommit) {
 				int numberOfParentsToCheck = 0;
-				Queue<RevCommit> parents = new ArrayDeque<RevCommit>(MAXIMUM_PARENTS_TO_CHECK);
+				Queue<RevCommit> parents = new ArrayDeque<RevCommit>(MaximumParentsToCheck);
 				parents.AddAll(ParseParents(((RevCommit)@object).Parents, rw));
 				// Looking through a chain of ancestors handles the case where a
 				// series of commits is sent in a single push for a new branch.
@@ -98,7 +98,7 @@ public class IterativeConnectivityChecker : ConnectivityChecker {
 					if (advertisedHaves.Contains(parentCommit.Id)) {
 						advertisedParents.Add(parentCommit.Id);
 					}
-					else if (numberOfParentsToCheck < MAXIMUM_PARENTS_TO_CHECK) {
+					else if (numberOfParentsToCheck < MaximumParentsToCheck) {
 						RevCommit[] grandParents = parentCommit.Parents;
 						numberOfParentsToCheck += grandParents.Length;
 						parents.AddAll(ParseParents(grandParents, rw));

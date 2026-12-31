@@ -56,7 +56,7 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 /// </description></item></list>
 /// </remarks>
 public abstract class Repository : AutoCloseable {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(Repository));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(Repository));
 
 	private static readonly global::NGit.Events.ListenerList globalListeners = new global::NGit.Events.ListenerList();
 
@@ -65,7 +65,7 @@ public abstract class Repository : AutoCloseable {
 	/// one of the reserved device names on Windows.
 	/// </summary>
 	/// <seealso cref="Repository.NormalizeBranchName"/>
-	private static readonly Pattern FORBIDDEN_BRANCH_NAME_COMPONENTS = Pattern.Compile("(^|/)(aux|com[1-9]|con|lpt[1-9]|nul|prn)(\\.[^/]*)?", Pattern.CASE_INSENSITIVE);
+	[Sharpen.JavaName("FORBIDDEN_BRANCH_NAME_COMPONENTS")] private static readonly Pattern ForbiddenBranchNameComponents = Pattern.Compile("(^|/)(aux|com[1-9]|con|lpt[1-9]|nul|prn)(\\.[^/]*)?", Pattern.CASE_INSENSITIVE);
 
 	/// <summary>Get the global listener list observing all events in this JVM.</summary>
 	/// <returns>the global listener list observing all events in this JVM.</returns>
@@ -237,8 +237,8 @@ public abstract class Repository : AutoCloseable {
 	/// <param name="objectId">identity of the object to open.</param>
 	/// <param name="typeHint">
 	/// hint about the type of object being requested, e.g.
-	///            <see cref="Constants.OBJ_BLOB"/>;
-	///            <see cref="ObjectReader.OBJ_ANY"/> if the
+	///            <see cref="Constants.ObjBlob"/>;
+	///            <see cref="ObjectReader.ObjAny"/> if the
 	///            object type is not known, or does not matter to the caller.
 	/// </param>
 	/// <returns>
@@ -482,7 +482,7 @@ public abstract class Repository : AutoCloseable {
 								//$NON-NLS-1$
 								rev = rw.Peel(rev);
 								if (!(rev is RevBlob)) {
-									throw new IncorrectObjectTypeException(rev, Constants.TYPE_BLOB);
+									throw new IncorrectObjectTypeException(rev, Constants.TypeBlob);
 								}
 							}
 							else if (item.IsEmpty()) {
@@ -509,7 +509,7 @@ public abstract class Repository : AutoCloseable {
 							}
 						}
 						else {
-							throw new IncorrectObjectTypeException(rev, Constants.TYPE_COMMIT);
+							throw new IncorrectObjectTypeException(rev, Constants.TypeCommit);
 						}
 						break;
 					}
@@ -526,7 +526,7 @@ public abstract class Repository : AutoCloseable {
 						}
 					}
 					else {
-						throw new IncorrectObjectTypeException(rev, Constants.TYPE_COMMIT);
+						throw new IncorrectObjectTypeException(rev, Constants.TypeCommit);
 					}
 				}
 				done = i + 1;
@@ -550,7 +550,7 @@ public abstract class Repository : AutoCloseable {
 				}
 				rev = rw.Peel(rev);
 				if (!(rev is RevCommit)) {
-					throw new IncorrectObjectTypeException(rev, Constants.TYPE_COMMIT);
+					throw new IncorrectObjectTypeException(rev, Constants.TypeCommit);
 				}
 				int l;
 				for (l = i + 1; l < revChars.Length; ++l) {
@@ -612,7 +612,7 @@ public abstract class Repository : AutoCloseable {
 							name = Strings.New(revChars, done, i);
 						}
 						if (name.IsEmpty()) {
-							name = Constants.HEAD;
+							name = Constants.Head;
 						}
 						if (!IsValidRefName("x/" + name)) {
 							throw new RevisionSyntaxException(MessageFormat.Format(JGitText.Get().invalidRefName, name), revstr);
@@ -636,7 +636,7 @@ public abstract class Repository : AutoCloseable {
 							rse.InitCause(e);
 							throw rse;
 						}
-						string remoteBranchName = GetConfig().GetString(ConfigConstants.CONFIG_BRANCH_SECTION, ShortenRefName(@ref.Name), ConfigConstants.CONFIG_KEY_MERGE);
+						string remoteBranchName = GetConfig().GetString(ConfigConstants.ConfigBranchSection, ShortenRefName(@ref.Name), ConfigConstants.ConfigKeyMerge);
 						List<RefSpec> fetchRefSpecs = remoteConfig.FetchRefSpecs;
 						foreach (RefSpec refSpec in fetchRefSpecs) {
 							if (refSpec.MatchSource(remoteBranchName)) {
@@ -667,7 +667,7 @@ public abstract class Repository : AutoCloseable {
 							name = Strings.New(revChars, done, i);
 						}
 						if (name.IsEmpty()) {
-							name = Constants.HEAD;
+							name = Constants.Head;
 						}
 						if (!IsValidRefName("x/" + name)) {
 							throw new RevisionSyntaxException(MessageFormat.Format(JGitText.Get().invalidRefName, name), revstr);
@@ -698,7 +698,7 @@ public abstract class Repository : AutoCloseable {
 							name = Strings.New(revChars, done, i);
 						}
 						if (name.IsEmpty()) {
-							name = Constants.HEAD;
+							name = Constants.Head;
 						}
 						rev = ParseSimple(rw, name);
 						name = null;
@@ -784,7 +784,7 @@ public abstract class Repository : AutoCloseable {
 	}
 
 	private string ResolveReflogCheckout(int checkoutNo) {
-		ReflogReader reader = GetReflogReader(Constants.HEAD);
+		ReflogReader reader = GetReflogReader(Constants.Head);
 		if (reader == null) {
 			return null;
 		}
@@ -859,11 +859,11 @@ public abstract class Repository : AutoCloseable {
 			// should not happen, only log when useCnt became negative to
 			// minimize number of log entries
 			string message = MessageFormat.Format(JGitText.Get().corruptUseCnt, ToString());
-			if (LOG.IsDebugEnabled()) {
-				LOG.Debug(message, new System.InvalidOperationException());
+			if (Log.IsDebugEnabled()) {
+				Log.Debug(message, new System.InvalidOperationException());
 			}
 			else {
-				LOG.Warn(message);
+				Log.Warn(message);
 			}
 			if (RepositoryCache.IsCached(this)) {
 				closedAt.Set(JavaSystem.CurrentTimeMillis());
@@ -911,7 +911,7 @@ public abstract class Repository : AutoCloseable {
 	/// </remarks>
 	public virtual string FullBranch {
 		get {
-			Ref head = ExactRef(Constants.HEAD);
+			Ref head = ExactRef(Constants.Head);
 			if (head == null) {
 				return null;
 			}
@@ -998,7 +998,7 @@ public abstract class Repository : AutoCloseable {
 	public virtual Map<string, Ref> AllRefs {
 		get {
 			try {
-				return RefDatabase.GetRefs(global::NGit.RefDatabase.ALL);
+				return RefDatabase.GetRefs(global::NGit.RefDatabase.All);
 			}
 			catch (System.IO.IOException e) {
 				throw new UncheckedIOException(e);
@@ -1016,7 +1016,7 @@ public abstract class Repository : AutoCloseable {
 	public virtual Map<string, Ref> Tags {
 		get {
 			try {
-				return RefDatabase.GetRefs(Constants.R_TAGS);
+				return RefDatabase.GetRefs(Constants.RTags);
 			}
 			catch (System.IO.IOException e) {
 				throw new UncheckedIOException(e);
@@ -1176,73 +1176,73 @@ public abstract class Repository : AutoCloseable {
 	public virtual global::NGit.RepositoryState RepositoryState {
 		get {
 			if (IsBare || Directory == null) {
-				return global::NGit.RepositoryState.BARE;
+				return global::NGit.RepositoryState.Bare;
 			}
 			// Pre Git-1.6 logic
 			if ((new File(WorkTree, ".dotest")).Exists()) {
-				return global::NGit.RepositoryState.REBASING;
+				return global::NGit.RepositoryState.Rebasing;
 			}
 			if ((new File(Directory, ".dotest-merge")).Exists()) {
-				return global::NGit.RepositoryState.REBASING_INTERACTIVE;
+				return global::NGit.RepositoryState.RebasingInteractive;
 			}
 			// From 1.6 onwards
 			if ((new File(Directory, "rebase-apply/rebasing")).Exists()) {
-				return global::NGit.RepositoryState.REBASING_REBASING;
+				return global::NGit.RepositoryState.RebasingRebasing;
 			}
 			if ((new File(Directory, "rebase-apply/applying")).Exists()) {
-				return global::NGit.RepositoryState.APPLY;
+				return global::NGit.RepositoryState.Apply;
 			}
 			if ((new File(Directory, "rebase-apply")).Exists()) {
-				return global::NGit.RepositoryState.REBASING;
+				return global::NGit.RepositoryState.Rebasing;
 			}
 			if ((new File(Directory, "rebase-merge/interactive")).Exists()) {
-				return global::NGit.RepositoryState.REBASING_INTERACTIVE;
+				return global::NGit.RepositoryState.RebasingInteractive;
 			}
 			if ((new File(Directory, "rebase-merge")).Exists()) {
-				return global::NGit.RepositoryState.REBASING_MERGE;
+				return global::NGit.RepositoryState.RebasingMerge;
 			}
 			// Both versions
-			if ((new File(Directory, Constants.MERGE_HEAD)).Exists()) {
+			if ((new File(Directory, Constants.MergeHead)).Exists()) {
 				// we are merging - now check whether we have unmerged paths
 				try {
 					if (!ReadDirCache().HasUnmergedPaths()) {
 						// no unmerged paths -> return the MERGING_RESOLVED state
-						return global::NGit.RepositoryState.MERGING_RESOLVED;
+						return global::NGit.RepositoryState.MergingResolved;
 					}
 				}
 				catch (System.IO.IOException e) {
 					throw new UncheckedIOException(e);
 				}
-				return global::NGit.RepositoryState.MERGING;
+				return global::NGit.RepositoryState.Merging;
 			}
 			if ((new File(Directory, "BISECT_LOG")).Exists()) {
-				return global::NGit.RepositoryState.BISECTING;
+				return global::NGit.RepositoryState.Bisecting;
 			}
-			if ((new File(Directory, Constants.CHERRY_PICK_HEAD)).Exists()) {
+			if ((new File(Directory, Constants.CherryPickHead)).Exists()) {
 				try {
 					if (!ReadDirCache().HasUnmergedPaths()) {
 						// no unmerged paths
-						return global::NGit.RepositoryState.CHERRY_PICKING_RESOLVED;
+						return global::NGit.RepositoryState.CherryPickingResolved;
 					}
 				}
 				catch (System.IO.IOException e) {
 					throw new UncheckedIOException(e);
 				}
-				return global::NGit.RepositoryState.CHERRY_PICKING;
+				return global::NGit.RepositoryState.CherryPicking;
 			}
-			if ((new File(Directory, Constants.REVERT_HEAD)).Exists()) {
+			if ((new File(Directory, Constants.RevertHead)).Exists()) {
 				try {
 					if (!ReadDirCache().HasUnmergedPaths()) {
 						// no unmerged paths
-						return global::NGit.RepositoryState.REVERTING_RESOLVED;
+						return global::NGit.RepositoryState.RevertingResolved;
 					}
 				}
 				catch (System.IO.IOException e) {
 					throw new UncheckedIOException(e);
 				}
-				return global::NGit.RepositoryState.REVERTING;
+				return global::NGit.RepositoryState.Reverting;
 			}
-			return global::NGit.RepositoryState.SAFE;
+			return global::NGit.RepositoryState.Safe;
 		}
 	}
 
@@ -1261,7 +1261,7 @@ public abstract class Repository : AutoCloseable {
 		if (len == 0) {
 			return false;
 		}
-		if (refName.EndsWithOrdinal(Constants.LOCK_SUFFIX)) {
+		if (refName.EndsWithOrdinal(Constants.LockSuffix)) {
 			return false;
 		}
 		// Refs may be stored as loose files so invalid paths
@@ -1348,7 +1348,7 @@ public abstract class Repository : AutoCloseable {
 			//$NON-NLS-1$
 		}
 		string result = name.TrimAscii();
-		string fullName = result.StartsWithOrdinal(Constants.R_HEADS) ? result : Constants.R_HEADS + result;
+		string fullName = result.StartsWithOrdinal(Constants.RHeads) ? result : Constants.RHeads + result;
 		if (IsValidRefName(fullName)) {
 			return result;
 		}
@@ -1407,7 +1407,7 @@ public abstract class Repository : AutoCloseable {
 		// Strip trailing special characters, and avoid the .lock extension
 		result = b.ToString().ReplaceFirst("[/_.-]+$", "").ReplaceAll("\\.lock($|/)", "_lock$1");
 		//$NON-NLS-1$ //$NON-NLS-2$
-		return FORBIDDEN_BRANCH_NAME_COMPONENTS.Matcher(Strings.Chars(result)).ReplaceAll("$1+$2$3");
+		return ForbiddenBranchNameComponents.Matcher(Strings.Chars(result)).ReplaceAll("$1+$2$3");
 		//$NON-NLS-1$
 	}
 
@@ -1465,9 +1465,9 @@ public abstract class Repository : AutoCloseable {
 	/// <summary>Returns per-operation checkout write limits for this repository.</summary>
 	/// <value>
 	/// configured <see cref="global::NGit.Dircache.CheckoutLimits"/>; defaults to
-	///         <see cref="global::NGit.Dircache.CheckoutLimits.UNLIMITED"/>
+	///         <see cref="global::NGit.Dircache.CheckoutLimits.Unlimited"/>
 	/// </value>
-	public virtual global::NGit.Dircache.CheckoutLimits CheckoutLimits => global::NGit.Dircache.CheckoutLimits.UNLIMITED;
+	public virtual global::NGit.Dircache.CheckoutLimits CheckoutLimits => global::NGit.Dircache.CheckoutLimits.Unlimited;
 
 	/// <summary>Tells whether the work tree is on a case-insensitive file system.</summary>
 	/// <value>
@@ -1481,9 +1481,9 @@ public abstract class Repository : AutoCloseable {
 			if (flag == null) {
 				File directory = WorkTree;
 				// See if we can find ".git" also as ".GIT".
-				File dotGit = new File(directory, Constants.DOT_GIT);
+				File dotGit = new File(directory, Constants.DotGit);
 				if (Files.Exists(dotGit.ToPath(), LinkOption.NOFOLLOW_LINKS)) {
-					dotGit = new File(directory, Constants.DOT_GIT.ToUpperCase(Locale.ROOT));
+					dotGit = new File(directory, Constants.DotGit.ToUpperCase(Locale.ROOT));
 					flag = Boolean.ValueOf(Files.Exists(dotGit.ToPath(), LinkOption.NOFOLLOW_LINKS));
 				}
 				else {
@@ -1519,14 +1519,14 @@ public abstract class Repository : AutoCloseable {
 	/// <param name="refName">a <c>java.lang.String</c> object.</param>
 	/// <returns>a more user friendly ref name</returns>
 	public static string ShortenRefName(string refName) {
-		if (refName.StartsWithOrdinal(Constants.R_HEADS)) {
-			return refName.Substring(Constants.R_HEADS.Length);
+		if (refName.StartsWithOrdinal(Constants.RHeads)) {
+			return refName.Substring(Constants.RHeads.Length);
 		}
-		if (refName.StartsWithOrdinal(Constants.R_TAGS)) {
-			return refName.Substring(Constants.R_TAGS.Length);
+		if (refName.StartsWithOrdinal(Constants.RTags)) {
+			return refName.Substring(Constants.RTags.Length);
 		}
-		if (refName.StartsWithOrdinal(Constants.R_REMOTES)) {
-			return refName.Substring(Constants.R_REMOTES.Length);
+		if (refName.StartsWithOrdinal(Constants.RRemotes)) {
+			return refName.Substring(Constants.RRemotes.Length);
 		}
 		return refName;
 	}
@@ -1541,7 +1541,7 @@ public abstract class Repository : AutoCloseable {
 	/// </returns>
 	public virtual string ShortenRemoteBranchName(string refName) {
 		foreach (string remote in GetRemoteNames()) {
-			string remotePrefix = Constants.R_REMOTES + remote + "/";
+			string remotePrefix = Constants.RRemotes + remote + "/";
 			//$NON-NLS-1$
 			if (refName.StartsWithOrdinal(remotePrefix)) {
 				return refName.Substring(remotePrefix.Length);
@@ -1560,7 +1560,7 @@ public abstract class Repository : AutoCloseable {
 	/// </returns>
 	public virtual string GetRemoteName(string refName) {
 		foreach (string remote in GetRemoteNames()) {
-			string remotePrefix = Constants.R_REMOTES + remote + "/";
+			string remotePrefix = Constants.RRemotes + remote + "/";
 			//$NON-NLS-1$
 			if (refName.StartsWithOrdinal(remotePrefix)) {
 				return remote;
@@ -1620,7 +1620,7 @@ public abstract class Repository : AutoCloseable {
 	///             See <see cref="Repository.IsBare"/>.
 	/// </exception>
 	public virtual string ReadMergeCommitMsg() {
-		return ReadCommitMsgFile(Constants.MERGE_MSG);
+		return ReadCommitMsgFile(Constants.MergeMsg);
 	}
 
 	/// <summary>
@@ -1635,7 +1635,7 @@ public abstract class Repository : AutoCloseable {
 	/// </param>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteMergeCommitMsg(string msg) {
-		File mergeMsgFile = new File(gitDir, Constants.MERGE_MSG);
+		File mergeMsgFile = new File(gitDir, Constants.MergeMsg);
 		WriteCommitMsg(mergeMsgFile, msg);
 	}
 
@@ -1654,7 +1654,7 @@ public abstract class Repository : AutoCloseable {
 	///             See <see cref="Repository.IsBare"/>.
 	/// </exception>
 	public virtual string ReadCommitEditMsg() {
-		return ReadCommitMsgFile(Constants.COMMIT_EDITMSG);
+		return ReadCommitMsgFile(Constants.CommitEditmsg);
 	}
 
 	/// <summary>
@@ -1668,7 +1668,7 @@ public abstract class Repository : AutoCloseable {
 	/// </param>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteCommitEditMsg(string msg) {
-		File commiEditMsgFile = new File(gitDir, Constants.COMMIT_EDITMSG);
+		File commiEditMsgFile = new File(gitDir, Constants.CommitEditmsg);
 		WriteCommitMsg(commiEditMsgFile, msg);
 	}
 
@@ -1691,14 +1691,14 @@ public abstract class Repository : AutoCloseable {
 		if (IsBare || Directory == null) {
 			throw new NoWorkTreeException();
 		}
-		byte[] raw = ReadGitDirectoryFile(Constants.MERGE_HEAD);
+		byte[] raw = ReadGitDirectoryFile(Constants.MergeHead);
 		if (raw == null) {
 			return null;
 		}
 		List<ObjectId> heads = new ArrayList<ObjectId>();
 		for (int p = 0; p < raw.Length; ) {
 			heads.Add(ObjectId.FromString(raw, p));
-			p = RawParseUtils.NextLF(raw, p + Constants.OBJECT_ID_STRING_LENGTH);
+			p = RawParseUtils.NextLF(raw, p + Constants.ObjectIdStringLength);
 		}
 		return heads;
 	}
@@ -1715,7 +1715,7 @@ public abstract class Repository : AutoCloseable {
 	/// </param>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteMergeHeads<T0_>(List<T0_> heads) where T0_ : ObjectId {
-		WriteHeadsFile(heads, Constants.MERGE_HEAD);
+		WriteHeadsFile(heads, Constants.MergeHead);
 	}
 
 	/// <summary>Return the information stored in the file $GIT_DIR/CHERRY_PICK_HEAD.</summary>
@@ -1733,7 +1733,7 @@ public abstract class Repository : AutoCloseable {
 		if (IsBare || Directory == null) {
 			throw new NoWorkTreeException();
 		}
-		byte[] raw = ReadGitDirectoryFile(Constants.CHERRY_PICK_HEAD);
+		byte[] raw = ReadGitDirectoryFile(Constants.CherryPickHead);
 		if (raw == null) {
 			return null;
 		}
@@ -1755,7 +1755,7 @@ public abstract class Repository : AutoCloseable {
 		if (IsBare || Directory == null) {
 			throw new NoWorkTreeException();
 		}
-		byte[] raw = ReadGitDirectoryFile(Constants.REVERT_HEAD);
+		byte[] raw = ReadGitDirectoryFile(Constants.RevertHead);
 		if (raw == null) {
 			return null;
 		}
@@ -1773,7 +1773,7 @@ public abstract class Repository : AutoCloseable {
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteCherryPickHead(ObjectId head) {
 		List<ObjectId> heads = (head != null) ? Collections.SingletonList<ObjectId>(head) : null;
-		WriteHeadsFile(heads, Constants.CHERRY_PICK_HEAD);
+		WriteHeadsFile(heads, Constants.CherryPickHead);
 	}
 
 	/// <summary>
@@ -1787,7 +1787,7 @@ public abstract class Repository : AutoCloseable {
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteRevertHead(ObjectId head) {
 		List<ObjectId> heads = (head != null) ? Collections.SingletonList<ObjectId>(head) : null;
-		WriteHeadsFile(heads, Constants.REVERT_HEAD);
+		WriteHeadsFile(heads, Constants.RevertHead);
 	}
 
 	/// <summary>Write original HEAD commit into $GIT_DIR/ORIG_HEAD.</summary>
@@ -1798,7 +1798,7 @@ public abstract class Repository : AutoCloseable {
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteOrigHead(ObjectId head) {
 		List<ObjectId> heads = head != null ? Collections.SingletonList<ObjectId>(head) : null;
-		WriteHeadsFile(heads, Constants.ORIG_HEAD);
+		WriteHeadsFile(heads, Constants.OrigHead);
 	}
 
 	/// <summary>Return the information stored in the file $GIT_DIR/ORIG_HEAD.</summary>
@@ -1816,7 +1816,7 @@ public abstract class Repository : AutoCloseable {
 		if (IsBare || Directory == null) {
 			throw new NoWorkTreeException();
 		}
-		byte[] raw = ReadGitDirectoryFile(Constants.ORIG_HEAD);
+		byte[] raw = ReadGitDirectoryFile(Constants.OrigHead);
 		return raw != null ? ObjectId.FromString(raw, 0) : null;
 	}
 
@@ -1835,7 +1835,7 @@ public abstract class Repository : AutoCloseable {
 	///             See <see cref="Repository.IsBare"/>.
 	/// </exception>
 	public virtual string ReadSquashCommitMsg() {
-		return ReadCommitMsgFile(Constants.SQUASH_MSG);
+		return ReadCommitMsgFile(Constants.SquashMsg);
 	}
 
 	/// <summary>
@@ -1850,7 +1850,7 @@ public abstract class Repository : AutoCloseable {
 	/// </param>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual void WriteSquashCommitMsg(string msg) {
-		File squashMsgFile = new File(gitDir, Constants.SQUASH_MSG);
+		File squashMsgFile = new File(gitDir, Constants.SquashMsg);
 		WriteCommitMsg(squashMsgFile, msg);
 	}
 
@@ -1879,7 +1879,7 @@ public abstract class Repository : AutoCloseable {
 			}
 		}
 		else {
-			FileUtils.Delete(msgFile, FileUtils.SKIP_MISSING);
+			FileUtils.Delete(msgFile, FileUtils.SkipMissing);
 		}
 	}
 
@@ -1924,7 +1924,7 @@ public abstract class Repository : AutoCloseable {
 			}
 		}
 		else {
-			FileUtils.Delete(headsFile, FileUtils.SKIP_MISSING);
+			FileUtils.Delete(headsFile, FileUtils.SkipMissing);
 		}
 	}
 
@@ -1959,7 +1959,7 @@ public abstract class Repository : AutoCloseable {
 	/// <summary>Get the names of all known remotes</summary>
 	/// <returns>the names of all known remotes</returns>
 	public virtual Set<string> GetRemoteNames() {
-		return GetConfig().GetSubsections(ConfigConstants.CONFIG_REMOTE_SECTION);
+		return GetConfig().GetSubsections(ConfigConstants.ConfigRemoteSection);
 	}
 
 	/// <summary>

@@ -39,7 +39,7 @@ public interface ReceivePackFactory<C> {
 
 public static class ReceivePackFactory {
 	/// <summary>A factory disabling the ReceivePack service for all repositories</summary>
-	public static readonly ReceivePackFactory<object> DISABLED = new ReceivePackFactoryLambda<object>((req, db) => {
+	[Sharpen.JavaName("DISABLED")] public static readonly ReceivePackFactory<object> Disabled = new ReceivePackFactoryLambda<object>((req, db) => {
 		throw new ServiceNotEnabledException();
 	});
 }

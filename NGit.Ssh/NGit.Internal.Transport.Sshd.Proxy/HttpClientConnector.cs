@@ -21,17 +21,17 @@ using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
 /// <summary>Simple HTTP proxy connector using Basic Authentication.</summary>
 public class HttpClientConnector : AbstractClientProxyConnector {
-	private const string HTTP_HEADER_PROXY_AUTHENTICATION = "Proxy-Authentication:";
+	[Sharpen.JavaName("HTTP_HEADER_PROXY_AUTHENTICATION")] private const string HttpHeaderProxyAuthentication = "Proxy-Authentication:";
 
 	//$NON-NLS-1$
-	private const string HTTP_HEADER_PROXY_AUTHORIZATION = "Proxy-Authorization:";
+	[Sharpen.JavaName("HTTP_HEADER_PROXY_AUTHORIZATION")] private const string HttpHeaderProxyAuthorization = "Proxy-Authorization:";
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// Maximum allowed length of the HTTP reply (status line + headers,
 	/// including the final CRLF).
 	/// </summary>
-	private const int MAX_REPLY_LENGTH = 32 * 1024;
+	[Sharpen.JavaName("MAX_REPLY_LENGTH")] private const int MaxReplyLength = 32 * 1024;
 
 	private HttpClientConnector.HttpAuthenticationHandler basic;
 
@@ -68,7 +68,7 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 		availableAuthentications = new ArrayList<HttpClientConnector.HttpAuthenticationHandler>(2);
 		availableAuthentications.Add(basic);
 		clientAuthentications = availableAuthentications.Iterator();
-		data = new Accumulator(MAX_REPLY_LENGTH, new byte[] { unchecked((byte)('\r')), unchecked((byte)('\n')), unchecked((byte)('\r')), unchecked((byte)('\n')) }, SshdText.Get().proxyHttpHeadersTooLong);
+		data = new Accumulator(MaxReplyLength, new byte[] { unchecked((byte)('\r')), unchecked((byte)('\n')), unchecked((byte)('\r')), unchecked((byte)('\n')) }, SshdText.Get().proxyHttpHeadersTooLong);
 	}
 
 	private void Close() {
@@ -117,7 +117,7 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 	}
 
 	private StringBuilder Authenticate(StringBuilder msg, string token) {
-		msg.Append(HTTP_HEADER_PROXY_AUTHORIZATION).Append(' ').Append(token);
+		msg.Append(HttpHeaderProxyAuthorization).Append(' ').Append(token);
 		return Eol(msg);
 	}
 
@@ -180,7 +180,7 @@ public class HttpClientConnector : AbstractClientProxyConnector {
 				ongoing = false;
 				return true;
 			case HttpURLConnection.HTTP_PROXY_AUTH:
-				List<AuthenticationChallenge> challenges = HttpParser.GetAuthenticationHeaders(reply, HTTP_HEADER_PROXY_AUTHENTICATION);
+				List<AuthenticationChallenge> challenges = HttpParser.GetAuthenticationHeaders(reply, HttpHeaderProxyAuthentication);
 				authenticator = SelectProtocol(challenges, authenticator);
 				if (authenticator == null) {
 					throw new System.IO.IOException(MessageFormat.Format(SshdText.Get().proxyCannotAuthenticate, proxyAddress));

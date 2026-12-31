@@ -47,22 +47,22 @@ public class HMACSHA1NonceGenerator : NonceGenerator {
 
 	public virtual PushCertificate.NonceStatus Verify(string received, string sent, Repository db, bool allowSlop, int slop) {
 		if (received.IsEmpty()) {
-			return PushCertificate.NonceStatus.MISSING;
+			return PushCertificate.NonceStatus.Missing;
 		}
 		else if (sent.IsEmpty()) {
-			return PushCertificate.NonceStatus.UNSOLICITED;
+			return PushCertificate.NonceStatus.Unsolicited;
 		}
 		else if (received.Equals(sent)) {
-			return PushCertificate.NonceStatus.OK;
+			return PushCertificate.NonceStatus.Ok;
 		}
 		if (!allowSlop) {
-			return PushCertificate.NonceStatus.BAD;
+			return PushCertificate.NonceStatus.Bad;
 		}
 		/* nonce is concat(<seconds-since-epoch>, "-", <hmac>) */
 		int idxSent = sent.IndexOfOrdinal('-');
 		int idxRecv = received.IndexOfOrdinal('-');
 		if (idxSent == -1 || idxRecv == -1) {
-			return PushCertificate.NonceStatus.BAD;
+			return PushCertificate.NonceStatus.Bad;
 		}
 		string signedStampStr = received.SubstringTo(0, idxRecv);
 		string advertisedStampStr = sent.SubstringTo(0, idxSent);
@@ -73,28 +73,28 @@ public class HMACSHA1NonceGenerator : NonceGenerator {
 			advertisedStamp = Long.ParseLong(advertisedStampStr);
 		}
 		catch (System.ArgumentException e) {
-			return PushCertificate.NonceStatus.BAD;
+			return PushCertificate.NonceStatus.Bad;
 		}
 		// what we would have signed earlier
 		string expect = CreateNonce(db, signedStamp);
 		if (!expect.Equals(received)) {
-			return PushCertificate.NonceStatus.BAD;
+			return PushCertificate.NonceStatus.Bad;
 		}
 		long nonceStampSlop = JavaMath.Abs(advertisedStamp - signedStamp);
 		if (nonceStampSlop <= slop) {
-			return PushCertificate.NonceStatus.OK;
+			return PushCertificate.NonceStatus.Ok;
 		}
-		return PushCertificate.NonceStatus.SLOP;
+		return PushCertificate.NonceStatus.Slop;
 	}
 
-	private const string HEX = "0123456789ABCDEF";
+	[Sharpen.JavaName("HEX")] private const string Hex = "0123456789ABCDEF";
 
 	//$NON-NLS-1$
 	private static string ToHex(byte[] bytes) {
 		StringBuilder builder = new StringBuilder(2 * bytes.Length);
 		foreach (byte b in bytes) {
-			builder.Append(HEX[(b & 0xF0) >> 4]);
-			builder.Append(HEX[b & 0xF]);
+			builder.Append(Hex[(b & 0xF0) >> 4]);
+			builder.Append(Hex[b & 0xF]);
 		}
 		return builder.ToString();
 	}

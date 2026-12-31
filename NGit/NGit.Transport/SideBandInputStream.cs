@@ -33,13 +33,13 @@ using TransportException = NGit.Errors.TransportException;
 /// an unrecoverable error.</para>
 /// </remarks>
 public class SideBandInputStream : InputStream {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SideBandInputStream));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(SideBandInputStream));
 
-	internal const int CH_DATA = 1;
+	[Sharpen.JavaName("CH_DATA")] internal const int ChData = 1;
 
-	internal const int CH_PROGRESS = 2;
+	[Sharpen.JavaName("CH_PROGRESS")] internal const int ChProgress = 2;
 
-	internal const int CH_ERROR = 3;
+	[Sharpen.JavaName("CH_ERROR")] internal const int ChError = 3;
 
 	private static Pattern P_UNBOUNDED = Pattern.Compile("^([\\w ]+): +(\\d+)(?:, done\\.)? *[\r\n]$");
 
@@ -109,7 +109,7 @@ public class SideBandInputStream : InputStream {
 	}
 
 	private void NeedDataPacket() {
-		if (eof || (channel == CH_DATA && available > 0)) {
+		if (eof || (channel == ChData && available > 0)) {
 			return;
 		}
 		for (; ; ) {
@@ -119,18 +119,18 @@ public class SideBandInputStream : InputStream {
 				return;
 			}
 			channel = rawIn.Read() & 0xff;
-			available -= SideBandOutputStream.HDR_SIZE;
+			available -= SideBandOutputStream.HdrSize;
 			// length header plus channel indicator
 			if (available == 0) {
 				continue;
 			}
 			switch (channel) {
-			case CH_DATA:
+			case ChData:
 				return;
-			case CH_PROGRESS:
+			case ChProgress:
 				Progress(ReadString(available));
 				continue;
-			case CH_ERROR:
+			case ChError:
 				eof = true;
 				throw new TransportException(Remote(ReadString(available)));
 			default:
@@ -184,7 +184,7 @@ public class SideBandInputStream : InputStream {
 			if (!currentTask.Equals(taskname)) {
 				currentTask = taskname;
 				lastCnt = 0;
-				BeginTask(ProgressMonitor.UNKNOWN);
+				BeginTask(ProgressMonitor.Unknown);
 			}
 			int cnt = Integer.ParseInt(matcher.Group(2));
 			monitor.Update(cnt - lastCnt);
@@ -211,7 +211,7 @@ public class SideBandInputStream : InputStream {
 			catch (System.IO.IOException e) {
 				// Just log; otherwise this IOException might hide a real
 				// TransportException
-				LOG.Error(e.Message, e);
+				Log.Error(e.Message, e);
 			}
 		}
 	}

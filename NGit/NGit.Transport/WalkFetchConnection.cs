@@ -254,16 +254,16 @@ internal class WalkFetchConnection : BaseFetchConnection {
 			throw new TransportException(MessageFormat.Format(JGitText.Get().cannotRead, id.Name()), e);
 		}
 		switch (obj.Type) {
-		case Constants.OBJ_BLOB:
+		case Constants.ObjBlob:
 			ProcessBlob(obj);
 			break;
-		case Constants.OBJ_TREE:
+		case Constants.ObjTree:
 			ProcessTree(obj);
 			break;
-		case Constants.OBJ_COMMIT:
+		case Constants.ObjCommit:
 			ProcessCommit(obj);
 			break;
-		case Constants.OBJ_TAG:
+		case Constants.ObjTag:
 			ProcessTag(obj);
 			break;
 		default:
@@ -277,11 +277,11 @@ internal class WalkFetchConnection : BaseFetchConnection {
 
 	private void ProcessBlob(RevObject obj) {
 		try {
-			if (reader.Has(obj, Constants.OBJ_BLOB)) {
+			if (reader.Has(obj, Constants.ObjBlob)) {
 				obj.Add(COMPLETE);
 			}
 			else {
-				throw new TransportException(MessageFormat.Format(JGitText.Get().cannotReadBlob, obj.Name()), new MissingObjectException(obj, Constants.TYPE_BLOB));
+				throw new TransportException(MessageFormat.Format(JGitText.Get().cannotReadBlob, obj.Name()), new MissingObjectException(obj, Constants.TypeBlob));
 			}
 		}
 		catch (System.IO.IOException error) {
@@ -296,13 +296,13 @@ internal class WalkFetchConnection : BaseFetchConnection {
 				FileMode mode = treeWalk.GetFileMode(0);
 				int sType = mode.ObjectType;
 				switch (sType) {
-				case Constants.OBJ_BLOB:
-				case Constants.OBJ_TREE:
+				case Constants.ObjBlob:
+				case Constants.ObjTree:
 					treeWalk.GetObjectId(idBuffer, 0);
 					Needs(revWalk.LookupAny(idBuffer, sType));
 					continue;
 				default:
-					if (FileMode.GITLINK.Equals(mode)) {
+					if (FileMode.Gitlink.Equals(mode)) {
 						continue;
 					}
 					treeWalk.GetObjectId(idBuffer, 0);
@@ -380,7 +380,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 				WalkRemoteObjectDatabase wrr = noPacksYet.RemoveFirst();
 				Collection<string> packNameList;
 				try {
-					pm.BeginTask(JGitText.Get().listingPacks, ProgressMonitor.UNKNOWN);
+					pm.BeginTask(JGitText.Get().listingPacks, ProgressMonitor.Unknown);
 					packNameList = wrr.GetPackNames();
 				}
 				catch (System.IO.IOException e) {
@@ -613,7 +613,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 		while (!noAlternatesYet.IsEmpty()) {
 			WalkRemoteObjectDatabase wrr = noAlternatesYet.RemoveFirst();
 			try {
-				pm.BeginTask(JGitText.Get().listingAlternates, ProgressMonitor.UNKNOWN);
+				pm.BeginTask(JGitText.Get().listingAlternates, ProgressMonitor.Unknown);
 				Collection<WalkRemoteObjectDatabase> altList = wrr.GetAlternates();
 				if (altList != null && !altList.IsEmpty()) {
 					return altList;
@@ -658,19 +658,19 @@ internal class WalkFetchConnection : BaseFetchConnection {
 	}
 
 	private void MarkLocalObjComplete(RevObject obj) {
-		while (obj.Type == Constants.OBJ_TAG) {
+		while (obj.Type == Constants.ObjTag) {
 			obj.Add(COMPLETE);
 			obj = ((RevTag)obj).Object;
 			revWalk.ParseHeaders(obj);
 		}
 		switch (obj.Type) {
-		case Constants.OBJ_BLOB:
+		case Constants.ObjBlob:
 			obj.Add(COMPLETE);
 			break;
-		case Constants.OBJ_COMMIT:
+		case Constants.ObjCommit:
 			PushLocalCommit((RevCommit)obj);
 			break;
-		case Constants.OBJ_TREE:
+		case Constants.ObjTree:
 			MarkTreeComplete((RevTree)obj);
 			break;
 		}
@@ -716,11 +716,11 @@ internal class WalkFetchConnection : BaseFetchConnection {
 			FileMode mode = treeWalk.GetFileMode(0);
 			int sType = mode.ObjectType;
 			switch (sType) {
-			case Constants.OBJ_BLOB:
+			case Constants.ObjBlob:
 				treeWalk.GetObjectId(idBuffer, 0);
 				revWalk.LookupAny(idBuffer, sType).Add(COMPLETE);
 				continue;
-			case Constants.OBJ_TREE:
+			case Constants.ObjTree:
 				{
 					treeWalk.GetObjectId(idBuffer, 0);
 					RevObject o = revWalk.LookupAny(idBuffer, sType);
@@ -731,7 +731,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 					continue;
 				}
 			default:
-				if (FileMode.GITLINK.Equals(mode)) {
+				if (FileMode.Gitlink.Equals(mode)) {
 					continue;
 				}
 				treeWalk.GetObjectId(idBuffer, 0);
@@ -799,7 +799,7 @@ internal class WalkFetchConnection : BaseFetchConnection {
 			WalkRemoteObjectDatabase.FileStream s;
 			s = connection.Open("pack/" + idxName);
 			//$NON-NLS-1$
-			pm.BeginTask("Get " + idxName.SubstringTo(0, 12) + "..idx", s.length < 0 ? ProgressMonitor.UNKNOWN : (int)(s.length / 1024));
+			pm.BeginTask("Get " + idxName.SubstringTo(0, 12) + "..idx", s.length < 0 ? ProgressMonitor.Unknown : (int)(s.length / 1024));
 			try {
 				using (FileOutputStream fos = new FileOutputStream(tmpIdx))
 				{

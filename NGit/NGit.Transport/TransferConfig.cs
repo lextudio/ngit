@@ -25,11 +25,11 @@ using SystemReader = NGit.Util.SystemReader;
 /// configuration parameters.
 /// </summary>
 public class TransferConfig {
-	private const string FSCK = "fsck";
+	[Sharpen.JavaName("FSCK")] private const string Fsck = "fsck";
 
 	//$NON-NLS-1$
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	public static readonly Config.SectionParser<TransferConfig> KEY = new Config.SectionParserLambda<TransferConfig>((a0_) => new TransferConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<TransferConfig> Key = new Config.SectionParserLambda<TransferConfig>((a0_) => new TransferConfig(a0_));
 
 	/// <summary>
 	/// A git configuration value for how to handle a fsck failure of a particular kind.
@@ -37,15 +37,15 @@ public class TransferConfig {
 	/// </summary>
 	public class FsckMode : Sharpen.Enum {
 		/// <summary>Treat it as an error (the default).</summary>
-		public static readonly FsckMode ERROR = (FsckMode)new FsckMode().Init("ERROR", 0);
+		[Sharpen.JavaName("ERROR")] public static readonly FsckMode Error = (FsckMode)new FsckMode().Init("ERROR", 0);
 
 		/// <summary>Issue a warning (in fact, jgit treats this like IGNORE, but git itself does warn).</summary>
-		public static readonly FsckMode WARN = (FsckMode)new FsckMode().Init("WARN", 1);
+		[Sharpen.JavaName("WARN")] public static readonly FsckMode Warn = (FsckMode)new FsckMode().Init("WARN", 1);
 
 		/// <summary>Ignore the error.</summary>
-		public static readonly FsckMode IGNORE = (FsckMode)new FsckMode().Init("IGNORE", 2);
+		[Sharpen.JavaName("IGNORE")] public static readonly FsckMode Ignore = (FsckMode)new FsckMode().Init("IGNORE", 2);
 
-		private static readonly FsckMode[] values_ = { ERROR, WARN, IGNORE };
+		private static readonly FsckMode[] values_ = { Error, Warn, Ignore };
 
 		public static FsckMode[] Values() {
 			return (FsckMode[])values_.Clone();
@@ -168,19 +168,19 @@ public class TransferConfig {
 		bool fsck = rc.GetBoolean("transfer", "fsckobjects", false);
 		fetchFsck = rc.GetBoolean("fetch", "fsckobjects", fsck);
 		receiveFsck = rc.GetBoolean("receive", "fsckobjects", fsck);
-		fsckSkipList = rc.GetString(FSCK, null, "skipList");
-		allowInvalidPersonIdent = rc.GetBoolean(FSCK, "allowInvalidPersonIdent", false);
-		safeForWindows = rc.GetBoolean(FSCK, "safeForWindows", SystemReader.GetInstance().IsWindows);
-		safeForMacOS = rc.GetBoolean(FSCK, "safeForMacOS", SystemReader.GetInstance().IsMacOS);
+		fsckSkipList = rc.GetString(Fsck, null, "skipList");
+		allowInvalidPersonIdent = rc.GetBoolean(Fsck, "allowInvalidPersonIdent", false);
+		safeForWindows = rc.GetBoolean(Fsck, "safeForWindows", SystemReader.GetInstance().IsWindows);
+		safeForMacOS = rc.GetBoolean(Fsck, "safeForMacOS", SystemReader.GetInstance().IsMacOS);
 		ignore = EnumSet.NoneOf<ObjectChecker.ErrorType>(typeof(ObjectChecker.ErrorType));
 		EnumSet<ObjectChecker.ErrorType> set = EnumSet.NoneOf<ObjectChecker.ErrorType>(typeof(ObjectChecker.ErrorType));
-		foreach (string key in rc.GetNames(FSCK)) {
+		foreach (string key in rc.GetNames(Fsck)) {
 			if (StringUtils.EqualsIgnoreCase(key, "skipList") || StringUtils.EqualsIgnoreCase(key, "allowLeadingZeroFileMode") || StringUtils.EqualsIgnoreCase(key, "allowInvalidPersonIdent") || StringUtils.EqualsIgnoreCase(key, "safeForWindows") || StringUtils.EqualsIgnoreCase(key, "safeForMacOS")) {
 				continue;
 			}
 			ObjectChecker.ErrorType id = TransferConfig.FsckKeyNameHolder.Parse(key);
 			if (id != null) {
-				switch (rc.GetEnum<TransferConfig.FsckMode>(FSCK, null, key, TransferConfig.FsckMode.ERROR).Ordinal()) {
+				switch (rc.GetEnum<TransferConfig.FsckMode>(Fsck, null, key, TransferConfig.FsckMode.Error).Ordinal()) {
 				case 0 /* ERROR */:
 					ignore.Remove(id);
 					break;
@@ -192,15 +192,15 @@ public class TransferConfig {
 				set.Add(id);
 			}
 		}
-		if (!set.Contains(ObjectChecker.ErrorType.ZERO_PADDED_FILEMODE) && rc.GetBoolean(FSCK, "allowLeadingZeroFileMode", false)) {
-			ignore.Add(ObjectChecker.ErrorType.ZERO_PADDED_FILEMODE);
+		if (!set.Contains(ObjectChecker.ErrorType.ZeroPaddedFilemode) && rc.GetBoolean(Fsck, "allowLeadingZeroFileMode", false)) {
+			ignore.Add(ObjectChecker.ErrorType.ZeroPaddedFilemode);
 		}
 		allowRefInWant = rc.GetBoolean("uploadpack", "allowrefinwant", false);
 		allowTipSha1InWant = rc.GetBoolean("uploadpack", "allowtipsha1inwant", false);
 		allowReachableSha1InWant = rc.GetBoolean("uploadpack", "allowreachablesha1inwant", false);
 		allowAnySha1InWant = rc.GetBoolean("uploadpack", "allowanysha1inwant", false);
 		allowFilter = rc.GetBoolean("uploadpack", "allowfilter", false);
-		protocolVersion = TransferConfig.ProtocolVersion.Parse(rc.GetString(ConfigConstants.CONFIG_PROTOCOL_SECTION, null, ConfigConstants.CONFIG_KEY_VERSION));
+		protocolVersion = TransferConfig.ProtocolVersion.Parse(rc.GetString(ConfigConstants.ConfigProtocolSection, null, ConfigConstants.ConfigKeyVersion));
 		hideRefs = rc.GetStringList("uploadpack", null, "hiderefs");
 		allowSidebandAll = rc.GetBoolean("uploadpack", "allowsidebandall", false);
 		advertiseSidebandAll = rc.GetBoolean("uploadpack", "advertisesidebandall", false);
@@ -325,7 +325,7 @@ public class TransferConfig {
 	public virtual global::NGit.Transport.RefFilter RefFilter {
 		get {
 			if (hideRefs.Length == 0) {
-				return global::NGit.Transport.RefFilter.DEFAULT;
+				return global::NGit.Transport.RefFilter.Default;
 			}
 			return new RefFilter_1(this);
 		}

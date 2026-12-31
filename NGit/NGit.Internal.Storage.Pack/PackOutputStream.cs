@@ -44,7 +44,7 @@ public sealed class PackOutputStream : CancellableDigestOutputStream {
 	}
 
 	internal void WriteFileHeader(int version, long objectCount) {
-		JavaSystem.Arraycopy(Constants.PACK_SIGNATURE, 0, headerBuffer, 0, 4);
+		JavaSystem.Arraycopy(Constants.PackSignature, 0, headerBuffer, 0, 4);
 		NB.EncodeInt32(headerBuffer, 4, version);
 		NB.EncodeInt32(headerBuffer, 8, (int)objectCount);
 		Write(headerBuffer, 0, 12);
@@ -86,12 +86,12 @@ public sealed class PackOutputStream : CancellableDigestOutputStream {
 		ObjectToPack b = otp.DeltaBase;
 		if (b != null && (b.IsWritten & ofsDelta)) {
 			// Non-short-circuit logic is intentional
-			int n = ObjectHeader(rawLength, Constants.OBJ_OFS_DELTA, headerBuffer);
+			int n = ObjectHeader(rawLength, Constants.ObjOfsDelta, headerBuffer);
 			n = OfsDelta(Length() - b.Offset, headerBuffer, n);
 			Write(headerBuffer, 0, n);
 		}
 		else if (otp.IsDeltaRepresentation) {
-			int n = ObjectHeader(rawLength, Constants.OBJ_REF_DELTA, headerBuffer);
+			int n = ObjectHeader(rawLength, Constants.ObjRefDelta, headerBuffer);
 			otp.DeltaBaseId.CopyRawTo(headerBuffer, n);
 			Write(headerBuffer, 0, n + 20);
 		}

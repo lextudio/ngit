@@ -19,15 +19,15 @@ using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 /// https://git-scm.com/docs/pack-format#_pack_rev_files_have_the_format.
 /// </remarks>
 internal sealed class PackReverseIndexWriterV1 : PackReverseIndexWriter {
-	private const int DEFAULT_OID_VERSION = PackReverseIndexV1.OID_VERSION_SHA1;
+	[Sharpen.JavaName("DEFAULT_OID_VERSION")] private const int DefaultOidVersion = PackReverseIndexV1.OidVersionSha1;
 
 	internal PackReverseIndexWriterV1(OutputStream dst) : base(dst) {
 	}
 
 	protected internal override void WriteHeader() {
-		@out.Write(PackReverseIndex.MAGIC);
-		dataOutput.WriteInt(PackReverseIndex.VERSION_1);
-		dataOutput.WriteInt(DEFAULT_OID_VERSION);
+		@out.Write(PackReverseIndex.Magic);
+		dataOutput.WriteInt(PackReverseIndex.Version1);
+		dataOutput.WriteInt(DefaultOidVersion);
 	}
 
 	protected internal override void WriteBody<T0_>(List<T0_> objectsByIndexPos) {

@@ -33,11 +33,11 @@ public class DfsPackDescription {
 	/// with more recent modification dates before older packs, and packs with
 	/// fewer objects before packs with more objects.
 	/// </para><para>
-	/// Uses <see cref="DfsObjDatabase.PackSource.DEFAULT_COMPARATOR"/> for the portion of comparison
+	/// Uses <see cref="DfsObjDatabase.PackSource.DefaultComparator"/> for the portion of comparison
 	/// where packs are sorted by source.</para>
 	/// </remarks>
 	public static Comparator<DfsPackDescription> ObjectLookupComparator() {
-		return ObjectLookupComparator(DfsObjDatabase.PackSource.DEFAULT_COMPARATOR);
+		return ObjectLookupComparator(DfsObjDatabase.PackSource.DefaultComparator);
 	}
 
 	/// <summary>Comparator for packs when looking up objects in indexes.</summary>
@@ -61,7 +61,7 @@ public class DfsPackDescription {
 			// run. Preferring the smaller file selects higher quality delta
 			// compression, placing less demand on the DfsBlockCache.
 			if (@as == bs && IsGC(@as)) {
-				int cmp = Long.Signum(a.GetFileSize(PackExt.PACK) - b.GetFileSize(PackExt.PACK));
+				int cmp = Long.Signum(a.GetFileSize(PackExt.Pack) - b.GetFileSize(PackExt.Pack));
 				if (cmp != 0) {
 					return cmp;
 				}
@@ -81,7 +81,7 @@ public class DfsPackDescription {
 	internal static Comparator<DfsPackDescription> ReftableComparator() {
 		return new ComparatorLambda<DfsPackDescription>((a, b) => {
 			// GC, COMPACT reftables first by reversing default order.
-			int c = DfsObjDatabase.PackSource.DEFAULT_COMPARATOR.Reversed().Compare(a.PackSource, b.PackSource);
+			int c = DfsObjDatabase.PackSource.DefaultComparator.Reversed().Compare(a.PackSource, b.PackSource);
 			if (c != 0) {
 				return c;
 			}
@@ -103,7 +103,7 @@ public class DfsPackDescription {
 				// Push smaller GC files last; these likely have higher quality
 				// delta compression and the contained representation should be
 				// favored over other files.
-				return Long.Signum(b.GetFileSize(PackExt.PACK) - a.GetFileSize(PackExt.PACK));
+				return Long.Signum(b.GetFileSize(PackExt.Pack) - a.GetFileSize(PackExt.Pack));
 			}
 			// DfsPackDescription.compareTo already did a reasonable sort.
 			// Rely on Arrays.sort being stable, leaving equal elements.
@@ -372,7 +372,7 @@ public class DfsPackDescription {
 
 	internal virtual DfsPackDescription SetPackStats(PackStatistics stats) {
 		this.packStats = stats;
-		SetFileSize(PackExt.PACK, stats.TotalBytes);
+		SetFileSize(PackExt.Pack, stats.TotalBytes);
 		SetObjectCount(stats.TotalObjects);
 		SetDeltaCount(stats.TotalDeltas);
 		return this;
@@ -386,8 +386,8 @@ public class DfsPackDescription {
 		this.refStats = stats;
 		SetMinUpdateIndex(stats.MinUpdateIndex());
 		SetMaxUpdateIndex(stats.MaxUpdateIndex());
-		SetFileSize(PackExt.REFTABLE, stats.TotalBytes());
-		SetBlockSize(PackExt.REFTABLE, stats.RefBlockSize());
+		SetFileSize(PackExt.Reftable, stats.TotalBytes());
+		SetBlockSize(PackExt.Reftable, stats.RefBlockSize());
 	}
 
 	/// <summary>Get stats from the sibling commit graph, if created.</summary>
@@ -479,6 +479,6 @@ public class DfsPackDescription {
 	}
 
 	public override string ToString() {
-		return GetFileName(PackExt.PACK);
+		return GetFileName(PackExt.Pack);
 	}
 }

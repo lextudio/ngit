@@ -17,13 +17,13 @@ using Config = NGit.Config;
 /// <c>url.&lt;base&gt;.pushInsteadOf</c>.
 /// </summary>
 public class UrlConfig {
-	private const string KEY_INSTEADOF = "insteadof";
+	[Sharpen.JavaName("KEY_INSTEADOF")] private const string KeyInsteadof = "insteadof";
 
 	//$NON-NLS-1$
-	private const string KEY_PUSHINSTEADOF = "pushinsteadof";
+	[Sharpen.JavaName("KEY_PUSHINSTEADOF")] private const string KeyPushinsteadof = "pushinsteadof";
 
 	//$NON-NLS-1$
-	private const string SECTION_URL = "url";
+	[Sharpen.JavaName("SECTION_URL")] private const string SectionUrl = "url";
 
 	//$NON-NLS-1$
 	private readonly Config config;
@@ -47,7 +47,7 @@ public class UrlConfig {
 	/// <returns>the <c>url</c> with substitution applied</returns>
 	public virtual string Replace(string url) {
 		if (insteadOf == null) {
-			insteadOf = Load(KEY_INSTEADOF);
+			insteadOf = Load(KeyInsteadof);
 		}
 		return Replace(url, insteadOf);
 	}
@@ -59,7 +59,7 @@ public class UrlConfig {
 	/// </returns>
 	public virtual bool HasPushReplacements() {
 		if (pushInsteadOf == null) {
-			pushInsteadOf = Load(KEY_PUSHINSTEADOF);
+			pushInsteadOf = Load(KeyPushinsteadof);
 		}
 		return !pushInsteadOf.IsEmpty();
 	}
@@ -73,15 +73,15 @@ public class UrlConfig {
 	/// <returns>the <c>url</c> with substitution applied</returns>
 	public virtual string ReplacePush(string url) {
 		if (pushInsteadOf == null) {
-			pushInsteadOf = Load(KEY_PUSHINSTEADOF);
+			pushInsteadOf = Load(KeyPushinsteadof);
 		}
 		return Replace(url, pushInsteadOf);
 	}
 
 	private Map<string, string> Load(string key) {
 		Map<string, string> replacements = new HashMap<string, string>();
-		foreach (string url in config.GetSubsections(SECTION_URL)) {
-			foreach (string prefix in config.GetStringList(SECTION_URL, url, key)) {
+		foreach (string url in config.GetSubsections(SectionUrl)) {
+			foreach (string prefix in config.GetStringList(SectionUrl, url, key)) {
 				replacements.Put(prefix, url);
 			}
 		}

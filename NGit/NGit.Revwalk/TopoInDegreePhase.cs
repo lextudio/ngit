@@ -21,7 +21,7 @@ internal sealed class TopoInDegreePhase : TopoPhase {
 
 	private readonly AbstractRevQueue ready;
 
-	private int minGeneration = Constants.COMMIT_GENERATION_UNKNOWN;
+	private int minGeneration = Constants.CommitGenerationUnknown;
 
 	internal TopoInDegreePhase(RevWalk walker, TopoExplorePhase explorePhase, bool needsRewrite) : base(walker, "INDEGREE") {
 		//$NON-NLS-1$
@@ -66,7 +66,7 @@ internal sealed class TopoInDegreePhase : TopoPhase {
 
 	private void VisitChild(RevCommit c) {
 		foreach (RevCommit p in c.Parents) {
-			if (p.Has(RevFlag.UNINTERESTING) || p.Has(RevFlag.UNSHALLOW)) {
+			if (p.Has(RevFlag.Uninteresting) || p.Has(RevFlag.Unshallow)) {
 				continue;
 			}
 			p.inDegree++;
@@ -90,7 +90,7 @@ internal sealed class TopoInDegreePhase : TopoPhase {
 
 	private void Expand(RevCommit c) {
 		foreach (RevCommit p in c.Parents) {
-			if (p.Has(RevFlag.UNINTERESTING)) {
+			if (p.Has(RevFlag.Uninteresting)) {
 				continue;
 			}
 			if (CheckUpdateMinGeneration(p)) {
@@ -128,7 +128,7 @@ internal sealed class TopoInDegreePhase : TopoPhase {
 
 		internal override void ApplyFilterToParents(RevCommit c) {
 			foreach (RevCommit p in c.Parents) {
-				if ((p.flags & RevWalk.TREE_REV_FILTER_APPLIED) == 0) {
+				if ((p.flags & RevWalk.TreeRevFilterApplied) == 0) {
 					RevWalkUtils.EnsureHeadersParsed(p, outer_.walker);
 					outer_.explorePhase.Explore(p.EffectiveGeneration);
 				}

@@ -48,7 +48,7 @@ public abstract class RawTextComparator : SequenceComparator<RawText> {
 	}
 
 	/// <summary>No special treatment.</summary>
-	public static readonly RawTextComparator DEFAULT = new RawTextComparator_1();
+	[Sharpen.JavaName("DEFAULT")] public static readonly RawTextComparator Default = new RawTextComparator_1();
 
 	internal sealed class RawTextComparator_2 : RawTextComparator {
 		internal RawTextComparator_2() {
@@ -96,7 +96,7 @@ public abstract class RawTextComparator : SequenceComparator<RawText> {
 	}
 
 	/// <summary>Ignores all whitespace.</summary>
-	public static readonly RawTextComparator WS_IGNORE_ALL = new RawTextComparator_2();
+	[Sharpen.JavaName("WS_IGNORE_ALL")] public static readonly RawTextComparator WsIgnoreAll = new RawTextComparator_2();
 
 	internal sealed class RawTextComparator_3 : RawTextComparator {
 		internal RawTextComparator_3() {
@@ -133,7 +133,7 @@ public abstract class RawTextComparator : SequenceComparator<RawText> {
 	}
 
 	/// <summary>Ignore leading whitespace.</summary>
-	public static readonly RawTextComparator WS_IGNORE_LEADING = new RawTextComparator_3();
+	[Sharpen.JavaName("WS_IGNORE_LEADING")] public static readonly RawTextComparator WsIgnoreLeading = new RawTextComparator_3();
 
 	internal sealed class RawTextComparator_4 : RawTextComparator {
 		internal RawTextComparator_4() {
@@ -170,7 +170,7 @@ public abstract class RawTextComparator : SequenceComparator<RawText> {
 	}
 
 	/// <summary>Ignores trailing whitespace.</summary>
-	public static readonly RawTextComparator WS_IGNORE_TRAILING = new RawTextComparator_4();
+	[Sharpen.JavaName("WS_IGNORE_TRAILING")] public static readonly RawTextComparator WsIgnoreTrailing = new RawTextComparator_4();
 
 	internal sealed class RawTextComparator_5 : RawTextComparator {
 		internal RawTextComparator_5() {
@@ -215,7 +215,7 @@ public abstract class RawTextComparator : SequenceComparator<RawText> {
 	}
 
 	/// <summary>Ignores whitespace occurring between non-whitespace characters.</summary>
-	public static readonly RawTextComparator WS_IGNORE_CHANGE = new RawTextComparator_5();
+	[Sharpen.JavaName("WS_IGNORE_CHANGE")] public static readonly RawTextComparator WsIgnoreChange = new RawTextComparator_5();
 
 	public override int Hash(RawText seq, int lno) {
 		int begin = seq.lines.Get(lno + 1);

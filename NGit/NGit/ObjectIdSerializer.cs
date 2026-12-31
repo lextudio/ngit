@@ -23,12 +23,12 @@ public class ObjectIdSerializer {
 	/*
 	 * Marker to indicate a null ObjectId instance.
 	 */
-	private const byte NULL_MARKER = 0;
+	[Sharpen.JavaName("NULL_MARKER")] private const byte NullMarker = 0;
 
 	/*
 	 * Marker to indicate a non-null ObjectId instance.
 	 */
-	private const byte NON_NULL_MARKER = 1;
+	[Sharpen.JavaName("NON_NULL_MARKER")] private const byte NonNullMarker = 1;
 
 	/// <summary>
 	/// Write a possibly null <see cref="ObjectId"/> to the stream, using markers to
@@ -44,11 +44,11 @@ public class ObjectIdSerializer {
 	/// </remarks>
 	public static void Write(OutputStream @out, AnyObjectId id) {
 		if (id != null) {
-			@out.Write((sbyte)NON_NULL_MARKER);
+			@out.Write((sbyte)NonNullMarker);
 			WriteWithoutMarker(@out, id);
 		}
 		else {
-			@out.Write((sbyte)NULL_MARKER);
+			@out.Write((sbyte)NullMarker);
 		}
 	}
 
@@ -72,9 +72,9 @@ public class ObjectIdSerializer {
 	public static ObjectId Read(InputStream @in) {
 		byte marker = (byte)@in.Read();
 		switch (marker) {
-		case NULL_MARKER:
+		case NullMarker:
 			return null;
-		case NON_NULL_MARKER:
+		case NonNullMarker:
 			return ReadWithoutMarker(@in);
 		default:
 			throw new System.IO.IOException("Invalid flag before ObjectId: " + (sbyte)marker);
@@ -87,8 +87,8 @@ public class ObjectIdSerializer {
 	/// <returns>the object id; never null</returns>
 	/// <exception cref="System.IO.IOException">there was an error reading the stream</exception>
 	public static ObjectId ReadWithoutMarker(InputStream @in) {
-		byte[] b = new byte[Constants.OBJECT_ID_LENGTH];
-		IO.ReadFully(@in, b, 0, Constants.OBJECT_ID_LENGTH);
+		byte[] b = new byte[Constants.ObjectIdLength];
+		IO.ReadFully(@in, b, 0, Constants.ObjectIdLength);
 		return ObjectId.FromRaw(b);
 	}
 

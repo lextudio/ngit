@@ -62,76 +62,76 @@ using WrongRepositoryStateException = NGit.Api.Errors.WrongRepositoryStateExcept
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-rebase.html"/>
 public class RebaseCommand : GitCommand<RebaseResult> {
 	/// <summary>The name of the "rebase-merge" folder for interactive rebases.</summary>
-	public const string REBASE_MERGE = "rebase-merge";
+	[Sharpen.JavaName("REBASE_MERGE")] public const string RebaseMerge = "rebase-merge";
 
 	//$NON-NLS-1$
 	/// <summary>The name of the "rebase-apply" folder for non-interactive rebases.</summary>
-	private const string REBASE_APPLY = "rebase-apply";
+	[Sharpen.JavaName("REBASE_APPLY")] private const string RebaseApply = "rebase-apply";
 
 	//$NON-NLS-1$
 	/// <summary>The name of the "stopped-sha" file</summary>
-	public const string STOPPED_SHA = "stopped-sha";
+	[Sharpen.JavaName("STOPPED_SHA")] public const string StoppedSha = "stopped-sha";
 
 	//$NON-NLS-1$
-	private const string AUTHOR_SCRIPT = "author-script";
+	[Sharpen.JavaName("AUTHOR_SCRIPT")] private const string AuthorScript = "author-script";
 
 	//$NON-NLS-1$
-	private const string DONE = "done";
+	[Sharpen.JavaName("DONE")] private const string Done = "done";
 
 	//$NON-NLS-1$
-	private const string GIT_AUTHOR_DATE = "GIT_AUTHOR_DATE";
+	[Sharpen.JavaName("GIT_AUTHOR_DATE")] private const string GitAuthorDate = "GIT_AUTHOR_DATE";
 
 	//$NON-NLS-1$
-	private const string GIT_AUTHOR_EMAIL = "GIT_AUTHOR_EMAIL";
+	[Sharpen.JavaName("GIT_AUTHOR_EMAIL")] private const string GitAuthorEmail = "GIT_AUTHOR_EMAIL";
 
 	//$NON-NLS-1$
-	private const string GIT_AUTHOR_NAME = "GIT_AUTHOR_NAME";
+	[Sharpen.JavaName("GIT_AUTHOR_NAME")] private const string GitAuthorName = "GIT_AUTHOR_NAME";
 
 	//$NON-NLS-1$
-	private const string GIT_REBASE_TODO = "git-rebase-todo";
+	[Sharpen.JavaName("GIT_REBASE_TODO")] private const string GitRebaseTodo = "git-rebase-todo";
 
 	//$NON-NLS-1$
-	private const string HEAD_NAME = "head-name";
+	[Sharpen.JavaName("HEAD_NAME")] private const string HeadName = "head-name";
 
 	//$NON-NLS-1$
-	private const string INTERACTIVE = "interactive";
+	[Sharpen.JavaName("INTERACTIVE")] private const string Interactive = "interactive";
 
 	//$NON-NLS-1$
-	private const string QUIET = "quiet";
+	[Sharpen.JavaName("QUIET")] private const string Quiet = "quiet";
 
 	//$NON-NLS-1$
-	private const string MESSAGE = "message";
+	[Sharpen.JavaName("MESSAGE")] private const string Message = "message";
 
 	//$NON-NLS-1$
-	private const string ONTO = "onto";
+	[Sharpen.JavaName("ONTO")] private const string Onto = "onto";
 
 	//$NON-NLS-1$
-	private const string ONTO_NAME = "onto_name";
+	[Sharpen.JavaName("ONTO_NAME")] private const string OntoName = "onto_name";
 
 	//$NON-NLS-1$
-	private const string PATCH = "patch";
+	[Sharpen.JavaName("PATCH")] private const string Patch = "patch";
 
 	//$NON-NLS-1$
-	private const string REBASE_HEAD = "orig-head";
+	[Sharpen.JavaName("REBASE_HEAD")] private const string RebaseHead = "orig-head";
 
 	//$NON-NLS-1$
 	/// <summary>Pre git 1.7.6 file name for <c>REBASE_HEAD</c>.</summary>
-	private const string REBASE_HEAD_LEGACY = "head";
+	[Sharpen.JavaName("REBASE_HEAD_LEGACY")] private const string RebaseHeadLegacy = "head";
 
 	//$NON-NLS-1$
-	private const string AMEND = "amend";
+	[Sharpen.JavaName("AMEND")] private const string Amend = "amend";
 
 	//$NON-NLS-1$
-	private const string MESSAGE_FIXUP = "message-fixup";
+	[Sharpen.JavaName("MESSAGE_FIXUP")] private const string MessageFixup = "message-fixup";
 
 	//$NON-NLS-1$
-	private const string MESSAGE_SQUASH = "message-squash";
+	[Sharpen.JavaName("MESSAGE_SQUASH")] private const string MessageSquash = "message-squash";
 
 	//$NON-NLS-1$
-	private const string AUTOSTASH = "autostash";
+	[Sharpen.JavaName("AUTOSTASH")] private const string Autostash = "autostash";
 
 	//$NON-NLS-1$
-	private const string AUTOSTASH_MSG = "On {0}: autostash";
+	[Sharpen.JavaName("AUTOSTASH_MSG")] private const string AutostashMsg = "On {0}: autostash";
 
 	//$NON-NLS-1$
 	/// <summary>
@@ -142,37 +142,37 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	/// Native git rebase --merge uses a file of that name to record
 	/// commits to copy notes at the end of the whole rebase.
 	/// </remarks>
-	private const string REWRITTEN = "rewritten";
+	[Sharpen.JavaName("REWRITTEN")] private const string Rewritten = "rewritten";
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// File containing the current commit(s) to cherry pick when --rebase-merges
 	/// is used.
 	/// </summary>
-	private const string CURRENT_COMMIT = "current-commit";
+	[Sharpen.JavaName("CURRENT_COMMIT")] private const string CurrentCommit = "current-commit";
 
 	//$NON-NLS-1$
-	private const string REFLOG_PREFIX = "rebase:";
+	[Sharpen.JavaName("REFLOG_PREFIX")] private const string ReflogPrefix = "rebase:";
 
 	//$NON-NLS-1$
 	/// <summary>The available operations</summary>
 	public class Operation : Sharpen.Enum {
 		/// <summary>Initiates rebase</summary>
-		public static readonly Operation BEGIN = (Operation)new Operation().Init("BEGIN", 0);
+		[Sharpen.JavaName("BEGIN")] public static readonly Operation Begin = (Operation)new Operation().Init("BEGIN", 0);
 
 		/// <summary>Continues after a conflict resolution</summary>
-		public static readonly Operation CONTINUE = (Operation)new Operation().Init("CONTINUE", 1);
+		[Sharpen.JavaName("CONTINUE")] public static readonly Operation Continue = (Operation)new Operation().Init("CONTINUE", 1);
 
 		/// <summary>Skips the "current" commit</summary>
-		public static readonly Operation SKIP = (Operation)new Operation().Init("SKIP", 2);
+		[Sharpen.JavaName("SKIP")] public static readonly Operation Skip = (Operation)new Operation().Init("SKIP", 2);
 
 		/// <summary>Aborts and resets the current rebase</summary>
-		public static readonly Operation ABORT = (Operation)new Operation().Init("ABORT", 3);
+		[Sharpen.JavaName("ABORT")] public static readonly Operation Abort = (Operation)new Operation().Init("ABORT", 3);
 
 		/// <summary>Starts processing steps</summary>
-		public static readonly Operation PROCESS_STEPS = (Operation)new Operation().Init("PROCESS_STEPS", 4);
+		[Sharpen.JavaName("PROCESS_STEPS")] public static readonly Operation ProcessSteps = (Operation)new Operation().Init("PROCESS_STEPS", 4);
 
-		private static readonly Operation[] values_ = { BEGIN, CONTINUE, SKIP, ABORT, PROCESS_STEPS };
+		private static readonly Operation[] values_ = { Begin, Continue, Skip, Abort, ProcessSteps };
 
 		public static Operation[] Values() {
 			return (Operation[])values_.Clone();
@@ -183,13 +183,13 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		}
 	}
 
-	private RebaseCommand.Operation operation = RebaseCommand.Operation.BEGIN;
+	private RebaseCommand.Operation operation = RebaseCommand.Operation.Begin;
 
 	private RevCommit upstreamCommit;
 
 	private string upstreamCommitName;
 
-	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	private readonly RevWalk walk;
 
@@ -205,7 +205,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 
 	private bool lastStepWasForward;
 
-	private MergeStrategy strategy = MergeStrategy.RECURSIVE;
+	private MergeStrategy strategy = MergeStrategy.Recursive;
 
 	private ContentMergeStrategy contentStrategy;
 
@@ -231,12 +231,12 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		lastStepWasForward = false;
 		CheckCallable();
 		CheckParameters();
-		commitConfig = repo.GetConfig().Get<CommitConfig>(CommitConfig.KEY);
+		commitConfig = repo.GetConfig().Get<CommitConfig>(CommitConfig.Key);
 		try {
 			switch (operation.Ordinal()) {
 			case 3 /* ABORT */:
 				try {
-					return Abort(RebaseResult.ABORTED_RESULT);
+					return Abort(RebaseResult.AbortedResult);
 				}
 				catch (System.IO.IOException ioe) {
 					throw new JGitInternalException(ioe.Message, ioe);
@@ -244,9 +244,9 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			case 4 /* PROCESS_STEPS */:
 			case 2 /* SKIP */:
 			case 1 /* CONTINUE */:
-				string upstreamCommitId = rebaseState.ReadFile(ONTO);
+				string upstreamCommitId = rebaseState.ReadFile(Onto);
 				try {
-					upstreamCommitName = rebaseState.ReadFile(ONTO_NAME);
+					upstreamCommitName = rebaseState.ReadFile(OntoName);
 				}
 				catch (System.IO.FileNotFoundException e) {
 					// Fall back to commit ID if file doesn't exist (e.g. rebase
@@ -258,7 +258,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 				break;
 			case 0 /* BEGIN */:
 				AutoStash();
-				if (stopAfterInitialization || !walk.IsMergedInto(walk.ParseCommit(repo.Resolve(Constants.HEAD)), upstreamCommit)) {
+				if (stopAfterInitialization || !walk.IsMergedInto(walk.ParseCommit(repo.Resolve(Constants.Head)), upstreamCommit)) {
 					Status status = Git.Wrap(repo).Status().SetIgnoreSubmodules(SubmoduleWalk.IgnoreSubmoduleMode.ALL).Call();
 					if (status.HasUncommittedChanges()) {
 						List<string> list = new ArrayList<string>();
@@ -268,34 +268,34 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 				}
 				RebaseResult res = InitFilesAndRewind();
 				if (stopAfterInitialization) {
-					return RebaseResult.INTERACTIVE_PREPARED_RESULT;
+					return RebaseResult.InteractivePreparedResult;
 				}
 				if (res != null) {
 					if (!AutoStashApply()) {
-						res = RebaseResult.STASH_APPLY_CONFLICTS_RESULT;
+						res = RebaseResult.StashApplyConflictsResult;
 					}
 					if (rebaseState.Dir.Exists()) {
-						FileUtils.Delete(rebaseState.Dir, FileUtils.RECURSIVE);
+						FileUtils.Delete(rebaseState.Dir, FileUtils.Recursive);
 					}
 					return res;
 				}
 				break;
 			}
 			if (monitor.IsCancelled) {
-				return Abort(RebaseResult.ABORTED_RESULT);
+				return Abort(RebaseResult.AbortedResult);
 			}
-			if (operation == RebaseCommand.Operation.CONTINUE) {
+			if (operation == RebaseCommand.Operation.Continue) {
 				newHead = ContinueRebase();
-				List<RebaseTodoLine> doneLines = repo.ReadRebaseTodo(rebaseState.GetPath(DONE), true);
+				List<RebaseTodoLine> doneLines = repo.ReadRebaseTodo(rebaseState.GetPath(Done), true);
 				RebaseTodoLine step = doneLines.Get(doneLines.Size() - 1);
-				if (newHead != null && step.GetAction() != RebaseTodoLine.Action.PICK) {
+				if (newHead != null && step.GetAction() != RebaseTodoLine.Action.Pick) {
 					RebaseTodoLine newStep = new RebaseTodoLine(step.GetAction(), AbbreviatedObjectId.FromObjectId(newHead), step.ShortMessage);
 					RebaseResult result = ProcessStep(newStep, false);
 					if (result != null) {
 						return result;
 					}
 				}
-				File amendFile = rebaseState.GetFile(AMEND);
+				File amendFile = rebaseState.GetFile(Amend);
 				bool amendExists = amendFile.Exists();
 				if (amendExists) {
 					FileUtils.Delete(amendFile);
@@ -306,19 +306,19 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 					// after resolving all conflicts. In this case, cgit stops
 					// and displays a nice message to the user, telling him to
 					// either do changes or skip the commit instead of continue.
-					return RebaseResult.NOTHING_TO_COMMIT_RESULT;
+					return RebaseResult.NothingToCommitResult;
 				}
 			}
-			if (operation == RebaseCommand.Operation.SKIP) {
+			if (operation == RebaseCommand.Operation.Skip) {
 				newHead = CheckoutCurrentHead();
 			}
-			List<RebaseTodoLine> steps = repo.ReadRebaseTodo(rebaseState.GetPath(GIT_REBASE_TODO), false);
+			List<RebaseTodoLine> steps = repo.ReadRebaseTodo(rebaseState.GetPath(GitRebaseTodo), false);
 			if (steps.IsEmpty()) {
-				return FinishRebase(walk.ParseCommit(repo.Resolve(Constants.HEAD)), false);
+				return FinishRebase(walk.ParseCommit(repo.Resolve(Constants.Head)), false);
 			}
 			if (IsInteractive) {
 				interactiveHandler.PrepareSteps(steps);
-				repo.WriteRebaseTodoFile(rebaseState.GetPath(GIT_REBASE_TODO), steps, false);
+				repo.WriteRebaseTodoFile(rebaseState.GetPath(GitRebaseTodo), steps, false);
 			}
 			CheckSteps(steps);
 			foreach (RebaseTodoLine step in steps) {
@@ -339,20 +339,20 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	}
 
 	private void AutoStash() {
-		if (repo.GetConfig().GetBoolean(ConfigConstants.CONFIG_REBASE_SECTION, ConfigConstants.CONFIG_KEY_AUTOSTASH, false)) {
-			string message = MessageFormat.Format(AUTOSTASH_MSG, global::NGit.Repository.ShortenRefName(GetHeadName(Head)));
+		if (repo.GetConfig().GetBoolean(ConfigConstants.ConfigRebaseSection, ConfigConstants.ConfigKeyAutostash, false)) {
+			string message = MessageFormat.Format(AutostashMsg, global::NGit.Repository.ShortenRefName(GetHeadName(Head)));
 			RevCommit stashCommit = Git.Wrap(repo).StashCreate().SetRef(null).SetWorkingDirectoryMessage(message).Call();
 			if (stashCommit != null) {
 				FileUtils.Mkdir(rebaseState.Dir);
-				rebaseState.CreateFile(AUTOSTASH, stashCommit.GetName());
+				rebaseState.CreateFile(Autostash, stashCommit.GetName());
 			}
 		}
 	}
 
 	private bool AutoStashApply() {
 		bool success = true;
-		if (rebaseState.GetFile(AUTOSTASH).Exists()) {
-			string stash = rebaseState.ReadFile(AUTOSTASH);
+		if (rebaseState.GetFile(Autostash).Exists()) {
+			string stash = rebaseState.ReadFile(Autostash);
 			try {
 				using (Git git = Git.Wrap(repo))
 				{
@@ -373,8 +373,8 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	}
 
 	private void UpdateStashRef(ObjectId commitId, PersonIdent refLogIdent, string refLogMessage) {
-		Ref currentRef = repo.ExactRef(Constants.R_STASH);
-		RefUpdate refUpdate = repo.UpdateRef(Constants.R_STASH);
+		Ref currentRef = repo.ExactRef(Constants.RStash);
+		RefUpdate refUpdate = repo.UpdateRef(Constants.RStash);
 		refUpdate.SetNewObjectId(commitId);
 		refUpdate.SetRefLogIdent(refLogIdent);
 		refUpdate.SetRefLogMessage(refLogMessage, false);
@@ -389,10 +389,10 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	}
 
 	private RebaseResult ProcessStep(RebaseTodoLine step, bool shouldPick) {
-		if (RebaseTodoLine.Action.COMMENT.Equals(step.GetAction())) {
+		if (RebaseTodoLine.Action.Comment.Equals(step.GetAction())) {
 			return null;
 		}
-		if (preserveMerges && shouldPick && (RebaseTodoLine.Action.EDIT.Equals(step.GetAction()) || RebaseTodoLine.Action.PICK.Equals(step.GetAction()))) {
+		if (preserveMerges && shouldPick && (RebaseTodoLine.Action.Edit.Equals(step.GetAction()) || RebaseTodoLine.Action.Pick.Equals(step.GetAction()))) {
 			WriteRewrittenHashes();
 		}
 		ObjectReader or = repo.NewObjectReader();
@@ -403,7 +403,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		RevCommit commitToPick = walk.ParseCommit(ids.Iterator().Next());
 		if (shouldPick) {
 			if (monitor.IsCancelled) {
-				return RebaseResult.Result(RebaseResult.Status.STOPPED, commitToPick);
+				return RebaseResult.Result(RebaseResult.Status.Stopped, commitToPick);
 			}
 			RebaseResult result = CherryPickCommit(commitToPick);
 			if (result != null) {
@@ -417,7 +417,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		// continue rebase process on pick command
 		case 1 /* REWORD */:
 			string oldMessage = commitToPick.FullMessage;
-			CommitConfig.CleanupMode mode = commitConfig.Resolve(CommitConfig.CleanupMode.DEFAULT, true);
+			CommitConfig.CleanupMode mode = commitConfig.Resolve(CommitConfig.CleanupMode.Default, true);
 			bool[] doChangeId = new bool[] { false };
 			string newMessage = EditCommitMessage(doChangeId, oldMessage, mode, commitConfig.GetCommentChar(oldMessage));
 			using (Git git = new Git(repo))
@@ -426,8 +426,8 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			}
 			return null;
 		case 2 /* EDIT */:
-			rebaseState.CreateFile(AMEND, commitToPick.Name());
-			return Stop(commitToPick, RebaseResult.Status.EDIT);
+			rebaseState.CreateFile(Amend, commitToPick.Name());
+			return Stop(commitToPick, RebaseResult.Status.Edit);
 		case 5 /* COMMENT */:
 			break;
 		case 3 /* SQUASH */:
@@ -436,7 +436,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		//$FALL-THROUGH$
 		case 4 /* FIXUP */:
 			ResetSoftToParent();
-			List<RebaseTodoLine> steps = repo.ReadRebaseTodo(rebaseState.GetPath(GIT_REBASE_TODO), false);
+			List<RebaseTodoLine> steps = repo.ReadRebaseTodo(rebaseState.GetPath(GitRebaseTodo), false);
 			bool isLast = steps.IsEmpty();
 			if (!isLast) {
 				switch (steps.Get(0).GetAction().Ordinal()) {
@@ -448,8 +448,8 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 					break;
 				}
 			}
-			File messageFixupFile = rebaseState.GetFile(MESSAGE_FIXUP);
-			File messageSquashFile = rebaseState.GetFile(MESSAGE_SQUASH);
+			File messageFixupFile = rebaseState.GetFile(MessageFixup);
+			File messageSquashFile = rebaseState.GetFile(MessageSquash);
 			if (isSquash && messageFixupFile.Exists()) {
 				messageFixupFile.Delete();
 			}
@@ -466,14 +466,14 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			RebaseCommand.InteractiveHandler2.ModifyResult modification = ((RebaseCommand.InteractiveHandler2)interactiveHandler).EditCommitMessage(message, mode, commentChar);
 			newMessage = modification.Message;
 			cleanup = modification.CleanupMode;
-			if (CommitConfig.CleanupMode.DEFAULT.Equals(cleanup)) {
+			if (CommitConfig.CleanupMode.Default.Equals(cleanup)) {
 				cleanup = mode;
 			}
 			doChangeId[0] = modification.ShouldAddChangeId();
 		}
 		else {
 			newMessage = interactiveHandler.ModifyCommitMessage(message);
-			cleanup = CommitConfig.CleanupMode.STRIP;
+			cleanup = CommitConfig.CleanupMode.Strip;
 			doChangeId[0] = false;
 		}
 		return CommitConfig.CleanText(newMessage, cleanup, commentChar);
@@ -481,7 +481,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 
 	private RebaseResult CherryPickCommit(RevCommit commitToPick) {
 		try {
-			monitor.BeginTask(MessageFormat.Format(JGitText.Get().applyingCommit, commitToPick.ShortMessage), ProgressMonitor.UNKNOWN);
+			monitor.BeginTask(MessageFormat.Format(JGitText.Get().applyingCommit, commitToPick.ShortMessage), ProgressMonitor.Unknown);
 			if (preserveMerges) {
 				return CherryPickCommitPreservingMerges(commitToPick);
 			}
@@ -505,15 +505,15 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			string ourCommitName = OurCommitName;
 			using (Git git = new Git(repo))
 			{
-				CherryPickResult cherryPickResult = git.CherryPick().Include(commitToPick).SetOurCommitName(ourCommitName).SetReflogPrefix(REFLOG_PREFIX).SetStrategy(strategy).SetContentMergeStrategy(contentStrategy).SetConflictStyle(GetConflictStyle()).Call();
+				CherryPickResult cherryPickResult = git.CherryPick().Include(commitToPick).SetOurCommitName(ourCommitName).SetReflogPrefix(ReflogPrefix).SetStrategy(strategy).SetContentMergeStrategy(contentStrategy).SetConflictStyle(GetConflictStyle()).Call();
 				switch (cherryPickResult.Status.Ordinal()) {
 				case 1 /* FAILED */:
-					if (operation == RebaseCommand.Operation.BEGIN) {
+					if (operation == RebaseCommand.Operation.Begin) {
 						return Abort(RebaseResult.Failed(cherryPickResult.FailingPaths));
 					}
-					return Stop(commitToPick, RebaseResult.Status.STOPPED);
+					return Stop(commitToPick, RebaseResult.Status.Stopped);
 				case 2 /* CONFLICTING */:
-					return Stop(commitToPick, RebaseResult.Status.STOPPED);
+					return Stop(commitToPick, RebaseResult.Status.Stopped);
 				case 0 /* OK */:
 					newHead = cherryPickResult.NewHead;
 					break;
@@ -550,7 +550,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 				if (otherParentsUnchanged) {
 					bool isMerge = commitToPick.ParentCount > 1;
 					string ourCommitName = OurCommitName;
-					CherryPickCommand pickCommand = git.CherryPick().Include(commitToPick).SetOurCommitName(ourCommitName).SetReflogPrefix(REFLOG_PREFIX).SetStrategy(strategy).SetContentMergeStrategy(contentStrategy).SetConflictStyle(GetConflictStyle());
+					CherryPickCommand pickCommand = git.CherryPick().Include(commitToPick).SetOurCommitName(ourCommitName).SetReflogPrefix(ReflogPrefix).SetStrategy(strategy).SetContentMergeStrategy(contentStrategy).SetConflictStyle(GetConflictStyle());
 					if (isMerge) {
 						pickCommand.SetMainlineParentNumber(1);
 						// We write a MERGE_HEAD and later commit explicitly
@@ -560,19 +560,19 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 					CherryPickResult cherryPickResult = pickCommand.Call();
 					switch (cherryPickResult.Status.Ordinal()) {
 					case 1 /* FAILED */:
-						if (operation == RebaseCommand.Operation.BEGIN) {
+						if (operation == RebaseCommand.Operation.Begin) {
 							return Abort(RebaseResult.Failed(cherryPickResult.FailingPaths));
 						}
-						return Stop(commitToPick, RebaseResult.Status.STOPPED);
+						return Stop(commitToPick, RebaseResult.Status.Stopped);
 					case 2 /* CONFLICTING */:
-						return Stop(commitToPick, RebaseResult.Status.STOPPED);
+						return Stop(commitToPick, RebaseResult.Status.Stopped);
 					case 0 /* OK */:
 						if (isMerge) {
 							// Commit the merge (setup above using
 							// writeMergeInfo())
 							CommitCommand commit = git.Commit();
 							commit.SetAuthor(commitToPick.AuthorIdent);
-							commit.SetReflogComment(REFLOG_PREFIX + " " + commitToPick.ShortMessage);
+							commit.SetReflogComment(ReflogPrefix + " " + commitToPick.ShortMessage);
 							newHead = commit.Call();
 						}
 						else {
@@ -584,7 +584,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 				else {
 					// Use the merge strategy to redo merges, which had some of
 					// their non-first parents rewritten
-					MergeCommand merge = git.Merge().SetFastForward(MergeCommand.FastForwardMode.NO_FF).SetProgressMonitor(monitor).SetStrategy(strategy).SetContentMergeStrategy(contentStrategy).SetConflictStyle(GetConflictStyle()).SetCommit(false);
+					MergeCommand merge = git.Merge().SetFastForward(MergeCommand.FastForwardMode.NoFf).SetProgressMonitor(monitor).SetStrategy(strategy).SetContentMergeStrategy(contentStrategy).SetConflictStyle(GetConflictStyle()).SetCommit(false);
 					for (int i = 1; i < commitToPick.ParentCount; i++) {
 						merge.Include(newParents.Get(i));
 					}
@@ -593,14 +593,14 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 						CommitCommand commit = git.Commit();
 						commit.SetAuthor(commitToPick.AuthorIdent);
 						commit.SetMessage(commitToPick.FullMessage);
-						commit.SetReflogComment(REFLOG_PREFIX + " " + commitToPick.ShortMessage);
+						commit.SetReflogComment(ReflogPrefix + " " + commitToPick.ShortMessage);
 						newHead = commit.Call();
 					}
 					else {
-						if (operation == RebaseCommand.Operation.BEGIN && mergeResult.GetMergeStatus() == MergeResult.MergeStatus.FAILED) {
+						if (operation == RebaseCommand.Operation.Begin && mergeResult.GetMergeStatus() == MergeResult.MergeStatus.Failed) {
 							return Abort(RebaseResult.Failed(mergeResult.FailingPaths));
 						}
-						return Stop(commitToPick, RebaseResult.Status.STOPPED);
+						return Stop(commitToPick, RebaseResult.Status.Stopped);
 					}
 				}
 			}
@@ -625,7 +625,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			else {
 				string newParent = RebaseCommand.RebaseState.ReadFile(rebaseState.RewrittenDir, parentHash);
 				if (newParent.Length == 0) {
-					newParents.Add(walk.ParseCommit(repo.Resolve(Constants.HEAD)));
+					newParents.Add(walk.ParseCommit(repo.Resolve(Constants.Head)));
 				}
 				else {
 					newParents.Add(walk.ParseCommit(ObjectId.FromString(newParent)));
@@ -636,11 +636,11 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	}
 
 	private void WriteCurrentCommit(RevCommit commit) {
-		RebaseCommand.RebaseState.AppendToFile(rebaseState.GetFile(CURRENT_COMMIT), commit.Name());
+		RebaseCommand.RebaseState.AppendToFile(rebaseState.GetFile(CurrentCommit), commit.Name());
 	}
 
 	private void WriteRewrittenHashes() {
-		File currentCommitFile = rebaseState.GetFile(CURRENT_COMMIT);
+		File currentCommitFile = rebaseState.GetFile(CurrentCommit);
 		if (!currentCommitFile.Exists()) {
 			return;
 		}
@@ -648,7 +648,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		// getHead() checks for null
 		System.Diagnostics.Debug.Assert(headId != null);
 		string head = headId.GetName();
-		string currentCommits = rebaseState.ReadFile(CURRENT_COMMIT);
+		string currentCommits = rebaseState.ReadFile(CurrentCommit);
 		foreach (string current in currentCommits.SplitRegex("\n")) {
 			RebaseCommand.RebaseState.CreateFile(rebaseState.RewrittenDir, current, head);
 		}
@@ -656,26 +656,26 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	}
 
 	private RebaseResult FinishRebase(RevCommit finalHead, bool lastStepIsForward) {
-		string headName = rebaseState.ReadFile(HEAD_NAME);
+		string headName = rebaseState.ReadFile(HeadName);
 		UpdateHead(headName, finalHead, upstreamCommit);
 		bool unstashSuccessful = AutoStashApply();
 		Repository.AutoGC(monitor);
-		FileUtils.Delete(rebaseState.Dir, FileUtils.RECURSIVE);
+		FileUtils.Delete(rebaseState.Dir, FileUtils.Recursive);
 		if (!unstashSuccessful) {
-			return RebaseResult.STASH_APPLY_CONFLICTS_RESULT;
+			return RebaseResult.StashApplyConflictsResult;
 		}
 		if (lastStepIsForward || finalHead == null) {
-			return RebaseResult.FAST_FORWARD_RESULT;
+			return RebaseResult.FastForwardResult;
 		}
-		return RebaseResult.OK_RESULT;
+		return RebaseResult.OkResult;
 	}
 
 	private void CheckSteps(List<RebaseTodoLine> steps) {
 		if (steps.IsEmpty()) {
 			return;
 		}
-		if (RebaseTodoLine.Action.SQUASH.Equals(steps.Get(0).GetAction()) || RebaseTodoLine.Action.FIXUP.Equals(steps.Get(0).GetAction())) {
-			if (!rebaseState.GetFile(DONE).Exists() || rebaseState.ReadFile(DONE).TrimAscii().Length == 0) {
+		if (RebaseTodoLine.Action.Squash.Equals(steps.Get(0).GetAction()) || RebaseTodoLine.Action.Fixup.Equals(steps.Get(0).GetAction())) {
+			if (!rebaseState.GetFile(Done).Exists() || rebaseState.ReadFile(Done).TrimAscii().Length == 0) {
 				throw new InvalidRebaseStepException(MessageFormat.Format(JGitText.Get().cannotSquashFixupWithoutPreviousCommit, steps.Get(0).GetAction().Name()));
 			}
 		}
@@ -684,22 +684,22 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	private RevCommit DoSquashFixup(bool isSquash, RevCommit commitToPick, bool isLast, File messageFixup, File messageSquash) {
 		if (!messageSquash.Exists()) {
 			// init squash/fixup sequence
-			ObjectId headId = repo.Resolve(Constants.HEAD);
+			ObjectId headId = repo.Resolve(Constants.Head);
 			RevCommit previousCommit = walk.ParseCommit(headId);
-			InitializeSquashFixupFile(MESSAGE_SQUASH, previousCommit.FullMessage);
+			InitializeSquashFixupFile(MessageSquash, previousCommit.FullMessage);
 			if (!isSquash) {
-				rebaseState.CreateFile(MESSAGE_FIXUP, previousCommit.FullMessage);
+				rebaseState.CreateFile(MessageFixup, previousCommit.FullMessage);
 			}
 		}
-		string currSquashMessage = rebaseState.ReadFile(MESSAGE_SQUASH);
+		string currSquashMessage = rebaseState.ReadFile(MessageSquash);
 		int count = ParseSquashFixupSequenceCount(currSquashMessage) + 1;
 		string content = ComposeSquashMessage(isSquash, commitToPick, currSquashMessage, count);
-		rebaseState.CreateFile(MESSAGE_SQUASH, content);
+		rebaseState.CreateFile(MessageSquash, content);
 		return SquashIntoPrevious(!messageFixup.Exists(), isLast);
 	}
 
 	private void ResetSoftToParent() {
-		Ref @ref = repo.ExactRef(Constants.ORIG_HEAD);
+		Ref @ref = repo.ExactRef(Constants.OrigHead);
 		ObjectId orig_head = @ref == null ? null : @ref.ObjectId;
 		try {
 			using (Git git = Git.Wrap(repo))
@@ -708,7 +708,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 				// what we need is to have changes introduced by this
 				// commit to be on the index
 				// resetting is a workaround
-				git.Reset().SetMode(ResetCommand.ResetType.SOFT).SetRef("HEAD~1").Call();
+				git.Reset().SetMode(ResetCommand.ResetType.Soft).SetRef("HEAD~1").Call();
 				//$NON-NLS-1$
 			}
 		}
@@ -723,10 +723,10 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		RevCommit retNewHead;
 		string commitMessage;
 		if (!isLast || sequenceContainsSquash) {
-			commitMessage = rebaseState.ReadFile(MESSAGE_SQUASH);
+			commitMessage = rebaseState.ReadFile(MessageSquash);
 		}
 		else {
-			commitMessage = rebaseState.ReadFile(MESSAGE_FIXUP);
+			commitMessage = rebaseState.ReadFile(MessageFixup);
 		}
 		using (Git git = new Git(repo))
 		{
@@ -734,11 +734,11 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 				bool[] doChangeId = new bool[] { false };
 				if (sequenceContainsSquash) {
 					char commentChar = commitMessage[0];
-					commitMessage = EditCommitMessage(doChangeId, commitMessage, CommitConfig.CleanupMode.STRIP, commentChar);
+					commitMessage = EditCommitMessage(doChangeId, commitMessage, CommitConfig.CleanupMode.Strip, commentChar);
 				}
 				retNewHead = git.Commit().SetMessage(commitMessage).SetAmend(true).SetNoVerify(true).SkipPrepareCommitMsgHook().SetInsertChangeId(doChangeId[0]).Call();
-				rebaseState.GetFile(MESSAGE_SQUASH).Delete();
-				rebaseState.GetFile(MESSAGE_FIXUP).Delete();
+				rebaseState.GetFile(MessageSquash).Delete();
+				rebaseState.GetFile(MessageFixup).Delete();
 			}
 			else {
 				// Next step is either Squash or Fixup
@@ -768,7 +768,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			if (commitConfig.IsAutoCommentChar) {
 				// Figure out a new comment character taking into account the
 				// new message
-				string cleaned = CommitConfig.CleanText(currentMessage, CommitConfig.CleanupMode.STRIP, commentChar) + '\n' + newMessage;
+				string cleaned = CommitConfig.CleanText(currentMessage, CommitConfig.CleanupMode.Strip, commentChar) + '\n' + newMessage;
 				char newCommentChar = commitConfig.GetCommentChar(cleaned);
 				if (newCommentChar != commentChar) {
 					currentMessage = ReplaceCommentChar(currentMessage, commentChar, newCommentChar);
@@ -839,7 +839,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 
 	private void UpdateHead(string headName, RevCommit aNewHead, RevCommit onto) {
 		// point the previous head (if any) to the new commit
-		if (headName.StartsWithOrdinal(Constants.R_REFS)) {
+		if (headName.StartsWithOrdinal(Constants.RRefs)) {
 			RefUpdate rup = repo.UpdateRef(headName);
 			rup.SetNewObjectId(aNewHead);
 			rup.SetRefLogMessage("rebase finished: " + headName + " onto " + onto.GetName(), false);
@@ -852,7 +852,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			default:
 				throw new JGitInternalException(JGitText.Get().updatingHeadFailed);
 			}
-			rup = repo.UpdateRef(Constants.HEAD);
+			rup = repo.UpdateRef(Constants.Head);
 			rup.SetRefLogMessage("rebase finished: returning to " + headName, false);
 			res = rup.Link(headName);
 			switch (res.Ordinal()) {
@@ -867,7 +867,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	}
 
 	private RevCommit CheckoutCurrentHead() {
-		ObjectId headTree = repo.Resolve(Constants.HEAD + "^{tree}");
+		ObjectId headTree = repo.Resolve(Constants.Head + "^{tree}");
 		//$NON-NLS-1$
 		if (headTree == null) {
 			throw new NoHeadException(JGitText.Get().cannotRebaseWithoutCurrentHead);
@@ -883,7 +883,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 				foreach (string filePath in fileList) {
 					File fileToDelete = new File(repo.WorkTree, filePath);
 					if (repo.FS.Exists(fileToDelete)) {
-						FileUtils.Delete(fileToDelete, FileUtils.RECURSIVE | FileUtils.RETRY);
+						FileUtils.Delete(fileToDelete, FileUtils.Recursive | FileUtils.Retry);
 					}
 				}
 			}
@@ -893,7 +893,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		}
 		using (RevWalk rw = new RevWalk(repo))
 		{
-			RevCommit commit = rw.ParseCommit(repo.Resolve(Constants.HEAD));
+			RevCommit commit = rw.ParseCommit(repo.Resolve(Constants.Head));
 			return commit;
 		}
 	}
@@ -915,22 +915,22 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			treeWalk.Reset();
 			treeWalk.IsRecursive = true;
 			treeWalk.AddTree(new DirCacheIterator(dc));
-			ObjectId id = repo.Resolve(Constants.HEAD + "^{tree}");
+			ObjectId id = repo.Resolve(Constants.Head + "^{tree}");
 			//$NON-NLS-1$
 			if (id == null) {
 				throw new NoHeadException(JGitText.Get().cannotRebaseWithoutCurrentHead);
 			}
 			treeWalk.AddTree(id);
-			treeWalk.Filter = TreeFilter.ANY_DIFF;
+			treeWalk.Filter = TreeFilter.AnyDiff;
 			needsCommit = treeWalk.Next();
 		}
 		if (needsCommit) {
 			using (Git git = new Git(repo))
 			{
 				CommitCommand commit = git.Commit();
-				commit.SetMessage(rebaseState.ReadFile(MESSAGE));
+				commit.SetMessage(rebaseState.ReadFile(Message));
 				commit.SetAuthor(ParseAuthor());
-				commit.SetCleanupMode(commitConfig.Resolve(CommitConfig.CleanupMode.DEFAULT, false));
+				commit.SetCleanupMode(commitConfig.Resolve(CommitConfig.CleanupMode.Default, false));
 				return commit.Call();
 			}
 		}
@@ -938,7 +938,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	}
 
 	private PersonIdent ParseAuthor() {
-		File authorScriptFile = rebaseState.GetFile(AUTHOR_SCRIPT);
+		File authorScriptFile = rebaseState.GetFile(AuthorScript);
 		byte[] raw;
 		try {
 			raw = IO.ReadFully(authorScriptFile);
@@ -955,8 +955,8 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	private RebaseResult Stop(RevCommit commitToPick, RebaseResult.Status status) {
 		PersonIdent author = commitToPick.AuthorIdent;
 		string authorScript = ToAuthorScript(author);
-		rebaseState.CreateFile(AUTHOR_SCRIPT, authorScript);
-		rebaseState.CreateFile(MESSAGE, commitToPick.FullMessage);
+		rebaseState.CreateFile(AuthorScript, authorScript);
+		rebaseState.CreateFile(Message, commitToPick.FullMessage);
 		if (commitToPick.ParentCount > 0) {
 			ByteArrayOutputStream bos = new ByteArrayOutputStream();
 			using (DiffFormatter df = new DiffFormatter(bos))
@@ -964,13 +964,13 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 				df.SetRepository(repo);
 				df.Format(commitToPick.GetParent(0), commitToPick);
 			}
-			rebaseState.CreateFile(PATCH, Strings.New(bos.ToByteArray(), StandardCharsets.UTF_8));
+			rebaseState.CreateFile(Patch, Strings.New(bos.ToByteArray(), StandardCharsets.UTF_8));
 		}
 		else {
-			rebaseState.CreateFile(PATCH, "");
+			rebaseState.CreateFile(Patch, "");
 			//$NON-NLS-1$
 		}
-		rebaseState.CreateFile(STOPPED_SHA, repo.NewObjectReader().Abbreviate(commitToPick).Name());
+		rebaseState.CreateFile(StoppedSha, repo.NewObjectReader().Abbreviate(commitToPick).Name());
 		// Remove cherry pick state file created by CherryPickCommand, it's not
 		// needed for rebase
 		repo.WriteCherryPickHead(null);
@@ -979,13 +979,13 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 
 	internal virtual string ToAuthorScript(PersonIdent author) {
 		StringBuilder sb = new StringBuilder(100);
-		sb.Append(GIT_AUTHOR_NAME);
+		sb.Append(GitAuthorName);
 		sb.Append("='");
 		//$NON-NLS-1$
 		sb.Append(author.Name);
 		sb.Append("'\n");
 		//$NON-NLS-1$
-		sb.Append(GIT_AUTHOR_EMAIL);
+		sb.Append(GitAuthorEmail);
 		sb.Append("='");
 		//$NON-NLS-1$
 		sb.Append(author.EmailAddress);
@@ -993,7 +993,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		//$NON-NLS-1$
 		// the command line uses the "external String"
 		// representation for date and timezone
-		sb.Append(GIT_AUTHOR_DATE);
+		sb.Append(GitAuthorDate);
 		sb.Append("='");
 		//$NON-NLS-1$
 		sb.Append("@");
@@ -1018,17 +1018,17 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		}
 		List<RebaseTodoLine> todoLines = new ArrayList<RebaseTodoLine>();
 		List<RebaseTodoLine> poppedLines = new ArrayList<RebaseTodoLine>();
-		foreach (RebaseTodoLine line in repo.ReadRebaseTodo(rebaseState.GetPath(GIT_REBASE_TODO), true)) {
-			if (poppedLines.Size() >= numSteps || RebaseTodoLine.Action.COMMENT.Equals(line.GetAction())) {
+		foreach (RebaseTodoLine line in repo.ReadRebaseTodo(rebaseState.GetPath(GitRebaseTodo), true)) {
+			if (poppedLines.Size() >= numSteps || RebaseTodoLine.Action.Comment.Equals(line.GetAction())) {
 				todoLines.Add(line);
 			}
 			else {
 				poppedLines.Add(line);
 			}
 		}
-		repo.WriteRebaseTodoFile(rebaseState.GetPath(GIT_REBASE_TODO), todoLines, false);
+		repo.WriteRebaseTodoFile(rebaseState.GetPath(GitRebaseTodo), todoLines, false);
 		if (!poppedLines.IsEmpty()) {
-			repo.WriteRebaseTodoFile(rebaseState.GetPath(DONE), poppedLines, true);
+			repo.WriteRebaseTodoFile(rebaseState.GetPath(Done), poppedLines, true);
 		}
 	}
 
@@ -1038,39 +1038,39 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		Ref head = Head;
 		ObjectId headId = head.ObjectId;
 		if (headId == null) {
-			throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, Constants.HEAD));
+			throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, Constants.Head));
 		}
 		string headName = GetHeadName(head);
 		RevCommit headCommit = walk.LookupCommit(headId);
 		RevCommit upstream = walk.LookupCommit(upstreamCommit.Id);
 		if (!IsInteractive && walk.IsMergedInto(upstream, headCommit)) {
-			return RebaseResult.UP_TO_DATE_RESULT;
+			return RebaseResult.UpToDateResult;
 		}
 		else if (!IsInteractive && walk.IsMergedInto(headCommit, upstream)) {
 			// head is already merged into upstream, fast-forward
-			monitor.BeginTask(MessageFormat.Format(JGitText.Get().resettingHead, upstreamCommit.ShortMessage), ProgressMonitor.UNKNOWN);
+			monitor.BeginTask(MessageFormat.Format(JGitText.Get().resettingHead, upstreamCommit.ShortMessage), ProgressMonitor.Unknown);
 			CheckoutCommit(headName, upstreamCommit);
 			monitor.EndTask();
 			UpdateHead(headName, upstreamCommit, upstream);
-			return RebaseResult.FAST_FORWARD_RESULT;
+			return RebaseResult.FastForwardResult;
 		}
-		monitor.BeginTask(JGitText.Get().obtainingCommitsForCherryPick, ProgressMonitor.UNKNOWN);
+		monitor.BeginTask(JGitText.Get().obtainingCommitsForCherryPick, ProgressMonitor.Unknown);
 		// create the folder for the meta information
 		FileUtils.Mkdir(rebaseState.Dir, true);
 		repo.WriteOrigHead(headId);
-		rebaseState.CreateFile(REBASE_HEAD, headId.Name());
-		rebaseState.CreateFile(REBASE_HEAD_LEGACY, headId.Name());
-		rebaseState.CreateFile(HEAD_NAME, headName);
-		rebaseState.CreateFile(ONTO, upstreamCommit.Name());
-		rebaseState.CreateFile(ONTO_NAME, upstreamCommitName);
+		rebaseState.CreateFile(RebaseHead, headId.Name());
+		rebaseState.CreateFile(RebaseHeadLegacy, headId.Name());
+		rebaseState.CreateFile(HeadName, headName);
+		rebaseState.CreateFile(Onto, upstreamCommit.Name());
+		rebaseState.CreateFile(OntoName, upstreamCommitName);
 		if (IsInteractive || preserveMerges) {
 			// --preserve-merges is an interactive mode for native git. Without
 			// this, native git rebase --continue after a conflict would fall
 			// into merge mode.
-			rebaseState.CreateFile(INTERACTIVE, "");
+			rebaseState.CreateFile(Interactive, "");
 			//$NON-NLS-1$
 		}
-		rebaseState.CreateFile(QUIET, "");
+		rebaseState.CreateFile(Quiet, "");
 		//$NON-NLS-1$
 		ArrayList<RebaseTodoLine> toDoSteps = new ArrayList<RebaseTodoLine>();
 		toDoSteps.Add(new RebaseTodoLine("# Created by EGit: rebasing " + headId.Name() + " onto " + upstreamCommit.Name()));
@@ -1079,19 +1079,19 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		List<RevCommit> cherryPickList = CalculatePickList(headCommit);
 		ObjectReader reader = walk.ObjectReader;
 		foreach (RevCommit commit in cherryPickList) {
-			toDoSteps.Add(new RebaseTodoLine(RebaseTodoLine.Action.PICK, reader.Abbreviate(commit), commit.ShortMessage));
+			toDoSteps.Add(new RebaseTodoLine(RebaseTodoLine.Action.Pick, reader.Abbreviate(commit), commit.ShortMessage));
 		}
-		repo.WriteRebaseTodoFile(rebaseState.GetPath(GIT_REBASE_TODO), toDoSteps, false);
+		repo.WriteRebaseTodoFile(rebaseState.GetPath(GitRebaseTodo), toDoSteps, false);
 		monitor.EndTask();
 		// we rewind to the upstream commit
-		monitor.BeginTask(MessageFormat.Format(JGitText.Get().rewinding, upstreamCommit.ShortMessage), ProgressMonitor.UNKNOWN);
+		monitor.BeginTask(MessageFormat.Format(JGitText.Get().rewinding, upstreamCommit.ShortMessage), ProgressMonitor.Unknown);
 		bool checkoutOk = false;
 		try {
 			checkoutOk = CheckoutCommit(headName, upstreamCommit);
 		}
 		finally {
 			if (!checkoutOk) {
-				FileUtils.Delete(rebaseState.Dir, FileUtils.RECURSIVE);
+				FileUtils.Delete(rebaseState.Dir, FileUtils.Recursive);
 			}
 		}
 		monitor.EndTask();
@@ -1102,8 +1102,8 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		List<RevCommit> cherryPickList = new ArrayList<RevCommit>();
 		using (RevWalk r = new RevWalk(repo))
 		{
-			r.Sort(RevSort.TOPO_KEEP_BRANCH_TOGETHER, true);
-			r.Sort(RevSort.COMMIT_TIME_DESC, true);
+			r.Sort(RevSort.TopoKeepBranchTogether, true);
+			r.Sort(RevSort.CommitTimeDesc, true);
 			r.MarkUninteresting(r.LookupCommit(upstreamCommit));
 			r.MarkStart(r.LookupCommit(headCommit));
 			Iterator<RevCommit> commitsToUse = r.Iterator();
@@ -1121,7 +1121,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			File rewrittenDir = rebaseState.RewrittenDir;
 			FileUtils.Mkdir(rewrittenDir, false);
 			walk.Reset();
-			walk.RevFilter = RevFilter.MERGE_BASE;
+			walk.RevFilter = RevFilter.MergeBase;
 			walk.MarkStart(upstreamCommit);
 			walk.MarkStart(headCommit);
 			RevCommit @base;
@@ -1170,9 +1170,9 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 
 	private Ref Head {
 		get {
-			Ref head = repo.ExactRef(Constants.HEAD);
+			Ref head = repo.ExactRef(Constants.Head);
 			if (head == null || head.ObjectId == null) {
-				throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, Constants.HEAD));
+				throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, Constants.Head));
 			}
 			return head;
 		}
@@ -1192,7 +1192,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		Ref head = Head;
 		ObjectId headId = head.ObjectId;
 		if (headId == null) {
-			throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, Constants.HEAD));
+			throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, Constants.Head));
 		}
 		RevCommit headCommit = walk.LookupCommit(headId);
 		if (walk.IsMergedInto(newCommit, headCommit)) {
@@ -1216,7 +1216,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		try {
 			co.SetProgressMonitor(monitor);
 			co.SetName(newCommit.Name()).Call();
-			if (headName.StartsWithOrdinal(Constants.R_HEADS)) {
+			if (headName.StartsWithOrdinal(Constants.RHeads)) {
 				RefUpdate rup = repo.UpdateRef(headName);
 				rup.SetExpectedOldObjectId(oldCommit);
 				rup.SetNewObjectId(newCommit);
@@ -1250,12 +1250,12 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	}
 
 	private void CheckParameters() {
-		if (this.operation == RebaseCommand.Operation.PROCESS_STEPS) {
-			if (rebaseState.GetFile(DONE).Exists()) {
+		if (this.operation == RebaseCommand.Operation.ProcessSteps) {
+			if (rebaseState.GetFile(Done).Exists()) {
 				throw new WrongRepositoryStateException(MessageFormat.Format(JGitText.Get().wrongRepositoryState, repo.RepositoryState.Name()));
 			}
 		}
-		if (this.operation != RebaseCommand.Operation.BEGIN) {
+		if (this.operation != RebaseCommand.Operation.Begin) {
 			// these operations are only possible while in a rebasing state
 			switch (repo.RepositoryState.Ordinal()) {
 			case 12 /* REBASING_INTERACTIVE */:
@@ -1285,15 +1285,15 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		ObjectId origHead = GetOriginalHead();
 		try {
 			string commitId = origHead != null ? origHead.Name() : null;
-			monitor.BeginTask(MessageFormat.Format(JGitText.Get().abortingRebase, commitId), ProgressMonitor.UNKNOWN);
+			monitor.BeginTask(MessageFormat.Format(JGitText.Get().abortingRebase, commitId), ProgressMonitor.Unknown);
 			DirCacheCheckout dco;
 			if (commitId == null) {
 				throw new JGitInternalException(JGitText.Get().abortingRebaseFailedNoOrigHead);
 			}
 			ObjectId id = repo.Resolve(commitId);
 			RevCommit commit = walk.ParseCommit(id);
-			if (result.GetStatus().Equals(RebaseResult.Status.FAILED)) {
-				RevCommit head = walk.ParseCommit(repo.Resolve(Constants.HEAD));
+			if (result.GetStatus().Equals(RebaseResult.Status.Failed)) {
+				RevCommit head = walk.ParseCommit(repo.Resolve(Constants.Head));
 				dco = new DirCacheCheckout(repo, head.Tree, repo.LockDirCache(), commit.Tree);
 			}
 			else {
@@ -1307,13 +1307,13 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			monitor.EndTask();
 		}
 		try {
-			string headName = rebaseState.ReadFile(HEAD_NAME);
-			monitor.BeginTask(MessageFormat.Format(JGitText.Get().resettingHead, headName), ProgressMonitor.UNKNOWN);
+			string headName = rebaseState.ReadFile(HeadName);
+			monitor.BeginTask(MessageFormat.Format(JGitText.Get().resettingHead, headName), ProgressMonitor.Unknown);
 			RefUpdate.Result res = null;
-			RefUpdate refUpdate = repo.UpdateRef(Constants.HEAD, false);
+			RefUpdate refUpdate = repo.UpdateRef(Constants.Head, false);
 			refUpdate.SetRefLogMessage("rebase: aborting", false);
 			//$NON-NLS-1$
-			if (headName.StartsWithOrdinal(Constants.R_REFS)) {
+			if (headName.StartsWithOrdinal(Constants.RRefs)) {
 				// update the HEAD
 				res = refUpdate.Link(headName);
 			}
@@ -1331,11 +1331,11 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			}
 			bool unstashSuccessful = AutoStashApply();
 			// cleanup the files
-			FileUtils.Delete(rebaseState.Dir, FileUtils.RECURSIVE);
+			FileUtils.Delete(rebaseState.Dir, FileUtils.Recursive);
 			repo.WriteCherryPickHead(null);
 			repo.WriteMergeHeads((List<ObjectId>)null);
 			if (!unstashSuccessful) {
-				return RebaseResult.STASH_APPLY_CONFLICTS_RESULT;
+				return RebaseResult.StashApplyConflictsResult;
 			}
 			return result;
 		}
@@ -1346,11 +1346,11 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 
 	private ObjectId GetOriginalHead() {
 		try {
-			return ObjectId.FromString(rebaseState.ReadFile(REBASE_HEAD));
+			return ObjectId.FromString(rebaseState.ReadFile(RebaseHead));
 		}
 		catch (System.IO.FileNotFoundException e) {
 			try {
-				return ObjectId.FromString(rebaseState.ReadFile(REBASE_HEAD_LEGACY));
+				return ObjectId.FromString(rebaseState.ReadFile(RebaseHeadLegacy));
 			}
 			catch (System.IO.FileNotFoundException ex) {
 				return repo.ReadOrigHead();
@@ -1360,7 +1360,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 
 	private bool CheckoutCommit(string headName, RevCommit commit) {
 		try {
-			RevCommit head = walk.ParseCommit(repo.Resolve(Constants.HEAD));
+			RevCommit head = walk.ParseCommit(repo.Resolve(Constants.Head));
 			DirCacheCheckout dco = new DirCacheCheckout(repo, head.Tree, repo.LockDirCache(), commit.Tree);
 			dco.SetFailOnConflict(true);
 			dco.SetProgressMonitor(monitor);
@@ -1371,7 +1371,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 				throw new CheckoutConflictException(dco.Conflicts, cce);
 			}
 			// update the HEAD
-			RefUpdate refUpdate = repo.UpdateRef(Constants.HEAD, true);
+			RefUpdate refUpdate = repo.UpdateRef(Constants.Head, true);
 			refUpdate.SetExpectedOldObjectId(head);
 			refUpdate.SetNewObjectId(commit);
 			refUpdate.SetRefLogMessage("checkout: moving from " + global::NGit.Repository.ShortenRefName(headName) + " to " + commit.GetName(), false);
@@ -1463,7 +1463,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	/// <returns>this instance</returns>
 	public virtual RebaseCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
-			monitor = NullProgressMonitor.INSTANCE;
+			monitor = NullProgressMonitor.Instance;
 		}
 		this.monitor = monitor;
 		return this;
@@ -1533,7 +1533,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 	}
 
 	private MergeCommand.ConflictStyle GetConflictStyle() {
-		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.CONFIG_MERGE_SECTION, null, ConfigConstants.CONFIG_KEY_CONFLICTSTYLE, MergeCommand.ConflictStyle.MERGE);
+		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.ConfigMergeSection, null, ConfigConstants.ConfigKeyConflictstyle, MergeCommand.ConflictStyle.Merge);
 	}
 
 	/// <summary>Whether to preserve merges during rebase</summary>
@@ -1577,9 +1577,9 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		/// clean-up mode. It can use this information when presenting the
 		/// message to the user, and it also has the possibility to clean the
 		/// message itself (in which case the returned <see cref="RebaseCommand.InteractiveHandler2.ModifyResult"/>
-		/// should have <see cref="CommitConfig.CleanupMode.VERBATIM"/> set lest JGit cleans the
+		/// should have <see cref="CommitConfig.CleanupMode.Verbatim"/> set lest JGit cleans the
 		/// message again). It can also override the initial clean-up mode by
-		/// returning clean-up mode other than <see cref="CommitConfig.CleanupMode.DEFAULT"/>. If it
+		/// returning clean-up mode other than <see cref="CommitConfig.CleanupMode.Default"/>. If it
 		/// does return <c>DEFAULT</c>, the passed-in <c>mode</c> will be
 		/// applied.
 		/// </remarks>
@@ -1587,7 +1587,7 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 
 		string ModifyCommitMessage(string message) {
 			// Should actually not be called; but do something reasonable anyway
-			RebaseCommand.InteractiveHandler2.ModifyResult result = EditCommitMessage(message == null ? "" : message, CommitConfig.CleanupMode.STRIP, '#');
+			RebaseCommand.InteractiveHandler2.ModifyResult result = EditCommitMessage(message == null ? "" : message, CommitConfig.CleanupMode.Strip, '#');
 			return result.Message;
 		}
 
@@ -1643,9 +1643,9 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 			p = end;
 			keyValueMap.Put(key, value);
 		}
-		string name = keyValueMap.Get(GIT_AUTHOR_NAME);
-		string email = keyValueMap.Get(GIT_AUTHOR_EMAIL);
-		string time = keyValueMap.Get(GIT_AUTHOR_DATE);
+		string name = keyValueMap.Get(GitAuthorName);
+		string email = keyValueMap.Get(GitAuthorEmail);
+		string time = keyValueMap.Get(GitAuthorDate);
 		// the time is saved as <seconds since 1970> <timezone offset>
 		int timeStart = 0;
 		if (time.StartsWithOrdinal("@")) {
@@ -1683,12 +1683,12 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		public virtual File Dir {
 			get {
 				if (dir == null) {
-					File rebaseApply = new File(repoDirectory, REBASE_APPLY);
+					File rebaseApply = new File(repoDirectory, RebaseApply);
 					if (rebaseApply.Exists()) {
 						dir = rebaseApply;
 					}
 					else {
-						File rebaseMerge = new File(repoDirectory, REBASE_MERGE);
+						File rebaseMerge = new File(repoDirectory, RebaseMerge);
 						dir = rebaseMerge;
 					}
 				}
@@ -1704,18 +1704,18 @@ public class RebaseCommand : GitCommand<RebaseResult> {
 		/// Directory with rewritten commit hashes, usually exists if
 		///         <c>RebaseCommand.preserveMerges</c> is true
 		/// </value>
-		public virtual File RewrittenDir => new File(Dir, REWRITTEN);
+		public virtual File RewrittenDir => new File(Dir, Rewritten);
 
 		public virtual string ReadFile(string name) {
 			try {
 				return ReadFile(Dir, name);
 			}
 			catch (System.IO.FileNotFoundException e) {
-				if (ONTO_NAME.Equals(name)) {
+				if (OntoName.Equals(name)) {
 					// Older JGit mistakenly wrote a file "onto-name" instead of
 					// "onto_name". Try that wrong name just in case somebody
 					// upgraded while a rebase started by JGit was in progress.
-					File oldFile = GetFile(ONTO_NAME.Replace('_', '-'));
+					File oldFile = GetFile(OntoName.Replace('_', '-'));
 					if (oldFile.Exists()) {
 						return ReadFile(oldFile);
 					}

@@ -95,7 +95,7 @@ public class LfsConfig {
 	/// <returns>the config, or <c>null</c></returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private Config LoadFromWorkingTree() {
-		File lfsConfig = db.FS.Resolve(db.WorkTree, Constants.DOT_LFS_CONFIG);
+		File lfsConfig = db.FS.Resolve(db.WorkTree, Constants.DotLfsConfig);
 		if (lfsConfig.IsFile()) {
 			FileBasedConfig config = new FileBasedConfig(lfsConfig, db.FS);
 			try {
@@ -117,7 +117,7 @@ public class LfsConfig {
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	private Config LoadFromIndex() {
 		try {
-			DirCacheEntry entry = db.ReadDirCache().GetEntry(Constants.DOT_LFS_CONFIG);
+			DirCacheEntry entry = db.ReadDirCache().GetEntry(Constants.DotLfsConfig);
 			if (entry != null) {
 				return new BlobBasedConfig(null, db, entry.ObjectId);
 			}
@@ -138,13 +138,13 @@ public class LfsConfig {
 		try {
 			using (RevWalk revWalk = new RevWalk(db))
 			{
-				ObjectId headCommitId = db.Resolve(global::NGit.Constants.HEAD);
+				ObjectId headCommitId = db.Resolve(global::NGit.Constants.Head);
 				if (headCommitId == null) {
 					return null;
 				}
 				RevCommit commit = revWalk.ParseCommit(headCommitId);
 				RevTree tree = commit.Tree;
-				TreeWalk treewalk = TreeWalk.ForPath(db, Constants.DOT_LFS_CONFIG, tree);
+				TreeWalk treewalk = TreeWalk.ForPath(db, Constants.DotLfsConfig, tree);
 				if (treewalk != null) {
 					return new BlobBasedConfig(null, db, treewalk.GetObjectId(0));
 				}

@@ -25,7 +25,7 @@ internal class GcLog {
 
 	private Instant gcLogExpire;
 
-	private const string LOG_EXPIRY_DEFAULT = "1.day.ago";
+	[Sharpen.JavaName("LOG_EXPIRY_DEFAULT")] private const string LogExpiryDefault = "1.day.ago";
 
 	//$NON-NLS-1$
 	private bool nonEmpty = false;
@@ -41,9 +41,9 @@ internal class GcLog {
 
 	private Instant GetLogExpiry() {
 		if (gcLogExpire == null) {
-			string logExpiryStr = repo.GetConfig().GetString(ConfigConstants.CONFIG_GC_SECTION, null, ConfigConstants.CONFIG_KEY_LOGEXPIRY);
+			string logExpiryStr = repo.GetConfig().GetString(ConfigConstants.ConfigGcSection, null, ConfigConstants.ConfigKeyLogexpiry);
 			if (logExpiryStr == null) {
-				logExpiryStr = LOG_EXPIRY_DEFAULT;
+				logExpiryStr = LogExpiryDefault;
 			}
 			gcLogExpire = GitTimeParser.ParseInstant(logExpiryStr);
 		}

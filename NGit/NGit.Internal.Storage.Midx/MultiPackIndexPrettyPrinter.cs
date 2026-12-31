@@ -73,13 +73,13 @@ public class MultiPackIndexPrettyPrinter {
 			string chunkName = Strings.New(rawMidx, current, 4, StandardCharsets.UTF_8);
 			long offset = NB.DecodeInt64(rawMidx, current + 4);
 			@out.Printf("[ %d] |%8s|%8d|%n", current, chunkName, offset);
-			current += MultiPackIndexConstants.CHUNK_LOOKUP_WIDTH;
+			current += MultiPackIndexConstants.ChunkLookupWidth;
 			chunkSegments.Add(new MultiPackIndexPrettyPrinter.ChunkSegment(chunkName, offset));
 		}
 		string chunkName_1 = "0000";
 		long offset_1 = NB.DecodeInt64(rawMidx, current + 4);
 		@out.Printf("[ %d] |%8s|%8d|%n", current, chunkName_1, offset_1);
-		current += MultiPackIndexConstants.CHUNK_LOOKUP_WIDTH;
+		current += MultiPackIndexConstants.ChunkLookupWidth;
 		chunkSegments.Add(new MultiPackIndexPrettyPrinter.ChunkSegment(chunkName_1, offset_1));
 		return current;
 	}

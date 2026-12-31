@@ -26,10 +26,10 @@ using RevWalk = NGit.Revwalk.RevWalk;
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-name-rev.html"/>
 public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 	/// <summary>Amount of slop to allow walking past the earliest requested commit.</summary>
-	private const int COMMIT_TIME_SLOP = 60 * 60 * 24;
+	[Sharpen.JavaName("COMMIT_TIME_SLOP")] private const int CommitTimeSlop = 60 * 60 * 24;
 
 	/// <summary>Cost of traversing a merge commit compared to a linear history.</summary>
-	private const int MERGE_COST = 65535;
+	[Sharpen.JavaName("MERGE_COST")] private const int MergeCost = 65535;
 
 	internal class NameRevCommit : RevCommit {
 		internal string tip;
@@ -75,7 +75,7 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 	/// <summary>Create a new name-rev command.</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
 	protected internal NameRevCommand(global::NGit.Repository repo) : base(repo) {
-		mergeCost = MERGE_COST;
+		mergeCost = MergeCost;
 		prefixes = new ArrayList<string>(2);
 		revs = new ArrayList<ObjectId>(2);
 		walk = new RevWalk_1(this, repo);
@@ -91,7 +91,7 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 				}
 			}
 			AddPrefixes(nonCommits, pending);
-			int cutoff = MinCommitTime() - COMMIT_TIME_SLOP;
+			int cutoff = MinCommitTime() - CommitTimeSlop;
 			while (true) {
 				NameRevCommand.NameRevCommit c = (NameRevCommand.NameRevCommit)pending.Next();
 				if (c == null) {
@@ -224,7 +224,7 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 			refs = new ArrayList<Ref>();
 		}
 		try {
-			foreach (Ref @ref in repo.RefDatabase.GetRefsByPrefix(Constants.R_TAGS)) {
+			foreach (Ref @ref in repo.RefDatabase.GetRefsByPrefix(Constants.RTags)) {
 				ObjectId id = @ref.ObjectId;
 				if (id != null && (walk.ParseAny(id) is RevTag)) {
 					AddRef(@ref);
@@ -266,7 +266,7 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 			}
 		}
 		else if (refs == null) {
-			AddPrefix(Constants.R_REFS, nonCommits, pending);
+			AddPrefix(Constants.RRefs, nonCommits, pending);
 		}
 	}
 
@@ -339,14 +339,14 @@ public class NameRevCommand : GitCommand<Map<ObjectId, string>> {
 	}
 
 	private static string Simplify(string refName) {
-		if (refName.StartsWithOrdinal(Constants.R_HEADS)) {
-			return refName.Substring(Constants.R_HEADS.Length);
+		if (refName.StartsWithOrdinal(Constants.RHeads)) {
+			return refName.Substring(Constants.RHeads.Length);
 		}
-		if (refName.StartsWithOrdinal(Constants.R_TAGS)) {
-			return refName.Substring(Constants.R_TAGS.Length);
+		if (refName.StartsWithOrdinal(Constants.RTags)) {
+			return refName.Substring(Constants.RTags.Length);
 		}
-		if (refName.StartsWithOrdinal(Constants.R_REFS)) {
-			return refName.Substring(Constants.R_REFS.Length);
+		if (refName.StartsWithOrdinal(Constants.RRefs)) {
+			return refName.Substring(Constants.RRefs.Length);
 		}
 		return refName;
 	}

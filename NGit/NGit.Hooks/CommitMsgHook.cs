@@ -19,7 +19,7 @@ using Sharpen;
 /// </summary>
 public class CommitMsgHook : GitHook<string> {
 	/// <summary>Constant indicating the name of the commit-smg hook.</summary>
-	public const string NAME = "commit-msg";
+	[Sharpen.JavaName("NAME")] public const string Name = "commit-msg";
 
 	//$NON-NLS-1$
 	/// <summary>The commit message.</summary>
@@ -69,7 +69,7 @@ public class CommitMsgHook : GitHook<string> {
 		return CommitEditMessageFilePath != null && commitMessage != null;
 	}
 
-	public override string HookName => NAME;
+	public override string HookName => Name;
 
 	/// <summary>
 	/// This hook receives one parameter, which is the path to the file holding

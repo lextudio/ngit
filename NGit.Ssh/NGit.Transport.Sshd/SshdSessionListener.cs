@@ -29,18 +29,18 @@ public interface SshdSessionListener {
 		/// Fired at the end of a key exchange once both parties have handled the
 		/// peer's <c>SSH_MSG_NEWKEYS</c> message.
 		/// </summary>
-		public static readonly Event KEY_ESTABLISHED = (Event)new Event().Init("KEY_ESTABLISHED", 0);
+		[Sharpen.JavaName("KEY_ESTABLISHED")] public static readonly Event KeyEstablished = (Event)new Event().Init("KEY_ESTABLISHED", 0);
 
 		/// <summary>Fired when the session is fully authenticated.</summary>
-		public static readonly Event AUTHENTICATED = (Event)new Event().Init("AUTHENTICATED", 1);
+		[Sharpen.JavaName("AUTHENTICATED")] public static readonly Event Authenticated = (Event)new Event().Init("AUTHENTICATED", 1);
 
 		/// <summary>
 		/// Fired at the end of KEX negotiation, once both proposals have been
 		/// handled and key exchange is initialized.
 		/// </summary>
-		public static readonly Event KEX_COMPLETED = (Event)new Event().Init("KEX_COMPLETED", 2);
+		[Sharpen.JavaName("KEX_COMPLETED")] public static readonly Event KexCompleted = (Event)new Event().Init("KEX_COMPLETED", 2);
 
-		private static readonly Event[] values_ = { KEY_ESTABLISHED, AUTHENTICATED, KEX_COMPLETED };
+		private static readonly Event[] values_ = { KeyEstablished, Authenticated, KexCompleted };
 
 		public static Event[] Values() {
 			return (Event[])values_.Clone();

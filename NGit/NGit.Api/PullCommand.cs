@@ -43,10 +43,10 @@ using WrongRepositoryStateException = NGit.Api.Errors.WrongRepositoryStateExcept
 /// <summary>The Pull command</summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-pull.html"/>
 public class PullCommand : TransportCommand<PullCommand, PullResult> {
-	private const string DOT = ".";
+	[Sharpen.JavaName("DOT")] private const string Dot = ".";
 
 	//$NON-NLS-1$
-	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	private BranchConfig.BranchRebaseMode pullRebaseMode = null;
 
@@ -54,7 +54,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 
 	private string remoteBranchName;
 
-	private MergeStrategy strategy = MergeStrategy.RECURSIVE;
+	private MergeStrategy strategy = MergeStrategy.Recursive;
 
 	private ContentMergeStrategy contentStrategy;
 
@@ -76,7 +76,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 	/// <returns>this instance</returns>
 	public virtual PullCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
-			monitor = NullProgressMonitor.INSTANCE;
+			monitor = NullProgressMonitor.Instance;
 		}
 		this.monitor = monitor;
 		return this;
@@ -103,7 +103,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 	/// </remarks>
 	public virtual PullCommand SetRebase(bool useRebase) {
 		CheckCallable();
-		pullRebaseMode = useRebase ? BranchConfig.BranchRebaseMode.REBASE : BranchConfig.BranchRebaseMode.NONE;
+		pullRebaseMode = useRebase ? BranchConfig.BranchRebaseMode.Rebase : BranchConfig.BranchRebaseMode.None;
 		return this;
 	}
 
@@ -158,8 +158,8 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 		string branchName = null;
 		try {
 			string fullBranch = repo.FullBranch;
-			if (fullBranch != null && fullBranch.StartsWithOrdinal(Constants.R_HEADS)) {
-				branchName = fullBranch.Substring(Constants.R_HEADS.Length);
+			if (fullBranch != null && fullBranch.StartsWithOrdinal(Constants.RHeads)) {
+				branchName = fullBranch.Substring(Constants.RHeads.Length);
 			}
 		}
 		catch (System.IO.IOException e) {
@@ -168,7 +168,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 		if (remoteBranchName == null && branchName != null) {
 			// get the name of the branch in the remote repository
 			// stored in configuration key branch.<branch name>.merge
-			remoteBranchName = repoConfig.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_MERGE);
+			remoteBranchName = repoConfig.GetString(ConfigConstants.ConfigBranchSection, branchName, ConfigConstants.ConfigKeyMerge);
 		}
 		if (remoteBranchName == null) {
 			remoteBranchName = branchName;
@@ -176,17 +176,17 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 		if (remoteBranchName == null) {
 			throw new NoHeadException(JGitText.Get().cannotCheckoutFromUnbornBranch);
 		}
-		if (!repo.RepositoryState.Equals(RepositoryState.SAFE)) {
+		if (!repo.RepositoryState.Equals(RepositoryState.Safe)) {
 			throw new WrongRepositoryStateException(MessageFormat.Format(JGitText.Get().cannotPullOnARepoWithState, repo.RepositoryState.Name()));
 		}
 		if (remote == null && branchName != null) {
 			// get the configured remote for the currently checked out branch
 			// stored in configuration key branch.<branch name>.remote
-			remote = repoConfig.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REMOTE);
+			remote = repoConfig.GetString(ConfigConstants.ConfigBranchSection, branchName, ConfigConstants.ConfigKeyRemote);
 		}
 		if (remote == null) {
 			// fall back to default remote
-			remote = Constants.DEFAULT_REMOTE_NAME;
+			remote = Constants.DefaultRemoteName;
 		}
 		// determines whether rebase should be used after fetching
 		if (pullRebaseMode == null && branchName != null) {
@@ -197,9 +197,9 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 		string remoteUri;
 		FetchResult fetchRes;
 		if (isRemote) {
-			remoteUri = repoConfig.GetString(ConfigConstants.CONFIG_REMOTE_SECTION, remote, ConfigConstants.CONFIG_KEY_URL);
+			remoteUri = repoConfig.GetString(ConfigConstants.ConfigRemoteSection, remote, ConfigConstants.ConfigKeyUrl);
 			if (remoteUri == null) {
-				string missingKey = ConfigConstants.CONFIG_REMOTE_SECTION + DOT + remote + DOT + ConfigConstants.CONFIG_KEY_URL;
+				string missingKey = ConfigConstants.ConfigRemoteSection + Dot + remote + Dot + ConfigConstants.ConfigKeyUrl;
 				throw new InvalidConfigurationException(MessageFormat.Format(JGitText.Get().missingConfigurationForKey, missingKey));
 			}
 			if (monitor.IsCancelled) {
@@ -226,7 +226,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 			if (fetchRes != null) {
 				r = fetchRes.GetAdvertisedRef(remoteBranchName);
 				if (r == null) {
-					r = fetchRes.GetAdvertisedRef(Constants.R_HEADS + remoteBranchName);
+					r = fetchRes.GetAdvertisedRef(Constants.RHeads + remoteBranchName);
 				}
 			}
 			if (r == null) {
@@ -247,9 +247,9 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 		}
 		string upstreamName = MessageFormat.Format(JGitText.Get().upstreamBranchName, global::NGit.Repository.ShortenRefName(remoteBranchName), remoteUri);
 		PullResult result;
-		if (pullRebaseMode != BranchConfig.BranchRebaseMode.NONE) {
+		if (pullRebaseMode != BranchConfig.BranchRebaseMode.None) {
 			try {
-				Ref head = repo.ExactRef(Constants.HEAD);
+				Ref head = repo.ExactRef(Constants.Head);
 				if (head == null) {
 					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}
@@ -268,11 +268,11 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 						refUpdate.SetExpectedOldObjectId(null);
 						refUpdate.SetRefLogMessage("initial pull", false);
 						//$NON-NLS-1$
-						if (refUpdate.Update() != RefUpdate.Result.NEW) {
+						if (refUpdate.Update() != RefUpdate.Result.New) {
 							throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 						}
 						monitor.EndTask();
-						return new PullResult(fetchRes, remote, RebaseResult.Result(RebaseResult.Status.FAST_FORWARD, srcCommit));
+						return new PullResult(fetchRes, remote, RebaseResult.Result(RebaseResult.Status.FastForward, srcCommit));
 					}
 				}
 			}
@@ -283,7 +283,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 				throw new JGitInternalException(JGitText.Get().exceptionCaughtDuringExecutionOfPullCommand, e);
 			}
 			RebaseCommand rebase = new RebaseCommand(repo);
-			RebaseResult rebaseRes = rebase.SetUpstream(commitToMerge).SetProgressMonitor(monitor).SetUpstreamName(upstreamName).SetOperation(RebaseCommand.Operation.BEGIN).SetStrategy(strategy).SetContentMergeStrategy(contentStrategy).SetConflictStyle(GetConflictStyle()).SetPreserveMerges(pullRebaseMode == BranchConfig.BranchRebaseMode.MERGES).Call();
+			RebaseResult rebaseRes = rebase.SetUpstream(commitToMerge).SetProgressMonitor(monitor).SetUpstreamName(upstreamName).SetOperation(RebaseCommand.Operation.Begin).SetStrategy(strategy).SetContentMergeStrategy(contentStrategy).SetConflictStyle(GetConflictStyle()).SetPreserveMerges(pullRebaseMode == BranchConfig.BranchRebaseMode.Merges).Call();
 			result = new PullResult(fetchRes, remote, rebaseRes);
 		}
 		else {
@@ -302,7 +302,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 	/// configuration is missing the default value of
 	/// <c>Constants.DEFAULT_REMOTE_NAME</c> will be used.
 	/// </summary>
-	/// <seealso cref="Constants.DEFAULT_REMOTE_NAME"/>
+	/// <seealso cref="Constants.DefaultRemoteName"/>
 	/// <param name="remote">name of the remote to pull from</param>
 	/// <returns><c>this</c></returns>
 	public virtual PullCommand SetRemote(string remote) {
@@ -365,7 +365,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 	}
 
 	private MergeCommand.ConflictStyle GetConflictStyle() {
-		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.CONFIG_MERGE_SECTION, null, ConfigConstants.CONFIG_KEY_CONFLICTSTYLE, MergeCommand.ConflictStyle.MERGE);
+		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.ConfigMergeSection, null, ConfigConstants.ConfigKeyConflictstyle, MergeCommand.ConflictStyle.Merge);
 	}
 
 	/// <summary>Set the specification of annotated tag behavior during fetch</summary>
@@ -414,15 +414,15 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 	/// configuration. This is the value defined for the configurations
 	/// <c>branch.[branchName].rebase</c>, or,if not set, <c>pull.rebase</c>.
 	/// If neither is set, yields
-	/// <see cref="BranchConfig.BranchRebaseMode.NONE"/>.
+	/// <see cref="BranchConfig.BranchRebaseMode.None"/>.
 	/// </summary>
 	/// <param name="branchName">name of the local branch</param>
 	/// <param name="config">the <see cref="Config"/> to read the value from</param>
 	/// <returns>the <see cref="BranchConfig.BranchRebaseMode"/></returns>
 	public static BranchConfig.BranchRebaseMode GetRebaseMode(string branchName, Config config) {
-		BranchConfig.BranchRebaseMode mode = config.GetEnum<BranchConfig.BranchRebaseMode>(BranchConfig.BranchRebaseMode.Values(), ConfigConstants.CONFIG_BRANCH_SECTION, branchName, ConfigConstants.CONFIG_KEY_REBASE);
+		BranchConfig.BranchRebaseMode mode = config.GetEnum<BranchConfig.BranchRebaseMode>(BranchConfig.BranchRebaseMode.Values(), ConfigConstants.ConfigBranchSection, branchName, ConfigConstants.ConfigKeyRebase);
 		if (mode == null) {
-			mode = config.GetEnum<BranchConfig.BranchRebaseMode>(ConfigConstants.CONFIG_PULL_SECTION, null, ConfigConstants.CONFIG_KEY_REBASE, BranchConfig.BranchRebaseMode.NONE);
+			mode = config.GetEnum<BranchConfig.BranchRebaseMode>(ConfigConstants.ConfigPullSection, null, ConfigConstants.ConfigKeyRebase, BranchConfig.BranchRebaseMode.None);
 		}
 		return mode;
 	}
@@ -432,7 +432,7 @@ public class PullCommand : TransportCommand<PullCommand, PullResult> {
 			return fastForwardMode;
 		}
 		Config config = repo.GetConfig();
-		MergeCommand.FastForwardMode.Merge ffMode = config.GetEnum<MergeCommand.FastForwardMode.Merge>(MergeCommand.FastForwardMode.Merge.Values(), ConfigConstants.CONFIG_PULL_SECTION, null, ConfigConstants.CONFIG_KEY_FF);
+		MergeCommand.FastForwardMode.Merge ffMode = config.GetEnum<MergeCommand.FastForwardMode.Merge>(MergeCommand.FastForwardMode.Merge.Values(), ConfigConstants.ConfigPullSection, null, ConfigConstants.ConfigKeyFf);
 		return ffMode != null ? MergeCommand.FastForwardMode.ValueOf(ffMode) : null;
 	}
 }

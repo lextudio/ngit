@@ -25,7 +25,7 @@ public class PackRefsCommand : GitCommand<string> {
 	/// <summary>Creates a new <see cref="PackRefsCommand"/> instance with default values.</summary>
 	/// <param name="repo">the repository this command will be used on</param>
 	public PackRefsCommand(global::NGit.Repository repo) : base(repo) {
-		this.monitor = NullProgressMonitor.INSTANCE;
+		this.monitor = NullProgressMonitor.Instance;
 	}
 
 	/// <summary>Set progress monitor</summary>

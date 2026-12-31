@@ -18,7 +18,7 @@ public interface ReflogEntry {
 	/// Does not have a corresponding constant in C git, but is untranslated like
 	/// the other constants.
 	/// </remarks>
-	public const string PREFIX_CREATED = "created";
+	[Sharpen.JavaName("PREFIX_CREATED")] public const string PrefixCreated = "created";
 
 	//$NON-NLS-1$
 	/// <summary>
@@ -30,7 +30,7 @@ public interface ReflogEntry {
 	/// <see href="https://git.kernel.org/pub/scm/git/git.git/tree/builtin/fetch.c?id=f3da2b79be9565779e4f76dc5812c68e156afdf0#n680">
 	/// untranslated string in C git</see>.
 	/// </remarks>
-	public const string PREFIX_FAST_FORWARD = "fast-forward";
+	[Sharpen.JavaName("PREFIX_FAST_FORWARD")] public const string PrefixFastForward = "fast-forward";
 
 	//$NON-NLS-1$
 	/// <summary>Prefix used in reflog messages when the ref was force updated.</summary>
@@ -39,7 +39,7 @@ public interface ReflogEntry {
 	/// <see href="https://git.kernel.org/pub/scm/git/git.git/tree/builtin/fetch.c?id=f3da2b79be9565779e4f76dc5812c68e156afdf0#n695">
 	/// untranslated string in C git</see>.
 	/// </remarks>
-	public const string PREFIX_FORCED_UPDATE = "forced-update";
+	[Sharpen.JavaName("PREFIX_FORCED_UPDATE")] public const string PrefixForcedUpdate = "forced-update";
 
 	//$NON-NLS-1$
 	/// <summary>Get the commit id before the change</summary>

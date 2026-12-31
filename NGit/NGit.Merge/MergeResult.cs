@@ -75,7 +75,7 @@ public class MergeResult : Iterable<MergeChunk> {
 		chunks.Add(srcIdx);
 		chunks.Add(begin);
 		chunks.Add(end);
-		if (conflictState != MergeChunk.ConflictState.NO_CONFLICT) {
+		if (conflictState != MergeChunk.ConflictState.NoConflict) {
 			containsConflicts = true;
 		}
 	}

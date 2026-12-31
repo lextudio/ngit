@@ -30,7 +30,7 @@ using RevWalk = NGit.Revwalk.RevWalk;
 /// </remarks>
 public abstract class ObjectReader : AutoCloseable {
 	/// <summary>Type hint indicating the caller doesn't know the type.</summary>
-	public const int OBJ_ANY = -1;
+	[Sharpen.JavaName("OBJ_ANY")] public const int ObjAny = -1;
 
 	/// <summary>
 	/// The threshold at which a file will be streamed rather than loaded
@@ -60,7 +60,7 @@ public abstract class ObjectReader : AutoCloseable {
 	/// <returns>SHA-1 abbreviation.</returns>
 	/// <exception cref="System.IO.IOException">the object store cannot be read.</exception>
 	public virtual AbbreviatedObjectId Abbreviate(AnyObjectId objectId) {
-		return Abbreviate(objectId, Constants.OBJECT_ID_ABBREV_STRING_LENGTH);
+		return Abbreviate(objectId, Constants.ObjectIdAbbrevStringLength);
 	}
 
 	/// <summary>
@@ -86,12 +86,12 @@ public abstract class ObjectReader : AutoCloseable {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">the object store cannot be read.</exception>
 	public virtual AbbreviatedObjectId Abbreviate(AnyObjectId objectId, int len) {
-		if (len == Constants.OBJECT_ID_STRING_LENGTH) {
+		if (len == Constants.ObjectIdStringLength) {
 			return AbbreviatedObjectId.FromObjectId(objectId);
 		}
 		AbbreviatedObjectId abbrev = objectId.Abbreviate(len);
 		Collection<ObjectId> matches = Resolve(abbrev);
-		while (1 < matches.Size() && len < Constants.OBJECT_ID_STRING_LENGTH) {
+		while (1 < matches.Size() && len < Constants.ObjectIdStringLength) {
 			abbrev = objectId.Abbreviate(++len);
 			List<ObjectId> n = new ArrayList<ObjectId>(8);
 			foreach (ObjectId candidate in matches) {
@@ -145,15 +145,15 @@ public abstract class ObjectReader : AutoCloseable {
 	/// <returns>true if the specified object is stored in this database.</returns>
 	/// <exception cref="System.IO.IOException">the object store cannot be accessed.</exception>
 	public virtual bool Has(AnyObjectId objectId) {
-		return Has(objectId, OBJ_ANY);
+		return Has(objectId, ObjAny);
 	}
 
 	/// <summary>Does the requested object exist in this database?</summary>
 	/// <param name="objectId">identity of the object to test for existence of.</param>
 	/// <param name="typeHint">
 	/// hint about the type of object being requested, e.g.
-	///            <see cref="Constants.OBJ_BLOB"/>;
-	///            <see cref="ObjectReader.OBJ_ANY"/> if the object type is not known, or does not
+	///            <see cref="Constants.ObjBlob"/>;
+	///            <see cref="ObjectReader.ObjAny"/> if the object type is not known, or does not
 	///            matter to the caller.
 	/// </param>
 	/// <returns>true if the specified object is stored in this database.</returns>
@@ -181,15 +181,15 @@ public abstract class ObjectReader : AutoCloseable {
 	/// <exception cref="MissingObjectException">the object does not exist.</exception>
 	/// <exception cref="System.IO.IOException">the object store cannot be accessed.</exception>
 	public virtual ObjectLoader Open(AnyObjectId objectId) {
-		return Open(objectId, OBJ_ANY);
+		return Open(objectId, ObjAny);
 	}
 
 	/// <summary>Open an object from this database.</summary>
 	/// <param name="objectId">identity of the object to open.</param>
 	/// <param name="typeHint">
 	/// hint about the type of object being requested, e.g.
-	///            <see cref="Constants.OBJ_BLOB"/>;
-	///            <see cref="ObjectReader.OBJ_ANY"/> if the object type is not known, or does not
+	///            <see cref="Constants.ObjBlob"/>;
+	///            <see cref="ObjectReader.ObjAny"/> if the object type is not known, or does not
 	///            matter to the caller.
 	/// </param>
 	/// <returns>
@@ -230,7 +230,7 @@ public abstract class ObjectReader : AutoCloseable {
 		public global::NGit.ObjectId ObjectId => cur;
 
 		public ObjectLoader Open() {
-			return this.outer_.Open(cur, OBJ_ANY);
+			return this.outer_.Open(cur, ObjAny);
 		}
 
 		public bool Cancel(bool mayInterruptIfRunning) {
@@ -270,8 +270,8 @@ public abstract class ObjectReader : AutoCloseable {
 	/// <param name="objectId">identity of the object to open.</param>
 	/// <param name="typeHint">
 	/// hint about the type of object being requested, e.g.
-	///            <see cref="Constants.OBJ_BLOB"/>;
-	///            <see cref="ObjectReader.OBJ_ANY"/> if the object type is not known, or does not
+	///            <see cref="Constants.ObjBlob"/>;
+	///            <see cref="ObjectReader.ObjAny"/> if the object type is not known, or does not
 	///            matter to the caller.
 	/// </param>
 	/// <returns>size of object in bytes.</returns>
@@ -299,8 +299,8 @@ public abstract class ObjectReader : AutoCloseable {
 	/// <param name="objectId">identity of the object to open.</param>
 	/// <param name="typeHint">
 	/// hint about the type of object being requested, e.g.
-	///            <see cref="Constants.OBJ_BLOB"/>;
-	///            <see cref="ObjectReader.OBJ_ANY"/> if the object type is not known, or does not
+	///            <see cref="Constants.ObjBlob"/>;
+	///            <see cref="ObjectReader.ObjAny"/> if the object type is not known, or does not
 	///            matter to the caller.
 	/// </param>
 	/// <param name="size">threshold value for the size of the object in bytes.</param>
@@ -331,7 +331,7 @@ public abstract class ObjectReader : AutoCloseable {
 		public bool Next() {
 			if (val_idItr.HasNext()) {
 				cur = val_idItr.Next();
-				sz = outer_.GetObjectSize(cur, OBJ_ANY);
+				sz = outer_.GetObjectSize(cur, ObjAny);
 				return true;
 			}
 			return false;

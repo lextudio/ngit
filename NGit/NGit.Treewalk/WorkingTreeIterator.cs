@@ -58,19 +58,19 @@ using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 /// caching the IDE may have.
 /// </remarks>
 public abstract class WorkingTreeIterator : AbstractTreeIterator {
-	private const int MAX_EXCEPTION_TEXT_SIZE = 10 * 1024;
+	[Sharpen.JavaName("MAX_EXCEPTION_TEXT_SIZE")] private const int MaxExceptionTextSize = 10 * 1024;
 
 	/// <summary>An empty entry array, suitable for <see cref="WorkingTreeIterator.Init"/>.</summary>
-	protected internal static readonly WorkingTreeIterator.Entry[] EOF_ENTRIES = new WorkingTreeIterator.Entry[] {  };
+	[Sharpen.JavaName("EOF_ENTRIES")] protected internal static readonly WorkingTreeIterator.Entry[] EofEntries = new WorkingTreeIterator.Entry[] {  };
 
 	/// <summary>Size we perform file IO in if we have to read and hash a file.</summary>
-	internal const int BUFFER_SIZE = 2048;
+	[Sharpen.JavaName("BUFFER_SIZE")] internal const int BufferSize = 2048;
 
 	/// <summary>
 	/// Maximum size of files which may be read fully into memory for performance
 	/// reasons.
 	/// </summary>
-	private const long MAXIMUM_FILE_SIZE_TO_READ_FULLY = 65536;
+	[Sharpen.JavaName("MAXIMUM_FILE_SIZE_TO_READ_FULLY")] private const long MaximumFileSizeToReadFully = 65536;
 
 	/// <summary>Inherited state of this iterator, describing working tree, etc.</summary>
 	private readonly WorkingTreeIterator.IteratorState state;
@@ -225,7 +225,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		if (contentIdFromPtr == ptr) {
 			return true;
 		}
-		return (mode & FileMode.TYPE_MASK) == FileMode.TYPE_FILE;
+		return (mode & FileMode.TypeMask) == FileMode.TypeFile;
 	}
 
 	public override byte[] IdBuffer() {
@@ -239,7 +239,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 			global::NGit.Dircache.DirCacheIterator i = state.walk.GetTree<global::NGit.Dircache.DirCacheIterator>(state.dirCacheTree, typeof(global::NGit.Dircache.DirCacheIterator));
 			if (i != null) {
 				DirCacheEntry ent = i.DirCacheEntry;
-				if (ent != null && CompareMetadata(ent) == WorkingTreeIterator.MetadataDiff.EQUAL && ((ent.FileMode.Bits & FileMode.TYPE_MASK) != FileMode.TYPE_GITLINK)) {
+				if (ent != null && CompareMetadata(ent) == WorkingTreeIterator.MetadataDiff.Equal && ((ent.FileMode.Bits & FileMode.TypeMask) != FileMode.TypeGitlink)) {
 					contentIdOffset = i.IdOffset();
 					contentIdFromPtr = ptr;
 					return contentId = i.IdBuffer();
@@ -250,12 +250,12 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 				contentIdOffset = 0;
 			}
 		}
-		switch (mode & FileMode.TYPE_MASK) {
-		case FileMode.TYPE_SYMLINK:
-		case FileMode.TYPE_FILE:
+		switch (mode & FileMode.TypeMask) {
+		case FileMode.TypeSymlink:
+		case FileMode.TypeFile:
 			contentIdFromPtr = ptr;
 			return contentId = IdBufferBlob(entries[ptr]);
-		case FileMode.TYPE_GITLINK:
+		case FileMode.TypeGitlink:
 			contentIdFromPtr = ptr;
 			return contentId = IdSubmodule(entries[ptr]);
 		}
@@ -296,16 +296,16 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 	/// <returns>non-null submodule id</returns>
 	protected internal virtual byte[] IdSubmodule(File directory, WorkingTreeIterator.Entry e) {
 		try {
-			using (global::NGit.Repository submoduleRepo = SubmoduleWalk.GetSubmoduleRepository(directory, e.Name, repository != null ? repository.FS : FS.DETECTED))
+			using (global::NGit.Repository submoduleRepo = SubmoduleWalk.GetSubmoduleRepository(directory, e.Name, repository != null ? repository.FS : FS.Detected))
 			{
 				if (submoduleRepo == null) {
 					return AbstractTreeIterator.zeroid;
 				}
-				ObjectId head = submoduleRepo.Resolve(Constants.HEAD);
+				ObjectId head = submoduleRepo.Resolve(Constants.Head);
 				if (head == null) {
 					return AbstractTreeIterator.zeroid;
 				}
-				byte[] id = new byte[Constants.OBJECT_ID_LENGTH];
+				byte[] id = new byte[Constants.ObjectIdLength];
 				head.CopyRawTo(id, 0);
 				return id;
 			}
@@ -317,7 +317,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 
 	private static readonly byte[] digits = new byte[] { unchecked((byte)('0')), unchecked((byte)('1')), unchecked((byte)('2')), unchecked((byte)('3')), unchecked((byte)('4')), unchecked((byte)('5')), unchecked((byte)('6')), unchecked((byte)('7')), unchecked((byte)('8')), unchecked((byte)('9')) };
 
-	private static readonly byte[] hblob = Constants.EncodedTypeString(Constants.OBJ_BLOB);
+	private static readonly byte[] hblob = Constants.EncodedTypeString(Constants.ObjBlob);
 
 	private byte[] IdBufferBlob(WorkingTreeIterator.Entry e) {
 		try {
@@ -342,10 +342,10 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 	}
 
 	private long PossiblyFilteredLength(WorkingTreeIterator.Entry e, long len) {
-		if (CleanFilterCommand == null && GetEolStreamType(TreeWalk.OperationType.CHECKIN_OP) == CoreConfig.EolStreamType.DIRECT) {
+		if (CleanFilterCommand == null && GetEolStreamType(TreeWalk.OperationType.CheckinOp) == CoreConfig.EolStreamType.Direct) {
 			return len;
 		}
-		if (len <= MAXIMUM_FILE_SIZE_TO_READ_FULLY) {
+		if (len <= MaximumFileSizeToReadFully) {
 			InputStream @is = e.OpenInputStream();
 			try {
 				ByteBuffer filteredData = IO.ReadWholeStream(FilterClean(@is), (int)len);
@@ -368,11 +368,11 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 	}
 
 	private InputStream PossiblyFilteredInputStream(WorkingTreeIterator.Entry e, InputStream @is, long len) {
-		if (CleanFilterCommand == null && GetEolStreamType(TreeWalk.OperationType.CHECKIN_OP) == CoreConfig.EolStreamType.DIRECT) {
+		if (CleanFilterCommand == null && GetEolStreamType(TreeWalk.OperationType.CheckinOp) == CoreConfig.EolStreamType.Direct) {
 			canonLen = len;
 			return @is;
 		}
-		if (len <= MAXIMUM_FILE_SIZE_TO_READ_FULLY) {
+		if (len <= MaximumFileSizeToReadFully) {
 			ByteBuffer filteredData = IO.ReadWholeStream(FilterClean(@is), (int)len);
 			canonLen = filteredData.Remaining();
 			return new ByteBufferInputStream(filteredData);
@@ -413,7 +413,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 	}
 
 	private InputStream FilterClean(InputStream @in) {
-		@in = EolStreamTypeUtil.WrapInputStream(@in, GetEolStreamType(TreeWalk.OperationType.CHECKIN_OP));
+		@in = EolStreamTypeUtil.WrapInputStream(@in, GetEolStreamType(TreeWalk.OperationType.CheckinOp));
 		string filterCommand = CleanFilterCommand;
 		if (filterCommand != null) {
 			if (FilterCommandRegistry.IsRegistered(filterCommand)) {
@@ -427,8 +427,8 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 			FS fs = repository.FS;
 			ProcessBuilder filterProcessBuilder = fs.RunInShell(filterCommand, new string[0]);
 			filterProcessBuilder.Directory(repository.WorkTree);
-			filterProcessBuilder.Environment().Put(Constants.GIT_DIR_KEY, repository.Directory.GetAbsolutePath());
-			filterProcessBuilder.Environment().Put(Constants.GIT_COMMON_DIR_KEY, repository.CommonDirectory.GetAbsolutePath());
+			filterProcessBuilder.Environment().Put(Constants.GitDirKey, repository.Directory.GetAbsolutePath());
+			filterProcessBuilder.Environment().Put(Constants.GitCommonDirKey, repository.CommonDirectory.GetAbsolutePath());
 			FS.ExecutionResult result;
 			try {
 				result = fs.Execute(filterProcessBuilder, @in);
@@ -441,7 +441,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 			}
 			int rc = result.Rc;
 			if (rc != 0) {
-				throw new System.IO.IOException(Throwables.TextOf(new FilterFailedException(rc, filterCommand, EntryPathString, result.Stdout.ToByteArray(MAX_EXCEPTION_TEXT_SIZE), result.Stderr.ToString(MAX_EXCEPTION_TEXT_SIZE))), new FilterFailedException(rc, filterCommand, EntryPathString, result.Stdout.ToByteArray(MAX_EXCEPTION_TEXT_SIZE), result.Stderr.ToString(MAX_EXCEPTION_TEXT_SIZE)));
+				throw new System.IO.IOException(Throwables.TextOf(new FilterFailedException(rc, filterCommand, EntryPathString, result.Stdout.ToByteArray(MaxExceptionTextSize), result.Stderr.ToString(MaxExceptionTextSize))), new FilterFailedException(rc, filterCommand, EntryPathString, result.Stdout.ToByteArray(MaxExceptionTextSize), result.Stderr.ToString(MaxExceptionTextSize)));
 			}
 			return result.Stdout.OpenInputStreamWithAutoDestroy();
 		}
@@ -544,7 +544,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 	/// </remarks>
 	public virtual InputStream OpenEntryStream() {
 		InputStream rawis = Current().OpenInputStream();
-		if (CleanFilterCommand == null && GetEolStreamType(TreeWalk.OperationType.CHECKIN_OP) == CoreConfig.EolStreamType.DIRECT) {
+		if (CleanFilterCommand == null && GetEolStreamType(TreeWalk.OperationType.CheckinOp) == CoreConfig.EolStreamType.Direct) {
 			return rawis;
 		}
 		return FilterClean(rawis);
@@ -598,7 +598,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 			return true;
 		}
 		global::NGit.Ignore.IgnoreNode rules = IgnoreNode;
-		bool? ignored = rules != null ? rules.CheckIgnored(pathRel, FileMode.TREE.Equals(fileMode)) : null;
+		bool? ignored = rules != null ? rules.CheckIgnored(pathRel, FileMode.Tree.Equals(fileMode)) : null;
 		if (ignored != null) {
 			return ignored.BooleanValue();
 		}
@@ -632,7 +632,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		}
 	}
 
-	private static readonly Comparator<WorkingTreeIterator.Entry> ENTRY_CMP = new ComparatorLambda<WorkingTreeIterator.Entry>((a, b) => Paths.Compare(a.encodedName, 0, a.encodedNameLen, a.Mode.Bits, b.encodedName, 0, b.encodedNameLen, b.Mode.Bits));
+	[Sharpen.JavaName("ENTRY_CMP")] private static readonly Comparator<WorkingTreeIterator.Entry> EntryCmp = new ComparatorLambda<WorkingTreeIterator.Entry>((a, b) => Paths.Compare(a.encodedName, 0, a.encodedNameLen, a.Mode.Bits, b.encodedName, 0, b.encodedNameLen, b.Mode.Bits));
 
 	/// <summary>Constructor helper.</summary>
 	/// <param name="list">
@@ -657,13 +657,13 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 			if (".".Equals(name) || "..".Equals(name)) {
 				continue;
 			}
-			if (Constants.DOT_GIT.Equals(name)) {
+			if (Constants.DotGit.Equals(name)) {
 				continue;
 			}
-			if (Constants.DOT_GIT_IGNORE.Equals(name) && IsAcceptableFile(e.Mode)) {
-				ignoreNode = new WorkingTreeIterator.PerDirectoryIgnoreNode(TreeWalk.PathOf(path, 0, pathOffset) + Constants.DOT_GIT_IGNORE, e);
+			if (Constants.DotGitIgnore.Equals(name) && IsAcceptableFile(e.Mode)) {
+				ignoreNode = new WorkingTreeIterator.PerDirectoryIgnoreNode(TreeWalk.PathOf(path, 0, pathOffset) + Constants.DotGitIgnore, e);
 			}
-			if (Constants.DOT_GIT_ATTRIBUTES.Equals(name) && IsAcceptableFile(e.Mode)) {
+			if (Constants.DotGitAttributes.Equals(name) && IsAcceptableFile(e.Mode)) {
 				attributesNode = new WorkingTreeIterator.PerDirectoryAttributesNode(e);
 			}
 			if (i != o) {
@@ -673,7 +673,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 			o++;
 		}
 		entryCnt = o;
-		Arrays.Sort<WorkingTreeIterator.Entry>(entries, 0, entryCnt, ENTRY_CMP);
+		Arrays.Sort<WorkingTreeIterator.Entry>(entries, 0, entryCnt, EntryCmp);
 		contentIdFromPtr = -1;
 		ptr = 0;
 		if (!Eof()) {
@@ -687,7 +687,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 	private static bool IsAcceptableFile(FileMode mode) {
 		// An executable .gitignore doesn't make much sense but we accepted
 		// it before. Keep it for backwards compatibility.
-		return FileMode.REGULAR_FILE.Equals(mode) || FileMode.EXECUTABLE_FILE.Equals(mode);
+		return FileMode.RegularFile.Equals(mode) || FileMode.ExecutableFile.Equals(mode);
 	}
 
 	/// <summary>Obtain the current entry from this iterator.</summary>
@@ -706,24 +706,24 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		/// modification-timestamp) or the <c>assumeValid</c> attribute of
 		/// the index entry is set
 		/// </summary>
-		public static readonly MetadataDiff EQUAL = (MetadataDiff)new MetadataDiff().Init("EQUAL", 0);
+		[Sharpen.JavaName("EQUAL")] public static readonly MetadataDiff Equal = (MetadataDiff)new MetadataDiff().Init("EQUAL", 0);
 
 		/// <summary>
 		/// The entries are not equal by metaData (mode, length) or the
 		/// <c>isUpdateNeeded</c> attribute of the index entry is set
 		/// </summary>
-		public static readonly MetadataDiff DIFFER_BY_METADATA = (MetadataDiff)new MetadataDiff().Init("DIFFER_BY_METADATA", 1);
+		[Sharpen.JavaName("DIFFER_BY_METADATA")] public static readonly MetadataDiff DifferByMetadata = (MetadataDiff)new MetadataDiff().Init("DIFFER_BY_METADATA", 1);
 
 		/// <summary>index entry is smudged - can't use that entry for comparison</summary>
-		public static readonly MetadataDiff SMUDGED = (MetadataDiff)new MetadataDiff().Init("SMUDGED", 2);
+		[Sharpen.JavaName("SMUDGED")] public static readonly MetadataDiff Smudged = (MetadataDiff)new MetadataDiff().Init("SMUDGED", 2);
 
 		/// <summary>
 		/// The entries are equal by metaData (mode, length) but differ by
 		/// modification-timestamp.
 		/// </summary>
-		public static readonly MetadataDiff DIFFER_BY_TIMESTAMP = (MetadataDiff)new MetadataDiff().Init("DIFFER_BY_TIMESTAMP", 3);
+		[Sharpen.JavaName("DIFFER_BY_TIMESTAMP")] public static readonly MetadataDiff DifferByTimestamp = (MetadataDiff)new MetadataDiff().Init("DIFFER_BY_TIMESTAMP", 3);
 
-		private static readonly MetadataDiff[] values_ = { EQUAL, DIFFER_BY_METADATA, SMUDGED, DIFFER_BY_TIMESTAMP };
+		private static readonly MetadataDiff[] values_ = { Equal, DifferByMetadata, Smudged, DifferByTimestamp };
 
 		public static MetadataDiff[] Values() {
 			return (MetadataDiff[])values_.Clone();
@@ -746,8 +746,8 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 			return false;
 		}
 		// Do not rely on filemode differences in case of symbolic links
-		if (Options.SymLinks == CoreConfig.SymLinks.FALSE) {
-			if (FileMode.SYMLINK.Equals(rawMode)) {
+		if (Options.SymLinks == CoreConfig.SymLinks.False) {
+			if (FileMode.Symlink.Equals(rawMode)) {
 				return false;
 			}
 		}
@@ -755,7 +755,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		// do so. Ignoring is done by setting the bits representing a
 		// EXECUTABLE_FILE to '0' in modeDiff
 		if (!state.options.IsFileMode) {
-			modeDiff &= ~FileMode.EXECUTABLE_FILE.Bits;
+			modeDiff &= ~FileMode.ExecutableFile.Bits;
 		}
 		return modeDiff != 0;
 	}
@@ -775,21 +775,21 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 	/// </returns>
 	public virtual WorkingTreeIterator.MetadataDiff CompareMetadata(DirCacheEntry entry) {
 		if (entry.IsAssumeValid) {
-			return WorkingTreeIterator.MetadataDiff.EQUAL;
+			return WorkingTreeIterator.MetadataDiff.Equal;
 		}
 		if (entry.UpdateNeeded) {
-			return WorkingTreeIterator.MetadataDiff.DIFFER_BY_METADATA;
+			return WorkingTreeIterator.MetadataDiff.DifferByMetadata;
 		}
 		if (IsModeDifferent(entry.RawMode)) {
-			return WorkingTreeIterator.MetadataDiff.DIFFER_BY_METADATA;
+			return WorkingTreeIterator.MetadataDiff.DifferByMetadata;
 		}
 		// Don't check for length or lastmodified on folders
-		int type = mode & FileMode.TYPE_MASK;
-		if (type == FileMode.TYPE_TREE || type == FileMode.TYPE_GITLINK) {
-			return WorkingTreeIterator.MetadataDiff.EQUAL;
+		int type = mode & FileMode.TypeMask;
+		if (type == FileMode.TypeTree || type == FileMode.TypeGitlink) {
+			return WorkingTreeIterator.MetadataDiff.Equal;
 		}
 		if (!entry.IsSmudged() && entry.Length != (int)EntryLength) {
-			return WorkingTreeIterator.MetadataDiff.DIFFER_BY_METADATA;
+			return WorkingTreeIterator.MetadataDiff.DifferByMetadata;
 		}
 		// Cache and file timestamps may differ in resolution. Therefore don't
 		// compare instants directly but use a comparator that compares only
@@ -798,14 +798,14 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		// If core.checkstat is set to "minimal", compare only the seconds part.
 		Instant cacheLastModified = entry.LastModifiedInstant;
 		Instant fileLastModified = EntryLastModifiedInstant;
-		if (timestampComparator.Compare(cacheLastModified, fileLastModified, Options.CheckStat == CoreConfig.CheckStat.MINIMAL) != 0) {
-			return WorkingTreeIterator.MetadataDiff.DIFFER_BY_TIMESTAMP;
+		if (timestampComparator.Compare(cacheLastModified, fileLastModified, Options.CheckStat == CoreConfig.CheckStat.Minimal) != 0) {
+			return WorkingTreeIterator.MetadataDiff.DifferByTimestamp;
 		}
 		if (entry.IsSmudged()) {
-			return WorkingTreeIterator.MetadataDiff.SMUDGED;
+			return WorkingTreeIterator.MetadataDiff.Smudged;
 		}
 		// The file is clean when when comparing timestamps
-		return WorkingTreeIterator.MetadataDiff.EQUAL;
+		return WorkingTreeIterator.MetadataDiff.Equal;
 	}
 
 	/// <summary>
@@ -826,7 +826,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public virtual bool IsModified(DirCacheEntry entry, bool forceContentCheck, ObjectReader reader) {
 		if (entry == null) {
-			return !FileMode.MISSING.Equals(EntryFileMode);
+			return !FileMode.Missing.Equals(EntryFileMode);
 		}
 		WorkingTreeIterator.MetadataDiff diff = CompareMetadata(entry);
 		switch (diff.Ordinal()) {
@@ -843,12 +843,12 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 			// Lets do a content check
 			return ContentCheck(entry, reader);
 		case 0 /* EQUAL */:
-			if (mode == FileMode.SYMLINK.Bits) {
+			if (mode == FileMode.Symlink.Bits) {
 				return ContentCheck(entry, reader);
 			}
 			return false;
 		case 1 /* DIFFER_BY_METADATA */:
-			if (mode == FileMode.TREE.Bits && entry.FileMode.Equals(FileMode.GITLINK)) {
+			if (mode == FileMode.Tree.Bits && entry.FileMode.Equals(FileMode.Gitlink)) {
 				byte[] idBuffer = IdBuffer();
 				int idOffset = IdOffset();
 				if (entry.ObjectId.CompareTo(idBuffer, idOffset) == 0) {
@@ -860,7 +860,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 				}
 				return false;
 			}
-			else if (mode == FileMode.SYMLINK.Bits) {
+			else if (mode == FileMode.Symlink.Bits) {
 				return ContentCheck(entry, reader);
 			}
 			return true;
@@ -886,24 +886,24 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 			return wtMode;
 		}
 		FileMode iMode = indexIter.EntryFileMode;
-		if (iMode == FileMode.SYMLINK && Options.SymLinks == CoreConfig.SymLinks.FALSE && (wtMode == FileMode.REGULAR_FILE || wtMode == FileMode.EXECUTABLE_FILE)) {
+		if (iMode == FileMode.Symlink && Options.SymLinks == CoreConfig.SymLinks.False && (wtMode == FileMode.RegularFile || wtMode == FileMode.ExecutableFile)) {
 			return iMode;
 		}
-		if (Options.IsFileMode && iMode != FileMode.GITLINK && iMode != FileMode.TREE) {
+		if (Options.IsFileMode && iMode != FileMode.Gitlink && iMode != FileMode.Tree) {
 			return wtMode;
 		}
 		if (!Options.IsFileMode) {
-			if (FileMode.REGULAR_FILE == wtMode && FileMode.EXECUTABLE_FILE == iMode) {
+			if (FileMode.RegularFile == wtMode && FileMode.ExecutableFile == iMode) {
 				return iMode;
 			}
-			if (FileMode.EXECUTABLE_FILE == wtMode && FileMode.REGULAR_FILE == iMode) {
+			if (FileMode.ExecutableFile == wtMode && FileMode.RegularFile == iMode) {
 				return iMode;
 			}
 		}
-		if (FileMode.GITLINK == iMode && FileMode.TREE == wtMode && !Options.IsDirNoGitLinks) {
+		if (FileMode.Gitlink == iMode && FileMode.Tree == wtMode && !Options.IsDirNoGitLinks) {
 			return iMode;
 		}
-		if (FileMode.TREE == iMode && FileMode.GITLINK == wtMode) {
+		if (FileMode.Tree == iMode && FileMode.Gitlink == wtMode) {
 			return iMode;
 		}
 		return wtMode;
@@ -934,7 +934,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 			entry.Length = (int)EntryLength;
 			return false;
 		}
-		if (mode == FileMode.SYMLINK.Bits) {
+		if (mode == FileMode.Symlink.Bits) {
 			return !(new File(ReadSymlinkTarget(Current()))).Equals(new File(ReadContentAsNormalizedString(entry, reader)));
 		}
 		// Content differs: that's a real change
@@ -957,7 +957,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 	/// <returns>the entry's content as a normalized string</returns>
 	/// <exception cref="System.IO.IOException">if the entry cannot be read or does not denote a symlink</exception>
 	protected internal virtual string ReadSymlinkTarget(WorkingTreeIterator.Entry entry) {
-		if (!entry.Mode.Equals(FileMode.SYMLINK)) {
+		if (!entry.Mode.Equals(FileMode.Symlink)) {
 			throw new NotLinkException(entry.Name);
 		}
 		long length = entry.Length;
@@ -1143,7 +1143,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		internal override global::NGit.Ignore.IgnoreNode Load(global::NGit.Ignore.IgnoreNode parent) {
 			global::NGit.Ignore.IgnoreNode coreExclude = new WorkingTreeIterator.IgnoreNodeWithParent(parent);
 			FS fs = repository.FS;
-			Path path = repository.GetConfig().GetPath(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_EXCLUDESFILE, fs, repository.WorkTree, null);
+			Path path = repository.GetConfig().GetPath(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyExcludesfile, fs, repository.WorkTree, null);
 			if (path != null) {
 				if (Files.Exists(path)) {
 					LoadRulesFromFile(coreExclude, path.ToFile());
@@ -1156,7 +1156,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 				coreExclude = parent;
 			}
 			global::NGit.Ignore.IgnoreNode infoExclude = new WorkingTreeIterator.IgnoreNodeWithParent(coreExclude);
-			File exclude = fs.Resolve(repository.CommonDirectory, Constants.INFO_EXCLUDE);
+			File exclude = fs.Resolve(repository.CommonDirectory, Constants.InfoExclude);
 			if (fs.Exists(exclude)) {
 				LoadRulesFromFile(infoExclude, exclude);
 			}
@@ -1258,7 +1258,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 
 		internal void InitializeReadBuffer() {
 			if (contentReadBuffer == null) {
-				contentReadBuffer = new byte[BUFFER_SIZE];
+				contentReadBuffer = new byte[BufferSize];
 			}
 		}
 	}
@@ -1274,7 +1274,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 			if (cleanFilterCommandHolder == null) {
 				string cmd = null;
 				if (state.walk != null) {
-					cmd = state.walk.GetFilterCommand(Constants.ATTR_FILTER_TYPE_CLEAN);
+					cmd = state.walk.GetFilterCommand(Constants.AttrFilterTypeClean);
 				}
 				cleanFilterCommandHolder = new global::NGit.Util.Holder<string>(cmd);
 			}
@@ -1308,20 +1308,20 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 			if (state.walk != null) {
 				type = state.walk.GetEolStreamType(opType);
 				TreeWalk.OperationType operationType = opType != null ? opType : state.walk.GetOperationType();
-				if (TreeWalk.OperationType.CHECKIN_OP.Equals(operationType) && CoreConfig.EolStreamType.AUTO_LF.Equals(type) && HasCrLfInIndex(DirCacheIterator)) {
+				if (TreeWalk.OperationType.CheckinOp.Equals(operationType) && CoreConfig.EolStreamType.AutoLf.Equals(type) && HasCrLfInIndex(DirCacheIterator)) {
 					// If text=auto (or core.autocrlf=true) and the file has
 					// already been committed with CR/LF, then don't convert.
-					type = CoreConfig.EolStreamType.DIRECT;
+					type = CoreConfig.EolStreamType.Direct;
 				}
 			}
 			else {
 				switch (Options.AutoCRLF.Ordinal()) {
 				case 0 /* FALSE */:
-					type = CoreConfig.EolStreamType.DIRECT;
+					type = CoreConfig.EolStreamType.Direct;
 					break;
 				case 1 /* TRUE */:
 				case 2 /* INPUT */:
-					type = CoreConfig.EolStreamType.AUTO_LF;
+					type = CoreConfig.EolStreamType.AutoLf;
 					break;
 				}
 			}
@@ -1348,9 +1348,9 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 		}
 		// Read blob from index and check for CR/LF-delimited text.
 		DirCacheEntry entry = dirCache.DirCacheEntry;
-		if ((entry.RawMode & FileMode.TYPE_MASK) == FileMode.TYPE_FILE) {
+		if ((entry.RawMode & FileMode.TypeMask) == FileMode.TypeFile) {
 			ObjectId blobId = entry.ObjectId;
-			if (entry.Stage > 0 && entry.Stage != DirCacheEntry.STAGE_2) {
+			if (entry.Stage > 0 && entry.Stage != DirCacheEntry.Stage2) {
 				blobId = null;
 				// Merge conflict: check ours (stage 2)
 				byte[] name = entry.RawPath;
@@ -1362,8 +1362,8 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 					if (entry == null || !Arrays.Equals(name, entry.RawPath)) {
 						break;
 					}
-					if (entry.Stage == DirCacheEntry.STAGE_2) {
-						if ((entry.RawMode & FileMode.TYPE_MASK) == FileMode.TYPE_FILE) {
+					if (entry.Stage == DirCacheEntry.Stage2) {
+						if ((entry.RawMode & FileMode.TypeMask) == FileMode.TypeFile) {
 							blobId = entry.ObjectId;
 						}
 						break;
@@ -1375,7 +1375,7 @@ public abstract class WorkingTreeIterator : AbstractTreeIterator {
 				try {
 					using (ObjectReader reader = repository.NewObjectReader())
 					{
-						ObjectLoader loader = reader.Open(blobId, Constants.OBJ_BLOB);
+						ObjectLoader loader = reader.Open(blobId, Constants.ObjBlob);
 						try {
 							byte[] raw = loader.CachedBytes;
 							return RawText.IsCrLfText(raw, raw.Length, true);

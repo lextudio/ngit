@@ -29,7 +29,7 @@ public interface IMatcher {
 	}
 
 	/// <summary>Matcher that does not match any pattern.</summary>
-	public static readonly IMatcher NO_MATCH = new IMatcher_1();
+	[Sharpen.JavaName("NO_MATCH")] public static readonly IMatcher NoMatch = new IMatcher_1();
 
 	/// <summary>
 	/// Creates a path matcher for the given pattern. A pattern may contain the
@@ -40,7 +40,7 @@ public interface IMatcher {
 	/// <returns>a matcher for the given pattern</returns>
 	/// <exception cref="InvalidPatternException">if the pattern is invalid</exception>
 	public static IMatcher CreatePathMatcher(string pattern, bool dirOnly) {
-		return PathMatcher.CreatePathMatcher(pattern, Character.ValueOf(FastIgnoreRule.PATH_SEPARATOR), dirOnly);
+		return PathMatcher.CreatePathMatcher(pattern, Character.ValueOf(FastIgnoreRule.PathSeparator), dirOnly);
 	}
 
 	/// <summary>Matches entire given string</summary>

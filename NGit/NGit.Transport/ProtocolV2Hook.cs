@@ -21,7 +21,7 @@ public interface ProtocolV2Hook {
 	}
 
 	/// <summary>The default hook implementation that does nothing.</summary>
-	public static readonly ProtocolV2Hook DEFAULT = new ProtocolV2Hook_1();
+	[Sharpen.JavaName("DEFAULT")] public static readonly ProtocolV2Hook Default = new ProtocolV2Hook_1();
 
 	/// <summary>Handle capabilities request</summary>
 	/// <param name="req">the capabilities request</param>

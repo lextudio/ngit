@@ -29,7 +29,7 @@ using RevWalk = NGit.Revwalk.RevWalk;
 /// directory that happens to match the source name.</para>
 /// </remarks>
 public class RefDirectoryRename : RefRename {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(RefDirectoryRename));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(RefDirectoryRename));
 
 	private readonly global::NGit.Internal.Storage.File.RefDirectory refdb;
 
@@ -54,7 +54,7 @@ public class RefDirectoryRename : RefRename {
 
 	protected internal override RefUpdate.Result DoRename() {
 		if (source.Ref.IsSymbolic) {
-			return RefUpdate.Result.IO_FAILURE;
+			return RefUpdate.Result.IoFailure;
 		}
 		// not supported
 		objId = source.OldObjectId;
@@ -78,7 +78,7 @@ public class RefDirectoryRename : RefRename {
 				// Save the source's log under the temporary name, we must do
 				// this before we delete the source, otherwise we lose the log.
 				if (!RenameLog(source, tmp)) {
-					return RefUpdate.Result.IO_FAILURE;
+					return RefUpdate.Result.IoFailure;
 				}
 				// If HEAD has to be updated, link it now to destination.
 				// We have to link before we delete, otherwise the delete
@@ -87,10 +87,10 @@ public class RefDirectoryRename : RefRename {
 				if (updateHEAD) {
 					if (!LinkHEAD(destination)) {
 						RenameLog(tmp, source);
-						return RefUpdate.Result.LOCK_FAILURE;
+						return RefUpdate.Result.LockFailure;
 					}
 					// Replace the update operation so HEAD will log the rename.
-					dst = refdb.NewUpdate(Constants.HEAD, false);
+					dst = refdb.NewUpdate(Constants.Head, false);
 					dst.SetRefLogIdent(destination.RefLogIdent);
 					dst.SetRefLogMessage(destination.RefLogMessage, false);
 				}
@@ -98,7 +98,7 @@ public class RefDirectoryRename : RefRename {
 				source.SetExpectedOldObjectId(objId);
 				source.IsForceUpdate = true;
 				source.DisableRefLog();
-				if (source.Delete(rw) != RefUpdate.Result.FORCED) {
+				if (source.Delete(rw) != RefUpdate.Result.Forced) {
 					RenameLog(tmp, source);
 					if (updateHEAD) {
 						LinkHEAD(source);
@@ -114,12 +114,12 @@ public class RefDirectoryRename : RefRename {
 					if (updateHEAD) {
 						LinkHEAD(source);
 					}
-					return RefUpdate.Result.IO_FAILURE;
+					return RefUpdate.Result.IoFailure;
 				}
 				// Create the destination, logging the rename during the creation.
 				dst.SetExpectedOldObjectId(ObjectId.ZeroId());
 				dst.SetNewObjectId(objId);
-				if (dst.Update(rw) != RefUpdate.Result.NEW) {
+				if (dst.Update(rw) != RefUpdate.Result.New) {
 					// If we didn't create the destination we have to undo
 					// our work. Put the log back and restore source.
 					if (RenameLog(destination, tmp)) {
@@ -133,7 +133,7 @@ public class RefDirectoryRename : RefRename {
 					}
 					return dst.GetResult();
 				}
-				return RefUpdate.Result.RENAMED;
+				return RefUpdate.Result.Renamed;
 			}
 		}
 		finally {
@@ -173,7 +173,7 @@ public class RefDirectoryRename : RefRename {
 			return true;
 		}
 		catch (AtomicMoveNotSupportedException e) {
-			LOG.Error(e.Message, e);
+			Log.Error(e.Message, e);
 		}
 		catch (System.IO.IOException e) {
 			// ignore
@@ -187,14 +187,14 @@ public class RefDirectoryRename : RefRename {
 			return true;
 		}
 		catch (System.IO.IOException e) {
-			LOG.Error(e.Message, e);
+			Log.Error(e.Message, e);
 			return false;
 		}
 	}
 
 	private bool LinkHEAD(RefUpdate target) {
 		try {
-			RefUpdate u = refdb.NewUpdate(Constants.HEAD, false);
+			RefUpdate u = refdb.NewUpdate(Constants.Head, false);
 			u.DisableRefLog();
 			switch (u.Link(target.Name).Ordinal()) {
 			case 3 /* NEW */:

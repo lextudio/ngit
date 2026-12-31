@@ -31,7 +31,7 @@ using StringUtils = NGit.Util.StringUtils;
 using TransportException = NGit.Errors.TransportException;
 
 internal class FetchProcess {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FetchProcess));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(FetchProcess));
 
 	/// <summary>Transport we will fetch over.</summary>
 	private readonly Transport transport;
@@ -106,7 +106,7 @@ internal class FetchProcess {
 		if (StringUtils.IsEmptyOrNull(initialBranch) || refsMap.IsEmpty()) {
 			return false;
 		}
-		if (refsMap.ContainsKey(initialBranch) || refsMap.ContainsKey(Constants.R_HEADS + initialBranch) || refsMap.ContainsKey(Constants.R_TAGS + initialBranch)) {
+		if (refsMap.ContainsKey(initialBranch) || refsMap.ContainsKey(Constants.RHeads + initialBranch) || refsMap.ContainsKey(Constants.RTags + initialBranch)) {
 			return false;
 		}
 		return true;
@@ -114,7 +114,7 @@ internal class FetchProcess {
 
 	private void ExecuteImp(ProgressMonitor monitor, FetchResult result, string initialBranch) {
 		TagOpt tagopt = transport.TagOpt;
-		string getTags = (tagopt == TagOpt.NO_TAGS) ? null : Constants.R_TAGS;
+		string getTags = (tagopt == TagOpt.NoTags) ? null : Constants.RTags;
 		string getHead = null;
 		// Snapshot local refs before opening the fetch connection when the
 		// fetch has positive refspecs or may run AUTO_FOLLOW. Those are the
@@ -124,16 +124,16 @@ internal class FetchProcess {
 		//
 		// Skip the snapshot for the remaining cases to avoid an unnecessary
 		// local ref scan when this fetch cannot reach those update paths.
-		if (!toFetch.IsEmpty() || tagopt == TagOpt.AUTO_FOLLOW) {
+		if (!toFetch.IsEmpty() || tagopt == TagOpt.AutoFollow) {
 			LocalRefs();
 		}
 		try {
 			// If we don't have a HEAD yet, we're cloning and need to get the
 			// upstream HEAD, too.
-			Ref head = transport.local.ExactRef(Constants.HEAD);
+			Ref head = transport.local.ExactRef(Constants.Head);
 			ObjectId id = head != null ? head.ObjectId : null;
 			if (id == null || id.Equals(ObjectId.ZeroId())) {
-				getHead = Constants.HEAD;
+				getHead = Constants.Head;
 			}
 		}
 		catch (System.IO.IOException e) {
@@ -160,10 +160,10 @@ internal class FetchProcess {
 				}
 			}
 			Collection<Ref> additionalTags = Collections.EmptyList<Ref>();
-			if (tagopt == TagOpt.AUTO_FOLLOW) {
+			if (tagopt == TagOpt.AutoFollow) {
 				additionalTags = ExpandAutoFollowTags();
 			}
-			else if (tagopt == TagOpt.FETCH_TAGS) {
+			else if (tagopt == TagOpt.FetchTags) {
 				ExpandFetchTags();
 			}
 			bool includedTags;
@@ -178,7 +178,7 @@ internal class FetchProcess {
 			else {
 				includedTags = false;
 			}
-			if (tagopt == TagOpt.AUTO_FOLLOW && !additionalTags.IsEmpty()) {
+			if (tagopt == TagOpt.AutoFollow && !additionalTags.IsEmpty()) {
 				// There are more tags that we want to follow, but
 				// not all were asked for on the initial request.
 				//
@@ -234,14 +234,14 @@ internal class FetchProcess {
 					// instead of surfacing as LOCK_FAILURE.
 					ReceiveCommand refreshedCmd = new ReceiveCommand(currentId, cmd.NewId, cmd.RefName);
 					refreshedCmd.UpdateType(walk);
-					if (refreshedCmd.GetType() == ReceiveCommand.Type.UPDATE_NONFASTFORWARD) {
-						cmd.SetResult(ReceiveCommand.Result.REJECTED_NONFASTFORWARD);
+					if (refreshedCmd.GetType() == ReceiveCommand.Type.UpdateNonfastforward) {
+						cmd.SetResult(ReceiveCommand.Result.RejectedNonfastforward);
 					}
 				}
 				if (transport.IsDryRun) {
 					foreach (ReceiveCommand cmd in batch.Commands) {
-						if (cmd.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
-							cmd.SetResult(ReceiveCommand.Result.OK);
+						if (cmd.GetResult() == ReceiveCommand.Result.NotAttempted) {
+							cmd.SetResult(ReceiveCommand.Result.Ok);
 						}
 					}
 				}
@@ -313,9 +313,9 @@ internal class FetchProcess {
 		foreach (Ref toGet in askFor.Values()) {
 			string src = toGet.Name;
 			prefixes.Add(src);
-			prefixes.Add(Constants.R_REFS + src);
-			prefixes.Add(Constants.R_HEADS + src);
-			prefixes.Add(Constants.R_TAGS + src);
+			prefixes.Add(Constants.RRefs + src);
+			prefixes.Add(Constants.RHeads + src);
+			prefixes.Add(Constants.RTags + src);
 		}
 		conn = transport.OpenFetch(Collections.EmptyList<RefSpec>(), prefixes.ToArray<string>(new string[0]));
 		// Since we opened a new connection we cannot be certain
@@ -383,7 +383,7 @@ internal class FetchProcess {
 							// Warn like native git's "Ignoring funny ref",
 							// with control chars escaped so the name cannot
 							// forge a log line.
-							LOG.Warn(MessageFormat.Format(JGitText.Get().ignoringFunnyRefLocally, EscapeControlChars(h.sourceName)));
+							Log.Warn(MessageFormat.Format(JGitText.Get().ignoringFunnyRefLocally, EscapeControlChars(h.sourceName)));
 						}
 					}
 				}
@@ -418,7 +418,7 @@ internal class FetchProcess {
 				foreach (ObjectId want in askFor.KeySet()) {
 					RevObject obj = ow.ParseAny(want);
 					ow.MarkStart(obj);
-					hasCommitObject |= obj.Type == Constants.OBJ_COMMIT;
+					hasCommitObject |= obj.Type == Constants.ObjCommit;
 				}
 				// Checking connectivity makes sense on commits only
 				if (hasCommitObject) {
@@ -448,7 +448,7 @@ internal class FetchProcess {
 					// A wildcard copies part of the remote-advertised name
 					// into the destination. Drop an invalid one and warn,
 					// like native git's "Ignoring funny ref".
-					LOG.Warn(MessageFormat.Format(JGitText.Get().ignoringFunnyRefLocally, dst));
+					Log.Warn(MessageFormat.Format(JGitText.Get().ignoringFunnyRefLocally, dst));
 					continue;
 				}
 				if (!MatchNegativeRefSpec(expandedRefSpec) && matched.Add(src)) {
@@ -542,7 +542,7 @@ internal class FetchProcess {
 			// A --tags or auto-followed destination is the advertised tag
 			// name used verbatim. Drop a funny/traversal one and warn, like
 			// native git's "Ignoring funny ref".
-			LOG.Warn(MessageFormat.Format(JGitText.Get().ignoringFunnyRefLocally, name));
+			Log.Warn(MessageFormat.Format(JGitText.Get().ignoringFunnyRefLocally, name));
 			return;
 		}
 		Want(r, (new RefSpec()).SetSource(name).SetDestination(name).SetForceUpdate(true));
@@ -571,7 +571,7 @@ internal class FetchProcess {
 	}
 
 	private void Want(ObjectId id) {
-		askFor.Put(id, new ObjectIdRef.Unpeeled(Ref.Storage.NETWORK, id.Name(), id));
+		askFor.Put(id, new ObjectIdRef.Unpeeled(Ref.Storage.Network, id.Name(), id));
 	}
 
 	/// <summary>
@@ -584,7 +584,7 @@ internal class FetchProcess {
 	/// <param name="name">remote-derived local destination from a fetch refspec or tag.</param>
 	/// <returns><c>true</c> if it is safe to turn into a local ref update.</returns>
 	private static bool IsValidFetchDestination(string name) {
-		return name.StartsWithOrdinal(Constants.R_REFS) && Repository.IsValidRefName(name);
+		return name.StartsWithOrdinal(Constants.RRefs) && Repository.IsValidRefName(name);
 	}
 
 	private TrackingRefUpdate CreateUpdate(RefSpec spec, ObjectId newId) {
@@ -596,7 +596,7 @@ internal class FetchProcess {
 	private Map<string, Ref> LocalRefs() {
 		if (localRefs == null) {
 			try {
-				localRefs = transport.local.RefDatabase.GetRefs(RefDatabase.ALL);
+				localRefs = transport.local.RefDatabase.GetRefs(RefDatabase.All);
 			}
 			catch (System.IO.IOException err) {
 				throw new TransportException(JGitText.Get().cannotListRefs, err);
@@ -645,12 +645,12 @@ internal class FetchProcess {
 	}
 
 	private static bool IsTag(string name) {
-		return name.StartsWithOrdinal(Constants.R_TAGS);
+		return name.StartsWithOrdinal(Constants.RTags);
 	}
 
 	private static string GetFirstFailedRefName(BatchRefUpdate batch) {
 		foreach (ReceiveCommand cmd in batch.Commands) {
-			if (cmd.GetResult() != ReceiveCommand.Result.OK) {
+			if (cmd.GetResult() != ReceiveCommand.Result.Ok) {
 				return cmd.RefName;
 			}
 		}

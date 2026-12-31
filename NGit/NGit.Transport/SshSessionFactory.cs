@@ -85,7 +85,7 @@ public abstract class SshSessionFactory {
 	/// </summary>
 	/// <returns>the user name</returns>
 	public static string GetLocalUserName() {
-		return SystemReader.GetInstance().GetProperty(Constants.OS_USER_NAME_KEY);
+		return SystemReader.GetInstance().GetProperty(Constants.OsUserNameKey);
 	}
 
 	/// <summary>

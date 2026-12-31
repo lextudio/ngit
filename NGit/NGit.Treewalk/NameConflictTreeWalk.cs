@@ -49,7 +49,7 @@ using Repository = NGit.Repository;
 /// in favor of more-time/less-space, as that better suits the typical case.</para>
 /// </remarks>
 public class NameConflictTreeWalk : TreeWalk {
-	private static readonly int TREE_MODE = global::NGit.FileMode.TREE.Bits;
+	[Sharpen.JavaName("TREE_MODE")] private static readonly int TreeMode = global::NGit.FileMode.Tree.Bits;
 
 	/// <summary>
 	/// True if all <c>trees</c> point to entries with equal names.
@@ -183,15 +183,15 @@ public class NameConflictTreeWalk : TreeWalk {
 	}
 
 	private static bool NameEqual(AbstractTreeIterator a, AbstractTreeIterator b) {
-		return a.PathCompare(b, TREE_MODE) == 0;
+		return a.PathCompare(b, TreeMode) == 0;
 	}
 
 	private bool IsGitlink(AbstractTreeIterator p) {
-		return global::NGit.FileMode.GITLINK.Equals(p.mode);
+		return global::NGit.FileMode.Gitlink.Equals(p.mode);
 	}
 
 	private static bool IsTree(AbstractTreeIterator p) {
-		return global::NGit.FileMode.TREE.Equals(p.mode);
+		return global::NGit.FileMode.Tree.Equals(p.mode);
 	}
 
 	private bool SkipEntry(AbstractTreeIterator minRef) {
@@ -237,7 +237,7 @@ public class NameConflictTreeWalk : TreeWalk {
 				continue;
 			}
 			for (; ; ) {
-				int cmp = t.PathCompare(minRef, TREE_MODE);
+				int cmp = t.PathCompare(minRef, TreeMode);
 				if (cmp < 0) {
 					// The "$path/" may still appear later.
 					//

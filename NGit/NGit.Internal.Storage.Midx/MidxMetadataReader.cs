@@ -127,7 +127,7 @@ public class MidxMetadataReader {
 		byte[] hdr = new byte[12];
 		IO.ReadFully(fd, hdr, 0, hdr.Length);
 		int magic = NB.DecodeInt32(hdr, 0);
-		if (magic != MultiPackIndexConstants.MIDX_SIGNATURE) {
+		if (magic != MultiPackIndexConstants.MidxSignature) {
 			throw new MidxMetadataReader.MultiPackIndexFormatException(JGitText.Get().notAMIDX);
 		}
 		// Check MultiPackIndex version
@@ -155,10 +155,10 @@ public class MidxMetadataReader {
 		// Number of packfiles (4 bytes)
 		int packCount = NB.DecodeInt32(hdr, 8);
 		MidxMetadataReader.ChunkIndex chunkIndex = MidxMetadataReader.ChunkIndex.Read(fd, chunkCount);
-		bool hasReverseIndex = chunkIndex.HasChunk(MultiPackIndexConstants.MIDX_CHUNKID_REVINDEX);
+		bool hasReverseIndex = chunkIndex.HasChunk(MultiPackIndexConstants.MidxChunkidRevindex);
 		int currentPos = hdr.Length + chunkIndex.BytesRead;
-		long packNamesStart = chunkIndex.GetStartOffset(MultiPackIndexConstants.MIDX_CHUNKID_PACKNAMES);
-		long packNamesEnd = chunkIndex.GetEndOffset(MultiPackIndexConstants.MIDX_CHUNKID_PACKNAMES);
+		long packNamesStart = chunkIndex.GetStartOffset(MultiPackIndexConstants.MidxChunkidPacknames);
+		long packNamesEnd = chunkIndex.GetEndOffset(MultiPackIndexConstants.MidxChunkidPacknames);
 		IO.SkipFully(fd, packNamesStart - currentPos);
 		byte[] packNamesBuffer = new byte[(int)(packNamesEnd - packNamesStart)];
 		IO.ReadFully(fd, packNamesBuffer);
@@ -180,7 +180,7 @@ public class MidxMetadataReader {
 		internal readonly int byteSize;
 
 		internal static MidxMetadataReader.ChunkIndex Read(InputStream fd, int chunkCount) {
-			byte[] lookupBuffer = new byte[MultiPackIndexConstants.CHUNK_LOOKUP_WIDTH * (chunkCount + 1)];
+			byte[] lookupBuffer = new byte[MultiPackIndexConstants.ChunkLookupWidth * (chunkCount + 1)];
 			IO.ReadFully(fd, lookupBuffer, 0, lookupBuffer.Length);
 			List<MidxMetadataReader.ChunkSegment> chunks = new ArrayList<MidxMetadataReader.ChunkSegment>(chunkCount + 1);
 			for (int i = 0; i <= chunkCount; i++) {

@@ -91,10 +91,10 @@ using WriteAbortedException = NGit.Transport.WriteAbortedException;
 /// </para>
 /// </remarks>
 public class PackWriter : AutoCloseable {
-	private const int PACK_VERSION_GENERATED = 2;
+	[Sharpen.JavaName("PACK_VERSION_GENERATED")] private const int PackVersionGenerated = 2;
 
 	/// <summary>Empty set of objects for <c>preparePack()</c>.</summary>
-	public static readonly Set<ObjectId> NONE = Collections.EmptySet<ObjectId>();
+	[Sharpen.JavaName("NONE")] public static readonly Set<ObjectId> None = Collections.EmptySet<ObjectId>();
 
 	private static readonly Map<WeakReference<PackWriter>, bool?> instances = new ConcurrentHashMap<WeakReference<PackWriter>, bool?>();
 
@@ -145,7 +145,7 @@ public class PackWriter : AutoCloseable {
 		return new IterableLambda<PackWriter>(() => InstancesIterable());
 	}
 
-	internal global::NGit.Util.BlockList<ObjectToPack>[] objectsLists = new global::NGit.Util.BlockList<ObjectToPack>[Constants.OBJ_TAG + 1];
+	internal global::NGit.Util.BlockList<ObjectToPack>[] objectsLists = new global::NGit.Util.BlockList<ObjectToPack>[Constants.ObjTag + 1];
 
 	private global::NGit.ObjectIdOwnerMap<ObjectToPack> objectsMap = new global::NGit.ObjectIdOwnerMap<ObjectToPack>();
 
@@ -157,9 +157,9 @@ public class PackWriter : AutoCloseable {
 
 	private List<CachedPack> cachedPacks = new ArrayList<CachedPack>(2);
 
-	private Set<ObjectId> tagTargets = NONE;
+	private Set<ObjectId> tagTargets = None;
 
-	private Set<ObjectId> excludeFromBitmapSelection = NONE;
+	private Set<ObjectId> excludeFromBitmapSelection = None;
 
 	private ObjectIdSet[] excludeInPacks;
 
@@ -228,7 +228,7 @@ public class PackWriter : AutoCloseable {
 
 	private ObjectCountCallback callback;
 
-	private FilterSpec filterSpec = FilterSpec.NO_FILTER;
+	private FilterSpec filterSpec = FilterSpec.NoFilter;
 
 	private PackWriter.PackfileUriConfig packfileUriConfig;
 
@@ -518,10 +518,10 @@ public class PackWriter : AutoCloseable {
 		get {
 			if (stats.totalObjects == 0) {
 				long objCnt = 0;
-				objCnt += objectsLists[Constants.OBJ_COMMIT].Size();
-				objCnt += objectsLists[Constants.OBJ_TREE].Size();
-				objCnt += objectsLists[Constants.OBJ_BLOB].Size();
-				objCnt += objectsLists[Constants.OBJ_TAG].Size();
+				objCnt += objectsLists[Constants.ObjCommit].Size();
+				objCnt += objectsLists[Constants.ObjTree].Size();
+				objCnt += objectsLists[Constants.ObjBlob].Size();
+				objCnt += objectsLists[Constants.ObjTag].Size();
 				foreach (CachedPack pack in cachedPacks) {
 					objCnt += pack.ObjectCount;
 				}
@@ -534,10 +534,10 @@ public class PackWriter : AutoCloseable {
 	private long UnoffloadedObjectCount {
 		get {
 			long objCnt = 0;
-			objCnt += objectsLists[Constants.OBJ_COMMIT].Size();
-			objCnt += objectsLists[Constants.OBJ_TREE].Size();
-			objCnt += objectsLists[Constants.OBJ_BLOB].Size();
-			objCnt += objectsLists[Constants.OBJ_TAG].Size();
+			objCnt += objectsLists[Constants.ObjCommit].Size();
+			objCnt += objectsLists[Constants.ObjTree].Size();
+			objCnt += objectsLists[Constants.ObjBlob].Size();
+			objCnt += objectsLists[Constants.ObjTag].Size();
 			foreach (CachedPack pack in cachedPacks) {
 				CachedPackUriProvider.PackInfo packInfo = packfileUriConfig.cachedPackUriProvider.GetInfo(pack, packfileUriConfig.protocolsSupported);
 				if (packInfo == null) {
@@ -603,10 +603,10 @@ public class PackWriter : AutoCloseable {
 	/// iterator of object to store in a pack; order of objects within
 	///            each type is important, ordering by type is not needed;
 	///            allowed types for objects are
-	///            <see cref="Constants.OBJ_COMMIT"/>,
-	///            <see cref="Constants.OBJ_TREE"/>,
-	///            <see cref="Constants.OBJ_BLOB"/> and
-	///            <see cref="Constants.OBJ_TAG"/>; objects
+	///            <see cref="Constants.ObjCommit"/>,
+	///            <see cref="Constants.ObjTree"/>,
+	///            <see cref="Constants.ObjBlob"/> and
+	///            <see cref="Constants.ObjTag"/>; objects
 	///            returned by iterator may be later reused by caller as object
 	///            id and type are internally copied in each iteration.
 	/// </param>
@@ -641,7 +641,7 @@ public class PackWriter : AutoCloseable {
 	/// </param>
 	/// <param name="have">
 	/// collection of objects to be marked as uninteresting (end
-	///            points of graph traversal). Pass <see cref="PackWriter.NONE"/> if all objects
+	///            points of graph traversal). Pass <see cref="PackWriter.None"/> if all objects
 	///            reachable from <c>want</c> are desired, such as when serving
 	///            a clone.
 	/// </param>
@@ -656,7 +656,7 @@ public class PackWriter : AutoCloseable {
 	/// in-pack rules: sort by object type, recency, path and delta-base first.
 	/// </remarks>
 	public virtual void PreparePack<T0_, T1_>(ProgressMonitor countingMonitor, Set<T0_> want, Set<T1_> have) where T0_ : ObjectId where T1_ : ObjectId {
-		PreparePack(countingMonitor, want, have, NONE, NONE);
+		PreparePack(countingMonitor, want, have, None, None);
 	}
 
 	/// <summary>Prepare the list of objects to be written to the pack stream.</summary>
@@ -688,7 +688,7 @@ public class PackWriter : AutoCloseable {
 	/// the shallow set.
 	/// </remarks>
 	public virtual void PreparePack<T0_, T1_, T2_>(ProgressMonitor countingMonitor, Set<T0_> want, Set<T1_> have, Set<T2_> shallow) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
-		PreparePack(countingMonitor, want, have, shallow, NONE);
+		PreparePack(countingMonitor, want, have, shallow, None);
 	}
 
 	/// <summary>Prepare the list of objects to be written to the pack stream.</summary>
@@ -770,7 +770,7 @@ public class PackWriter : AutoCloseable {
 	/// </param>
 	/// <param name="uninterestingObjects">
 	/// collection of objects to be marked as uninteresting (end
-	///            points of graph traversal). Pass <see cref="PackWriter.NONE"/> if all objects
+	///            points of graph traversal). Pass <see cref="PackWriter.None"/> if all objects
 	///            reachable from <c>want</c> are desired, such as when serving
 	///            a clone.
 	/// </param>
@@ -790,7 +790,7 @@ public class PackWriter : AutoCloseable {
 	/// </remarks>
 	public virtual void PreparePack<T0_, T1_, T2_>(ProgressMonitor countingMonitor, global::NGit.Revwalk.ObjectWalk walk, Set<T0_> interestingObjects, Set<T1_> uninterestingObjects, Set<T2_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
 		if (countingMonitor == null) {
-			countingMonitor = NullProgressMonitor.INSTANCE;
+			countingMonitor = NullProgressMonitor.Instance;
 		}
 		if (shallowPack && !(walk is DepthWalk.ObjectWalk)) {
 			throw new System.ArgumentException(JGitText.Get().shallowPacksRequireDepthWalk);
@@ -824,11 +824,11 @@ public class PackWriter : AutoCloseable {
 	/// </summary>
 	/// <returns>ObjectId representing SHA-1 name of a pack that was created.</returns>
 	public virtual ObjectId ComputeName() {
-		byte[] buf = new byte[Constants.OBJECT_ID_LENGTH];
+		byte[] buf = new byte[Constants.ObjectIdLength];
 		MessageDigest md = Constants.NewMessageDigest();
 		foreach (ObjectToPack otp in SortByName()) {
 			otp.CopyRawTo(buf, 0);
-			md.Update(buf, 0, Constants.OBJECT_ID_LENGTH);
+			md.Update(buf, 0, Constants.ObjectIdLength);
 		}
 		return ObjectId.FromRaw(md.Digest());
 	}
@@ -915,7 +915,7 @@ public class PackWriter : AutoCloseable {
 		}
 		long writeStart = JavaSystem.CurrentTimeMillis();
 		// We only need to populate the size of blobs
-		global::NGit.AsyncObjectSizeQueue<ObjectToPack> sizeQueue = reader.GetObjectSize<ObjectToPack>(objectsLists[Constants.OBJ_BLOB], false);
+		global::NGit.AsyncObjectSizeQueue<ObjectToPack> sizeQueue = reader.GetObjectSize<ObjectToPack>(objectsLists[Constants.ObjBlob], false);
 		try {
 			while (sizeQueue.Next()) {
 				ObjectToPack otp = sizeQueue.Current;
@@ -973,15 +973,15 @@ public class PackWriter : AutoCloseable {
 	private List<ObjectToPack> SortByName() {
 		if (sortedByName == null) {
 			int cnt = 0;
-			cnt += objectsLists[Constants.OBJ_COMMIT].Size();
-			cnt += objectsLists[Constants.OBJ_TREE].Size();
-			cnt += objectsLists[Constants.OBJ_BLOB].Size();
-			cnt += objectsLists[Constants.OBJ_TAG].Size();
+			cnt += objectsLists[Constants.ObjCommit].Size();
+			cnt += objectsLists[Constants.ObjTree].Size();
+			cnt += objectsLists[Constants.ObjBlob].Size();
+			cnt += objectsLists[Constants.ObjTag].Size();
 			sortedByName = new global::NGit.Util.BlockList<ObjectToPack>(cnt);
-			sortedByName.AddAll(objectsLists[Constants.OBJ_COMMIT]);
-			sortedByName.AddAll(objectsLists[Constants.OBJ_TREE]);
-			sortedByName.AddAll(objectsLists[Constants.OBJ_BLOB]);
-			sortedByName.AddAll(objectsLists[Constants.OBJ_TAG]);
+			sortedByName.AddAll(objectsLists[Constants.ObjCommit]);
+			sortedByName.AddAll(objectsLists[Constants.ObjTree]);
+			sortedByName.AddAll(objectsLists[Constants.ObjBlob]);
+			sortedByName.AddAll(objectsLists[Constants.ObjTag]);
 			Collections.Sort<ObjectToPack>(sortedByName);
 		}
 		return sortedByName;
@@ -1048,10 +1048,10 @@ public class PackWriter : AutoCloseable {
 	/// </remarks>
 	public virtual void WritePack(ProgressMonitor compressMonitor, ProgressMonitor writeMonitor, OutputStream packStream) {
 		if (compressMonitor == null) {
-			compressMonitor = NullProgressMonitor.INSTANCE;
+			compressMonitor = NullProgressMonitor.Instance;
 		}
 		if (writeMonitor == null) {
-			writeMonitor = NullProgressMonitor.INSTANCE;
+			writeMonitor = NullProgressMonitor.Instance;
 		}
 		excludeInPacks = null;
 		excludeInPackLast = null;
@@ -1076,7 +1076,7 @@ public class PackWriter : AutoCloseable {
 		if (callback != null) {
 			callback.SetObjectCount(objCnt);
 		}
-		BeginPhase(PackWriter.PackingPhase.WRITING, writeMonitor, objCnt);
+		BeginPhase(PackWriter.PackingPhase.Writing, writeMonitor, objCnt);
 		long writeStart = JavaSystem.CurrentTimeMillis();
 		try {
 			List<CachedPack> unwrittenCachedPacks;
@@ -1104,7 +1104,7 @@ public class PackWriter : AutoCloseable {
 			else {
 				unwrittenCachedPacks = cachedPacks;
 			}
-			@out.WriteFileHeader(PACK_VERSION_GENERATED, objCnt);
+			@out.WriteFileHeader(PackVersionGenerated, objCnt);
 			@out.Flush();
 			WriteObjects(@out);
 			if (!edgeObjects.IsEmpty() || !cachedPacks.IsEmpty()) {
@@ -1173,40 +1173,40 @@ public class PackWriter : AutoCloseable {
 
 	private void SearchForReuse(ProgressMonitor monitor) {
 		long cnt = 0;
-		cnt += objectsLists[Constants.OBJ_COMMIT].Size();
-		cnt += objectsLists[Constants.OBJ_TREE].Size();
-		cnt += objectsLists[Constants.OBJ_BLOB].Size();
-		cnt += objectsLists[Constants.OBJ_TAG].Size();
+		cnt += objectsLists[Constants.ObjCommit].Size();
+		cnt += objectsLists[Constants.ObjTree].Size();
+		cnt += objectsLists[Constants.ObjBlob].Size();
+		cnt += objectsLists[Constants.ObjTag].Size();
 		long start = JavaSystem.CurrentTimeMillis();
 		searchForReuseStartTimeEpoc = start;
-		BeginPhase(PackWriter.PackingPhase.FINDING_SOURCES, monitor, cnt);
+		BeginPhase(PackWriter.PackingPhase.FindingSources, monitor, cnt);
 		if (cnt <= 4096) {
 			// For small object counts, do everything as one list.
 			global::NGit.Util.BlockList<ObjectToPack> tmp = new global::NGit.Util.BlockList<ObjectToPack>((int)cnt);
-			tmp.AddAll(objectsLists[Constants.OBJ_TAG]);
-			tmp.AddAll(objectsLists[Constants.OBJ_COMMIT]);
-			tmp.AddAll(objectsLists[Constants.OBJ_TREE]);
-			tmp.AddAll(objectsLists[Constants.OBJ_BLOB]);
+			tmp.AddAll(objectsLists[Constants.ObjTag]);
+			tmp.AddAll(objectsLists[Constants.ObjCommit]);
+			tmp.AddAll(objectsLists[Constants.ObjTree]);
+			tmp.AddAll(objectsLists[Constants.ObjBlob]);
 			SearchForReuse(monitor, tmp);
 			if (pruneCurrentObjectList) {
 				// If the list was pruned, we need to re-prune the main lists.
-				PruneEdgesFromObjectList(objectsLists[Constants.OBJ_COMMIT]);
-				PruneEdgesFromObjectList(objectsLists[Constants.OBJ_TREE]);
-				PruneEdgesFromObjectList(objectsLists[Constants.OBJ_BLOB]);
-				PruneEdgesFromObjectList(objectsLists[Constants.OBJ_TAG]);
+				PruneEdgesFromObjectList(objectsLists[Constants.ObjCommit]);
+				PruneEdgesFromObjectList(objectsLists[Constants.ObjTree]);
+				PruneEdgesFromObjectList(objectsLists[Constants.ObjBlob]);
+				PruneEdgesFromObjectList(objectsLists[Constants.ObjTag]);
 			}
 		}
 		else {
-			SearchForReuse(monitor, objectsLists[Constants.OBJ_TAG]);
-			SearchForReuse(monitor, objectsLists[Constants.OBJ_COMMIT]);
-			SearchForReuse(monitor, objectsLists[Constants.OBJ_TREE]);
-			SearchForReuse(monitor, objectsLists[Constants.OBJ_BLOB]);
+			SearchForReuse(monitor, objectsLists[Constants.ObjTag]);
+			SearchForReuse(monitor, objectsLists[Constants.ObjCommit]);
+			SearchForReuse(monitor, objectsLists[Constants.ObjTree]);
+			SearchForReuse(monitor, objectsLists[Constants.ObjBlob]);
 		}
 		EndPhase(monitor);
 		stats.timeSearchingForReuse = JavaSystem.CurrentTimeMillis() - start;
 		if (config.IsReuseDeltas && config.CutDeltaChains) {
-			CutDeltaChains(objectsLists[Constants.OBJ_TREE]);
-			CutDeltaChains(objectsLists[Constants.OBJ_BLOB]);
+			CutDeltaChains(objectsLists[Constants.ObjTree]);
+			CutDeltaChains(objectsLists[Constants.ObjBlob]);
 		}
 	}
 
@@ -1247,10 +1247,10 @@ public class PackWriter : AutoCloseable {
 		// really benefit from delta compression. Consequently just don't
 		// bother examining those types here.
 		//
-		ObjectToPack[] list = new ObjectToPack[objectsLists[Constants.OBJ_TREE].Size() + objectsLists[Constants.OBJ_BLOB].Size() + edgeObjects.Size()];
+		ObjectToPack[] list = new ObjectToPack[objectsLists[Constants.ObjTree].Size() + objectsLists[Constants.ObjBlob].Size() + edgeObjects.Size()];
 		int cnt = 0;
-		cnt = FindObjectsNeedingDelta(list, cnt, Constants.OBJ_TREE);
-		cnt = FindObjectsNeedingDelta(list, cnt, Constants.OBJ_BLOB);
+		cnt = FindObjectsNeedingDelta(list, cnt, Constants.ObjTree);
+		cnt = FindObjectsNeedingDelta(list, cnt, Constants.ObjBlob);
 		if (cnt == 0) {
 			return;
 		}
@@ -1271,7 +1271,7 @@ public class PackWriter : AutoCloseable {
 		// abort with an exception if we actually had to have it.
 		//
 		long sizingStart = JavaSystem.CurrentTimeMillis();
-		BeginPhase(PackWriter.PackingPhase.GETTING_SIZES, monitor, cnt);
+		BeginPhase(PackWriter.PackingPhase.GettingSizes, monitor, cnt);
 		global::NGit.AsyncObjectSizeQueue<ObjectToPack> sizeQueue = reader.GetObjectSize<ObjectToPack>(Arrays.AsList<ObjectToPack>(list).SubList(0, cnt), false);
 		try {
 			long limit = JavaMath.Min(config.BigFileThreshold, Integer.MAX_VALUE);
@@ -1302,7 +1302,7 @@ public class PackWriter : AutoCloseable {
 					otp_1 = objectsMap.Get(sizeQueue.ObjectId);
 				}
 				long sz = sizeQueue.Size;
-				if (DeltaIndex.BLKSZ < sz && sz < limit) {
+				if (DeltaIndex.Blksz < sz && sz < limit) {
 					otp_1.Weight = (int)sz;
 				}
 				else {
@@ -1386,7 +1386,7 @@ public class PackWriter : AutoCloseable {
 		otp.ClearReuseAsIs();
 		bool old = reuseDeltas;
 		reuseDeltas = false;
-		reuseSupport.SelectObjectRepresentation(this, NullProgressMonitor.INSTANCE, Collections.Singleton<ObjectToPack>(otp));
+		reuseSupport.SelectObjectRepresentation(this, NullProgressMonitor.Instance, Collections.Singleton<ObjectToPack>(otp));
 		reuseDeltas = old;
 	}
 
@@ -1410,14 +1410,14 @@ public class PackWriter : AutoCloseable {
 			totalWeight += DeltaTask.GetAdjustedWeight(o);
 		}
 		long bytesPerUnit = 1;
-		while (DeltaTask.MAX_METER <= (totalWeight / bytesPerUnit)) {
+		while (DeltaTask.MaxMeter <= (totalWeight / bytesPerUnit)) {
 			bytesPerUnit <<= 10;
 		}
 		int cost = (int)(totalWeight / bytesPerUnit);
 		if (totalWeight % bytesPerUnit != 0) {
 			cost++;
 		}
-		BeginPhase(PackWriter.PackingPhase.COMPRESSING, monitor, cost);
+		BeginPhase(PackWriter.PackingPhase.Compressing, monitor, cost);
 		(new DeltaWindow(config, new DeltaCache(config), reader, monitor, bytesPerUnit, list, 0, cnt)).Search();
 		EndPhase(monitor);
 	}
@@ -1427,7 +1427,7 @@ public class PackWriter : AutoCloseable {
 		ThreadSafeProgressMonitor pm = new ThreadSafeProgressMonitor(monitor);
 		DeltaTask.Block taskBlock = new DeltaTask.Block(threads, config, reader, dc, pm, list, 0, cnt);
 		taskBlock.PartitionTasks();
-		BeginPhase(PackWriter.PackingPhase.COMPRESSING, monitor, taskBlock.Cost());
+		BeginPhase(PackWriter.PackingPhase.Compressing, monitor, taskBlock.Cost());
 		pm.StartWorkers(taskBlock.tasks.Size());
 		Executor executor = config.Executor;
 		List<System.Exception> errors = Collections.SynchronizedList<System.Exception>(new ArrayList<System.Exception>(threads));
@@ -1537,10 +1537,10 @@ public class PackWriter : AutoCloseable {
 	}
 
 	private void WriteObjects(PackOutputStream @out) {
-		WriteObjects(@out, objectsLists[Constants.OBJ_COMMIT]);
-		WriteObjects(@out, objectsLists[Constants.OBJ_TAG]);
-		WriteObjects(@out, objectsLists[Constants.OBJ_TREE]);
-		WriteObjects(@out, objectsLists[Constants.OBJ_BLOB]);
+		WriteObjects(@out, objectsLists[Constants.ObjCommit]);
+		WriteObjects(@out, objectsLists[Constants.ObjTag]);
+		WriteObjects(@out, objectsLists[Constants.ObjTree]);
+		WriteObjects(@out, objectsLists[Constants.ObjBlob]);
 	}
 
 	private void WriteObjects(PackOutputStream @out, List<ObjectToPack> list) {
@@ -1601,7 +1601,7 @@ public class PackWriter : AutoCloseable {
 					otp.Offset = 0;
 					otp.ClearDeltaBase();
 					otp.ClearReuseAsIs();
-					reuseSupport.SelectObjectRepresentation(this, NullProgressMonitor.INSTANCE, Collections.Singleton<ObjectToPack>(otp));
+					reuseSupport.SelectObjectRepresentation(this, NullProgressMonitor.Instance, Collections.Singleton<ObjectToPack>(otp));
 					continue;
 				}
 				// Object writing already started, we cannot recover.
@@ -1709,7 +1709,7 @@ public class PackWriter : AutoCloseable {
 
 	private void FindObjectsToPack<T0_, T1_, T2_>(ProgressMonitor countingMonitor, global::NGit.Revwalk.ObjectWalk walker, Set<T0_> want, Set<T1_> have, Set<T2_> noBitmaps) where T0_ : ObjectId where T1_ : ObjectId where T2_ : ObjectId {
 		long countingStart = JavaSystem.CurrentTimeMillis();
-		BeginPhase(PackWriter.PackingPhase.COUNTING, countingMonitor, ProgressMonitor.UNKNOWN);
+		BeginPhase(PackWriter.PackingPhase.Counting, countingMonitor, ProgressMonitor.Unknown);
 		stats.interestingObjects = Collections.UnmodifiableSet<ObjectId>(new HashSet<ObjectId>(Collections.ListOf<ObjectId>(want)));
 		stats.uninterestingObjects = Collections.UnmodifiableSet<ObjectId>(new HashSet<ObjectId>(Collections.ListOf<ObjectId>(have)));
 		excludeFromBitmapSelection = Collections.SetOf<ObjectId>(noBitmaps);
@@ -1735,12 +1735,12 @@ public class PackWriter : AutoCloseable {
 		walker.Carry(include);
 		int haveEst = have.Size();
 		if (have.IsEmpty()) {
-			walker.Sort(RevSort.COMMIT_TIME_DESC);
+			walker.Sort(RevSort.CommitTimeDesc);
 		}
 		else {
-			walker.Sort(RevSort.TOPO);
+			walker.Sort(RevSort.Topo);
 			if (thin) {
-				walker.Sort(RevSort.BOUNDARY, true);
+				walker.Sort(RevSort.Boundary, true);
 			}
 		}
 		List<RevObject> wantObjs = new ArrayList<RevObject>(want.Size());
@@ -1832,7 +1832,7 @@ public class PackWriter : AutoCloseable {
 			if (Exclude(c)) {
 				continue;
 			}
-			if (c.Has(RevFlag.UNINTERESTING)) {
+			if (c.Has(RevFlag.Uninteresting)) {
 				if (baseTrees.Size() <= maxBases) {
 					baseTrees.Add(c.Tree);
 				}
@@ -1861,7 +1861,7 @@ public class PackWriter : AutoCloseable {
 				}
 				for (int i = 0; i < cmit.ParentCount; i++) {
 					RevCommit p = cmit.GetParent(i);
-					if (!p.Has(added) && !p.Has(RevFlag.UNINTERESTING) && !Exclude(p)) {
+					if (!p.Has(added) && !p.Has(RevFlag.Uninteresting) && !Exclude(p)) {
 						p.Add(added);
 						AddObject(p, 0);
 						commitCnt++;
@@ -1870,7 +1870,7 @@ public class PackWriter : AutoCloseable {
 				if (!putTagTargets && 4096 < commitCnt) {
 					foreach (ObjectId id in tagTargets) {
 						RevObject obj = walker.LookupOrNull(id);
-						if (obj is RevCommit && obj.Has(include) && !obj.Has(RevFlag.UNINTERESTING) && !obj.Has(added)) {
+						if (obj is RevCommit && obj.Has(include) && !obj.Has(RevFlag.Uninteresting) && !obj.Has(added)) {
 							obj.Add(added);
 							AddObject(obj, 0);
 						}
@@ -1884,7 +1884,7 @@ public class PackWriter : AutoCloseable {
 			BaseSearch bases = new BaseSearch(countingMonitor, baseTrees, objectsMap, edgeObjects, reader);
 			RevObject o;
 			while ((o = walker.NextObject()) != null) {
-				if (o.Has(RevFlag.UNINTERESTING)) {
+				if (o.Has(RevFlag.Uninteresting)) {
 					continue;
 				}
 				if (Exclude(o)) {
@@ -1903,7 +1903,7 @@ public class PackWriter : AutoCloseable {
 		else {
 			RevObject o;
 			while ((o = walker.NextObject()) != null) {
-				if (o.Has(RevFlag.UNINTERESTING)) {
+				if (o.Has(RevFlag.Uninteresting)) {
 					continue;
 				}
 				if (Exclude(o)) {
@@ -2013,7 +2013,7 @@ public class PackWriter : AutoCloseable {
 		// Check if this object needs to be rejected because it is a tree or
 		// blob that is too deep from the root tree.
 		// A blob is considered one level deeper than the tree that contains it.
-		if (obj.Type == Constants.OBJ_BLOB) {
+		if (obj.Type == Constants.ObjBlob) {
 			treeDepth++;
 		}
 		else {
@@ -2034,7 +2034,7 @@ public class PackWriter : AutoCloseable {
 			return;
 		}
 		long blobLimit = filterSpec.BlobLimit;
-		if (blobLimit >= 0 && type == Constants.OBJ_BLOB && !want.Contains(src) && !reader.IsNotLargerThan(src, Constants.OBJ_BLOB, blobLimit)) {
+		if (blobLimit >= 0 && type == Constants.ObjBlob && !want.Contains(src) && !reader.IsNotLargerThan(src, Constants.ObjBlob, blobLimit)) {
 			return;
 		}
 		AddObject(src, type, pathHashCode);
@@ -2100,7 +2100,7 @@ public class PackWriter : AutoCloseable {
 			if (otp.IsEdge) {
 				return false;
 			}
-			if (nFmt == StoredObjectRepresentation.PACK_WHOLE || nFmt == StoredObjectRepresentation.PACK_DELTA) {
+			if (nFmt == StoredObjectRepresentation.PackWhole || nFmt == StoredObjectRepresentation.PackDelta) {
 				foreach (CachedPack pack in cachedPacks) {
 					if (pack.HasObject(otp, next)) {
 						otp.SetEdge();
@@ -2112,7 +2112,7 @@ public class PackWriter : AutoCloseable {
 				}
 			}
 		}
-		if (nFmt == StoredObjectRepresentation.PACK_DELTA && reuseDeltas && ReuseDeltaFor(otp)) {
+		if (nFmt == StoredObjectRepresentation.PackDelta && reuseDeltas && ReuseDeltaFor(otp)) {
 			ObjectId baseId = next.DeltaBase;
 			ObjectToPack ptr = objectsMap.Get(baseId);
 			if (ptr != null && !ptr.IsEdge) {
@@ -2124,7 +2124,7 @@ public class PackWriter : AutoCloseable {
 			otp.ClearDeltaBase();
 			otp.ClearReuseAsIs();
 		}
-		else if (nFmt == StoredObjectRepresentation.PACK_WHOLE && config.IsReuseObjects) {
+		else if (nFmt == StoredObjectRepresentation.PackWhole && config.IsReuseObjects) {
 			int nWeight = next.Weight;
 			if (otp.IsReuseAsIs && !otp.IsDeltaRepresentation) {
 				// We've chosen another PACK_WHOLE format for this object,
@@ -2181,9 +2181,9 @@ public class PackWriter : AutoCloseable {
 			return false;
 		}
 		if (pm == null) {
-			pm = NullProgressMonitor.INSTANCE;
+			pm = NullProgressMonitor.Instance;
 		}
-		int numCommits = objectsLists[Constants.OBJ_COMMIT].Size();
+		int numCommits = objectsLists[Constants.ObjCommit].Size();
 		List<ObjectToPack> byName = SortByName();
 		// Reset sortedByName before the array that it points to is mutated by
 		// PackBitmapIndexBuilder, to prevent other methods referencing the
@@ -2204,10 +2204,10 @@ public class PackWriter : AutoCloseable {
 		if ((type & 2) != 0) {
 			return true;
 		}
-		if (type == Constants.OBJ_COMMIT) {
+		if (type == Constants.ObjCommit) {
 			return reuseDeltaCommits;
 		}
-		if (type == Constants.OBJ_TAG) {
+		if (type == Constants.ObjTag) {
 			return false;
 		}
 		return true;
@@ -2216,7 +2216,7 @@ public class PackWriter : AutoCloseable {
 	internal class MutableState {
 		/// <summary>Estimated size of a single ObjectToPack instance.</summary>
 		// Assume 64-bit pointers, since this is just an estimate.
-		internal const long OBJECT_TO_PACK_SIZE = (2 * 8) + (2 * 8) + (2 * 8) + (8 + 8) + 8 + 40 + 8;
+		[Sharpen.JavaName("OBJECT_TO_PACK_SIZE")] internal const long ObjectToPackSize = (2 * 8) + (2 * 8) + (2 * 8) + (8 + 8) + 8 + 40 + 8;
 
 		// Reference in BlockList
 		internal readonly long totalDeltaSearchBytes;
@@ -2225,7 +2225,7 @@ public class PackWriter : AutoCloseable {
 
 		internal MutableState(PackWriter outer_) {
 			this.outer_ = outer_;
-			phase = PackWriter.PackingPhase.COUNTING;
+			phase = PackWriter.PackingPhase.Counting;
 			if (outer_.config.IsDeltaCompress) {
 				int threads = outer_.config.Threads;
 				if (threads <= 0) {
@@ -2242,15 +2242,15 @@ public class PackWriter : AutoCloseable {
 			long objCnt = 0;
 			global::NGit.Util.BlockList<ObjectToPack>[] lists = outer_.objectsLists;
 			if (lists != null) {
-				objCnt += lists[Constants.OBJ_COMMIT].Size();
-				objCnt += lists[Constants.OBJ_TREE].Size();
-				objCnt += lists[Constants.OBJ_BLOB].Size();
-				objCnt += lists[Constants.OBJ_TAG].Size();
+				objCnt += lists[Constants.ObjCommit].Size();
+				objCnt += lists[Constants.ObjTree].Size();
+				objCnt += lists[Constants.ObjBlob].Size();
+				objCnt += lists[Constants.ObjTag].Size();
 				// Exclude CachedPacks.
 			}
-			long bytesUsed = OBJECT_TO_PACK_SIZE * objCnt;
+			long bytesUsed = ObjectToPackSize * objCnt;
 			PackWriter.PackingPhase curr = phase;
-			if (curr == PackWriter.PackingPhase.COMPRESSING) {
+			if (curr == PackWriter.PackingPhase.Compressing) {
 				bytesUsed += totalDeltaSearchBytes;
 			}
 			return new PackWriter.State(this.outer_, curr, bytesUsed);
@@ -2262,24 +2262,24 @@ public class PackWriter : AutoCloseable {
 	/// <summary>Possible states that a PackWriter can be in.</summary>
 	public class PackingPhase : Sharpen.Enum {
 		/// <summary>Counting objects phase.</summary>
-		public static readonly PackingPhase COUNTING = (PackingPhase)new PackingPhase().Init("COUNTING", 0);
+		[Sharpen.JavaName("COUNTING")] public static readonly PackingPhase Counting = (PackingPhase)new PackingPhase().Init("COUNTING", 0);
 
 		/// <summary>Getting sizes phase.</summary>
-		public static readonly PackingPhase GETTING_SIZES = (PackingPhase)new PackingPhase().Init("GETTING_SIZES", 1);
+		[Sharpen.JavaName("GETTING_SIZES")] public static readonly PackingPhase GettingSizes = (PackingPhase)new PackingPhase().Init("GETTING_SIZES", 1);
 
 		/// <summary>Finding sources phase.</summary>
-		public static readonly PackingPhase FINDING_SOURCES = (PackingPhase)new PackingPhase().Init("FINDING_SOURCES", 2);
+		[Sharpen.JavaName("FINDING_SOURCES")] public static readonly PackingPhase FindingSources = (PackingPhase)new PackingPhase().Init("FINDING_SOURCES", 2);
 
 		/// <summary>Compressing objects phase.</summary>
-		public static readonly PackingPhase COMPRESSING = (PackingPhase)new PackingPhase().Init("COMPRESSING", 3);
+		[Sharpen.JavaName("COMPRESSING")] public static readonly PackingPhase Compressing = (PackingPhase)new PackingPhase().Init("COMPRESSING", 3);
 
 		/// <summary>Writing objects phase.</summary>
-		public static readonly PackingPhase WRITING = (PackingPhase)new PackingPhase().Init("WRITING", 4);
+		[Sharpen.JavaName("WRITING")] public static readonly PackingPhase Writing = (PackingPhase)new PackingPhase().Init("WRITING", 4);
 
 		/// <summary>Building bitmaps phase.</summary>
-		public static readonly PackingPhase BUILDING_BITMAPS = (PackingPhase)new PackingPhase().Init("BUILDING_BITMAPS", 5);
+		[Sharpen.JavaName("BUILDING_BITMAPS")] public static readonly PackingPhase BuildingBitmaps = (PackingPhase)new PackingPhase().Init("BUILDING_BITMAPS", 5);
 
-		private static readonly PackingPhase[] values_ = { COUNTING, GETTING_SIZES, FINDING_SOURCES, COMPRESSING, WRITING, BUILDING_BITMAPS };
+		private static readonly PackingPhase[] values_ = { Counting, GettingSizes, FindingSources, Compressing, Writing, BuildingBitmaps };
 
 		public static PackingPhase[] Values() {
 			return (PackingPhase[])values_.Clone();
@@ -2350,10 +2350,10 @@ public class PackWriter : AutoCloseable {
 
 	private void Init_() {
 		{
-			objectsLists[Constants.OBJ_COMMIT] = new global::NGit.Util.BlockList<ObjectToPack>();
-			objectsLists[Constants.OBJ_TREE] = new global::NGit.Util.BlockList<ObjectToPack>();
-			objectsLists[Constants.OBJ_BLOB] = new global::NGit.Util.BlockList<ObjectToPack>();
-			objectsLists[Constants.OBJ_TAG] = new global::NGit.Util.BlockList<ObjectToPack>();
+			objectsLists[Constants.ObjCommit] = new global::NGit.Util.BlockList<ObjectToPack>();
+			objectsLists[Constants.ObjTree] = new global::NGit.Util.BlockList<ObjectToPack>();
+			objectsLists[Constants.ObjBlob] = new global::NGit.Util.BlockList<ObjectToPack>();
+			objectsLists[Constants.ObjTag] = new global::NGit.Util.BlockList<ObjectToPack>();
 		}
 	}
 }

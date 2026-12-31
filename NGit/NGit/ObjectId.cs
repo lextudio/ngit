@@ -17,14 +17,14 @@ using RawParseUtils = NGit.Util.RawParseUtils;
 
 /// <summary>A SHA-1 abstraction.</summary>
 public class ObjectId : AnyObjectId {
-	private static readonly ObjectId ZEROID;
+	[Sharpen.JavaName("ZEROID")] private static readonly ObjectId Zeroid;
 
-	private static readonly string ZEROID_STR;
+	[Sharpen.JavaName("ZEROID_STR")] private static readonly string ZeroidStr;
 
 	/// <summary>Get the special all-null ObjectId.</summary>
 	/// <returns>the all-null ObjectId, often used to stand-in for no object.</returns>
 	public static ObjectId ZeroId() {
-		return ZEROID;
+		return Zeroid;
 	}
 
 	/// <summary>Test a string of characters to verify it is a hex format.</summary>
@@ -35,11 +35,11 @@ public class ObjectId : AnyObjectId {
 		if (id == null) {
 			return false;
 		}
-		if (id.Length != Constants.OBJECT_ID_STRING_LENGTH) {
+		if (id.Length != Constants.ObjectIdStringLength) {
 			return false;
 		}
 		try {
-			for (int i = 0; i < Constants.OBJECT_ID_STRING_LENGTH; i++) {
+			for (int i = 0; i < Constants.ObjectIdStringLength; i++) {
 				char c = id[i];
 				if (c > 0x7f) {
 					return false;
@@ -57,7 +57,7 @@ public class ObjectId : AnyObjectId {
 	/// <param name="i">the id to convert. May be null.</param>
 	/// <returns>the hex string conversion of this id's content.</returns>
 	public static string ToString(ObjectId i) {
-		return i != null ? i.Name() : ZEROID_STR;
+		return i != null ? i.Name() : ZeroidStr;
 	}
 
 	/// <summary>Compare two object identifier byte sequences for equality.</summary>
@@ -148,7 +148,7 @@ public class ObjectId : AnyObjectId {
 	/// <param name="str">the string to read from. Must be 40 characters long.</param>
 	/// <returns>the converted object id.</returns>
 	public static ObjectId FromString(string str) {
-		if (str.Length != Constants.OBJECT_ID_STRING_LENGTH) {
+		if (str.Length != Constants.ObjectIdStringLength) {
 			throw new InvalidObjectIdException(str);
 		}
 		return FromHexString(Constants.EncodeASCII(str), 0);
@@ -164,7 +164,7 @@ public class ObjectId : AnyObjectId {
 			return new ObjectId(a, b, c, d, e);
 		}
 		catch (System.IndexOutOfRangeException e) {
-			InvalidObjectIdException e1 = new InvalidObjectIdException(bs, p, Constants.OBJECT_ID_STRING_LENGTH);
+			InvalidObjectIdException e1 = new InvalidObjectIdException(bs, p, Constants.ObjectIdStringLength);
 			e1.InitCause(e);
 			throw e1;
 		}
@@ -221,8 +221,8 @@ public class ObjectId : AnyObjectId {
 
 	static ObjectId() {
 		{
-			ZEROID = new ObjectId(0, 0, 0, 0, 0);
-			ZEROID_STR = ZEROID.Name();
+			Zeroid = new ObjectId(0, 0, 0, 0, 0);
+			ZeroidStr = Zeroid.Name();
 		}
 	}
 }

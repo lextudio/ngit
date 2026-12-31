@@ -30,33 +30,33 @@ public class GitDateFormatter {
 	/// <summary>Git and JGit formats</summary>
 	public class Format : Sharpen.Enum {
 		/// <summary>Git format: Time and original time zone</summary>
-		public static readonly Format DEFAULT = (Format)new Format().Init("DEFAULT", 0);
+		[Sharpen.JavaName("DEFAULT")] public static readonly Format Default = (Format)new Format().Init("DEFAULT", 0);
 
 		/// <summary>Git format: Relative time stamp</summary>
-		public static readonly Format RELATIVE = (Format)new Format().Init("RELATIVE", 1);
+		[Sharpen.JavaName("RELATIVE")] public static readonly Format Relative = (Format)new Format().Init("RELATIVE", 1);
 
 		/// <summary>Git format: Date and time in local time zone</summary>
-		public static readonly Format LOCAL = (Format)new Format().Init("LOCAL", 2);
+		[Sharpen.JavaName("LOCAL")] public static readonly Format Local = (Format)new Format().Init("LOCAL", 2);
 
 		/// <summary>Git format: ISO 8601 plus time zone</summary>
-		public static readonly Format ISO = (Format)new Format().Init("ISO", 3);
+		[Sharpen.JavaName("ISO")] public static readonly Format Iso = (Format)new Format().Init("ISO", 3);
 
 		/// <summary>Git formt: RFC 2822 plus time zone</summary>
-		public static readonly Format RFC = (Format)new Format().Init("RFC", 4);
+		[Sharpen.JavaName("RFC")] public static readonly Format Rfc = (Format)new Format().Init("RFC", 4);
 
 		/// <summary>Git format: YYYY-MM-DD</summary>
-		public static readonly Format SHORT = (Format)new Format().Init("SHORT", 5);
+		[Sharpen.JavaName("SHORT")] public static readonly Format Short = (Format)new Format().Init("SHORT", 5);
 
 		/// <summary>Git format: Seconds size 1970 in UTC plus time zone</summary>
-		public static readonly Format RAW = (Format)new Format().Init("RAW", 6);
+		[Sharpen.JavaName("RAW")] public static readonly Format Raw = (Format)new Format().Init("RAW", 6);
 
 		/// <summary>Locale dependent formatting with original time zone</summary>
-		public static readonly Format LOCALE = (Format)new Format().Init("LOCALE", 7);
+		[Sharpen.JavaName("LOCALE")] public static readonly Format Locale = (Format)new Format().Init("LOCALE", 7);
 
 		/// <summary>Locale dependent formatting in local time zone</summary>
-		public static readonly Format LOCALELOCAL = (Format)new Format().Init("LOCALELOCAL", 8);
+		[Sharpen.JavaName("LOCALELOCAL")] public static readonly Format Localelocal = (Format)new Format().Init("LOCALELOCAL", 8);
 
-		private static readonly Format[] values_ = { DEFAULT, RELATIVE, LOCAL, ISO, RFC, SHORT, RAW, LOCALE, LOCALELOCAL };
+		private static readonly Format[] values_ = { Default, Relative, Local, Iso, Rfc, Short, Raw, Locale, Localelocal };
 
 		public static Format[] Values() {
 			return (Format[])values_.Clone();

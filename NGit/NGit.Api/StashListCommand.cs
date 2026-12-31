@@ -29,15 +29,15 @@ public class StashListCommand : GitCommand<Collection<RevCommit>> {
 	public override Collection<RevCommit> Call() {
 		CheckCallable();
 		try {
-			if (repo.ExactRef(Constants.R_STASH) == null) {
+			if (repo.ExactRef(Constants.RStash) == null) {
 				return Collections.EmptyList<RevCommit>();
 			}
 		}
 		catch (System.IO.IOException e) {
-			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().cannotRead, Constants.R_STASH), e);
+			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().cannotRead, Constants.RStash), e);
 		}
 		ReflogCommand refLog = new ReflogCommand(repo);
-		refLog.SetRef(Constants.R_STASH);
+		refLog.SetRef(Constants.RStash);
 		Collection<ReflogEntry> stashEntries = refLog.Call();
 		if (stashEntries.IsEmpty()) {
 			return Collections.EmptyList<RevCommit>();

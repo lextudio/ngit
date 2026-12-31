@@ -122,7 +122,7 @@ public sealed class Paths {
 	/// one of the other return values.</para>
 	/// </remarks>
 	public static int CompareSameName(byte[] aPath, int aPos, int aEnd, byte[] bPath, int bPos, int bEnd, int bMode) {
-		return CoreCompare(aPath, aPos, aEnd, FileMode.TYPE_TREE, bPath, bPos, bEnd, bMode);
+		return CoreCompare(aPath, aPos, aEnd, FileMode.TypeTree, bPath, bPos, bEnd, bMode);
 	}
 
 	private static int CoreCompare(byte[] aPath, int aPos, int aEnd, int aMode, byte[] bPath, int bPos, int bEnd, int bMode) {
@@ -142,7 +142,7 @@ public sealed class Paths {
 	}
 
 	private static int LastPathChar(int mode) {
-		if ((mode & FileMode.TYPE_MASK) == FileMode.TYPE_TREE) {
+		if ((mode & FileMode.TypeMask) == FileMode.TypeTree) {
 			return '/';
 		}
 		return 0;

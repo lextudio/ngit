@@ -13,9 +13,9 @@ using Sharpen;
 using WindowCacheConfig = NGit.Storage.File.WindowCacheConfig;
 
 internal class DeltaBaseCache {
-	private const int CACHE_SZ = 1024;
+	[Sharpen.JavaName("CACHE_SZ")] private const int CacheSz = 1024;
 
-	internal static readonly SoftReference<DeltaBaseCache.Entry> DEAD;
+	[Sharpen.JavaName("DEAD")] internal static readonly SoftReference<DeltaBaseCache.Entry> Dead;
 
 	private static int Hash(long position) {
 		return (((int)position) << 22) >>> 22;
@@ -39,7 +39,7 @@ internal class DeltaBaseCache {
 
 	internal DeltaBaseCache() {
 		maxByteCount = defaultMaxByteCount;
-		cache = new DeltaBaseCache.Slot[CACHE_SZ];
+		cache = new DeltaBaseCache.Slot[CacheSz];
 	}
 
 	internal virtual DeltaBaseCache.Entry Get(Pack pack, long position) {
@@ -123,7 +123,7 @@ internal class DeltaBaseCache {
 	private void ClearEntry(DeltaBaseCache.Slot e) {
 		openByteCount -= e.sz;
 		e.provider = null;
-		e.data = DEAD;
+		e.data = Dead;
 		e.sz = 0;
 	}
 
@@ -149,12 +149,12 @@ internal class DeltaBaseCache {
 
 		internal int sz;
 
-		internal SoftReference<DeltaBaseCache.Entry> data = DEAD;
+		internal SoftReference<DeltaBaseCache.Entry> data = Dead;
 	}
 
 	static DeltaBaseCache() {
 		{
-			DEAD = new SoftReference<DeltaBaseCache.Entry>(null);
+			Dead = new SoftReference<DeltaBaseCache.Entry>(null);
 			Reconfigure(new WindowCacheConfig());
 		}
 	}

@@ -57,11 +57,11 @@ public class SubmoduleValidator {
 			// regarding the name as a file path.
 			// Since Path class is platform dependent, we manually check '/' and
 			// '\\' patterns here.
-			throw new SubmoduleValidator.SubmoduleValidationException(MessageFormat.Format(JGitText.Get().invalidNameContainsDotDot, name), ObjectChecker.ErrorType.GITMODULES_NAME);
+			throw new SubmoduleValidator.SubmoduleValidationException(MessageFormat.Format(JGitText.Get().invalidNameContainsDotDot, name), ObjectChecker.ErrorType.GitmodulesName);
 		}
 		if (name.StartsWithOrdinal("-")) {
 			//$NON-NLS-1$
-			throw new SubmoduleValidator.SubmoduleValidationException(MessageFormat.Format(JGitText.Get().submoduleNameInvalid, name), ObjectChecker.ErrorType.GITMODULES_NAME);
+			throw new SubmoduleValidator.SubmoduleValidationException(MessageFormat.Format(JGitText.Get().submoduleNameInvalid, name), ObjectChecker.ErrorType.GitmodulesName);
 		}
 	}
 
@@ -71,7 +71,7 @@ public class SubmoduleValidator {
 	public static void AssertValidSubmoduleUri(string uri) {
 		if (uri.StartsWithOrdinal("-")) {
 			//$NON-NLS-1$
-			throw new SubmoduleValidator.SubmoduleValidationException(MessageFormat.Format(JGitText.Get().submoduleUrlInvalid, uri), ObjectChecker.ErrorType.GITMODULES_URL);
+			throw new SubmoduleValidator.SubmoduleValidationException(MessageFormat.Format(JGitText.Get().submoduleUrlInvalid, uri), ObjectChecker.ErrorType.GitmodulesUrl);
 		}
 	}
 
@@ -81,7 +81,7 @@ public class SubmoduleValidator {
 	public static void AssertValidSubmodulePath(string path) {
 		if (path.StartsWithOrdinal("-")) {
 			//$NON-NLS-1$
-			throw new SubmoduleValidator.SubmoduleValidationException(MessageFormat.Format(JGitText.Get().submodulePathInvalid, path), ObjectChecker.ErrorType.GITMODULES_PATH);
+			throw new SubmoduleValidator.SubmoduleValidationException(MessageFormat.Format(JGitText.Get().submodulePathInvalid, path), ObjectChecker.ErrorType.GitmodulesPath);
 		}
 	}
 
@@ -105,7 +105,7 @@ public class SubmoduleValidator {
 			(new ObjectChecker()).SetSafeForMacOS(true).SetSafeForWindows(true).CheckPath(path);
 		}
 		catch (CorruptObjectException e) {
-			SubmoduleValidator.SubmoduleValidationException sve = new SubmoduleValidator.SubmoduleValidationException(MessageFormat.Format(JGitText.Get().submodulePathInvalid, path), ObjectChecker.ErrorType.GITMODULES_PATH);
+			SubmoduleValidator.SubmoduleValidationException sve = new SubmoduleValidator.SubmoduleValidationException(MessageFormat.Format(JGitText.Get().submodulePathInvalid, path), ObjectChecker.ErrorType.GitmodulesPath);
 			sve.InitCause(e);
 			throw sve;
 		}
@@ -117,7 +117,7 @@ public class SubmoduleValidator {
 			}
 			current = current.Resolve(segment);
 			if (Files.IsSymbolicLink(current)) {
-				throw new SubmoduleValidator.SubmoduleValidationException(MessageFormat.Format(JGitText.Get().submodulePathInvalid, path), ObjectChecker.ErrorType.GITMODULES_PATH);
+				throw new SubmoduleValidator.SubmoduleValidationException(MessageFormat.Format(JGitText.Get().submodulePathInvalid, path), ObjectChecker.ErrorType.GitmodulesPath);
 			}
 		}
 	}
@@ -132,20 +132,20 @@ public class SubmoduleValidator {
 		Config c = new Config();
 		try {
 			c.FromText(gitModulesContents);
-			foreach (string subsection in c.GetSubsections(ConfigConstants.CONFIG_SUBMODULE_SECTION)) {
+			foreach (string subsection in c.GetSubsections(ConfigConstants.ConfigSubmoduleSection)) {
 				AssertValidSubmoduleName(subsection);
-				string url = c.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, subsection, ConfigConstants.CONFIG_KEY_URL);
+				string url = c.GetString(ConfigConstants.ConfigSubmoduleSection, subsection, ConfigConstants.ConfigKeyUrl);
 				if (url != null) {
 					AssertValidSubmoduleUri(url);
 				}
-				string path = c.GetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, subsection, ConfigConstants.CONFIG_KEY_PATH);
+				string path = c.GetString(ConfigConstants.ConfigSubmoduleSection, subsection, ConfigConstants.ConfigKeyPath);
 				if (path != null) {
 					AssertValidSubmodulePath(path);
 				}
 			}
 		}
 		catch (ConfigInvalidException e) {
-			SubmoduleValidator.SubmoduleValidationException sve = new SubmoduleValidator.SubmoduleValidationException(JGitText.Get().invalidGitModules, ObjectChecker.ErrorType.GITMODULES_PARSE);
+			SubmoduleValidator.SubmoduleValidationException sve = new SubmoduleValidator.SubmoduleValidationException(JGitText.Get().invalidGitModules, ObjectChecker.ErrorType.GitmodulesParse);
 			sve.InitCause(e);
 			throw sve;
 		}

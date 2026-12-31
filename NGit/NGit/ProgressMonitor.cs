@@ -15,7 +15,7 @@ using Sharpen;
 /// <summary>A progress reporting interface.</summary>
 public interface ProgressMonitor {
 	/// <summary>Constant indicating the total work units cannot be predicted.</summary>
-	public const int UNKNOWN = 0;
+	[Sharpen.JavaName("UNKNOWN")] public const int Unknown = 0;
 
 	/// <summary>Advise the monitor of the total number of subtasks.</summary>
 	/// <param name="totalTasks">
@@ -33,7 +33,7 @@ public interface ProgressMonitor {
 	/// </param>
 	/// <param name="totalWork">
 	/// total number of work units the application will perform;
-	///            <see cref="ProgressMonitor.UNKNOWN"/> if it cannot be predicted in advance.
+	///            <see cref="ProgressMonitor.Unknown"/> if it cannot be predicted in advance.
 	/// </param>
 	void BeginTask(string title, int totalWork);
 

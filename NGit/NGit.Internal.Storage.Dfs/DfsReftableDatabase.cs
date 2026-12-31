@@ -34,7 +34,7 @@ using RevWalk = NGit.Revwalk.RevWalk;
 /// Implementors may wish to use
 /// <see cref="DfsPackDescription.MaxUpdateIndex"/>
 /// as the primary key identifier for a
-/// <see cref="PackExt.REFTABLE"/> only pack
+/// <see cref="PackExt.Reftable"/> only pack
 /// description, ensuring that when there are competing transactions one wins,
 /// and one will fail.</para>
 /// </remarks>
@@ -178,7 +178,7 @@ public class DfsReftableDatabase : DfsRefDatabase {
 		using (RevWalk rw = new RevWalk(Repository))
 		{
 			rw.RetainBody = false;
-			NewBatchUpdate().SetAllowNonFastForwards(true).AddCommand(cmd).Execute(rw, NullProgressMonitor.INSTANCE);
+			NewBatchUpdate().SetAllowNonFastForwards(true).AddCommand(cmd).Execute(rw, NullProgressMonitor.Instance);
 		}
 		switch (cmd.GetResult().Ordinal()) {
 		case 8 /* OK */:

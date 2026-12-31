@@ -14,9 +14,9 @@ using JGitText = NGit.Internal.JGitText;
 
 /// <summary>Manages the available signers.</summary>
 public sealed class Signers {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(Signers));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(Signers));
 
-	private static readonly Map<GpgConfig.GpgFormat, SignerFactory> SIGNER_FACTORIES = LoadSigners();
+	[Sharpen.JavaName("SIGNER_FACTORIES")] private static readonly Map<GpgConfig.GpgFormat, SignerFactory> SignerFactories = LoadSigners();
 
 	private static readonly Map<GpgConfig.GpgFormat, Signer> SIGNERS = new ConcurrentHashMap<GpgConfig.GpgFormat, Signer>();
 
@@ -27,7 +27,7 @@ public sealed class Signers {
 				GpgConfig.GpgFormat format = factory.Type;
 				SignerFactory existing = result.Get(format);
 				if (existing != null) {
-					LOG.Warn("{}", MessageFormat.Format(JGitText.Get().signatureServiceConflict, "SignerFactory", format, ((object)existing).GetType().GetCanonicalName(), ((object)factory).GetType().GetCanonicalName()));
+					Log.Warn("{}", MessageFormat.Format(JGitText.Get().signatureServiceConflict, "SignerFactory", format, ((object)existing).GetType().GetCanonicalName(), ((object)factory).GetType().GetCanonicalName()));
 				}
 				else {
 					result.Put(format, factory);
@@ -35,7 +35,7 @@ public sealed class Signers {
 			}
 		}
 		catch (ServiceConfigurationError e) {
-			LOG.Error(e.Message, e);
+			Log.Error(e.Message, e);
 		}
 		return result;
 	}
@@ -52,7 +52,7 @@ public sealed class Signers {
 	/// <returns>a <see cref="Signer"/>, or <c>null</c> if none is available</returns>
 	public static Signer Get(GpgConfig.GpgFormat format) {
 		return SIGNERS.ComputeIfAbsent(format, new FunctionLambda<GpgConfig.GpgFormat, Signer>((f) => {
-			SignerFactory factory = SIGNER_FACTORIES.Get(format);
+			SignerFactory factory = SignerFactories.Get(format);
 			if (factory == null) {
 				return null;
 			}

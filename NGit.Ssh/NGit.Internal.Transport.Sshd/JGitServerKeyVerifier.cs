@@ -25,7 +25,7 @@ using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 /// <see cref="ServerKeyDatabase"/>.
 /// </summary>
 public class JGitServerKeyVerifier : ServerKeyVerifier, ServerKeyLookup {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(JGitServerKeyVerifier));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(JGitServerKeyVerifier));
 
 	private readonly ServerKeyDatabase database;
 
@@ -40,7 +40,7 @@ public class JGitServerKeyVerifier : ServerKeyVerifier, ServerKeyLookup {
 
 	public virtual List<PublicKey> Lookup(ClientSession session, SocketAddress remoteAddress) {
 		if (!(session is JGitClientSession)) {
-			LOG.Warn("Internal error: wrong session kind: " + session.GetType().GetName());
+			Log.Warn("Internal error: wrong session kind: " + session.GetType().GetName());
 			return Collections.EmptyList<PublicKey>();
 		}
 		if (!(remoteAddress is InetSocketAddress)) {
@@ -54,7 +54,7 @@ public class JGitServerKeyVerifier : ServerKeyVerifier, ServerKeyLookup {
 
 	public virtual bool VerifyServerKey(ClientSession session, SocketAddress remoteAddress, PublicKey serverKey) {
 		if (!(session is JGitClientSession)) {
-			LOG.Warn("Internal error: wrong session kind: " + session.GetType().GetName());
+			Log.Warn("Internal error: wrong session kind: " + session.GetType().GetName());
 			return false;
 		}
 		if (!(remoteAddress is InetSocketAddress)) {
@@ -83,33 +83,33 @@ public class JGitServerKeyVerifier : ServerKeyVerifier, ServerKeyLookup {
 			return Collections.EmptyList<string>();
 		}
 
-		public virtual List<string> UserKnownHostsFiles => Get(SshConstants.USER_KNOWN_HOSTS_FILE);
+		public virtual List<string> UserKnownHostsFiles => Get(SshConstants.UserKnownHostsFile);
 
-		public virtual List<string> GlobalKnownHostsFiles => Get(SshConstants.GLOBAL_KNOWN_HOSTS_FILE);
+		public virtual List<string> GlobalKnownHostsFiles => Get(SshConstants.GlobalKnownHostsFile);
 
 		public virtual ServerKeyDatabase.Configuration.StrictHostKeyChecking GetStrictHostKeyChecking() {
 			HostConfigEntry entry = session.HostConfigEntry;
-			string value = entry.GetProperty(SshConstants.STRICT_HOST_KEY_CHECKING, "ask");
+			string value = entry.GetProperty(SshConstants.StrictHostKeyChecking, "ask");
 			//$NON-NLS-1$
 			switch (value.ToLowerCase(Locale.ROOT)) {
-			case SshConstants.YES:
-			case SshConstants.ON:
-				return ServerKeyDatabase.Configuration.StrictHostKeyChecking.REQUIRE_MATCH;
-			case SshConstants.NO:
-			case SshConstants.OFF:
-				return ServerKeyDatabase.Configuration.StrictHostKeyChecking.ACCEPT_ANY;
+			case SshConstants.Yes:
+			case SshConstants.On:
+				return ServerKeyDatabase.Configuration.StrictHostKeyChecking.RequireMatch;
+			case SshConstants.No:
+			case SshConstants.Off:
+				return ServerKeyDatabase.Configuration.StrictHostKeyChecking.AcceptAny;
 			case "accept-new":
 				//$NON-NLS-1$
-				return ServerKeyDatabase.Configuration.StrictHostKeyChecking.ACCEPT_NEW;
+				return ServerKeyDatabase.Configuration.StrictHostKeyChecking.AcceptNew;
 			default:
-				return ServerKeyDatabase.Configuration.StrictHostKeyChecking.ASK;
+				return ServerKeyDatabase.Configuration.StrictHostKeyChecking.Ask;
 			}
 		}
 
 		public virtual bool HashKnownHosts {
 			get {
 				HostConfigEntry entry = session.HostConfigEntry;
-				return OpenSshConfigFile.Flag(entry.GetProperty(SshConstants.HASH_KNOWN_HOSTS));
+				return OpenSshConfigFile.Flag(entry.GetProperty(SshConstants.HashKnownHosts));
 			}
 		}
 

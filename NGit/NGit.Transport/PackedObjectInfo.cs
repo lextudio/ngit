@@ -25,7 +25,7 @@ public class PackedObjectInfo : global::NGit.ObjectIdOwnerMap.Entry {
 
 	private int crc;
 
-	private int type = Constants.OBJ_BAD;
+	private int type = Constants.ObjBad;
 
 	private long sizeBeforeInflating;
 

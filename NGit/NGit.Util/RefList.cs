@@ -370,7 +370,7 @@ public static class RefList {
 
 		/// <summary>Sort the list's backing array in-place.</summary>
 		public virtual void Sort() {
-			Arrays.Sort<Ref>(list, 0, size, RefComparator.INSTANCE);
+			Arrays.Sort<Ref>(list, 0, size, RefComparator.Instance);
 		}
 
 		/// <summary>Dedupe the refs in place. Must be called after <see cref="RefList.Builder{T}.Sort"/>.</summary>
@@ -381,7 +381,7 @@ public static class RefList {
 			}
 			int lastElement = 0;
 			for (int i = 1; i < size; i++) {
-				if (RefComparator.INSTANCE.Compare(list[lastElement], list[i]) == 0) {
+				if (RefComparator.Instance.Compare(list[lastElement], list[i]) == 0) {
 					list[lastElement] = mergeFunction.Apply((T)(object)list[lastElement], (T)(object)list[i]);
 				}
 				else {

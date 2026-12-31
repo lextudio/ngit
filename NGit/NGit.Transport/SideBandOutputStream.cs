@@ -19,21 +19,21 @@ using JGitText = NGit.Internal.JGitText;
 /// </remarks>
 public class SideBandOutputStream : OutputStream {
 	/// <summary>Channel used for pack data.</summary>
-	public const int CH_DATA = SideBandInputStream.CH_DATA;
+	[Sharpen.JavaName("CH_DATA")] public const int ChData = SideBandInputStream.ChData;
 
 	/// <summary>Channel used for progress messages.</summary>
-	public const int CH_PROGRESS = SideBandInputStream.CH_PROGRESS;
+	[Sharpen.JavaName("CH_PROGRESS")] public const int ChProgress = SideBandInputStream.ChProgress;
 
 	/// <summary>Channel used for error messages.</summary>
-	public const int CH_ERROR = SideBandInputStream.CH_ERROR;
+	[Sharpen.JavaName("CH_ERROR")] public const int ChError = SideBandInputStream.ChError;
 
 	/// <summary>Default buffer size for a small amount of data.</summary>
-	public const int SMALL_BUF = 1000;
+	[Sharpen.JavaName("SMALL_BUF")] public const int SmallBuf = 1000;
 
 	/// <summary>Maximum buffer size for a single packet of sideband data.</summary>
-	public const int MAX_BUF = 65520;
+	[Sharpen.JavaName("MAX_BUF")] public const int MaxBuf = 65520;
 
-	internal const int HDR_SIZE = 5;
+	[Sharpen.JavaName("HDR_SIZE")] internal const int HdrSize = 5;
 
 	private readonly OutputStream @out;
 
@@ -65,20 +65,20 @@ public class SideBandOutputStream : OutputStream {
 		if (chan <= 0 || chan > 255) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().channelMustBeInRange1_255, Integer.ValueOf(chan)));
 		}
-		if (sz <= HDR_SIZE) {
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().packetSizeMustBeAtLeast, Integer.ValueOf(sz), Integer.ValueOf(HDR_SIZE)));
+		if (sz <= HdrSize) {
+			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().packetSizeMustBeAtLeast, Integer.ValueOf(sz), Integer.ValueOf(HdrSize)));
 		}
-		else if (MAX_BUF < sz) {
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().packetSizeMustBeAtMost, Integer.ValueOf(sz), Integer.ValueOf(MAX_BUF)));
+		else if (MaxBuf < sz) {
+			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().packetSizeMustBeAtMost, Integer.ValueOf(sz), Integer.ValueOf(MaxBuf)));
 		}
 		@out = os;
 		buffer = new byte[sz];
 		buffer[4] = (byte)chan;
-		cnt = HDR_SIZE;
+		cnt = HdrSize;
 	}
 
 	internal virtual void FlushBuffer() {
-		if (HDR_SIZE < cnt) {
+		if (HdrSize < cnt) {
 			WriteBuffer();
 		}
 	}
@@ -91,11 +91,11 @@ public class SideBandOutputStream : OutputStream {
 	public override void Write(byte[] b, int off, int len) {
 		while (0 < len) {
 			int capacity = buffer.Length - cnt;
-			if (cnt == HDR_SIZE && capacity < len) {
+			if (cnt == HdrSize && capacity < len) {
 				// Our block to write is bigger than the packet size,
 				// stream it out as-is to avoid unnecessary copies.
 				PacketLineOut.FormatLength(buffer, buffer.Length);
-				@out.Write(buffer, 0, HDR_SIZE);
+				@out.Write(buffer, 0, HdrSize);
 				@out.Write(b, off, capacity);
 				off += capacity;
 				len -= capacity;
@@ -123,6 +123,6 @@ public class SideBandOutputStream : OutputStream {
 	private void WriteBuffer() {
 		PacketLineOut.FormatLength(buffer, cnt);
 		@out.Write(buffer, 0, cnt);
-		cnt = HDR_SIZE;
+		cnt = HdrSize;
 	}
 }

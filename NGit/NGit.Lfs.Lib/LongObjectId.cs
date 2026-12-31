@@ -21,14 +21,14 @@ using RawParseUtils = NGit.Util.RawParseUtils;
 /// Ported to SHA-256 from <see cref="ObjectId"/>
 /// </summary>
 public class LongObjectId : AnyLongObjectId {
-	private static readonly LongObjectId ZEROID;
+	[Sharpen.JavaName("ZEROID")] private static readonly LongObjectId Zeroid;
 
-	private static readonly string ZEROID_STR;
+	[Sharpen.JavaName("ZEROID_STR")] private static readonly string ZeroidStr;
 
 	/// <summary>Get the special all-zero LongObjectId.</summary>
 	/// <returns>the all-zero LongObjectId, often used to stand-in for no object.</returns>
 	public static LongObjectId ZeroId() {
-		return ZEROID;
+		return Zeroid;
 	}
 
 	/// <summary>
@@ -39,11 +39,11 @@ public class LongObjectId : AnyLongObjectId {
 	/// <returns>true if the string can converted into an LongObjectId.</returns>
 	/// <remarks>If true the string can be parsed with <see cref="LongObjectId.FromString"/>.</remarks>
 	public static bool IsId(string id) {
-		if (id.Length != Constants.LONG_OBJECT_ID_STRING_LENGTH) {
+		if (id.Length != Constants.LongObjectIdStringLength) {
 			return false;
 		}
 		try {
-			for (int i = 0; i < Constants.LONG_OBJECT_ID_STRING_LENGTH; i++) {
+			for (int i = 0; i < Constants.LongObjectIdStringLength; i++) {
 				RawParseUtils.ParseHexInt4((byte)id[i]);
 			}
 			return true;
@@ -57,7 +57,7 @@ public class LongObjectId : AnyLongObjectId {
 	/// <param name="i">the id to convert. May be null.</param>
 	/// <returns>the hex string conversion of this id's content.</returns>
 	public static string ToString(LongObjectId i) {
-		return i != null ? i.Name() : ZEROID_STR;
+		return i != null ? i.Name() : ZeroidStr;
 	}
 
 	/// <summary>Compare two object identifier byte sequences for equality.</summary>
@@ -137,7 +137,7 @@ public class LongObjectId : AnyLongObjectId {
 	/// <param name="str">the string to read from. Must be 64 characters long.</param>
 	/// <returns>the converted object id.</returns>
 	public static LongObjectId FromString(string str) {
-		if (str.Length != Constants.LONG_OBJECT_ID_STRING_LENGTH) {
+		if (str.Length != Constants.LongObjectIdStringLength) {
 			throw new InvalidLongObjectIdException(str);
 		}
 		return FromHexString(global::NGit.Constants.EncodeASCII(str), 0);
@@ -152,7 +152,7 @@ public class LongObjectId : AnyLongObjectId {
 			return new LongObjectId(a, b, c, d);
 		}
 		catch (System.IndexOutOfRangeException e) {
-			InvalidLongObjectIdException e1 = new InvalidLongObjectIdException(bs, p, Constants.LONG_OBJECT_ID_STRING_LENGTH);
+			InvalidLongObjectIdException e1 = new InvalidLongObjectIdException(bs, p, Constants.LongObjectIdStringLength);
 			e1.InitCause(e);
 			throw e1;
 		}
@@ -199,8 +199,8 @@ public class LongObjectId : AnyLongObjectId {
 
 	static LongObjectId() {
 		{
-			ZEROID = new LongObjectId(0L, 0L, 0L, 0L);
-			ZEROID_STR = ZEROID.Name();
+			Zeroid = new LongObjectId(0L, 0L, 0L, 0L);
+			ZeroidStr = Zeroid.Name();
 		}
 	}
 }

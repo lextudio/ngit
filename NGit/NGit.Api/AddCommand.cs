@@ -169,7 +169,7 @@ public class AddCommand : GitCommand<DirCache> {
 			using (ObjectInserter inserter = repo.NewObjectInserter())
 			using (NameConflictTreeWalk tw = new NameConflictTreeWalk(repo))
 			{
-				tw.SetOperationType(TreeWalk.OperationType.CHECKIN_OP);
+				tw.SetOperationType(TreeWalk.OperationType.CheckinOp);
 				dc = repo.LockDirCache();
 				DirCacheBuilder builder = dc.Builder();
 				tw.AddTree(new DirCacheBuildIterator(builder));
@@ -219,7 +219,7 @@ public class AddCommand : GitCommand<DirCache> {
 					}
 					if (f == null) {
 						// working tree file does not exist
-						if (entry != null && (!stageDeletions || FileMode.GITLINK == entry.FileMode)) {
+						if (entry != null && (!stageDeletions || FileMode.Gitlink == entry.FileMode)) {
 							builder.Add(entry);
 						}
 						continue;
@@ -231,7 +231,7 @@ public class AddCommand : GitCommand<DirCache> {
 						builder.Add(entry);
 						continue;
 					}
-					if ((f.EntryRawMode == FileMode.TYPE_TREE && f.GetIndexFileMode(c) != FileMode.GITLINK) || (f.EntryRawMode == FileMode.TYPE_GITLINK && f.GetIndexFileMode(c) == FileMode.TREE)) {
+					if ((f.EntryRawMode == FileMode.TypeTree && f.GetIndexFileMode(c) != FileMode.Gitlink) || (f.EntryRawMode == FileMode.TypeGitlink && f.GetIndexFileMode(c) == FileMode.Tree)) {
 						// Index entry exists and is symlink, gitlink or file,
 						// otherwise the tree would have been entered above.
 						// Replace the index entry by diving into tree of files.
@@ -244,7 +244,7 @@ public class AddCommand : GitCommand<DirCache> {
 					}
 					FileMode mode = f.GetIndexFileMode(c);
 					entry.FileMode = mode;
-					if (FileMode.GITLINK != mode) {
+					if (FileMode.Gitlink != mode) {
 						entry.SetLength(f.EntryLength);
 						entry.SetLastModified(f.EntryLastModifiedInstant);
 						long len = f.GetEntryContentLength();
@@ -255,7 +255,7 @@ public class AddCommand : GitCommand<DirCache> {
 						// inserting. TODO: Fix this by using Buffers.
 						using (InputStream @in = f.OpenEntryStream())
 						{
-							ObjectId id = inserter.Insert(Constants.OBJ_BLOB, len, @in);
+							ObjectId id = inserter.Insert(Constants.ObjBlob, len, @in);
 							entry.SetObjectId(id);
 						}
 					}

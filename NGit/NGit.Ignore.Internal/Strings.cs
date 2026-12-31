@@ -20,7 +20,7 @@ using JGitText = NGit.Internal.JGitText;
 /// </summary>
 public class Strings {
 	internal static char GetPathSeparator(char? pathSeparator) {
-		return pathSeparator == null ? FastIgnoreRule.PATH_SEPARATOR : pathSeparator.CharValue();
+		return pathSeparator == null ? FastIgnoreRule.PathSeparator : pathSeparator.CharValue();
 	}
 
 	/// <summary>Strip trailing characters</summary>
@@ -51,7 +51,7 @@ public class Strings {
 		for (int i = pattern.Length - 1; i >= 0; i--) {
 			char charAt = pattern[i];
 			if (!Character.IsWhitespace(charAt)) {
-				return charAt == FastIgnoreRule.PATH_SEPARATOR;
+				return charAt == FastIgnoreRule.PathSeparator;
 			}
 		}
 		return false;
@@ -140,31 +140,31 @@ public class Strings {
 
 	internal static Strings.PatternState CheckWildCards(string pattern) {
 		if (IsComplexWildcard(pattern)) {
-			return Strings.PatternState.COMPLEX;
+			return Strings.PatternState.Complex;
 		}
 		int startIdx = pattern.IndexOfOrdinal('*');
 		if (startIdx < 0) {
-			return Strings.PatternState.NONE;
+			return Strings.PatternState.None;
 		}
 		if (startIdx == pattern.Length - 1) {
-			return Strings.PatternState.TRAILING_ASTERISK_ONLY;
+			return Strings.PatternState.TrailingAsteriskOnly;
 		}
 		if (pattern.LastIndexOfOrdinal('*') == 0) {
-			return Strings.PatternState.LEADING_ASTERISK_ONLY;
+			return Strings.PatternState.LeadingAsteriskOnly;
 		}
-		return Strings.PatternState.COMPLEX;
+		return Strings.PatternState.Complex;
 	}
 
 	internal class PatternState : Sharpen.Enum {
-		public static readonly PatternState LEADING_ASTERISK_ONLY = (PatternState)new PatternState().Init("LEADING_ASTERISK_ONLY", 0);
+		[Sharpen.JavaName("LEADING_ASTERISK_ONLY")] public static readonly PatternState LeadingAsteriskOnly = (PatternState)new PatternState().Init("LEADING_ASTERISK_ONLY", 0);
 
-		public static readonly PatternState TRAILING_ASTERISK_ONLY = (PatternState)new PatternState().Init("TRAILING_ASTERISK_ONLY", 1);
+		[Sharpen.JavaName("TRAILING_ASTERISK_ONLY")] public static readonly PatternState TrailingAsteriskOnly = (PatternState)new PatternState().Init("TRAILING_ASTERISK_ONLY", 1);
 
-		public static readonly PatternState COMPLEX = (PatternState)new PatternState().Init("COMPLEX", 2);
+		[Sharpen.JavaName("COMPLEX")] public static readonly PatternState Complex = (PatternState)new PatternState().Init("COMPLEX", 2);
 
-		public static readonly PatternState NONE = (PatternState)new PatternState().Init("NONE", 3);
+		[Sharpen.JavaName("NONE")] public static readonly PatternState None = (PatternState)new PatternState().Init("NONE", 3);
 
-		private static readonly PatternState[] values_ = { LEADING_ASTERISK_ONLY, TRAILING_ASTERISK_ONLY, COMPLEX, NONE };
+		private static readonly PatternState[] values_ = { LeadingAsteriskOnly, TrailingAsteriskOnly, Complex, None };
 
 		public static PatternState[] Values() {
 			return (PatternState[])values_.Clone();
@@ -175,16 +175,16 @@ public class Strings {
 		}
 	}
 
-	internal static readonly List<string> POSIX_CHAR_CLASSES = Arrays.AsList<string>("alnum", "alpha", "blank", "cntrl", "digit", "graph", "lower", "print", "punct", "space", "upper", "xdigit", "word");
+	[Sharpen.JavaName("POSIX_CHAR_CLASSES")] internal static readonly List<string> PosixCharClasses = Arrays.AsList<string>("alnum", "alpha", "blank", "cntrl", "digit", "graph", "lower", "print", "punct", "space", "upper", "xdigit", "word");
 
-	private const string DL = "\\p{javaDigit}\\p{javaLetter}";
+	[Sharpen.JavaName("DL")] private const string Dl = "\\p{javaDigit}\\p{javaLetter}";
 
 	//$NON-NLS-1$
-	internal static readonly List<string> JAVA_CHAR_CLASSES = Arrays.AsList<string>("\\p{Alnum}", "\\p{javaLetter}", "\\p{Blank}", "\\p{Cntrl}", "\\p{javaDigit}", "[\\p{Graph}" + DL + "]", "\\p{Ll}", "[\\p{Print}" + DL + "]", "\\p{Punct}", "\\p{Space}", "\\p{Lu}", "\\p{XDigit}", "[" + DL + "_]");
+	[Sharpen.JavaName("JAVA_CHAR_CLASSES")] internal static readonly List<string> JavaCharClasses = Arrays.AsList<string>("\\p{Alnum}", "\\p{javaLetter}", "\\p{Blank}", "\\p{Cntrl}", "\\p{javaDigit}", "[\\p{Graph}" + Dl + "]", "\\p{Ll}", "[\\p{Print}" + Dl + "]", "\\p{Punct}", "\\p{Space}", "\\p{Lu}", "\\p{XDigit}", "[" + Dl + "_]");
 
 	// Collating symbols [[.a.]] or equivalence class expressions [[=a=]] are
 	// not supported by CLI git (at least not by 1.9.1)
-	internal static readonly Pattern UNSUPPORTED = Pattern.Compile("\\[\\[[.=]\\w+[.=]\\]\\]");
+	[Sharpen.JavaName("UNSUPPORTED")] internal static readonly Pattern Unsupported = Pattern.Compile("\\[\\[[.=]\\w+[.=]\\]\\]");
 
 	//$NON-NLS-1$
 	/// <summary>Conversion from glob to Java regex following two sources:</summary>
@@ -199,7 +199,7 @@ public class Strings {
 	/// </description></item></list>
 	/// </remarks>
 	internal static Pattern ConvertGlob(string pattern) {
-		if (UNSUPPORTED.Matcher(global::Sharpen.Strings.Chars(pattern)).Find()) {
+		if (Unsupported.Matcher(global::Sharpen.Strings.Chars(pattern)).Find()) {
 			throw new InvalidPatternException("Collating symbols [[.a.]] or equivalence class expressions [[=a=]] are not supported", pattern);
 		}
 		StringBuilder sb = new StringBuilder(pattern.Length);
@@ -428,8 +428,8 @@ public class Strings {
 	}
 
 	private static string CheckPosixCharClass(char[] buffer) {
-		for (int i = 0; i < POSIX_CHAR_CLASSES.Size(); i++) {
-			string clazz = POSIX_CHAR_CLASSES.Get(i);
+		for (int i = 0; i < PosixCharClasses.Size(); i++) {
+			string clazz = PosixCharClasses.Get(i);
 			bool match = true;
 			for (int j = 0; j < clazz.Length; j++) {
 				if (buffer[j] != clazz[j]) {
@@ -438,7 +438,7 @@ public class Strings {
 				}
 			}
 			if (match) {
-				return JAVA_CHAR_CLASSES.Get(i);
+				return JavaCharClasses.Get(i);
 			}
 		}
 		return null;

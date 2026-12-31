@@ -64,10 +64,10 @@ public class SubmoduleInitCommand : GitCommand<Collection<string>> {
 					string url = generator.GetRemoteUrl();
 					string update = generator.GetModulesUpdate();
 					if (url != null) {
-						config.SetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, name, ConfigConstants.CONFIG_KEY_URL, url);
+						config.SetString(ConfigConstants.ConfigSubmoduleSection, name, ConfigConstants.ConfigKeyUrl, url);
 					}
 					if (update != null) {
-						config.SetString(ConfigConstants.CONFIG_SUBMODULE_SECTION, name, ConfigConstants.CONFIG_KEY_UPDATE, update);
+						config.SetString(ConfigConstants.ConfigSubmoduleSection, name, ConfigConstants.ConfigKeyUpdate, update);
 					}
 					if (url != null || update != null) {
 						initialized.Add(path);

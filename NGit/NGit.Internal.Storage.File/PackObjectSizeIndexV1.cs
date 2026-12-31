@@ -22,9 +22,9 @@ using NB = NGit.Util.NB;
 /// Most of the positions fit in unsigned 3 bytes (up to 16 million)
 /// </summary>
 internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
-	private const byte BITS_24 = 0x18;
+	[Sharpen.JavaName("BITS_24")] private const byte Bits24 = 0x18;
 
-	private const byte BITS_32 = 0x20;
+	[Sharpen.JavaName("BITS_32")] private const byte Bits32 = 0x20;
 
 	private readonly int threshold;
 
@@ -64,11 +64,11 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 		PackObjectSizeIndexV1.StreamHelper helper = new PackObjectSizeIndexV1.StreamHelper();
 		byte positionEncoding;
 		while ((positionEncoding = helper.ReadByte(stream)) != 0) {
-			if (Byte.CompareUnsigned(positionEncoding, BITS_24) == 0) {
+			if (Byte.CompareUnsigned(positionEncoding, Bits24) == 0) {
 				int sz = helper.ReadInt(stream);
 				pos24 = new UInt24Array(stream.ReadNBytes(sz * 3));
 			}
-			else if (Byte.CompareUnsigned(positionEncoding, BITS_32) == 0) {
+			else if (Byte.CompareUnsigned(positionEncoding, Bits32) == 0) {
 				int sz = helper.ReadInt(stream);
 				pos32 = PackObjectSizeIndexV1.IntArray.From(stream, sz);
 			}
@@ -76,12 +76,12 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 				throw new UnsupportedEncodingException(Strings.Format(JGitText.Get().unknownPositionEncoding, Integer.ToHexString((sbyte)positionEncoding)));
 			}
 		}
-		positions24 = pos24 != null ? pos24 : UInt24Array.EMPTY;
+		positions24 = pos24 != null ? pos24 : UInt24Array.Empty;
 		positions32 = pos32 != null ? pos32 : PackObjectSizeIndexV1.IntArray.EMPTY;
 		sizes32 = PackObjectSizeIndexV1.IntArray.From(stream, objCount);
 		int c64sizes = helper.ReadInt(stream);
 		if (c64sizes == 0) {
-			sizes64 = PackObjectSizeIndexV1.LongArray.EMPTY;
+			sizes64 = PackObjectSizeIndexV1.LongArray.Empty;
 			return;
 		}
 		sizes64 = PackObjectSizeIndexV1.LongArray.From(stream, c64sizes);
@@ -122,14 +122,14 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 	internal class IntArray {
 		internal static readonly PackObjectSizeIndexV1.IntArray EMPTY = new PackObjectSizeIndexV1.IntArray(new byte[0]);
 
-		internal const int INT_SIZE = 4;
+		[Sharpen.JavaName("INT_SIZE")] internal const int IntSize = 4;
 
 		internal readonly byte[] data;
 
 		internal readonly int size;
 
 		internal static PackObjectSizeIndexV1.IntArray From(InputStream @in, int ints) {
-			int expectedBytes = ints * INT_SIZE;
+			int expectedBytes = ints * IntSize;
 			byte[] data = @in.ReadNBytes(expectedBytes);
 			if (data.Length < expectedBytes) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unableToReadFullArray, Integer.ValueOf(ints)));
@@ -139,7 +139,7 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 
 		internal IntArray(byte[] data) {
 			this.data = data;
-			size = data.Length / INT_SIZE;
+			size = data.Length / IntSize;
 		}
 
 		/// <summary>Returns position of element in array, -1 if not there</summary>
@@ -171,7 +171,7 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 			if (position < 0 || position >= size) {
 				throw new System.IndexOutOfRangeException(Throwables.TextOf(position));
 			}
-			return NB.DecodeInt32(data, position * INT_SIZE);
+			return NB.DecodeInt32(data, position * IntSize);
 		}
 
 		internal virtual bool Empty() {
@@ -185,9 +185,9 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 
 	/// <summary>A byte[] that should be interpreted as an long[]</summary>
 	internal class LongArray {
-		internal static readonly PackObjectSizeIndexV1.LongArray EMPTY = new PackObjectSizeIndexV1.LongArray(new byte[0]);
+		[Sharpen.JavaName("EMPTY")] internal static readonly PackObjectSizeIndexV1.LongArray Empty = new PackObjectSizeIndexV1.LongArray(new byte[0]);
 
-		internal const int LONG_SIZE = 8;
+		[Sharpen.JavaName("LONG_SIZE")] internal const int LongSize = 8;
 
 		// bytes
 		internal readonly byte[] data;
@@ -195,8 +195,8 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 		internal readonly int size;
 
 		internal static PackObjectSizeIndexV1.LongArray From(InputStream @in, int longs) {
-			byte[] data = @in.ReadNBytes(longs * LONG_SIZE);
-			if (data.Length < longs * LONG_SIZE) {
+			byte[] data = @in.ReadNBytes(longs * LongSize);
+			if (data.Length < longs * LongSize) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unableToReadFullArray, Integer.ValueOf(longs)));
 			}
 			return new PackObjectSizeIndexV1.LongArray(data);
@@ -204,14 +204,14 @@ internal class PackObjectSizeIndexV1 : PackObjectSizeIndex {
 
 		internal LongArray(byte[] data) {
 			this.data = data;
-			size = data.Length / LONG_SIZE;
+			size = data.Length / LongSize;
 		}
 
 		internal virtual long Get(int position) {
 			if (position < 0 || position >= size) {
 				throw new System.IndexOutOfRangeException(Throwables.TextOf(position));
 			}
-			return NB.DecodeInt64(data, position * LONG_SIZE);
+			return NB.DecodeInt64(data, position * LongSize);
 		}
 	}
 

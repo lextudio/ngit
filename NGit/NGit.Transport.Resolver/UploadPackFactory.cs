@@ -39,7 +39,7 @@ public interface UploadPackFactory<C> {
 
 public static class UploadPackFactory {
 	/// <summary>A factory disabling the UploadPack service for all repositories.</summary>
-	public static readonly UploadPackFactory<object> DISABLED = new UploadPackFactoryLambda<object>((req, db) => {
+	[Sharpen.JavaName("DISABLED")] public static readonly UploadPackFactory<object> Disabled = new UploadPackFactoryLambda<object>((req, db) => {
 		throw new ServiceNotEnabledException();
 	});
 }

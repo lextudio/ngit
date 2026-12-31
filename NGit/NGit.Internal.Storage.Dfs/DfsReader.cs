@@ -37,10 +37,10 @@ using ProgressMonitor = NGit.ProgressMonitor;
 /// details. Notably, a reader is not thread safe.
 /// </remarks>
 public class DfsReader : ObjectReader, ObjectReuseAsIs {
-	private const int MAX_RESOLVE_MATCHES = 256;
+	[Sharpen.JavaName("MAX_RESOLVE_MATCHES")] private const int MaxResolveMatches = 256;
 
 	/// <summary>Temporary buffer large enough for at least one raw object id.</summary>
-	internal readonly byte[] tempId = new byte[Constants.OBJECT_ID_LENGTH];
+	internal readonly byte[] tempId = new byte[Constants.ObjectIdLength];
 
 	/// <summary>Database this reader loads objects from.</summary>
 	internal readonly DfsObjDatabase db;
@@ -134,7 +134,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		HashSet<ObjectId> matches = new HashSet<ObjectId>(4);
 		DfsObjDatabase.PackList packList = db.GetPackList();
 		ResolveImpl(packList, id, matches);
-		if (matches.Size() < MAX_RESOLVE_MATCHES && packList.Dirty()) {
+		if (matches.Size() < MaxResolveMatches && packList.Dirty()) {
 			stats.scanPacks++;
 			ResolveImpl(db.ScanPacks(packList), id, matches);
 		}
@@ -146,8 +146,8 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 			if (SkipGarbagePack(pack)) {
 				continue;
 			}
-			pack.Resolve(this, matches, id, MAX_RESOLVE_MATCHES);
-			if (matches.Size() >= MAX_RESOLVE_MATCHES) {
+			pack.Resolve(this, matches, id, MaxResolveMatches);
+			if (matches.Size() >= MaxResolveMatches) {
 				break;
 			}
 		}
@@ -213,14 +213,14 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 				return CheckType(ldr, objectId, typeHint);
 			}
 		}
-		if (typeHint == ObjectReader.OBJ_ANY) {
+		if (typeHint == ObjectReader.ObjAny) {
 			throw new MissingObjectException(objectId.Copy(), JGitText.Get().unknownObjectType2);
 		}
 		throw new MissingObjectException(objectId.Copy(), typeHint);
 	}
 
 	private static ObjectLoader CheckType(ObjectLoader ldr, AnyObjectId id, int typeHint) {
-		if (typeHint != ObjectReader.OBJ_ANY && ldr.Type != typeHint) {
+		if (typeHint != ObjectReader.ObjAny && ldr.Type != typeHint) {
 			throw new IncorrectObjectTypeException(id.Copy(), typeHint);
 		}
 		return ldr;
@@ -477,12 +477,12 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 	public override long GetObjectSize(AnyObjectId objectId, int typeHint) {
 		int idxPos = FindPack(objectId);
 		if (idxPos < 0) {
-			if (typeHint == ObjectReader.OBJ_ANY) {
+			if (typeHint == ObjectReader.ObjAny) {
 				throw new MissingObjectException(objectId.Copy(), JGitText.Get().unknownObjectType2);
 			}
 			throw new MissingObjectException(objectId.Copy(), typeHint);
 		}
-		if (typeHint != Constants.OBJ_BLOB || !SafeHasObjectSizeIndex(last)) {
+		if (typeHint != Constants.ObjBlob || !SafeHasObjectSizeIndex(last)) {
 			return last.GetObjectSize(this, objectId);
 		}
 		long sz = SafeGetIndexedObjectSize(last, idxPos);
@@ -495,13 +495,13 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 	public override bool IsNotLargerThan(AnyObjectId objectId, int typeHint, long limit) {
 		int idxPos = FindPack(objectId);
 		if (idxPos < 0) {
-			if (typeHint == ObjectReader.OBJ_ANY) {
+			if (typeHint == ObjectReader.ObjAny) {
 				throw new MissingObjectException(objectId.Copy(), JGitText.Get().unknownObjectType2);
 			}
 			throw new MissingObjectException(objectId.Copy(), typeHint);
 		}
 		stats.isNotLargerThanCallCount += 1;
-		if (typeHint != Constants.OBJ_BLOB || !SafeHasObjectSizeIndex(last)) {
+		if (typeHint != Constants.ObjBlob || !SafeHasObjectSizeIndex(last)) {
 			return last.GetObjectSize(this, objectId) <= limit;
 		}
 		long sz = SafeGetIndexedObjectSize(last, idxPos);
@@ -589,17 +589,17 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		}
 	}
 
-	private static readonly Comparator<DfsPackFile> PACK_SORT_FOR_REUSE = Comparator.Comparing<DfsPackFile, DfsPackDescription>(new FunctionLambda<DfsPackFile, DfsPackDescription>((a0_) => a0_.PackDescription), DfsPackDescription.ReuseComparator());
+	[Sharpen.JavaName("PACK_SORT_FOR_REUSE")] private static readonly Comparator<DfsPackFile> PackSortForReuse = Comparator.Comparing<DfsPackFile, DfsPackDescription>(new FunctionLambda<DfsPackFile, DfsPackDescription>((a0_) => a0_.PackDescription), DfsPackDescription.ReuseComparator());
 
 	private List<DfsPackFile> SortPacksForSelectRepresentation() {
 		DfsPackFile[] packs = db.Packs;
 		List<DfsPackFile> sorted = new ArrayList<DfsPackFile>(packs.Length);
 		foreach (DfsPackFile p in packs) {
-			if (p.PackDescription.PackSource != DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE) {
+			if (p.PackDescription.PackSource != DfsObjDatabase.PackSource.UnreachableGarbage) {
 				sorted.Add(p);
 			}
 		}
-		Collections.Sort<DfsPackFile>(sorted, PACK_SORT_FOR_REUSE);
+		Collections.Sort<DfsPackFile>(sorted, PackSortForReuse);
 		return sorted;
 	}
 
@@ -607,7 +607,7 @@ public class DfsReader : ObjectReader, ObjectReuseAsIs {
 		DfsPackFile[] packs = db.Packs;
 		List<DfsPackFile> garbage = new ArrayList<DfsPackFile>(packs.Length);
 		foreach (DfsPackFile p in packs) {
-			if (p.PackDescription.PackSource == DfsObjDatabase.PackSource.UNREACHABLE_GARBAGE) {
+			if (p.PackDescription.PackSource == DfsObjDatabase.PackSource.UnreachableGarbage) {
 				garbage.Add(p);
 			}
 		}

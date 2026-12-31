@@ -57,7 +57,7 @@ using PackWriter = NGit.Internal.Storage.Pack.PackWriter;
 /// </remarks>
 public interface PostUploadHook {
 	/// <summary>A simple no-op hook.</summary>
-	public static readonly PostUploadHook NULL = new PostUploadHookLambda((stats) => {
+	[Sharpen.JavaName("NULL")] public static readonly PostUploadHook Null = new PostUploadHookLambda((stats) => {
 		// Do nothing.
 	});
 

@@ -50,7 +50,7 @@ using WrongRepositoryStateException = NGit.Api.Errors.WrongRepositoryStateExcept
 /// </summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-stash.html"/>
 public class StashApplyCommand : GitCommand<ObjectId> {
-	private const string DEFAULT_REF = "stash@{0}";
+	[Sharpen.JavaName("DEFAULT_REF")] private const string DefaultRef = "stash@{0}";
 
 	//$NON-NLS-1$
 	private string stashRef;
@@ -61,7 +61,7 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 
 	private bool ignoreRepositoryState;
 
-	private MergeStrategy strategy = MergeStrategy.RECURSIVE;
+	private MergeStrategy strategy = MergeStrategy.Recursive;
 
 	private ContentMergeStrategy contentStrategy;
 
@@ -96,7 +96,7 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 	}
 
 	private ObjectId GetStashId() {
-		string revision = stashRef != null ? stashRef : DEFAULT_REF;
+		string revision = stashRef != null ? stashRef : DefaultRef;
 		ObjectId stashId;
 		try {
 			stashId = repo.Resolve(revision);
@@ -113,14 +113,14 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 	/// <summary>Apply the changes in a stashed commit to the working directory and index</summary>
 	public override ObjectId Call() {
 		CheckCallable();
-		if (!ignoreRepositoryState && repo.RepositoryState != RepositoryState.SAFE) {
+		if (!ignoreRepositoryState && repo.RepositoryState != RepositoryState.Safe) {
 			throw new WrongRepositoryStateException(MessageFormat.Format(JGitText.Get().stashApplyOnUnsafeRepository, repo.RepositoryState));
 		}
 		try {
 			using (ObjectReader reader = repo.NewObjectReader())
 			using (RevWalk revWalk = new RevWalk(reader))
 			{
-				ObjectId headCommit = repo.Resolve(Constants.HEAD);
+				ObjectId headCommit = repo.Resolve(Constants.Head);
 				if (headCommit == null) {
 					throw new NoHeadException(JGitText.Get().stashApplyWithoutHead);
 				}
@@ -129,7 +129,7 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 				if (stashCommit.ParentCount < 2 || stashCommit.ParentCount > 3) {
 					throw new JGitInternalException(MessageFormat.Format(JGitText.Get().stashCommitIncorrectNumberOfParents, stashId.Name(), Integer.ValueOf(stashCommit.ParentCount)));
 				}
-				ObjectId headTree = repo.Resolve(Constants.HEAD + "^{tree}");
+				ObjectId headTree = repo.Resolve(Constants.Head + "^{tree}");
 				//$NON-NLS-1$
 				ObjectId stashIndexCommit = revWalk.ParseCommit(stashCommit.GetParent(1));
 				ObjectId stashHeadCommit = stashCommit.GetParent(0);
@@ -263,7 +263,7 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 	}
 
 	private MergeCommand.ConflictStyle GetConflictStyle() {
-		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.CONFIG_MERGE_SECTION, null, ConfigConstants.CONFIG_KEY_CONFLICTSTYLE, MergeCommand.ConflictStyle.MERGE);
+		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.ConfigMergeSection, null, ConfigConstants.ConfigKeyConflictstyle, MergeCommand.ConflictStyle.Merge);
 	}
 
 	/// <summary>Whether the command should restore untracked files</summary>
@@ -324,7 +324,7 @@ public class StashApplyCommand : GitCommand<ObjectId> {
 					if (cIter == null) {
 						continue;
 					}
-					CoreConfig.EolStreamType eolStreamType = walk.GetEolStreamType(TreeWalk.OperationType.CHECKOUT_OP);
+					CoreConfig.EolStreamType eolStreamType = walk.GetEolStreamType(TreeWalk.OperationType.CheckoutOp);
 					DirCacheEntry entry = new DirCacheEntry(walk.RawPath);
 					entry.FileMode = cIter.EntryFileMode;
 					entry.SetObjectIdFromRaw(cIter.IdBuffer(), cIter.IdOffset());

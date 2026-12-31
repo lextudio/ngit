@@ -23,12 +23,12 @@ using StringUtils = NGit.Util.StringUtils;
 /// </summary>
 public class OpenSshSigningKeyDatabase : CachingSigningKeyDatabase {
 	// Keep caches of allowed signers and KRLs. Cache by canonical path.
-	private const int DEFAULT_CACHE_SIZE = 5;
+	[Sharpen.JavaName("DEFAULT_CACHE_SIZE")] private const int DefaultCacheSize = 5;
 
-	private AtomicInteger cacheSize = new AtomicInteger(DEFAULT_CACHE_SIZE);
+	private AtomicInteger cacheSize = new AtomicInteger(DefaultCacheSize);
 
 	internal class LRU<K, V> : LinkedHashMap<K, V> {
-		internal LRU(OpenSshSigningKeyDatabase outer_) : base(DEFAULT_CACHE_SIZE, 0.75f, true) {
+		internal LRU(OpenSshSigningKeyDatabase outer_) : base(DefaultCacheSize, 0.75f, true) {
 			this.outer_ = outer_;
 		}
 
@@ -77,7 +77,7 @@ public class OpenSshSigningKeyDatabase : CachingSigningKeyDatabase {
 	private File GetFile(Repository repository, string fileName) {
 		File file;
 		if (fileName.StartsWithOrdinal("~/") || fileName.StartsWithOrdinal('~' + File.separator)) {
-			file = FS.DETECTED.Resolve(FS.DETECTED.UserHome(), fileName.Substring(2));
+			file = FS.Detected.Resolve(FS.Detected.UserHome(), fileName.Substring(2));
 		}
 		else {
 			file = new File(fileName);

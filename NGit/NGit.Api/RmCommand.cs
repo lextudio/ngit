@@ -111,7 +111,7 @@ public class RmCommand : GitCommand<DirCache> {
 				while (tw.Next()) {
 					if (!cached) {
 						FileMode mode = tw.GetFileMode(0);
-						if (mode.ObjectType == Constants.OBJ_BLOB) {
+						if (mode.ObjectType == Constants.ObjBlob) {
 							string relativePath = tw.PathString;
 							File path = new File(repo.WorkTree, relativePath);
 							// Deleting a blob is simply a matter of removing

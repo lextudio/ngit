@@ -85,15 +85,15 @@ public class CheckoutCommand : GitCommand<Ref> {
 	/// <summary>Stage to check out, see <see cref="CheckoutCommand.SetStage"/>.</summary>
 	public class Stage : Sharpen.Enum {
 		/// <summary>Base stage (#1)</summary>
-		public static readonly Stage BASE = (Stage)new Stage(DirCacheEntry.STAGE_1).Init("BASE", 0);
+		[Sharpen.JavaName("BASE")] public static readonly Stage Base = (Stage)new Stage(DirCacheEntry.Stage1).Init("BASE", 0);
 
 		/// <summary>Ours stage (#2)</summary>
-		public static readonly Stage OURS = (Stage)new Stage(DirCacheEntry.STAGE_2).Init("OURS", 1);
+		[Sharpen.JavaName("OURS")] public static readonly Stage Ours = (Stage)new Stage(DirCacheEntry.Stage2).Init("OURS", 1);
 
 		/// <summary>Theirs stage (#3)</summary>
-		public static readonly Stage THEIRS = (Stage)new Stage(DirCacheEntry.STAGE_3).Init("THEIRS", 2);
+		[Sharpen.JavaName("THEIRS")] public static readonly Stage Theirs = (Stage)new Stage(DirCacheEntry.Stage3).Init("THEIRS", 2);
 
-		private static readonly Stage[] values_ = { BASE, OURS, THEIRS };
+		private static readonly Stage[] values_ = { Base, Ours, Theirs };
 
 		public static Stage[] Values() {
 			return (Stage[])values_.Clone();
@@ -136,7 +136,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 
 	private Set<string> actuallyModifiedPaths;
 
-	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Constructor for CheckoutCommand</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
@@ -150,7 +150,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 			ProcessOptions();
 			if (checkoutAllPaths || !paths.IsEmpty()) {
 				CheckoutPaths();
-				status = new CheckoutResult(CheckoutResult.Status.OK, paths);
+				status = new CheckoutResult(CheckoutResult.Status.Ok, paths);
 				SetCallable(false);
 				return null;
 			}
@@ -171,7 +171,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 					command.Call();
 				}
 			}
-			Ref headRef = repo.ExactRef(Constants.HEAD);
+			Ref headRef = repo.ExactRef(Constants.Head);
 			if (headRef == null) {
 				// TODO Git CLI supports checkout from unborn branch, we should
 				// also allow this
@@ -183,12 +183,12 @@ public class CheckoutCommand : GitCommand<Ref> {
 			ObjectId branch;
 			if (orphan) {
 				if (startPoint == null && startCommit == null) {
-					RefUpdate.Result r = repo.UpdateRef(Constants.HEAD).Link(BranchName);
-					if (!EnumSet.Of<RefUpdate.Result>(RefUpdate.Result.NEW, RefUpdate.Result.FORCED).Contains(r)) {
+					RefUpdate.Result r = repo.UpdateRef(Constants.Head).Link(BranchName);
+					if (!EnumSet.Of<RefUpdate.Result>(RefUpdate.Result.New, RefUpdate.Result.Forced).Contains(r)) {
 						throw new JGitInternalException(MessageFormat.Format(JGitText.Get().checkoutUnexpectedResult, r.Name()));
 					}
-					this.status = CheckoutResult.NOT_TRIED_RESULT;
-					return repo.ExactRef(Constants.HEAD);
+					this.status = CheckoutResult.NotTriedResult;
+					return repo.ExactRef(Constants.Head);
 				}
 				branch = GetStartPointObjectId();
 			}
@@ -221,7 +221,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 					dco.Checkout();
 				}
 				catch (CheckoutConflictException e) {
-					status = new CheckoutResult(CheckoutResult.Status.CONFLICTS, dco.Conflicts);
+					status = new CheckoutResult(CheckoutResult.Status.Conflicts, dco.Conflicts);
 					throw new global::NGit.Api.Errors.CheckoutConflictException(dco.Conflicts, e);
 				}
 			}
@@ -229,11 +229,11 @@ public class CheckoutCommand : GitCommand<Ref> {
 				dc.Unlock();
 			}
 			Ref @ref = repo.FindRef(name);
-			if (@ref != null && !@ref.Name.StartsWithOrdinal(Constants.R_HEADS)) {
+			if (@ref != null && !@ref.Name.StartsWithOrdinal(Constants.RHeads)) {
 				@ref = null;
 			}
 			string toName = global::NGit.Repository.ShortenRefName(name);
-			RefUpdate refUpdate = repo.UpdateRef(Constants.HEAD, @ref == null);
+			RefUpdate refUpdate = repo.UpdateRef(Constants.Head, @ref == null);
 			refUpdate.IsForceUpdate = forceRefUpdate;
 			refUpdate.SetRefLogMessage(refLogMessage + " to " + toName, false);
 			//$NON-NLS-1$
@@ -243,7 +243,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 			}
 			else if (orphan) {
 				updateResult = refUpdate.Link(BranchName);
-				@ref = repo.ExactRef(Constants.HEAD);
+				@ref = repo.ExactRef(Constants.Head);
 			}
 			else {
 				refUpdate.SetNewObjectId(newCommit);
@@ -267,7 +267,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().checkoutUnexpectedResult, updateResult.Name()));
 			}
 			if (!dco.ToBeDeleted.IsEmpty()) {
-				status = new CheckoutResult(CheckoutResult.Status.NONDELETED, dco.ToBeDeleted, new ArrayList<string>(dco.Updated.KeySet()), dco.Removed);
+				status = new CheckoutResult(CheckoutResult.Status.Nondeleted, dco.ToBeDeleted, new ArrayList<string>(dco.Updated.KeySet()), dco.Removed);
 			}
 			else {
 				status = new CheckoutResult(new ArrayList<string>(dco.Updated.KeySet()), dco.Removed);
@@ -279,7 +279,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 		}
 		finally {
 			if (status == null) {
-				status = CheckoutResult.ERROR_RESULT;
+				status = CheckoutResult.ErrorResult;
 			}
 		}
 	}
@@ -302,7 +302,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 	/// <returns>this instance</returns>
 	public virtual CheckoutCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
-			monitor = NullProgressMonitor.INSTANCE;
+			monitor = NullProgressMonitor.Instance;
 		}
 		this.monitor = monitor;
 		return this;
@@ -425,7 +425,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 
 		public override void Apply(DirCacheEntry ent) {
 			int stage = ent.Stage;
-			if (stage > DirCacheEntry.STAGE_0) {
+			if (stage > DirCacheEntry.Stage0) {
 				if (outer_.checkoutStage != null) {
 					if (stage == outer_.checkoutStage.number) {
 						outer_.CheckoutPath(ent, val_r, val_checkout, val_path, new DirCacheCheckout.CheckoutMetadata(val_eolStreamType, val_filterCommand));
@@ -468,8 +468,8 @@ public class CheckoutCommand : GitCommand<Ref> {
 			if (path.Equals(previousPath)) {
 				continue;
 			}
-			CoreConfig.EolStreamType eolStreamType = treeWalk.GetEolStreamType(TreeWalk.OperationType.CHECKOUT_OP);
-			string filterCommand = treeWalk.GetFilterCommand(Constants.ATTR_FILTER_TYPE_SMUDGE);
+			CoreConfig.EolStreamType eolStreamType = treeWalk.GetEolStreamType(TreeWalk.OperationType.CheckoutOp);
+			string filterCommand = treeWalk.GetFilterCommand(Constants.AttrFilterTypeSmudge);
 			editor.Add(new PathEdit_1(this, r, checkout, path, eolStreamType, filterCommand, path));
 			previousPath = path;
 		}
@@ -489,10 +489,10 @@ public class CheckoutCommand : GitCommand<Ref> {
 		}
 
 		public override void Apply(DirCacheEntry ent) {
-			if (ent.Stage != DirCacheEntry.STAGE_0) {
+			if (ent.Stage != DirCacheEntry.Stage0) {
 				// A checkout on a conflicting file stages the checked
 				// out file and resolves the conflict.
-				ent.Stage = DirCacheEntry.STAGE_0;
+				ent.Stage = DirCacheEntry.Stage0;
 			}
 			ent.SetObjectId(val_blobId);
 			ent.FileMode = val_mode;
@@ -524,8 +524,8 @@ public class CheckoutCommand : GitCommand<Ref> {
 		while (treeWalk.Next()) {
 			ObjectId blobId = treeWalk.GetObjectId(0);
 			FileMode mode = treeWalk.GetFileMode(0);
-			CoreConfig.EolStreamType eolStreamType = treeWalk.GetEolStreamType(TreeWalk.OperationType.CHECKOUT_OP);
-			string filterCommand = treeWalk.GetFilterCommand(Constants.ATTR_FILTER_TYPE_SMUDGE);
+			CoreConfig.EolStreamType eolStreamType = treeWalk.GetEolStreamType(TreeWalk.OperationType.CheckoutOp);
+			string filterCommand = treeWalk.GetFilterCommand(Constants.AttrFilterTypeSmudge);
 			string path = treeWalk.PathString;
 			editor.Add(new PathEdit_2(this, blobId, mode, r, checkout, path, eolStreamType, filterCommand, path));
 		}
@@ -547,7 +547,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 		if (startCommit != null) {
 			return startCommit.Id;
 		}
-		string startPointOrHead = (startPoint != null) ? startPoint : Constants.HEAD;
+		string startPointOrHead = (startPoint != null) ? startPoint : Constants.Head;
 		ObjectId result = repo.Resolve(startPointOrHead);
 		if (result == null) {
 			throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().refNotResolved, startPointOrHead));
@@ -556,7 +556,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 	}
 
 	private void ProcessOptions() {
-		if (((!checkoutAllPaths && paths.IsEmpty()) || orphan) && (name == null || !global::NGit.Repository.IsValidRefName(Constants.R_HEADS + name))) {
+		if (((!checkoutAllPaths && paths.IsEmpty()) || orphan) && (name == null || !global::NGit.Repository.IsValidRefName(Constants.RHeads + name))) {
 			throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().branchNameInvalid, name == null ? "<null>" : name));
 		}
 		//$NON-NLS-1$
@@ -570,10 +570,10 @@ public class CheckoutCommand : GitCommand<Ref> {
 
 	private string BranchName {
 		get {
-			if (name.StartsWithOrdinal(Constants.R_REFS)) {
+			if (name.StartsWithOrdinal(Constants.RRefs)) {
 				return name;
 			}
-			return Constants.R_HEADS + name;
+			return Constants.RHeads + name;
 		}
 	}
 
@@ -752,7 +752,7 @@ public class CheckoutCommand : GitCommand<Ref> {
 	public virtual CheckoutResult Result {
 		get {
 			if (status == null) {
-				return CheckoutResult.NOT_TRIED_RESULT;
+				return CheckoutResult.NotTriedResult;
 			}
 			return status;
 		}

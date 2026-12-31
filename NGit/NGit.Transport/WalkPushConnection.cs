@@ -70,7 +70,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 	/// <summary>Updates which require altering the packed-refs file to complete.</summary>
 	/// <remarks>
 	/// If this collection is non-empty then any refs listed in <c>newRefs</c>
-	/// with a storage class of <see cref="Ref.Storage.PACKED"/> will be written.
+	/// with a storage class of <see cref="Ref.Storage.Packed"/> will be written.
 	/// </remarks>
 	private Collection<RemoteRefUpdate> packedRefUpdates;
 
@@ -91,7 +91,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 		}
 
 		protected internal override void WriteFile(string file, byte[] content) {
-			outer_.dest.WriteFile(WalkRemoteObjectDatabase.ROOT_DIR + file, content);
+			outer_.dest.WriteFile(WalkRemoteObjectDatabase.RootDir + file, content);
 		}
 
 		internal readonly WalkPushConnection outer_;
@@ -111,7 +111,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 			string n = u.RemoteName;
 			if (!n.StartsWithOrdinal("refs/") || !Repository.IsValidRefName(n)) {
 				//$NON-NLS-1$
-				u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
+				u.SetStatus(RemoteRefUpdate.Status.RejectedOtherReason);
 				u.SetMessage(JGitText.Get().funnyRefname);
 				continue;
 			}
@@ -143,12 +143,12 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 			try {
 				refWriter.WritePackedRefs();
 				foreach (RemoteRefUpdate u in packedRefUpdates) {
-					u.SetStatus(RemoteRefUpdate.Status.OK);
+					u.SetStatus(RemoteRefUpdate.Status.Ok);
 				}
 			}
 			catch (System.IO.IOException err) {
 				foreach (RemoteRefUpdate u in packedRefUpdates) {
-					u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
+					u.SetStatus(RemoteRefUpdate.Status.RejectedOtherReason);
 					u.SetMessage(err.Message);
 				}
 				throw new TransportException(uri, JGitText.Get().failedUpdatingRefs, err);
@@ -197,8 +197,8 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 				}
 				File packDir = new File("pack");
 				//$NON-NLS-1$
-				pack = new PackFile(packDir, writer.ComputeName(), PackExt.PACK);
-				idx = pack.Create(PackExt.INDEX);
+				pack = new PackFile(packDir, writer.ComputeName(), PackExt.Pack);
+				idx = pack.Create(PackExt.Index);
 				if (packNames.Remove(pack.GetName()) != null) {
 					// The remote already contains this pack. We should
 					// remove the index before overwriting to prevent bad
@@ -257,7 +257,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 		if (r == null) {
 			// Already gone.
 			//
-			u.SetStatus(RemoteRefUpdate.Status.OK);
+			u.SetStatus(RemoteRefUpdate.Status.Ok);
 			return;
 		}
 		if (r.GetStorage().IsPacked) {
@@ -266,10 +266,10 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 		if (r.GetStorage().IsLoose) {
 			try {
 				dest.DeleteRef(u.RemoteName);
-				u.SetStatus(RemoteRefUpdate.Status.OK);
+				u.SetStatus(RemoteRefUpdate.Status.Ok);
 			}
 			catch (System.IO.IOException e) {
-				u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
+				u.SetStatus(RemoteRefUpdate.Status.RejectedOtherReason);
 				u.SetMessage(e.Message);
 			}
 		}
@@ -277,7 +277,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 			dest.DeleteRefLog(u.RemoteName);
 		}
 		catch (System.IO.IOException e) {
-			u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
+			u.SetStatus(RemoteRefUpdate.Status.RejectedOtherReason);
 			u.SetMessage(e.Message);
 		}
 	}
@@ -285,11 +285,11 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 	private void UpdateCommand(RemoteRefUpdate u) {
 		try {
 			dest.WriteRef(u.RemoteName, u.NewObjectId);
-			newRefs.Put(u.RemoteName, new ObjectIdRef.Unpeeled(Ref.Storage.LOOSE, u.RemoteName, u.NewObjectId));
-			u.SetStatus(RemoteRefUpdate.Status.OK);
+			newRefs.Put(u.RemoteName, new ObjectIdRef.Unpeeled(Ref.Storage.Loose, u.RemoteName, u.NewObjectId));
+			u.SetStatus(RemoteRefUpdate.Status.Ok);
 		}
 		catch (System.IO.IOException e) {
-			u.SetStatus(RemoteRefUpdate.Status.REJECTED_OTHER_REASON);
+			u.SetStatus(RemoteRefUpdate.Status.RejectedOtherReason);
 			u.SetMessage(e.Message);
 		}
 	}
@@ -303,7 +303,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 			string @ref = "ref: " + PickHEAD(updates) + "\n";
 			//$NON-NLS-1$ //$NON-NLS-2$
 			byte[] bytes = Constants.Encode(@ref);
-			dest.WriteFile(WalkRemoteObjectDatabase.ROOT_DIR + Constants.HEAD, bytes);
+			dest.WriteFile(WalkRemoteObjectDatabase.RootDir + Constants.Head, bytes);
 		}
 		catch (System.IO.IOException e) {
 			throw new TransportException(uri, JGitText.Get().cannotCreateHEAD, e);
@@ -312,7 +312,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 			string config = "[core]\n" + "\trepositoryformatversion = 0\n";
 			//$NON-NLS-1$
 			byte[] bytes = Constants.Encode(config);
-			dest.WriteFile(WalkRemoteObjectDatabase.ROOT_DIR + Constants.CONFIG, bytes);
+			dest.WriteFile(WalkRemoteObjectDatabase.RootDir + Constants.Config, bytes);
 		}
 		catch (System.IO.IOException e) {
 			throw new TransportException(uri, JGitText.Get().cannotCreateConfig, e);
@@ -326,7 +326,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 		//
 		foreach (RemoteRefUpdate u in updates) {
 			string n = u.RemoteName;
-			if (n.Equals(Constants.R_HEADS + Constants.MASTER)) {
+			if (n.Equals(Constants.RHeads + Constants.Master)) {
 				return n;
 			}
 		}
@@ -335,7 +335,7 @@ internal class WalkPushConnection : BaseConnection, PushConnection {
 		//
 		foreach (RemoteRefUpdate u in updates) {
 			string n = u.RemoteName;
-			if (n.StartsWithOrdinal(Constants.R_HEADS)) {
+			if (n.StartsWithOrdinal(Constants.RHeads)) {
 				return n;
 			}
 		}

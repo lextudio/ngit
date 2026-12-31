@@ -18,14 +18,14 @@ using JGitText = NGit.Internal.JGitText;
 /// core.abbrev</see>
 /// </summary>
 public sealed class AbbrevConfig {
-	private const string VALUE_NO = "no";
+	[Sharpen.JavaName("VALUE_NO")] private const string ValueNo = "no";
 
 	//$NON-NLS-1$
-	private const string VALUE_AUTO = "auto";
+	[Sharpen.JavaName("VALUE_AUTO")] private const string ValueAuto = "auto";
 
 	//$NON-NLS-1$
 	/// <summary>The minimum value of abbrev</summary>
-	public const int MIN_ABBREV = 4;
+	[Sharpen.JavaName("MIN_ABBREV")] public const int MinAbbrev = 4;
 
 	/// <summary>
 	/// Cap configured core.abbrev to range between minimum of 4 and number of
@@ -37,11 +37,11 @@ public sealed class AbbrevConfig {
 	///         hex-digits of a full object id
 	/// </returns>
 	public static int CapAbbrev(int len) {
-		return JavaMath.Min(JavaMath.Max(MIN_ABBREV, len), Constants.OBJECT_ID_STRING_LENGTH);
+		return JavaMath.Min(JavaMath.Max(MinAbbrev, len), Constants.ObjectIdStringLength);
 	}
 
 	/// <summary>No abbreviation</summary>
-	public static readonly AbbrevConfig NO = new AbbrevConfig(Constants.OBJECT_ID_STRING_LENGTH);
+	[Sharpen.JavaName("NO")] public static readonly AbbrevConfig No = new AbbrevConfig(Constants.ObjectIdStringLength);
 
 	/// <summary>Parse string value of core.abbrev git option for a given repository</summary>
 	/// <param name="repo">repository</param>
@@ -49,23 +49,23 @@ public sealed class AbbrevConfig {
 	/// <exception cref="InvalidConfigurationException">if value of core.abbrev is invalid</exception>
 	public static AbbrevConfig ParseFromConfig(Repository repo) {
 		Config config = repo.GetConfig();
-		string value = config.GetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_ABBREV);
-		if (value == null || value.EqualsIgnoreCase(VALUE_AUTO)) {
+		string value = config.GetString(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyAbbrev);
+		if (value == null || value.EqualsIgnoreCase(ValueAuto)) {
 			return Auto(repo);
 		}
-		if (value.EqualsIgnoreCase(VALUE_NO)) {
-			return NO;
+		if (value.EqualsIgnoreCase(ValueNo)) {
+			return No;
 		}
 		try {
-			int len = config.GetIntInRange(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_ABBREV, MIN_ABBREV, Constants.OBJECT_ID_STRING_LENGTH, TypedConfigGetter.UNSET_INT);
-			if (len == TypedConfigGetter.UNSET_INT) {
+			int len = config.GetIntInRange(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyAbbrev, MinAbbrev, Constants.ObjectIdStringLength, TypedConfigGetter.UnsetInt);
+			if (len == TypedConfigGetter.UnsetInt) {
 				// Unset was checked above. If we get UNSET_INT here, then
 				// either the value was UNSET_INT, or it was an invalid value
 				// (not an integer, or out of range), and EGit's
 				// ReportingTypedGetter caught the exception and has logged a
 				// warning. In either case we should fall back to some sane
 				// default.
-				len = Constants.OBJECT_ID_ABBREV_STRING_LENGTH;
+				len = Constants.ObjectIdAbbrevStringLength;
 			}
 			return new AbbrevConfig(len);
 		}
@@ -87,7 +87,7 @@ public sealed class AbbrevConfig {
 	private static AbbrevConfig Auto(Repository repo) {
 		long count = repo.ObjectDatabase.ApproximateObjectCount;
 		if (count == -1) {
-			return new AbbrevConfig(Constants.OBJECT_ID_ABBREV_STRING_LENGTH);
+			return new AbbrevConfig(Constants.ObjectIdAbbrevStringLength);
 		}
 		// find msb, round to next power of 2
 		int len = 63 - Long.NumberOfLeadingZeros(count) + 1;
@@ -98,7 +98,7 @@ public sealed class AbbrevConfig {
 		// one before dividing.
 		len = (len + 1) / 2;
 		// for small repos use at least fallback length
-		return new AbbrevConfig(JavaMath.Max(len, Constants.OBJECT_ID_ABBREV_STRING_LENGTH));
+		return new AbbrevConfig(JavaMath.Max(len, Constants.ObjectIdAbbrevStringLength));
 	}
 
 	/// <summary>

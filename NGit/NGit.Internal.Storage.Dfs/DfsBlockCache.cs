@@ -97,7 +97,7 @@ public sealed class DfsBlockCache {
 				cacheHotLimits[i] = limit.IntValue();
 			}
 			else {
-				cacheHotLimits[i] = DfsBlockCacheConfig.DEFAULT_CACHE_HOT_MAX;
+				cacheHotLimits[i] = DfsBlockCacheConfig.DefaultCacheHotMax;
 			}
 		}
 	}

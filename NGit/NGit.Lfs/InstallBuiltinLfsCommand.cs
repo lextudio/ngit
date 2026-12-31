@@ -24,10 +24,10 @@ using SystemReader = NGit.Util.SystemReader;
 /// lfs install', but defaulting to using JGit builtin hooks.
 /// </summary>
 public class InstallBuiltinLfsCommand : LfsFactory.LfsInstallCommand {
-	private static readonly string[] ARGS_USER = new string[] { "lfs", "install" };
+	[Sharpen.JavaName("ARGS_USER")] private static readonly string[] ArgsUser = new string[] { "lfs", "install" };
 
 	//$NON-NLS-1$//$NON-NLS-2$
-	private static readonly string[] ARGS_LOCAL = new string[] { "lfs", "install", "--local" };
+	[Sharpen.JavaName("ARGS_LOCAL")] private static readonly string[] ArgsLocal = new string[] { "lfs", "install", "--local" };
 
 	//$NON-NLS-1$
 	private Repository repository;
@@ -54,16 +54,16 @@ public class InstallBuiltinLfsCommand : LfsFactory.LfsInstallCommand {
 		else {
 			cfg = repository.GetConfig();
 		}
-		cfg.SetBoolean(ConfigConstants.CONFIG_FILTER_SECTION, ConfigConstants.CONFIG_SECTION_LFS, ConfigConstants.CONFIG_KEY_USEJGITBUILTIN, true);
-		cfg.SetBoolean(ConfigConstants.CONFIG_FILTER_SECTION, ConfigConstants.CONFIG_SECTION_LFS, ConfigConstants.CONFIG_KEY_REQUIRED, true);
+		cfg.SetBoolean(ConfigConstants.ConfigFilterSection, ConfigConstants.ConfigSectionLfs, ConfigConstants.ConfigKeyUsejgitbuiltin, true);
+		cfg.SetBoolean(ConfigConstants.ConfigFilterSection, ConfigConstants.ConfigSectionLfs, ConfigConstants.ConfigKeyRequired, true);
 		cfg.Save();
 		// try to run git lfs install, we really don't care if it is present
 		// and/or works here (yet).
-		ProcessBuilder builder = FS.DETECTED.RunInShell("git", repository == null ? ARGS_USER : ARGS_LOCAL);
+		ProcessBuilder builder = FS.Detected.RunInShell("git", repository == null ? ArgsUser : ArgsLocal);
 		if (repository != null) {
 			builder.Directory(repository.IsBare ? repository.Directory : repository.WorkTree);
 		}
-		FS.DETECTED.RunProcess(builder, null, null, (string)(null));
+		FS.Detected.RunProcess(builder, null, null, (string)(null));
 		return null;
 	}
 

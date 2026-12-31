@@ -46,7 +46,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 
 	/// <summary>Create a new iterator to traverse the work tree and its children.</summary>
 	/// <param name="repo">the repository whose working tree will be scanned.</param>
-	public FileTreeIterator(global::NGit.Repository repo) : this(repo, repo.GetConfig().Get<WorkingTreeOptions>(WorkingTreeOptions.KEY).IsDirNoGitLinks ? FileTreeIterator.NoGitlinksStrategy.INSTANCE : FileTreeIterator.DefaultFileModeStrategy.INSTANCE) {
+	public FileTreeIterator(global::NGit.Repository repo) : this(repo, repo.GetConfig().Get<WorkingTreeOptions>(WorkingTreeOptions.Key).IsDirNoGitLinks ? FileTreeIterator.NoGitlinksStrategy.Instance : FileTreeIterator.DefaultFileModeStrategy.Instance) {
 	}
 
 	/// <summary>Create a new iterator to traverse the work tree and its children.</summary>
@@ -55,7 +55,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 	/// the strategy to use to determine the FileMode for a FileEntry;
 	///            controls gitlinks etc.
 	/// </param>
-	public FileTreeIterator(global::NGit.Repository repo, FileTreeIterator.FileModeStrategy fileModeStrategy) : this(repo.WorkTree, repo.FS, repo.GetConfig().Get<WorkingTreeOptions>(WorkingTreeOptions.KEY), fileModeStrategy) {
+	public FileTreeIterator(global::NGit.Repository repo, FileTreeIterator.FileModeStrategy fileModeStrategy) : this(repo.WorkTree, repo.FS, repo.GetConfig().Get<WorkingTreeOptions>(WorkingTreeOptions.Key), fileModeStrategy) {
 		InitRootIterator(repo);
 	}
 
@@ -69,7 +69,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 	///            certain file system operations.
 	/// </param>
 	/// <param name="options">working tree options to be used</param>
-	public FileTreeIterator(File root, FS fs, WorkingTreeOptions options) : this(root, fs, options, FileTreeIterator.DefaultFileModeStrategy.INSTANCE) {
+	public FileTreeIterator(File root, FS fs, WorkingTreeOptions options) : this(root, fs, options, FileTreeIterator.DefaultFileModeStrategy.Instance) {
 	}
 
 	/// <summary>Create a new iterator to traverse the given directory and its children.</summary>
@@ -186,23 +186,23 @@ public class FileTreeIterator : WorkingTreeIterator {
 	/// </summary>
 	public class DefaultFileModeStrategy : FileTreeIterator.FileModeStrategy {
 		/// <summary>a singleton instance of the default FileModeStrategy</summary>
-		public static readonly FileTreeIterator.DefaultFileModeStrategy INSTANCE = new FileTreeIterator.DefaultFileModeStrategy();
+		[Sharpen.JavaName("INSTANCE")] public static readonly FileTreeIterator.DefaultFileModeStrategy Instance = new FileTreeIterator.DefaultFileModeStrategy();
 
 		public virtual FileMode GetMode(File f, FS.Attributes attributes) {
 			if (attributes.IsSymbolicLink) {
-				return FileMode.SYMLINK;
+				return FileMode.Symlink;
 			}
 			else if (attributes.IsDirectory) {
-				if ((new File(f, Constants.DOT_GIT)).Exists()) {
-					return FileMode.GITLINK;
+				if ((new File(f, Constants.DotGit)).Exists()) {
+					return FileMode.Gitlink;
 				}
-				return FileMode.TREE;
+				return FileMode.Tree;
 			}
 			else if (attributes.IsExecutable) {
-				return FileMode.EXECUTABLE_FILE;
+				return FileMode.ExecutableFile;
 			}
 			else {
-				return FileMode.REGULAR_FILE;
+				return FileMode.RegularFile;
 			}
 		}
 	}
@@ -215,20 +215,20 @@ public class FileTreeIterator : WorkingTreeIterator {
 	/// </summary>
 	public class NoGitlinksStrategy : FileTreeIterator.FileModeStrategy {
 		/// <summary>a singleton instance of the default FileModeStrategy</summary>
-		public static readonly FileTreeIterator.NoGitlinksStrategy INSTANCE = new FileTreeIterator.NoGitlinksStrategy();
+		[Sharpen.JavaName("INSTANCE")] public static readonly FileTreeIterator.NoGitlinksStrategy Instance = new FileTreeIterator.NoGitlinksStrategy();
 
 		public virtual FileMode GetMode(File f, FS.Attributes attributes) {
 			if (attributes.IsSymbolicLink) {
-				return FileMode.SYMLINK;
+				return FileMode.Symlink;
 			}
 			else if (attributes.IsDirectory) {
-				return FileMode.TREE;
+				return FileMode.Tree;
 			}
 			else if (attributes.IsExecutable) {
-				return FileMode.EXECUTABLE_FILE;
+				return FileMode.ExecutableFile;
 			}
 			else {
-				return FileMode.REGULAR_FILE;
+				return FileMode.RegularFile;
 			}
 		}
 	}
@@ -244,7 +244,7 @@ public class FileTreeIterator : WorkingTreeIterator {
 		/// <summary>Create a new file entry.</summary>
 		/// <param name="f">file</param>
 		/// <param name="fs">file system</param>
-		public FileEntry(global::Sharpen.File f, FS fs) : this(f, fs, FileTreeIterator.DefaultFileModeStrategy.INSTANCE) {
+		public FileEntry(global::Sharpen.File f, FS fs) : this(f, fs, FileTreeIterator.DefaultFileModeStrategy.Instance) {
 		}
 
 		/// <summary>Create a new file entry given the specified FileModeStrategy</summary>

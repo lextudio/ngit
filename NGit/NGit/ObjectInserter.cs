@@ -246,7 +246,7 @@ public abstract class ObjectInserter : AutoCloseable {
 	/// <returns>the name of the commit object.</returns>
 	/// <exception cref="System.IO.IOException">the object could not be stored.</exception>
 	public ObjectId Insert(CommitBuilder builder) {
-		return Insert(Constants.OBJ_COMMIT, builder.Build());
+		return Insert(Constants.ObjCommit, builder.Build());
 	}
 
 	/// <summary>Insert a single annotated tag into the store, returning its unique name.</summary>
@@ -254,7 +254,7 @@ public abstract class ObjectInserter : AutoCloseable {
 	/// <returns>the name of the tag object.</returns>
 	/// <exception cref="System.IO.IOException">the object could not be stored.</exception>
 	public ObjectId Insert(TagBuilder builder) {
-		return Insert(Constants.OBJ_TAG, builder.Build());
+		return Insert(Constants.ObjTag, builder.Build());
 	}
 
 	/// <summary>Insert a single object into the store, returning its unique name.</summary>

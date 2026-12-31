@@ -14,7 +14,7 @@ using Sharpen;
 /// <summary>Singleton that collects performance logs.</summary>
 public class PerformanceLogContext {
 	/// <summary>Singleton instance that stores the statistics.</summary>
-	private static readonly PerformanceLogContext INSTANCE = new PerformanceLogContext();
+	[Sharpen.JavaName("INSTANCE")] private static readonly PerformanceLogContext Instance = new PerformanceLogContext();
 
 	/// <summary>List that stores events as performance logs.</summary>
 	private static readonly ThreadLocal<List<PerformanceLogRecord>> eventRecords = ThreadLocal.WithInitial<List<PerformanceLogRecord>>(new SupplierLambda<List<PerformanceLogRecord>>(() => new ArrayList<PerformanceLogRecord>()));
@@ -25,7 +25,7 @@ public class PerformanceLogContext {
 	/// <summary>Get the instance of the context.</summary>
 	/// <returns>instance of performance log context.</returns>
 	public static PerformanceLogContext GetInstance() {
-		return INSTANCE;
+		return Instance;
 	}
 
 	/// <summary>Get the unmodifiable list of events as performance records.</summary>

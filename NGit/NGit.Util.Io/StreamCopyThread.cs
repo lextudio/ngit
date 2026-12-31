@@ -13,7 +13,7 @@ using Sharpen;
 
 /// <summary>Thread to copy from an input stream to an output stream.</summary>
 public class StreamCopyThread : Thread {
-	private const int BUFFER_SIZE = 1024;
+	[Sharpen.JavaName("BUFFER_SIZE")] private const int BufferSize = 1024;
 
 	private readonly InputStream src;
 
@@ -62,7 +62,7 @@ public class StreamCopyThread : Thread {
 
 	public override void Run() {
 		try {
-			byte[] buf = new byte[BUFFER_SIZE];
+			byte[] buf = new byte[BufferSize];
 			bool readInterrupted = false;
 			for (; ; ) {
 				try {

@@ -57,8 +57,8 @@ public class RenameBranchCommand : GitCommand<Ref> {
 				// OldName may be a either a short or a full name.
 				Ref @ref = repo.ExactRef(oldName);
 				if (@ref == null) {
-					@ref = repo.ExactRef(Constants.R_HEADS + oldName);
-					Ref ref2 = repo.ExactRef(Constants.R_REMOTES + oldName);
+					@ref = repo.ExactRef(Constants.RHeads + oldName);
+					Ref ref2 = repo.ExactRef(Constants.RRemotes + oldName);
 					if (@ref != null && ref2 != null) {
 						throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().renameBranchFailedAmbiguous, oldName, @ref.Name, ref2.Name));
 					}
@@ -82,11 +82,11 @@ public class RenameBranchCommand : GitCommand<Ref> {
 					throw new DetachedHeadException();
 				}
 			}
-			if (fullOldName.StartsWithOrdinal(Constants.R_REMOTES)) {
-				fullNewName = Constants.R_REMOTES + newName;
+			if (fullOldName.StartsWithOrdinal(Constants.RRemotes)) {
+				fullNewName = Constants.RRemotes + newName;
 			}
-			else if (fullOldName.StartsWithOrdinal(Constants.R_HEADS)) {
-				fullNewName = Constants.R_HEADS + newName;
+			else if (fullOldName.StartsWithOrdinal(Constants.RHeads)) {
+				fullNewName = Constants.RHeads + newName;
 			}
 			else {
 				throw new RefNotFoundException(MessageFormat.Format(JGitText.Get().renameBranchFailedNotABranch, fullOldName));
@@ -100,30 +100,30 @@ public class RenameBranchCommand : GitCommand<Ref> {
 			RefRename rename = repo.RenameRef(fullOldName, fullNewName);
 			RefUpdate.Result renameResult = rename.Rename();
 			SetCallable(false);
-			if (RefUpdate.Result.RENAMED != renameResult) {
+			if (RefUpdate.Result.Renamed != renameResult) {
 				throw new JGitInternalException(MessageFormat.Format(JGitText.Get().renameBranchUnexpectedResult, renameResult.Name()));
 			}
-			if (fullNewName.StartsWithOrdinal(Constants.R_HEADS)) {
-				string shortOldName = fullOldName.Substring(Constants.R_HEADS.Length);
+			if (fullNewName.StartsWithOrdinal(Constants.RHeads)) {
+				string shortOldName = fullOldName.Substring(Constants.RHeads.Length);
 				StoredConfig repoConfig = repo.GetConfig();
 				// Copy all configuration values over to the new branch
-				foreach (string name in repoConfig.GetNames(ConfigConstants.CONFIG_BRANCH_SECTION, shortOldName)) {
-					string[] values = repoConfig.GetStringList(ConfigConstants.CONFIG_BRANCH_SECTION, shortOldName, name);
+				foreach (string name in repoConfig.GetNames(ConfigConstants.ConfigBranchSection, shortOldName)) {
+					string[] values = repoConfig.GetStringList(ConfigConstants.ConfigBranchSection, shortOldName, name);
 					if (values.Length == 0) {
 						continue;
 					}
 					// Keep any existing values already configured for the
 					// new branch name
-					string[] existing = repoConfig.GetStringList(ConfigConstants.CONFIG_BRANCH_SECTION, newName, name);
+					string[] existing = repoConfig.GetStringList(ConfigConstants.ConfigBranchSection, newName, name);
 					if (existing.Length > 0) {
 						string[] newValues = new string[values.Length + existing.Length];
 						JavaSystem.Arraycopy(existing, 0, newValues, 0, existing.Length);
 						JavaSystem.Arraycopy(values, 0, newValues, existing.Length, values.Length);
 						values = newValues;
 					}
-					repoConfig.SetStringList(ConfigConstants.CONFIG_BRANCH_SECTION, newName, name, Arrays.AsList<string>(values));
+					repoConfig.SetStringList(ConfigConstants.ConfigBranchSection, newName, name, Arrays.AsList<string>(values));
 				}
-				repoConfig.UnsetSection(ConfigConstants.CONFIG_BRANCH_SECTION, shortOldName);
+				repoConfig.UnsetSection(ConfigConstants.ConfigBranchSection, shortOldName);
 				repoConfig.Save();
 			}
 			Ref resultRef = repo.ExactRef(fullNewName);

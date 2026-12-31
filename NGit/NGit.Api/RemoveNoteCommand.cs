@@ -25,7 +25,7 @@ using RevWalk = NGit.Revwalk.RevWalk;
 public class RemoveNoteCommand : GitCommand<Note> {
 	private RevObject id;
 
-	private string notesRef = Constants.R_NOTES_COMMITS;
+	private string notesRef = Constants.RNotesCommits;
 
 	/// <summary>Constructor for RemoveNoteCommand.</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
@@ -72,11 +72,11 @@ public class RemoveNoteCommand : GitCommand<Note> {
 	/// <summary>Set the name of the <c>Ref</c> to remove a note from.</summary>
 	/// <param name="notesRef">
 	/// the <c>Ref</c> to read notes from. Note, the default value of
-	///            <see cref="Constants.R_NOTES_COMMITS"/> will be
+	///            <see cref="Constants.RNotesCommits"/> will be
 	///            used if nothing is set
 	/// </param>
 	/// <returns><c>this</c></returns>
-	/// <seealso cref="Constants.R_NOTES_COMMITS"/>
+	/// <seealso cref="Constants.RNotesCommits"/>
 	public virtual RemoveNoteCommand SetNotesRef(string notesRef) {
 		CheckCallable();
 		this.notesRef = notesRef;

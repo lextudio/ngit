@@ -48,7 +48,7 @@ public interface RepositoryResolver<C> {
 
 public static class RepositoryResolver {
 	/// <summary>Resolver configured to open nothing.</summary>
-	public static readonly RepositoryResolver<object> NONE = new RepositoryResolverLambda<object>((req, name) => {
+	[Sharpen.JavaName("NONE")] public static readonly RepositoryResolver<object> None = new RepositoryResolverLambda<object>((req, name) => {
 		throw new RepositoryNotFoundException(name);
 	});
 }

@@ -17,21 +17,21 @@ public class FileElement {
 	/// <summary>The file element type.</summary>
 	public class Type : Sharpen.Enum {
 		/// <summary>The local file element (ours).</summary>
-		public static readonly Type LOCAL = (Type)new Type().Init("LOCAL", 0);
+		[Sharpen.JavaName("LOCAL")] public static readonly Type Local = (Type)new Type().Init("LOCAL", 0);
 
 		/// <summary>The remote file element (theirs).</summary>
-		public static readonly Type REMOTE = (Type)new Type().Init("REMOTE", 1);
+		[Sharpen.JavaName("REMOTE")] public static readonly Type Remote = (Type)new Type().Init("REMOTE", 1);
 
 		/// <summary>The merged file element (path in worktree).</summary>
-		public static readonly Type MERGED = (Type)new Type().Init("MERGED", 2);
+		[Sharpen.JavaName("MERGED")] public static readonly Type Merged = (Type)new Type().Init("MERGED", 2);
 
 		/// <summary>The base file element (of ours and theirs).</summary>
-		public static readonly Type BASE = (Type)new Type().Init("BASE", 3);
+		[Sharpen.JavaName("BASE")] public static readonly Type Base = (Type)new Type().Init("BASE", 3);
 
 		/// <summary>The backup file element (copy of merged / conflicted).</summary>
-		public static readonly Type BACKUP = (Type)new Type().Init("BACKUP", 4);
+		[Sharpen.JavaName("BACKUP")] public static readonly Type Backup = (Type)new Type().Init("BACKUP", 4);
 
-		private static readonly Type[] values_ = { LOCAL, REMOTE, MERGED, BASE, BACKUP };
+		private static readonly Type[] values_ = { Local, Remote, Merged, Base, Backup };
 
 		public static Type[] Values() {
 			return (Type[])values_.Clone();
@@ -139,7 +139,7 @@ public class FileElement {
 
 	/// <summary>Check if path id "/dev/null"</summary>
 	/// <value>true if path is "/dev/null"</value>
-	public virtual bool IsNullPath => path.Equals(DiffEntry.DEV_NULL);
+	public virtual bool IsNullPath => path.Equals(DiffEntry.DevNull);
 
 	/// <summary>Create temporary file in given or system temporary directory.</summary>
 	/// <param name="directory">

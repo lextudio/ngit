@@ -78,7 +78,7 @@ public class BaseRepositoryBuilder {
 
 	private File workTree;
 
-	private string initialBranch = Constants.MASTER;
+	private string initialBranch = Constants.Master;
 
 	/// <summary>Directories limiting the search for a Git repository.</summary>
 	private List<File> ceilingDirectories;
@@ -294,10 +294,10 @@ public class BaseRepositoryBuilder {
 	/// <exception cref="InvalidRefNameException">if the branch name is not valid</exception>
 	public virtual BaseRepositoryBuilder SetInitialBranch(string branch) {
 		if (StringUtils.IsEmptyOrNull(branch)) {
-			this.initialBranch = Constants.MASTER;
+			this.initialBranch = Constants.Master;
 		}
 		else {
-			if (!Repository.IsValidRefName(Constants.R_HEADS + branch)) {
+			if (!Repository.IsValidRefName(Constants.RHeads + branch)) {
 				throw new InvalidRefNameException(MessageFormat.Format(JGitText.Get().branchNameInvalid, branch));
 			}
 			this.initialBranch = branch;
@@ -363,25 +363,25 @@ public class BaseRepositoryBuilder {
 	/// </remarks>
 	public virtual BaseRepositoryBuilder ReadEnvironment(SystemReader sr) {
 		if (GitDir == null) {
-			string val = sr.Getenv(Constants.GIT_DIR_KEY);
+			string val = sr.Getenv(Constants.GitDirKey);
 			if (val != null) {
 				SetGitDir(new File(val));
 			}
 		}
 		if (GitCommonDir == null) {
-			string val = sr.Getenv(Constants.GIT_COMMON_DIR_KEY);
+			string val = sr.Getenv(Constants.GitCommonDirKey);
 			if (val != null) {
 				SetGitCommonDir(new File(val));
 			}
 		}
 		if (ObjectDirectory == null) {
-			string val = sr.Getenv(Constants.GIT_OBJECT_DIRECTORY_KEY);
+			string val = sr.Getenv(Constants.GitObjectDirectoryKey);
 			if (val != null) {
 				SetObjectDirectory(new File(val));
 			}
 		}
 		if (AlternateObjectDirectories == null) {
-			string val = sr.Getenv(Constants.GIT_ALTERNATE_OBJECT_DIRECTORIES_KEY);
+			string val = sr.Getenv(Constants.GitAlternateObjectDirectoriesKey);
 			if (val != null) {
 				foreach (string path in val.SplitRegex(File.pathSeparator, -1)) {
 					AddAlternateObjectDirectory(new File(path));
@@ -389,19 +389,19 @@ public class BaseRepositoryBuilder {
 			}
 		}
 		if (WorkTree == null) {
-			string val = sr.Getenv(Constants.GIT_WORK_TREE_KEY);
+			string val = sr.Getenv(Constants.GitWorkTreeKey);
 			if (val != null) {
 				SetWorkTree(new File(val));
 			}
 		}
 		if (IndexFile == null) {
-			string val = sr.Getenv(Constants.GIT_INDEX_FILE_KEY);
+			string val = sr.Getenv(Constants.GitIndexFileKey);
 			if (val != null) {
 				SetIndexFile(new File(val));
 			}
 		}
 		if (ceilingDirectories == null) {
-			string val = sr.Getenv(Constants.GIT_CEILING_DIRECTORIES_KEY);
+			string val = sr.Getenv(Constants.GitCeilingDirectoriesKey);
 			if (val != null) {
 				foreach (string path in val.SplitRegex(File.pathSeparator, -1)) {
 					AddCeilingDirectory(new File(path));
@@ -503,7 +503,7 @@ public class BaseRepositoryBuilder {
 		if (GitDir == null) {
 			global::NGit.Util.FS tryFS = SafeFS();
 			while (current != null) {
-				File dir = new File(current, Constants.DOT_GIT);
+				File dir = new File(current, Constants.DotGit);
 				if (RepositoryCache.FileKey.IsGitRepository(dir, tryFS)) {
 					SetGitDir(dir);
 					break;
@@ -591,7 +591,7 @@ public class BaseRepositoryBuilder {
 		// No gitDir? Try to assume its under the workTree or a ref to another
 		// location
 		if (GitDir == null && WorkTree != null) {
-			File dotGit = new File(WorkTree, Constants.DOT_GIT);
+			File dotGit = new File(WorkTree, Constants.DotGit);
 			if (!dotGit.IsFile()) {
 				SetGitDir(dotGit);
 			}
@@ -619,7 +619,7 @@ public class BaseRepositoryBuilder {
 	/// </remarks>
 	protected internal virtual void SetupWorkTree() {
 		if (FS == null) {
-			SetFS(global::NGit.Util.FS.DETECTED);
+			SetFS(global::NGit.Util.FS.Detected);
 		}
 		// If we aren't bare, we should have a work tree.
 		//
@@ -647,7 +647,7 @@ public class BaseRepositoryBuilder {
 		if (ObjectDirectory == null) {
 			File commonDir = GitCommonDir;
 			if (commonDir != null) {
-				SetObjectDirectory(SafeFS().Resolve(commonDir, Constants.OBJECTS));
+				SetObjectDirectory(SafeFS().Resolve(commonDir, Constants.Objects));
 			}
 		}
 	}
@@ -678,7 +678,7 @@ public class BaseRepositoryBuilder {
 			// the user file, as these parameters must be unique to this
 			// repository and not inherited from other files.
 			//
-			File path = SafeFS().Resolve(commonDir, Constants.CONFIG);
+			File path = SafeFS().Resolve(commonDir, Constants.Config);
 			FileBasedConfig cfg = new FileBasedConfig(path, SafeFS());
 			try {
 				cfg.Load();
@@ -695,7 +695,7 @@ public class BaseRepositoryBuilder {
 		global::NGit.Config cfg = Config;
 		// If set, core.worktree wins.
 		//
-		string path = cfg.GetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_WORKTREE);
+		string path = cfg.GetString(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyWorktree);
 		if (path != null) {
 			return SafeFS().Resolve(GitDir, path).GetCanonicalFile();
 		}
@@ -706,7 +706,7 @@ public class BaseRepositoryBuilder {
 		 * "gitdir" showing to the ".git" file located in the working tree read
 		 * it and convert it to absolute path if it's relative
 		 */
-		File gitDirFile = new File(GitDir, Constants.GITDIR_FILE);
+		File gitDirFile = new File(GitDir, Constants.GitdirFile);
 		if (gitDirFile.IsFile()) {
 			string workDirPath = (Strings.New(IO.ReadFully(gitDirFile))).TrimAscii();
 			File workTreeDotGitFile = new File(workDirPath);
@@ -720,14 +720,14 @@ public class BaseRepositoryBuilder {
 		// If core.bare is set, honor its value. Assume workTree is
 		// the parent directory of the repository.
 		//
-		if (cfg.GetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_BARE) != null) {
-			if (cfg.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_BARE, true)) {
+		if (cfg.GetString(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyBare) != null) {
+			if (cfg.GetBoolean(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyBare, true)) {
 				SetBare();
 				return null;
 			}
 			return GitDir.GetParentFile();
 		}
-		if (GitDir.GetName().Equals(Constants.DOT_GIT)) {
+		if (GitDir.GetName().Equals(Constants.DotGit)) {
 			// No value for the "bare" flag, but gitDir is named ".git",
 			// use the parent of the directory
 			//
@@ -739,10 +739,10 @@ public class BaseRepositoryBuilder {
 		return null;
 	}
 
-	/// <summary>Get the configured FS, or <see cref="global::NGit.Util.FS.DETECTED"/>.</summary>
-	/// <returns>the configured FS, or <see cref="global::NGit.Util.FS.DETECTED"/>.</returns>
+	/// <summary>Get the configured FS, or <see cref="global::NGit.Util.FS.Detected"/>.</summary>
+	/// <returns>the configured FS, or <see cref="global::NGit.Util.FS.Detected"/>.</returns>
 	protected internal virtual global::NGit.Util.FS SafeFS() {
-		return FS != null ? FS : global::NGit.Util.FS.DETECTED;
+		return FS != null ? FS : global::NGit.Util.FS.Detected;
 	}
 
 	/// <summary>Get this object</summary>

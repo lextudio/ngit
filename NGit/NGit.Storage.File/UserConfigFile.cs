@@ -32,7 +32,7 @@ public class UserConfigFile : FileBasedConfig {
 	/// <param name="xdgConfig"><c>File</c> for <c>$XDG_CONFIG_HOME/.gitconfig</c></param>
 	/// <param name="fileSystem">
 	/// <see cref="FS"/> to use for the two files; normally
-	///            <see cref="FS.DETECTED"/>
+	///            <see cref="FS.Detected"/>
 	/// </param>
 	public UserConfigFile(Config parent, global::Sharpen.File config, global::Sharpen.File xdgConfig, FS fileSystem) : base(new FileBasedConfig(parent, xdgConfig, fileSystem), config, fileSystem) {
 		this.parent = (FileBasedConfig)BaseConfig;

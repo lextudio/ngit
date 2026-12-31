@@ -29,7 +29,7 @@ using UrlConfig = NGit.Transport.UrlConfig;
 /// <summary>The ls-remote command</summary>
 /// <seealso href="http://www.kernel.org/pub/software/scm/git/docs/git-ls-remote.html"/>
 public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<Ref>> {
-	private string remote = Constants.DEFAULT_REMOTE_NAME;
+	private string remote = Constants.DefaultRemoteName;
 
 	private bool heads;
 
@@ -50,7 +50,7 @@ public class LsRemoteCommand : TransportCommand<LsRemoteCommand, Collection<Ref>
 	/// set, the default value of <c>Constants.DEFAULT_REMOTE_NAME</c> will
 	/// be used.
 	/// </summary>
-	/// <seealso cref="Constants.DEFAULT_REMOTE_NAME"/>
+	/// <seealso cref="Constants.DefaultRemoteName"/>
 	/// <param name="remote">a <c>java.lang.String</c> object.</param>
 	/// <returns><c>this</c></returns>
 	public virtual LsRemoteCommand SetRemote(string remote) {

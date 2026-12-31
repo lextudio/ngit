@@ -32,7 +32,7 @@ public sealed class AbbreviatedObjectId {
 	/// <returns>true if the string can converted into an AbbreviatedObjectId.</returns>
 	/// <remarks>If true the string can be parsed with <see cref="AbbreviatedObjectId.FromString"/>.</remarks>
 	public static bool IsId(string id) {
-		if (id.Length < 2 || Constants.OBJECT_ID_STRING_LENGTH < id.Length) {
+		if (id.Length < 2 || Constants.ObjectIdStringLength < id.Length) {
 			return false;
 		}
 		try {
@@ -59,8 +59,8 @@ public sealed class AbbreviatedObjectId {
 	/// </param>
 	/// <returns>the converted object id.</returns>
 	public static AbbreviatedObjectId FromString(byte[] buf, int offset, int end) {
-		if (end - offset > Constants.OBJECT_ID_STRING_LENGTH) {
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidIdLength, Integer.ValueOf(end - offset), Integer.ValueOf(Constants.OBJECT_ID_STRING_LENGTH)));
+		if (end - offset > Constants.ObjectIdStringLength) {
+			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidIdLength, Integer.ValueOf(end - offset), Integer.ValueOf(Constants.ObjectIdStringLength)));
 		}
 		return FromHexString(buf, offset, end);
 	}
@@ -76,14 +76,14 @@ public sealed class AbbreviatedObjectId {
 	/// (see <see cref="AbbreviatedObjectId.IsComplete"/>).
 	/// </remarks>
 	public static AbbreviatedObjectId FromObjectId(AnyObjectId id) {
-		return new AbbreviatedObjectId(Constants.OBJECT_ID_STRING_LENGTH, id.w1, id.w2, id.w3, id.w4, id.w5);
+		return new AbbreviatedObjectId(Constants.ObjectIdStringLength, id.w1, id.w2, id.w3, id.w4, id.w5);
 	}
 
 	/// <summary>Convert an AbbreviatedObjectId from hex characters.</summary>
 	/// <param name="str">the string to read from. Must be &lt;= 40 characters.</param>
 	/// <returns>the converted object id.</returns>
 	public static AbbreviatedObjectId FromString(string str) {
-		if (str.Length > Constants.OBJECT_ID_STRING_LENGTH) {
+		if (str.Length > Constants.ObjectIdStringLength) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidId, str));
 		}
 		byte[] b = Constants.EncodeASCII(str);
@@ -166,7 +166,7 @@ public sealed class AbbreviatedObjectId {
 
 	/// <summary>Whether this ObjectId is actually a complete id.</summary>
 	/// <value>true if this ObjectId is actually a complete id.</value>
-	public bool IsComplete => Length() == Constants.OBJECT_ID_STRING_LENGTH;
+	public bool IsComplete => Length() == Constants.ObjectIdStringLength;
 
 	/// <summary>A complete ObjectId; null if <see cref="AbbreviatedObjectId.IsComplete"/> is false</summary>
 	/// <returns>a complete ObjectId; null if <see cref="AbbreviatedObjectId.IsComplete"/> is false</returns>
@@ -295,7 +295,7 @@ public sealed class AbbreviatedObjectId {
 	/// <summary>Get string form of the abbreviation, in lower case hexadecimal.</summary>
 	/// <returns>string form of the abbreviation, in lower case hexadecimal.</returns>
 	public string Name() {
-		char[] b = new char[Constants.OBJECT_ID_STRING_LENGTH];
+		char[] b = new char[Constants.ObjectIdStringLength];
 		AnyObjectId.FormatHexChar(b, 0, w1);
 		if (nibbles <= 8) {
 			return Strings.New(b, 0, nibbles);

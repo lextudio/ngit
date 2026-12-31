@@ -15,16 +15,16 @@ using ObjectId = NGit.ObjectId;
 
 /// <summary>Remembers objects that are currently unpacked.</summary>
 internal class UnpackedObjectCache {
-	private const int INITIAL_BITS = 5;
+	[Sharpen.JavaName("INITIAL_BITS")] private const int InitialBits = 5;
 
 	// size = 32
-	private const int MAX_BITS = 11;
+	[Sharpen.JavaName("MAX_BITS")] private const int MaxBits = 11;
 
 	// size = 2048
 	private volatile UnpackedObjectCache.Table table;
 
 	internal UnpackedObjectCache() {
-		table = new UnpackedObjectCache.Table(INITIAL_BITS);
+		table = new UnpackedObjectCache.Table(InitialBits);
 	}
 
 	internal virtual bool IsUnpacked(AnyObjectId objectId) {
@@ -43,7 +43,7 @@ internal class UnpackedObjectCache {
 			// cache removal by just dropping the table away, but double
 			// it in size for the next incarnation.
 			//
-			UnpackedObjectCache.Table n = new UnpackedObjectCache.Table(JavaMath.Min(t.bits + 1, MAX_BITS));
+			UnpackedObjectCache.Table n = new UnpackedObjectCache.Table(JavaMath.Min(t.bits + 1, MaxBits));
 			n.Add(objectId);
 			table = n;
 		}
@@ -56,11 +56,11 @@ internal class UnpackedObjectCache {
 	}
 
 	internal virtual void Clear() {
-		table = new UnpackedObjectCache.Table(INITIAL_BITS);
+		table = new UnpackedObjectCache.Table(InitialBits);
 	}
 
 	internal class Table {
-		internal const int MAX_CHAIN = 8;
+		[Sharpen.JavaName("MAX_CHAIN")] internal const int MaxChain = 8;
 
 		internal readonly AtomicReferenceArray<ObjectId> ids;
 
@@ -76,7 +76,7 @@ internal class UnpackedObjectCache {
 
 		internal virtual bool Contains(AnyObjectId toFind) {
 			int i = Index(toFind);
-			for (int n = 0; n < MAX_CHAIN; n++) {
+			for (int n = 0; n < MaxChain; n++) {
 				ObjectId obj = ids.Get(i);
 				if (obj == null) {
 					break;
@@ -93,7 +93,7 @@ internal class UnpackedObjectCache {
 
 		internal virtual bool Add(AnyObjectId toAdd) {
 			int i = Index(toAdd);
-			for (int n = 0; n < MAX_CHAIN; ) {
+			for (int n = 0; n < MaxChain; ) {
 				ObjectId obj = ids.Get(i);
 				if (obj == null) {
 					if (ids.CompareAndSet(i, null, toAdd.Copy())) {

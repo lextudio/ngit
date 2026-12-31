@@ -19,19 +19,19 @@ using Sharpen;
 public interface FtpChannel {
 	/// <summary>An <see cref="System.Exception"/> for reporting SFTP errors.</summary>
 	public class FtpException : System.IO.IOException {
-		public const int OK = 0;
+		[Sharpen.JavaName("OK")] public const int Ok = 0;
 
-		public const int EOF = 1;
+		[Sharpen.JavaName("EOF")] public const int Eof = 1;
 
-		public const int NO_SUCH_FILE = 2;
+		[Sharpen.JavaName("NO_SUCH_FILE")] public const int NoSuchFile = 2;
 
-		public const int NO_PERMISSION = 3;
+		[Sharpen.JavaName("NO_PERMISSION")] public const int NoPermission = 3;
 
-		public const int UNSPECIFIED_FAILURE = 4;
+		[Sharpen.JavaName("UNSPECIFIED_FAILURE")] public const int UnspecifiedFailure = 4;
 
-		public const int PROTOCOL_ERROR = 5;
+		[Sharpen.JavaName("PROTOCOL_ERROR")] public const int ProtocolError = 5;
 
-		public const int UNSUPPORTED = 8;
+		[Sharpen.JavaName("UNSUPPORTED")] public const int Unsupported = 8;
 
 		internal readonly int status;
 
@@ -131,7 +131,7 @@ public interface FtpChannel {
 			// Ignore; it's OK if the file doesn't exist
 		}
 		catch (FtpChannel.FtpException f) {
-			if (f.Status == FtpChannel.FtpException.NO_SUCH_FILE) {
+			if (f.Status == FtpChannel.FtpException.NoSuchFile) {
 				return;
 			}
 			throw f;

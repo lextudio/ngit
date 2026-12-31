@@ -37,7 +37,7 @@ public class FileReftableStack : AutoCloseable {
 
 	private List<FileReftableStack.StackEntry> stack;
 
-	private AtomicReference<FileSnapshot> snapshot = new AtomicReference<FileSnapshot>(FileSnapshot.DIRTY);
+	private AtomicReference<FileSnapshot> snapshot = new AtomicReference<FileSnapshot>(FileSnapshot.Dirty);
 
 	private long lastNextUpdateIndex;
 
@@ -85,7 +85,7 @@ public class FileReftableStack : AutoCloseable {
 	/// <param name="configSupplier">Config supplier</param>
 	/// <exception cref="System.IO.IOException">on I/O problems</exception>
 	public FileReftableStack(File reftableDir, Runnable onChange, Supplier<Config> configSupplier) {
-		this.tablesListFile = new File(reftableDir, Constants.TABLES_LIST);
+		this.tablesListFile = new File(reftableDir, Constants.TablesList);
 		this.reftableDir = reftableDir;
 		this.stack = new ArrayList<FileReftableStack.StackEntry>();
 		this.configSupplier = configSupplier;
@@ -94,7 +94,7 @@ public class FileReftableStack : AutoCloseable {
 		lastNextUpdateIndex = 0;
 		Reload();
 		stats = new FileReftableStack.CompactionStats();
-		trustTablesListStat = configSupplier.Get().Get<CoreConfig>(CoreConfig.KEY).TrustTablesListStat;
+		trustTablesListStat = configSupplier.Get().Get<CoreConfig>(CoreConfig.Key).TrustTablesListStat;
 	}
 
 	internal virtual FileReftableStack.CompactionStats Stats => stats;
@@ -238,7 +238,7 @@ public class FileReftableStack : AutoCloseable {
 		}
 		catch (System.IO.FileNotFoundException e) {
 			// file isn't there: empty repository.
-			snapshot.CompareAndSet(old, FileSnapshot.MISSING_FILE);
+			snapshot.CompareAndSet(old, FileSnapshot.MissingFile);
 		}
 		return names;
 	}

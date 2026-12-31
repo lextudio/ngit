@@ -99,7 +99,7 @@ public class BundleWriter {
 	/// </param>
 	/// <param name="id">object to pack. Multiple refs may point to the same object.</param>
 	public virtual void Include(string name, AnyObjectId id) {
-		bool validRefName = Repository.IsValidRefName(name) || Constants.HEAD.Equals(name);
+		bool validRefName = Repository.IsValidRefName(name) || Constants.Head.Equals(name);
 		if (!validRefName) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().invalidRefName, name));
 		}
@@ -120,7 +120,7 @@ public class BundleWriter {
 		if (r.PeeledObjectId != null) {
 			tagTargets.Add(r.PeeledObjectId);
 		}
-		else if (r.ObjectId != null && r.Name.StartsWithOrdinal(Constants.R_HEADS)) {
+		else if (r.ObjectId != null && r.Name.StartsWithOrdinal(Constants.RHeads)) {
 			tagTargets.Add(r.ObjectId);
 		}
 	}
@@ -195,9 +195,9 @@ public class BundleWriter {
 				packWriter.PreparePack(cachedPacks);
 			}
 			Writer w = new OutputStreamWriter(os, StandardCharsets.UTF_8);
-			w.Write(TransportBundle.V2_BUNDLE_SIGNATURE);
+			w.Write(TransportBundle.V2BundleSignature);
 			w.Write('\n');
-			char[] tmp = new char[Constants.OBJECT_ID_STRING_LENGTH];
+			char[] tmp = new char[Constants.ObjectIdStringLength];
 			foreach (RevCommit a in assume) {
 				w.Write('-');
 				a.CopyTo(tmp, w);

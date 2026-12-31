@@ -18,7 +18,7 @@ internal class LocalObjectRepresentation : StoredObjectRepresentation {
 		internal LocalObjectRepresentation_1() {
 		}
 
-		public override int Format => StoredObjectRepresentation.PACK_WHOLE;
+		public override int Format => StoredObjectRepresentation.PackWhole;
 
 		public override bool WasDeltaAttempted() {
 			return true;
@@ -65,7 +65,7 @@ internal class LocalObjectRepresentation : StoredObjectRepresentation {
 
 	public override ObjectId DeltaBase {
 		get {
-			if (baseId == null && Format == StoredObjectRepresentation.PACK_DELTA) {
+			if (baseId == null && Format == StoredObjectRepresentation.PackDelta) {
 				try {
 					baseId = pack.FindObjectForOffset(baseOffset);
 				}
@@ -78,7 +78,7 @@ internal class LocalObjectRepresentation : StoredObjectRepresentation {
 	}
 
 	internal sealed class Delta : LocalObjectRepresentation {
-		public override int Format => StoredObjectRepresentation.PACK_DELTA;
+		public override int Format => StoredObjectRepresentation.PackDelta;
 
 		public override bool WasDeltaAttempted() {
 			return true;

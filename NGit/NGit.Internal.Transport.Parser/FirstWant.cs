@@ -37,9 +37,9 @@ public class FirstWant {
 
 	private readonly string clientSID;
 
-	private const string AGENT_PREFIX = "agent=";
+	[Sharpen.JavaName("AGENT_PREFIX")] private const string AgentPrefix = "agent=";
 
-	private const string SESSION_ID_PREFIX = "session-id=";
+	[Sharpen.JavaName("SESSION_ID_PREFIX")] private const string SessionIdPrefix = "session-id=";
 
 	/// <summary>Parse the first want line in the protocol v0/v1 pack negotiation.</summary>
 	/// <param name="line">line from the client.</param>
@@ -60,11 +60,11 @@ public class FirstWant {
 			HashSet<string> opts = new HashSet<string>();
 			foreach (string clientCapability in opt.SplitRegex(" ")) {
 				//$NON-NLS-1$
-				if (clientCapability.StartsWithOrdinal(AGENT_PREFIX)) {
-					agent = clientCapability.Substring(AGENT_PREFIX.Length);
+				if (clientCapability.StartsWithOrdinal(AgentPrefix)) {
+					agent = clientCapability.Substring(AgentPrefix.Length);
 				}
-				else if (clientCapability.StartsWithOrdinal(SESSION_ID_PREFIX)) {
-					clientSID = clientCapability.Substring(SESSION_ID_PREFIX.Length);
+				else if (clientCapability.StartsWithOrdinal(SessionIdPrefix)) {
+					clientSID = clientCapability.Substring(SessionIdPrefix.Length);
 				}
 				else {
 					opts.Add(clientCapability);

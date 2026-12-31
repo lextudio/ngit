@@ -61,7 +61,7 @@ public class DescribeCommand : GitCommand<string> {
 	private bool always;
 
 	/// <summary>The prefix length to use when abbreviating a commit hash.</summary>
-	private int abbrev = TypedConfigGetter.UNSET_INT;
+	private int abbrev = TypedConfigGetter.UnsetInt;
 
 	/// <summary>Constructor for DescribeCommand.</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
@@ -337,12 +337,12 @@ public class DescribeCommand : GitCommand<string> {
 		try {
 			CheckCallable();
 			if (target == null) {
-				SetTarget(Constants.HEAD);
+				SetTarget(Constants.Head);
 			}
-			if (abbrev == TypedConfigGetter.UNSET_INT) {
+			if (abbrev == TypedConfigGetter.UnsetInt) {
 				abbrev = AbbrevConfig.ParseFromConfig(repo).Get();
 			}
-			Collection<Ref> tagList = repo.RefDatabase.GetRefsByPrefix(useAll ? Constants.R_REFS : Constants.R_TAGS);
+			Collection<Ref> tagList = repo.RefDatabase.GetRefsByPrefix(useAll ? Constants.RRefs : Constants.RTags);
 			Map<ObjectId, List<Ref>> tags = tagList.Stream().Filter(new PredicateLambda<Ref>((a0_) => this.FilterLightweightTags(a0_))).Collect<Map<ObjectId, List<Ref>>, object>(Collectors.GroupingBy<Ref, ObjectId>(new FunctionLambda<Ref, ObjectId>((a0_) => this.GetObjectIdFromRef(a0_))));
 			// combined flags of all the candidate instances
 			RevFlagSet allFlags = new RevFlagSet();
@@ -393,7 +393,7 @@ public class DescribeCommand : GitCommand<string> {
 				if (c.HasAll(allFlags)) {
 					// no point in visiting further from here, so cut the search here
 					foreach (RevCommit p in c.Parents) {
-						p.Add(RevFlag.SEEN);
+						p.Add(RevFlag.Seen);
 					}
 				}
 				else {
@@ -424,7 +424,7 @@ public class DescribeCommand : GitCommand<string> {
 	/// <param name="name">the name of the tag</param>
 	/// <returns>the tag name with its prefix removed</returns>
 	private string FormatRefName(string name) {
-		return name.StartsWithOrdinal(Constants.R_TAGS) ? name.Substring(Constants.R_TAGS.Length) : name.Substring(Constants.R_REFS.Length);
+		return name.StartsWithOrdinal(Constants.RTags) ? name.Substring(Constants.RTags.Length) : name.Substring(Constants.RRefs.Length);
 	}
 
 	/// <summary>Whether we use lightweight tags or not for describe Candidates</summary>

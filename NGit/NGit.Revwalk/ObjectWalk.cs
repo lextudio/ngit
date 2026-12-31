@@ -36,17 +36,17 @@ using Repository = NGit.Repository;
 /// returned first.</para>
 /// </remarks>
 public class ObjectWalk : RevWalk {
-	private const int ID_SZ = 20;
+	[Sharpen.JavaName("ID_SZ")] private const int IdSz = 20;
 
-	private const int TYPE_SHIFT = 12;
+	[Sharpen.JavaName("TYPE_SHIFT")] private const int TypeShift = 12;
 
-	private const int TYPE_TREE = 16384 >>> TYPE_SHIFT;
+	[Sharpen.JavaName("TYPE_TREE")] private const int TypeTree = 16384 >>> TypeShift;
 
-	private const int TYPE_SYMLINK = 40960 >>> TYPE_SHIFT;
+	[Sharpen.JavaName("TYPE_SYMLINK")] private const int TypeSymlink = 40960 >>> TypeShift;
 
-	private const int TYPE_FILE = 32768 >>> TYPE_SHIFT;
+	[Sharpen.JavaName("TYPE_FILE")] private const int TypeFile = 32768 >>> TypeShift;
 
-	private const int TYPE_GITLINK = 57344 >>> TYPE_SHIFT;
+	[Sharpen.JavaName("TYPE_GITLINK")] private const int TypeGitlink = 57344 >>> TypeShift;
 
 	/// <summary>Indicates a non-RevCommit is in <c>pendingObjects</c>.</summary>
 	/// <remarks>
@@ -54,7 +54,7 @@ public class ObjectWalk : RevWalk {
 	/// is only set on RevCommit and <c>pendingObjects</c> never has RevCommit
 	/// instances inserted into it.
 	/// </remarks>
-	private const int IN_PENDING = RevWalk.REWRITE;
+	[Sharpen.JavaName("IN_PENDING")] private const int InPending = RevWalk.Rewrite;
 
 	/// <summary>
 	/// When walking over a tree and blob graph, objects are usually marked as
@@ -83,11 +83,11 @@ public class ObjectWalk : RevWalk {
 		}
 
 		public bool ShouldVisit(RevObject o) {
-			return (o.flags & RevWalk.SEEN) == 0;
+			return (o.flags & RevWalk.Seen) == 0;
 		}
 
 		public void Visited(RevObject o) {
-			o.flags |= RevWalk.SEEN;
+			o.flags |= RevWalk.Seen;
 		}
 	}
 
@@ -95,7 +95,7 @@ public class ObjectWalk : RevWalk {
 	/// The default visitation policy: causes all objects to be visited exactly
 	/// once.
 	/// </summary>
-	public static readonly ObjectWalk.VisitationPolicy SIMPLE_VISITATION_POLICY = new VisitationPolicy_1();
+	[Sharpen.JavaName("SIMPLE_VISITATION_POLICY")] public static readonly ObjectWalk.VisitationPolicy SimpleVisitationPolicy = new VisitationPolicy_1();
 
 	private List<RevObject> rootObjects;
 
@@ -113,7 +113,7 @@ public class ObjectWalk : RevWalk {
 
 	private bool boundary;
 
-	private ObjectWalk.VisitationPolicy visitationPolicy = SIMPLE_VISITATION_POLICY;
+	private ObjectWalk.VisitationPolicy visitationPolicy = SimpleVisitationPolicy;
 
 	/// <summary>Create a new revision and object walker for a given repository.</summary>
 	/// <param name="repo">the repository the walker will obtain data from.</param>
@@ -133,7 +133,7 @@ public class ObjectWalk : RevWalk {
 		RetainBody = false;
 		rootObjects = new ArrayList<RevObject>();
 		pendingObjects = new BlockObjQueue();
-		objectFilter = global::NGit.Revwalk.Filter.ObjectFilter.ALL;
+		objectFilter = global::NGit.Revwalk.Filter.ObjectFilter.All;
 		pathBuf = new byte[256];
 	}
 
@@ -232,7 +232,7 @@ public class ObjectWalk : RevWalk {
 	/// </remarks>
 	public virtual void MarkUninteresting(RevObject o) {
 		while (o is RevTag) {
-			o.flags |= RevWalk.UNINTERESTING;
+			o.flags |= RevWalk.Uninteresting;
 			if (boundary) {
 				AddObject(o);
 			}
@@ -246,21 +246,21 @@ public class ObjectWalk : RevWalk {
 			MarkTreeUninteresting((RevTree)o);
 		}
 		else {
-			o.flags |= RevWalk.UNINTERESTING;
+			o.flags |= RevWalk.Uninteresting;
 		}
-		if (o.Type != Constants.OBJ_COMMIT && boundary) {
+		if (o.Type != Constants.ObjCommit && boundary) {
 			AddObject(o);
 		}
 	}
 
 	public override void Sort(global::NGit.Revwalk.RevSort s) {
 		base.Sort(s);
-		boundary = HasRevSort(global::NGit.Revwalk.RevSort.BOUNDARY);
+		boundary = HasRevSort(global::NGit.Revwalk.RevSort.Boundary);
 	}
 
 	public override void Sort(global::NGit.Revwalk.RevSort s, bool use) {
 		base.Sort(s, use);
-		boundary = HasRevSort(global::NGit.Revwalk.RevSort.BOUNDARY);
+		boundary = HasRevSort(global::NGit.Revwalk.RevSort.Boundary);
 	}
 
 	/// <summary>Get the currently configured object filter.</summary>
@@ -271,7 +271,7 @@ public class ObjectWalk : RevWalk {
 		}
 		set {
 			AssertNotStarted();
-			objectFilter = value != null ? value : global::NGit.Revwalk.Filter.ObjectFilter.ALL;
+			objectFilter = value != null ? value : global::NGit.Revwalk.Filter.ObjectFilter.All;
 		}
 	}
 
@@ -289,7 +289,7 @@ public class ObjectWalk : RevWalk {
 				return null;
 			}
 			RevTree t = r.Tree;
-			if ((r.flags & RevWalk.UNINTERESTING) != 0) {
+			if ((r.flags & RevWalk.Uninteresting) != 0) {
 				if (objectFilter.Include(this, t)) {
 					MarkTreeUninteresting(t);
 				}
@@ -337,7 +337,7 @@ public class ObjectWalk : RevWalk {
 				int startPtr = ptr;
 				ptr = FindObjectId(buf, ptr);
 				idBuffer.FromRaw(buf, ptr);
-				ptr += ID_SZ;
+				ptr += IdSz;
 				if (!objectFilter.Include(this, idBuffer)) {
 					continue;
 				}
@@ -346,9 +346,9 @@ public class ObjectWalk : RevWalk {
 					continue;
 				}
 				int mode = ParseMode(buf, startPtr, ptr, tv);
-				switch (mode >>> TYPE_SHIFT) {
-				case TYPE_FILE:
-				case TYPE_SYMLINK:
+				switch (mode >>> TypeShift) {
+				case TypeFile:
+				case TypeSymlink:
 					if (obj == null) {
 						obj = new RevBlob(idBuffer);
 						visitationPolicy.Visited(obj);
@@ -356,17 +356,17 @@ public class ObjectWalk : RevWalk {
 						return obj;
 					}
 					if (!(obj is RevBlob)) {
-						throw new IncorrectObjectTypeException(obj, Constants.OBJ_BLOB);
+						throw new IncorrectObjectTypeException(obj, Constants.ObjBlob);
 					}
 					visitationPolicy.Visited(obj);
-					if ((obj.flags & RevWalk.UNINTERESTING) == 0) {
+					if ((obj.flags & RevWalk.Uninteresting) == 0) {
 						return obj;
 					}
 					if (boundary) {
 						return obj;
 					}
 					continue;
-				case TYPE_TREE:
+				case TypeTree:
 					if (obj == null) {
 						obj = new RevTree(idBuffer);
 						visitationPolicy.Visited(obj);
@@ -374,17 +374,17 @@ public class ObjectWalk : RevWalk {
 						return PushTree(obj);
 					}
 					if (!(obj is RevTree)) {
-						throw new IncorrectObjectTypeException(obj, Constants.OBJ_TREE);
+						throw new IncorrectObjectTypeException(obj, Constants.ObjTree);
 					}
 					visitationPolicy.Visited(obj);
-					if ((obj.flags & RevWalk.UNINTERESTING) == 0) {
+					if ((obj.flags & RevWalk.Uninteresting) == 0) {
 						return PushTree(obj);
 					}
 					if (boundary) {
 						return PushTree(obj);
 					}
 					continue;
-				case TYPE_GITLINK:
+				case TypeGitlink:
 					continue;
 				default:
 					throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().corruptObjectInvalidMode3, Strings.Format("%o", Integer.ValueOf(mode)), idBuffer.Name(), RawParseUtils.Decode(buf, tv.namePtr, tv.nameEnd), tv.obj));
@@ -403,7 +403,7 @@ public class ObjectWalk : RevWalk {
 				continue;
 			}
 			visitationPolicy.Visited(o);
-			if ((o.flags & RevWalk.UNINTERESTING) == 0 || boundary) {
+			if ((o.flags & RevWalk.Uninteresting) == 0 || boundary) {
 				if (o is RevTree) {
 					// The previous while loop should have exhausted the stack
 					// of trees.
@@ -518,7 +518,7 @@ public class ObjectWalk : RevWalk {
 		}
 		tv.ptr = recEndPtr;
 		tv.namePtr = startPtr + 1;
-		tv.nameEnd = recEndPtr - (ID_SZ + 1);
+		tv.nameEnd = recEndPtr - (IdSz + 1);
 		return mode;
 	}
 
@@ -557,7 +557,7 @@ public class ObjectWalk : RevWalk {
 				break;
 			}
 			if (o is RevBlob && !reader.Has(o)) {
-				throw new MissingObjectException(o, Constants.OBJ_BLOB);
+				throw new MissingObjectException(o, Constants.ObjBlob);
 			}
 		}
 	}
@@ -717,7 +717,7 @@ public class ObjectWalk : RevWalk {
 	protected internal override void Reset(int retainFlags) {
 		base.Reset(retainFlags);
 		foreach (RevObject obj in rootObjects) {
-			obj.flags &= ~IN_PENDING;
+			obj.flags &= ~InPending;
 		}
 		rootObjects = new ArrayList<RevObject>();
 		pendingObjects = new BlockObjQueue();
@@ -726,19 +726,19 @@ public class ObjectWalk : RevWalk {
 	}
 
 	private void AddObject(RevObject o) {
-		if ((o.flags & IN_PENDING) == 0) {
-			o.flags |= IN_PENDING;
+		if ((o.flags & InPending) == 0) {
+			o.flags |= InPending;
 			rootObjects.Add(o);
 			pendingObjects.Add(o);
 		}
 	}
 
 	private void MarkTreeUninteresting(RevTree tree) {
-		if ((tree.flags & RevWalk.UNINTERESTING) != 0) {
+		if ((tree.flags & RevWalk.Uninteresting) != 0) {
 			return;
 		}
-		tree.flags |= RevWalk.UNINTERESTING;
-		byte[] raw = reader.Open(tree, Constants.OBJ_TREE).CachedBytes;
+		tree.flags |= RevWalk.Uninteresting;
+		byte[] raw = reader.Open(tree, Constants.ObjTree).CachedBytes;
 		for (int ptr = 0; ptr < raw.Length; ) {
 			byte c = raw[ptr];
 			int mode = (sbyte)c - '0';
@@ -755,24 +755,24 @@ public class ObjectWalk : RevWalk {
 			}
 			ptr++;
 			// Skip NUL after entry name.
-			switch (mode >>> TYPE_SHIFT) {
-			case TYPE_FILE:
-			case TYPE_SYMLINK:
+			switch (mode >>> TypeShift) {
+			case TypeFile:
+			case TypeSymlink:
 				idBuffer.FromRaw(raw, ptr);
-				LookupBlob(idBuffer).flags |= RevWalk.UNINTERESTING;
+				LookupBlob(idBuffer).flags |= RevWalk.Uninteresting;
 				break;
-			case TYPE_TREE:
+			case TypeTree:
 				idBuffer.FromRaw(raw, ptr);
 				MarkTreeUninteresting(LookupTree(idBuffer));
 				break;
-			case TYPE_GITLINK:
+			case TypeGitlink:
 				break;
 			default:
 				idBuffer.FromRaw(raw, ptr);
 				throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().corruptObjectInvalidMode3, Strings.Format("%o", Integer.ValueOf(mode)), idBuffer.Name(), "", tree));
 				//$NON-NLS-1$
 			}
-			ptr += ID_SZ;
+			ptr += IdSz;
 		}
 	}
 
@@ -789,7 +789,7 @@ public class ObjectWalk : RevWalk {
 			tv = new ObjectWalk.TreeVisit();
 		}
 		tv.obj = obj;
-		tv.buf = reader.Open(obj, Constants.OBJ_TREE).CachedBytes;
+		tv.buf = reader.Open(obj, Constants.ObjTree).CachedBytes;
 		tv.parent = currVisit;
 		currVisit = tv;
 		if (tv.parent == null) {

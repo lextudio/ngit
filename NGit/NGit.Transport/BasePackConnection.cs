@@ -39,7 +39,7 @@ using TransportException = NGit.Errors.TransportException;
 /// <seealso cref="BasePackPushConnection"/>
 public abstract class BasePackConnection : BaseConnection {
 	/// <summary>The capability prefix for a symlink</summary>
-	protected internal const string CAPABILITY_SYMREF_PREFIX = "symref=";
+	[Sharpen.JavaName("CAPABILITY_SYMREF_PREFIX")] protected internal const string CapabilitySymrefPrefix = "symref=";
 
 	//$NON-NLS-1$
 	/// <summary>The repository this transport fetches into, or pushes out of.</summary>
@@ -199,7 +199,7 @@ public abstract class BasePackConnection : BaseConnection {
 				catch (System.IO.EndOfStreamException e) {
 					throw NoRepository(e);
 				}
-				if (line != null && GitProtocolConstants.VERSION_1.Equals(line)) {
+				if (line != null && GitProtocolConstants.Version1.Equals(line)) {
 					// Same as V0, except for this extra line. We shouldn't get
 					// it since we never request V1.
 					ProtocolVersion = TransferConfig.ProtocolVersion.V0;
@@ -215,8 +215,8 @@ public abstract class BasePackConnection : BaseConnection {
 					// "hidden" capability values after a NUL byte.
 					foreach (string capability in line.Substring(nul + 1).SplitRegex(" ")) {
 						//$NON-NLS-1$
-						if (capability.StartsWithOrdinal(CAPABILITY_SYMREF_PREFIX)) {
-							string[] parts = capability.Substring(CAPABILITY_SYMREF_PREFIX.Length).SplitRegex(":", 2);
+						if (capability.StartsWithOrdinal(CapabilitySymrefPrefix)) {
+							string[] parts = capability.Substring(CapabilitySymrefPrefix.Length).SplitRegex(":", 2);
 							//$NON-NLS-1$
 							if (parts.Length == 2) {
 								symRefs.Put(parts[0], parts[1]);
@@ -229,7 +229,7 @@ public abstract class BasePackConnection : BaseConnection {
 					line = line.SubstringTo(0, nul);
 					ProtocolVersion = TransferConfig.ProtocolVersion.V0;
 				}
-				else if (!isV1 && GitProtocolConstants.VERSION_2.Equals(line)) {
+				else if (!isV1 && GitProtocolConstants.Version2.Equals(line)) {
 					// Protocol V2: remaining lines are capabilities as
 					// key=value pairs
 					ProtocolVersion = TransferConfig.ProtocolVersion.V2;
@@ -299,12 +299,12 @@ public abstract class BasePackConnection : BaseConnection {
 	}
 
 	private void LsRefsImpl(Collection<RefSpec> refSpecs, params string[] additionalPatterns) {
-		pckOut.WriteString("command=" + GitProtocolConstants.COMMAND_LS_REFS);
+		pckOut.WriteString("command=" + GitProtocolConstants.CommandLsRefs);
 		//$NON-NLS-1$
 		// Add the user-agent
 		string agent = UserAgent.Get();
-		if (agent != null && IsCapableOf(GitProtocolConstants.OPTION_AGENT)) {
-			pckOut.WriteString(GitProtocolConstants.OPTION_AGENT + '=' + agent);
+		if (agent != null && IsCapableOf(GitProtocolConstants.OptionAgent)) {
+			pckOut.WriteString(GitProtocolConstants.OptionAgent + '=' + agent);
 		}
 		pckOut.WriteDelim();
 		pckOut.WriteString("peel");
@@ -363,9 +363,9 @@ public abstract class BasePackConnection : BaseConnection {
 			}
 			else {
 				patterns.Add(src);
-				patterns.Add(Constants.R_REFS + src);
-				patterns.Add(Constants.R_HEADS + src);
-				patterns.Add(Constants.R_TAGS + src);
+				patterns.Add(Constants.RRefs + src);
+				patterns.Add(Constants.RHeads + src);
+				patterns.Add(Constants.RTags + src);
 			}
 		}
 		return patterns;
@@ -417,10 +417,10 @@ public abstract class BasePackConnection : BaseConnection {
 				throw DuplicateAdvertisement(name + "^{}");
 				//$NON-NLS-1$
 			}
-			avail.Put(name, new ObjectIdRef.PeeledTag(Ref.Storage.NETWORK, name, prior.ObjectId, id));
+			avail.Put(name, new ObjectIdRef.PeeledTag(Ref.Storage.Network, name, prior.ObjectId, id));
 		}
 		else {
-			Ref prior = avail.Put(name, new ObjectIdRef.PeeledNonTag(Ref.Storage.NETWORK, name, id));
+			Ref prior = avail.Put(name, new ObjectIdRef.PeeledNonTag(Ref.Storage.Network, name, id));
 			if (prior != null) {
 				throw DuplicateAdvertisement(name);
 			}
@@ -435,17 +435,17 @@ public abstract class BasePackConnection : BaseConnection {
 		string symRefTarget = null;
 		string peeled = null;
 		for (int i = 1; i < parts.Length; i++) {
-			if (parts[i].StartsWithOrdinal(GitProtocolConstants.REF_ATTR_SYMREF_TARGET)) {
+			if (parts[i].StartsWithOrdinal(GitProtocolConstants.RefAttrSymrefTarget)) {
 				if (symRefTarget != null) {
 					throw new PackProtocolException(uri, MessageFormat.Format(JGitText.Get().duplicateRefAttribute, line));
 				}
-				symRefTarget = parts[i].Substring(GitProtocolConstants.REF_ATTR_SYMREF_TARGET.Length);
+				symRefTarget = parts[i].Substring(GitProtocolConstants.RefAttrSymrefTarget.Length);
 			}
-			else if (parts[i].StartsWithOrdinal(GitProtocolConstants.REF_ATTR_PEELED)) {
+			else if (parts[i].StartsWithOrdinal(GitProtocolConstants.RefAttrPeeled)) {
 				if (peeled != null) {
 					throw new PackProtocolException(uri, MessageFormat.Format(JGitText.Get().duplicateRefAttribute, line));
 				}
-				peeled = parts[i].Substring(GitProtocolConstants.REF_ATTR_PEELED.Length);
+				peeled = parts[i].Substring(GitProtocolConstants.RefAttrPeeled.Length);
 			}
 			if (peeled != null && symRefTarget != null) {
 				break;
@@ -453,10 +453,10 @@ public abstract class BasePackConnection : BaseConnection {
 		}
 		Ref idRef;
 		if (peeled != null) {
-			idRef = new ObjectIdRef.PeeledTag(Ref.Storage.NETWORK, name, id, ToId(line, peeled));
+			idRef = new ObjectIdRef.PeeledTag(Ref.Storage.Network, name, id, ToId(line, peeled));
 		}
 		else {
-			idRef = new ObjectIdRef.PeeledNonTag(Ref.Storage.NETWORK, name, id);
+			idRef = new ObjectIdRef.PeeledNonTag(Ref.Storage.Network, name, id);
 		}
 		Ref prior = avail.Put(name, idRef);
 		if (prior != null) {
@@ -536,16 +536,16 @@ public abstract class BasePackConnection : BaseConnection {
 		// If HEAD is still in the symRefs map here, the real ref was not
 		// reported, but we know it must point to the object reported for HEAD.
 		// So fill it in in the refMap.
-		string headRefName = symRefs.Get(Constants.HEAD);
+		string headRefName = symRefs.Get(Constants.Head);
 		if (headRefName != null && !refMap.ContainsKey(headRefName)) {
-			Ref headRef = refMap.Get(Constants.HEAD);
+			Ref headRef = refMap.Get(Constants.Head);
 			if (headRef != null) {
 				ObjectId headObj = headRef.ObjectId;
-				headRef = new ObjectIdRef.PeeledNonTag(Ref.Storage.NETWORK, headRefName, headObj);
+				headRef = new ObjectIdRef.PeeledNonTag(Ref.Storage.Network, headRefName, headObj);
 				refMap.Put(headRefName, headRef);
-				headRef = new SymbolicRef(Constants.HEAD, headRef);
-				refMap.Put(Constants.HEAD, headRef);
-				symRefs.Remove(Constants.HEAD);
+				headRef = new SymbolicRef(Constants.Head, headRef);
+				refMap.Put(Constants.Head, headRef);
+				symRefs.Remove(Constants.Head);
 			}
 		}
 	}
@@ -596,14 +596,14 @@ public abstract class BasePackConnection : BaseConnection {
 	/// <param name="b">a <c>java.lang.StringBuilder</c> object.</param>
 	protected internal virtual void AddUserAgentCapability(StringBuilder b) {
 		string a = UserAgent.Get();
-		if (a != null && remoteCapabilities.Get(GitProtocolConstants.OPTION_AGENT) != null) {
-			b.Append(' ').Append(GitProtocolConstants.OPTION_AGENT).Append('=').Append(a);
+		if (a != null && remoteCapabilities.Get(GitProtocolConstants.OptionAgent) != null) {
+			b.Append(' ').Append(GitProtocolConstants.OptionAgent).Append('=').Append(a);
 		}
 	}
 
 	public override string PeerUserAgent {
 		get {
-			string agent = remoteCapabilities.Get(GitProtocolConstants.OPTION_AGENT);
+			string agent = remoteCapabilities.Get(GitProtocolConstants.OptionAgent);
 			return agent != null ? agent : base.PeerUserAgent;
 		}
 	}

@@ -17,31 +17,31 @@ using Repository = NGit.Repository;
 
 /// <summary>Parser for signed push certificates.</summary>
 public class PushCertificateParser {
-	internal const string BEGIN_SIGNATURE = "-----BEGIN PGP SIGNATURE-----";
+	[Sharpen.JavaName("BEGIN_SIGNATURE")] internal const string BeginSignature = "-----BEGIN PGP SIGNATURE-----";
 
 	//$NON-NLS-1$
-	internal const string END_SIGNATURE = "-----END PGP SIGNATURE-----";
+	[Sharpen.JavaName("END_SIGNATURE")] internal const string EndSignature = "-----END PGP SIGNATURE-----";
 
 	//$NON-NLS-1$
-	internal const string VERSION = "certificate version";
+	[Sharpen.JavaName("VERSION")] internal const string Version = "certificate version";
 
 	//$NON-NLS-1$
-	internal const string PUSHER = "pusher";
+	[Sharpen.JavaName("PUSHER")] internal const string Pusher = "pusher";
 
 	//$NON-NLS-1$
-	internal const string PUSHEE = "pushee";
+	[Sharpen.JavaName("PUSHEE")] internal const string Pushee = "pushee";
 
 	//$NON-NLS-1$
-	internal const string NONCE = "nonce";
+	[Sharpen.JavaName("NONCE")] internal const string Nonce = "nonce";
 
 	//$NON-NLS-1$
-	internal const string PUSH_OPTION = "push-option";
+	[Sharpen.JavaName("PUSH_OPTION")] internal const string PushOption = "push-option";
 
 	//$NON-NLS-1$
-	internal const string END_CERT = "push-cert-end";
+	[Sharpen.JavaName("END_CERT")] internal const string EndCert = "push-cert-end";
 
 	//$NON-NLS-1$
-	private const string VERSION_0_1 = "0.1";
+	[Sharpen.JavaName("VERSION_0_1")] private const string Version0_1 = "0.1";
 
 	//$NON-NLS-1$
 	internal interface StringReader {
@@ -202,7 +202,7 @@ public class PushCertificateParser {
 		string line;
 		try {
 			while (!(line = reader.Read()).IsEmpty()) {
-				if (line.Equals(BEGIN_SIGNATURE)) {
+				if (line.Equals(BeginSignature)) {
 					ReceiveSignature(reader);
 					break;
 				}
@@ -260,7 +260,7 @@ public class PushCertificateParser {
 			if (nonce == null) {
 				return null;
 			}
-			return GitProtocolConstants.CAPABILITY_PUSH_CERT + '=' + nonce;
+			return GitProtocolConstants.CapabilityPushCert + '=' + nonce;
 		}
 	}
 
@@ -312,35 +312,35 @@ public class PushCertificateParser {
 	private void ReceiveHeader(PushCertificateParser.StringReader reader, bool stateless) {
 		try {
 			try {
-				version = ParseHeader(reader, VERSION);
+				version = ParseHeader(reader, Version);
 			}
 			catch (System.IO.EndOfStreamException e) {
 				return;
 			}
 			received = true;
-			if (!version.Equals(VERSION_0_1)) {
-				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().pushCertificateInvalidFieldValue, VERSION, version));
+			if (!version.Equals(Version0_1)) {
+				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().pushCertificateInvalidFieldValue, Version, version));
 			}
-			string rawPusher = ParseHeader(reader, PUSHER);
+			string rawPusher = ParseHeader(reader, Pusher);
 			pusher = PushCertificateIdent.Parse(rawPusher);
 			if (pusher == null) {
-				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().pushCertificateInvalidFieldValue, PUSHER, rawPusher));
+				throw new PackProtocolException(MessageFormat.Format(JGitText.Get().pushCertificateInvalidFieldValue, Pusher, rawPusher));
 			}
 			string next = reader.Read();
-			if (next.StartsWithOrdinal(PUSHEE)) {
-				pushee = ParseHeader(next, PUSHEE);
-				receivedNonce = ParseHeader(reader, NONCE);
+			if (next.StartsWithOrdinal(Pushee)) {
+				pushee = ParseHeader(next, Pushee);
+				receivedNonce = ParseHeader(reader, Nonce);
 			}
 			else {
-				receivedNonce = ParseHeader(next, NONCE);
+				receivedNonce = ParseHeader(next, Nonce);
 			}
-			nonceStatus = nonceGenerator != null ? nonceGenerator.Verify(receivedNonce, SentNonce(), db, stateless, nonceSlopLimit) : PushCertificate.NonceStatus.UNSOLICITED;
+			nonceStatus = nonceGenerator != null ? nonceGenerator.Verify(receivedNonce, SentNonce(), db, stateless, nonceSlopLimit) : PushCertificate.NonceStatus.Unsolicited;
 			// Read push-option lines (if any) before the empty line separator
 			string line;
 			while (!(line = reader.Read()).IsEmpty()) {
-				if (line.StartsWithOrdinal(PUSH_OPTION + " ")) {
+				if (line.StartsWithOrdinal(PushOption + " ")) {
 					//$NON-NLS-1$
-					pushOptions.Add(ParseHeader(line, PUSH_OPTION));
+					pushOptions.Add(ParseHeader(line, PushOption));
 				}
 				else {
 					// Not a push-option, should be empty line
@@ -365,7 +365,7 @@ public class PushCertificateParser {
 	public virtual void ReceiveSignature(PacketLineIn pckIn) {
 		PushCertificateParser.StringReader reader = new PushCertificateParser.PacketLineReader(pckIn);
 		ReceiveSignature(reader);
-		if (!reader.Read().Equals(END_CERT)) {
+		if (!reader.Read().Equals(EndCert)) {
 			throw new PackProtocolException(JGitText.Get().pushCertificateInvalidSignature);
 		}
 	}
@@ -373,12 +373,12 @@ public class PushCertificateParser {
 	private void ReceiveSignature(PushCertificateParser.StringReader reader) {
 		received = true;
 		try {
-			StringBuilder sig = (new StringBuilder(BEGIN_SIGNATURE)).Append('\n');
+			StringBuilder sig = (new StringBuilder(BeginSignature)).Append('\n');
 			string line;
-			while (!(line = reader.Read()).Equals(END_SIGNATURE)) {
+			while (!(line = reader.Read()).Equals(EndSignature)) {
 				sig.Append(line).Append('\n');
 			}
-			signature = sig.Append(END_SIGNATURE).Append('\n').ToString();
+			signature = sig.Append(EndSignature).Append('\n').ToString();
 		}
 		catch (System.IO.EndOfStreamException eof) {
 			throw new PackProtocolException(JGitText.Get().pushCertificateInvalidSignature, eof);

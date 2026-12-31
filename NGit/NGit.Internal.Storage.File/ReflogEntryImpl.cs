@@ -31,12 +31,12 @@ public class ReflogEntryImpl : ReflogEntry {
 
 	internal ReflogEntryImpl(byte[] raw, int pos) {
 		oldId = ObjectId.FromString(raw, pos);
-		pos += Constants.OBJECT_ID_STRING_LENGTH;
+		pos += Constants.ObjectIdStringLength;
 		if (raw[pos++] != ' ') {
 			throw new System.ArgumentException(JGitText.Get().rawLogMessageDoesNotParseAsLogEntry);
 		}
 		newId = ObjectId.FromString(raw, pos);
-		pos += Constants.OBJECT_ID_STRING_LENGTH;
+		pos += Constants.ObjectIdStringLength;
 		if (raw[pos++] != ' ') {
 			throw new System.ArgumentException(JGitText.Get().rawLogMessageDoesNotParseAsLogEntry);
 		}
@@ -65,7 +65,7 @@ public class ReflogEntryImpl : ReflogEntry {
 	}
 
 	public virtual CheckoutEntry ParseCheckout() {
-		if (Comment.StartsWithOrdinal(CheckoutEntryImpl.CHECKOUT_MOVING_FROM)) {
+		if (Comment.StartsWithOrdinal(CheckoutEntryImpl.CheckoutMovingFrom)) {
 			return new CheckoutEntryImpl(this);
 		}
 		return null;

@@ -27,9 +27,9 @@ public class PreUploadHookChain : PreUploadHook {
 	/// <param name="hooks">hooks to execute, in order.</param>
 	/// <returns>a new hook chain of the given hooks.</returns>
 	public static PreUploadHook NewChain(List<PreUploadHook> hooks) {
-		List<PreUploadHook> newHooks = hooks.Stream().Filter(new PredicateLambda<PreUploadHook>((hook) => !hook.Equals(PreUploadHook.NULL))).Collect<List<PreUploadHook>, object>(Collectors.ToList<PreUploadHook>());
+		List<PreUploadHook> newHooks = hooks.Stream().Filter(new PredicateLambda<PreUploadHook>((hook) => !hook.Equals(PreUploadHook.Null))).Collect<List<PreUploadHook>, object>(Collectors.ToList<PreUploadHook>());
 		if (newHooks.IsEmpty()) {
-			return PreUploadHook.NULL;
+			return PreUploadHook.Null;
 		}
 		else if (newHooks.Size() == 1) {
 			return newHooks.Get(0);

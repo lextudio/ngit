@@ -32,7 +32,7 @@ using StringUtils = NGit.Util.StringUtils;
 /// populated/available when the commit is parsed.
 /// </summary>
 public class RevCommit : RevObject {
-	private const int STACK_DEPTH = 500;
+	[Sharpen.JavaName("STACK_DEPTH")] private const int StackDepth = 500;
 
 	/// <summary>
 	/// Parse a commit from its canonical format.
@@ -89,14 +89,14 @@ public class RevCommit : RevObject {
 	public static RevCommit Parse(RevWalk rw, byte[] raw) {
 		using (ObjectInserter.Formatter fmt = new ObjectInserter.Formatter())
 		{
-			RevCommit r = rw.LookupCommit(fmt.IdFor(Constants.OBJ_COMMIT, raw));
+			RevCommit r = rw.LookupCommit(fmt.IdFor(Constants.ObjCommit, raw));
 			r.ParseCanonical(rw, raw);
 			r.buffer = raw;
 			return r;
 		}
 	}
 
-	internal static readonly RevCommit[] NO_PARENTS = new RevCommit[] {  };
+	[Sharpen.JavaName("NO_PARENTS")] internal static readonly RevCommit[] NoParents = new RevCommit[] {  };
 
 	/// <summary>Tree reference of the commit.</summary>
 	protected internal RevTree tree;
@@ -123,7 +123,7 @@ public class RevCommit : RevObject {
 
 	private readonly int graphPosition;
 
-	private int generation = Constants.COMMIT_GENERATION_UNKNOWN;
+	private int generation = Constants.CommitGenerationUnknown;
 
 	/// <summary>Create a new commit reference.</summary>
 	/// <param name="id">object name for the commit.</param>
@@ -149,7 +149,7 @@ public class RevCommit : RevObject {
 	internal sealed override void ParseBody(RevWalk walk) {
 		if (buffer == null) {
 			buffer = walk.GetCachedBytes(this);
-			if ((flags & RevObject.PARSED) == 0) {
+			if ((flags & RevObject.Parsed) == 0) {
 				ParseCanonical(walk, buffer);
 			}
 		}
@@ -222,7 +222,7 @@ public class RevCommit : RevObject {
 		if (walk.RetainBody) {
 			buffer = raw;
 		}
-		flags |= RevObject.PARSED;
+		flags |= RevObject.Parsed;
 	}
 
 	internal void ParseInGraph(RevWalk walk) {
@@ -243,7 +243,7 @@ public class RevCommit : RevObject {
 		if (Parents == null) {
 			int[] pGraphList = data.Parents;
 			if (pGraphList.Length == 0) {
-				this.parents = NO_PARENTS;
+				this.parents = NoParents;
 			}
 			else {
 				RevCommit[] pList = new RevCommit[pGraphList.Length];
@@ -258,10 +258,10 @@ public class RevCommit : RevObject {
 		if (walk.RetainBody && buffer == null) {
 			buffer = walk.GetCachedBytes(this);
 		}
-		flags |= RevObject.PARSED;
+		flags |= RevObject.Parsed;
 	}
 
-	public sealed override int Type => Constants.OBJ_COMMIT;
+	public sealed override int Type => Constants.ObjCommit;
 
 	internal static void CarryFlags(RevCommit c, int carry) {
 		FIFORevQueue q = CarryFlags1(c, carry, 0);
@@ -277,7 +277,7 @@ public class RevCommit : RevObject {
 				return null;
 			}
 			if (pList.Length != 1) {
-				if (depth == STACK_DEPTH) {
+				if (depth == StackDepth) {
 					return Defer(c);
 				}
 				for (int i = 1; i < pList.Length; i++) {
@@ -664,11 +664,11 @@ public class RevCommit : RevObject {
 	/// <value>the generation number</value>
 	/// <remarks>
 	/// Generation number is
-	/// <see cref="Constants.COMMIT_GENERATION_UNKNOWN"/> when the
+	/// <see cref="Constants.CommitGenerationUnknown"/> when the
 	/// commit is not in the commit-graph. If a commit-graph file was written by
 	/// a version of Git that did not compute generation numbers, then those
 	/// commits in commit-graph will have generation number represented by
-	/// <see cref="Constants.COMMIT_GENERATION_NOT_COMPUTED"/>.
+	/// <see cref="Constants.CommitGenerationNotComputed"/>.
 	/// </remarks>
 	internal int Generation => generation;
 
@@ -678,19 +678,19 @@ public class RevCommit : RevObject {
 	/// </summary>
 	/// <value>
 	/// the generation number, never
-	///         <see cref="Constants.COMMIT_GENERATION_NOT_COMPUTED"/>
+	///         <see cref="Constants.CommitGenerationNotComputed"/>
 	/// </value>
 	/// <remarks>
 	/// This method differs from <c>getGeneration()</c> in that it will never
-	/// return <see cref="Constants.COMMIT_GENERATION_NOT_COMPUTED"/>. If the
+	/// return <see cref="Constants.CommitGenerationNotComputed"/>. If the
 	/// Generation number was not calculated for this commit, then
-	/// <see cref="Constants.COMMIT_GENERATION_UNKNOWN"/> will be returned instead.
+	/// <see cref="Constants.CommitGenerationUnknown"/> will be returned instead.
 	/// </remarks>
 	internal int EffectiveGeneration {
 		get {
 			int gen = Generation;
-			if (gen == Constants.COMMIT_GENERATION_NOT_COMPUTED) {
-				return Constants.COMMIT_GENERATION_UNKNOWN;
+			if (gen == Constants.CommitGenerationNotComputed) {
+				return Constants.CommitGenerationUnknown;
 			}
 			return gen;
 		}

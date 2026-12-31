@@ -17,7 +17,7 @@ using KexProposalOption = NGit.Transport.Sshd.KexProposalOption;
 /// <see cref="KexProposalOption"/> without exposing Apache MINA sshd types.
 /// </summary>
 internal sealed class KexProposalOptionConverter {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(KexProposalOptionConverter));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(KexProposalOptionConverter));
 
 	private KexProposalOptionConverter() {
 		// No instantiation
@@ -26,30 +26,30 @@ internal sealed class KexProposalOptionConverter {
 	internal static KexProposalOption FromApache(global::SshdSharp.Common.Kex.KexProposalOption option) {
 		switch (option?.Ordinal()) {
 		case 0 /* ALGORITHMS */:
-			return KexProposalOption.ALGORITHMS;
+			return KexProposalOption.Algorithms;
 		case 1 /* SERVERKEYS */:
-			return KexProposalOption.SERVERKEYS;
+			return KexProposalOption.Serverkeys;
 		case 2 /* C2SENC */:
-			return KexProposalOption.C2SENC;
+			return KexProposalOption.C2senc;
 		case 3 /* S2CENC */:
-			return KexProposalOption.S2CENC;
+			return KexProposalOption.S2cenc;
 		case 4 /* C2SMAC */:
-			return KexProposalOption.C2SMAC;
+			return KexProposalOption.C2smac;
 		case 5 /* S2CMAC */:
-			return KexProposalOption.S2CMAC;
+			return KexProposalOption.S2cmac;
 		case 6 /* C2SCOMP */:
-			return KexProposalOption.C2SCOMP;
+			return KexProposalOption.C2scomp;
 		case 7 /* S2CCOMP */:
-			return KexProposalOption.S2CCOMP;
+			return KexProposalOption.S2ccomp;
 		case 8 /* C2SLANG */:
-			return KexProposalOption.C2SLANG;
+			return KexProposalOption.C2slang;
 		case 9 /* S2CLANG */:
-			return KexProposalOption.S2CLANG;
+			return KexProposalOption.S2clang;
 		case null:
 			return null;
 		default:
 			{
-				LOG.Warn("Unrecognized Apache SSHD KEX proposal option: {}", option);
+				Log.Warn("Unrecognized Apache SSHD KEX proposal option: {}", option);
 				return null;
 			}
 		}

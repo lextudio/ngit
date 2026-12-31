@@ -12,44 +12,44 @@ namespace NGit.Internal.Storage.Reftable;
 using Sharpen;
 
 internal class ReftableConstants {
-	internal static readonly byte[] FILE_HEADER_MAGIC = new byte[] { unchecked((byte)('R')), unchecked((byte)('E')), unchecked((byte)('F')), unchecked((byte)('T')) };
+	[Sharpen.JavaName("FILE_HEADER_MAGIC")] internal static readonly byte[] FileHeaderMagic = new byte[] { unchecked((byte)('R')), unchecked((byte)('E')), unchecked((byte)('F')), unchecked((byte)('T')) };
 
-	internal const byte VERSION_1 = unchecked((byte)(1));
+	[Sharpen.JavaName("VERSION_1")] internal const byte Version1 = unchecked((byte)(1));
 
-	internal const int FILE_HEADER_LEN = 24;
+	[Sharpen.JavaName("FILE_HEADER_LEN")] internal const int FileHeaderLen = 24;
 
-	internal const int FILE_FOOTER_LEN = 68;
+	[Sharpen.JavaName("FILE_FOOTER_LEN")] internal const int FileFooterLen = 68;
 
-	internal const byte FILE_BLOCK_TYPE = unchecked((byte)('R'));
+	[Sharpen.JavaName("FILE_BLOCK_TYPE")] internal const byte FileBlockType = unchecked((byte)('R'));
 
-	internal const byte REF_BLOCK_TYPE = unchecked((byte)('r'));
+	[Sharpen.JavaName("REF_BLOCK_TYPE")] internal const byte RefBlockType = unchecked((byte)('r'));
 
-	internal const byte OBJ_BLOCK_TYPE = unchecked((byte)('o'));
+	[Sharpen.JavaName("OBJ_BLOCK_TYPE")] internal const byte ObjBlockType = unchecked((byte)('o'));
 
-	internal const byte LOG_BLOCK_TYPE = unchecked((byte)('g'));
+	[Sharpen.JavaName("LOG_BLOCK_TYPE")] internal const byte LogBlockType = unchecked((byte)('g'));
 
-	internal const byte INDEX_BLOCK_TYPE = unchecked((byte)('i'));
+	[Sharpen.JavaName("INDEX_BLOCK_TYPE")] internal const byte IndexBlockType = unchecked((byte)('i'));
 
-	internal const int VALUE_NONE = 0x0;
+	[Sharpen.JavaName("VALUE_NONE")] internal const int ValueNone = 0x0;
 
-	internal const int VALUE_1ID = 0x1;
+	[Sharpen.JavaName("VALUE_1ID")] internal const int Value1id = 0x1;
 
-	internal const int VALUE_2ID = 0x2;
+	[Sharpen.JavaName("VALUE_2ID")] internal const int Value2id = 0x2;
 
-	internal const int VALUE_SYMREF = 0x3;
+	[Sharpen.JavaName("VALUE_SYMREF")] internal const int ValueSymref = 0x3;
 
-	internal const int VALUE_TYPE_MASK = 0x7;
+	[Sharpen.JavaName("VALUE_TYPE_MASK")] internal const int ValueTypeMask = 0x7;
 
-	internal const int LOG_NONE = 0x0;
+	[Sharpen.JavaName("LOG_NONE")] internal const int LogNone = 0x0;
 
-	internal const int LOG_DATA = 0x1;
+	[Sharpen.JavaName("LOG_DATA")] internal const int LogData = 0x1;
 
-	internal const int MAX_BLOCK_SIZE = (1 << 24) - 1;
+	[Sharpen.JavaName("MAX_BLOCK_SIZE")] internal const int MaxBlockSize = (1 << 24) - 1;
 
-	internal const int MAX_RESTARTS = 65535;
+	[Sharpen.JavaName("MAX_RESTARTS")] internal const int MaxRestarts = 65535;
 
 	internal static bool IsFileHeaderMagic(byte[] buf, int o, int n) {
-		return (n - o) >= FILE_HEADER_MAGIC.Length && buf[o + 0] == FILE_HEADER_MAGIC[0] && buf[o + 1] == FILE_HEADER_MAGIC[1] && buf[o + 2] == FILE_HEADER_MAGIC[2] && buf[o + 3] == FILE_HEADER_MAGIC[3];
+		return (n - o) >= FileHeaderMagic.Length && buf[o + 0] == FileHeaderMagic[0] && buf[o + 1] == FileHeaderMagic[1] && buf[o + 2] == FileHeaderMagic[2] && buf[o + 3] == FileHeaderMagic[3];
 	}
 
 	internal static long ReverseUpdateIndex(long time) {

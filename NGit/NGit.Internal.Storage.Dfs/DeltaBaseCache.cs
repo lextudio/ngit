@@ -14,12 +14,12 @@ using Sharpen;
 /// <summary>Caches recently used objects for <see cref="DfsReader"/>.</summary>
 /// <remarks>This cache is not thread-safe. Each reader should have its own cache.</remarks>
 internal sealed class DeltaBaseCache {
-	private const int TABLE_BITS = 10;
+	[Sharpen.JavaName("TABLE_BITS")] private const int TableBits = 10;
 
-	private const int MASK_BITS = 32 - TABLE_BITS;
+	[Sharpen.JavaName("MASK_BITS")] private const int MaskBits = 32 - TableBits;
 
 	private static int Hash(long position) {
-		return (((int)position) << MASK_BITS) >>> MASK_BITS;
+		return (((int)position) << MaskBits) >>> MaskBits;
 	}
 
 	private int maxByteCount;
@@ -37,7 +37,7 @@ internal sealed class DeltaBaseCache {
 
 	internal DeltaBaseCache(int maxBytes) {
 		maxByteCount = maxBytes;
-		table = new DeltaBaseCache.Entry[1 << TABLE_BITS];
+		table = new DeltaBaseCache.Entry[1 << TableBits];
 	}
 
 	internal DeltaBaseCache.Entry Get(DfsStreamKey key, long position) {

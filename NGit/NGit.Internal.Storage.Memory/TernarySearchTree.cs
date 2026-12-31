@@ -467,10 +467,10 @@ public class TernarySearchTree<Value> {
 			return;
 		}
 		char c = pattern[i];
-		if (c == TernarySearchTree.WILDCARD || node.c > c) {
+		if (c == TernarySearchTree.Wildcard || node.c > c) {
 			FindKeysWithPrefix(node.lo, prefix, i, pattern, keys);
 		}
-		if (c == TernarySearchTree.WILDCARD || node.c == c) {
+		if (c == TernarySearchTree.Wildcard || node.c == c) {
 			if (i == pattern.Length - 1 && node.HasValue()) {
 				keys.Add(prefix.ToString() + node.c);
 			}
@@ -479,14 +479,14 @@ public class TernarySearchTree<Value> {
 				prefix.DeleteCharAt(prefix.Length() - 1);
 			}
 		}
-		if (c == TernarySearchTree.WILDCARD || node.c < c) {
+		if (c == TernarySearchTree.Wildcard || node.c < c) {
 			FindKeysWithPrefix(node.hi, prefix, i, pattern, keys);
 		}
 	}
 }
 
 public static class TernarySearchTree {
-	internal const char WILDCARD = '?';
+	[Sharpen.JavaName("WILDCARD")] internal const char Wildcard = '?';
 
 	internal class Node<Value> {
 		internal readonly char c;

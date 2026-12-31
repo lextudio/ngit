@@ -31,13 +31,13 @@ using StringUtils = NGit.Util.StringUtils;
 
 /// <summary>Git style <c>.config</c>, <c>.gitconfig</c>, <c>.gitmodules</c> file.</summary>
 public class Config {
-	private static readonly string[] EMPTY_STRING_ARRAY = new string[] {  };
+	[Sharpen.JavaName("EMPTY_STRING_ARRAY")] private static readonly string[] EmptyStringArray = new string[] {  };
 
-	private const int MAX_DEPTH = 10;
+	[Sharpen.JavaName("MAX_DEPTH")] private const int MaxDepth = 10;
 
-	private static readonly TypedConfigGetter DEFAULT_GETTER = new DefaultTypedConfigGetter();
+	[Sharpen.JavaName("DEFAULT_GETTER")] private static readonly TypedConfigGetter DefaultGetter = new DefaultTypedConfigGetter();
 
-	private static TypedConfigGetter typedGetter = DEFAULT_GETTER;
+	private static TypedConfigGetter typedGetter = DefaultGetter;
 
 	/// <summary>the change listeners</summary>
 	private readonly ListenerList listeners = new ListenerList();
@@ -57,7 +57,7 @@ public class Config {
 	/// must ensure it is a special copy of the empty string.  It also must
 	/// be treated like the empty string.
 	/// </remarks>
-	private static readonly string MISSING_ENTRY = Strings.New();
+	[Sharpen.JavaName("MISSING_ENTRY")] private static readonly string MissingEntry = Strings.New();
 
 	/// <summary>Create a configuration with no default fallback.</summary>
 	public Config() : this(null) {
@@ -81,7 +81,7 @@ public class Config {
 	/// <param name="value">string to be checked.</param>
 	/// <returns>true if the given string is the "missing" value.</returns>
 	public static bool IsMissing(string value) {
-		return ReferenceEquals(value, MISSING_ENTRY);
+		return ReferenceEquals(value, MissingEntry);
 	}
 
 	/// <summary>
@@ -90,7 +90,7 @@ public class Config {
 	/// </summary>
 	/// <param name="getter">to use; if <c>null</c> use the default getter.</param>
 	public static void SetTypedConfigGetter(TypedConfigGetter getter) {
-		typedGetter = getter == null ? DEFAULT_GETTER : getter;
+		typedGetter = getter == null ? DefaultGetter : getter;
 	}
 
 	/// <summary>Escape the value before saving</summary>
@@ -455,7 +455,7 @@ public class Config {
 			@base = baseConfig.GetStringList(section, subsection, name);
 		}
 		else {
-			@base = EMPTY_STRING_ARRAY;
+			@base = EmptyStringArray;
 		}
 		string[] self = GetRawStringList(section, subsection, name);
 		if (self == null) {
@@ -1043,7 +1043,7 @@ public class Config {
 	}
 
 	private List<ConfigLine> FromTextRecurse(string text, int depth, string includedFrom) {
-		if (depth > MAX_DEPTH) {
+		if (depth > MaxDepth) {
 			throw new ConfigInvalidException(JGitText.Get().tooManyIncludeRecursions);
 		}
 		List<ConfigLine> newEntries = new ArrayList<ConfigLine>();
@@ -1101,7 +1101,7 @@ public class Config {
 				if (e.name.EndsWithOrdinal("\n")) {
 					//$NON-NLS-1$
 					e.name = e.name.SubstringTo(0, e.name.Length - 1);
-					e.value = MISSING_ENTRY;
+					e.value = MissingEntry;
 				}
 				else {
 					e.value = ReadValue(@in);
@@ -1130,7 +1130,7 @@ public class Config {
 	}
 
 	private void AddIncludedConfig(List<ConfigLine> newEntries, ConfigLine line, int depth) {
-		if (!line.name.EqualsIgnoreCase("path") || line.value == null || line.value.Equals(MISSING_ENTRY)) {
+		if (!line.name.EqualsIgnoreCase("path") || line.value == null || line.value.Equals(MissingEntry)) {
 			throw new ConfigInvalidException(MessageFormat.Format(JGitText.Get().invalidLineInConfigFileWithParam, line));
 		}
 		byte[] bytes = ReadIncludedConfig(line.value);

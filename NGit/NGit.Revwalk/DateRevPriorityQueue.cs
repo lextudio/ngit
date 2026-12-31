@@ -82,7 +82,7 @@ internal class DateRevPriorityQueue : DateRevQueue {
 	}
 
 	internal override int OutputType() {
-		return outputType | Generator.SORT_COMMIT_TIME_DESC;
+		return outputType | Generator.SortCommitTimeDesc;
 	}
 
 	public override string ToString() {

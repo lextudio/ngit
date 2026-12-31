@@ -36,11 +36,11 @@ using UnmergedPathException = NGit.Errors.UnmergedPathException;
 /// Invalid cache tree records must be revalidated prior to use.</para>
 /// </remarks>
 public class DirCacheTree {
-	private static readonly byte[] NO_NAME = new byte[] {  };
+	[Sharpen.JavaName("NO_NAME")] private static readonly byte[] NoName = new byte[] {  };
 
-	private static readonly DirCacheTree[] NO_CHILDREN = new DirCacheTree[] {  };
+	[Sharpen.JavaName("NO_CHILDREN")] private static readonly DirCacheTree[] NoChildren = new DirCacheTree[] {  };
 
-	private static readonly Comparator<DirCacheTree> TREE_CMP = new ComparatorLambda<DirCacheTree>((o1, o2) => {
+	[Sharpen.JavaName("TREE_CMP")] private static readonly Comparator<DirCacheTree> TreeCmp = new ComparatorLambda<DirCacheTree>((o1, o2) => {
 		byte[] a = o1.encodedName;
 		byte[] b = o2.encodedName;
 		int aLen = a.Length;
@@ -80,8 +80,8 @@ public class DirCacheTree {
 	private int childCnt;
 
 	internal DirCacheTree() {
-		encodedName = NO_NAME;
-		children = NO_CHILDREN;
+		encodedName = NoName;
+		children = NoChildren;
 		childCnt = 0;
 		entrySpan = -1;
 	}
@@ -90,7 +90,7 @@ public class DirCacheTree {
 		parent = myParent;
 		encodedName = new byte[pathLen];
 		JavaSystem.Arraycopy(path, pathOff, encodedName, 0, pathLen);
-		children = NO_CHILDREN;
+		children = NoChildren;
 		childCnt = 0;
 		entrySpan = -1;
 	}
@@ -104,7 +104,7 @@ public class DirCacheTree {
 			JavaSystem.Arraycopy(@in, off.value, encodedName, 0, nameLen);
 		}
 		else {
-			encodedName = NO_NAME;
+			encodedName = NoName;
 		}
 		entrySpan = RawParseUtils.ParseBase10(@in, ptr, off);
 		int subcnt = RawParseUtils.ParseBase10(@in, off.value, off);
@@ -114,7 +114,7 @@ public class DirCacheTree {
 			// tree object that should exist in the object database.
 			//
 			id = global::NGit.ObjectId.FromRaw(@in, off.value);
-			off.value += Constants.OBJECT_ID_LENGTH;
+			off.value += Constants.ObjectIdLength;
 		}
 		if (subcnt > 0) {
 			bool alreadySorted = true;
@@ -126,18 +126,18 @@ public class DirCacheTree {
 				// we do not desire. On the other hand it may have been
 				// created by us, and be sorted the way we want.
 				//
-				if (alreadySorted && i > 0 && TREE_CMP.Compare(children[i - 1], children[i]) > 0) {
+				if (alreadySorted && i > 0 && TreeCmp.Compare(children[i - 1], children[i]) > 0) {
 					alreadySorted = false;
 				}
 			}
 			if (!alreadySorted) {
-				Arrays.Sort<DirCacheTree>(children, 0, subcnt, TREE_CMP);
+				Arrays.Sort<DirCacheTree>(children, 0, subcnt, TreeCmp);
 			}
 		}
 		else {
 			// Leaf level trees have no children, only (file) entries.
 			//
-			children = NO_CHILDREN;
+			children = NoChildren;
 		}
 		childCnt = subcnt;
 	}
@@ -153,7 +153,7 @@ public class DirCacheTree {
 		os.Write(tmp, ptr, tmp.Length - ptr);
 		if (IsValid) {
 			id.CopyRawTo(tmp, 0);
-			os.Write(tmp, 0, Constants.OBJECT_ID_LENGTH);
+			os.Write(tmp, 0, Constants.ObjectIdLength);
 		}
 		for (int i = 0; i < childCnt; i++) {
 			children[i].Write(tmp, os);
@@ -267,7 +267,7 @@ public class DirCacheTree {
 				if (childIdx < childCnt) {
 					DirCacheTree st = children[childIdx];
 					if (st.Contains(ep, pathOffset, ep.Length)) {
-						fmt.Append(st.encodedName, FileMode.TREE, st.id);
+						fmt.Append(st.encodedName, FileMode.Tree, st.id);
 						entryIdx += st.entrySpan;
 						childIdx++;
 						continue;
@@ -297,7 +297,7 @@ public class DirCacheTree {
 				if (st.Contains(ep, pathOffset, ep.Length)) {
 					int stOffset = pathOffset + st.NameLength() + 1;
 					st.WriteTree(cache, entryIdx, stOffset, ow);
-					size += TreeFormatter.EntrySize(FileMode.TREE, st.NameLength());
+					size += TreeFormatter.EntrySize(FileMode.Tree, st.NameLength());
 					entryIdx += st.entrySpan;
 					childIdx++;
 					continue;

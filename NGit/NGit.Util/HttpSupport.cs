@@ -17,138 +17,138 @@ using NoCheckX509TrustManager = NGit.Transport.Http.NoCheckX509TrustManager;
 
 /// <summary>Extra utilities to support usage of HTTP.</summary>
 public class HttpSupport {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(HttpSupport));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(HttpSupport));
 
 	/// <summary>The <c>GET</c> HTTP method.</summary>
-	public const string METHOD_GET = "GET";
+	[Sharpen.JavaName("METHOD_GET")] public const string MethodGet = "GET";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>HEAD</c> HTTP method.</summary>
-	public const string METHOD_HEAD = "HEAD";
+	[Sharpen.JavaName("METHOD_HEAD")] public const string MethodHead = "HEAD";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>POST</c> HTTP method.</summary>
-	public const string METHOD_PUT = "PUT";
+	[Sharpen.JavaName("METHOD_PUT")] public const string MethodPut = "PUT";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>POST</c> HTTP method.</summary>
-	public const string METHOD_POST = "POST";
+	[Sharpen.JavaName("METHOD_POST")] public const string MethodPost = "POST";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Cache-Control</c> header.</summary>
-	public const string HDR_CACHE_CONTROL = "Cache-Control";
+	[Sharpen.JavaName("HDR_CACHE_CONTROL")] public const string HdrCacheControl = "Cache-Control";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Pragma</c> header.</summary>
-	public const string HDR_PRAGMA = "Pragma";
+	[Sharpen.JavaName("HDR_PRAGMA")] public const string HdrPragma = "Pragma";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>User-Agent</c> header.</summary>
-	public const string HDR_USER_AGENT = "User-Agent";
+	[Sharpen.JavaName("HDR_USER_AGENT")] public const string HdrUserAgent = "User-Agent";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Server</c> header.</summary>
-	public const string HDR_SERVER = "Server";
+	[Sharpen.JavaName("HDR_SERVER")] public const string HdrServer = "Server";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Date</c> header.</summary>
-	public const string HDR_DATE = "Date";
+	[Sharpen.JavaName("HDR_DATE")] public const string HdrDate = "Date";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Expires</c> header.</summary>
-	public const string HDR_EXPIRES = "Expires";
+	[Sharpen.JavaName("HDR_EXPIRES")] public const string HdrExpires = "Expires";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>ETag</c> header.</summary>
-	public const string HDR_ETAG = "ETag";
+	[Sharpen.JavaName("HDR_ETAG")] public const string HdrEtag = "ETag";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>If-None-Match</c> header.</summary>
-	public const string HDR_IF_NONE_MATCH = "If-None-Match";
+	[Sharpen.JavaName("HDR_IF_NONE_MATCH")] public const string HdrIfNoneMatch = "If-None-Match";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Last-Modified</c> header.</summary>
-	public const string HDR_LAST_MODIFIED = "Last-Modified";
+	[Sharpen.JavaName("HDR_LAST_MODIFIED")] public const string HdrLastModified = "Last-Modified";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>If-Modified-Since</c> header.</summary>
-	public const string HDR_IF_MODIFIED_SINCE = "If-Modified-Since";
+	[Sharpen.JavaName("HDR_IF_MODIFIED_SINCE")] public const string HdrIfModifiedSince = "If-Modified-Since";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Accept</c> header.</summary>
-	public const string HDR_ACCEPT = "Accept";
+	[Sharpen.JavaName("HDR_ACCEPT")] public const string HdrAccept = "Accept";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Content-Type</c> header.</summary>
-	public const string HDR_CONTENT_TYPE = "Content-Type";
+	[Sharpen.JavaName("HDR_CONTENT_TYPE")] public const string HdrContentType = "Content-Type";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Content-Length</c> header.</summary>
-	public const string HDR_CONTENT_LENGTH = "Content-Length";
+	[Sharpen.JavaName("HDR_CONTENT_LENGTH")] public const string HdrContentLength = "Content-Length";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Content-Encoding</c> header.</summary>
-	public const string HDR_CONTENT_ENCODING = "Content-Encoding";
+	[Sharpen.JavaName("HDR_CONTENT_ENCODING")] public const string HdrContentEncoding = "Content-Encoding";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Content-Range</c> header.</summary>
-	public const string HDR_CONTENT_RANGE = "Content-Range";
+	[Sharpen.JavaName("HDR_CONTENT_RANGE")] public const string HdrContentRange = "Content-Range";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Accept-Ranges</c> header.</summary>
-	public const string HDR_ACCEPT_RANGES = "Accept-Ranges";
+	[Sharpen.JavaName("HDR_ACCEPT_RANGES")] public const string HdrAcceptRanges = "Accept-Ranges";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>If-Range</c> header.</summary>
-	public const string HDR_IF_RANGE = "If-Range";
+	[Sharpen.JavaName("HDR_IF_RANGE")] public const string HdrIfRange = "If-Range";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Range</c> header.</summary>
-	public const string HDR_RANGE = "Range";
+	[Sharpen.JavaName("HDR_RANGE")] public const string HdrRange = "Range";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Accept-Encoding</c> header.</summary>
-	public const string HDR_ACCEPT_ENCODING = "Accept-Encoding";
+	[Sharpen.JavaName("HDR_ACCEPT_ENCODING")] public const string HdrAcceptEncoding = "Accept-Encoding";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Transfer-Encoding</c> header.</summary>
-	public const string HDR_TRANSFER_ENCODING = "Transfer-Encoding";
+	[Sharpen.JavaName("HDR_TRANSFER_ENCODING")] public const string HdrTransferEncoding = "Transfer-Encoding";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Location</c> header.</summary>
-	public const string HDR_LOCATION = "Location";
+	[Sharpen.JavaName("HDR_LOCATION")] public const string HdrLocation = "Location";
 
 	//$NON-NLS-1$
-	/// <summary>The <c>gzip</c> encoding value for <see cref="HttpSupport.HDR_ACCEPT_ENCODING"/>.</summary>
-	public const string ENCODING_GZIP = "gzip";
+	/// <summary>The <c>gzip</c> encoding value for <see cref="HttpSupport.HdrAcceptEncoding"/>.</summary>
+	[Sharpen.JavaName("ENCODING_GZIP")] public const string EncodingGzip = "gzip";
 
 	//$NON-NLS-1$
-	/// <summary>The <c>x-gzip</c> encoding value for <see cref="HttpSupport.HDR_ACCEPT_ENCODING"/>.</summary>
-	public const string ENCODING_X_GZIP = "x-gzip";
+	/// <summary>The <c>x-gzip</c> encoding value for <see cref="HttpSupport.HdrAcceptEncoding"/>.</summary>
+	[Sharpen.JavaName("ENCODING_X_GZIP")] public const string EncodingXGzip = "x-gzip";
 
 	//$NON-NLS-1$
 	/// <summary>The standard <c>text/plain</c> MIME type.</summary>
-	public const string TEXT_PLAIN = "text/plain";
+	[Sharpen.JavaName("TEXT_PLAIN")] public const string TextPlain = "text/plain";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Authorization</c> header.</summary>
-	public const string HDR_AUTHORIZATION = "Authorization";
+	[Sharpen.JavaName("HDR_AUTHORIZATION")] public const string HdrAuthorization = "Authorization";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>WWW-Authenticate</c> header.</summary>
-	public const string HDR_WWW_AUTHENTICATE = "WWW-Authenticate";
+	[Sharpen.JavaName("HDR_WWW_AUTHENTICATE")] public const string HdrWwwAuthenticate = "WWW-Authenticate";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Cookie</c> header.</summary>
-	public const string HDR_COOKIE = "Cookie";
+	[Sharpen.JavaName("HDR_COOKIE")] public const string HdrCookie = "Cookie";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Set-Cookie</c> header.</summary>
-	public const string HDR_SET_COOKIE = "Set-Cookie";
+	[Sharpen.JavaName("HDR_SET_COOKIE")] public const string HdrSetCookie = "Set-Cookie";
 
 	//$NON-NLS-1$
 	/// <summary>The <c>Set-Cookie2</c> header.</summary>
-	public const string HDR_SET_COOKIE2 = "Set-Cookie2";
+	[Sharpen.JavaName("HDR_SET_COOKIE2")] public const string HdrSetCookie2 = "Set-Cookie2";
 
 	//$NON-NLS-1$
 	private static Set<string> configuredHttpsProtocols;
@@ -371,7 +371,7 @@ public class HttpSupport {
 			return SystemReader.GetInstance().GetProperty(property);
 		}
 		catch (System.Security.SecurityException e) {
-			LOG.Warn(JGitText.Get().failedReadHttpsProtocols, e);
+			Log.Warn(JGitText.Get().failedReadHttpsProtocols, e);
 			return null;
 		}
 	}

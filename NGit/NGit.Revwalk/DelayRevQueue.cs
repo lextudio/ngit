@@ -24,7 +24,7 @@ using Sharpen;
 /// lower level <c>pending</c> isn't already fully buffered.</para>
 /// </remarks>
 internal sealed class DelayRevQueue : Generator {
-	private const int OVER_SCAN = PendingGenerator.OVER_SCAN;
+	[Sharpen.JavaName("OVER_SCAN")] private const int OverScan = PendingGenerator.OverScan;
 
 	private readonly Generator pending;
 
@@ -42,7 +42,7 @@ internal sealed class DelayRevQueue : Generator {
 	}
 
 	public override RevCommit Next() {
-		while (size < OVER_SCAN) {
+		while (size < OverScan) {
 			RevCommit c = pending.Next();
 			if (c == null) {
 				break;

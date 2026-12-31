@@ -19,7 +19,7 @@ using ProcessResult = NGit.Util.ProcessResult;
 /// </summary>
 public class PostCommitHook : GitHook<object> {
 	/// <summary>The post-commit hook name.</summary>
-	public const string NAME = "post-commit";
+	[Sharpen.JavaName("NAME")] public const string Name = "post-commit";
 
 	//$NON-NLS-1$
 	/// <summary>Constructor for PostCommitHook</summary>
@@ -50,7 +50,7 @@ public class PostCommitHook : GitHook<object> {
 		return null;
 	}
 
-	public override string HookName => NAME;
+	public override string HookName => Name;
 
 	/// <summary>
 	/// Overwrites the default implementation to never throw an

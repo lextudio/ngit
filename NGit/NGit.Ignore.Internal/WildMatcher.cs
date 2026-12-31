@@ -17,14 +17,14 @@ using Sharpen;
 /// </summary>
 /// <remarks>This class is immutable and thread safe.</remarks>
 public sealed class WildMatcher : AbstractMatcher {
-	internal const string WILDMATCH = "**";
+	[Sharpen.JavaName("WILDMATCH")] internal const string Wildmatch = "**";
 
 	//$NON-NLS-1$
 	// double star for the beginning of pattern
-	internal const string WILDMATCH2 = "/**";
+	[Sharpen.JavaName("WILDMATCH2")] internal const string Wildmatch2 = "/**";
 
 	//$NON-NLS-1$
-	internal WildMatcher(bool dirOnly) : base(WILDMATCH, dirOnly) {
+	internal WildMatcher(bool dirOnly) : base(Wildmatch, dirOnly) {
 	}
 
 	public sealed override bool Matches(string path, bool assumeDirectory, bool pathMatch) {

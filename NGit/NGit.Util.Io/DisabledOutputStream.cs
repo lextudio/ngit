@@ -15,7 +15,7 @@ using JGitText = NGit.Internal.JGitText;
 /// <summary>An OutputStream which always throws IllegalStateExeption during write.</summary>
 public sealed class DisabledOutputStream : OutputStream {
 	/// <summary>The canonical instance which always throws IllegalStateException.</summary>
-	public static readonly DisabledOutputStream INSTANCE = new DisabledOutputStream();
+	[Sharpen.JavaName("INSTANCE")] public static readonly DisabledOutputStream Instance = new DisabledOutputStream();
 
 	private DisabledOutputStream() {
 		// Do nothing, but we want to hide our constructor to prevent

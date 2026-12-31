@@ -102,15 +102,15 @@ public abstract class ObjectDatabase : AutoCloseable {
 	/// <see cref="ObjectDatabase.NewReader"/> to perform the lookup.
 	/// </remarks>
 	public virtual ObjectLoader Open(AnyObjectId objectId) {
-		return Open(objectId, ObjectReader.OBJ_ANY);
+		return Open(objectId, ObjectReader.ObjAny);
 	}
 
 	/// <summary>Open an object from this database.</summary>
 	/// <param name="objectId">identity of the object to open.</param>
 	/// <param name="typeHint">
 	/// hint about the type of object being requested, e.g.
-	///            <see cref="Constants.OBJ_BLOB"/>;
-	///            <see cref="ObjectReader.OBJ_ANY"/> if the
+	///            <see cref="Constants.ObjBlob"/>;
+	///            <see cref="ObjectReader.ObjAny"/> if the
 	///            object type is not known, or does not matter to the caller.
 	/// </param>
 	/// <returns>

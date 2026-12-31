@@ -19,18 +19,18 @@ public class ProcessResult {
 		/// The script was found and launched properly. It may still have exited
 		/// with a non-zero <c>exitCode</c>.
 		/// </summary>
-		public static readonly Status OK = (Status)new Status().Init("OK", 0);
+		[Sharpen.JavaName("OK")] public static readonly Status Ok = (Status)new Status().Init("OK", 0);
 
 		/// <summary>The script was not found on disk and thus could not be launched.</summary>
-		public static readonly Status NOT_PRESENT = (Status)new Status().Init("NOT_PRESENT", 1);
+		[Sharpen.JavaName("NOT_PRESENT")] public static readonly Status NotPresent = (Status)new Status().Init("NOT_PRESENT", 1);
 
 		/// <summary>
 		/// The script was found but could not be launched since it was not
 		/// supported by the current <see cref="FS"/>.
 		/// </summary>
-		public static readonly Status NOT_SUPPORTED = (Status)new Status().Init("NOT_SUPPORTED", 2);
+		[Sharpen.JavaName("NOT_SUPPORTED")] public static readonly Status NotSupported = (Status)new Status().Init("NOT_SUPPORTED", 2);
 
-		private static readonly Status[] values_ = { OK, NOT_PRESENT, NOT_SUPPORTED };
+		private static readonly Status[] values_ = { Ok, NotPresent, NotSupported };
 
 		public static Status[] Values() {
 			return (Status[])values_.Clone();
@@ -78,5 +78,5 @@ public class ProcessResult {
 	/// <c>true</c> if the execution occurred and resulted in a
 	///         return code different from 0, <c>false</c> otherwise.
 	/// </value>
-	public virtual bool IsExecutedWithError => GetStatus() == ProcessResult.Status.OK && ExitCode != 0;
+	public virtual bool IsExecutedWithError => GetStatus() == ProcessResult.Status.Ok && ExitCode != 0;
 }

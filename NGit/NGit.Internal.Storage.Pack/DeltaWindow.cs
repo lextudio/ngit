@@ -17,9 +17,9 @@ using ProgressMonitor = NGit.ProgressMonitor;
 using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 
 internal sealed class DeltaWindow {
-	private const bool NEXT_RES = false;
+	[Sharpen.JavaName("NEXT_RES")] private const bool NextRes = false;
 
-	private const bool NEXT_SRC = true;
+	[Sharpen.JavaName("NEXT_SRC")] private const bool NextSrc = true;
 
 	private readonly PackConfig config;
 
@@ -244,15 +244,15 @@ internal sealed class DeltaWindow {
 	private bool Delta(DeltaWindowEntry src) {
 		// If the sizes are radically different, this is a bad pairing.
 		if (res.Size() < src.Size() >>> 4) {
-			return NEXT_SRC;
+			return NextSrc;
 		}
 		int msz = DeltaSizeLimit(src);
 		if (msz <= 8) {
-			return NEXT_SRC;
+			return NextSrc;
 		}
 		// If we have to insert a lot to make this work, find another.
 		if (res.Size() - src.Size() > msz) {
-			return NEXT_SRC;
+			return NextSrc;
 		}
 		DeltaIndex srcIndex;
 		try {
@@ -260,11 +260,11 @@ internal sealed class DeltaWindow {
 		}
 		catch (LargeObjectException tooBig) {
 			// If the source is too big to work on, skip it.
-			return NEXT_SRC;
+			return NextSrc;
 		}
 		catch (System.IO.IOException notAvailable) {
 			if (src.@object.IsEdge) {
-				return NEXT_SRC;
+				return NextSrc;
 			}
 			throw notAvailable;
 		}
@@ -274,7 +274,7 @@ internal sealed class DeltaWindow {
 		}
 		catch (LargeObjectException tooBig) {
 			// If its too big, move on to another item.
-			return NEXT_RES;
+			return NextRes;
 		}
 		try {
 			OutputStream delta = msz <= (8 << 10) ? new DeltaWindow.ArrayStream(msz) : new TemporaryBuffer.Heap(msz);
@@ -285,7 +285,7 @@ internal sealed class DeltaWindow {
 		catch (System.IO.IOException deltaTooBig) {
 			// Unlikely, encoder should see limit and return false.
 		}
-		return NEXT_SRC;
+		return NextSrc;
 	}
 
 	private void SelectDeltaBase(DeltaWindowEntry src, OutputStream delta) {

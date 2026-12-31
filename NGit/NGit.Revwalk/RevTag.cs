@@ -27,11 +27,11 @@ public class RevTag : RevObject {
 	private static readonly byte[] SIGNATURE_START = Constants.EncodeASCII("-----BEGIN");
 
 	//$NON-NLS-1$
-	private static readonly byte[] GPG_SIGNATURE_START = Constants.EncodeASCII(Constants.GPG_SIGNATURE_PREFIX);
+	[Sharpen.JavaName("GPG_SIGNATURE_START")] private static readonly byte[] GpgSignatureStart = Constants.EncodeASCII(Constants.GpgSignaturePrefix);
 
-	private static readonly byte[] CMS_SIGNATURE_START = Constants.EncodeASCII(Constants.CMS_SIGNATURE_PREFIX);
+	[Sharpen.JavaName("CMS_SIGNATURE_START")] private static readonly byte[] CmsSignatureStart = Constants.EncodeASCII(Constants.CmsSignaturePrefix);
 
-	private static readonly byte[] SSH_SIGNATURE_START = Constants.EncodeASCII(Constants.SSH_SIGNATURE_PREFIX);
+	[Sharpen.JavaName("SSH_SIGNATURE_START")] private static readonly byte[] SshSignatureStart = Constants.EncodeASCII(Constants.SshSignaturePrefix);
 
 	/// <summary>
 	/// Parse an annotated tag from its canonical format.
@@ -84,7 +84,7 @@ public class RevTag : RevObject {
 	public static RevTag Parse(RevWalk rw, byte[] raw) {
 		using (ObjectInserter.Formatter fmt = new ObjectInserter.Formatter())
 		{
-			RevTag r = rw.LookupTag(fmt.IdFor(Constants.OBJ_TAG, raw));
+			RevTag r = rw.LookupTag(fmt.IdFor(Constants.ObjTag, raw));
 			r.ParseCanonical(rw, raw);
 			r.buffer = raw;
 			return r;
@@ -109,7 +109,7 @@ public class RevTag : RevObject {
 	internal override void ParseBody(RevWalk walk) {
 		if (buffer == null) {
 			buffer = walk.GetCachedBytes(this);
-			if ((flags & RevObject.PARSED) == 0) {
+			if ((flags & RevObject.Parsed) == 0) {
 				ParseCanonical(walk, buffer);
 			}
 		}
@@ -130,10 +130,10 @@ public class RevTag : RevObject {
 		if (walk.RetainBody) {
 			buffer = rawTag;
 		}
-		flags |= RevObject.PARSED;
+		flags |= RevObject.Parsed;
 	}
 
-	public sealed override int Type => Constants.OBJ_TAG;
+	public sealed override int Type => Constants.ObjTag;
 
 	/// <summary>Parse the tagger identity from the raw buffer.</summary>
 	/// <value>
@@ -208,7 +208,7 @@ public class RevTag : RevObject {
 			}
 			// SIGNATURE_START is just a prefix. Check that it is one of the known
 			// full signature start tags.
-			if (RawParseUtils.Match(raw, start, GPG_SIGNATURE_START) > 0 || RawParseUtils.Match(raw, start, CMS_SIGNATURE_START) > 0 || RawParseUtils.Match(raw, start, SSH_SIGNATURE_START) > 0) {
+			if (RawParseUtils.Match(raw, start, GpgSignatureStart) > 0 || RawParseUtils.Match(raw, start, CmsSignatureStart) > 0 || RawParseUtils.Match(raw, start, SshSignatureStart) > 0) {
 				return start;
 			}
 			return -1;

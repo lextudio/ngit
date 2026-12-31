@@ -24,7 +24,7 @@ using RevWalk = NGit.Revwalk.RevWalk;
 public class ShowNoteCommand : GitCommand<Note> {
 	private RevObject id;
 
-	private string notesRef = Constants.R_NOTES_COMMITS;
+	private string notesRef = Constants.RNotesCommits;
 
 	/// <summary>Constructor for ShowNoteCommand.</summary>
 	/// <param name="repo">the <see cref="global::NGit.Repository"/></param>
@@ -67,11 +67,11 @@ public class ShowNoteCommand : GitCommand<Note> {
 	/// <summary>Set the <c>Ref</c> to read notes from.</summary>
 	/// <param name="notesRef">
 	/// the ref to read notes from. Note, the default value of
-	///            <see cref="Constants.R_NOTES_COMMITS"/> will be
+	///            <see cref="Constants.RNotesCommits"/> will be
 	///            used if nothing is set
 	/// </param>
 	/// <returns><c>this</c></returns>
-	/// <seealso cref="Constants.R_NOTES_COMMITS"/>
+	/// <seealso cref="Constants.RNotesCommits"/>
 	public virtual ShowNoteCommand SetNotesRef(string notesRef) {
 		CheckCallable();
 		this.notesRef = notesRef;

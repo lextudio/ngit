@@ -54,9 +54,9 @@ using WorkingTreeOptions = NGit.Treewalk.WorkingTreeOptions;
 
 /// <summary>This class handles checking out one or two trees merging with the index.</summary>
 public class DirCacheCheckout {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(DirCacheCheckout));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(DirCacheCheckout));
 
-	private const int MAX_EXCEPTION_TEXT_SIZE = 10 * 1024;
+	[Sharpen.JavaName("MAX_EXCEPTION_TEXT_SIZE")] private const int MaxExceptionTextSize = 10 * 1024;
 
 	/// <summary>Metadata used in checkout process</summary>
 	public class CheckoutMetadata {
@@ -73,7 +73,7 @@ public class DirCacheCheckout {
 			this.smudgeFilterCommand = smudgeFilterCommand;
 		}
 
-		internal static DirCacheCheckout.CheckoutMetadata EMPTY = new DirCacheCheckout.CheckoutMetadata(CoreConfig.EolStreamType.DIRECT, null);
+		internal static DirCacheCheckout.CheckoutMetadata EMPTY = new DirCacheCheckout.CheckoutMetadata(CoreConfig.EolStreamType.Direct, null);
 	}
 
 	private Repository repo;
@@ -112,7 +112,7 @@ public class DirCacheCheckout {
 
 	private global::NGit.Dircache.Checkout checkout;
 
-	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	/// <summary>Get list of updated paths and smudgeFilterCommands</summary>
 	/// <value>a list of updated paths and smudgeFilterCommands</value>
@@ -207,7 +207,7 @@ public class DirCacheCheckout {
 	/// </summary>
 	/// <param name="monitor">the <see cref="ProgressMonitor"/></param>
 	public virtual void SetProgressMonitor(ProgressMonitor monitor) {
-		this.monitor = monitor != null ? monitor : NullProgressMonitor.INSTANCE;
+		this.monitor = monitor != null ? monitor : NullProgressMonitor.Instance;
 	}
 
 	/// <summary>
@@ -284,7 +284,7 @@ public class DirCacheCheckout {
 			// what's currently in the index and working-tree to that one
 			if (i == null) {
 				// The index entry is missing
-				if (f != null && !FileMode.TREE.Equals(f.EntryFileMode) && !f.IsEntryIgnored()) {
+				if (f != null && !FileMode.Tree.Equals(f.EntryFileMode) && !f.IsEntryIgnored()) {
 					if (failOnConflict) {
 						// don't overwrite an untracked and not ignored file
 						conflicts.Add(walk.PathString);
@@ -477,7 +477,7 @@ public class DirCacheCheckout {
 					string path = e.GetKey();
 					DirCacheCheckout.CheckoutMetadata meta = e.GetValue();
 					DirCacheEntry entry = dc.GetEntry(path);
-					if (FileMode.GITLINK.Equals(entry.RawMode)) {
+					if (FileMode.Gitlink.Equals(entry.RawMode)) {
 						checkout.CheckoutGitlink(entry, path);
 					}
 					else {
@@ -513,7 +513,7 @@ public class DirCacheCheckout {
 						if (!entry.PathString.Equals(conflict)) {
 							break;
 						}
-						if (entry.Stage == DirCacheEntry.STAGE_3) {
+						if (entry.Stage == DirCacheEntry.Stage3) {
 							checkout.DoCheckout(entry, null, objectReader, conflict);
 							break;
 						}
@@ -644,13 +644,13 @@ public class DirCacheCheckout {
 		// ffMask == 0xDD0 -> Head=Tree, Index=Tree, Merge=Non-Existing
 		int ffMask = 0;
 		if (h != null) {
-			ffMask = FileMode.TREE.Equals(hMode) ? 0xD00 : 0xF00;
+			ffMask = FileMode.Tree.Equals(hMode) ? 0xD00 : 0xF00;
 		}
 		if (i != null) {
-			ffMask |= FileMode.TREE.Equals(iMode) ? 0x0D0 : 0x0F0;
+			ffMask |= FileMode.Tree.Equals(iMode) ? 0x0D0 : 0x0F0;
 		}
 		if (m != null) {
-			ffMask |= FileMode.TREE.Equals(mMode) ? 0x00D : 0x00F;
+			ffMask |= FileMode.Tree.Equals(mMode) ? 0x00D : 0x00F;
 		}
 		// Check whether we have a possible file/folder conflict. Therefore we
 		// need a least one file and one folder.
@@ -762,7 +762,7 @@ public class DirCacheCheckout {
 		if ((ffMask & 0x222) == 0) {
 			// HEAD, MERGE and index don't contain a file (e.g. all contain a
 			// folder)
-			if (f == null || FileMode.TREE.Equals(f.EntryFileMode)) {
+			if (f == null || FileMode.Tree.Equals(f.EntryFileMode)) {
 				// the workingtree entry doesn't exist or also contains a folder
 				// -> no problem
 				return;
@@ -775,7 +775,7 @@ public class DirCacheCheckout {
 			}
 			return;
 		}
-		if ((ffMask == 0x00F) && f != null && FileMode.TREE.Equals(f.EntryFileMode)) {
+		if ((ffMask == 0x00F) && f != null && FileMode.Tree.Equals(f.EntryFileMode)) {
 			// File/Directory conflict case #20
 			Conflict(name, null, h, m);
 			return;
@@ -786,7 +786,7 @@ public class DirCacheCheckout {
 			// make sure not to overwrite untracked files
 			if (f != null && !f.IsEntryIgnored()) {
 				// A submodule is not a file. We should ignore it
-				if (!FileMode.GITLINK.Equals(mMode)) {
+				if (!FileMode.Gitlink.Equals(mMode)) {
 					// a dirty worktree: the index is empty but we have a
 					// workingtree-file
 					if (mId == null || !EqualIdAndMode(mId, mMode, f.GetEntryObjectId(), f.EntryFileMode)) {
@@ -891,7 +891,7 @@ public class DirCacheCheckout {
 				 * 	        13 no    no    N/A     exists   nothing  fail
 				 * </pre>
 				 */
-				if (iMode == FileMode.GITLINK) {
+				if (iMode == FileMode.Gitlink) {
 					// A submodule in Index
 					// Nothing in Merge
 					// Something in Head
@@ -914,7 +914,7 @@ public class DirCacheCheckout {
 							// Something different from a submodule in Index
 							// Nothing in Merge
 							// Something in Head
-							if (!FileMode.TREE.Equals(f.EntryFileMode) && FileMode.TREE.Equals(iMode)) {
+							if (!FileMode.Tree.Equals(f.EntryFileMode) && FileMode.Tree.Equals(iMode)) {
 								// The workingtree contains a file and the index semantically contains a folder.
 								// Git considers the workingtree file as untracked. Just keep the untracked file.
 								return;
@@ -956,7 +956,7 @@ public class DirCacheCheckout {
 					// Head contains the same as Index. Merge differs
 					// Something in Merge
 					// For submodules just update the index with the new SHA-1
-					if (dce != null && FileMode.GITLINK.Equals(dce.FileMode)) {
+					if (dce != null && FileMode.Gitlink.Equals(dce.FileMode)) {
 						// Index and Head contain the same submodule. Merge
 						// differs
 						// Something in Merge
@@ -1022,18 +1022,18 @@ public class DirCacheCheckout {
 		conflicts.Add(path);
 		DirCacheEntry entry;
 		if (e != null) {
-			entry = new DirCacheEntry(e.PathString, DirCacheEntry.STAGE_1);
+			entry = new DirCacheEntry(e.PathString, DirCacheEntry.Stage1);
 			entry.CopyMetaData(e, true);
 			builder.Add(entry);
 		}
-		if (h != null && !FileMode.TREE.Equals(h.EntryFileMode)) {
-			entry = new DirCacheEntry(h.EntryPathString, DirCacheEntry.STAGE_2);
+		if (h != null && !FileMode.Tree.Equals(h.EntryFileMode)) {
+			entry = new DirCacheEntry(h.EntryPathString, DirCacheEntry.Stage2);
 			entry.FileMode = h.EntryFileMode;
 			entry.SetObjectId(h.GetEntryObjectId());
 			builder.Add(entry);
 		}
-		if (m != null && !FileMode.TREE.Equals(m.EntryFileMode)) {
-			entry = new DirCacheEntry(m.EntryPathString, DirCacheEntry.STAGE_3);
+		if (m != null && !FileMode.Tree.Equals(m.EntryFileMode)) {
+			entry = new DirCacheEntry(m.EntryPathString, DirCacheEntry.Stage3);
 			entry.FileMode = m.EntryFileMode;
 			entry.SetObjectId(m.GetEntryObjectId());
 			builder.Add(entry);
@@ -1044,7 +1044,7 @@ public class DirCacheCheckout {
 		if (e == null) {
 			return;
 		}
-		if (!FileMode.TREE.Equals(e.FileMode)) {
+		if (!FileMode.Tree.Equals(e.FileMode)) {
 			builder.Add(e);
 		}
 		if (existing != null) {
@@ -1053,7 +1053,7 @@ public class DirCacheCheckout {
 		if (force) {
 			if (f == null || f.IsModified(e, true, walk.ObjectReader)) {
 				kept.Add(path);
-				checkout.DoCheckout(e, new DirCacheCheckout.CheckoutMetadata(walk.GetEolStreamType(TreeWalk.OperationType.CHECKOUT_OP), walk.GetFilterCommand(Constants.ATTR_FILTER_TYPE_SMUDGE)), walk.ObjectReader, path);
+				checkout.DoCheckout(e, new DirCacheCheckout.CheckoutMetadata(walk.GetEolStreamType(TreeWalk.OperationType.CheckoutOp), walk.GetFilterCommand(Constants.AttrFilterTypeSmudge)), walk.ObjectReader, path);
 			}
 		}
 	}
@@ -1067,9 +1067,9 @@ public class DirCacheCheckout {
 	}
 
 	private void Update(int index, string path, ObjectId mId, FileMode mode) {
-		if (!FileMode.TREE.Equals(mode)) {
+		if (!FileMode.Tree.Equals(mode)) {
 			updated.Put(path, new DirCacheCheckout.CheckoutMetadata(walk.GetCheckoutEolStreamType(index), walk.GetSmudgeCommand(index)));
-			DirCacheEntry entry = new DirCacheEntry(path, DirCacheEntry.STAGE_0);
+			DirCacheEntry entry = new DirCacheEntry(path, DirCacheEntry.Stage0);
 			entry.SetObjectId(mId);
 			entry.FileMode = mode;
 			builder.Add(entry);
@@ -1151,7 +1151,7 @@ public class DirCacheCheckout {
 		if (iMode != tMode) {
 			return true;
 		}
-		if (FileMode.TREE.Equals(iMode) && (iId == null || ObjectId.ZeroId().Equals(iId))) {
+		if (FileMode.Tree.Equals(iMode) && (iId == null || ObjectId.ZeroId().Equals(iId))) {
 			return IsModifiedSubtree_IndexTree(path, rootTree);
 		}
 		return !EqualIdAndMode(iId, iMode, tId, tMode);
@@ -1268,11 +1268,11 @@ public class DirCacheCheckout {
 		if (checkoutMetadata.eolStreamType != null) {
 			nonNullEolStreamType = checkoutMetadata.eolStreamType;
 		}
-		else if (opt.AutoCRLF == CoreConfig.AutoCRLF.TRUE) {
-			nonNullEolStreamType = CoreConfig.EolStreamType.AUTO_CRLF;
+		else if (opt.AutoCRLF == CoreConfig.AutoCRLF.True) {
+			nonNullEolStreamType = CoreConfig.EolStreamType.AutoCrlf;
 		}
 		else {
-			nonNullEolStreamType = CoreConfig.EolStreamType.DIRECT;
+			nonNullEolStreamType = CoreConfig.EolStreamType.Direct;
 		}
 		using (OutputStream channel = EolStreamTypeUtil.WrapOutputStream(os, nonNullEolStreamType))
 		{
@@ -1298,8 +1298,8 @@ public class DirCacheCheckout {
 		FS fs = repo.FS;
 		ProcessBuilder filterProcessBuilder = fs.RunInShell(checkoutMetadata.smudgeFilterCommand, new string[0]);
 		filterProcessBuilder.Directory(repo.WorkTree);
-		filterProcessBuilder.Environment().Put(Constants.GIT_DIR_KEY, repo.Directory.GetAbsolutePath());
-		filterProcessBuilder.Environment().Put(Constants.GIT_COMMON_DIR_KEY, repo.CommonDirectory.GetAbsolutePath());
+		filterProcessBuilder.Environment().Put(Constants.GitDirKey, repo.Directory.GetAbsolutePath());
+		filterProcessBuilder.Environment().Put(Constants.GitCommonDirKey, repo.CommonDirectory.GetAbsolutePath());
 		FS.ExecutionResult result;
 		int rc;
 		try {
@@ -1310,7 +1310,7 @@ public class DirCacheCheckout {
 			}
 			rc = result.Rc;
 			if (rc == 0) {
-				result.Stdout.WriteTo(channel, NullProgressMonitor.INSTANCE);
+				result.Stdout.WriteTo(channel, NullProgressMonitor.Instance);
 			}
 		}
 		catch (System.IO.IOException e) {
@@ -1320,13 +1320,13 @@ public class DirCacheCheckout {
 			throw new System.IO.IOException(Throwables.TextOf(new FilterFailedException(e, checkoutMetadata.smudgeFilterCommand, path)), new FilterFailedException(e, checkoutMetadata.smudgeFilterCommand, path));
 		}
 		if (rc != 0) {
-			throw new System.IO.IOException(Throwables.TextOf(new FilterFailedException(rc, checkoutMetadata.smudgeFilterCommand, path, result.Stdout.ToByteArray(MAX_EXCEPTION_TEXT_SIZE), result.Stderr.ToString(MAX_EXCEPTION_TEXT_SIZE))), new FilterFailedException(rc, checkoutMetadata.smudgeFilterCommand, path, result.Stdout.ToByteArray(MAX_EXCEPTION_TEXT_SIZE), result.Stderr.ToString(MAX_EXCEPTION_TEXT_SIZE)));
+			throw new System.IO.IOException(Throwables.TextOf(new FilterFailedException(rc, checkoutMetadata.smudgeFilterCommand, path, result.Stdout.ToByteArray(MaxExceptionTextSize), result.Stderr.ToString(MaxExceptionTextSize))), new FilterFailedException(rc, checkoutMetadata.smudgeFilterCommand, path, result.Stdout.ToByteArray(MaxExceptionTextSize), result.Stderr.ToString(MaxExceptionTextSize)));
 		}
 	}
 
 	// Run a builtin filter command
 	private static void RunBuiltinFilterCommand(Repository repo, DirCacheCheckout.CheckoutMetadata checkoutMetadata, DirCacheCheckout.StreamSupplier inputStream, OutputStream channel) {
-		bool isMandatory = repo.GetConfig().GetBoolean(ConfigConstants.CONFIG_FILTER_SECTION, ConfigConstants.CONFIG_SECTION_LFS, ConfigConstants.CONFIG_KEY_REQUIRED, false);
+		bool isMandatory = repo.GetConfig().GetBoolean(ConfigConstants.ConfigFilterSection, ConfigConstants.ConfigSectionLfs, ConfigConstants.ConfigKeyRequired, false);
 		FilterCommand command = null;
 		using (InputStream @in = inputStream.Load())
 		{
@@ -1334,7 +1334,7 @@ public class DirCacheCheckout {
 				command = FilterCommandRegistry.CreateFilterCommand(checkoutMetadata.smudgeFilterCommand, repo, @in, channel);
 			}
 			catch (System.IO.IOException e) {
-				LOG.Error(JGitText.Get().failedToDetermineFilterDefinition, e);
+				Log.Error(JGitText.Get().failedToDetermineFilterDefinition, e);
 				if (!isMandatory) {
 					// In case an IOException occurred during creating of the
 					// command then proceed as if there would not have been a

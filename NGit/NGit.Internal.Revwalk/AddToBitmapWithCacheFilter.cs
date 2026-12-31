@@ -58,11 +58,11 @@ public class AddToBitmapWithCacheFilter : RevFilter {
 			bitmap.Or(cachedBitmap);
 		}
 		else {
-			bitmap.AddObject(c, Constants.OBJ_COMMIT);
+			bitmap.AddObject(c, Constants.ObjCommit);
 			return true;
 		}
 		foreach (RevCommit p in c.Parents) {
-			p.Add(RevFlag.SEEN);
+			p.Add(RevFlag.Seen);
 		}
 		return false;
 	}

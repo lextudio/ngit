@@ -44,7 +44,7 @@ public class TagBuilder : ObjectBuilder {
 	//$NON-NLS-1$
 	private global::NGit.ObjectId @object;
 
-	private int type = Constants.OBJ_BAD;
+	private int type = Constants.ObjBad;
 
 	private string tag;
 

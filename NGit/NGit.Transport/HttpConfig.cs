@@ -25,29 +25,29 @@ using SystemReader = NGit.Util.SystemReader;
 /// only the initial original URL for such settings, not any redirected URL.
 /// </summary>
 public class HttpConfig {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(HttpConfig));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(HttpConfig));
 
-	private const string FTP = "ftp";
+	[Sharpen.JavaName("FTP")] private const string Ftp = "ftp";
 
 	//$NON-NLS-1$
 	/// <summary>git config section key for http settings.</summary>
-	public const string HTTP = "http";
+	[Sharpen.JavaName("HTTP")] public const string Http = "http";
 
 	//$NON-NLS-1$
 	/// <summary>git config key for the "followRedirects" setting.</summary>
-	public const string FOLLOW_REDIRECTS_KEY = "followRedirects";
+	[Sharpen.JavaName("FOLLOW_REDIRECTS_KEY")] public const string FollowRedirectsKey = "followRedirects";
 
 	//$NON-NLS-1$
 	/// <summary>git config key for the "maxRedirects" setting.</summary>
-	public const string MAX_REDIRECTS_KEY = "maxRedirects";
+	[Sharpen.JavaName("MAX_REDIRECTS_KEY")] public const string MaxRedirectsKey = "maxRedirects";
 
 	//$NON-NLS-1$
 	/// <summary>git config key for the "postBuffer" setting.</summary>
-	public const string POST_BUFFER_KEY = "postBuffer";
+	[Sharpen.JavaName("POST_BUFFER_KEY")] public const string PostBufferKey = "postBuffer";
 
 	//$NON-NLS-1$
 	/// <summary>git config key for the "sslVerify" setting.</summary>
-	public const string SSL_VERIFY_KEY = "sslVerify";
+	[Sharpen.JavaName("SSL_VERIFY_KEY")] public const string SslVerifyKey = "sslVerify";
 
 	//$NON-NLS-1$
 	/// <summary>git config key for the "userAgent" setting.</summary>
@@ -55,44 +55,44 @@ public class HttpConfig {
 
 	//$NON-NLS-1$
 	/// <summary>git config key for the "extraHeader" setting.</summary>
-	public const string EXTRA_HEADER = "extraHeader";
+	[Sharpen.JavaName("EXTRA_HEADER")] public const string ExtraHeader = "extraHeader";
 
 	//$NON-NLS-1$
 	/// <summary>git config key for the "cookieFile" setting.</summary>
-	public const string COOKIE_FILE_KEY = "cookieFile";
+	[Sharpen.JavaName("COOKIE_FILE_KEY")] public const string CookieFileKey = "cookieFile";
 
 	//$NON-NLS-1$
 	/// <summary>git config key for the "saveCookies" setting.</summary>
-	public const string SAVE_COOKIES_KEY = "saveCookies";
+	[Sharpen.JavaName("SAVE_COOKIES_KEY")] public const string SaveCookiesKey = "saveCookies";
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// Custom JGit config key which holds the maximum number of cookie files to
 	/// keep in the cache.
 	/// </summary>
-	public const string COOKIE_FILE_CACHE_LIMIT_KEY = "cookieFileCacheLimit";
+	[Sharpen.JavaName("COOKIE_FILE_CACHE_LIMIT_KEY")] public const string CookieFileCacheLimitKey = "cookieFileCacheLimit";
 
 	//$NON-NLS-1$
-	private const int DEFAULT_COOKIE_FILE_CACHE_LIMIT = 10;
+	[Sharpen.JavaName("DEFAULT_COOKIE_FILE_CACHE_LIMIT")] private const int DefaultCookieFileCacheLimit = 10;
 
-	private const string MAX_REDIRECT_SYSTEM_PROPERTY = "http.maxRedirects";
+	[Sharpen.JavaName("MAX_REDIRECT_SYSTEM_PROPERTY")] private const string MaxRedirectSystemProperty = "http.maxRedirects";
 
 	//$NON-NLS-1$
-	private const int DEFAULT_MAX_REDIRECTS = 5;
+	[Sharpen.JavaName("DEFAULT_MAX_REDIRECTS")] private const int DefaultMaxRedirects = 5;
 
 	internal sealed class Supplier_1 : Supplier<int?> {
 		internal Supplier_1() {
 		}
 
 		public int? Get() {
-			string rawValue = SystemReader.GetInstance().GetProperty(MAX_REDIRECT_SYSTEM_PROPERTY);
-			int? value = Integer.ValueOf(DEFAULT_MAX_REDIRECTS);
+			string rawValue = SystemReader.GetInstance().GetProperty(MaxRedirectSystemProperty);
+			int? value = Integer.ValueOf(DefaultMaxRedirects);
 			if (rawValue != null) {
 				try {
 					value = Integer.ValueOf(Integer.ParseUnsignedInt(rawValue));
 				}
 				catch (NumberFormatException e) {
-					LOG.Warn(MessageFormat.Format(JGitText.Get().invalidSystemProperty, MAX_REDIRECT_SYSTEM_PROPERTY, rawValue, value));
+					Log.Warn(MessageFormat.Format(JGitText.Get().invalidSystemProperty, MaxRedirectSystemProperty, rawValue, value));
 				}
 			}
 			return value;
@@ -101,26 +101,26 @@ public class HttpConfig {
 
 	private static readonly int MAX_REDIRECTS = (new Supplier_1()).Get().IntValue();
 
-	private const string ENV_HTTP_USER_AGENT = "GIT_HTTP_USER_AGENT";
+	[Sharpen.JavaName("ENV_HTTP_USER_AGENT")] private const string EnvHttpUserAgent = "GIT_HTTP_USER_AGENT";
 
 	//$NON-NLS-1$
 	/// <summary>Config values for http.followRedirect.</summary>
 	public class HttpRedirectMode : Sharpen.Enum, Config.ConfigEnum {
 		/// <summary>Always follow redirects (up to the http.maxRedirects limit).</summary>
-		public static readonly HttpRedirectMode TRUE = (HttpRedirectMode)new HttpRedirectMode("true").Init("TRUE", 0);
+		[Sharpen.JavaName("TRUE")] public static readonly HttpRedirectMode True = (HttpRedirectMode)new HttpRedirectMode("true").Init("TRUE", 0);
 
 		//$NON-NLS-1$
 		/// <summary>
 		/// Only follow redirects on the initial GET request. This is the
 		/// default.
 		/// </summary>
-		public static readonly HttpRedirectMode INITIAL = (HttpRedirectMode)new HttpRedirectMode("initial").Init("INITIAL", 1);
+		[Sharpen.JavaName("INITIAL")] public static readonly HttpRedirectMode Initial = (HttpRedirectMode)new HttpRedirectMode("initial").Init("INITIAL", 1);
 
 		//$NON-NLS-1$
 		/// <summary>Never follow redirects.</summary>
-		public static readonly HttpRedirectMode FALSE = (HttpRedirectMode)new HttpRedirectMode("false").Init("FALSE", 2);
+		[Sharpen.JavaName("FALSE")] public static readonly HttpRedirectMode False = (HttpRedirectMode)new HttpRedirectMode("false").Init("FALSE", 2);
 
-		private static readonly HttpRedirectMode[] values_ = { TRUE, INITIAL, FALSE };
+		private static readonly HttpRedirectMode[] values_ = { True, Initial, False };
 
 		public static HttpRedirectMode[] Values() {
 			return (HttpRedirectMode[])values_.Clone();
@@ -225,13 +225,13 @@ public class HttpConfig {
 		}
 		catch (System.IO.IOException e) {
 			// Log it and then work with default values.
-			LOG.Error(e.Message, e);
+			Log.Error(e.Message, e);
 			Init(new Config(), uri);
 			return;
 		}
 		catch (ConfigInvalidException e) {
 			// Log it and then work with default values.
-			LOG.Error(e.Message, e);
+			Log.Error(e.Message, e);
 			Init(new Config(), uri);
 			return;
 		}
@@ -240,19 +240,19 @@ public class HttpConfig {
 
 	private void Init(Config config, URIish uri) {
 		// Set defaults from the section first
-		int postBufferSize = config.GetInt(HTTP, POST_BUFFER_KEY, 1 * 1024 * 1024);
-		bool sslVerifyFlag = config.GetBoolean(HTTP, SSL_VERIFY_KEY, true);
-		HttpConfig.HttpRedirectMode followRedirectsMode = config.GetEnum<HttpConfig.HttpRedirectMode>(HTTP, null, FOLLOW_REDIRECTS_KEY, HttpConfig.HttpRedirectMode.INITIAL);
-		int redirectLimit = config.GetInt(HTTP, MAX_REDIRECTS_KEY, MAX_REDIRECTS);
+		int postBufferSize = config.GetInt(Http, PostBufferKey, 1 * 1024 * 1024);
+		bool sslVerifyFlag = config.GetBoolean(Http, SslVerifyKey, true);
+		HttpConfig.HttpRedirectMode followRedirectsMode = config.GetEnum<HttpConfig.HttpRedirectMode>(Http, null, FollowRedirectsKey, HttpConfig.HttpRedirectMode.Initial);
+		int redirectLimit = config.GetInt(Http, MaxRedirectsKey, MAX_REDIRECTS);
 		if (redirectLimit < 0) {
 			redirectLimit = MAX_REDIRECTS;
 		}
-		string agent = config.GetString(HTTP, null, USER_AGENT);
+		string agent = config.GetString(Http, null, USER_AGENT);
 		if (agent != null) {
 			agent = global::NGit.Transport.UserAgent.Clean(agent);
 		}
 		userAgent = agent;
-		string[] headers = config.GetStringList(HTTP, null, EXTRA_HEADER);
+		string[] headers = config.GetStringList(Http, null, ExtraHeader);
 		// https://git-scm.com/docs/git-config#Documentation/git-config.txt-httpextraHeader
 		// "an empty value will reset the extra headers to the empty list."
 		int start = FindLastEmpty(headers) + 1;
@@ -260,24 +260,24 @@ public class HttpConfig {
 			headers = Arrays.CopyOfRange<string>(headers, start, headers.Length);
 		}
 		extraHeaders = Arrays.AsList<string>(headers);
-		cookieFile = config.GetString(HTTP, null, COOKIE_FILE_KEY);
-		saveCookies = config.GetBoolean(HTTP, SAVE_COOKIES_KEY, false);
-		cookieFileCacheLimit = config.GetInt(HTTP, COOKIE_FILE_CACHE_LIMIT_KEY, DEFAULT_COOKIE_FILE_CACHE_LIMIT);
-		string match = FindMatch(config.GetSubsections(HTTP), uri);
+		cookieFile = config.GetString(Http, null, CookieFileKey);
+		saveCookies = config.GetBoolean(Http, SaveCookiesKey, false);
+		cookieFileCacheLimit = config.GetInt(Http, CookieFileCacheLimitKey, DefaultCookieFileCacheLimit);
+		string match = FindMatch(config.GetSubsections(Http), uri);
 		if (match != null) {
 			// Override with more specific items
-			postBufferSize = config.GetInt(HTTP, match, POST_BUFFER_KEY, postBufferSize);
-			sslVerifyFlag = config.GetBoolean(HTTP, match, SSL_VERIFY_KEY, sslVerifyFlag);
-			followRedirectsMode = config.GetEnum<HttpConfig.HttpRedirectMode>(HTTP, match, FOLLOW_REDIRECTS_KEY, followRedirectsMode);
-			int newMaxRedirects = config.GetInt(HTTP, match, MAX_REDIRECTS_KEY, redirectLimit);
+			postBufferSize = config.GetInt(Http, match, PostBufferKey, postBufferSize);
+			sslVerifyFlag = config.GetBoolean(Http, match, SslVerifyKey, sslVerifyFlag);
+			followRedirectsMode = config.GetEnum<HttpConfig.HttpRedirectMode>(Http, match, FollowRedirectsKey, followRedirectsMode);
+			int newMaxRedirects = config.GetInt(Http, match, MaxRedirectsKey, redirectLimit);
 			if (newMaxRedirects >= 0) {
 				redirectLimit = newMaxRedirects;
 			}
-			string uriSpecificUserAgent = config.GetString(HTTP, match, USER_AGENT);
+			string uriSpecificUserAgent = config.GetString(Http, match, USER_AGENT);
 			if (uriSpecificUserAgent != null) {
 				userAgent = global::NGit.Transport.UserAgent.Clean(uriSpecificUserAgent);
 			}
-			string[] uriSpecificExtraHeaders = config.GetStringList(HTTP, match, EXTRA_HEADER);
+			string[] uriSpecificExtraHeaders = config.GetStringList(Http, match, ExtraHeader);
 			if (uriSpecificExtraHeaders.Length > 0) {
 				start = FindLastEmpty(uriSpecificExtraHeaders) + 1;
 				if (start > 0) {
@@ -285,14 +285,14 @@ public class HttpConfig {
 				}
 				extraHeaders = Arrays.AsList<string>(uriSpecificExtraHeaders);
 			}
-			string urlSpecificCookieFile = config.GetString(HTTP, match, COOKIE_FILE_KEY);
+			string urlSpecificCookieFile = config.GetString(Http, match, CookieFileKey);
 			if (urlSpecificCookieFile != null) {
 				cookieFile = urlSpecificCookieFile;
 			}
-			saveCookies = config.GetBoolean(HTTP, match, SAVE_COOKIES_KEY, saveCookies);
+			saveCookies = config.GetBoolean(Http, match, SaveCookiesKey, saveCookies);
 		}
 		// Environment overrides config
-		agent = SystemReader.GetInstance().Getenv(ENV_HTTP_USER_AGENT);
+		agent = SystemReader.GetInstance().Getenv(EnvHttpUserAgent);
 		if (!StringUtils.IsEmptyOrNull(agent)) {
 			userAgent = global::NGit.Transport.UserAgent.Clean(agent);
 		}
@@ -379,7 +379,7 @@ public class HttpConfig {
 				}
 			}
 			catch (URISyntaxException e) {
-				LOG.Warn(MessageFormat.Format(JGitText.Get().httpConfigInvalidURL, s));
+				Log.Warn(MessageFormat.Format(JGitText.Get().httpConfigInvalidURL, s));
 			}
 		}
 		return bestMatch;
@@ -396,10 +396,10 @@ public class HttpConfig {
 		if (port >= 0) {
 			return port;
 		}
-		if (FTP.EqualsIgnoreCase(scheme)) {
+		if (Ftp.EqualsIgnoreCase(scheme)) {
 			return 21;
 		}
-		else if (HTTP.EqualsIgnoreCase(scheme)) {
+		else if (Http.EqualsIgnoreCase(scheme)) {
 			return 80;
 		}
 		else {
@@ -451,7 +451,7 @@ public class HttpConfig {
 					l--;
 				}
 				if (l < 0) {
-					LOG.Warn(MessageFormat.Format(JGitText.Get().httpConfigCannotNormalizeURL, path));
+					Log.Warn(MessageFormat.Format(JGitText.Get().httpConfigCannotNormalizeURL, path));
 					return null;
 				}
 				builder.SetLength(l + 1);

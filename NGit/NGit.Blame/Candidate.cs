@@ -127,7 +127,7 @@ internal class Candidate {
 	}
 
 	internal virtual void LoadText(ObjectReader reader) {
-		ObjectLoader ldr = LfsFactory.GetInstance().ApplySmudgeFilter(sourceRepository, reader.Open(sourceBlob, Constants.OBJ_BLOB), LfsFactory.GetAttributesForPath(sourceRepository, sourcePath.Path, sourceCommit).Get(Constants.ATTR_DIFF));
+		ObjectLoader ldr = LfsFactory.GetInstance().ApplySmudgeFilter(sourceRepository, reader.Open(sourceBlob, Constants.ObjBlob), LfsFactory.GetAttributesForPath(sourceRepository, sourcePath.Path, sourceCommit).Get(Constants.AttrDiff));
 		sourceText = new RawText(ldr.GetCachedBytes(Integer.MAX_VALUE));
 	}
 

@@ -60,8 +60,8 @@ public class MergeConfig {
 	}
 
 	private MergeConfig() {
-		fastForwardMode = MergeCommand.FastForwardMode.FF;
-		conflictStyle = MergeCommand.ConflictStyle.MERGE;
+		fastForwardMode = MergeCommand.FastForwardMode.Ff;
+		conflictStyle = MergeCommand.ConflictStyle.Merge;
 		squash = false;
 		commit = true;
 	}
@@ -99,12 +99,12 @@ public class MergeConfig {
 				}
 			}
 		}
-		MergeCommand.FastForwardMode ffmode = MergeCommand.FastForwardMode.ValueOf(config.GetEnum<MergeCommand.FastForwardMode.Merge>(ConfigConstants.CONFIG_KEY_MERGE, null, ConfigConstants.CONFIG_KEY_FF, MergeCommand.FastForwardMode.Merge.TRUE));
+		MergeCommand.FastForwardMode ffmode = MergeCommand.FastForwardMode.ValueOf(config.GetEnum<MergeCommand.FastForwardMode.Merge>(ConfigConstants.ConfigKeyMerge, null, ConfigConstants.ConfigKeyFf, MergeCommand.FastForwardMode.Merge.True));
 		return ffmode;
 	}
 
 	private MergeCommand.ConflictStyle GetConflictStyle(Config config) {
-		return config.GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.CONFIG_MERGE_SECTION, null, ConfigConstants.CONFIG_KEY_CONFLICTSTYLE, MergeCommand.ConflictStyle.MERGE);
+		return config.GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.ConfigMergeSection, null, ConfigConstants.ConfigKeyConflictstyle, MergeCommand.ConflictStyle.Merge);
 	}
 
 	private static bool IsMergeConfigOptionSet(string optionToLookFor, string[] mergeOptions) {
@@ -117,7 +117,7 @@ public class MergeConfig {
 	}
 
 	private static string[] GetMergeOptions(string branch, Config config) {
-		string mergeOptions = config.GetString(ConfigConstants.CONFIG_BRANCH_SECTION, branch, ConfigConstants.CONFIG_KEY_MERGEOPTIONS);
+		string mergeOptions = config.GetString(ConfigConstants.ConfigBranchSection, branch, ConfigConstants.ConfigKeyMergeoptions);
 		if (mergeOptions != null) {
 			return mergeOptions.SplitRegex("\\s");
 			//$NON-NLS-1$

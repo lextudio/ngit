@@ -17,7 +17,7 @@ using RevFilter = NGit.Revwalk.Filter.RevFilter;
 /// <seealso cref="RevFilter"/>
 public class StopWalkException : Sharpen.RuntimeException {
 	/// <summary>Singleton instance for throwing within a filter.</summary>
-	public static readonly StopWalkException INSTANCE = new StopWalkException();
+	[Sharpen.JavaName("INSTANCE")] public static readonly StopWalkException Instance = new StopWalkException();
 
 	private StopWalkException() {
 		// Nothing.

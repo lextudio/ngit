@@ -15,10 +15,10 @@ using PackConfig = NGit.Storage.Pack.PackConfig;
 using ThreadSafeProgressMonitor = NGit.ThreadSafeProgressMonitor;
 
 internal sealed class DeltaTask : Callable<object> {
-	internal const long MAX_METER = 9 << 20;
+	[Sharpen.JavaName("MAX_METER")] internal const long MaxMeter = 9 << 20;
 
 	internal sealed class Block {
-		internal const int MIN_TOP_PATH = 50 << 20;
+		[Sharpen.JavaName("MIN_TOP_PATH")] internal const int MinTopPath = 50 << 20;
 
 		internal readonly List<DeltaTask> tasks;
 
@@ -148,7 +148,7 @@ internal sealed class DeltaTask : Callable<object> {
 			for (int i = cp + 1; i < endIndex; i++) {
 				ObjectToPack o = list[i];
 				if (ch != o.PathHash) {
-					if (MIN_TOP_PATH < cw) {
+					if (MinTopPath < cw) {
 						if (topPaths.Size() < threads) {
 							DeltaTask.Slice s = new DeltaTask.Slice(cp, i);
 							topPaths.Add(new DeltaTask.WeightedPath(cw, s));
@@ -176,7 +176,7 @@ internal sealed class DeltaTask : Callable<object> {
 			// Sort by starting index to identify gaps later.
 			Collections.Sort<DeltaTask.WeightedPath>(topPaths, new ComparatorLambda<DeltaTask.WeightedPath>((a, b) => a.slice.beginIndex - b.slice.beginIndex));
 			bytesPerUnit = 1;
-			while (MAX_METER <= (totalWeight / bytesPerUnit)) {
+			while (MaxMeter <= (totalWeight / bytesPerUnit)) {
 				bytesPerUnit <<= 10;
 			}
 			return topPaths;

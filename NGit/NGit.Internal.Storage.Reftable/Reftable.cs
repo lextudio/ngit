@@ -191,7 +191,7 @@ public abstract class Reftable {
 			return @ref;
 		}
 		Ref dst = @ref.Target;
-		if (RefDatabase.MAX_SYMBOLIC_REF_DEPTH <= depth) {
+		if (RefDatabase.MaxSymbolicRefDepth <= depth) {
 			return null;
 			// claim it doesn't exist
 		}

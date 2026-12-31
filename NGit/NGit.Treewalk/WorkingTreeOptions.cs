@@ -18,7 +18,7 @@ using CoreConfig = NGit.CoreConfig;
 /// <summary>Options used by the <see cref="WorkingTreeIterator"/>.</summary>
 public class WorkingTreeOptions {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	public static readonly Config.SectionParser<WorkingTreeOptions> KEY = new Config.SectionParserLambda<WorkingTreeOptions>((a0_) => new WorkingTreeOptions(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<WorkingTreeOptions> Key = new Config.SectionParserLambda<WorkingTreeOptions>((a0_) => new WorkingTreeOptions(a0_));
 
 	private readonly bool fileMode;
 
@@ -35,13 +35,13 @@ public class WorkingTreeOptions {
 	private readonly bool dirNoGitLinks;
 
 	private WorkingTreeOptions(Config rc) {
-		fileMode = rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_FILEMODE, true);
-		autoCRLF = rc.GetEnum<CoreConfig.AutoCRLF>(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_AUTOCRLF, CoreConfig.AutoCRLF.FALSE);
-		eol = rc.GetEnum<CoreConfig.EOL>(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_EOL, CoreConfig.EOL.NATIVE);
-		checkStat = rc.GetEnum<CoreConfig.CheckStat>(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_CHECKSTAT, CoreConfig.CheckStat.DEFAULT);
-		symlinks = rc.GetEnum<CoreConfig.SymLinks>(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_SYMLINKS, CoreConfig.SymLinks.TRUE);
-		hideDotFiles = rc.GetEnum<CoreConfig.HideDotFiles>(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_HIDEDOTFILES, CoreConfig.HideDotFiles.DOTGITONLY);
-		dirNoGitLinks = rc.GetBoolean(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_DIRNOGITLINKS, false);
+		fileMode = rc.GetBoolean(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyFilemode, true);
+		autoCRLF = rc.GetEnum<CoreConfig.AutoCRLF>(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyAutocrlf, CoreConfig.AutoCRLF.False);
+		eol = rc.GetEnum<CoreConfig.EOL>(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyEol, CoreConfig.EOL.Native);
+		checkStat = rc.GetEnum<CoreConfig.CheckStat>(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyCheckstat, CoreConfig.CheckStat.Default);
+		symlinks = rc.GetEnum<CoreConfig.SymLinks>(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeySymlinks, CoreConfig.SymLinks.True);
+		hideDotFiles = rc.GetEnum<CoreConfig.HideDotFiles>(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyHidedotfiles, CoreConfig.HideDotFiles.Dotgitonly);
+		dirNoGitLinks = rc.GetBoolean(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyDirnogitlinks, false);
 	}
 
 	/* @return true if the execute bit on working files should be trusted. */

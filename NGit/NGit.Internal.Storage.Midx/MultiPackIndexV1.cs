@@ -97,11 +97,11 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 
 	/// <summary>Wraps the small and large offset chunks (if exists), to lookup offsets.</summary>
 	internal class OffsetLookup {
-		internal const int OBJECT_OFFSETS_DATA_WIDTH = 8;
+		[Sharpen.JavaName("OBJECT_OFFSETS_DATA_WIDTH")] internal const int ObjectOffsetsDataWidth = 8;
 
-		internal const int BIT_31_ON = unchecked((int)0x80000000);
+		[Sharpen.JavaName("BIT_31_ON")] internal const int Bit31On = unchecked((int)0x80000000);
 
-		internal const int TOGGLE_BIT_31 = 0x7fff_ffff;
+		[Sharpen.JavaName("TOGGLE_BIT_31")] internal const int ToggleBit31 = 0x7fff_ffff;
 
 		internal readonly byte[] offsets;
 
@@ -116,18 +116,18 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		}
 
 		internal virtual int GetPackId(int position) {
-			int offsetInChunk = position * OBJECT_OFFSETS_DATA_WIDTH;
+			int offsetInChunk = position * ObjectOffsetsDataWidth;
 			return NB.DecodeInt32(offsets, offsetInChunk);
 		}
 
 		internal virtual long GetOffset(int position) {
-			int offsetInChunk = position * OBJECT_OFFSETS_DATA_WIDTH;
+			int offsetInChunk = position * ObjectOffsetsDataWidth;
 			int offset = NB.DecodeInt32(offsets, offsetInChunk + 4);
-			if ((offset & BIT_31_ON) != 0) {
+			if ((offset & Bit31On) != 0) {
 				if (largeOffsets == null) {
 					return NB.DecodeUInt32(offsets, offsetInChunk + 4);
 				}
-				int bigOffsetPos = (offset & TOGGLE_BIT_31);
+				int bigOffsetPos = (offset & ToggleBit31);
 				return NB.DecodeInt64(largeOffsets, bigOffsetPos * 8);
 			}
 			return offset;
@@ -143,13 +143,13 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 		internal virtual long MemorySize => (long)MultiPackIndexV1.ByteArrayLengh(offsets) + MultiPackIndexV1.ByteArrayLengh(largeOffsets);
 	}
 
-	internal static readonly byte[] EMPTY_BUCKET = new byte[0];
+	[Sharpen.JavaName("EMPTY_BUCKET")] internal static readonly byte[] EmptyBucket = new byte[0];
 
 	internal static int[] ParseFanoutTable(byte[] oidFanout) {
-		if (oidFanout.Length != MultiPackIndexV1.OidLookup.FANOUT * 4) {
-			throw new MultiPackIndexLoader.MultiPackIndexFormatException(MessageFormat.Format(JGitText.Get().expectedGot, MultiPackIndexV1.OidLookup.FANOUT * 4, oidFanout.Length));
+		if (oidFanout.Length != MultiPackIndexV1.OidLookup.Fanout * 4) {
+			throw new MultiPackIndexLoader.MultiPackIndexFormatException(MessageFormat.Format(JGitText.Get().expectedGot, MultiPackIndexV1.OidLookup.Fanout * 4, oidFanout.Length));
 		}
-		int[] table = new int[MultiPackIndexV1.OidLookup.FANOUT];
+		int[] table = new int[MultiPackIndexV1.OidLookup.Fanout];
 		int prev = 0;
 		for (int k = 0; k < table.Length; k++) {
 			long uint32 = NB.DecodeUInt32(oidFanout, k * 4);
@@ -173,7 +173,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 	/// without overflowing a single <c>byte[]</c> array.
 	/// </summary>
 	internal class OidLookup {
-		internal const int FANOUT = 256;
+		[Sharpen.JavaName("FANOUT")] internal const int Fanout = 256;
 
 		internal readonly int hashLength;
 
@@ -224,7 +224,7 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 				throw new System.IndexOutOfRangeException(Throwables.TextOf(midxPosition));
 			}
 			int low = 0;
-			int high = FANOUT - 1;
+			int high = Fanout - 1;
 			while (low < high) {
 				int mid = (low + high) >>> 1;
 				if (midxPosition < fanoutTable[mid]) {
@@ -296,11 +296,11 @@ internal class MultiPackIndexV1 : MultiPackIndex {
 				foreach (byte[] bucket in oidBuckets) {
 					oidBytes += MultiPackIndexV1.ByteArrayLengh(bucket);
 				}
-				return 4L + oidBytes + (FANOUT * 4L);
+				return 4L + oidBytes + (Fanout * 4L);
 			}
 		}
 
-		internal virtual int ObjectCount => fanoutTable[FANOUT - 1];
+		internal virtual int ObjectCount => fanoutTable[Fanout - 1];
 
 		internal virtual void ReadOidAt(int position, MutableObjectId output) {
 			int b = FindBucket(position);

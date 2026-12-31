@@ -104,7 +104,7 @@ internal sealed class HistogramDiffIndex<S> where S : Sequence {
 		this.a = a;
 		this.b = b;
 		this.region = r;
-		if (region.endA >= HistogramDiffIndex.MAX_PTR) {
+		if (region.endA >= HistogramDiffIndex.MaxPtr) {
 			throw new System.ArgumentException(JGitText.Get().sequenceTooLargeForDiffAlgorithm);
 		}
 		int sz = r.LengthA;
@@ -145,8 +145,8 @@ internal sealed class HistogramDiffIndex<S> where S : Sequence {
 					// the front of the existing element chain.
 					//
 					int newCnt = HistogramDiffIndex.RecCnt(rec) + 1;
-					if (HistogramDiffIndex.MAX_CNT < newCnt) {
-						newCnt = HistogramDiffIndex.MAX_CNT;
+					if (HistogramDiffIndex.MaxCnt < newCnt) {
+						newCnt = HistogramDiffIndex.MaxCnt;
 					}
 					recs[rIdx] = HistogramDiffIndex.RecCreate(HistogramDiffIndex.RecNext(rec), ptr, newCnt);
 					next[ptr - ptrShift] = HistogramDiffIndex.RecPtr(rec);
@@ -257,32 +257,32 @@ internal sealed class HistogramDiffIndex<S> where S : Sequence {
 }
 
 internal static class HistogramDiffIndex {
-	internal const int REC_NEXT_SHIFT = 28 + 8;
+	[Sharpen.JavaName("REC_NEXT_SHIFT")] internal const int RecNextShift = 28 + 8;
 
-	internal const int REC_PTR_SHIFT = 8;
+	[Sharpen.JavaName("REC_PTR_SHIFT")] internal const int RecPtrShift = 8;
 
-	internal const int REC_PTR_MASK = (1 << 28) - 1;
+	[Sharpen.JavaName("REC_PTR_MASK")] internal const int RecPtrMask = (1 << 28) - 1;
 
-	internal const int REC_CNT_MASK = (1 << 8) - 1;
+	[Sharpen.JavaName("REC_CNT_MASK")] internal const int RecCntMask = (1 << 8) - 1;
 
-	internal const int MAX_PTR = HistogramDiffIndex.REC_PTR_MASK;
+	[Sharpen.JavaName("MAX_PTR")] internal const int MaxPtr = HistogramDiffIndex.RecPtrMask;
 
-	internal const int MAX_CNT = (1 << 8) - 1;
+	[Sharpen.JavaName("MAX_CNT")] internal const int MaxCnt = (1 << 8) - 1;
 
 	internal static long RecCreate(int next, int ptr, int cnt) {
-		return ((long)next << HistogramDiffIndex.REC_NEXT_SHIFT) | ((long)ptr << HistogramDiffIndex.REC_PTR_SHIFT) | cnt;
+		return ((long)next << HistogramDiffIndex.RecNextShift) | ((long)ptr << HistogramDiffIndex.RecPtrShift) | cnt;
 	}
 
 	internal static int RecNext(long rec) {
-		return (int)(rec >>> HistogramDiffIndex.REC_NEXT_SHIFT);
+		return (int)(rec >>> HistogramDiffIndex.RecNextShift);
 	}
 
 	internal static int RecPtr(long rec) {
-		return ((int)(rec >>> HistogramDiffIndex.REC_PTR_SHIFT)) & HistogramDiffIndex.REC_PTR_MASK;
+		return ((int)(rec >>> HistogramDiffIndex.RecPtrShift)) & HistogramDiffIndex.RecPtrMask;
 	}
 
 	internal static int RecCnt(long rec) {
-		return ((int)rec) & HistogramDiffIndex.REC_CNT_MASK;
+		return ((int)rec) & HistogramDiffIndex.RecCntMask;
 	}
 
 	internal static int TableBits(int sz) {

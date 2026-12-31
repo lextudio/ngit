@@ -23,11 +23,11 @@ using WorkingTreeIterator = NGit.Treewalk.WorkingTreeIterator;
 /// <summary>Utilities for diff- and merge-tools.</summary>
 public class ExternalToolUtils {
 	/// <summary>Key for merge tool git configuration section</summary>
-	public const string KEY_MERGE_TOOL = "mergetool";
+	[Sharpen.JavaName("KEY_MERGE_TOOL")] public const string KeyMergeTool = "mergetool";
 
 	//$NON-NLS-1$
 	/// <summary>Key for diff tool git configuration section</summary>
-	public const string KEY_DIFF_TOOL = "difftool";
+	[Sharpen.JavaName("KEY_DIFF_TOOL")] public const string KeyDiffTool = "difftool";
 
 	//$NON-NLS-1$
 	/// <summary>Prepare command for execution.</summary>
@@ -65,7 +65,7 @@ public class ExternalToolUtils {
 	public static Map<string, string> PrepareEnvironment(File gitDir, FileElement localFile, FileElement remoteFile, FileElement mergedFile, FileElement baseFile) {
 		Map<string, string> env = new TreeMap<string, string>();
 		if (gitDir != null) {
-			env.Put(Constants.GIT_DIR_KEY, gitDir.GetAbsolutePath());
+			env.Put(Constants.GitDirKey, gitDir.GetAbsolutePath());
 		}
 		if (localFile != null) {
 			localFile.AddToEnv(env);

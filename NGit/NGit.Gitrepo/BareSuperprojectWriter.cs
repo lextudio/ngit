@@ -39,12 +39,12 @@ using SubmoduleValidator = NGit.Internal.Submodule.SubmoduleValidator;
 /// To write on a regular repository, see <see cref="RegularSuperprojectWriter"/>.
 /// </summary>
 internal class BareSuperprojectWriter {
-	private const int LOCK_FAILURE_MAX_RETRIES = 5;
+	[Sharpen.JavaName("LOCK_FAILURE_MAX_RETRIES")] private const int LockFailureMaxRetries = 5;
 
 	// Retry exponentially with delays in this range
-	private const int LOCK_FAILURE_MIN_RETRY_DELAY_MILLIS = 50;
+	[Sharpen.JavaName("LOCK_FAILURE_MIN_RETRY_DELAY_MILLIS")] private const int LockFailureMinRetryDelayMillis = 50;
 
-	private const int LOCK_FAILURE_MAX_RETRY_DELAY_MILLIS = 5000;
+	[Sharpen.JavaName("LOCK_FAILURE_MAX_RETRY_DELAY_MILLIS")] private const int LockFailureMaxRetryDelayMillis = 5000;
 
 	private readonly Repository repo;
 
@@ -108,12 +108,12 @@ internal class BareSuperprojectWriter {
 				PrepareIndex(repoProjects, index, inserter);
 				ObjectId treeId = index.WriteTree(inserter);
 				long prevDelay = 0;
-				for (int i = 0; i < LOCK_FAILURE_MAX_RETRIES - 1; i++) {
+				for (int i = 0; i < LockFailureMaxRetries - 1; i++) {
 					try {
 						return CommitTreeOnCurrentTip(inserter, rw, treeId);
 					}
 					catch (ConcurrentRefUpdateException e) {
-						prevDelay = FileUtils.Delay(prevDelay, LOCK_FAILURE_MIN_RETRY_DELAY_MILLIS, LOCK_FAILURE_MAX_RETRY_DELAY_MILLIS);
+						prevDelay = FileUtils.Delay(prevDelay, LockFailureMinRetryDelayMillis, LockFailureMaxRetryDelayMillis);
 						Thread.Sleep(prevDelay);
 						repo.RefDatabase.Refresh();
 					}
@@ -163,7 +163,7 @@ internal class BareSuperprojectWriter {
 				if (config.recordRemoteBranch) {
 					// "branch" field is only for non-tag references.
 					// Keep tags in "ref" field as hint for other tools.
-					string field = proj.Revision.StartsWithOrdinal(Constants.R_TAGS) ? "ref" : "branch";
+					string field = proj.Revision.StartsWithOrdinal(Constants.RTags) ? "ref" : "branch";
 					//$NON-NLS-1$
 					cfg.SetString("submodule", name, field, proj.Revision);
 				}
@@ -207,11 +207,11 @@ internal class BareSuperprojectWriter {
 			if (objectId != null) {
 				DirCacheEntry dcEntry = new DirCacheEntry(path);
 				dcEntry.SetObjectId(objectId);
-				dcEntry.FileMode = FileMode.GITLINK;
+				dcEntry.FileMode = FileMode.Gitlink;
 				builder.Add(dcEntry);
 				foreach (RepoProject.CopyFile copyfile in proj.CopyFiles) {
 					RepoCommand.RemoteFile rf = callback.ReadFileWithMode(url, proj.Revision, copyfile.src);
-					objectId = inserter.Insert(Constants.OBJ_BLOB, rf.Contents);
+					objectId = inserter.Insert(Constants.ObjBlob, rf.Contents);
 					dcEntry = new DirCacheEntry(copyfile.dest);
 					dcEntry.SetObjectId(objectId);
 					dcEntry.FileMode = rf.FileMode;
@@ -228,34 +228,34 @@ internal class BareSuperprojectWriter {
 						link = proj.Path + "/" + linkfile.src;
 						//$NON-NLS-1$
 					}
-					objectId = inserter.Insert(Constants.OBJ_BLOB, link.GetBytes(StandardCharsets.UTF_8));
+					objectId = inserter.Insert(Constants.ObjBlob, link.GetBytes(StandardCharsets.UTF_8));
 					dcEntry = new DirCacheEntry(linkfile.dest);
 					dcEntry.SetObjectId(objectId);
-					dcEntry.FileMode = FileMode.SYMLINK;
+					dcEntry.FileMode = FileMode.Symlink;
 					builder.Add(dcEntry);
 				}
 			}
 		}
 		string content = cfg.ToText();
 		// create a new DirCacheEntry for .gitmodules file.
-		DirCacheEntry dcEntry_1 = new DirCacheEntry(Constants.DOT_GIT_MODULES);
-		ObjectId objectId_1 = inserter.Insert(Constants.OBJ_BLOB, content.GetBytes(StandardCharsets.UTF_8));
+		DirCacheEntry dcEntry_1 = new DirCacheEntry(Constants.DotGitModules);
+		ObjectId objectId_1 = inserter.Insert(Constants.ObjBlob, content.GetBytes(StandardCharsets.UTF_8));
 		dcEntry_1.SetObjectId(objectId_1);
-		dcEntry_1.FileMode = FileMode.REGULAR_FILE;
+		dcEntry_1.FileMode = FileMode.RegularFile;
 		builder.Add(dcEntry_1);
 		if (config.recordSubmoduleLabels) {
 			// create a new DirCacheEntry for .gitattributes file.
-			DirCacheEntry dcEntryAttr = new DirCacheEntry(Constants.DOT_GIT_ATTRIBUTES);
-			ObjectId attrId = inserter.Insert(Constants.OBJ_BLOB, attributes.ToString().GetBytes(StandardCharsets.UTF_8));
+			DirCacheEntry dcEntryAttr = new DirCacheEntry(Constants.DotGitAttributes);
+			ObjectId attrId = inserter.Insert(Constants.ObjBlob, attributes.ToString().GetBytes(StandardCharsets.UTF_8));
 			dcEntryAttr.SetObjectId(attrId);
-			dcEntryAttr.FileMode = FileMode.REGULAR_FILE;
+			dcEntryAttr.FileMode = FileMode.RegularFile;
 			builder.Add(dcEntryAttr);
 		}
 		foreach (BareSuperprojectWriter.ExtraContent ec in extraContents) {
 			DirCacheEntry extraDcEntry = new DirCacheEntry(ec.path);
-			ObjectId oid = inserter.Insert(Constants.OBJ_BLOB, ec.content.GetBytes(StandardCharsets.UTF_8));
+			ObjectId oid = inserter.Insert(Constants.ObjBlob, ec.content.GetBytes(StandardCharsets.UTF_8));
 			extraDcEntry.SetObjectId(oid);
-			extraDcEntry.FileMode = FileMode.REGULAR_FILE;
+			extraDcEntry.FileMode = FileMode.RegularFile;
 			builder.Add(extraDcEntry);
 		}
 		builder.Finish();

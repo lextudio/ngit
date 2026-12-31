@@ -26,7 +26,7 @@ internal sealed class DfsRefRename : RefRename {
 		switch (destination.Update().Ordinal()) {
 		case 3 /* NEW */:
 			source.Delete();
-			return RefUpdate.Result.RENAMED;
+			return RefUpdate.Result.Renamed;
 		default:
 			return destination.GetResult();
 		}

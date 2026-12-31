@@ -24,7 +24,7 @@ using Sequence = NGit.Diff.Sequence;
 public sealed class MergeAlgorithm {
 	private readonly DiffAlgorithm diffAlg;
 
-	private global::NGit.Merge.ContentMergeStrategy strategy = global::NGit.Merge.ContentMergeStrategy.CONFLICT;
+	private global::NGit.Merge.ContentMergeStrategy strategy = global::NGit.Merge.ContentMergeStrategy.Conflict;
 
 	/// <summary>
 	/// Creates a new MergeAlgorithm which uses
@@ -46,16 +46,16 @@ public sealed class MergeAlgorithm {
 			return strategy;
 		}
 		set {
-			this.strategy = value == null ? global::NGit.Merge.ContentMergeStrategy.CONFLICT : value;
+			this.strategy = value == null ? global::NGit.Merge.ContentMergeStrategy.Conflict : value;
 		}
 	}
 
 	// An special edit which acts as a sentinel value by marking the end the
 	// list of edits
-	private static readonly Edit END_EDIT = new Edit(Integer.MAX_VALUE, Integer.MAX_VALUE);
+	[Sharpen.JavaName("END_EDIT")] private static readonly Edit EndEdit = new Edit(Integer.MAX_VALUE, Integer.MAX_VALUE);
 
 	private static bool IsEndEdit(Edit edit) {
-		return edit == END_EDIT;
+		return edit == EndEdit;
 	}
 
 	/// <summary>Does the three way merge between a common base and two sequences.</summary>
@@ -78,28 +78,28 @@ public sealed class MergeAlgorithm {
 					// we deleted, they modified
 					switch (strategy.Ordinal()) {
 					case 1 /* OURS */:
-						result.Add(1, 0, 0, MergeChunk.ConflictState.NO_CONFLICT);
+						result.Add(1, 0, 0, MergeChunk.ConflictState.NoConflict);
 						break;
 					case 2 /* THEIRS */:
 					case 3 /* UNION */:
-						result.Add(2, 0, theirs.Size(), MergeChunk.ConflictState.NO_CONFLICT);
+						result.Add(2, 0, theirs.Size(), MergeChunk.ConflictState.NoConflict);
 						break;
 					default:
 						// Let their complete content conflict with empty text
-						result.Add(1, 0, 0, MergeChunk.ConflictState.FIRST_CONFLICTING_RANGE);
-						result.Add(0, 0, @base.Size(), MergeChunk.ConflictState.BASE_CONFLICTING_RANGE);
-						result.Add(2, 0, theirs.Size(), MergeChunk.ConflictState.NEXT_CONFLICTING_RANGE);
+						result.Add(1, 0, 0, MergeChunk.ConflictState.FirstConflictingRange);
+						result.Add(0, 0, @base.Size(), MergeChunk.ConflictState.BaseConflictingRange);
+						result.Add(2, 0, theirs.Size(), MergeChunk.ConflictState.NextConflictingRange);
 						break;
 					}
 				}
 				else {
 					// we deleted, they didn't modify -> Let our deletion win
-					result.Add(1, 0, 0, MergeChunk.ConflictState.NO_CONFLICT);
+					result.Add(1, 0, 0, MergeChunk.ConflictState.NoConflict);
 				}
 			}
 			else {
 				// we and they deleted -> return a single chunk of nothing
-				result.Add(1, 0, 0, MergeChunk.ConflictState.NO_CONFLICT);
+				result.Add(1, 0, 0, MergeChunk.ConflictState.NoConflict);
 			}
 			return result;
 		}
@@ -110,22 +110,22 @@ public sealed class MergeAlgorithm {
 				switch (strategy.Ordinal()) {
 				case 1 /* OURS */:
 				case 3 /* UNION */:
-					result.Add(1, 0, ours.Size(), MergeChunk.ConflictState.NO_CONFLICT);
+					result.Add(1, 0, ours.Size(), MergeChunk.ConflictState.NoConflict);
 					break;
 				case 2 /* THEIRS */:
-					result.Add(2, 0, 0, MergeChunk.ConflictState.NO_CONFLICT);
+					result.Add(2, 0, 0, MergeChunk.ConflictState.NoConflict);
 					break;
 				default:
 					// Let our complete content conflict with empty text
-					result.Add(1, 0, ours.Size(), MergeChunk.ConflictState.FIRST_CONFLICTING_RANGE);
-					result.Add(0, 0, @base.Size(), MergeChunk.ConflictState.BASE_CONFLICTING_RANGE);
-					result.Add(2, 0, 0, MergeChunk.ConflictState.NEXT_CONFLICTING_RANGE);
+					result.Add(1, 0, ours.Size(), MergeChunk.ConflictState.FirstConflictingRange);
+					result.Add(0, 0, @base.Size(), MergeChunk.ConflictState.BaseConflictingRange);
+					result.Add(2, 0, 0, MergeChunk.ConflictState.NextConflictingRange);
 					break;
 				}
 			}
 			else {
 				// they deleted, we didn't modify -> Let their deletion win
-				result.Add(2, 0, 0, MergeChunk.ConflictState.NO_CONFLICT);
+				result.Add(2, 0, 0, MergeChunk.ConflictState.NoConflict);
 			}
 			return result;
 		}
@@ -147,9 +147,9 @@ public sealed class MergeAlgorithm {
 				// from theirs. First add the common part in front of the edit
 				// then the edit.
 				if (current != oursEdit.BeginA) {
-					result.Add(0, current, oursEdit.BeginA, MergeChunk.ConflictState.NO_CONFLICT);
+					result.Add(0, current, oursEdit.BeginA, MergeChunk.ConflictState.NoConflict);
 				}
-				result.Add(1, oursEdit.BeginB, oursEdit.EndB, MergeChunk.ConflictState.NO_CONFLICT);
+				result.Add(1, oursEdit.BeginB, oursEdit.EndB, MergeChunk.ConflictState.NoConflict);
 				current = oursEdit.EndA;
 				oursEdit = NextEdit(baseToOurs);
 			}
@@ -158,9 +158,9 @@ public sealed class MergeAlgorithm {
 				// from ours. First add the common part in front of the edit
 				// then the edit.
 				if (current != theirsEdit.BeginA) {
-					result.Add(0, current, theirsEdit.BeginA, MergeChunk.ConflictState.NO_CONFLICT);
+					result.Add(0, current, theirsEdit.BeginA, MergeChunk.ConflictState.NoConflict);
 				}
-				result.Add(2, theirsEdit.BeginB, theirsEdit.EndB, MergeChunk.ConflictState.NO_CONFLICT);
+				result.Add(2, theirsEdit.BeginB, theirsEdit.EndB, MergeChunk.ConflictState.NoConflict);
 				current = theirsEdit.EndA;
 				theirsEdit = NextEdit(baseToTheirs);
 			}
@@ -168,7 +168,7 @@ public sealed class MergeAlgorithm {
 				// here we found a real overlapping modification
 				// if there is a common part in front of the conflict add it
 				if (oursEdit.BeginA != current && theirsEdit.BeginA != current) {
-					result.Add(0, current, JavaMath.Min(oursEdit.BeginA, theirsEdit.BeginA), MergeChunk.ConflictState.NO_CONFLICT);
+					result.Add(0, current, JavaMath.Min(oursEdit.BeginA, theirsEdit.BeginA), MergeChunk.ConflictState.NoConflict);
 				}
 				// set some initial values for the ranges in A and B which we
 				// want to handle
@@ -266,33 +266,33 @@ public sealed class MergeAlgorithm {
 				minBSize -= commonSuffix;
 				// Add the common lines at start of conflict
 				if (commonPrefix > 0) {
-					result.Add(1, oursBeginB, oursBeginB + commonPrefix, MergeChunk.ConflictState.NO_CONFLICT);
+					result.Add(1, oursBeginB, oursBeginB + commonPrefix, MergeChunk.ConflictState.NoConflict);
 				}
 				// Add the conflict (Only if there is a conflict left to report)
 				if (minBSize > 0 || BSizeDelta != 0) {
 					switch (strategy.Ordinal()) {
 					case 1 /* OURS */:
-						result.Add(1, oursBeginB + commonPrefix, oursEndB - commonSuffix, MergeChunk.ConflictState.NO_CONFLICT);
+						result.Add(1, oursBeginB + commonPrefix, oursEndB - commonSuffix, MergeChunk.ConflictState.NoConflict);
 						break;
 					case 2 /* THEIRS */:
-						result.Add(2, theirsBeginB + commonPrefix, theirsEndB - commonSuffix, MergeChunk.ConflictState.NO_CONFLICT);
+						result.Add(2, theirsBeginB + commonPrefix, theirsEndB - commonSuffix, MergeChunk.ConflictState.NoConflict);
 						break;
 					case 3 /* UNION */:
-						result.Add(1, oursBeginB + commonPrefix, oursEndB - commonSuffix, MergeChunk.ConflictState.NO_CONFLICT);
-						result.Add(2, theirsBeginB + commonPrefix, theirsEndB - commonSuffix, MergeChunk.ConflictState.NO_CONFLICT);
+						result.Add(1, oursBeginB + commonPrefix, oursEndB - commonSuffix, MergeChunk.ConflictState.NoConflict);
+						result.Add(2, theirsBeginB + commonPrefix, theirsEndB - commonSuffix, MergeChunk.ConflictState.NoConflict);
 						break;
 					default:
-						result.Add(1, oursBeginB + commonPrefix, oursEndB - commonSuffix, MergeChunk.ConflictState.FIRST_CONFLICTING_RANGE);
+						result.Add(1, oursBeginB + commonPrefix, oursEndB - commonSuffix, MergeChunk.ConflictState.FirstConflictingRange);
 						int baseBegin = JavaMath.Min(oursBeginA, theirsBeginA) + commonPrefix;
 						int baseEnd = JavaMath.Min(@base.Size(), JavaMath.Max(oursEndA, theirsEndA)) - commonSuffix;
-						result.Add(0, baseBegin, baseEnd, MergeChunk.ConflictState.BASE_CONFLICTING_RANGE);
-						result.Add(2, theirsBeginB + commonPrefix, theirsEndB - commonSuffix, MergeChunk.ConflictState.NEXT_CONFLICTING_RANGE);
+						result.Add(0, baseBegin, baseEnd, MergeChunk.ConflictState.BaseConflictingRange);
+						result.Add(2, theirsBeginB + commonPrefix, theirsEndB - commonSuffix, MergeChunk.ConflictState.NextConflictingRange);
 						break;
 					}
 				}
 				// Add the common lines at end of conflict
 				if (commonSuffix > 0) {
-					result.Add(1, oursEndB - commonSuffix, oursEndB, MergeChunk.ConflictState.NO_CONFLICT);
+					result.Add(1, oursEndB - commonSuffix, oursEndB, MergeChunk.ConflictState.NoConflict);
 				}
 				current = JavaMath.Max(oursEdit.EndA, theirsEdit.EndA);
 				oursEdit = nextOursEdit;
@@ -302,7 +302,7 @@ public sealed class MergeAlgorithm {
 		// maybe we have a common part behind the last edit: copy it to the
 		// result
 		if (current < @base.Size()) {
-			result.Add(0, current, @base.Size(), MergeChunk.ConflictState.NO_CONFLICT);
+			result.Add(0, current, @base.Size(), MergeChunk.ConflictState.NoConflict);
 		}
 		return result;
 	}
@@ -318,6 +318,6 @@ public sealed class MergeAlgorithm {
 	///         edits
 	/// </returns>
 	private static Edit NextEdit(Iterator<Edit> it) {
-		return (it.HasNext() ? it.Next() : END_EDIT);
+		return (it.HasNext() ? it.Next() : EndEdit);
 	}
 }

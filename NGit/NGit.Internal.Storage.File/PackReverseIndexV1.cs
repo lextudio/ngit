@@ -25,11 +25,11 @@ using PackMismatchException = NGit.Errors.PackMismatchException;
 /// https://git-scm.com/docs/pack-format#_pack_rev_files_have_the_format.
 /// </remarks>
 internal sealed class PackReverseIndexV1 : PackReverseIndex {
-	internal const int OID_VERSION_SHA1 = 1;
+	[Sharpen.JavaName("OID_VERSION_SHA1")] internal const int OidVersionSha1 = 1;
 
-	internal const int OID_VERSION_SHA256 = 2;
+	[Sharpen.JavaName("OID_VERSION_SHA256")] internal const int OidVersionSha256 = 2;
 
-	private const int SHA1_BYTES = Constants.OBJECT_ID_LENGTH;
+	[Sharpen.JavaName("SHA1_BYTES")] private const int Sha1Bytes = Constants.ObjectIdLength;
 
 	private readonly DigestInputStream inputStream;
 
@@ -62,10 +62,10 @@ internal sealed class PackReverseIndexV1 : PackReverseIndex {
 		dataIn = new SimpleDataInput(inputStream);
 		int oid_version = dataIn.ReadInt();
 		switch (oid_version) {
-		case OID_VERSION_SHA1:
+		case OidVersionSha1:
 			// JGit Pack only supports AnyObjectId, which represents SHA1.
 			break;
-		case OID_VERSION_SHA256:
+		case OidVersionSha256:
 			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().unsupportedObjectIdVersion, "SHA256"));
 		//$NON-NLS-1$
 		default:
@@ -79,7 +79,7 @@ internal sealed class PackReverseIndexV1 : PackReverseIndex {
 
 	public void VerifyPackChecksum(string packFilePath) {
 		if (!Arrays.Equals(packChecksum, PackIndex.Checksum)) {
-			throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packChecksumMismatch, packFilePath, PackExt.INDEX.Extension, Hex.ToHexString(PackIndex.Checksum), PackExt.REVERSE_INDEX.Extension, Hex.ToHexString(packChecksum)));
+			throw new PackMismatchException(MessageFormat.Format(JGitText.Get().packChecksumMismatch, packFilePath, PackExt.Index.Extension, Hex.ToHexString(PackIndex.Checksum), PackExt.ReverseIndex.Extension, Hex.ToHexString(packChecksum)));
 		}
 	}
 
@@ -90,11 +90,11 @@ internal sealed class PackReverseIndexV1 : PackReverseIndex {
 	}
 
 	private void ParseChecksums() {
-		packChecksum = new byte[SHA1_BYTES];
+		packChecksum = new byte[Sha1Bytes];
 		IO.ReadFully(inputStream, packChecksum);
 		// Take digest before reading the self checksum changes it.
 		byte[] observedSelfChecksum = inputStream.GetMessageDigest().Digest();
-		byte[] readSelfChecksum = new byte[SHA1_BYTES];
+		byte[] readSelfChecksum = new byte[Sha1Bytes];
 		IO.ReadFully(inputStream, readSelfChecksum);
 		if (!Arrays.Equals(readSelfChecksum, observedSelfChecksum)) {
 			throw new CorruptObjectException(MessageFormat.Format(JGitText.Get().corruptReverseIndexChecksumIncorrect, Hex.ToHexString(readSelfChecksum), Hex.ToHexString(observedSelfChecksum)));

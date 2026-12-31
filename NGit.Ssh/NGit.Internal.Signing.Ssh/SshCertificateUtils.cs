@@ -18,7 +18,7 @@ using SshdText = NGit.Internal.Transport.Sshd.SshdText;
 
 /// <summary>Utility methods for working with OpenSSH certificates.</summary>
 internal sealed class SshCertificateUtils {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshCertificateUtils));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(SshCertificateUtils));
 
 	/// <summary>
 	/// Verifies a certificate: checks that it is a user certificate and has a
@@ -36,7 +36,7 @@ internal sealed class SshCertificateUtils {
 	///         message
 	/// </returns>
 	internal static string Verify(OpenSshCertificate certificate, Instant signatureTime) {
-		if (!OpenSshCertificate.Type.USER.Equals(certificate.GetType())) {
+		if (!OpenSshCertificate.Type.User.Equals(certificate.GetType())) {
 			return MessageFormat.Format(SshdText.Get().signNotUserCertificate, KeyUtils.GetFingerPrint(certificate.CaPubKey));
 		}
 		string message = VerifySignature(certificate);
@@ -87,7 +87,7 @@ internal sealed class SshCertificateUtils {
 			}
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-			LOG.Warn("{}", SshdText.Get().signLogFailure, e);
+			Log.Warn("{}", SshdText.Get().signLogFailure, e);
 			//$NON-NLS-1$
 			return SshdText.Get().signSeeLog;
 		}

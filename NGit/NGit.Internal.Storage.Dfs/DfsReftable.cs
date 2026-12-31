@@ -24,12 +24,12 @@ public class DfsReftable : BlockBasedFile {
 	/// <summary>Construct a reader for an existing reftable.</summary>
 	/// <param name="cache">cache that will store the reftable data.</param>
 	/// <param name="desc">description of the reftable within the DFS.</param>
-	public DfsReftable(DfsBlockCache cache, DfsPackDescription desc) : base(cache, desc, PackExt.REFTABLE) {
-		int bs = desc.GetBlockSize(PackExt.REFTABLE);
+	public DfsReftable(DfsBlockCache cache, DfsPackDescription desc) : base(cache, desc, PackExt.Reftable) {
+		int bs = desc.GetBlockSize(PackExt.Reftable);
 		if (bs > 0) {
 			SetBlockSize(bs);
 		}
-		long sz = desc.GetFileSize(PackExt.REFTABLE);
+		long sz = desc.GetFileSize(PackExt.Reftable);
 		length = sz > 0 ? sz : -1;
 	}
 

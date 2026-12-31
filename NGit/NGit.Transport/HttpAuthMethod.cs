@@ -31,7 +31,7 @@ internal abstract class HttpAuthMethod {
 			}
 
 			public override HttpAuthMethod Method(string hdr) {
-				return HttpAuthMethod.None.INSTANCE;
+				return HttpAuthMethod.None.Instance;
 			}
 
 			public override string SchemeName {
@@ -42,7 +42,7 @@ internal abstract class HttpAuthMethod {
 			}
 		}
 
-		public static readonly Type NONE = (Type)new Type_1().Init("NONE", 0);
+		[Sharpen.JavaName("NONE")] public static readonly Type None = (Type)new Type_1().Init("NONE", 0);
 
 		internal sealed class Type_2 : HttpAuthMethod.Type {
 			internal Type_2() {
@@ -60,7 +60,7 @@ internal abstract class HttpAuthMethod {
 			}
 		}
 
-		public static readonly Type BASIC = (Type)new Type_2().Init("BASIC", 1);
+		[Sharpen.JavaName("BASIC")] public static readonly Type Basic = (Type)new Type_2().Init("BASIC", 1);
 
 		internal sealed class Type_3 : HttpAuthMethod.Type {
 			internal Type_3() {
@@ -78,7 +78,7 @@ internal abstract class HttpAuthMethod {
 			}
 		}
 
-		public static readonly Type DIGEST = (Type)new Type_3().Init("DIGEST", 2);
+		[Sharpen.JavaName("DIGEST")] public static readonly Type Digest = (Type)new Type_3().Init("DIGEST", 2);
 
 		internal sealed class Type_4 : HttpAuthMethod.Type {
 			internal Type_4() {
@@ -96,9 +96,9 @@ internal abstract class HttpAuthMethod {
 			}
 		}
 
-		public static readonly Type NEGOTIATE = (Type)new Type_4().Init("NEGOTIATE", 3);
+		[Sharpen.JavaName("NEGOTIATE")] public static readonly Type Negotiate = (Type)new Type_4().Init("NEGOTIATE", 3);
 
-		private static readonly Type[] values_ = { NONE, BASIC, DIGEST, NEGOTIATE };
+		private static readonly Type[] values_ = { None, Basic, Digest, Negotiate };
 
 		public static Type[] Values() {
 			return (Type[])values_.Clone();
@@ -129,10 +129,10 @@ internal abstract class HttpAuthMethod {
 		public abstract string SchemeName { get; }
 	}
 
-	internal const string EMPTY_STRING = "";
+	[Sharpen.JavaName("EMPTY_STRING")] internal const string EmptyString = "";
 
 	//$NON-NLS-1$
-	internal const string SCHEMA_NAME_SEPARATOR = " ";
+	[Sharpen.JavaName("SCHEMA_NAME_SEPARATOR")] internal const string SchemaNameSeparator = " ";
 
 	//$NON-NLS-1$
 	/// <summary>Handle an authentication failure and possibly return a new response.</summary>
@@ -141,13 +141,13 @@ internal abstract class HttpAuthMethod {
 	/// <returns>new authentication method to try.</returns>
 	internal static HttpAuthMethod ScanResponse(HttpConnection conn, Collection<HttpAuthMethod.Type> ignoreTypes) {
 		Map<string, List<string>> headers = conn.HeaderFields;
-		HttpAuthMethod authentication = HttpAuthMethod.Type.NONE.Method(EMPTY_STRING);
+		HttpAuthMethod authentication = HttpAuthMethod.Type.None.Method(EmptyString);
 		foreach (Map.Entry<string, List<string>> entry in headers.EntrySet()) {
-			if (HttpSupport.HDR_WWW_AUTHENTICATE.EqualsIgnoreCase(entry.GetKey())) {
+			if (HttpSupport.HdrWwwAuthenticate.EqualsIgnoreCase(entry.GetKey())) {
 				if (entry.GetValue() != null) {
 					foreach (string value in entry.GetValue()) {
 						if (value != null && value.Length != 0) {
-							string[] valuePart = value.SplitRegex(SCHEMA_NAME_SEPARATOR, 2);
+							string[] valuePart = value.SplitRegex(SchemaNameSeparator, 2);
 							try {
 								HttpAuthMethod.Type methodType = HttpAuthMethod.Type.ValueOf(valuePart[0].ToUpperCase(Locale.ROOT));
 								if ((ignoreTypes != null) && ignoreTypes.Contains(methodType)) {
@@ -158,7 +158,7 @@ internal abstract class HttpAuthMethod {
 								}
 								string param;
 								if (valuePart.Length == 1) {
-									param = EMPTY_STRING;
+									param = EmptyString;
 								}
 								else {
 									param = valuePart[1];
@@ -240,9 +240,9 @@ internal abstract class HttpAuthMethod {
 
 	/// <summary>Performs no user authentication.</summary>
 	internal class None : HttpAuthMethod {
-		internal static readonly HttpAuthMethod.None INSTANCE = new HttpAuthMethod.None();
+		[Sharpen.JavaName("INSTANCE")] internal static readonly HttpAuthMethod.None Instance = new HttpAuthMethod.None();
 
-		public None() : base(HttpAuthMethod.Type.NONE) {
+		public None() : base(HttpAuthMethod.Type.None) {
 		}
 
 		internal override void Authorize(string user, string pass) {
@@ -260,7 +260,7 @@ internal abstract class HttpAuthMethod {
 
 		internal string pass;
 
-		public Basic() : base(HttpAuthMethod.Type.BASIC) {
+		public Basic() : base(HttpAuthMethod.Type.Basic) {
 		}
 
 		internal override void Authorize(string username, string password) {
@@ -272,14 +272,14 @@ internal abstract class HttpAuthMethod {
 			string ident = user + ":" + pass;
 			//$NON-NLS-1$
 			string enc = Base64.EncodeBytes(ident.GetBytes(StandardCharsets.UTF_8));
-			conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, type.SchemeName + " " + enc);
+			conn.SetRequestProperty(HttpSupport.HdrAuthorization, type.SchemeName + " " + enc);
 			//$NON-NLS-1$
 		}
 	}
 
 	/// <summary>Performs HTTP digest authentication.</summary>
 	internal class Digest : HttpAuthMethod {
-		internal static readonly SecureRandom PRNG = new SecureRandom();
+		[Sharpen.JavaName("PRNG")] internal static readonly SecureRandom Prng = new SecureRandom();
 
 		internal readonly Map<string, string> @params;
 
@@ -289,14 +289,14 @@ internal abstract class HttpAuthMethod {
 
 		internal string pass;
 
-		internal Digest(string hdr) : base(HttpAuthMethod.Type.DIGEST) {
+		internal Digest(string hdr) : base(HttpAuthMethod.Type.Digest) {
 			@params = Parse(hdr);
 			string qop = @params.Get("qop");
 			//$NON-NLS-1$
 			if ("auth".Equals(qop)) {
 				//$NON-NLS-1$
 				byte[] bin = new byte[8];
-				PRNG.NextBytes(bin);
+				Prng.NextBytes(bin);
 				@params.Put("cnonce", Base64.EncodeBytes(bin));
 				//$NON-NLS-1$
 			}
@@ -378,7 +378,7 @@ internal abstract class HttpAuthMethod {
 				v.Append(e.GetValue());
 				v.Append('"');
 			}
-			conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, type.SchemeName + " " + v);
+			conn.SetRequestProperty(HttpSupport.HdrAuthorization, type.SchemeName + " " + v);
 			//$NON-NLS-1$
 		}
 
@@ -433,13 +433,13 @@ internal abstract class HttpAuthMethod {
 			}
 		}
 
-		internal static readonly char[] LHEX = new char[] { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
+		[Sharpen.JavaName("LHEX")] internal static readonly char[] Lhex = new char[] { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
 
 		internal static string DoLHEX(byte[] bin) {
 			StringBuilder r = new StringBuilder(bin.Length * 2);
 			foreach (byte b in bin) {
-				r.Append(LHEX[((sbyte)b >>> 4) & 0x0f]);
-				r.Append(LHEX[b & 0x0f]);
+				r.Append(Lhex[((sbyte)b >>> 4) & 0x0f]);
+				r.Append(Lhex[b & 0x0f]);
 			}
 			return r.ToString();
 		}
@@ -488,13 +488,13 @@ internal abstract class HttpAuthMethod {
 	}
 
 	internal class Negotiate : HttpAuthMethod {
-		internal static readonly GSSManagerFactory GSS_MANAGER_FACTORY;
+		[Sharpen.JavaName("GSS_MANAGER_FACTORY")] internal static readonly GSSManagerFactory GssManagerFactory;
 
-		internal static readonly Oid OID;
+		[Sharpen.JavaName("OID")] internal static readonly global::Sharpen.Oid Oid;
 
 		internal readonly byte[] prevToken;
 
-		public Negotiate(string hdr) : base(HttpAuthMethod.Type.NEGOTIATE) {
+		public Negotiate(string hdr) : base(HttpAuthMethod.Type.Negotiate) {
 			prevToken = Base64.Decode(hdr);
 		}
 
@@ -503,17 +503,17 @@ internal abstract class HttpAuthMethod {
 		}
 
 		internal override void ConfigureRequest(HttpConnection conn) {
-			GSSManager gssManager = GSS_MANAGER_FACTORY.NewInstance(conn.URL);
+			GSSManager gssManager = GssManagerFactory.NewInstance(conn.URL);
 			string host = conn.URL.GetHost();
 			string peerName = "HTTP@" + host.ToLowerCase(Locale.ROOT);
 			//$NON-NLS-1$
 			try {
 				GSSName gssName = gssManager.CreateName(peerName, GSSName.NT_HOSTBASED_SERVICE);
-				GSSContext context = gssManager.CreateContext(gssName, OID, null, GSSContext.DEFAULT_LIFETIME);
+				GSSContext context = gssManager.CreateContext(gssName, Oid, null, GSSContext.DEFAULT_LIFETIME);
 				// Respect delegation policy in HTTP/SPNEGO.
 				context.RequestCredDeleg(true);
 				byte[] token = context.InitSecContext(prevToken, 0, prevToken.Length);
-				conn.SetRequestProperty(HttpSupport.HDR_AUTHORIZATION, GetType().SchemeName + " " + Base64.EncodeBytes(token));
+				conn.SetRequestProperty(HttpSupport.HdrAuthorization, GetType().SchemeName + " " + Base64.EncodeBytes(token));
 				//$NON-NLS-1$
 			}
 			catch (GSSException e) {
@@ -522,11 +522,11 @@ internal abstract class HttpAuthMethod {
 		}
 
 		static Negotiate() {
-			GSS_MANAGER_FACTORY = GSSManagerFactory.Detect();
+			GssManagerFactory = GSSManagerFactory.Detect();
 			{
 				try {
 					// OID for SPNEGO
-					OID = new Oid("1.3.6.1.5.5.2");
+					Oid = new global::Sharpen.Oid("1.3.6.1.5.5.2");
 					//$NON-NLS-1$
 				}
 				catch (GSSException e) {

@@ -27,7 +27,7 @@ public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
 	/// paths, if possible. Users can identify key identities used easier by
 	/// filename than by fingerprint.
 	/// </summary>
-	public static readonly AttributeRepository.AttributeKey<Map<string, Path>> KEY_PATHS_BY_FINGERPRINT = new AttributeRepository.AttributeKey<Map<string, Path>>();
+	[Sharpen.JavaName("KEY_PATHS_BY_FINGERPRINT")] public static readonly AttributeRepository.AttributeKey<Map<string, Path>> KeyPathsByFingerprint = new AttributeRepository.AttributeKey<Map<string, Path>>();
 
 	private readonly KeyCache cache;
 
@@ -60,11 +60,11 @@ public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
 
 	internal static string GetKeyId(ClientSession session, KeyPair identity) {
 		string fingerprint = KeyUtils.GetFingerPrint(identity.GetPublic());
-		Map<string, Path> registered = session.GetAttribute<Map<string, Path>>(KEY_PATHS_BY_FINGERPRINT);
+		Map<string, Path> registered = session.GetAttribute<Map<string, Path>>(KeyPathsByFingerprint);
 		if (registered != null) {
 			Path path = registered.Get(fingerprint);
 			if (path != null) {
-				Path home = session.ResolveAttribute<Path>(JGitSshClient.HOME_DIRECTORY);
+				Path home = session.ResolveAttribute<Path>(JGitSshClient.HomeDirectory);
 				if (home != null && path.StartsWith(home)) {
 					try {
 						path = home.Relativize(path);
@@ -131,10 +131,10 @@ public class CachingKeyPairProvider : FileKeyPairProvider, Iterable<KeyPair> {
 			KeyPair result = keys.Next();
 			PublicKey pk = result.GetPublic();
 			if (pk != null) {
-				Map<string, Path> registered = session.GetAttribute<Map<string, Path>>(KEY_PATHS_BY_FINGERPRINT);
+				Map<string, Path> registered = session.GetAttribute<Map<string, Path>>(KeyPathsByFingerprint);
 				if (registered == null) {
 					registered = new HashMap<string, Path>();
-					session.SetAttribute<Map<string, Path>>(KEY_PATHS_BY_FINGERPRINT, registered);
+					session.SetAttribute<Map<string, Path>>(KeyPathsByFingerprint, registered);
 				}
 				registered.Put(KeyUtils.GetFingerPrint(pk), path);
 			}

@@ -22,9 +22,9 @@ using ProgressMonitor = NGit.ProgressMonitor;
 using RevTree = NGit.Revwalk.RevTree;
 
 internal class BaseSearch {
-	private static readonly int M_BLOB = FileMode.REGULAR_FILE.Bits;
+	[Sharpen.JavaName("M_BLOB")] private static readonly int MBlob = FileMode.RegularFile.Bits;
 
-	private static readonly int M_TREE = FileMode.TREE.Bits;
+	[Sharpen.JavaName("M_TREE")] private static readonly int MTree = FileMode.Tree.Bits;
 
 	private readonly ProgressMonitor progress;
 
@@ -66,7 +66,7 @@ internal class BaseSearch {
 		}
 		if (pathLen == 0) {
 			foreach (ObjectId root in baseTrees) {
-				Add(root, Constants.OBJ_TREE, pathHash);
+				Add(root, Constants.ObjTree, pathHash);
 			}
 			return;
 		}
@@ -74,7 +74,7 @@ internal class BaseSearch {
 		foreach (ObjectId root in baseTrees) {
 			int ptr = 0;
 			int end = firstSlash;
-			int mode = end != pathLen ? M_TREE : tailMode;
+			int mode = end != pathLen ? MTree : tailMode;
 			parser.Reset(ReadTree(root));
 			while (!parser.Eof()) {
 				int cmp = parser.PathCompare(pathBuf, ptr, end, mode);
@@ -92,12 +92,12 @@ internal class BaseSearch {
 					}
 					goto CHECK_BASE_continue;
 				}
-				if (!FileMode.TREE.Equals(parser.EntryRawMode)) {
+				if (!FileMode.Tree.Equals(parser.EntryRawMode)) {
 					goto CHECK_BASE_continue;
 				}
 				ptr = end + 1;
 				end = NextSlash(pathBuf, ptr, pathLen);
-				mode = end != pathLen ? M_TREE : tailMode;
+				mode = end != pathLen ? MTree : tailMode;
 				idBuf.FromRaw(parser.IdBuffer(), parser.IdOffset());
 				parser.Reset(ReadTree(idBuf));
 			}
@@ -107,10 +107,10 @@ internal class BaseSearch {
 
 	private static int ModeForType(int typeCode) {
 		switch (typeCode) {
-		case Constants.OBJ_TREE:
-			return M_TREE;
-		case Constants.OBJ_BLOB:
-			return M_BLOB;
+		case Constants.ObjTree:
+			return MTree;
+		case Constants.ObjBlob:
+			return MBlob;
 		default:
 			return 0;
 		}
@@ -138,7 +138,7 @@ internal class BaseSearch {
 		if (tree != null) {
 			return tree.buf;
 		}
-		ObjectLoader ldr = reader.Open(id, Constants.OBJ_TREE);
+		ObjectLoader ldr = reader.Open(id, Constants.ObjTree);
 		byte[] buf = ldr.GetCachedBytes(Integer.MAX_VALUE);
 		treeCache.Add<BaseSearch.TreeWithData>(new BaseSearch.TreeWithData(id, buf));
 		return buf;

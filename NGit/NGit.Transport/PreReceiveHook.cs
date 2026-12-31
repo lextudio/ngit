@@ -35,7 +35,7 @@ using Sharpen;
 /// </para><para>
 /// The hook may also choose to perform the command itself (or merely pretend
 /// that it has performed the command), by setting the result status to
-/// <see cref="ReceiveCommand.Result.OK"/>.
+/// <see cref="ReceiveCommand.Result.Ok"/>.
 /// </para><para>
 /// Hooks should run quickly, as they block the caller thread and the client
 /// process from completing.
@@ -47,7 +47,7 @@ using Sharpen;
 /// </remarks>
 public interface PreReceiveHook {
 	/// <summary>A simple no-op hook.</summary>
-	public static readonly PreReceiveHook NULL = new PreReceiveHookLambda((rp, commands) => {
+	[Sharpen.JavaName("NULL")] public static readonly PreReceiveHook Null = new PreReceiveHookLambda((rp, commands) => {
 		// Do nothing.
 	});
 

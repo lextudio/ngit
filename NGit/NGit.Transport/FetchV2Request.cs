@@ -96,7 +96,7 @@ public sealed class FetchV2Request : FetchRequest {
 
 		internal int deepenSince;
 
-		internal global::NGit.Transport.FilterSpec filterSpec = global::NGit.Transport.FilterSpec.NO_FILTER;
+		internal global::NGit.Transport.FilterSpec filterSpec = global::NGit.Transport.FilterSpec.NoFilter;
 
 		internal bool doneReceived;
 

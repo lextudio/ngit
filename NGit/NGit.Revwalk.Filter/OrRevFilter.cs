@@ -29,8 +29,8 @@ public abstract class OrRevFilter : RevFilter {
 	/// <param name="b">second filter to test.</param>
 	/// <returns>a filter that must match at least one input filter.</returns>
 	public static RevFilter Create(RevFilter a, RevFilter b) {
-		if (a == RevFilter.ALL || b == RevFilter.ALL) {
-			return RevFilter.ALL;
+		if (a == RevFilter.All || b == RevFilter.All) {
+			return RevFilter.All;
 		}
 		return new OrRevFilter.Binary(a, b);
 	}

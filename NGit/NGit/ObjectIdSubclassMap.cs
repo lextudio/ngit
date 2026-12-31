@@ -38,13 +38,13 @@ public class ObjectIdSubclassMap<V> : Iterable<V>, ObjectIdSet where V : ObjectI
 
 	/// <summary>Create an empty map.</summary>
 	public ObjectIdSubclassMap() {
-		InitTable(ObjectIdSubclassMap.INITIAL_TABLE_SIZE);
+		InitTable(ObjectIdSubclassMap.InitialTableSize);
 	}
 
 	/// <summary>Remove all entries from this map.</summary>
 	public virtual void Clear() {
 		size = 0;
-		InitTable(ObjectIdSubclassMap.INITIAL_TABLE_SIZE);
+		InitTable(ObjectIdSubclassMap.InitialTableSize);
 	}
 
 	/// <summary>Lookup an existing mapping.</summary>
@@ -203,5 +203,5 @@ public class ObjectIdSubclassMap<V> : Iterable<V>, ObjectIdSet where V : ObjectI
 }
 
 public static class ObjectIdSubclassMap {
-	internal const int INITIAL_TABLE_SIZE = 2048;
+	[Sharpen.JavaName("INITIAL_TABLE_SIZE")] internal const int InitialTableSize = 2048;
 }

@@ -44,13 +44,13 @@ public class NoteMap : Iterable<Note> {
 
 	/// <summary>
 	/// Shorten the note ref name by trimming off the
-	/// <see cref="Constants.R_NOTES"/> prefix if it exists.
+	/// <see cref="Constants.RNotes"/> prefix if it exists.
 	/// </summary>
 	/// <param name="noteRefName">a <c>java.lang.String</c> object.</param>
 	/// <returns>a more user friendly note name</returns>
 	public static string ShortenRefName(string noteRefName) {
-		if (noteRefName.StartsWithOrdinal(Constants.R_NOTES)) {
-			return noteRefName.Substring(Constants.R_NOTES.Length);
+		if (noteRefName.StartsWithOrdinal(Constants.RNotes)) {
+			return noteRefName.Substring(Constants.RNotes.Length);
 		}
 		return noteRefName;
 	}
@@ -256,7 +256,7 @@ public class NoteMap : Iterable<Note> {
 		ObjectId dataId;
 		if (noteData != null) {
 			byte[] dataUTF8 = Constants.Encode(noteData);
-			dataId = ins.Insert(Constants.OBJ_BLOB, dataUTF8);
+			dataId = ins.Insert(Constants.ObjBlob, dataUTF8);
 		}
 		else {
 			dataId = null;

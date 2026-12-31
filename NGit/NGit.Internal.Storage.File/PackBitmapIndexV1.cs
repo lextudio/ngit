@@ -20,11 +20,11 @@ using ObjectId = NGit.ObjectId;
 /// <summary>Support for the pack bitmap index v1 format.</summary>
 /// <seealso cref="PackBitmapIndex"/>
 internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
-	internal static readonly byte[] MAGIC = new byte[] { unchecked((byte)('B')), unchecked((byte)('I')), unchecked((byte)('T')), unchecked((byte)('M')) };
+	[Sharpen.JavaName("MAGIC")] internal static readonly byte[] Magic = new byte[] { unchecked((byte)('B')), unchecked((byte)('I')), unchecked((byte)('T')), unchecked((byte)('M')) };
 
-	internal const int OPT_FULL = 1;
+	[Sharpen.JavaName("OPT_FULL")] internal const int OptFull = 1;
 
-	private const int MAX_XOR_OFFSET = 126;
+	[Sharpen.JavaName("MAX_XOR_OFFSET")] private const int MaxXorOffset = 126;
 
 	private byte[] packChecksum;
 
@@ -76,11 +76,11 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 		byte[] scratch = new byte[32];
 		IO.ReadFully(fd, scratch, 0, scratch.Length);
 		// Check the magic bytes
-		for (int i = 0; i < MAGIC.Length; i++) {
-			if (scratch[i] != MAGIC[i]) {
-				byte[] actual = new byte[MAGIC.Length];
-				JavaSystem.Arraycopy(scratch, 0, actual, 0, MAGIC.Length);
-				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().expectedGot, Arrays.ToString(MAGIC), Arrays.ToString(actual)));
+		for (int i = 0; i < Magic.Length; i++) {
+			if (scratch[i] != Magic[i]) {
+				byte[] actual = new byte[Magic.Length];
+				JavaSystem.Arraycopy(scratch, 0, actual, 0, Magic.Length);
+				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().expectedGot, Arrays.ToString(Magic), Arrays.ToString(actual)));
 			}
 		}
 		// Read the version (2 bytes)
@@ -90,8 +90,8 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 		}
 		// Read the options (2 bytes)
 		int opts = NB.DecodeUInt16(scratch, 6);
-		if ((opts & OPT_FULL) == 0) {
-			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().expectedGot, Integer.ValueOf(OPT_FULL), Integer.ValueOf(opts)));
+		if ((opts & OptFull) == 0) {
+			throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().expectedGot, Integer.ValueOf(OptFull), Integer.ValueOf(opts)));
 		}
 		// Read the number of entries (1 int32)
 		long numEntries = NB.DecodeUInt32(scratch, 8);
@@ -110,7 +110,7 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 		// Read full bitmap from storage first.
 		List<PackBitmapIndexV1.IdxPositionBitmap> idxPositionBitmapList = new ArrayList<PackBitmapIndexV1.IdxPositionBitmap>();
 		// The xor offset is a single byte offset back in the list of entries.
-		PackBitmapIndexV1.IdxPositionBitmap[] recentBitmaps = new PackBitmapIndexV1.IdxPositionBitmap[MAX_XOR_OFFSET];
+		PackBitmapIndexV1.IdxPositionBitmap[] recentBitmaps = new PackBitmapIndexV1.IdxPositionBitmap[MaxXorOffset];
 		for (int i = 0; i < (int)numEntries; i++) {
 			IO.ReadFully(fd, scratch, 0, 6);
 			int nthObjectId = NB.DecodeInt32(scratch, 0);
@@ -123,8 +123,8 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 			if (xorOffset < 0) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().invalidId, Strings.ValueOf(xorOffset)));
 			}
-			if (xorOffset > MAX_XOR_OFFSET) {
-				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().expectedLessThanGot, Strings.ValueOf(MAX_XOR_OFFSET), Strings.ValueOf(xorOffset)));
+			if (xorOffset > MaxXorOffset) {
+				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().expectedLessThanGot, Strings.ValueOf(MaxXorOffset), Strings.ValueOf(xorOffset)));
 			}
 			if (xorOffset > i) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().expectedLessThanGot, Strings.ValueOf(i), Strings.ValueOf(xorOffset)));
@@ -193,13 +193,13 @@ internal class PackBitmapIndexV1 : BasePackBitmapIndex, PackBitmapIndex {
 
 	public override EWAHCompressedBitmap OfObjectType(EWAHCompressedBitmap bitmap, int type) {
 		switch (type) {
-		case Constants.OBJ_BLOB:
+		case Constants.ObjBlob:
 			return blobs.And(bitmap);
-		case Constants.OBJ_TREE:
+		case Constants.ObjTree:
 			return trees.And(bitmap);
-		case Constants.OBJ_COMMIT:
+		case Constants.ObjCommit:
 			return commits.And(bitmap);
-		case Constants.OBJ_TAG:
+		case Constants.ObjTag:
 			return tags.And(bitmap);
 		}
 		throw new System.ArgumentException();

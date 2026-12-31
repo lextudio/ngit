@@ -50,7 +50,7 @@ public class MessageRevFilter {
 		byte[] raw = cmit.RawBuffer;
 		int b = RawParseUtils.CommitMessage(raw, 0);
 		if (b < 0) {
-			return RawCharSequence.EMPTY;
+			return RawCharSequence.Empty;
 		}
 		return new RawCharSequence(raw, b, raw.Length);
 	}

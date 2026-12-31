@@ -84,7 +84,7 @@ public class FS_Win32 : FS {
 
 	public override WorkingTreeIterator.Entry[] List(File directory, FileTreeIterator.FileModeStrategy fileModeStrategy) {
 		if (!Files.IsDirectory(directory.ToPath(), LinkOption.NOFOLLOW_LINKS)) {
-			return FS.NO_ENTRIES;
+			return FS.NoEntries;
 		}
 		global::Sharpen.List<WorkingTreeIterator.Entry> result = new ArrayList<WorkingTreeIterator.Entry>();
 		FS fs = this;
@@ -96,7 +96,7 @@ public class FS_Win32 : FS {
 			// Ignore
 		}
 		if (result.IsEmpty()) {
-			return FS.NO_ENTRIES;
+			return FS.NoEntries;
 		}
 		return result.ToArray<WorkingTreeIterator.Entry>(new WorkingTreeIterator.Entry[0]);
 	}

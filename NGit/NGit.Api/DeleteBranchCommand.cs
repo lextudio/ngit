@@ -38,7 +38,7 @@ using StoredConfig = NGit.StoredConfig;
 public class DeleteBranchCommand : GitCommand<List<string>> {
 	private readonly Set<string> branchNames = new HashSet<string>();
 
-	private global::NGit.ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private global::NGit.ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	private bool force;
 
@@ -80,7 +80,7 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 				// are all merged into the current branch
 				using (RevWalk walk = new RevWalk(repo))
 				{
-					RevCommit tip = walk.ParseCommit(repo.Resolve(Constants.HEAD));
+					RevCommit tip = walk.ParseCommit(repo.Resolve(Constants.Head));
 					foreach (string branchName in branchNames) {
 						if (branchName == null) {
 							continue;
@@ -126,8 +126,8 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 						throw new JGitInternalException(MessageFormat.Format(JGitText.Get().deleteBranchUnexpectedResult, deleteResult.Name()));
 					default:
 						result.Add(fullName);
-						if (fullName.StartsWithOrdinal(Constants.R_HEADS)) {
-							shortNames.Add(fullName.Substring(Constants.R_HEADS.Length));
+						if (fullName.StartsWithOrdinal(Constants.RHeads)) {
+							shortNames.Add(fullName.Substring(Constants.RHeads.Length));
 						}
 						break;
 					}
@@ -154,7 +154,7 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 				StoredConfig cfg = repo.GetConfig();
 				bool changed = false;
 				foreach (string branchName in shortNames) {
-					changed |= cfg.RemoveSection(ConfigConstants.CONFIG_BRANCH_SECTION, branchName);
+					changed |= cfg.RemoveSection(ConfigConstants.ConfigBranchSection, branchName);
 				}
 				if (changed) {
 					cfg.Save();
@@ -245,7 +245,7 @@ public class DeleteBranchCommand : GitCommand<List<string>> {
 	public virtual DeleteBranchCommand SetProgressMonitor(global::NGit.ProgressMonitor monitor) {
 		CheckCallable();
 		if (monitor == null) {
-			monitor = NullProgressMonitor.INSTANCE;
+			monitor = NullProgressMonitor.Instance;
 		}
 		this.monitor = monitor;
 		return this;

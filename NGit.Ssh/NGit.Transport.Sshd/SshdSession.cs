@@ -42,12 +42,12 @@ using URIish = NGit.Transport.URIish;
 /// An implementation of <see cref="RemoteSession">RemoteSession</see> based on Apache MINA sshd.
 /// </summary>
 public class SshdSession : RemoteSession2 {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshdSession));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(SshdSession));
 
-	private static readonly Pattern SHORT_SSH_FORMAT = Pattern.Compile("[-\\w.]+(?:@[-\\w.]+)?(?::\\d+)?");
+	[Sharpen.JavaName("SHORT_SSH_FORMAT")] private static readonly Pattern ShortSshFormat = Pattern.Compile("[-\\w.]+(?:@[-\\w.]+)?(?::\\d+)?");
 
 	//$NON-NLS-1$
-	private const int MAX_DEPTH = 10;
+	[Sharpen.JavaName("MAX_DEPTH")] private const int MaxDepth = 10;
 
 	private readonly CopyOnWriteArrayList<SessionCloseListener> listeners = new CopyOnWriteArrayList<SessionCloseListener>();
 
@@ -67,7 +67,7 @@ public class SshdSession : RemoteSession2 {
 			client.Start();
 		}
 		try {
-			session = Connect(uri, Collections.EmptyList<URIish>(), new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((_) => NotifyCloseListeners()), timeout, MAX_DEPTH);
+			session = Connect(uri, Collections.EmptyList<URIish>(), new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((_) => NotifyCloseListeners()), timeout, MaxDepth);
 		}
 		catch (System.IO.IOException e) {
 			Disconnect(e);
@@ -90,8 +90,8 @@ public class SshdSession : RemoteSession2 {
 		try {
 			if (!hops.IsEmpty()) {
 				URIish hop = hops.Remove(0);
-				if (LOG.IsDebugEnabled()) {
-					LOG.Debug("Connecting to jump host {}", hop);
+				if (Log.IsDebugEnabled()) {
+					Log.Debug("Connecting to jump host {}", hop);
 					//$NON-NLS-1$
 				}
 				proxySession = Connect(hop, hops, null, timeout, depth);
@@ -99,12 +99,12 @@ public class SshdSession : RemoteSession2 {
 			AttributeRepository context = null;
 			if (proxySession != null) {
 				SshdSocketAddress remoteAddress = new SshdSocketAddress(host, port);
-				portForward = proxySession.CreateLocalPortForwardingTracker(SshdSocketAddress.LOCALHOST_ADDRESS, remoteAddress);
+				portForward = proxySession.CreateLocalPortForwardingTracker(SshdSocketAddress.LocalhostAddress, remoteAddress);
 				// We must connect to the locally bound address, not the one
 				// from the host config.
-				context = AttributeRepository.OfKeyValuePair<SshdSocketAddress>(JGitSshClient.LOCAL_FORWARD_ADDRESS, portForward.BoundAddress);
+				context = AttributeRepository.OfKeyValuePair<SshdSocketAddress>(JGitSshClient.LocalForwardAddress, portForward.BoundAddress);
 			}
-			int timeoutInSec = OpenSshConfigFile.TimeSpec(hostConfig.GetProperty(SshConstants.CONNECT_TIMEOUT));
+			int timeoutInSec = OpenSshConfigFile.TimeSpec(hostConfig.GetProperty(SshConstants.ConnectTimeout));
 			resultSession = Connect(hostConfig, context, timeoutInSec > 0 ? Duration.OfSeconds(timeoutInSec) : timeout);
 			if (proxySession != null) {
 				PortForwardingTracker tracker = portForward;
@@ -116,7 +116,7 @@ public class SshdSession : RemoteSession2 {
 						pSession.Close();
 					}
 					catch (System.IO.IOException e) {
-						LOG.Error(MessageFormat.Format(SshdText.Get().sshProxySessionCloseFailed, sessionName), e);
+						Log.Error(MessageFormat.Format(SshdText.Get().sshProxySessionCloseFailed, sessionName), e);
 					}
 				}));
 				portForward = null;
@@ -134,7 +134,7 @@ public class SshdSession : RemoteSession2 {
 			Close(portForward, e);
 			Close(proxySession, e);
 			Close(resultSession, e);
-			if (e is SshException && ((SshException)e).DisconnectCode == global::SshdSharp.Common.SshConstants.SSH2_DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE) {
+			if (e is SshException && ((SshException)e).DisconnectCode == global::SshdSharp.Common.SshConstants.Ssh2DisconnectNoMoreAuthMethodsAvailable) {
 				string message = MessageFormat.Format(SshdText.Get().loginDenied, host, Integer.ToString(port));
 				throw new TransportException(target, WithAuthLog(message, authLog), e);
 			}
@@ -198,8 +198,8 @@ public class SshdSession : RemoteSession2 {
 
 	private List<URIish> DetermineHops(List<URIish> currentHops, HostConfigEntry hostConfig, string host) {
 		if (currentHops.IsEmpty()) {
-			string jumpHosts = hostConfig.GetProperty(SshConstants.PROXY_JUMP);
-			if (!StringUtils.IsEmptyOrNull(jumpHosts) && !SshConstants.NONE.Equals(jumpHosts)) {
+			string jumpHosts = hostConfig.GetProperty(SshConstants.ProxyJump);
+			if (!StringUtils.IsEmptyOrNull(jumpHosts) && !SshConstants.None.Equals(jumpHosts)) {
 				try {
 					return ParseProxyJump(jumpHosts);
 				}
@@ -219,14 +219,14 @@ public class SshdSession : RemoteSession2 {
 			string hop = hop_each;
 			// There shouldn't be any whitespace, but let's be lenient
 			hop = hop.TrimAscii();
-			if (SHORT_SSH_FORMAT.Matcher(Strings.Chars(hop)).Matches()) {
+			if (ShortSshFormat.Matcher(Strings.Chars(hop)).Matches()) {
 				// URIish doesn't understand the short SSH format
 				// user@host:port, only user@host:path
-				hop = SshConstants.SSH_SCHEME + "://" + hop;
+				hop = SshConstants.SshScheme + "://" + hop;
 				//$NON-NLS-1$
 			}
 			URIish to = new URIish(hop);
-			if (!SshConstants.SSH_SCHEME.EqualsIgnoreCase(to.Scheme)) {
+			if (!SshConstants.SshScheme.EqualsIgnoreCase(to.Scheme)) {
 				throw new URISyntaxException(hop, SshdText.Get().configProxyJumpNotSsh);
 			}
 			else if (!StringUtils.IsEmptyOrNull(to.Path)) {
@@ -261,7 +261,7 @@ public class SshdSession : RemoteSession2 {
 				l.SessionClosed(this);
 			}
 			catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
-				LOG.Warn(SshdText.Get().closeListenerFailed, e);
+				Log.Warn(SshdText.Get().closeListenerFailed, e);
 			}
 		}
 	}
@@ -327,7 +327,7 @@ public class SshdSession : RemoteSession2 {
 				reason.AddSuppressed(e);
 			}
 			else {
-				LOG.Error(SshdText.Get().sessionCloseFailed, e);
+				Log.Error(SshdText.Get().sessionCloseFailed, e);
 			}
 		}
 		finally {
@@ -367,7 +367,7 @@ public class SshdSession : RemoteSession2 {
 
 		public override bool WaitFor(long timeout, TimeUnit unit) {
 			long millis = timeout >= 0 ? unit.ToMillis(timeout) : -1L;
-			return channel.WaitFor(EnumSet.Of<ClientChannelEvent>(ClientChannelEvent.CLOSED), millis).Contains(ClientChannelEvent.CLOSED);
+			return channel.WaitFor(EnumSet.Of<ClientChannelEvent>(ClientChannelEvent.Closed), millis).Contains(ClientChannelEvent.Closed);
 		}
 
 		public override int ExitValue() {
@@ -395,7 +395,7 @@ public class SshdSession : RemoteSession2 {
 		public virtual void Connect(int timeout, TimeUnit unit) {
 			if (timeout > 0) {
 				// If timeout <= 0 rely on the session's default setting (15s)
-				SftpModuleProperties.SFTP_CHANNEL_OPEN_TIMEOUT.Set(outer_.session, Duration.OfMillis(unit.ToMillis(timeout)));
+				SftpModuleProperties.SftpChannelOpenTimeout.Set(outer_.session, Duration.OfMillis(unit.ToMillis(timeout)));
 			}
 			ftp = SftpClientFactory.Instance().CreateSftpClient(outer_.session);
 			try {
@@ -411,7 +411,7 @@ public class SshdSession : RemoteSession2 {
 				ftp.Close();
 			}
 			catch (System.IO.IOException e) {
-				LOG.Error(SshdText.Get().ftpCloseFailed, e);
+				Log.Error(SshdText.Get().ftpCloseFailed, e);
 			}
 		}
 

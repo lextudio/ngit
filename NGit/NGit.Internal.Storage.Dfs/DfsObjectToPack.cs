@@ -16,7 +16,7 @@ using StoredObjectRepresentation = NGit.Internal.Storage.Pack.StoredObjectRepres
 
 /// <summary><see cref="ObjectToPack"/> for <see cref="DfsObjDatabase"/>.</summary>
 public class DfsObjectToPack : ObjectToPack {
-	private const int FLAG_FOUND = 1 << 0;
+	[Sharpen.JavaName("FLAG_FOUND")] private const int FlagFound = 1 << 0;
 
 	/// <summary>Pack to reuse compressed data from, otherwise null.</summary>
 	internal DfsPackFile pack;
@@ -30,10 +30,10 @@ public class DfsObjectToPack : ObjectToPack {
 	internal DfsObjectToPack(AnyObjectId src, int type) : base(src, type) {
 	}
 
-	internal bool IsFound => IsExtendedFlag(FLAG_FOUND);
+	internal bool IsFound => IsExtendedFlag(FlagFound);
 
 	internal void SetFound() {
-		SetExtendedFlag(FLAG_FOUND);
+		SetExtendedFlag(FlagFound);
 	}
 
 	protected internal override void ClearReuseAsIs() {

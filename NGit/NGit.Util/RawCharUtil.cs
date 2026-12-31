@@ -14,13 +14,13 @@ using Sharpen;
 /// <summary>Utility class for character functions on raw bytes</summary>
 /// <remarks>Characters are assumed to be 8-bit US-ASCII.</remarks>
 public class RawCharUtil {
-	private static readonly bool[] WHITESPACE;
+	[Sharpen.JavaName("WHITESPACE")] private static readonly bool[] Whitespace;
 
 	/// <summary>Determine if an 8-bit US-ASCII encoded character is represents whitespace</summary>
 	/// <param name="c">the 8-bit US-ASCII encoded character</param>
 	/// <returns>true if c represents a whitespace character in 8-bit US-ASCII</returns>
 	public static bool IsWhitespace(byte c) {
-		return WHITESPACE[c & 0xff];
+		return Whitespace[c & 0xff];
 	}
 
 	/// <summary>
@@ -61,12 +61,12 @@ public class RawCharUtil {
 	}
 
 	static RawCharUtil() {
-		WHITESPACE = new bool[256];
+		Whitespace = new bool[256];
 		{
-			WHITESPACE['\r'] = true;
-			WHITESPACE['\n'] = true;
-			WHITESPACE['\t'] = true;
-			WHITESPACE[' '] = true;
+			Whitespace['\r'] = true;
+			Whitespace['\n'] = true;
+			Whitespace['\t'] = true;
+			Whitespace[' '] = true;
 		}
 	}
 }

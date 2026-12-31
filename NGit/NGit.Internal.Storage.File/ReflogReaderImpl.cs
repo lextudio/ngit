@@ -24,8 +24,8 @@ internal class ReflogReaderImpl : ReflogReader {
 	/// <param name="db">repository to read reflogs from</param>
 	/// <param name="refname"><c>Ref</c> name</param>
 	internal ReflogReaderImpl(Repository db, string refname) {
-		File logBaseDir = refname.Equals(Constants.HEAD) ? db.Directory : db.CommonDirectory;
-		logName = new File(logBaseDir, Constants.L_LOGS + refname);
+		File logBaseDir = refname.Equals(Constants.Head) ? db.Directory : db.CommonDirectory;
+		logName = new File(logBaseDir, Constants.LLogs + refname);
 	}
 
 	public virtual ReflogEntry GetLastEntry() {

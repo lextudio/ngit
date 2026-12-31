@@ -47,9 +47,9 @@ public class MergeTools {
 
 	private MergeTools(Repository repo, StoredConfig config) {
 		this.repo = repo;
-		this.config = config.Get<MergeToolConfig>(MergeToolConfig.KEY);
+		this.config = config.Get<MergeToolConfig>(MergeToolConfig.Key);
 		this.gitDir = repo == null ? null : repo.Directory;
-		this.fs = repo == null ? FS.DETECTED : repo.FS;
+		this.fs = repo == null ? FS.Detected : repo.FS;
 		this.workTree = repo == null ? null : repo.WorkTree;
 		predefinedTools = SetupPredefinedTools();
 		userDefinedTools = SetupUserDefinedTools(predefinedTools);
@@ -99,8 +99,8 @@ public class MergeTools {
 			throw new ToolException(JGitText.Get().diffToolNotGivenError);
 		}
 		bool doPrompt;
-		if (prompt != BooleanTriState.UNSET) {
-			doPrompt = prompt == BooleanTriState.TRUE;
+		if (prompt != BooleanTriState.Unset) {
+			doPrompt = prompt == BooleanTriState.True;
 		}
 		else {
 			doPrompt = IsInteractive;
@@ -140,7 +140,7 @@ public class MergeTools {
 			string command = ExternalToolUtils.PrepareCommand(tool.GetCommand(baseFile != null), localFile, remoteFile, mergedFile, baseFile);
 			// prepare the environment
 			Map<string, string> env = ExternalToolUtils.PrepareEnvironment(gitDir, localFile, remoteFile, mergedFile, baseFile);
-			bool trust = tool.TrustExitCode == BooleanTriState.TRUE;
+			bool trust = tool.TrustExitCode == BooleanTriState.True;
 			// execute the tool
 			CommandExecutor cmdExec = new CommandExecutor(fs, trust);
 			result = cmdExec.Run(command, workTree, env);
@@ -183,7 +183,7 @@ public class MergeTools {
 		FileElement backup = null;
 		Path path = Paths.Get(from.Path);
 		if (Files.Exists(path)) {
-			backup = new FileElement(from.Path, FileElement.Type.BACKUP);
+			backup = new FileElement(from.Path, FileElement.Type.Backup);
 			Files.Copy(path, backup.CreateTempFile(toParentDir).ToPath(), StandardCopyOption.REPLACE_EXISTING);
 		}
 		return backup;
@@ -235,7 +235,7 @@ public class MergeTools {
 	/// <returns>name of the difftool if set</returns>
 	/// <exception cref="ToolException">if the tool failed</exception>
 	public virtual Optional<string> GetExternalToolFromAttributes(string path) {
-		return ExternalToolUtils.GetExternalToolFromAttributes(repo, path, ExternalToolUtils.KEY_MERGE_TOOL);
+		return ExternalToolUtils.GetExternalToolFromAttributes(repo, path, ExternalToolUtils.KeyMergeTool);
 	}
 
 	/// <summary>Checks the availability of the predefined tools in the system.</summary>
@@ -342,7 +342,7 @@ public class MergeTools {
 				PreDefinedMergeTool predefTool = (PreDefinedMergeTool)predefTools.Get(name);
 				if (predefTool != null) {
 					predefTool.SetPath(userTool.Path);
-					if (userTool.TrustExitCode != BooleanTriState.UNSET) {
+					if (userTool.TrustExitCode != BooleanTriState.Unset) {
 						predefTool.SetTrustExitCode(userTool.TrustExitCode);
 					}
 				}

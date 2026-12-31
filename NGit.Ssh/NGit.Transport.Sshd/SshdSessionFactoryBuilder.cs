@@ -80,7 +80,7 @@ public sealed class SshdSessionFactoryBuilder {
 	/// config file will be used. If a non-null file is returned, it will be used
 	/// when it exists. If no supplier has been set, or the supplier has been set
 	/// explicitly to <c>null</c>, by default a file named
-	/// <see cref="SshConstants.CONFIG">SshConstants.CONFIG</see> in the <see cref="SshdSessionFactoryBuilder.SetSshDirectory">SSH directory</see>
+	/// <see cref="SshConstants.Config">SshConstants.CONFIG</see> in the <see cref="SshdSessionFactoryBuilder.SetSshDirectory">SSH directory</see>
 	/// is used.
 	/// </summary>
 	/// <param name="supplier">

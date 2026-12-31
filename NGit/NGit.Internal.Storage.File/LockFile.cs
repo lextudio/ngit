@@ -29,7 +29,7 @@ using ShutdownHook = NGit.Internal.Util.ShutdownHook;
 /// name.
 /// </remarks>
 public class LockFile {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(LockFile));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(LockFile));
 
 	/// <summary>Unlock the given file.</summary>
 	/// <param name="file">a <c>java.io.File</c> object.</param>
@@ -42,7 +42,7 @@ public class LockFile {
 	/// </remarks>
 	public static bool Unlock(File file) {
 		File lockFile = GetLockFile(file);
-		int flags = FileUtils.RETRY | FileUtils.SKIP_MISSING;
+		int flags = FileUtils.Retry | FileUtils.SkipMissing;
 		try {
 			FileUtils.Delete(lockFile, flags);
 		}
@@ -56,11 +56,11 @@ public class LockFile {
 	/// <param name="file">given file</param>
 	/// <returns>lock file</returns>
 	internal static File GetLockFile(File file) {
-		return new File(file.GetParentFile(), file.GetName() + Constants.LOCK_SUFFIX);
+		return new File(file.GetParentFile(), file.GetName() + Constants.LockSuffix);
 	}
 
 	/// <summary>Filter to skip over active lock files when listing a directory.</summary>
-	internal static readonly FilenameFilter FILTER = new FilenameFilterLambda((dir, name) => !name.EndsWithOrdinal(Constants.LOCK_SUFFIX));
+	[Sharpen.JavaName("FILTER")] internal static readonly FilenameFilter Filter = new FilenameFilterLambda((dir, name) => !name.EndsWithOrdinal(Constants.LockSuffix));
 
 	private readonly File @ref;
 
@@ -111,12 +111,12 @@ public class LockFile {
 			token = CreateLockFileWithRetry();
 		}
 		catch (System.IO.IOException e) {
-			LOG.Error(JGitText.Get().failedCreateLockFile, lck, e);
+			Log.Error(JGitText.Get().failedCreateLockFile, lck, e);
 			throw e;
 		}
 		bool obtainedLock = token.IsCreated;
 		if (obtainedLock) {
-			ShutdownHook.INSTANCE.Register(shutdownListener);
+			ShutdownHook.Instance.Register(shutdownListener);
 			haveLck = true;
 			isAppend = false;
 			written = false;
@@ -138,7 +138,7 @@ public class LockFile {
 
 	private FS.LockToken CreateLockFile() {
 		FileUtils.Mkdirs(lck.GetParentFile(), true);
-		return FS.DETECTED.CreateNewFileAtomic(lck);
+		return FS.Detected.CreateNewFileAtomic(lck);
 	}
 
 	/// <summary>Try to establish the lock for appending.</summary>
@@ -248,9 +248,9 @@ public class LockFile {
 	///             before throwing the underlying exception to the caller.
 	/// </exception>
 	public virtual void Write(ObjectId id) {
-		byte[] buf = new byte[Constants.OBJECT_ID_STRING_LENGTH + 1];
+		byte[] buf = new byte[Constants.ObjectIdStringLength + 1];
 		id.CopyTo(buf, 0);
-		buf[Constants.OBJECT_ID_STRING_LENGTH] = unchecked((byte)('\n'));
+		buf[Constants.ObjectIdStringLength] = unchecked((byte)('\n'));
 		Write(buf);
 	}
 
@@ -469,7 +469,7 @@ public class LockFile {
 	/// <exception cref="System.InvalidOperationException">the lock is not held.</exception>
 	/// <remarks>If this method fails (returns false) the lock is still released.</remarks>
 	public virtual bool Commit() {
-		ShutdownHook.INSTANCE.Unregister(shutdownListener);
+		ShutdownHook.Instance.Unregister(shutdownListener);
 		if (os != null) {
 			Unlock();
 			throw new System.InvalidOperationException(MessageFormat.Format(JGitText.Get().lockOnNotClosed, @ref));
@@ -522,23 +522,23 @@ public class LockFile {
 	/// <summary>Unlock this file and abort this change.</summary>
 	/// <remarks>The temporary file (if created) is deleted before returning.</remarks>
 	public virtual void Unlock() {
-		ShutdownHook.INSTANCE.Unregister(shutdownListener);
+		ShutdownHook.Instance.Unregister(shutdownListener);
 		if (os != null) {
 			try {
 				os.Close();
 			}
 			catch (System.IO.IOException e) {
-				LOG.Error(MessageFormat.Format(JGitText.Get().unlockLockFileFailed, lck), e);
+				Log.Error(MessageFormat.Format(JGitText.Get().unlockLockFileFailed, lck), e);
 			}
 			os = null;
 		}
 		if (haveLck) {
 			haveLck = false;
 			try {
-				FileUtils.Delete(lck, FileUtils.RETRY);
+				FileUtils.Delete(lck, FileUtils.Retry);
 			}
 			catch (System.IO.IOException e) {
-				LOG.Error(MessageFormat.Format(JGitText.Get().unlockLockFileFailed, lck), e);
+				Log.Error(MessageFormat.Format(JGitText.Get().unlockLockFileFailed, lck), e);
 			}
 			finally {
 				CloseToken();

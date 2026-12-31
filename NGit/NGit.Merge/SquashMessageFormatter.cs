@@ -22,7 +22,7 @@ public class SquashMessageFormatter {
 
 	/// <summary>Create a new squash message formatter.</summary>
 	public SquashMessageFormatter() {
-		dateFormatter = new GitDateFormatter(GitDateFormatter.Format.DEFAULT);
+		dateFormatter = new GitDateFormatter(GitDateFormatter.Format.Default);
 	}
 
 	/// <summary>Construct the squashed commit message.</summary>

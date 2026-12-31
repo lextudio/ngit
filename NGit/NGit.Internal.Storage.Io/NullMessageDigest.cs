@@ -17,14 +17,14 @@ using Constants = NGit.Constants;
 /// ObjectId. This class can be used to skip computing a real digest.
 /// </summary>
 public sealed class NullMessageDigest : MessageDigest {
-	private static readonly byte[] digest = new byte[Constants.OBJECT_ID_LENGTH];
+	private static readonly byte[] digest = new byte[Constants.ObjectIdLength];
 
-	private static readonly NullMessageDigest INSTANCE = new NullMessageDigest();
+	[Sharpen.JavaName("INSTANCE")] private static readonly NullMessageDigest Instance = new NullMessageDigest();
 
 	/// <summary>Get the only instance of NullMessageDigest</summary>
 	/// <returns>the only instance of NullMessageDigest</returns>
 	public static MessageDigest GetInstance() {
-		return INSTANCE;
+		return Instance;
 	}
 
 	private NullMessageDigest() : base("null") {

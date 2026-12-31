@@ -20,9 +20,9 @@ internal class TopoSortPendingGenerator : Generator {
 	private readonly TopoInDegreePhase inDegreePhase;
 
 	protected internal TopoSortPendingGenerator(RevWalk walker, AbstractRevQueue pending, RevFilter filter, int output, bool canDispose) : base(walker.IsFirstParent) {
-		this.output = (output | Generator.SORT_COMMIT_TIME_DESC | Generator.SORT_TOPO) & ~Generator.NEEDS_REWRITE;
+		this.output = (output | Generator.SortCommitTimeDesc | Generator.SortTopo) & ~Generator.NeedsRewrite;
 		this.explorePhase = new TopoExplorePhase(walker, filter, canDispose);
-		this.inDegreePhase = new TopoInDegreePhase(walker, explorePhase, (output & Generator.NEEDS_REWRITE) != 0);
+		this.inDegreePhase = new TopoInDegreePhase(walker, explorePhase, (output & Generator.NeedsRewrite) != 0);
 		inDegreePhase.Initialize(pending);
 		int allocatedFlags = explorePhase.AllocatedFlags;
 		allocatedFlags |= inDegreePhase.AllocatedFlags;
@@ -39,7 +39,7 @@ internal class TopoSortPendingGenerator : Generator {
 			if (c == null) {
 				return null;
 			}
-			c.Add(RevFlag.SEEN);
+			c.Add(RevFlag.Seen);
 			if (explorePhase.HasPassedFilter(c)) {
 				return c;
 			}

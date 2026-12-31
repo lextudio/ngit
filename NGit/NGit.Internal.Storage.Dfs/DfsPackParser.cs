@@ -102,9 +102,9 @@ public class DfsPackParser : PackParser {
 			@out = null;
 			currBuf = null;
 			readBlock = null;
-			packDsc.AddFileExt(PackExt.PACK);
-			packDsc.SetFileSize(PackExt.PACK, packEnd);
-			packDsc.SetBlockSize(PackExt.PACK, blockSize);
+			packDsc.AddFileExt(PackExt.Pack);
+			packDsc.SetFileSize(PackExt.Pack, packEnd);
+			packDsc.SetBlockSize(PackExt.Pack, blockSize);
 			WritePackIndex();
 			objins.WriteObjectSizeIndex(packDsc, GetSortedObjectList(null));
 			objdb.CommitPack(Collections.SingletonList<DfsPackDescription>(packDsc), null);
@@ -155,9 +155,9 @@ public class DfsPackParser : PackParser {
 			currBuf = new byte[256];
 			return;
 		}
-		packDsc = objdb.NewPack(DfsObjDatabase.PackSource.RECEIVE);
-		@out = objdb.WriteFile(packDsc, PackExt.PACK);
-		packKey = packDsc.GetStreamKey(PackExt.PACK);
+		packDsc = objdb.NewPack(DfsObjDatabase.PackSource.Receive);
+		@out = objdb.WriteFile(packDsc, PackExt.Pack);
+		packKey = packDsc.GetStreamKey(PackExt.Pack);
 		int size = @out.BlockSize();
 		if (size <= 0) {
 			size = blockCache.BlockSize;

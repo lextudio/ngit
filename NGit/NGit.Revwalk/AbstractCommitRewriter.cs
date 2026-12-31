@@ -15,7 +15,7 @@ using MissingObjectException = NGit.Errors.MissingObjectException;
 
 internal abstract class AbstractCommitRewriter {
 	/// <summary>For <c>cleanup(RevCommit[])</c> to remove duplicate parents.</summary>
-	private const int DUPLICATE = RevWalk.TEMP_MARK;
+	[Sharpen.JavaName("DUPLICATE")] private const int Duplicate = RevWalk.TempMark;
 
 	private readonly bool firstParent;
 
@@ -43,7 +43,7 @@ internal abstract class AbstractCommitRewriter {
 			RevCommit newp = Rewrite(oldp);
 			if (firstParent) {
 				if (newp == null) {
-					c.parents = RevCommit.NO_PARENTS;
+					c.parents = RevCommit.NoParents;
 				}
 				else {
 					c.parents = new RevCommit[] { newp };
@@ -68,13 +68,13 @@ internal abstract class AbstractCommitRewriter {
 				//
 				return p;
 			}
-			if ((p.flags & RevWalk.UNINTERESTING) != 0) {
+			if ((p.flags & RevWalk.Uninteresting) != 0) {
 				// Retain uninteresting parents. They show where the
 				// DAG was cut off because it wasn't interesting.
 				//
 				return p;
 			}
-			if ((p.flags & RevWalk.REWRITE) == 0) {
+			if ((p.flags & RevWalk.Rewrite) == 0) {
 				// This parent was not eligible for rewriting. We
 				// need to keep it in the DAG.
 				//
@@ -102,16 +102,16 @@ internal abstract class AbstractCommitRewriter {
 			if (p == null) {
 				continue;
 			}
-			if ((p.flags & DUPLICATE) != 0) {
+			if ((p.flags & Duplicate) != 0) {
 				oldList[o] = null;
 				continue;
 			}
-			p.flags |= DUPLICATE;
+			p.flags |= Duplicate;
 			newCnt++;
 		}
 		if (newCnt == oldList.Length) {
 			foreach (RevCommit p in oldList) {
-				p.flags &= ~DUPLICATE;
+				p.flags &= ~Duplicate;
 			}
 			return oldList;
 		}
@@ -120,7 +120,7 @@ internal abstract class AbstractCommitRewriter {
 		foreach (RevCommit p in oldList) {
 			if (p != null) {
 				newList[newCnt++] = p;
-				p.flags &= ~DUPLICATE;
+				p.flags &= ~Duplicate;
 			}
 		}
 		return newList;

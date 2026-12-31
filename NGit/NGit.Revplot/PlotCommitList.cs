@@ -331,7 +331,7 @@ public class PlotCommitList<L> : global::NGit.Revwalk.RevCommitList<PlotCommit> 
 }
 
 public static class PlotCommitList {
-	internal const int MAX_LENGTH = 25;
+	[Sharpen.JavaName("MAX_LENGTH")] internal const int MaxLength = 25;
 
 	internal static void AddBlockedPosition(BitSet blockedPositions, PlotCommit rObj) {
 		if (rObj != null) {

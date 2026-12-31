@@ -17,12 +17,12 @@ public class FormatError {
 	/// <summary>Classification of an error.</summary>
 	public class Severity : Sharpen.Enum {
 		/// <summary>The error is unexpected, but can be worked around.</summary>
-		public static readonly Severity WARNING = (Severity)new Severity().Init("WARNING", 0);
+		[Sharpen.JavaName("WARNING")] public static readonly Severity Warning = (Severity)new Severity().Init("WARNING", 0);
 
 		/// <summary>The error indicates the script is severely flawed.</summary>
-		public static readonly Severity ERROR = (Severity)new Severity().Init("ERROR", 1);
+		[Sharpen.JavaName("ERROR")] public static readonly Severity Error = (Severity)new Severity().Init("ERROR", 1);
 
-		private static readonly Severity[] values_ = { WARNING, ERROR };
+		private static readonly Severity[] values_ = { Warning, Error };
 
 		public static Severity[] Values() {
 			return (Severity[])values_.Clone();

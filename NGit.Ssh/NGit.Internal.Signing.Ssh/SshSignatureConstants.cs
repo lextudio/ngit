@@ -14,19 +14,19 @@ using Constants = NGit.Constants;
 
 /// <summary>Defines common constants for SSH signatures.</summary>
 internal sealed class SshSignatureConstants {
-	private const string SIGNATURE_END = "-----END SSH SIGNATURE-----";
+	[Sharpen.JavaName("SIGNATURE_END")] private const string SignatureEnd = "-----END SSH SIGNATURE-----";
 
 	//$NON-NLS-1$
-	internal static readonly byte[] MAGIC = new byte[] { unchecked((byte)('S')), unchecked((byte)('S')), unchecked((byte)('H')), unchecked((byte)('S')), unchecked((byte)('I')), unchecked((byte)('G')) };
+	[Sharpen.JavaName("MAGIC")] internal static readonly byte[] Magic = new byte[] { unchecked((byte)('S')), unchecked((byte)('S')), unchecked((byte)('H')), unchecked((byte)('S')), unchecked((byte)('I')), unchecked((byte)('G')) };
 
-	internal const int VERSION = 1;
+	[Sharpen.JavaName("VERSION")] internal const int Version = 1;
 
-	internal const string NAMESPACE = "git";
+	[Sharpen.JavaName("NAMESPACE")] internal const string Namespace = "git";
 
 	//$NON-NLS-1$
-	internal static readonly byte[] ARMOR_HEAD = Constants.SSH_SIGNATURE_PREFIX.GetBytes(StandardCharsets.US_ASCII);
+	[Sharpen.JavaName("ARMOR_HEAD")] internal static readonly byte[] ArmorHead = Constants.SshSignaturePrefix.GetBytes(StandardCharsets.US_ASCII);
 
-	internal static readonly byte[] ARMOR_END = SIGNATURE_END.GetBytes(StandardCharsets.US_ASCII);
+	[Sharpen.JavaName("ARMOR_END")] internal static readonly byte[] ArmorEnd = SignatureEnd.GetBytes(StandardCharsets.US_ASCII);
 
 	private SshSignatureConstants() {
 		// No instantiation

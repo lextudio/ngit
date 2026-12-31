@@ -34,13 +34,13 @@ public class AdvertiseRefsHookChain : AdvertiseRefsHook {
 		AdvertiseRefsHook[] newHooks = new AdvertiseRefsHook[hooks.Size()];
 		int i = 0;
 		foreach (AdvertiseRefsHook hook in hooks) {
-			if (hook != AdvertiseRefsHook.DEFAULT) {
+			if (hook != AdvertiseRefsHook.Default) {
 				newHooks[i++] = hook;
 			}
 		}
 		switch (i) {
 		case 0:
-			return AdvertiseRefsHook.DEFAULT;
+			return AdvertiseRefsHook.Default;
 		case 1:
 			return newHooks[0];
 		default:

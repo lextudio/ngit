@@ -110,32 +110,32 @@ public class TrackingRefUpdate {
 			switch (status.Ordinal()) {
 			case 8 /* OK */:
 				if (AnyObjectId.IsEqual(outer_.oldObjectId, outer_.newObjectId)) {
-					return RefUpdate.Result.NO_CHANGE;
+					return RefUpdate.Result.NoChange;
 				}
 				switch (GetType().Ordinal()) {
 				case 0 /* CREATE */:
-					return RefUpdate.Result.NEW;
+					return RefUpdate.Result.New;
 				case 1 /* UPDATE */:
-					return RefUpdate.Result.FAST_FORWARD;
+					return RefUpdate.Result.FastForward;
 				case 3 /* DELETE */:
 				case 2 /* UPDATE_NONFASTFORWARD */:
 				default:
-					return RefUpdate.Result.FORCED;
+					return RefUpdate.Result.Forced;
 				}
 				goto case 1 /* REJECTED_NOCREATE */;
 			case 1 /* REJECTED_NOCREATE */:
 			case 2 /* REJECTED_NODELETE */:
 			case 3 /* REJECTED_NONFASTFORWARD */:
-				return RefUpdate.Result.REJECTED;
+				return RefUpdate.Result.Rejected;
 			case 4 /* REJECTED_CURRENT_BRANCH */:
-				return RefUpdate.Result.REJECTED_CURRENT_BRANCH;
+				return RefUpdate.Result.RejectedCurrentBranch;
 			case 5 /* REJECTED_MISSING_OBJECT */:
-				return RefUpdate.Result.IO_FAILURE;
+				return RefUpdate.Result.IoFailure;
 			case 7 /* LOCK_FAILURE */:
 			case 0 /* NOT_ATTEMPTED */:
 			case 6 /* REJECTED_OTHER_REASON */:
 			default:
-				return RefUpdate.Result.LOCK_FAILURE;
+				return RefUpdate.Result.LockFailure;
 			}
 		}
 
@@ -152,9 +152,9 @@ public class TrackingRefUpdate {
 			sb.Append(" (forced)");
 		}
 		sb.Append(" ");
-		sb.Append(oldObjectId == null ? "" : oldObjectId.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name());
+		sb.Append(oldObjectId == null ? "" : oldObjectId.Abbreviate(Constants.ObjectIdAbbrevStringLength).Name());
 		sb.Append("..");
-		sb.Append(newObjectId == null ? "" : newObjectId.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name());
+		sb.Append(newObjectId == null ? "" : newObjectId.Abbreviate(Constants.ObjectIdAbbrevStringLength).Name());
 		sb.Append("]");
 		return sb.ToString();
 	}

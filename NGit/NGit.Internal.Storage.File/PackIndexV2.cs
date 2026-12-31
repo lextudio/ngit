@@ -21,13 +21,13 @@ using ObjectId = NGit.ObjectId;
 
 /// <summary>Support for the pack index v2 format.</summary>
 internal class PackIndexV2 : PackIndex {
-	private const long IS_O64 = 1L << 31;
+	[Sharpen.JavaName("IS_O64")] private const long IsO64 = 1L << 31;
 
-	private const int FANOUT = 256;
+	[Sharpen.JavaName("FANOUT")] private const int Fanout = 256;
 
-	private static readonly int[] NO_INTS = new int[] {  };
+	[Sharpen.JavaName("NO_INTS")] private static readonly int[] NoInts = new int[] {  };
 
-	private static readonly byte[] NO_BYTES = new byte[] {  };
+	[Sharpen.JavaName("NO_BYTES")] private static readonly byte[] NoBytes = new byte[] {  };
 
 	/// <summary>Footer checksum applied on the bottom of the pack file.</summary>
 	protected internal byte[] packChecksum;
@@ -49,21 +49,21 @@ internal class PackIndexV2 : PackIndex {
 	internal byte[] offset64;
 
 	internal PackIndexV2(InputStream fd) {
-		byte[] fanoutRaw = new byte[4 * FANOUT];
+		byte[] fanoutRaw = new byte[4 * Fanout];
 		IO.ReadFully(fd, fanoutRaw, 0, fanoutRaw.Length);
-		fanoutTable = new long[FANOUT];
-		for (int k = 0; k < FANOUT; k++) {
+		fanoutTable = new long[Fanout];
+		for (int k = 0; k < Fanout; k++) {
 			fanoutTable[k] = NB.DecodeUInt32(fanoutRaw, k * 4);
 		}
-		objectCnt = fanoutTable[FANOUT - 1];
-		names = new int[FANOUT][];
-		offset32 = new byte[FANOUT][];
-		crc32 = new byte[FANOUT][];
+		objectCnt = fanoutTable[Fanout - 1];
+		names = new int[Fanout][];
+		offset32 = new byte[Fanout][];
+		crc32 = new byte[Fanout][];
 		// Object name table. The size we can permit per fan-out bucket
 		// is limited to Java's 2 GB per byte array limitation. That is
 		// no more than 107,374,182 objects per fan-out.
 		//
-		for (int k = 0; k < FANOUT; k++) {
+		for (int k = 0; k < Fanout; k++) {
 			long bucketCnt;
 			if (k == 0) {
 				bucketCnt = fanoutTable[k];
@@ -72,15 +72,15 @@ internal class PackIndexV2 : PackIndex {
 				bucketCnt = fanoutTable[k] - fanoutTable[k - 1];
 			}
 			if (bucketCnt == 0) {
-				names[k] = NO_INTS;
-				offset32[k] = NO_BYTES;
-				crc32[k] = NO_BYTES;
+				names[k] = NoInts;
+				offset32[k] = NoBytes;
+				crc32[k] = NoBytes;
 				continue;
 			}
 			else if (bucketCnt < 0) {
 				throw new System.IO.IOException(MessageFormat.Format(JGitText.Get().indexFileCorruptedNegativeBucketCount, Long.ValueOf(bucketCnt)));
 			}
-			long nameLen = bucketCnt * Constants.OBJECT_ID_LENGTH;
+			long nameLen = bucketCnt * Constants.ObjectIdLength;
 			if (nameLen > Integer.MAX_VALUE - 8) {
 				throw new System.IO.IOException(JGitText.Get().indexFileIsTooLargeForJgit);
 			}
@@ -96,14 +96,14 @@ internal class PackIndexV2 : PackIndex {
 			crc32[k] = new byte[(int)(bucketCnt * 4)];
 		}
 		// CRC32 table.
-		for (int k = 0; k < FANOUT; k++) {
+		for (int k = 0; k < Fanout; k++) {
 			IO.ReadFully(fd, crc32[k], 0, crc32[k].Length);
 		}
 		// 32 bit offset table. Any entries with the most significant bit
 		// set require a 64 bit offset entry in another table.
 		//
 		int o64cnt = 0;
-		for (int k = 0; k < FANOUT; k++) {
+		for (int k = 0; k < Fanout; k++) {
 			byte[] ofs = offset32[k];
 			IO.ReadFully(fd, ofs, 0, ofs.Length);
 			for (int p = 0; p < ofs.Length; p += 4) {
@@ -119,7 +119,7 @@ internal class PackIndexV2 : PackIndex {
 			IO.ReadFully(fd, offset64, 0, offset64.Length);
 		}
 		else {
-			offset64 = NO_BYTES;
+			offset64 = NoBytes;
 		}
 		packChecksum = new byte[20];
 		IO.ReadFully(fd, packChecksum, 0, packChecksum.Length);
@@ -190,8 +190,8 @@ internal class PackIndexV2 : PackIndex {
 
 	private long GetOffset(int levelOne, int levelTwo) {
 		long p = NB.DecodeUInt32(offset32[levelOne], levelTwo << 2);
-		if ((p & IS_O64) != 0) {
-			return NB.DecodeUInt64(offset64, (8 * (int)(p & ~IS_O64)));
+		if ((p & IsO64) != 0) {
+			return NB.DecodeUInt64(offset64, (8 * (int)(p & ~IsO64)));
 		}
 		return p;
 	}
@@ -283,7 +283,7 @@ internal class PackIndexV2 : PackIndex {
 	public virtual byte[] Checksum => packChecksum;
 
 	public virtual long GetMemorySize() {
-		return (Constants.OBJECT_ID_LENGTH + 8L) * objectCnt + offset64.Length;
+		return (Constants.ObjectIdLength + 8L) * objectCnt + offset64.Length;
 	}
 
 	internal class EntriesIteratorV2 : PackIndex.EntriesIterator {
@@ -300,15 +300,15 @@ internal class PackIndexV2 : PackIndex {
 		protected internal override void ReadNext() {
 			for (; levelOne < packIndex.names.Length; levelOne++) {
 				if (levelTwo < packIndex.names[levelOne].Length) {
-					int idx = levelTwo / (Constants.OBJECT_ID_LENGTH / 4) * 4;
+					int idx = levelTwo / (Constants.ObjectIdLength / 4) * 4;
 					long offset = NB.DecodeUInt32(packIndex.offset32[levelOne], idx);
-					if ((offset & IS_O64) != 0) {
-						idx = (8 * (int)(offset & ~IS_O64));
+					if ((offset & IsO64) != 0) {
+						idx = (8 * (int)(offset & ~IsO64));
 						offset = NB.DecodeUInt64(packIndex.offset64, idx);
 					}
 					base.SetOffset(offset);
-					this.levelTwo += Constants.OBJECT_ID_LENGTH / 4;
-					base.SetIdBuffer(packIndex.names[levelOne], levelTwo - Constants.OBJECT_ID_LENGTH / 4);
+					this.levelTwo += Constants.ObjectIdLength / 4;
+					base.SetIdBuffer(packIndex.names[levelOne], levelTwo - Constants.ObjectIdLength / 4);
 					return;
 				}
 				levelTwo = 0;

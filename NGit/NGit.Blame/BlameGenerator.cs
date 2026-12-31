@@ -99,7 +99,7 @@ public class BlameGenerator : AutoCloseable {
 
 	private DiffAlgorithm diffAlgorithm = new HistogramDiff();
 
-	private RawTextComparator textComparator = RawTextComparator.DEFAULT;
+	private RawTextComparator textComparator = RawTextComparator.Default;
 
 	private global::NGit.Diff.RenameDetector renameDetector;
 
@@ -346,9 +346,9 @@ public class BlameGenerator : AutoCloseable {
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual BlameGenerator PrepareHead() {
 		global::NGit.Repository repo = Repository;
-		ObjectId head = repo.Resolve(Constants.HEAD);
+		ObjectId head = repo.Resolve(Constants.Head);
 		if (head == null) {
-			throw new NoHeadException(MessageFormat.Format(JGitText.Get().noSuchRefKnown, Constants.HEAD));
+			throw new NoHeadException(MessageFormat.Format(JGitText.Get().noSuchRefKnown, Constants.Head));
 		}
 		if (repo.IsBare) {
 			return Push(null, head);
@@ -356,7 +356,7 @@ public class BlameGenerator : AutoCloseable {
 		DirCache dc = repo.ReadDirCache();
 		using (TreeWalk walk = new TreeWalk(repo))
 		{
-			walk.SetOperationType(TreeWalk.OperationType.CHECKIN_OP);
+			walk.SetOperationType(TreeWalk.OperationType.CheckinOp);
 			FileTreeIterator iter = new FileTreeIterator(repo);
 			int fileTree = walk.AddTree(iter);
 			int indexTree = walk.AddTree(new DirCacheIterator(dc));
@@ -382,7 +382,7 @@ public class BlameGenerator : AutoCloseable {
 				inTree = new RawText(GetBytes(iter.EntryFile.GetPath(), stream, filteredLength));
 			}
 			DirCacheEntry indexEntry = dcIter.DirCacheEntry;
-			if (indexEntry.Stage == DirCacheEntry.STAGE_0) {
+			if (indexEntry.Stage == DirCacheEntry.Stage0) {
 				Push(null, head);
 				Push(null, indexEntry.ObjectId);
 				Push(null, inTree);
@@ -441,7 +441,7 @@ public class BlameGenerator : AutoCloseable {
 	/// </remarks>
 	public virtual BlameGenerator Push(string description, AnyObjectId id) {
 		ObjectLoader ldr = reader.Open(id);
-		if (ldr.Type == Constants.OBJ_BLOB) {
+		if (ldr.Type == Constants.ObjBlob) {
 			if (description == null) {
 				description = JGitText.Get().blameNotCommittedYet;
 			}
@@ -1196,14 +1196,14 @@ public class BlameGenerator : AutoCloseable {
 	}
 
 	private static bool IsFile(int rawMode) {
-		return (rawMode & FileMode.TYPE_MASK) == FileMode.TYPE_FILE;
+		return (rawMode & FileMode.TypeMask) == FileMode.TypeFile;
 	}
 
 	private DiffEntry FindRename(RevCommit parent, RevCommit commit, PathFilter path) {
 		if (renameDetector == null) {
 			return null;
 		}
-		treeWalk.Filter = TreeFilter.ANY_DIFF;
+		treeWalk.Filter = TreeFilter.AnyDiff;
 		treeWalk.Reset(parent.Tree, commit.Tree);
 		stats.treesParsed += 2;
 		List<DiffEntry> diffs = DiffEntry.Scan(treeWalk);
@@ -1217,7 +1217,7 @@ public class BlameGenerator : AutoCloseable {
 	}
 
 	private static bool IsRename(DiffEntry ent) {
-		return ent.GetChangeType() == DiffEntry.ChangeType.RENAME || ent.GetChangeType() == DiffEntry.ChangeType.COPY;
+		return ent.GetChangeType() == DiffEntry.ChangeType.Rename || ent.GetChangeType() == DiffEntry.ChangeType.Copy;
 	}
 
 	/// <summary>Stats about the work done by the generator</summary>

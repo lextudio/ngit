@@ -59,7 +59,7 @@ public class ObjectIdOwnerMap<V> : Iterable<V>, ObjectIdSet where V : ObjectIdOw
 		bits = 0;
 		mask = 0;
 		grow = ObjectIdOwnerMap.ComputeGrowAt(bits);
-		directory = new V[ObjectIdOwnerMap.INITIAL_DIRECTORY][];
+		directory = new V[ObjectIdOwnerMap.InitialDirectory][];
 		directory[0] = NewSegment();
 	}
 
@@ -82,7 +82,7 @@ public class ObjectIdOwnerMap<V> : Iterable<V>, ObjectIdSet where V : ObjectIdOw
 			return default;
 		}
 		int h = toFind.w1;
-		V obj = directory[h & mask][h >>> ObjectIdOwnerMap.SEGMENT_SHIFT];
+		V obj = directory[h & mask][h >>> ObjectIdOwnerMap.SegmentShift];
 		for (; obj != null; obj = (V)(object)obj.next) {
 			if (ObjectIdOwnerMap.Equals(obj, toFind)) {
 				return obj;
@@ -111,7 +111,7 @@ public class ObjectIdOwnerMap<V> : Iterable<V>, ObjectIdSet where V : ObjectIdOw
 		}
 		int h = newValue.w1;
 		V[] table = directory[h & mask];
-		h >>>= ObjectIdOwnerMap.SEGMENT_SHIFT;
+		h >>>= ObjectIdOwnerMap.SegmentShift;
 		newValue.next = table[h];
 		table[h] = newValue;
 	}
@@ -137,7 +137,7 @@ public class ObjectIdOwnerMap<V> : Iterable<V>, ObjectIdSet where V : ObjectIdOw
 	public virtual V AddIfAbsent<Q>(Q newValue) where Q : V {
 		int h = newValue.w1;
 		V[] table = directory[h & mask];
-		h >>>= ObjectIdOwnerMap.SEGMENT_SHIFT;
+		h >>>= ObjectIdOwnerMap.SegmentShift;
 		for (V obj = table[h]; obj != null; obj = (V)(object)obj.next) {
 			if (ObjectIdOwnerMap.Equals(obj, newValue)) {
 				return obj;
@@ -264,21 +264,21 @@ public class ObjectIdOwnerMap<V> : Iterable<V>, ObjectIdSet where V : ObjectIdOw
 	}
 
 	internal V[] NewSegment() {
-		return new V[1 << ObjectIdOwnerMap.SEGMENT_BITS];
+		return new V[1 << ObjectIdOwnerMap.SegmentBits];
 	}
 }
 
 public static class ObjectIdOwnerMap {
 	/// <summary>Size of the initial directory, will grow as necessary.</summary>
-	internal const int INITIAL_DIRECTORY = 1024;
+	[Sharpen.JavaName("INITIAL_DIRECTORY")] internal const int InitialDirectory = 1024;
 
 	/// <summary>Number of bits in a segment's index. Segments are 2^11 in size.</summary>
-	internal const int SEGMENT_BITS = 11;
+	[Sharpen.JavaName("SEGMENT_BITS")] internal const int SegmentBits = 11;
 
-	internal const int SEGMENT_SHIFT = 32 - ObjectIdOwnerMap.SEGMENT_BITS;
+	[Sharpen.JavaName("SEGMENT_SHIFT")] internal const int SegmentShift = 32 - ObjectIdOwnerMap.SegmentBits;
 
 	internal static int ComputeGrowAt(int bits) {
-		return 1 << (bits + ObjectIdOwnerMap.SEGMENT_BITS);
+		return 1 << (bits + ObjectIdOwnerMap.SegmentBits);
 	}
 
 	internal static bool Equals(AnyObjectId firstObjectId, AnyObjectId secondObjectId) {

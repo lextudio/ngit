@@ -21,7 +21,7 @@ using SystemReader = NGit.Util.SystemReader;
 
 /// <summary>The loader returns the representation of the commit-graph file content.</summary>
 public class CommitGraphLoader {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(CommitGraphLoader));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(CommitGraphLoader));
 
 	/// <summary>Open an existing commit-graph file for reading.</summary>
 	/// <param name="graphFile">existing commit-graph to read.</param>
@@ -70,12 +70,12 @@ public class CommitGraphLoader {
 		int changedPathsVersion;
 		try {
 			Config config = SystemReader.GetInstance().JGitConfig;
-			int? version = config.GetInt(ConfigConstants.CONFIG_COMMIT_GRAPH_SECTION, ConfigConstants.CONFIG_KEY_CHANGED_PATHS_VERSION);
+			int? version = config.GetInt(ConfigConstants.ConfigCommitGraphSection, ConfigConstants.ConfigKeyChangedPathsVersion);
 			if (version != null) {
 				changedPathsVersion = version.IntValue();
 			}
 			else {
-				changedPathsVersion = config.GetBoolean(ConfigConstants.CONFIG_COMMIT_GRAPH_SECTION, ConfigConstants.CONFIG_KEY_READ_CHANGED_PATHS, false) ? -1 : 0;
+				changedPathsVersion = config.GetBoolean(ConfigConstants.ConfigCommitGraphSection, ConfigConstants.ConfigKeyReadChangedPaths, false) ? -1 : 0;
 			}
 		}
 		catch (ConfigInvalidException e) {
@@ -113,7 +113,7 @@ public class CommitGraphLoader {
 		byte[] hdr = new byte[8];
 		IO.ReadFully(fd, hdr, 0, hdr.Length);
 		int magic = NB.DecodeInt32(hdr, 0);
-		if (magic != CommitGraphConstants.COMMIT_GRAPH_MAGIC) {
+		if (magic != CommitGraphConstants.CommitGraphMagic) {
 			throw new CommitGraphFormatException(JGitText.Get().notACommitGraph);
 		}
 		// Read the hash version (1 byte)
@@ -132,7 +132,7 @@ public class CommitGraphLoader {
 		int numberOfChunks = (sbyte)hdr[6];
 		// hdr[7] is the number of base commit-graphs, which is not supported in
 		// current version
-		byte[] lookupBuffer = new byte[CommitGraphConstants.CHUNK_LOOKUP_WIDTH * (numberOfChunks + 1)];
+		byte[] lookupBuffer = new byte[CommitGraphConstants.ChunkLookupWidth * (numberOfChunks + 1)];
 		IO.ReadFully(fd, lookupBuffer, 0, lookupBuffer.Length);
 		List<CommitGraphLoader.ChunkSegment> chunks = new ArrayList<CommitGraphLoader.ChunkSegment>(numberOfChunks + 1);
 		for (int i = 0; i <= numberOfChunks; i++) {
@@ -156,32 +156,32 @@ public class CommitGraphLoader {
 			byte[] buffer = new byte[(int)len];
 			IO.ReadFully(fd, buffer, 0, buffer.Length);
 			switch (chunkId) {
-			case CommitGraphConstants.CHUNK_ID_OID_FANOUT:
+			case CommitGraphConstants.ChunkIdOidFanout:
 				builder.AddOidFanout(buffer);
 				break;
-			case CommitGraphConstants.CHUNK_ID_OID_LOOKUP:
+			case CommitGraphConstants.ChunkIdOidLookup:
 				builder.AddOidLookUp(buffer);
 				break;
-			case CommitGraphConstants.CHUNK_ID_COMMIT_DATA:
+			case CommitGraphConstants.ChunkIdCommitData:
 				builder.AddCommitData(buffer);
 				break;
-			case CommitGraphConstants.CHUNK_ID_EXTRA_EDGE_LIST:
+			case CommitGraphConstants.ChunkIdExtraEdgeList:
 				builder.AddExtraList(buffer);
 				break;
-			case CommitGraphConstants.CHUNK_ID_BLOOM_FILTER_INDEX:
+			case CommitGraphConstants.ChunkIdBloomFilterIndex:
 				if (bloomFilterIndex != null) {
 					throw new CommitGraphFormatException(MessageFormat.Format(JGitText.Get().commitGraphChunkRepeated, Integer.ToHexString(chunkId)));
 				}
 				bloomFilterIndex = buffer;
 				break;
-			case CommitGraphConstants.CHUNK_ID_BLOOM_FILTER_DATA:
+			case CommitGraphConstants.ChunkIdBloomFilterData:
 				if (bloomFilterData != null) {
 					throw new CommitGraphFormatException(MessageFormat.Format(JGitText.Get().commitGraphChunkRepeated, Integer.ToHexString(chunkId)));
 				}
 				bloomFilterData = buffer;
 				break;
 			default:
-				LOG.Warn(MessageFormat.Format(JGitText.Get().commitGraphChunkUnknown, Integer.ToHexString(chunkId)));
+				Log.Warn(MessageFormat.Format(JGitText.Get().commitGraphChunkUnknown, Integer.ToHexString(chunkId)));
 				break;
 			}
 		}

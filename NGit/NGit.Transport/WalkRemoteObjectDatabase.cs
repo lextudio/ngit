@@ -31,13 +31,13 @@ using TransportException = NGit.Errors.TransportException;
 /// independent <see cref="WalkFetchConnection"/>.
 /// </remarks>
 internal abstract class WalkRemoteObjectDatabase {
-	internal const string ROOT_DIR = "../";
+	[Sharpen.JavaName("ROOT_DIR")] internal const string RootDir = "../";
 
 	//$NON-NLS-1$
-	internal const string INFO_PACKS = "info/packs";
+	[Sharpen.JavaName("INFO_PACKS")] internal const string InfoPacks = "info/packs";
 
 	//$NON-NLS-1$
-	internal const string INFO_REFS = "../info/refs";
+	[Sharpen.JavaName("INFO_REFS")] internal const string InfoRefs = "../info/refs";
 
 	internal abstract URIish URI { get; }
 
@@ -66,8 +66,8 @@ internal abstract class WalkRemoteObjectDatabase {
 	/// <remarks>
 	/// <para>
 	/// Alternates are typically read from the file
-	/// <see cref="Constants.INFO_ALTERNATES"/> or
-	/// <see cref="Constants.INFO_HTTP_ALTERNATES"/>.
+	/// <see cref="Constants.InfoAlternates"/> or
+	/// <see cref="Constants.InfoHttpAlternates"/>.
 	/// The content of each line must be resolved
 	/// by the implementation and a new database reference should be returned to
 	/// represent the additional location.
@@ -232,7 +232,7 @@ internal abstract class WalkRemoteObjectDatabase {
 	/// </param>
 	/// <exception cref="System.IO.IOException">deletion is not supported, or deletion failed.</exception>
 	internal virtual void DeleteRef(string name) {
-		DeleteFile(ROOT_DIR + name);
+		DeleteFile(RootDir + name);
 	}
 
 	/// <summary>Delete a reflog from the remote repository.</summary>
@@ -242,7 +242,7 @@ internal abstract class WalkRemoteObjectDatabase {
 	/// </param>
 	/// <exception cref="System.IO.IOException">deletion is not supported, or deletion failed.</exception>
 	internal virtual void DeleteRefLog(string name) {
-		DeleteFile(ROOT_DIR + Constants.LOGS + "/" + name);
+		DeleteFile(RootDir + Constants.Logs + "/" + name);
 		//$NON-NLS-1$
 	}
 
@@ -259,10 +259,10 @@ internal abstract class WalkRemoteObjectDatabase {
 	/// <remarks>This method creates any missing parent directories, if necessary.</remarks>
 	internal virtual void WriteRef(string name, ObjectId value) {
 		ByteArrayOutputStream b;
-		b = new ByteArrayOutputStream(Constants.OBJECT_ID_STRING_LENGTH + 1);
+		b = new ByteArrayOutputStream(Constants.ObjectIdStringLength + 1);
 		value.CopyTo(b);
 		b.Write('\n');
-		WriteFile(ROOT_DIR + name, b.ToByteArray());
+		WriteFile(RootDir + name, b.ToByteArray());
 	}
 
 	/// <summary>Rebuild the <c>INFO_PACKS</c> for dumb transport clients.</summary>
@@ -287,7 +287,7 @@ internal abstract class WalkRemoteObjectDatabase {
 			w.Append(n);
 			w.Append('\n');
 		}
-		WriteFile(INFO_PACKS, Constants.EncodeASCII(w.ToString()));
+		WriteFile(InfoPacks, Constants.EncodeASCII(w.ToString()));
 	}
 
 	/// <summary>Open a buffered reader around a file.</summary>
@@ -364,7 +364,7 @@ internal abstract class WalkRemoteObjectDatabase {
 	/// <exception cref="TransportException">an error occurred reading from the packed refs file.</exception>
 	protected internal virtual void ReadPackedRefs(Map<string, Ref> avail) {
 		try {
-			using (BufferedReader br = OpenReader(ROOT_DIR + Constants.PACKED_REFS))
+			using (BufferedReader br = OpenReader(RootDir + Constants.PackedRefs))
 			{
 				ReadPackedRefsImpl(avail, br);
 			}
@@ -386,9 +386,9 @@ internal abstract class WalkRemoteObjectDatabase {
 				break;
 			}
 			if (line[0] == '#') {
-				if (line.StartsWithOrdinal(RefDirectory.PACKED_REFS_HEADER)) {
-					line = line.Substring(RefDirectory.PACKED_REFS_HEADER.Length);
-					peeled = line.Contains(PackedRefsTrait.PEELED.Value());
+				if (line.StartsWithOrdinal(RefDirectory.PackedRefsHeader)) {
+					line = line.Substring(RefDirectory.PackedRefsHeader.Length);
+					peeled = line.Contains(PackedRefsTrait.Peeled.Value());
 				}
 				continue;
 			}
@@ -397,7 +397,7 @@ internal abstract class WalkRemoteObjectDatabase {
 					throw new TransportException(JGitText.Get().peeledLineBeforeRef);
 				}
 				ObjectId id = ObjectId.FromString(line.Substring(1));
-				last = new ObjectIdRef.PeeledTag(Ref.Storage.PACKED, last.Name, last.ObjectId, id);
+				last = new ObjectIdRef.PeeledTag(Ref.Storage.Packed, last.Name, last.ObjectId, id);
 				avail.Put(last.Name, last);
 				continue;
 			}
@@ -408,10 +408,10 @@ internal abstract class WalkRemoteObjectDatabase {
 			ObjectId id_1 = ObjectId.FromString(line.SubstringTo(0, sp));
 			string name = line.Substring(sp + 1);
 			if (peeled) {
-				last = new ObjectIdRef.PeeledNonTag(Ref.Storage.PACKED, name, id_1);
+				last = new ObjectIdRef.PeeledNonTag(Ref.Storage.Packed, name, id_1);
 			}
 			else {
-				last = new ObjectIdRef.Unpeeled(Ref.Storage.PACKED, name, id_1);
+				last = new ObjectIdRef.Unpeeled(Ref.Storage.Packed, name, id_1);
 			}
 			avail.Put(last.Name, last);
 		}

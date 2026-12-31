@@ -24,19 +24,19 @@ using MissingObjectException = NGit.Errors.MissingObjectException;
 /// </remarks>
 public abstract class Generator {
 	/// <summary>Commits are sorted by commit date and time, descending.</summary>
-	internal const int SORT_COMMIT_TIME_DESC = 1 << 0;
+	[Sharpen.JavaName("SORT_COMMIT_TIME_DESC")] internal const int SortCommitTimeDesc = 1 << 0;
 
 	/// <summary>Output may have <c>RevWalk.REWRITE</c> marked on it.</summary>
-	internal const int HAS_REWRITE = 1 << 1;
+	[Sharpen.JavaName("HAS_REWRITE")] internal const int HasRewrite = 1 << 1;
 
 	/// <summary>Output needs <see cref="RewriteGenerator"/>.</summary>
-	internal const int NEEDS_REWRITE = 1 << 2;
+	[Sharpen.JavaName("NEEDS_REWRITE")] internal const int NeedsRewrite = 1 << 2;
 
 	/// <summary>Topological ordering is enforced (all children before parents).</summary>
-	internal const int SORT_TOPO = 1 << 3;
+	[Sharpen.JavaName("SORT_TOPO")] internal const int SortTopo = 1 << 3;
 
 	/// <summary>Output may have <c>RevWalk.UNINTERESTING</c> marked on it.</summary>
-	internal const int HAS_UNINTERESTING = 1 << 4;
+	[Sharpen.JavaName("HAS_UNINTERESTING")] internal const int HasUninteresting = 1 << 4;
 
 	protected internal readonly bool firstParent;
 

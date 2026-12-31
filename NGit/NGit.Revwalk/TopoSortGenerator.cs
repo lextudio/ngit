@@ -15,7 +15,7 @@ using MissingObjectException = NGit.Errors.MissingObjectException;
 
 /// <summary>Sorts commits in topological order.</summary>
 internal class TopoSortGenerator : Generator {
-	private const int TOPO_DELAY = RevWalk.TOPO_DELAY;
+	[Sharpen.JavaName("TOPO_DELAY")] private const int TopoDelay = RevWalk.TopoDelay;
 
 	private readonly FIFORevQueue pending;
 
@@ -33,7 +33,7 @@ internal class TopoSortGenerator : Generator {
 	/// </remarks>
 	internal TopoSortGenerator(Generator s) : base(s.firstParent) {
 		pending = new FIFORevQueue(firstParent);
-		outputType = s.OutputType() | Generator.SORT_TOPO;
+		outputType = s.OutputType() | Generator.SortTopo;
 		s.ShareFreeList(pending);
 		for (; ; ) {
 			RevCommit c = s.Next();
@@ -41,7 +41,7 @@ internal class TopoSortGenerator : Generator {
 				break;
 			}
 			foreach (RevCommit p in c.Parents) {
-				if (!p.Has(RevFlag.UNSHALLOW)) {
+				if (!p.Has(RevFlag.Unshallow)) {
 					p.inDegree++;
 				}
 				if (firstParent) {
@@ -70,19 +70,19 @@ internal class TopoSortGenerator : Generator {
 				// At least one of our children is missing. We delay
 				// production until all of our children are output.
 				//
-				c.flags |= TOPO_DELAY;
+				c.flags |= TopoDelay;
 				continue;
 			}
 			// All of our children have already produced,
 			// so it is OK for us to produce now as well.
 			//
 			foreach (RevCommit p in c.Parents) {
-				if (--p.inDegree == 0 && (p.flags & TOPO_DELAY) != 0) {
+				if (--p.inDegree == 0 && (p.flags & TopoDelay) != 0) {
 					// This parent tried to come before us, but we are
 					// his last child. unpop the parent so it goes right
 					// behind this child.
 					//
-					p.flags &= ~TOPO_DELAY;
+					p.flags &= ~TopoDelay;
 					pending.Unpop(p);
 				}
 				if (firstParent) {

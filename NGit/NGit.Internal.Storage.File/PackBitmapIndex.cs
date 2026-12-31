@@ -29,7 +29,7 @@ using SilentFileInputStream = NGit.Util.Io.SilentFileInputStream;
 /// </summary>
 public interface PackBitmapIndex {
 	/// <summary>Flag bit denoting the bitmap should be reused during index creation.</summary>
-	public const int FLAG_REUSE = 1;
+	[Sharpen.JavaName("FLAG_REUSE")] public const int FlagReuse = 1;
 
 	/// <summary>Read an existing pack bitmap index file from a buffered stream.</summary>
 	/// <param name="idxFile">existing pack .bitmap to read.</param>

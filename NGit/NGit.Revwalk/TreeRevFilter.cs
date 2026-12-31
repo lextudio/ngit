@@ -28,11 +28,11 @@ using TreeWalk = NGit.Treewalk.TreeWalk;
 /// <see cref="TreeFilter"/>.
 /// </remarks>
 public class TreeRevFilter : RevFilter {
-	private const int PARSED = RevWalk.PARSED;
+	[Sharpen.JavaName("PARSED")] private const int Parsed = RevWalk.Parsed;
 
-	private const int UNINTERESTING = RevWalk.UNINTERESTING;
+	[Sharpen.JavaName("UNINTERESTING")] private const int Uninteresting = RevWalk.Uninteresting;
 
-	private const int FILTER_APPLIED = RevWalk.TREE_REV_FILTER_APPLIED;
+	[Sharpen.JavaName("FILTER_APPLIED")] private const int FilterApplied = RevWalk.TreeRevFilterApplied;
 
 	private readonly int rewriteFlag;
 
@@ -89,7 +89,7 @@ public class TreeRevFilter : RevFilter {
 	}
 
 	public override bool Include(RevWalk walker, RevCommit c) {
-		c.flags |= FILTER_APPLIED;
+		c.flags |= FilterApplied;
 		stats.IncrementCommitsThroughTreeRevFilter();
 		bool shouldInclude = ShouldInclude(walker, c);
 		if (!shouldInclude) {
@@ -129,7 +129,7 @@ public class TreeRevFilter : RevFilter {
 		ObjectId[] trees = new ObjectId[nParents + 1];
 		for (int i = 0; i < nParents; i++) {
 			RevCommit p = c.GetParent(i);
-			if ((p.flags & PARSED) == 0) {
+			if ((p.flags & Parsed) == 0) {
 				p.ParseHeaders(walker);
 			}
 			trees[i] = p.Tree;
@@ -211,7 +211,7 @@ public class TreeRevFilter : RevFilter {
 					// parent commit.
 					//
 					RevCommit p = pList[i];
-					if ((p.flags & UNINTERESTING) != 0) {
+					if ((p.flags & Uninteresting) != 0) {
 						// This parent was marked as not interesting by the
 						// application. We should look for another parent
 						// that is interesting.
@@ -236,7 +236,7 @@ public class TreeRevFilter : RevFilter {
 					//
 					tw.Reset(pList[i].Tree);
 					if (!tw.Next()) {
-						pList[i].parents = RevCommit.NO_PARENTS;
+						pList[i].parents = RevCommit.NoParents;
 					}
 				}
 				// We have an interesting difference relative to this parent.
@@ -292,7 +292,7 @@ public class TreeRevFilter : RevFilter {
 	private void UpdateFollowFilter(ObjectId[] trees, DiffConfig cfg, RevCommit commit) {
 		TreeWalk tw = pathFilter;
 		FollowFilter oldFilter = (FollowFilter)tw.Filter;
-		tw.Filter = TreeFilter.ANY_DIFF;
+		tw.Filter = TreeFilter.AnyDiff;
 		tw.Reset(trees);
 		List<DiffEntry> files = DiffEntry.Scan(tw);
 		RenameDetector rd = new RenameDetector(tw.ObjectReader, cfg);
@@ -315,6 +315,6 @@ public class TreeRevFilter : RevFilter {
 	}
 
 	private static bool IsRename(DiffEntry ent) {
-		return ent.GetChangeType() == DiffEntry.ChangeType.RENAME || ent.GetChangeType() == DiffEntry.ChangeType.COPY;
+		return ent.GetChangeType() == DiffEntry.ChangeType.Rename || ent.GetChangeType() == DiffEntry.ChangeType.Copy;
 	}
 }

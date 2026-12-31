@@ -14,15 +14,15 @@ using Sharpen;
 /// <summary>A boolean value that can also have an unset state.</summary>
 public class BooleanTriState : Sharpen.Enum {
 	/// <summary>Value equivalent to <c>true</c>.</summary>
-	public static readonly BooleanTriState TRUE = (BooleanTriState)new BooleanTriState().Init("TRUE", 0);
+	[Sharpen.JavaName("TRUE")] public static readonly BooleanTriState True = (BooleanTriState)new BooleanTriState().Init("TRUE", 0);
 
 	/// <summary>Value equivalent to <c>false</c>.</summary>
-	public static readonly BooleanTriState FALSE = (BooleanTriState)new BooleanTriState().Init("FALSE", 1);
+	[Sharpen.JavaName("FALSE")] public static readonly BooleanTriState False = (BooleanTriState)new BooleanTriState().Init("FALSE", 1);
 
 	/// <summary>Value is not set.</summary>
-	public static readonly BooleanTriState UNSET = (BooleanTriState)new BooleanTriState().Init("UNSET", 2);
+	[Sharpen.JavaName("UNSET")] public static readonly BooleanTriState Unset = (BooleanTriState)new BooleanTriState().Init("UNSET", 2);
 
-	private static readonly BooleanTriState[] values_ = { TRUE, FALSE, UNSET };
+	private static readonly BooleanTriState[] values_ = { True, False, Unset };
 
 	public static BooleanTriState[] Values() {
 		return (BooleanTriState[])values_.Clone();

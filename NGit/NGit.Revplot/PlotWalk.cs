@@ -46,7 +46,7 @@ public class PlotWalk : RevWalk {
 	/// <summary>Create a new revision walker for a given repository.</summary>
 	/// <param name="repo">the repository the walker will obtain data from.</param>
 	public PlotWalk(Repository repo) : base(repo) {
-		base.Sort(global::NGit.Revwalk.RevSort.TOPO, true);
+		base.Sort(global::NGit.Revwalk.RevSort.Topo, true);
 		additionalRefMap = new HashMap<AnyObjectId, Set<Ref>>();
 		repository = repo;
 	}
@@ -69,7 +69,7 @@ public class PlotWalk : RevWalk {
 	}
 
 	public override void Sort(global::NGit.Revwalk.RevSort s, bool use) {
-		if (s == global::NGit.Revwalk.RevSort.TOPO && !use) {
+		if (s == global::NGit.Revwalk.RevSort.Topo && !use) {
 			throw new System.ArgumentException(JGitText.Get().topologicalSortRequired);
 		}
 		base.Sort(s, use);
@@ -107,7 +107,7 @@ public class PlotWalk : RevWalk {
 		}
 		Collection<Ref> list = reverseRefMap.Get(commitId);
 		if (list == null) {
-			return PlotCommit.NO_REFS;
+			return PlotCommit.NoRefs;
 		}
 		Ref[] tags = list.ToArray<Ref>(new Ref[0]);
 		Arrays.Sort<Ref>(tags, new PlotWalk.PlotRefComparator(this));
@@ -157,13 +157,13 @@ public class PlotWalk : RevWalk {
 		}
 
 		internal virtual int Kind(Ref r) {
-			if (r.Name.StartsWithOrdinal(Constants.R_TAGS)) {
+			if (r.Name.StartsWithOrdinal(Constants.RTags)) {
 				return 0;
 			}
-			if (r.Name.StartsWithOrdinal(Constants.R_HEADS)) {
+			if (r.Name.StartsWithOrdinal(Constants.RHeads)) {
 				return 1;
 			}
-			if (r.Name.StartsWithOrdinal(Constants.R_REMOTES)) {
+			if (r.Name.StartsWithOrdinal(Constants.RRemotes)) {
 				return 2;
 			}
 			return 3;

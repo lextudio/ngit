@@ -14,7 +14,7 @@ using PackExt = NGit.Internal.Storage.Pack.PackExt;
 
 /// <summary>Helper class to manipulate a list of packs with (maybe) midxs.</summary>
 public sealed class MidxPackList {
-	private static readonly Comparator<DfsPackFile> PACK_NAME_COMPARATOR = Comparator.Comparing<DfsPackFile, string>(new FunctionLambda<DfsPackFile, string>((pack) => pack.PackDescription.PackName));
+	[Sharpen.JavaName("PACK_NAME_COMPARATOR")] private static readonly Comparator<DfsPackFile> PackNameComparator = Comparator.Comparing<DfsPackFile, string>(new FunctionLambda<DfsPackFile, string>((pack) => pack.PackDescription.PackName));
 
 	/// <summary>Wrap the packs list into a MidxPackList</summary>
 	/// <param name="packs">list of packs (regular or tip midxs)</param>
@@ -71,7 +71,7 @@ public sealed class MidxPackList {
 	/// </value>
 	public List<DfsPackFileMidx> AllMidxPacks {
 		get {
-			List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.PackDescription.HasFileExt(PackExt.MULTI_PACK_INDEX))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
+			List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.PackDescription.HasFileExt(PackExt.MultiPackIndex))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
 			List<DfsPackFileMidx> midxPacks = new ArrayList<DfsPackFileMidx>();
 			Queue<DfsPackFileMidx> pending = new ArrayDeque<DfsPackFileMidx>(topLevelMidxs);
 			while (!pending.IsEmpty()) {
@@ -103,7 +103,7 @@ public sealed class MidxPackList {
 		if (queryPacks.IsEmpty()) {
 			return Collections.EmptySet<DfsPackFileMidx>();
 		}
-		List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.PackDescription.HasFileExt(PackExt.MULTI_PACK_INDEX))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
+		List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.PackDescription.HasFileExt(PackExt.MultiPackIndex))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
 		if (topLevelMidxs.IsEmpty()) {
 			return Collections.EmptySet<DfsPackFileMidx>();
 		}
@@ -134,7 +134,7 @@ public sealed class MidxPackList {
 	/// <remarks>In the unlikely case of multiple unconnected midxs, take the most recent.</remarks>
 	public DfsPackFileMidx TopMidxPack {
 		get {
-			List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.PackDescription.HasFileExt(PackExt.MULTI_PACK_INDEX))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
+			List<DfsPackFileMidx> topLevelMidxs = packs.Stream().Filter(new PredicateLambda<DfsPackFile>((p) => p.PackDescription.HasFileExt(PackExt.MultiPackIndex))).Map<DfsPackFileMidx>(new FunctionLambda<DfsPackFile, DfsPackFileMidx>((p) => (DfsPackFileMidx)p)).ToList();
 			if (topLevelMidxs.IsEmpty()) {
 				return null;
 			}
@@ -212,7 +212,7 @@ public sealed class MidxPackList {
 			// e.g. in the chain midx3(E, F) -> midx2 (C, D), -> midx(A, B),
 			// deleting C from midx3 produces: [F, E, D, midx(A, B)]
 			for (int i = packList.Size() - 1; i >= 0; i--) {
-				if (!packList.Get(i).PackDescription.HasFileExt(PackExt.MULTI_PACK_INDEX)) {
+				if (!packList.Get(i).PackDescription.HasFileExt(PackExt.MultiPackIndex)) {
 					continue;
 				}
 				DfsPackFileMidx midx = (DfsPackFileMidx)packList.Get(i);
@@ -282,7 +282,7 @@ public sealed class MidxPackList {
 	}
 
 	private static TreeSet<T> AsSet<T>(List<T> initialValues) where T : DfsPackFile {
-		TreeSet<T> theSet = new TreeSet<T>(PACK_NAME_COMPARATOR);
+		TreeSet<T> theSet = new TreeSet<T>(PackNameComparator);
 		theSet.AddAll(initialValues);
 		return theSet;
 	}

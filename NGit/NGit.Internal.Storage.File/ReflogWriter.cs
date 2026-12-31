@@ -37,7 +37,7 @@ public class ReflogWriter {
 	/// </param>
 	/// <returns>the name of the ref's lock ref.</returns>
 	public static string RefLockFor(string name) {
-		return name + Constants.LOCK_SUFFIX;
+		return name + Constants.LockSuffix;
 	}
 
 	private readonly RefDirectory refdb;
@@ -72,7 +72,7 @@ public class ReflogWriter {
 	public virtual ReflogWriter Create() {
 		FileUtils.Mkdir(refdb.logsDir);
 		FileUtils.Mkdir(refdb.logsRefsDir);
-		FileUtils.Mkdir(new File(refdb.logsRefsDir, Constants.R_HEADS.Substring(Constants.R_REFS.Length)));
+		FileUtils.Mkdir(new File(refdb.logsRefsDir, Constants.RHeads.Substring(Constants.RRefs.Length)));
 		return this;
 	}
 
@@ -190,7 +190,7 @@ public class ReflogWriter {
 		if (!write) {
 			return this;
 		}
-		WriteConfig wc = refdb.Repository.GetConfig().Get<WriteConfig>(WriteConfig.KEY);
+		WriteConfig wc = refdb.Repository.GetConfig().Get<WriteConfig>(WriteConfig.Key);
 		using (FileOutputStream @out = GetFileOutputStream(log))
 		{
 			if (wc.FSyncRefFiles) {
@@ -210,16 +210,16 @@ public class ReflogWriter {
 
 	private bool ShouldAutoCreateLog(string refName) {
 		Repository repo = refdb.Repository;
-		CoreConfig.LogRefUpdates value = repo.IsBare ? CoreConfig.LogRefUpdates.FALSE : CoreConfig.LogRefUpdates.TRUE;
-		value = repo.GetConfig().GetEnum<CoreConfig.LogRefUpdates>(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_LOGALLREFUPDATES, value);
+		CoreConfig.LogRefUpdates value = repo.IsBare ? CoreConfig.LogRefUpdates.False : CoreConfig.LogRefUpdates.True;
+		value = repo.GetConfig().GetEnum<CoreConfig.LogRefUpdates>(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeyLogallrefupdates, value);
 		if (value != null) {
 			switch (value.Ordinal()) {
 			case 0 /* FALSE */:
 				break;
 			case 1 /* TRUE */:
-				return refName.Equals(Constants.HEAD) || refName.StartsWithOrdinal(Constants.R_HEADS) || refName.StartsWithOrdinal(Constants.R_REMOTES) || refName.StartsWithOrdinal(Constants.R_NOTES);
+				return refName.Equals(Constants.Head) || refName.StartsWithOrdinal(Constants.RHeads) || refName.StartsWithOrdinal(Constants.RRemotes) || refName.StartsWithOrdinal(Constants.RNotes);
 			case 2 /* ALWAYS */:
-				return refName.Equals(Constants.HEAD) || refName.StartsWithOrdinal(Constants.R_REFS);
+				return refName.Equals(Constants.Head) || refName.StartsWithOrdinal(Constants.RRefs);
 			default:
 				break;
 			}

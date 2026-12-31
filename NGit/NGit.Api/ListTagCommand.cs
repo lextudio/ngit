@@ -48,7 +48,7 @@ public class ListTagCommand : GitCommand<List<Ref>> {
 		CheckCallable();
 		List<Ref> tags;
 		try {
-			List<Ref> refList = repo.RefDatabase.GetRefsByPrefix(Constants.R_TAGS);
+			List<Ref> refList = repo.RefDatabase.GetRefsByPrefix(Constants.RTags);
 			if (commit != null) {
 				// if body is retained #getMergedInto needs to access data not
 				// available in commit graph which is slower

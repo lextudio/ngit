@@ -19,7 +19,7 @@ using WorkQueue = NGit.Internal.WorkQueue;
 
 /// <summary>Cache of active <see cref="Repository"/> instances.</summary>
 public class RepositoryCache {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(RepositoryCache));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(RepositoryCache));
 
 	private static readonly RepositoryCache cache = new RepositoryCache();
 
@@ -184,7 +184,7 @@ public class RepositoryCache {
 				cleanupTask.Cancel(false);
 			}
 			long delay = repositoryCacheConfig.CleanupDelay;
-			if (delay == RepositoryCacheConfig.NO_CLEANUP) {
+			if (delay == RepositoryCacheConfig.NoCleanup) {
 				return;
 			}
 			cleanupTask = scheduler.ScheduleWithFixedDelay(new RunnableLambda(() => {
@@ -192,7 +192,7 @@ public class RepositoryCache {
 					cache.ClearAllExpired();
 				}
 				catch (System.Exception e) {
-					LOG.Error(e.Message, e);
+					Log.Error(e.Message, e);
 				}
 			}), delay, delay, TimeUnit.MILLISECONDS);
 		}
@@ -415,7 +415,7 @@ public class RepositoryCache {
 			if (commonDir == null) {
 				commonDir = dir;
 			}
-			return fs.Resolve(commonDir, Constants.OBJECTS).Exists() && fs.Resolve(commonDir, "refs").Exists() && (fs.Resolve(commonDir, Constants.REFTABLE).Exists() || IsValidHead(new global::Sharpen.File(commonDir, Constants.HEAD)));
+			return fs.Resolve(commonDir, Constants.Objects).Exists() && fs.Resolve(commonDir, "refs").Exists() && (fs.Resolve(commonDir, Constants.Reftable).Exists() || IsValidHead(new global::Sharpen.File(commonDir, Constants.Head)));
 		}
 
 		internal static bool IsValidHead(global::Sharpen.File head) {
@@ -467,7 +467,7 @@ public class RepositoryCache {
 				return directory;
 			}
 			// the .git subfolder or file (reference)
-			global::Sharpen.File dotDir = new global::Sharpen.File(directory, Constants.DOT_GIT);
+			global::Sharpen.File dotDir = new global::Sharpen.File(directory, Constants.DotGit);
 			if (dotDir.IsFile()) {
 				try {
 					global::Sharpen.File refDir = BaseRepositoryBuilder.GetSymRef(directory, dotDir, fs);
@@ -483,7 +483,7 @@ public class RepositoryCache {
 				return dotDir;
 			}
 			// the folder extended with .git (bare)
-			global::Sharpen.File bareDir = new global::Sharpen.File(directory.GetParentFile(), directory.GetName() + Constants.DOT_GIT_EXT);
+			global::Sharpen.File bareDir = new global::Sharpen.File(directory.GetParentFile(), directory.GetName() + Constants.DotGitExt);
 			if (IsGitRepository(bareDir, fs)) {
 				return bareDir;
 			}

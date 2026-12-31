@@ -18,26 +18,26 @@ using JGitText = NGit.Internal.JGitText;
 /// </remarks>
 public class Base64 {
 	/// <summary>The equals sign (=) as a byte.</summary>
-	private const byte EQUALS_SIGN = unchecked((byte)('='));
+	[Sharpen.JavaName("EQUALS_SIGN")] private const byte EqualsSign = unchecked((byte)('='));
 
 	/// <summary>Indicates equals sign in encoding.</summary>
-	private const byte EQUALS_SIGN_DEC = unchecked((byte)(-1));
+	[Sharpen.JavaName("EQUALS_SIGN_DEC")] private const byte EqualsSignDec = unchecked((byte)(-1));
 
 	/// <summary>Indicates white space in encoding.</summary>
-	private const byte WHITE_SPACE_DEC = unchecked((byte)(-2));
+	[Sharpen.JavaName("WHITE_SPACE_DEC")] private const byte WhiteSpaceDec = unchecked((byte)(-2));
 
 	/// <summary>Indicates an invalid byte during decoding.</summary>
-	private const byte INVALID_DEC = unchecked((byte)(-3));
+	[Sharpen.JavaName("INVALID_DEC")] private const byte InvalidDec = unchecked((byte)(-3));
 
 	/// <summary>The 64 valid Base64 values.</summary>
-	private static readonly byte[] ENC;
+	[Sharpen.JavaName("ENC")] private static readonly byte[] Enc;
 
 	/// <summary>
 	/// Translates a Base64 value to either its 6-bit reconstruction value or a
 	/// negative number indicating some other meaning. The table is only 7 bits
 	/// wide, as the 8th bit is discarded during decoding.
 	/// </summary>
-	private static readonly byte[] DEC;
+	[Sharpen.JavaName("DEC")] private static readonly byte[] Dec;
 
 	/// <summary>Defeats instantiation.</summary>
 	private Base64() {
@@ -79,22 +79,22 @@ public class Base64 {
 		}
 		switch (numSigBytes) {
 		case 3:
-			destination[destOffset] = ENC[(inBuff >>> 18)];
-			destination[destOffset + 1] = ENC[(inBuff >>> 12) & 0x3f];
-			destination[destOffset + 2] = ENC[(inBuff >>> 6) & 0x3f];
-			destination[destOffset + 3] = ENC[(inBuff) & 0x3f];
+			destination[destOffset] = Enc[(inBuff >>> 18)];
+			destination[destOffset + 1] = Enc[(inBuff >>> 12) & 0x3f];
+			destination[destOffset + 2] = Enc[(inBuff >>> 6) & 0x3f];
+			destination[destOffset + 3] = Enc[(inBuff) & 0x3f];
 			break;
 		case 2:
-			destination[destOffset] = ENC[(inBuff >>> 18)];
-			destination[destOffset + 1] = ENC[(inBuff >>> 12) & 0x3f];
-			destination[destOffset + 2] = ENC[(inBuff >>> 6) & 0x3f];
-			destination[destOffset + 3] = EQUALS_SIGN;
+			destination[destOffset] = Enc[(inBuff >>> 18)];
+			destination[destOffset + 1] = Enc[(inBuff >>> 12) & 0x3f];
+			destination[destOffset + 2] = Enc[(inBuff >>> 6) & 0x3f];
+			destination[destOffset + 3] = EqualsSign;
 			break;
 		case 1:
-			destination[destOffset] = ENC[(inBuff >>> 18)];
-			destination[destOffset + 1] = ENC[(inBuff >>> 12) & 0x3f];
-			destination[destOffset + 2] = EQUALS_SIGN;
-			destination[destOffset + 3] = EQUALS_SIGN;
+			destination[destOffset] = Enc[(inBuff >>> 18)];
+			destination[destOffset + 1] = Enc[(inBuff >>> 12) & 0x3f];
+			destination[destOffset + 2] = EqualsSign;
+			destination[destOffset + 3] = EqualsSign;
 			break;
 		}
 	}
@@ -145,19 +145,19 @@ public class Base64 {
 	/// <returns>the number of decoded bytes converted</returns>
 	private static int Decode4to3(byte[] source, int srcOffset, byte[] destination, int destOffset) {
 		// Example: Dk==
-		if (source[srcOffset + 2] == EQUALS_SIGN) {
-			int outBuff = ((DEC[(sbyte)source[srcOffset]] & 0xFF) << 18) | ((DEC[(sbyte)source[srcOffset + 1]] & 0xFF) << 12);
+		if (source[srcOffset + 2] == EqualsSign) {
+			int outBuff = ((Dec[(sbyte)source[srcOffset]] & 0xFF) << 18) | ((Dec[(sbyte)source[srcOffset + 1]] & 0xFF) << 12);
 			destination[destOffset] = (byte)(outBuff >>> 16);
 			return 1;
 		}
-		else if (source[srcOffset + 3] == EQUALS_SIGN) {
-			int outBuff = ((DEC[(sbyte)source[srcOffset]] & 0xFF) << 18) | ((DEC[(sbyte)source[srcOffset + 1]] & 0xFF) << 12) | ((DEC[(sbyte)source[srcOffset + 2]] & 0xFF) << 6);
+		else if (source[srcOffset + 3] == EqualsSign) {
+			int outBuff = ((Dec[(sbyte)source[srcOffset]] & 0xFF) << 18) | ((Dec[(sbyte)source[srcOffset + 1]] & 0xFF) << 12) | ((Dec[(sbyte)source[srcOffset + 2]] & 0xFF) << 6);
 			destination[destOffset] = (byte)(outBuff >>> 16);
 			destination[destOffset + 1] = (byte)(outBuff >>> 8);
 			return 2;
 		}
 		else {
-			int outBuff = ((DEC[(sbyte)source[srcOffset]] & 0xFF) << 18) | ((DEC[(sbyte)source[srcOffset + 1]] & 0xFF) << 12) | ((DEC[(sbyte)source[srcOffset + 2]] & 0xFF) << 6) | ((DEC[(sbyte)source[srcOffset + 3]] & 0xFF));
+			int outBuff = ((Dec[(sbyte)source[srcOffset]] & 0xFF) << 18) | ((Dec[(sbyte)source[srcOffset + 1]] & 0xFF) << 12) | ((Dec[(sbyte)source[srcOffset + 2]] & 0xFF) << 6) | ((Dec[(sbyte)source[srcOffset + 3]] & 0xFF));
 			destination[destOffset] = (byte)(outBuff >> 16);
 			destination[destOffset + 1] = (byte)(outBuff >> 8);
 			destination[destOffset + 2] = (byte)outBuff;
@@ -179,19 +179,19 @@ public class Base64 {
 		int b4Posn = 0;
 		for (int i = off; i < off + len; i++) {
 			byte sbiCrop = (byte)(source[i] & 0x7f);
-			byte sbiDecode = DEC[(sbyte)sbiCrop];
-			if (unchecked((sbyte)EQUALS_SIGN_DEC) <= (sbyte)sbiDecode) {
+			byte sbiDecode = Dec[(sbyte)sbiCrop];
+			if (unchecked((sbyte)EqualsSignDec) <= (sbyte)sbiDecode) {
 				b4[b4Posn++] = sbiCrop;
 				if (b4Posn > 3) {
 					outBuffPosn += Decode4to3(b4, 0, outBuff, outBuffPosn);
 					b4Posn = 0;
 					// If that was the equals sign, break out of 'for' loop
-					if (sbiCrop == EQUALS_SIGN) {
+					if (sbiCrop == EqualsSign) {
 						break;
 					}
 				}
 			}
-			else if (sbiDecode != WHITE_SPACE_DEC) {
+			else if (sbiDecode != WhiteSpaceDec) {
 				throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().badBase64InputCharacterAt, Integer.ValueOf(i), Integer.ValueOf(source[i] & 0xff)));
 			}
 		}
@@ -213,17 +213,17 @@ public class Base64 {
 
 	static Base64() {
 		{
-			ENC = ("ABCDEFGHIJKLMNOPQRSTUVWXYZ" + "abcdefghijklmnopqrstuvwxyz" + "0123456789" + "+/").GetBytes(StandardCharsets.UTF_8);
-			DEC = new byte[128];
-			Arrays.Fill(DEC, INVALID_DEC);
+			Enc = ("ABCDEFGHIJKLMNOPQRSTUVWXYZ" + "abcdefghijklmnopqrstuvwxyz" + "0123456789" + "+/").GetBytes(StandardCharsets.UTF_8);
+			Dec = new byte[128];
+			Arrays.Fill(Dec, InvalidDec);
 			for (int i = 0; i < 64; i++) {
-				DEC[(sbyte)ENC[i]] = (byte)i;
+				Dec[(sbyte)Enc[i]] = (byte)i;
 			}
-			DEC[(sbyte)EQUALS_SIGN] = EQUALS_SIGN_DEC;
-			DEC['\t'] = WHITE_SPACE_DEC;
-			DEC['\n'] = WHITE_SPACE_DEC;
-			DEC['\r'] = WHITE_SPACE_DEC;
-			DEC[' '] = WHITE_SPACE_DEC;
+			Dec[(sbyte)EqualsSign] = EqualsSignDec;
+			Dec['\t'] = WhiteSpaceDec;
+			Dec['\n'] = WhiteSpaceDec;
+			Dec['\r'] = WhiteSpaceDec;
+			Dec[' '] = WhiteSpaceDec;
 		}
 	}
 }

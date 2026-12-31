@@ -31,14 +31,14 @@ public class ReceiveCommand {
 	/// <summary>Type of operation requested.</summary>
 	public class Type : Sharpen.Enum {
 		/// <summary>Create a new ref; the ref must not already exist.</summary>
-		public static readonly Type CREATE = (Type)new Type().Init("CREATE", 0);
+		[Sharpen.JavaName("CREATE")] public static readonly Type Create = (Type)new Type().Init("CREATE", 0);
 
 		/// <summary>Update an existing ref with a fast-forward update.</summary>
 		/// <remarks>
 		/// During a fast-forward update no changes will be lost; only new
 		/// commits are inserted into the ref.
 		/// </remarks>
-		public static readonly Type UPDATE = (Type)new Type().Init("UPDATE", 1);
+		[Sharpen.JavaName("UPDATE")] public static readonly Type Update = (Type)new Type().Init("UPDATE", 1);
 
 		/// <summary>Update an existing ref by potentially discarding objects.</summary>
 		/// <remarks>
@@ -46,12 +46,12 @@ public class ReceiveCommand {
 		/// value of the ref, so a successful command may result in one or more
 		/// objects becoming unreachable.
 		/// </remarks>
-		public static readonly Type UPDATE_NONFASTFORWARD = (Type)new Type().Init("UPDATE_NONFASTFORWARD", 2);
+		[Sharpen.JavaName("UPDATE_NONFASTFORWARD")] public static readonly Type UpdateNonfastforward = (Type)new Type().Init("UPDATE_NONFASTFORWARD", 2);
 
 		/// <summary>Delete an existing ref; the ref should already exist.</summary>
-		public static readonly Type DELETE = (Type)new Type().Init("DELETE", 3);
+		[Sharpen.JavaName("DELETE")] public static readonly Type Delete = (Type)new Type().Init("DELETE", 3);
 
-		private static readonly Type[] values_ = { CREATE, UPDATE, UPDATE_NONFASTFORWARD, DELETE };
+		private static readonly Type[] values_ = { Create, Update, UpdateNonfastforward, Delete };
 
 		public static Type[] Values() {
 			return (Type[])values_.Clone();
@@ -65,19 +65,19 @@ public class ReceiveCommand {
 	/// <summary>Result of the update command.</summary>
 	public class Result : Sharpen.Enum {
 		/// <summary>The command has not yet been attempted by the server.</summary>
-		public static readonly Result NOT_ATTEMPTED = (Result)new Result().Init("NOT_ATTEMPTED", 0);
+		[Sharpen.JavaName("NOT_ATTEMPTED")] public static readonly Result NotAttempted = (Result)new Result().Init("NOT_ATTEMPTED", 0);
 
 		/// <summary>The server is configured to deny creation of this ref.</summary>
-		public static readonly Result REJECTED_NOCREATE = (Result)new Result().Init("REJECTED_NOCREATE", 1);
+		[Sharpen.JavaName("REJECTED_NOCREATE")] public static readonly Result RejectedNocreate = (Result)new Result().Init("REJECTED_NOCREATE", 1);
 
 		/// <summary>The server is configured to deny deletion of this ref.</summary>
-		public static readonly Result REJECTED_NODELETE = (Result)new Result().Init("REJECTED_NODELETE", 2);
+		[Sharpen.JavaName("REJECTED_NODELETE")] public static readonly Result RejectedNodelete = (Result)new Result().Init("REJECTED_NODELETE", 2);
 
 		/// <summary>The update is a non-fast-forward update and isn't permitted.</summary>
-		public static readonly Result REJECTED_NONFASTFORWARD = (Result)new Result().Init("REJECTED_NONFASTFORWARD", 3);
+		[Sharpen.JavaName("REJECTED_NONFASTFORWARD")] public static readonly Result RejectedNonfastforward = (Result)new Result().Init("REJECTED_NONFASTFORWARD", 3);
 
 		/// <summary>The update affects <c>HEAD</c> and cannot be permitted.</summary>
-		public static readonly Result REJECTED_CURRENT_BRANCH = (Result)new Result().Init("REJECTED_CURRENT_BRANCH", 4);
+		[Sharpen.JavaName("REJECTED_CURRENT_BRANCH")] public static readonly Result RejectedCurrentBranch = (Result)new Result().Init("REJECTED_CURRENT_BRANCH", 4);
 
 		/// <summary>One or more objects aren't in the repository.</summary>
 		/// <remarks>
@@ -85,18 +85,18 @@ public class ReceiveCommand {
 		/// server side, or a bug in the client wherein the client did not supply
 		/// all required objects during the pack transfer.
 		/// </remarks>
-		public static readonly Result REJECTED_MISSING_OBJECT = (Result)new Result().Init("REJECTED_MISSING_OBJECT", 5);
+		[Sharpen.JavaName("REJECTED_MISSING_OBJECT")] public static readonly Result RejectedMissingObject = (Result)new Result().Init("REJECTED_MISSING_OBJECT", 5);
 
 		/// <summary>Other failure; see <see cref="ReceiveCommand.Message"/>.</summary>
-		public static readonly Result REJECTED_OTHER_REASON = (Result)new Result().Init("REJECTED_OTHER_REASON", 6);
+		[Sharpen.JavaName("REJECTED_OTHER_REASON")] public static readonly Result RejectedOtherReason = (Result)new Result().Init("REJECTED_OTHER_REASON", 6);
 
 		/// <summary>The ref could not be locked and updated atomically; try again.</summary>
-		public static readonly Result LOCK_FAILURE = (Result)new Result().Init("LOCK_FAILURE", 7);
+		[Sharpen.JavaName("LOCK_FAILURE")] public static readonly Result LockFailure = (Result)new Result().Init("LOCK_FAILURE", 7);
 
 		/// <summary>The change was completed successfully.</summary>
-		public static readonly Result OK = (Result)new Result().Init("OK", 8);
+		[Sharpen.JavaName("OK")] public static readonly Result Ok = (Result)new Result().Init("OK", 8);
 
-		private static readonly Result[] values_ = { NOT_ATTEMPTED, REJECTED_NOCREATE, REJECTED_NODELETE, REJECTED_NONFASTFORWARD, REJECTED_CURRENT_BRANCH, REJECTED_MISSING_OBJECT, REJECTED_OTHER_REASON, LOCK_FAILURE, OK };
+		private static readonly Result[] values_ = { NotAttempted, RejectedNocreate, RejectedNodelete, RejectedNonfastforward, RejectedCurrentBranch, RejectedMissingObject, RejectedOtherReason, LockFailure, Ok };
 
 		public static Result[] Values() {
 			return (Result[])values_.Clone();
@@ -145,14 +145,14 @@ public class ReceiveCommand {
 	/// <param name="commands">commands to mark as failed.</param>
 	/// <remarks>
 	/// If a command is still
-	/// <see cref="ReceiveCommand.Result.NOT_ATTEMPTED"/> it
+	/// <see cref="ReceiveCommand.Result.NotAttempted"/> it
 	/// will be set to
-	/// <see cref="ReceiveCommand.Result.REJECTED_OTHER_REASON"/>.
+	/// <see cref="ReceiveCommand.Result.RejectedOtherReason"/>.
 	/// </remarks>
 	public static void Abort(Iterable<ReceiveCommand> commands) {
 		foreach (ReceiveCommand c in commands) {
-			if (c.GetResult() == ReceiveCommand.Result.NOT_ATTEMPTED) {
-				c.SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, JGitText.Get().transactionAborted);
+			if (c.GetResult() == ReceiveCommand.Result.NotAttempted) {
+				c.SetResult(ReceiveCommand.Result.RejectedOtherReason, JGitText.Get().transactionAborted);
 			}
 		}
 	}
@@ -164,7 +164,7 @@ public class ReceiveCommand {
 	///         <see cref="ReceiveCommand.Abort"/>.
 	/// </returns>
 	public static bool IsTransactionAborted(ReceiveCommand cmd) {
-		return cmd.GetResult() == ReceiveCommand.Result.REJECTED_OTHER_REASON && cmd.Message.Equals(JGitText.Get().transactionAborted);
+		return cmd.GetResult() == ReceiveCommand.Result.RejectedOtherReason && cmd.Message.Equals(JGitText.Get().transactionAborted);
 	}
 
 	/// <summary>Create a command to switch a reference from object to symbolic.</summary>
@@ -210,7 +210,7 @@ public class ReceiveCommand {
 
 	private global::NGit.Ref @ref;
 
-	private ReceiveCommand.Result status = ReceiveCommand.Result.NOT_ATTEMPTED;
+	private ReceiveCommand.Result status = ReceiveCommand.Result.NotAttempted;
 
 	private string message;
 
@@ -252,12 +252,12 @@ public class ReceiveCommand {
 		this.newId = newId;
 		this.newSymref = null;
 		this.name = name;
-		type = ReceiveCommand.Type.UPDATE;
+		type = ReceiveCommand.Type.Update;
 		if (ObjectId.ZeroId().Equals(oldId)) {
-			type = ReceiveCommand.Type.CREATE;
+			type = ReceiveCommand.Type.Create;
 		}
 		if (ObjectId.ZeroId().Equals(newId)) {
-			type = ReceiveCommand.Type.DELETE;
+			type = ReceiveCommand.Type.Delete;
 		}
 	}
 
@@ -278,9 +278,9 @@ public class ReceiveCommand {
 	/// <param name="name">name of the ref being affected.</param>
 	/// <param name="type">
 	/// type of the command. Must be
-	///            <see cref="ReceiveCommand.Type.CREATE"/>
+	///            <see cref="ReceiveCommand.Type.Create"/>
 	///            if <c>oldId</c> is zero, or
-	///            <see cref="ReceiveCommand.Type.DELETE"/>
+	///            <see cref="ReceiveCommand.Type.Delete"/>
 	///            if <c>newId</c> is zero.
 	/// </param>
 	public ReceiveCommand(ObjectId oldId, ObjectId newId, string name, ReceiveCommand.Type type) {
@@ -344,13 +344,13 @@ public class ReceiveCommand {
 		this.newSymref = newSymref;
 		this.name = name;
 		if (AnyObjectId.IsEqual(ObjectId.ZeroId(), oldId)) {
-			type = ReceiveCommand.Type.CREATE;
+			type = ReceiveCommand.Type.Create;
 		}
 		else if (newSymref != null) {
-			type = ReceiveCommand.Type.UPDATE;
+			type = ReceiveCommand.Type.Update;
 		}
 		else {
-			type = ReceiveCommand.Type.DELETE;
+			type = ReceiveCommand.Type.Delete;
 		}
 		typeIsCorrect = true;
 	}
@@ -378,13 +378,13 @@ public class ReceiveCommand {
 		this.newSymref = null;
 		this.name = name;
 		if (oldSymref == null) {
-			type = ReceiveCommand.Type.CREATE;
+			type = ReceiveCommand.Type.Create;
 		}
 		else if (!AnyObjectId.IsEqual(ObjectId.ZeroId(), newId)) {
-			type = ReceiveCommand.Type.UPDATE;
+			type = ReceiveCommand.Type.Update;
 		}
 		else {
-			type = ReceiveCommand.Type.DELETE;
+			type = ReceiveCommand.Type.Delete;
 		}
 		typeIsCorrect = true;
 	}
@@ -409,13 +409,13 @@ public class ReceiveCommand {
 			if (newTarget == null) {
 				throw new System.ArgumentException(JGitText.Get().bothRefTargetsMustNotBeNull);
 			}
-			type = ReceiveCommand.Type.CREATE;
+			type = ReceiveCommand.Type.Create;
 		}
 		else if (newTarget != null) {
-			type = ReceiveCommand.Type.UPDATE;
+			type = ReceiveCommand.Type.Update;
 		}
 		else {
-			type = ReceiveCommand.Type.DELETE;
+			type = ReceiveCommand.Type.Delete;
 		}
 		typeIsCorrect = true;
 	}
@@ -571,17 +571,17 @@ public class ReceiveCommand {
 	/// using the supplied RevWalk to determine if <see cref="ReceiveCommand.OldId"/> is fully
 	/// merged into <see cref="ReceiveCommand.NewId"/>. If some commits are not merged the
 	/// update type is changed to
-	/// <see cref="ReceiveCommand.Type.UPDATE_NONFASTFORWARD"/>.
+	/// <see cref="ReceiveCommand.Type.UpdateNonfastforward"/>.
 	/// </remarks>
 	public virtual void UpdateType(RevWalk walk) {
 		if (typeIsCorrect) {
 			return;
 		}
-		if (type == ReceiveCommand.Type.UPDATE && !AnyObjectId.IsEqual(oldId, newId)) {
+		if (type == ReceiveCommand.Type.Update && !AnyObjectId.IsEqual(oldId, newId)) {
 			RevObject o = walk.ParseAny(oldId);
 			RevObject n = walk.ParseAny(newId);
 			if (!(o is RevCommit) || !(n is RevCommit) || !walk.IsMergedInto((RevCommit)o, (RevCommit)n)) {
-				SetType(ReceiveCommand.Type.UPDATE_NONFASTFORWARD);
+				SetType(ReceiveCommand.Type.UpdateNonfastforward);
 			}
 		}
 		typeIsCorrect = true;
@@ -593,11 +593,11 @@ public class ReceiveCommand {
 	public virtual void Execute(ReceivePack rp) {
 		try {
 			string expTarget = OldSymref;
-			bool detach = NewSymref != null || (type == ReceiveCommand.Type.DELETE && expTarget != null);
+			bool detach = NewSymref != null || (type == ReceiveCommand.Type.Delete && expTarget != null);
 			RefUpdate ru = rp.Repository.UpdateRef(RefName, detach);
 			if (expTarget != null) {
 				if (!ru.Ref.IsSymbolic || !ru.Ref.Target.Name.Equals(expTarget)) {
-					SetResult(ReceiveCommand.Result.LOCK_FAILURE);
+					SetResult(ReceiveCommand.Result.LockFailure);
 					return;
 				}
 			}
@@ -646,7 +646,7 @@ public class ReceiveCommand {
 	}
 
 	internal virtual void SetTypeFastForwardUpdate() {
-		type = ReceiveCommand.Type.UPDATE;
+		type = ReceiveCommand.Type.Update;
 		typeIsCorrect = true;
 	}
 
@@ -655,38 +655,38 @@ public class ReceiveCommand {
 	public virtual void SetResult(RefUpdate.Result r) {
 		switch (r.Ordinal()) {
 		case 0 /* NOT_ATTEMPTED */:
-			SetResult(ReceiveCommand.Result.NOT_ATTEMPTED);
+			SetResult(ReceiveCommand.Result.NotAttempted);
 			break;
 		case 1 /* LOCK_FAILURE */:
 		case 8 /* IO_FAILURE */:
-			SetResult(ReceiveCommand.Result.LOCK_FAILURE);
+			SetResult(ReceiveCommand.Result.LockFailure);
 			break;
 		case 2 /* NO_CHANGE */:
 		case 3 /* NEW */:
 		case 4 /* FORCED */:
 		case 5 /* FAST_FORWARD */:
-			SetResult(ReceiveCommand.Result.OK);
+			SetResult(ReceiveCommand.Result.Ok);
 			break;
 		case 6 /* REJECTED */:
-			SetResult(ReceiveCommand.Result.REJECTED_NONFASTFORWARD);
+			SetResult(ReceiveCommand.Result.RejectedNonfastforward);
 			break;
 		case 7 /* REJECTED_CURRENT_BRANCH */:
-			SetResult(ReceiveCommand.Result.REJECTED_CURRENT_BRANCH);
+			SetResult(ReceiveCommand.Result.RejectedCurrentBranch);
 			break;
 		case 10 /* REJECTED_MISSING_OBJECT */:
-			SetResult(ReceiveCommand.Result.REJECTED_MISSING_OBJECT);
+			SetResult(ReceiveCommand.Result.RejectedMissingObject);
 			break;
 		case 11 /* REJECTED_OTHER_REASON */:
-			SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON);
+			SetResult(ReceiveCommand.Result.RejectedOtherReason);
 			break;
 		default:
-			SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, r.Name());
+			SetResult(ReceiveCommand.Result.RejectedOtherReason, r.Name());
 			break;
 		}
 	}
 
 	internal virtual void Reject(System.IO.IOException err) {
-		SetResult(ReceiveCommand.Result.REJECTED_OTHER_REASON, MessageFormat.Format(JGitText.Get().lockError, err.Message));
+		SetResult(ReceiveCommand.Result.RejectedOtherReason, MessageFormat.Format(JGitText.Get().lockError, err.Message));
 	}
 
 	public override string ToString() {

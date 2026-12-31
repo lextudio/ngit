@@ -14,41 +14,41 @@ using Sharpen;
 /// <summary>A pack file extension.</summary>
 public class PackExt : Sharpen.Enum {
 	/// <summary>A pack file extension.</summary>
-	public static readonly PackExt PACK = (PackExt)new PackExt("pack").Init("PACK", 0);
+	[Sharpen.JavaName("PACK")] public static readonly PackExt Pack = (PackExt)new PackExt("pack").Init("PACK", 0);
 
 	//$NON-NLS-1$
 	/// <summary>A pack index file extension.</summary>
-	public static readonly PackExt INDEX = (PackExt)new PackExt("idx").Init("INDEX", 1);
+	[Sharpen.JavaName("INDEX")] public static readonly PackExt Index = (PackExt)new PackExt("idx").Init("INDEX", 1);
 
 	//$NON-NLS-1$
 	/// <summary>A keep pack file extension.</summary>
-	public static readonly PackExt KEEP = (PackExt)new PackExt("keep").Init("KEEP", 2);
+	[Sharpen.JavaName("KEEP")] public static readonly PackExt Keep = (PackExt)new PackExt("keep").Init("KEEP", 2);
 
 	//$NON-NLS-1$
 	/// <summary>A pack bitmap index file extension.</summary>
-	public static readonly PackExt BITMAP_INDEX = (PackExt)new PackExt("bitmap").Init("BITMAP_INDEX", 3);
+	[Sharpen.JavaName("BITMAP_INDEX")] public static readonly PackExt BitmapIndex = (PackExt)new PackExt("bitmap").Init("BITMAP_INDEX", 3);
 
 	//$NON-NLS-1$
 	/// <summary>A reftable file.</summary>
-	public static readonly PackExt REFTABLE = (PackExt)new PackExt("ref").Init("REFTABLE", 4);
+	[Sharpen.JavaName("REFTABLE")] public static readonly PackExt Reftable = (PackExt)new PackExt("ref").Init("REFTABLE", 4);
 
 	//$NON-NLS-1$
 	/// <summary>A pack reverse index file extension.</summary>
-	public static readonly PackExt REVERSE_INDEX = (PackExt)new PackExt("rev").Init("REVERSE_INDEX", 5);
+	[Sharpen.JavaName("REVERSE_INDEX")] public static readonly PackExt ReverseIndex = (PackExt)new PackExt("rev").Init("REVERSE_INDEX", 5);
 
 	//$NON-NLS-1$
 	/// <summary>A commit graph file extension.</summary>
-	public static readonly PackExt COMMIT_GRAPH = (PackExt)new PackExt("graph").Init("COMMIT_GRAPH", 6);
+	[Sharpen.JavaName("COMMIT_GRAPH")] public static readonly PackExt CommitGraph = (PackExt)new PackExt("graph").Init("COMMIT_GRAPH", 6);
 
 	//$NON-NLS-1$
 	/// <summary>An object size index.</summary>
-	public static readonly PackExt OBJECT_SIZE_INDEX = (PackExt)new PackExt("objsize").Init("OBJECT_SIZE_INDEX", 7);
+	[Sharpen.JavaName("OBJECT_SIZE_INDEX")] public static readonly PackExt ObjectSizeIndex = (PackExt)new PackExt("objsize").Init("OBJECT_SIZE_INDEX", 7);
 
 	//$NON-NLS-1$
 	/// <summary>Multi pack index</summary>
-	public static readonly PackExt MULTI_PACK_INDEX = (PackExt)new PackExt("midx").Init("MULTI_PACK_INDEX", 8);
+	[Sharpen.JavaName("MULTI_PACK_INDEX")] public static readonly PackExt MultiPackIndex = (PackExt)new PackExt("midx").Init("MULTI_PACK_INDEX", 8);
 
-	private static readonly PackExt[] values_ = { PACK, INDEX, KEEP, BITMAP_INDEX, REFTABLE, REVERSE_INDEX, COMMIT_GRAPH, OBJECT_SIZE_INDEX, MULTI_PACK_INDEX };
+	private static readonly PackExt[] values_ = { Pack, Index, Keep, BitmapIndex, Reftable, ReverseIndex, CommitGraph, ObjectSizeIndex, MultiPackIndex };
 
 	public static PackExt[] Values() {
 		return (PackExt[])values_.Clone();

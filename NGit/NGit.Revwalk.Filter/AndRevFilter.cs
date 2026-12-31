@@ -29,10 +29,10 @@ public abstract class AndRevFilter : RevFilter {
 	/// <param name="b">second filter to test.</param>
 	/// <returns>a filter that must match both input filters.</returns>
 	public static RevFilter Create(RevFilter a, RevFilter b) {
-		if (a == RevFilter.ALL) {
+		if (a == RevFilter.All) {
 			return b;
 		}
-		if (b == RevFilter.ALL) {
+		if (b == RevFilter.All) {
 			return a;
 		}
 		return new AndRevFilter.Binary(a, b);

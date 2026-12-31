@@ -22,34 +22,34 @@ using StringUtils = NGit.Util.StringUtils;
 /// <seealso href="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.krl"/>
 internal class OpenSshBinaryKrl {
 	/// <summary>The "magic" bytes at the start of an OpenSSH binary KRL.</summary>
-	internal static readonly byte[] MAGIC = new byte[] { unchecked((byte)('S')), unchecked((byte)('S')), unchecked((byte)('H')), unchecked((byte)('K')), unchecked((byte)('R')), unchecked((byte)('L')), unchecked((byte)('\n')), 0 };
+	[Sharpen.JavaName("MAGIC")] internal static readonly byte[] Magic = new byte[] { unchecked((byte)('S')), unchecked((byte)('S')), unchecked((byte)('H')), unchecked((byte)('K')), unchecked((byte)('R')), unchecked((byte)('L')), unchecked((byte)('\n')), 0 };
 
-	private const int FORMAT_VERSION = 1;
+	[Sharpen.JavaName("FORMAT_VERSION")] private const int FormatVersion = 1;
 
-	private const int SECTION_CERTIFICATES = 1;
+	[Sharpen.JavaName("SECTION_CERTIFICATES")] private const int SectionCertificates = 1;
 
-	private const int SECTION_KEY = 2;
+	[Sharpen.JavaName("SECTION_KEY")] private const int SectionKey = 2;
 
-	private const int SECTION_SHA1 = 3;
+	[Sharpen.JavaName("SECTION_SHA1")] private const int SectionSha1 = 3;
 
-	private const int SECTION_SIGNATURE = 4;
+	[Sharpen.JavaName("SECTION_SIGNATURE")] private const int SectionSignature = 4;
 
 	// Skipped
-	private const int SECTION_SHA256 = 5;
+	[Sharpen.JavaName("SECTION_SHA256")] private const int SectionSha256 = 5;
 
-	private const int SECTION_EXTENSION = 255;
+	[Sharpen.JavaName("SECTION_EXTENSION")] private const int SectionExtension = 255;
 
 	// Skipped
 	// Certificates
-	private const int CERT_SERIAL_LIST = 0x20;
+	[Sharpen.JavaName("CERT_SERIAL_LIST")] private const int CertSerialList = 0x20;
 
-	private const int CERT_SERIAL_RANGES = 0x21;
+	[Sharpen.JavaName("CERT_SERIAL_RANGES")] private const int CertSerialRanges = 0x21;
 
-	private const int CERT_SERIAL_BITS = 0x22;
+	[Sharpen.JavaName("CERT_SERIAL_BITS")] private const int CertSerialBits = 0x22;
 
-	private const int CERT_KEY_IDS = 0x23;
+	[Sharpen.JavaName("CERT_KEY_IDS")] private const int CertKeyIds = 0x23;
 
-	private const int CERT_EXTENSIONS = 0x39;
+	[Sharpen.JavaName("CERT_EXTENSIONS")] private const int CertExtensions = 0x39;
 
 	// Skipped
 	private readonly Map<OpenSshBinaryKrl.Blob, OpenSshBinaryKrl.CertificateRevocation> certificates = new HashMap<OpenSshBinaryKrl.Blob, OpenSshBinaryKrl.CertificateRevocation>();
@@ -181,9 +181,9 @@ internal class OpenSshBinaryKrl {
 	/// <exception cref="System.IO.IOException">if the stream cannot be read as an OpenSSH binary KRL</exception>
 	internal static OpenSshBinaryKrl Load(InputStream @in, bool magicSkipped) {
 		if (!magicSkipped) {
-			byte[] magic = new byte[MAGIC.Length];
+			byte[] magic = new byte[Magic.Length];
 			IO.ReadFully(@in, magic);
-			if (!Arrays.Equals(magic, MAGIC)) {
+			if (!Arrays.Equals(magic, Magic)) {
 				throw new StreamCorruptedException(SshdText.Get().signKrlInvalidMagic);
 			}
 		}
@@ -205,7 +205,7 @@ internal class OpenSshBinaryKrl {
 
 	private static void SkipHeader(InputStream @in) {
 		long version = GetUInt(@in);
-		if (version != FORMAT_VERSION) {
+		if (version != FormatVersion) {
 			throw new StreamCorruptedException(MessageFormat.Format(SshdText.Get().signKrlInvalidVersion, Long.ValueOf(version)));
 		}
 		// krl_version, generated_date, flags (none defined in version 1)
@@ -225,26 +225,26 @@ internal class OpenSshBinaryKrl {
 				// EOF
 			}
 			switch (sectionType) {
-			case SECTION_CERTIFICATES:
+			case SectionCertificates:
 				ReadCertificates(krl.certificates, @in, GetUInt(@in));
 				break;
-			case SECTION_KEY:
+			case SectionKey:
 				ReadBlobs("explicit_keys", krl.blobs, @in, GetUInt(@in), 0);
 				//$NON-NLS-1$
 				break;
-			case SECTION_SHA1:
+			case SectionSha1:
 				ReadBlobs("fingerprint_sha1", krl.sha1, @in, GetUInt(@in), 20);
 				//$NON-NLS-1$
 				break;
-			case SECTION_SIGNATURE:
+			case SectionSignature:
 				// Unsupported as of OpenSSH 9.4. It even refuses to load such
 				// KRLs. Just skip it.
 				@in.Skip(GetUInt(@in));
 				break;
-			case SECTION_SHA256:
+			case SectionSha256:
 				ReadBlobs("fingerprint_sha256", krl.sha256, @in, GetUInt(@in), 32);
 				break;
-			case SECTION_EXTENSION:
+			case SectionExtension:
 				// No extensions are defined for version 1 KRLs.
 				@in.Skip(GetUInt(@in));
 				break;
@@ -316,19 +316,19 @@ internal class OpenSshBinaryKrl {
 			}
 			if (subLength > 0) {
 				switch (subSection) {
-				case CERT_SERIAL_LIST:
+				case CertSerialList:
 					ReadSerials(rev.ranges, @in, subLength, false);
 					break;
-				case CERT_SERIAL_RANGES:
+				case CertSerialRanges:
 					ReadSerials(rev.ranges, @in, subLength, true);
 					break;
-				case CERT_SERIAL_BITS:
+				case CertSerialBits:
 					ReadSerialBitSet(rev.ranges, @in, subLength);
 					break;
-				case CERT_KEY_IDS:
+				case CertKeyIds:
 					ReadIds(rev.keyIds, @in, subLength);
 					break;
-				case CERT_EXTENSIONS:
+				case CertExtensions:
 					@in.Skip(subLength);
 					break;
 				default:

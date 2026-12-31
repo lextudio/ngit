@@ -27,7 +27,7 @@ using RawParseUtils = NGit.Util.RawParseUtils;
 
 /// <summary>Loose object loader. This class loads an object not stored in a pack.</summary>
 public class UnpackedObject {
-	private const int BUFFER_SIZE = 8192;
+	[Sharpen.JavaName("BUFFER_SIZE")] private const int BufferSize = 8192;
 
 	/// <summary>Parse an object from the unpacked object format.</summary>
 	/// <param name="raw">complete contents of the compressed object.</param>
@@ -97,10 +97,10 @@ public class UnpackedObject {
 				shift += 7;
 			}
 			switch (type_1) {
-			case Constants.OBJ_COMMIT:
-			case Constants.OBJ_TREE:
-			case Constants.OBJ_BLOB:
-			case Constants.OBJ_TAG:
+			case Constants.ObjCommit:
+			case Constants.ObjTree:
+			case Constants.ObjBlob:
+			case Constants.ObjTag:
 				// Acceptable types for a loose object.
 				break;
 			default:
@@ -286,11 +286,11 @@ public class UnpackedObject {
 	}
 
 	private static InflaterInputStream Inflate(InputStream @in, Inflater inf) {
-		return new InflaterInputStream(@in, inf, BUFFER_SIZE);
+		return new InflaterInputStream(@in, inf, BufferSize);
 	}
 
 	internal static BufferedInputStream Buffer(InputStream @in) {
-		return new BufferedInputStream(@in, BUFFER_SIZE);
+		return new BufferedInputStream(@in, BufferSize);
 	}
 
 	internal static int ReadSome(InputStream @in, byte[] hdr, int off, int cnt) {

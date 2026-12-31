@@ -40,7 +40,7 @@ public class TreeFormatter {
 	/// <param name="nameLen">the length of the name, in bytes.</param>
 	/// <returns>the length of the record.</returns>
 	public static int EntrySize(FileMode mode, int nameLen) {
-		return mode.CopyToLength() + nameLen + Constants.OBJECT_ID_LENGTH + 2;
+		return mode.CopyToLength() + nameLen + Constants.ObjectIdLength + 2;
 	}
 
 	private byte[] buf;
@@ -63,25 +63,25 @@ public class TreeFormatter {
 		buf = new byte[size];
 	}
 
-	/// <summary>Add a link to a submodule commit, mode is <see cref="FileMode.GITLINK"/>.</summary>
+	/// <summary>Add a link to a submodule commit, mode is <see cref="FileMode.Gitlink"/>.</summary>
 	/// <param name="name">name of the entry.</param>
 	/// <param name="commit">the ObjectId to store in this entry.</param>
 	public virtual void Append(string name, RevCommit commit) {
-		Append(name, FileMode.GITLINK, commit);
+		Append(name, FileMode.Gitlink, commit);
 	}
 
-	/// <summary>Add a subtree, mode is <see cref="FileMode.TREE"/>.</summary>
+	/// <summary>Add a subtree, mode is <see cref="FileMode.Tree"/>.</summary>
 	/// <param name="name">name of the entry.</param>
 	/// <param name="tree">the ObjectId to store in this entry.</param>
 	public virtual void Append(string name, RevTree tree) {
-		Append(name, FileMode.TREE, tree);
+		Append(name, FileMode.Tree, tree);
 	}
 
-	/// <summary>Add a regular file, mode is <see cref="FileMode.REGULAR_FILE"/>.</summary>
+	/// <summary>Add a regular file, mode is <see cref="FileMode.RegularFile"/>.</summary>
 	/// <param name="name">name of the entry.</param>
 	/// <param name="blob">the ObjectId to store in this entry.</param>
 	public virtual void Append(string name, RevBlob blob) {
-		Append(name, FileMode.REGULAR_FILE, blob);
+		Append(name, FileMode.RegularFile, blob);
 	}
 
 	/// <summary>Append any entry to the tree.</summary>
@@ -134,7 +134,7 @@ public class TreeFormatter {
 		}
 		if (FmtBuf(nameBuf, namePos, nameLen, mode)) {
 			id.CopyRawTo(buf, ptr);
-			ptr += Constants.OBJECT_ID_LENGTH;
+			ptr += Constants.ObjectIdLength;
 		}
 		else {
 			try {
@@ -161,13 +161,13 @@ public class TreeFormatter {
 	/// <param name="idPos">first position within <c>idBuf</c> to copy the id from.</param>
 	public virtual void Append(byte[] nameBuf, int namePos, int nameLen, FileMode mode, byte[] idBuf, int idPos) {
 		if (FmtBuf(nameBuf, namePos, nameLen, mode)) {
-			JavaSystem.Arraycopy(idBuf, idPos, buf, ptr, Constants.OBJECT_ID_LENGTH);
-			ptr += Constants.OBJECT_ID_LENGTH;
+			JavaSystem.Arraycopy(idBuf, idPos, buf, ptr, Constants.ObjectIdLength);
+			ptr += Constants.ObjectIdLength;
 		}
 		else {
 			try {
 				FmtOverflowBuffer(nameBuf, namePos, nameLen, mode);
-				overflowBuffer.Write(idBuf, idPos, Constants.OBJECT_ID_LENGTH);
+				overflowBuffer.Write(idBuf, idPos, Constants.ObjectIdLength);
 			}
 			catch (System.IO.IOException badBuffer) {
 				// This should never occur.
@@ -207,10 +207,10 @@ public class TreeFormatter {
 	/// <exception cref="System.IO.IOException">the tree could not be stored.</exception>
 	public virtual ObjectId InsertTo(ObjectInserter ins) {
 		if (buf != null) {
-			return ins.Insert(Constants.OBJ_TREE, buf, 0, ptr);
+			return ins.Insert(Constants.ObjTree, buf, 0, ptr);
 		}
 		long len = overflowBuffer.Length();
-		return ins.Insert(Constants.OBJ_TREE, len, overflowBuffer.OpenInputStream());
+		return ins.Insert(Constants.ObjTree, len, overflowBuffer.OpenInputStream());
 	}
 
 	/// <summary>Compute the ObjectId for this tree</summary>
@@ -218,11 +218,11 @@ public class TreeFormatter {
 	/// <returns>ObjectId for this tree</returns>
 	public virtual ObjectId ComputeId(ObjectInserter ins) {
 		if (buf != null) {
-			return ins.IdFor(Constants.OBJ_TREE, buf, 0, ptr);
+			return ins.IdFor(Constants.ObjTree, buf, 0, ptr);
 		}
 		long len = overflowBuffer.Length();
 		try {
-			return ins.IdFor(Constants.OBJ_TREE, len, overflowBuffer.OpenInputStream());
+			return ins.IdFor(Constants.ObjTree, len, overflowBuffer.OpenInputStream());
 		}
 		catch (System.IO.IOException e) {
 			// this should never happen

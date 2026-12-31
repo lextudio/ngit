@@ -42,7 +42,7 @@ internal abstract class AbstractHead : Head {
 		if (Matches(c)) {
 			return newHeads;
 		}
-		return FileNameMatcher.EMPTY_HEAD_LIST;
+		return FileNameMatcher.EmptyHeadList;
 	}
 
 	internal virtual bool IsStar => star;

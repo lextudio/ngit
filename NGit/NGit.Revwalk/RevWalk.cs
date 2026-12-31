@@ -60,7 +60,7 @@ using SystemReader = NGit.Util.SystemReader;
 /// <see cref="RevWalk.Next"/> does not.</para>
 /// </remarks>
 public class RevWalk : Iterable<RevCommit>, AutoCloseable {
-	private const int MB = 1 << 20;
+	[Sharpen.JavaName("MB")] private const int Mb = 1 << 20;
 
 	/// <summary>Set on objects whose important header data has been loaded.</summary>
 	/// <remarks>
@@ -73,14 +73,14 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// For a RevTag this indicates we have pulled part the tag references to
 	/// find out who the tag refers to, and what that object's type is.</para>
 	/// </remarks>
-	internal const int PARSED = 1 << 0;
+	[Sharpen.JavaName("PARSED")] internal const int Parsed = 1 << 0;
 
 	/// <summary>Set on RevCommit instances added to our <c>pending</c> queue.</summary>
 	/// <remarks>
 	/// We use this flag to avoid adding the same commit instance twice to our
 	/// queue, especially if we reached it by more than one path.
 	/// </remarks>
-	internal const int SEEN = 1 << 1;
+	[Sharpen.JavaName("SEEN")] internal const int Seen = 1 << 1;
 
 	/// <summary>Set on RevCommit instances the caller does not want output.</summary>
 	/// <remarks>
@@ -89,7 +89,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// This flag is always carried into the commit's parents and is a key part
 	/// of the "rev-list B --not A" feature; A is marked UNINTERESTING.
 	/// </remarks>
-	internal const int UNINTERESTING = 1 << 2;
+	[Sharpen.JavaName("UNINTERESTING")] internal const int Uninteresting = 1 << 2;
 
 	/// <summary>Set on a RevCommit that can collapse out of the history.</summary>
 	/// <seealso cref="RewriteGenerator"/>
@@ -100,14 +100,14 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// child to remove chains of REWRITE commits before we produce the child to
 	/// the application.
 	/// </remarks>
-	internal const int REWRITE = 1 << 3;
+	[Sharpen.JavaName("REWRITE")] internal const int Rewrite = 1 << 3;
 
 	/// <summary>Temporary mark for use within generators or filters.</summary>
 	/// <remarks>
 	/// This mark is only for local use within a single scope. If someone sets
 	/// the mark they must unset it before any other code can see the mark.
 	/// </remarks>
-	internal const int TEMP_MARK = 1 << 4;
+	[Sharpen.JavaName("TEMP_MARK")] internal const int TempMark = 1 << 4;
 
 	/// <summary>Temporary mark for use within <see cref="TopoSortGenerator"/>.</summary>
 	/// <remarks>
@@ -115,7 +115,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// least one child was behind it. Commits with this flag are delayed until
 	/// all children have been output first.
 	/// </remarks>
-	internal const int TOPO_DELAY = 1 << 5;
+	[Sharpen.JavaName("TOPO_DELAY")] internal const int TopoDelay = 1 << 5;
 
 	/// <summary>Temporary mark for use within <see cref="TopoNonIntermixSortGenerator"/>.</summary>
 	/// <remarks>
@@ -123,7 +123,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// <see cref="TopoSortGenerator"/> and can be produced. This mark is removed when
 	/// the commit has been produced.
 	/// </remarks>
-	internal const int TOPO_QUEUED = 1 << 6;
+	[Sharpen.JavaName("TOPO_QUEUED")] internal const int TopoQueued = 1 << 6;
 
 	/// <summary>Set on a RevCommit when a <see cref="TreeRevFilter"/> has been applied.</summary>
 	/// <seealso cref="TreeRevFilter"/>
@@ -132,7 +132,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// This flag is processed by the <see cref="RewriteGenerator"/> to check if a
 	/// <see cref="TreeRevFilter"/> has been applied.
 	/// </remarks>
-	internal const int TREE_REV_FILTER_APPLIED = 1 << 7;
+	[Sharpen.JavaName("TREE_REV_FILTER_APPLIED")] internal const int TreeRevFilterApplied = 1 << 7;
 
 	/// <summary>Set on a RevObject marked for being unshallowed.</summary>
 	/// <seealso cref="DepthGenerator"/>
@@ -142,12 +142,12 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// need to allow the navigation to continue for managing the unshallow
 	/// of a shallow clone.
 	/// </remarks>
-	internal const int UNSHALLOW = 1 << 8;
+	[Sharpen.JavaName("UNSHALLOW")] internal const int Unshallow = 1 << 8;
 
 	/// <summary>Number of flag bits we keep internal for our own use. See above flags.</summary>
-	internal const int RESERVED_FLAGS = 9;
+	[Sharpen.JavaName("RESERVED_FLAGS")] internal const int ReservedFlags = 9;
 
-	internal const int APP_FLAGS = -1 & ~((1 << RESERVED_FLAGS) - 1);
+	[Sharpen.JavaName("APP_FLAGS")] internal const int AppFlags = -1 & ~((1 << ReservedFlags) - 1);
 
 	internal readonly global::NGit.ObjectReader reader;
 
@@ -157,13 +157,13 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 
 	internal global::NGit.ObjectIdOwnerMap<RevObject> objects;
 
-	internal int freeFlags = APP_FLAGS;
+	internal int freeFlags = AppFlags;
 
 	private int delayFreeFlags;
 
 	private int retainOnReset;
 
-	internal int carryFlags = UNINTERESTING;
+	internal int carryFlags = Uninteresting;
 
 	internal readonly ArrayList<RevCommit> roots;
 
@@ -189,16 +189,16 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 
 	internal bool shallowCommitsInitialized;
 
-	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	internal class GetMergedIntoStrategy : Sharpen.Enum {
-		public static readonly GetMergedIntoStrategy RETURN_ON_FIRST_FOUND = (GetMergedIntoStrategy)new GetMergedIntoStrategy().Init("RETURN_ON_FIRST_FOUND", 0);
+		[Sharpen.JavaName("RETURN_ON_FIRST_FOUND")] public static readonly GetMergedIntoStrategy ReturnOnFirstFound = (GetMergedIntoStrategy)new GetMergedIntoStrategy().Init("RETURN_ON_FIRST_FOUND", 0);
 
-		public static readonly GetMergedIntoStrategy RETURN_ON_FIRST_NOT_FOUND = (GetMergedIntoStrategy)new GetMergedIntoStrategy().Init("RETURN_ON_FIRST_NOT_FOUND", 1);
+		[Sharpen.JavaName("RETURN_ON_FIRST_NOT_FOUND")] public static readonly GetMergedIntoStrategy ReturnOnFirstNotFound = (GetMergedIntoStrategy)new GetMergedIntoStrategy().Init("RETURN_ON_FIRST_NOT_FOUND", 1);
 
-		public static readonly GetMergedIntoStrategy EVALUATE_ALL = (GetMergedIntoStrategy)new GetMergedIntoStrategy().Init("EVALUATE_ALL", 2);
+		[Sharpen.JavaName("EVALUATE_ALL")] public static readonly GetMergedIntoStrategy EvaluateAll = (GetMergedIntoStrategy)new GetMergedIntoStrategy().Init("EVALUATE_ALL", 2);
 
-		private static readonly GetMergedIntoStrategy[] values_ = { RETURN_ON_FIRST_FOUND, RETURN_ON_FIRST_NOT_FOUND, EVALUATE_ALL };
+		private static readonly GetMergedIntoStrategy[] values_ = { ReturnOnFirstFound, ReturnOnFirstNotFound, EvaluateAll };
 
 		public static GetMergedIntoStrategy[] Values() {
 			return (GetMergedIntoStrategy[])values_.Clone();
@@ -234,9 +234,9 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		roots = new ArrayList<RevCommit>();
 		queue = NewDateRevQueue(false);
 		pending = new StartGenerator(this);
-		sorting = EnumSet.Of<global::NGit.Revwalk.RevSort>(global::NGit.Revwalk.RevSort.NONE);
-		filter = global::NGit.Revwalk.Filter.RevFilter.ALL;
-		treeFilter = global::NGit.Treewalk.Filter.TreeFilter.ALL;
+		sorting = EnumSet.Of<global::NGit.Revwalk.RevSort>(global::NGit.Revwalk.RevSort.None);
+		filter = global::NGit.Revwalk.Filter.RevFilter.All;
+		treeFilter = global::NGit.Treewalk.Filter.TreeFilter.All;
 		this.closeReader = closeReader;
 		commitGraph = null;
 		revFilterStats = new RevWalk.RevFilterStats();
@@ -307,13 +307,13 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// also be 'poisoned' by the non-commit RevCommit.</para>
 	/// </remarks>
 	public virtual void MarkStart(RevCommit c) {
-		if ((c.flags & SEEN) != 0) {
+		if ((c.flags & Seen) != 0) {
 			return;
 		}
-		if ((c.flags & PARSED) == 0) {
+		if ((c.flags & Parsed) == 0) {
 			c.ParseHeaders(this);
 		}
-		c.flags |= SEEN;
+		c.flags |= Seen;
 		roots.Add(c);
 		queue.Add(c);
 	}
@@ -377,7 +377,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// also be 'poisoned' by the non-commit RevCommit.</para>
 	/// </remarks>
 	public virtual void MarkUninteresting(RevCommit c) {
-		c.flags |= UNINTERESTING;
+		c.flags |= Uninteresting;
 		CarryFlagsImpl(c);
 		MarkStart(c);
 	}
@@ -419,9 +419,9 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		global::NGit.Treewalk.Filter.TreeFilter oldTF = treeFilter;
 		try {
 			FinishDelayedFreeFlags();
-			Reset(~freeFlags & APP_FLAGS);
-			filter = global::NGit.Revwalk.Filter.RevFilter.MERGE_BASE;
-			treeFilter = global::NGit.Treewalk.Filter.TreeFilter.ALL;
+			Reset(~freeFlags & AppFlags);
+			filter = global::NGit.Revwalk.Filter.RevFilter.MergeBase;
+			treeFilter = global::NGit.Treewalk.Filter.TreeFilter.All;
 			MarkStart(tip);
 			MarkStart(@base);
 			RevCommit mergeBase;
@@ -451,7 +451,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// from that specific ref and ends at <c>commit</c>.
 	/// </remarks>
 	public virtual List<Ref> GetMergedInto(RevCommit commit, Collection<Ref> refs) {
-		return GetMergedInto(commit, refs, NullProgressMonitor.INSTANCE);
+		return GetMergedInto(commit, refs, NullProgressMonitor.Instance);
 	}
 
 	/// <summary>Determine the Refs into which a commit is merged.</summary>
@@ -468,7 +468,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// from that specific ref and ends at <c>commit</c>.
 	/// </remarks>
 	public virtual List<Ref> GetMergedInto(RevCommit commit, Collection<Ref> refs, ProgressMonitor monitor) {
-		return GetMergedInto(commit, refs, RevWalk.GetMergedIntoStrategy.EVALUATE_ALL, monitor);
+		return GetMergedInto(commit, refs, RevWalk.GetMergedIntoStrategy.EvaluateAll, monitor);
 	}
 
 	/// <summary>
@@ -483,7 +483,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// <returns>true if commit is merged into any of the refs; false otherwise.</returns>
 	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
 	public virtual bool IsMergedIntoAny(RevCommit commit, Collection<Ref> refs) {
-		return GetMergedInto(commit, refs, RevWalk.GetMergedIntoStrategy.RETURN_ON_FIRST_FOUND, NullProgressMonitor.INSTANCE).Size() > 0;
+		return GetMergedInto(commit, refs, RevWalk.GetMergedIntoStrategy.ReturnOnFirstFound, NullProgressMonitor.Instance).Size() > 0;
 	}
 
 	/// <summary>
@@ -498,7 +498,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// <returns>true if commit is merged into any of the revs; false otherwise.</returns>
 	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
 	public virtual bool IsMergedIntoAnyCommit(RevCommit commit, Collection<RevCommit> revs) {
-		return GetCommitsMergedInto(commit, revs, RevWalk.GetMergedIntoStrategy.RETURN_ON_FIRST_FOUND, NullProgressMonitor.INSTANCE).Size() > 0;
+		return GetCommitsMergedInto(commit, revs, RevWalk.GetMergedIntoStrategy.ReturnOnFirstFound, NullProgressMonitor.Instance).Size() > 0;
 	}
 
 	/// <summary>
@@ -513,7 +513,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// <returns>true if commit is merged into all of the refs; false otherwise.</returns>
 	/// <exception cref="System.IO.IOException">a pack file or loose object could not be read.</exception>
 	public virtual bool IsMergedIntoAll(RevCommit commit, Collection<Ref> refs) {
-		return GetMergedInto(commit, refs, RevWalk.GetMergedIntoStrategy.RETURN_ON_FIRST_NOT_FOUND, NullProgressMonitor.INSTANCE).Size() == refs.Size();
+		return GetMergedInto(commit, refs, RevWalk.GetMergedIntoStrategy.ReturnOnFirstNotFound, NullProgressMonitor.Instance).Size() == refs.Size();
 	}
 
 	private List<Ref> GetMergedInto(RevCommit needle, Collection<Ref> haystacks, Sharpen.Enum returnStrategy, ProgressMonitor monitor) {
@@ -541,11 +541,11 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		global::NGit.Treewalk.Filter.TreeFilter oldTF = treeFilter;
 		try {
 			FinishDelayedFreeFlags();
-			Reset(~freeFlags & APP_FLAGS);
-			filter = global::NGit.Revwalk.Filter.RevFilter.ALL;
-			treeFilter = global::NGit.Treewalk.Filter.TreeFilter.ALL;
+			Reset(~freeFlags & AppFlags);
+			filter = global::NGit.Revwalk.Filter.RevFilter.All;
+			treeFilter = global::NGit.Treewalk.Filter.TreeFilter.All;
 			// Make sure commit is parsed from commit-graph
-			if ((needle.flags & PARSED) == 0) {
+			if ((needle.flags & Parsed) == 0) {
 				needle.ParseHeaders(this);
 			}
 			int cutoff = needle.Generation;
@@ -554,7 +554,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 					return result;
 				}
 				monitor.Update(1);
-				Reset(UNINTERESTING | TEMP_MARK);
+				Reset(Uninteresting | TempMark);
 				MarkStart(c);
 				bool commitFound = false;
 				RevCommit next;
@@ -563,13 +563,13 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 						MarkUninteresting(next);
 						uninteresting.Add(next);
 					}
-					if (References.IsSameObject<RevCommit>(next, needle) || (next.flags & TEMP_MARK) != 0) {
+					if (References.IsSameObject<RevCommit>(next, needle) || (next.flags & TempMark) != 0) {
 						result.Add(c);
-						if ((object)returnStrategy == (object)RevWalk.GetMergedIntoStrategy.RETURN_ON_FIRST_FOUND) {
+						if ((object)returnStrategy == (object)RevWalk.GetMergedIntoStrategy.ReturnOnFirstFound) {
 							return result;
 						}
 						commitFound = true;
-						c.flags |= TEMP_MARK;
+						c.flags |= TempMark;
 						marked.Add(c);
 						break;
 					}
@@ -577,7 +577,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 				if (!commitFound) {
 					MarkUninteresting(c);
 					uninteresting.Add(c);
-					if ((object)returnStrategy == (object)RevWalk.GetMergedIntoStrategy.RETURN_ON_FIRST_NOT_FOUND) {
+					if ((object)returnStrategy == (object)RevWalk.GetMergedIntoStrategy.ReturnOnFirstNotFound) {
 						return result;
 					}
 				}
@@ -588,7 +588,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 			filter = oldRF;
 			treeFilter = oldTF;
 			foreach (RevCommit c in marked) {
-				c.flags &= ~TEMP_MARK;
+				c.flags &= ~TempMark;
 			}
 		}
 		return result;
@@ -623,7 +623,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// reports cancellation.
 	/// </remarks>
 	public virtual void SetProgressMonitor(ProgressMonitor monitor) {
-		this.monitor = monitor == null ? NullProgressMonitor.INSTANCE : monitor;
+		this.monitor = monitor == null ? NullProgressMonitor.Instance : monitor;
 	}
 
 	/// <summary>Check whether this walk has been cooperatively cancelled.</summary>
@@ -641,7 +641,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// <value>
 	/// the sorting strategies employed. At least one strategy is always
 	///         used, but that strategy may be
-	///         <see cref="global::NGit.Revwalk.RevSort.NONE"/>.
+	///         <see cref="global::NGit.Revwalk.RevSort.None"/>.
 	/// </value>
 	public virtual EnumSet<global::NGit.Revwalk.RevSort> RevSort => sorting.Clone();
 
@@ -673,8 +673,8 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// <remarks>
 	/// Multiple strategies can be applied at once, in which case some strategies
 	/// may take precedence over others. As an example,
-	/// <see cref="global::NGit.Revwalk.RevSort.TOPO"/> must take precedence over
-	/// <see cref="global::NGit.Revwalk.RevSort.COMMIT_TIME_DESC"/>, otherwise it
+	/// <see cref="global::NGit.Revwalk.RevSort.Topo"/> must take precedence over
+	/// <see cref="global::NGit.Revwalk.RevSort.CommitTimeDesc"/>, otherwise it
 	/// cannot enforce its ordering.
 	/// </remarks>
 	public virtual void Sort(global::NGit.Revwalk.RevSort s, bool use) {
@@ -686,10 +686,10 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 			sorting.Remove(s);
 		}
 		if (sorting.Size() > 1) {
-			sorting.Remove(global::NGit.Revwalk.RevSort.NONE);
+			sorting.Remove(global::NGit.Revwalk.RevSort.None);
 		}
 		else if (sorting.IsEmpty()) {
-			sorting.Add(global::NGit.Revwalk.RevSort.NONE);
+			sorting.Add(global::NGit.Revwalk.RevSort.None);
 		}
 	}
 
@@ -701,7 +701,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		}
 		set {
 			AssertNotStarted();
-			filter = value != null ? value : global::NGit.Revwalk.Filter.RevFilter.ALL;
+			filter = value != null ? value : global::NGit.Revwalk.Filter.RevFilter.All;
 		}
 	}
 
@@ -709,7 +709,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// <value>
 	/// the current filter. Never null as a filter is always needed. If
 	///         no filter is being applied
-	///         <see cref="global::NGit.Treewalk.Filter.TreeFilter.ALL"/> is
+	///         <see cref="global::NGit.Treewalk.Filter.TreeFilter.All"/> is
 	///         returned.
 	/// </value>
 	public virtual global::NGit.Treewalk.Filter.TreeFilter TreeFilter {
@@ -718,7 +718,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		}
 		set {
 			AssertNotStarted();
-			treeFilter = value != null ? value : global::NGit.Treewalk.Filter.TreeFilter.ALL;
+			treeFilter = value != null ? value : global::NGit.Treewalk.Filter.TreeFilter.All;
 		}
 	}
 
@@ -727,7 +727,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// <remarks>
 	/// <para>
 	/// By default, when <see cref="RevWalk.TreeFilter"/> is called with non-
-	/// null and non-<see cref="global::NGit.Treewalk.Filter.TreeFilter.ALL"/>
+	/// null and non-<see cref="global::NGit.Treewalk.Filter.TreeFilter.All"/>
 	/// filter, commits will have their ancestry simplified and parents rewritten
 	/// to hide commits that do not match the filter.
 	/// </para><para>
@@ -878,16 +878,16 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		RevObject r = objects.Get(id);
 		if (r == null) {
 			switch (type) {
-			case Constants.OBJ_COMMIT:
+			case Constants.ObjCommit:
 				r = CreateCommit(id);
 				break;
-			case Constants.OBJ_TREE:
+			case Constants.ObjTree:
 				r = new RevTree(id);
 				break;
-			case Constants.OBJ_BLOB:
+			case Constants.ObjBlob:
 				r = new RevBlob(id);
 				break;
-			case Constants.OBJ_TAG:
+			case Constants.ObjTag:
 				r = new RevTag(id);
 				break;
 			default:
@@ -922,7 +922,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	public virtual RevCommit ParseCommit(AnyObjectId id) {
 		RevObject c = Peel(ParseAny(id));
 		if (!(c is RevCommit)) {
-			throw new IncorrectObjectTypeException(id.ToObjectId(), Constants.TYPE_COMMIT);
+			throw new IncorrectObjectTypeException(id.ToObjectId(), Constants.TypeCommit);
 		}
 		return (RevCommit)c;
 	}
@@ -947,7 +947,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 			t = ((RevCommit)c).Tree;
 		}
 		else if (!(c is RevTree)) {
-			throw new IncorrectObjectTypeException(id.ToObjectId(), Constants.TYPE_TREE);
+			throw new IncorrectObjectTypeException(id.ToObjectId(), Constants.TypeTree);
 		}
 		else {
 			t = (RevTree)c;
@@ -970,7 +970,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	public virtual RevTag ParseTag(AnyObjectId id) {
 		RevObject c = ParseAny(id);
 		if (!(c is RevTag)) {
-			throw new IncorrectObjectTypeException(id.ToObjectId(), Constants.TYPE_TAG);
+			throw new IncorrectObjectTypeException(id.ToObjectId(), Constants.TypeTag);
 		}
 		return (RevTag)c;
 	}
@@ -1011,26 +1011,26 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		RevObject r;
 		int type = ldr.Type;
 		switch (type) {
-		case Constants.OBJ_COMMIT:
+		case Constants.ObjCommit:
 			{
 				RevCommit c = CreateCommit(id);
 				c.ParseCanonical(this, GetCachedBytes(c, ldr));
 				r = c;
 				break;
 			}
-		case Constants.OBJ_TREE:
+		case Constants.ObjTree:
 			{
 				r = new RevTree(id);
-				r.flags |= PARSED;
+				r.flags |= Parsed;
 				break;
 			}
-		case Constants.OBJ_BLOB:
+		case Constants.ObjBlob:
 			{
 				r = new RevBlob(id);
-				r.flags |= PARSED;
+				r.flags |= Parsed;
 				break;
 			}
-		case Constants.OBJ_TAG:
+		case Constants.ObjTag:
 			{
 				RevTag t = new RevTag(id);
 				t.ParseCanonical(this, GetCachedBytes(t, ldr));
@@ -1050,7 +1050,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 
 	internal virtual byte[] GetCachedBytes(RevObject obj, ObjectLoader ldr) {
 		try {
-			return ldr.GetCachedBytes(5 * MB);
+			return ldr.GetCachedBytes(5 * Mb);
 		}
 		catch (LargeObjectException tooBig) {
 			tooBig.SetObjectId(obj);
@@ -1063,10 +1063,10 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	internal virtual global::NGit.Internal.Storage.Commitgraph.CommitGraph CommitGraph() {
 		if (commitGraph == null) {
 			try {
-				commitGraph = reader != null ? reader.CommitGraph.OrElse(global::NGit.Internal.Storage.Commitgraph.CommitGraph.EMPTY) : global::NGit.Internal.Storage.Commitgraph.CommitGraph.EMPTY;
+				commitGraph = reader != null ? reader.CommitGraph.OrElse(global::NGit.Internal.Storage.Commitgraph.CommitGraph.Empty) : global::NGit.Internal.Storage.Commitgraph.CommitGraph.Empty;
 			}
 			catch (System.IO.IOException e) {
-				commitGraph = global::NGit.Internal.Storage.Commitgraph.CommitGraph.EMPTY;
+				commitGraph = global::NGit.Internal.Storage.Commitgraph.CommitGraph.Empty;
 			}
 		}
 		return commitGraph;
@@ -1124,7 +1124,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 				((RevTag)r).ParseCanonical(this.outer_, raw);
 			}
 			else {
-				r.flags |= PARSED;
+				r.flags |= Parsed;
 			}
 			return r;
 		}
@@ -1163,7 +1163,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		List<T> have = new ArrayList<T>();
 		foreach (T id in objectIds) {
 			RevObject r = objects.Get(id);
-			if ((r != null && (r.flags & PARSED) != 0) || (!RetainBody && CommitGraph().FindGraphPosition(id) >= 0)) {
+			if ((r != null && (r.flags & Parsed) != 0) || (!RetainBody && CommitGraph().FindGraphPosition(id) >= 0)) {
 				have.Add(id);
 			}
 			else {
@@ -1187,7 +1187,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// without error.
 	/// </remarks>
 	public virtual void ParseHeaders(RevObject obj) {
-		if ((obj.flags & PARSED) == 0) {
+		if ((obj.flags & Parsed) == 0) {
 			obj.ParseHeaders(this);
 		}
 	}
@@ -1238,7 +1238,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 
 	internal virtual int AllocFlag() {
 		if (freeFlags == 0) {
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().flagsAlreadyCreated, Integer.ValueOf(32 - RESERVED_FLAGS)));
+			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().flagsAlreadyCreated, Integer.ValueOf(32 - ReservedFlags)));
 		}
 		int m = Integer.LowestOneBit(freeFlags);
 		freeFlags &= ~m;
@@ -1428,7 +1428,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// </remarks>
 	protected internal virtual void Reset(int retainFlags) {
 		FinishDelayedFreeFlags();
-		retainFlags |= PARSED | retainOnReset;
+		retainFlags |= Parsed | retainOnReset;
 		int clearFlags = ~retainFlags;
 		FIFORevQueue q = new FIFORevQueue();
 		foreach (RevCommit c in roots) {
@@ -1471,10 +1471,10 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// </remarks>
 	public virtual void DoDispose() {
 		reader.Close();
-		freeFlags = APP_FLAGS;
+		freeFlags = AppFlags;
 		delayFreeFlags = 0;
 		retainOnReset = 0;
-		carryFlags = UNINTERESTING;
+		carryFlags = Uninteresting;
 		firstParent = false;
 		objects.Clear();
 		roots.Clear();
@@ -1626,7 +1626,7 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 	/// <remarks>This method is a No-op if the collection is empty.</remarks>
 	public virtual void AssumeShallow<T0_>(Collection<T0_> ids) where T0_ : ObjectId {
 		foreach (ObjectId id in ids) {
-			LookupCommit(id).parents = RevCommit.NO_PARENTS;
+			LookupCommit(id).parents = RevCommit.NoParents;
 		}
 	}
 
@@ -1659,10 +1659,10 @@ public class RevWalk : Iterable<RevCommit>, AutoCloseable {
 		}
 		foreach (ObjectId id in reader.ShallowCommits) {
 			if (id.Equals(rc.Id)) {
-				rc.parents = RevCommit.NO_PARENTS;
+				rc.parents = RevCommit.NoParents;
 			}
 			else {
-				LookupCommit(id).parents = RevCommit.NO_PARENTS;
+				LookupCommit(id).parents = RevCommit.NoParents;
 			}
 		}
 	}

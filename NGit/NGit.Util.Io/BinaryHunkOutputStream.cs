@@ -14,11 +14,11 @@ using Base85 = NGit.Util.Base85;
 
 /// <summary>An <c>OutputStream</c> that encodes data for a git binary patch.</summary>
 public class BinaryHunkOutputStream : OutputStream {
-	private const int MAX_BYTES = 52;
+	[Sharpen.JavaName("MAX_BYTES")] private const int MaxBytes = 52;
 
 	private readonly OutputStream @out;
 
-	private readonly byte[] buffer = new byte[MAX_BYTES];
+	private readonly byte[] buffer = new byte[MaxBytes];
 
 	private int pos;
 
@@ -78,10 +78,10 @@ public class BinaryHunkOutputStream : OutputStream {
 				return;
 			}
 		}
-		while (toCopy >= MAX_BYTES) {
-			Encode(b, @in, MAX_BYTES);
-			toCopy -= MAX_BYTES;
-			@in += MAX_BYTES;
+		while (toCopy >= MaxBytes) {
+			Encode(b, @in, MaxBytes);
+			toCopy -= MaxBytes;
+			@in += MaxBytes;
 		}
 		if (toCopy > 0) {
 			JavaSystem.Arraycopy(b, @in, buffer, 0, toCopy);

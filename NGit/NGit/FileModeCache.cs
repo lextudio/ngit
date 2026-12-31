@@ -15,7 +15,7 @@ using FileUtils = NGit.Util.FileUtils;
 
 /// <summary>A hierarchical cache of <see cref="FileMode"/>s per git path.</summary>
 public class FileModeCache {
-	private readonly FileModeCache.CacheItem root = new FileModeCache.CacheItem(FileMode.TREE);
+	private readonly FileModeCache.CacheItem root = new FileModeCache.CacheItem(FileMode.Tree);
 
 	private readonly global::NGit.Repository repo;
 
@@ -81,7 +81,7 @@ public class FileModeCache {
 		FileUtils.Mkdirs(dir, true);
 		FileModeCache.CacheItem cachedParent = Root;
 		if (parentPath != null) {
-			cachedParent = Add(parentPath, FileMode.TREE);
+			cachedParent = Add(parentPath, FileMode.Tree);
 		}
 		return cachedParent;
 	}
@@ -100,7 +100,7 @@ public class FileModeCache {
 			FileModeCache.CacheItem cachedChild = cached != null ? cached.Child(parts[i]) : null;
 			bool delete = false;
 			if (cachedChild != null) {
-				if (FileMode.SYMLINK.Equals(cachedChild.Mode)) {
+				if (FileMode.Symlink.Equals(cachedChild.Mode)) {
 					delete = true;
 				}
 			}
@@ -130,7 +130,7 @@ public class FileModeCache {
 			}
 			if (delete) {
 				// Deletes the symlink
-				FileUtils.Delete(p, FileUtils.SKIP_MISSING);
+				FileUtils.Delete(p, FileUtils.SkipMissing);
 				if (cached != null) {
 					cached.Remove(parts[i]);
 				}
@@ -170,7 +170,7 @@ public class FileModeCache {
 		}
 		else {
 			while (i < n) {
-				curr = curr.Insert(parts[i], i + 1 == n ? finalMode : FileMode.TREE);
+				curr = curr.Insert(parts[i], i + 1 == n ? finalMode : FileMode.Tree);
 				i++;
 			}
 		}
@@ -218,7 +218,7 @@ public class FileModeCache {
 		/// <param name="childMode"><see cref="FileMode"/> to cache</param>
 		/// <returns>the new <see cref="FileModeCache.CacheItem"/> created for the child</returns>
 		public virtual FileModeCache.CacheItem Insert(string childName, FileMode childMode) {
-			if (!FileMode.TREE.Equals(mode)) {
+			if (!FileMode.Tree.Equals(mode)) {
 				throw new System.ArgumentException();
 			}
 			if (children == null) {
@@ -241,7 +241,7 @@ public class FileModeCache {
 
 		internal virtual void SetMode(FileMode mode) {
 			this.mode = mode;
-			if (!FileMode.TREE.Equals(mode)) {
+			if (!FileMode.Tree.Equals(mode)) {
 				children = null;
 			}
 		}

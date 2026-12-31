@@ -37,7 +37,7 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 
 	private readonly Collection<string> paths;
 
-	private MergeStrategy strategy = MergeStrategy.RECURSIVE;
+	private MergeStrategy strategy = MergeStrategy.Recursive;
 
 	private CloneCommand.Callback callback;
 
@@ -93,9 +93,9 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 	}
 
 	private static void RestoreSubmodule(File gitDir, File workingTree) {
-		LockFile dotGitLock = new LockFile(new File(workingTree, Constants.DOT_GIT));
+		LockFile dotGitLock = new LockFile(new File(workingTree, Constants.DotGit));
 		if (dotGitLock.Lock()) {
-			string content = Constants.GITDIR + GetRelativePath(gitDir, workingTree);
+			string content = Constants.Gitdir + GetRelativePath(gitDir, workingTree);
 			dotGitLock.Write(Constants.Encode(content));
 			dotGitLock.Commit();
 		}
@@ -114,7 +114,7 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 
 	private string DetermineUpdateMode(string mode) {
 		if (clonedRestored) {
-			return ConfigConstants.CONFIG_KEY_CHECKOUT;
+			return ConfigConstants.ConfigKeyCheckout;
 		}
 		return mode;
 	}
@@ -124,7 +124,7 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 		bool restored = false;
 		bool cloned = false;
 		if (repository == null) {
-			File gitDir = new File(new File(repo.CommonDirectory, Constants.MODULES), generator.Path);
+			File gitDir = new File(new File(repo.CommonDirectory, Constants.Modules), generator.Path);
 			if (SubmoduleExists(gitDir)) {
 				RestoreSubmodule(gitDir, generator.Directory);
 				restored = true;
@@ -195,14 +195,14 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 					{
 						RevCommit commit = walk.ParseCommit(generator.ObjectId);
 						string update = DetermineUpdateMode(generator.GetConfigUpdate());
-						if (ConfigConstants.CONFIG_KEY_MERGE.Equals(update)) {
+						if (ConfigConstants.ConfigKeyMerge.Equals(update)) {
 							MergeCommand merge = new MergeCommand(submoduleRepo);
 							merge.Include(commit);
 							merge.SetProgressMonitor(monitor);
 							merge.SetStrategy(strategy);
 							merge.Call();
 						}
-						else if (ConfigConstants.CONFIG_KEY_REBASE.Equals(update)) {
+						else if (ConfigConstants.ConfigKeyRebase.Equals(update)) {
 							RebaseCommand rebase = new RebaseCommand(submoduleRepo);
 							rebase.SetUpstream(commit);
 							rebase.SetProgressMonitor(monitor);
@@ -216,7 +216,7 @@ public class SubmoduleUpdateCommand : TransportCommand<SubmoduleUpdateCommand, C
 							co.SetFailOnConflict(true);
 							co.SetProgressMonitor(monitor);
 							co.Checkout();
-							RefUpdate refUpdate = submoduleRepo.UpdateRef(Constants.HEAD, true);
+							RefUpdate refUpdate = submoduleRepo.UpdateRef(Constants.Head, true);
 							refUpdate.SetNewObjectId(commit);
 							refUpdate.ForceUpdate();
 							if (callback != null) {

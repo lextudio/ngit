@@ -78,18 +78,18 @@ public interface ServerKeyDatabase {
 			/// "ask"; default: ask the user whether to accept (and store) a new
 			/// or mismatched key.
 			/// </summary>
-			public static readonly StrictHostKeyChecking ASK = (StrictHostKeyChecking)new StrictHostKeyChecking().Init("ASK", 0);
+			[Sharpen.JavaName("ASK")] public static readonly StrictHostKeyChecking Ask = (StrictHostKeyChecking)new StrictHostKeyChecking().Init("ASK", 0);
 
 			/// <summary>"yes", "on": never accept new or mismatched keys.</summary>
-			public static readonly StrictHostKeyChecking REQUIRE_MATCH = (StrictHostKeyChecking)new StrictHostKeyChecking().Init("REQUIRE_MATCH", 1);
+			[Sharpen.JavaName("REQUIRE_MATCH")] public static readonly StrictHostKeyChecking RequireMatch = (StrictHostKeyChecking)new StrictHostKeyChecking().Init("REQUIRE_MATCH", 1);
 
 			/// <summary>"no", "off": always accept new or mismatched keys.</summary>
-			public static readonly StrictHostKeyChecking ACCEPT_ANY = (StrictHostKeyChecking)new StrictHostKeyChecking().Init("ACCEPT_ANY", 2);
+			[Sharpen.JavaName("ACCEPT_ANY")] public static readonly StrictHostKeyChecking AcceptAny = (StrictHostKeyChecking)new StrictHostKeyChecking().Init("ACCEPT_ANY", 2);
 
 			/// <summary>"accept-new": accept new keys, but never accept modified keys.</summary>
-			public static readonly StrictHostKeyChecking ACCEPT_NEW = (StrictHostKeyChecking)new StrictHostKeyChecking().Init("ACCEPT_NEW", 3);
+			[Sharpen.JavaName("ACCEPT_NEW")] public static readonly StrictHostKeyChecking AcceptNew = (StrictHostKeyChecking)new StrictHostKeyChecking().Init("ACCEPT_NEW", 3);
 
-			private static readonly StrictHostKeyChecking[] values_ = { ASK, REQUIRE_MATCH, ACCEPT_ANY, ACCEPT_NEW };
+			private static readonly StrictHostKeyChecking[] values_ = { Ask, RequireMatch, AcceptAny, AcceptNew };
 
 			public static StrictHostKeyChecking[] Values() {
 				return (StrictHostKeyChecking[])values_.Clone();

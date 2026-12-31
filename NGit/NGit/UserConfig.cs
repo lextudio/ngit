@@ -17,7 +17,7 @@ using SystemReader = NGit.Util.SystemReader;
 /// <summary>The standard "user" configuration parameters.</summary>
 public class UserConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	public static readonly Config.SectionParser<UserConfig> KEY = new Config.SectionParserLambda<UserConfig>((a0_) => new UserConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<UserConfig> Key = new Config.SectionParserLambda<UserConfig>((a0_) => new UserConfig(a0_));
 
 	private string authorName;
 
@@ -36,22 +36,22 @@ public class UserConfig {
 	private bool isCommitterEmailImplicit;
 
 	private UserConfig(Config rc) {
-		authorName = GetNameInternal(rc, Constants.GIT_AUTHOR_NAME_KEY);
+		authorName = GetNameInternal(rc, Constants.GitAuthorNameKey);
 		if (authorName == null) {
 			authorName = GetDefaultUserName();
 			isAuthorNameImplicit = true;
 		}
-		authorEmail = GetEmailInternal(rc, Constants.GIT_AUTHOR_EMAIL_KEY);
+		authorEmail = GetEmailInternal(rc, Constants.GitAuthorEmailKey);
 		if (authorEmail == null) {
 			authorEmail = GetDefaultEmail();
 			isAuthorEmailImplicit = true;
 		}
-		committerName = GetNameInternal(rc, Constants.GIT_COMMITTER_NAME_KEY);
+		committerName = GetNameInternal(rc, Constants.GitCommitterNameKey);
 		if (committerName == null) {
 			committerName = GetDefaultUserName();
 			isCommitterNameImplicit = true;
 		}
-		committerEmail = GetEmailInternal(rc, Constants.GIT_COMMITTER_EMAIL_KEY);
+		committerEmail = GetEmailInternal(rc, Constants.GitCommitterEmailKey);
 		if (committerEmail == null) {
 			committerEmail = GetDefaultEmail();
 			isCommitterEmailImplicit = true;
@@ -155,9 +155,9 @@ public class UserConfig {
 	/// </returns>
 	private static string GetDefaultUserName() {
 		// get the system user name
-		string username = System().GetProperty(Constants.OS_USER_NAME_KEY);
+		string username = System().GetProperty(Constants.OsUserNameKey);
 		if (username == null) {
-			username = Constants.UNKNOWN_USER_DEFAULT;
+			username = Constants.UnknownUserDefault;
 		}
 		return username;
 	}

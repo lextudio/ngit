@@ -63,7 +63,7 @@ public class Git : AutoCloseable {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">if an IO error occurred</exception>
 	public static Git Open(File dir) {
-		return Open(dir, FS.DETECTED);
+		return Open(dir, FS.Detected);
 	}
 
 	/// <summary>Open repository</summary>

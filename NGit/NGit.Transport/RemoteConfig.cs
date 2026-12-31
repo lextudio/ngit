@@ -22,44 +22,44 @@ using Config = NGit.Config;
 /// remote repository.
 /// </remarks>
 public class RemoteConfig {
-	private const string SECTION = "remote";
+	[Sharpen.JavaName("SECTION")] private const string Section = "remote";
 
 	//$NON-NLS-1$
-	private const string KEY_URL = "url";
+	[Sharpen.JavaName("KEY_URL")] private const string KeyUrl = "url";
 
 	//$NON-NLS-1$
-	private const string KEY_PUSHURL = "pushurl";
+	[Sharpen.JavaName("KEY_PUSHURL")] private const string KeyPushurl = "pushurl";
 
 	//$NON-NLS-1$
-	private const string KEY_FETCH = "fetch";
+	[Sharpen.JavaName("KEY_FETCH")] private const string KeyFetch = "fetch";
 
 	//$NON-NLS-1$
-	private const string KEY_PUSH = "push";
+	[Sharpen.JavaName("KEY_PUSH")] private const string KeyPush = "push";
 
 	//$NON-NLS-1$
-	private const string KEY_UPLOADPACK = "uploadpack";
+	[Sharpen.JavaName("KEY_UPLOADPACK")] private const string KeyUploadpack = "uploadpack";
 
 	//$NON-NLS-1$
-	private const string KEY_RECEIVEPACK = "receivepack";
+	[Sharpen.JavaName("KEY_RECEIVEPACK")] private const string KeyReceivepack = "receivepack";
 
 	//$NON-NLS-1$
-	private const string KEY_TAGOPT = "tagopt";
+	[Sharpen.JavaName("KEY_TAGOPT")] private const string KeyTagopt = "tagopt";
 
 	//$NON-NLS-1$
-	private const string KEY_MIRROR = "mirror";
+	[Sharpen.JavaName("KEY_MIRROR")] private const string KeyMirror = "mirror";
 
 	//$NON-NLS-1$
-	private const string KEY_TIMEOUT = "timeout";
+	[Sharpen.JavaName("KEY_TIMEOUT")] private const string KeyTimeout = "timeout";
 
 	//$NON-NLS-1$
-	private const bool DEFAULT_MIRROR = false;
+	[Sharpen.JavaName("DEFAULT_MIRROR")] private const bool DefaultMirror = false;
 
 	/// <summary>Default value for <see cref="RemoteConfig.UploadPack"/> if not specified.</summary>
-	public const string DEFAULT_UPLOAD_PACK = "git-upload-pack";
+	[Sharpen.JavaName("DEFAULT_UPLOAD_PACK")] public const string DefaultUploadPack = "git-upload-pack";
 
 	//$NON-NLS-1$
 	/// <summary>Default value for <see cref="RemoteConfig.ReceivePack"/> if not specified.</summary>
-	public const string DEFAULT_RECEIVE_PACK = "git-receive-pack";
+	[Sharpen.JavaName("DEFAULT_RECEIVE_PACK")] public const string DefaultReceivePack = "git-receive-pack";
 
 	//$NON-NLS-1$
 	/// <summary>
@@ -79,7 +79,7 @@ public class RemoteConfig {
 	/// Throws <c>java.net.URISyntaxException</c> one of the URIs within the remote's configuration is invalid.
 	/// </remarks>
 	public static List<RemoteConfig> GetAllRemoteConfigs(Config rc) {
-		List<string> names = new ArrayList<string>(rc.GetSubsections(SECTION));
+		List<string> names = new ArrayList<string>(rc.GetSubsections(Section));
 		Collections.Sort<string>(names);
 		List<RemoteConfig> result = new ArrayList<RemoteConfig>(names.Size());
 		foreach (string name in names) {
@@ -124,13 +124,13 @@ public class RemoteConfig {
 		name = remoteName;
 		string[] vlst;
 		string val;
-		vlst = rc.GetStringList(SECTION, name, KEY_URL);
+		vlst = rc.GetStringList(Section, name, KeyUrl);
 		UrlConfig urls = new UrlConfig(rc);
 		uris = new ArrayList<URIish>(vlst.Length);
 		foreach (string s in vlst) {
 			uris.Add(new URIish(urls.Replace(s)));
 		}
-		string[] plst = rc.GetStringList(SECTION, name, KEY_PUSHURL);
+		string[] plst = rc.GetStringList(Section, name, KeyPushurl);
 		pushURIs = new ArrayList<URIish>(plst.Length);
 		foreach (string s in plst) {
 			pushURIs.Add(new URIish(s));
@@ -147,28 +147,28 @@ public class RemoteConfig {
 				}
 			}
 		}
-		fetch = rc.GetRefSpecs(SECTION, name, KEY_FETCH);
-		push = rc.GetRefSpecs(SECTION, name, KEY_PUSH);
-		val = rc.GetString(SECTION, name, KEY_UPLOADPACK);
+		fetch = rc.GetRefSpecs(Section, name, KeyFetch);
+		push = rc.GetRefSpecs(Section, name, KeyPush);
+		val = rc.GetString(Section, name, KeyUploadpack);
 		if (val == null) {
-			val = DEFAULT_UPLOAD_PACK;
+			val = DefaultUploadPack;
 		}
 		uploadpack = val;
-		val = rc.GetString(SECTION, name, KEY_RECEIVEPACK);
+		val = rc.GetString(Section, name, KeyReceivepack);
 		if (val == null) {
-			val = DEFAULT_RECEIVE_PACK;
+			val = DefaultReceivePack;
 		}
 		receivepack = val;
 		try {
-			val = rc.GetString(SECTION, name, KEY_TAGOPT);
+			val = rc.GetString(Section, name, KeyTagopt);
 			tagopt = global::NGit.Transport.TagOpt.FromOption(val);
 		}
 		catch (System.ArgumentException e) {
 			// C git silently ignores invalid tagopt values.
-			tagopt = global::NGit.Transport.TagOpt.AUTO_FOLLOW;
+			tagopt = global::NGit.Transport.TagOpt.AutoFollow;
 		}
-		mirror = rc.GetBoolean(SECTION, name, KEY_MIRROR, DEFAULT_MIRROR);
-		timeout = rc.GetInt(SECTION, name, KEY_TIMEOUT, 0);
+		mirror = rc.GetBoolean(Section, name, KeyMirror, DefaultMirror);
+		timeout = rc.GetInt(Section, name, KeyTimeout, 0);
 	}
 
 	/// <summary>Update this remote's definition within the configuration.</summary>
@@ -179,27 +179,27 @@ public class RemoteConfig {
 		foreach (URIish u in URIs) {
 			vlst.Add(u.ToPrivateString());
 		}
-		rc.SetStringList(SECTION, Name, KEY_URL, vlst);
+		rc.SetStringList(Section, Name, KeyUrl, vlst);
 		vlst.Clear();
 		foreach (URIish u in PushURIs) {
 			vlst.Add(u.ToPrivateString());
 		}
-		rc.SetStringList(SECTION, Name, KEY_PUSHURL, vlst);
+		rc.SetStringList(Section, Name, KeyPushurl, vlst);
 		vlst.Clear();
 		foreach (RefSpec u in FetchRefSpecs) {
 			vlst.Add(u.ToString());
 		}
-		rc.SetStringList(SECTION, Name, KEY_FETCH, vlst);
+		rc.SetStringList(Section, Name, KeyFetch, vlst);
 		vlst.Clear();
 		foreach (RefSpec u in PushRefSpecs) {
 			vlst.Add(u.ToString());
 		}
-		rc.SetStringList(SECTION, Name, KEY_PUSH, vlst);
-		Set(rc, KEY_UPLOADPACK, UploadPack, DEFAULT_UPLOAD_PACK);
-		Set(rc, KEY_RECEIVEPACK, ReceivePack, DEFAULT_RECEIVE_PACK);
-		Set(rc, KEY_TAGOPT, TagOpt.Option(), global::NGit.Transport.TagOpt.AUTO_FOLLOW.Option());
-		Set(rc, KEY_MIRROR, mirror, DEFAULT_MIRROR);
-		Set(rc, KEY_TIMEOUT, timeout, 0);
+		rc.SetStringList(Section, Name, KeyPush, vlst);
+		Set(rc, KeyUploadpack, UploadPack, DefaultUploadPack);
+		Set(rc, KeyReceivepack, ReceivePack, DefaultReceivePack);
+		Set(rc, KeyTagopt, TagOpt.Option(), global::NGit.Transport.TagOpt.AutoFollow.Option());
+		Set(rc, KeyMirror, mirror, DefaultMirror);
+		Set(rc, KeyTimeout, timeout, 0);
 	}
 
 	private void Set(Config rc, string key, string currentValue, string defaultValue) {
@@ -207,7 +207,7 @@ public class RemoteConfig {
 			Unset(rc, key);
 		}
 		else {
-			rc.SetString(SECTION, Name, key, currentValue);
+			rc.SetString(Section, Name, key, currentValue);
 		}
 	}
 
@@ -216,7 +216,7 @@ public class RemoteConfig {
 			Unset(rc, key);
 		}
 		else {
-			rc.SetBoolean(SECTION, Name, key, currentValue);
+			rc.SetBoolean(Section, Name, key, currentValue);
 		}
 	}
 
@@ -225,12 +225,12 @@ public class RemoteConfig {
 			Unset(rc, key);
 		}
 		else {
-			rc.SetInt(SECTION, Name, key, currentValue);
+			rc.SetInt(Section, Name, key, currentValue);
 		}
 	}
 
 	private void Unset(Config rc, string key) {
-		rc.Unset(SECTION, Name, key);
+		rc.Unset(Section, Name, key);
 	}
 
 	/// <summary>Get the local name this remote configuration is recognized as.</summary>
@@ -370,7 +370,7 @@ public class RemoteConfig {
 			return tagopt;
 		}
 		set {
-			tagopt = value != null ? value : global::NGit.Transport.TagOpt.AUTO_FOLLOW;
+			tagopt = value != null ? value : global::NGit.Transport.TagOpt.AutoFollow;
 		}
 	}
 

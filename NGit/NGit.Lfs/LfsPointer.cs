@@ -18,31 +18,31 @@ using LongObjectId = NGit.Lfs.Lib.LongObjectId;
 /// <summary>Represents an LFS pointer file</summary>
 public class LfsPointer : Comparable<LfsPointer> {
 	/// <summary>The version of the LfsPointer file format</summary>
-	public const string VERSION = "https://git-lfs.github.com/spec/v1";
+	[Sharpen.JavaName("VERSION")] public const string Version = "https://git-lfs.github.com/spec/v1";
 
 	//$NON-NLS-1$
 	/// <summary>The version of the LfsPointer file format using legacy URL</summary>
-	public const string VERSION_LEGACY = "https://hawser.github.com/spec/v1";
+	[Sharpen.JavaName("VERSION_LEGACY")] public const string VersionLegacy = "https://hawser.github.com/spec/v1";
 
 	//$NON-NLS-1$
 	/// <summary>
 	/// Don't inspect files that are larger than this threshold to avoid
 	/// excessive reading. No pointer file should be larger than this.
 	/// </summary>
-	public const int SIZE_THRESHOLD = 200;
+	[Sharpen.JavaName("SIZE_THRESHOLD")] public const int SizeThreshold = 200;
 
 	/// <summary>
 	/// The name of the hash function as used in the pointer files. This will
 	/// evaluate to "sha256"
 	/// </summary>
-	public static readonly string HASH_FUNCTION_NAME = Constants.LONG_HASH_FUNCTION.ToLowerCase(Locale.ROOT).Replace("-", "");
+	[Sharpen.JavaName("HASH_FUNCTION_NAME")] public static readonly string HashFunctionName = Constants.LongHashFunction.ToLowerCase(Locale.ROOT).Replace("-", "");
 
 	//$NON-NLS-1$ //$NON-NLS-2$
 	/// <summary>
-	/// <see cref="LfsPointer.SIZE_THRESHOLD"/> is too low; with lfs extensions a LFS pointer can
+	/// <see cref="LfsPointer.SizeThreshold"/> is too low; with lfs extensions a LFS pointer can
 	/// be larger. But 8kB should be more than enough.
 	/// </summary>
-	internal const int FULL_SIZE_THRESHOLD = 8 * 1024;
+	[Sharpen.JavaName("FULL_SIZE_THRESHOLD")] internal const int FullSizeThreshold = 8 * 1024;
 
 	private readonly AnyLongObjectId oid;
 
@@ -64,7 +64,7 @@ public class LfsPointer : Comparable<LfsPointer> {
 	/// <value>the size of the content</value>
 	public virtual long Size => size;
 
-	/// <summary>Encode this object into the LFS format defined by <see cref="LfsPointer.VERSION"/></summary>
+	/// <summary>Encode this object into the LFS format defined by <see cref="LfsPointer.Version"/></summary>
 	/// <param name="out">
 	/// the <c>java.io.OutputStream</c> into which the encoded data should be
 	///            written
@@ -74,9 +74,9 @@ public class LfsPointer : Comparable<LfsPointer> {
 		{
 			ps.Print("version ");
 			//$NON-NLS-1$
-			ps.Print(VERSION + "\n");
+			ps.Print(Version + "\n");
 			//$NON-NLS-1$
-			ps.Print("oid " + HASH_FUNCTION_NAME + ":");
+			ps.Print("oid " + HashFunctionName + ":");
 			//$NON-NLS-1$ //$NON-NLS-2$
 			ps.Print(oid.Name() + "\n");
 			//$NON-NLS-1$
@@ -89,7 +89,7 @@ public class LfsPointer : Comparable<LfsPointer> {
 
 	/// <summary>
 	/// Try to parse the data provided by an InputStream to the format defined by
-	/// <see cref="LfsPointer.VERSION"/>. If the given stream supports mark and reset as
+	/// <see cref="LfsPointer.Version"/>. If the given stream supports mark and reset as
 	/// indicated by <c>InputStream.markSupported()</c>, its input position will
 	/// be reset if the stream content is not actually a LFS pointer (i.e., when
 	/// <c>null</c> is returned). If the stream content is an invalid LFS
@@ -118,8 +118,8 @@ public class LfsPointer : Comparable<LfsPointer> {
 			//$NON-NLS-1$
 		}
 		// Try reading only a short block first.
-		@in.Mark(SIZE_THRESHOLD);
-		byte[] preamble = new byte[SIZE_THRESHOLD];
+		@in.Mark(SizeThreshold);
+		byte[] preamble = new byte[SizeThreshold];
 		int length = IO.ReadFully(@in, preamble, 0);
 		if (length < preamble.Length || @in.Read() < 0) {
 			// We have the whole file. Try to parse a pointer from it.
@@ -138,8 +138,8 @@ public class LfsPointer : Comparable<LfsPointer> {
 		if (!hasVersion) {
 			return null;
 		}
-		@in.Mark(FULL_SIZE_THRESHOLD);
-		byte[] fullPointer = new byte[FULL_SIZE_THRESHOLD];
+		@in.Mark(FullSizeThreshold);
+		byte[] fullPointer = new byte[FullSizeThreshold];
 		length = IO.ReadFully(@in, fullPointer, 0);
 		if (length == fullPointer.Length && @in.Read() >= 0) {
 			@in.Reset();
@@ -239,7 +239,7 @@ public class LfsPointer : Comparable<LfsPointer> {
 			// Not a valid LFS pointer version line
 		}
 		string rest = s.Substring(8).TrimAscii();
-		return VERSION.Equals(rest) || VERSION_LEGACY.Equals(rest);
+		return Version.Equals(rest) || VersionLegacy.Equals(rest);
 	}
 
 	public override string ToString() {

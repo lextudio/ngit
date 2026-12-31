@@ -30,18 +30,18 @@ using FileUtils = NGit.Util.FileUtils;
 /// file is less than 3 seconds ago.</para>
 /// </remarks>
 public class FileSnapshot {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FileSnapshot));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(FileSnapshot));
 
 	/// <summary>
 	/// An unknown file size.
 	///
 	/// This value is used when a comparison needs to happen purely on the lastUpdate.
 	/// </summary>
-	public const long UNKNOWN_SIZE = -1;
+	[Sharpen.JavaName("UNKNOWN_SIZE")] public const long UnknownSize = -1;
 
-	private static readonly Instant UNKNOWN_TIME = Instant.OfEpochMilli(-1);
+	[Sharpen.JavaName("UNKNOWN_TIME")] private static readonly Instant UnknownTime = Instant.OfEpochMilli(-1);
 
-	private static readonly object MISSING_FILEKEY = new object();
+	[Sharpen.JavaName("MISSING_FILEKEY")] private static readonly object MissingFilekey = new object();
 
 	private static readonly DateTimeFormatter dateFmt = DateTimeFormatter.OfPattern("yyyy-MM-dd HH:mm:ss.nnnnnnnnn").WithLocale(Locale.GetDefault()).WithZone(ZoneId.SystemDefault());
 
@@ -51,14 +51,14 @@ public class FileSnapshot {
 	/// file, but only after <see cref="FileSnapshot.IsModified"/> gets invoked. The returned
 	/// snapshot contains only invalid status information.
 	/// </remarks>
-	public static readonly FileSnapshot DIRTY = new FileSnapshot(UNKNOWN_TIME, UNKNOWN_TIME, UNKNOWN_SIZE, Duration.ZERO, MISSING_FILEKEY);
+	[Sharpen.JavaName("DIRTY")] public static readonly FileSnapshot Dirty = new FileSnapshot(UnknownTime, UnknownTime, UnknownSize, Duration.ZERO, MissingFilekey);
 
 	internal sealed class FileSnapshot_1 : FileSnapshot {
 		internal FileSnapshot_1(Instant base0_, Instant base1_, long base2_, Duration base3_, object base4_) : base(base0_, base1_, base2_, base3_, base4_) {
 		}
 
 		public override bool IsModified(File path) {
-			return FS.DETECTED.Exists(path);
+			return FS.Detected.Exists(path);
 		}
 	}
 
@@ -68,7 +68,7 @@ public class FileSnapshot {
 	/// file to be clean. <see cref="FileSnapshot.IsModified"/> will return false if the file
 	/// path does not exist.
 	/// </remarks>
-	public static readonly FileSnapshot MISSING_FILE = new FileSnapshot_1(Instant.EPOCH, Instant.EPOCH, 0, Duration.ZERO, MISSING_FILEKEY);
+	[Sharpen.JavaName("MISSING_FILE")] public static readonly FileSnapshot MissingFile = new FileSnapshot_1(Instant.EPOCH, Instant.EPOCH, 0, Duration.ZERO, MissingFilekey);
 
 	/// <summary>Record a snapshot for a specific file path.</summary>
 	/// <param name="path">
@@ -100,7 +100,7 @@ public class FileSnapshot {
 
 	private static object GetFileKey(BasicFileAttributes fileAttributes) {
 		object fileKey = fileAttributes.FileKey();
-		return fileKey == null ? MISSING_FILEKEY : fileKey;
+		return fileKey == null ? MissingFilekey : fileKey;
 	}
 
 	/// <summary>
@@ -120,7 +120,7 @@ public class FileSnapshot {
 	/// </remarks>
 	public static FileSnapshot Save(Instant modified) {
 		Instant read = Instant.Now();
-		return new FileSnapshot(read, modified, UNKNOWN_SIZE, FS.FileStoreAttributes.FALLBACK_TIMESTAMP_RESOLUTION, MISSING_FILEKEY);
+		return new FileSnapshot(read, modified, UnknownSize, FS.FileStoreAttributes.FallbackTimestampResolution, MissingFilekey);
 	}
 
 	/// <summary>Last observed modification time of the path.</summary>
@@ -135,7 +135,7 @@ public class FileSnapshot {
 	/// <summary>
 	/// Underlying file-system size in bytes.
 	///
-	/// When set to <see cref="FileSnapshot.UNKNOWN_SIZE"/> the size is not considered for modification checks.
+	/// When set to <see cref="FileSnapshot.UnknownSize"/> the size is not considered for modification checks.
 	/// </summary>
 	private readonly long size;
 
@@ -185,14 +185,14 @@ public class FileSnapshot {
 		catch (NoSuchElementException e) {
 			this.lastModified = Instant.EPOCH;
 			this.size = 0L;
-			this.fileKey = MISSING_FILEKEY;
+			this.fileKey = MissingFilekey;
 			return;
 		}
 		this.lastModified = fileAttributes.LastModifiedTime().ToInstant();
 		this.size = fileAttributes.Size();
 		this.fileKey = GetFileKey(fileAttributes);
-		if (LOG.IsDebugEnabled()) {
-			LOG.Debug("file={}, create new FileSnapshot: lastRead={}, lastModified={}, size={}, fileKey={}", file, dateFmt.Format(lastRead), dateFmt.Format(lastModified), Long.ValueOf(size), fileKey.ToString());
+		if (Log.IsDebugEnabled()) {
+			Log.Debug("file={}, create new FileSnapshot: lastRead={}, lastModified={}, size={}, fileKey={}", file, dateFmt.Format(lastRead), dateFmt.Format(lastModified), Long.ValueOf(size), fileKey.ToString());
 		}
 	}
 
@@ -245,7 +245,7 @@ public class FileSnapshot {
 		catch (NoSuchElementException e) {
 			currLastModified = Instant.EPOCH;
 			currSize = 0L;
-			currFileKey = MISSING_FILEKEY;
+			currFileKey = MissingFilekey;
 		}
 		sizeChanged = IsSizeChanged(currSize);
 		if (sizeChanged) {
@@ -302,7 +302,7 @@ public class FileSnapshot {
 	/// <param name="other">the other snapshot.</param>
 	/// <returns>true if the two snapshots share the same information.</returns>
 	public virtual bool Equals(FileSnapshot other) {
-		bool sizeEq = size == UNKNOWN_SIZE || other.size == UNKNOWN_SIZE || size == other.size;
+		bool sizeEq = size == UnknownSize || other.size == UnknownSize || size == other.size;
 		return lastModified.Equals(other.lastModified) && sizeEq && Objects.Equals(fileKey, other.fileKey);
 	}
 
@@ -376,10 +376,10 @@ public class FileSnapshot {
 	}
 
 	public override string ToString() {
-		if (this == DIRTY) {
+		if (this == Dirty) {
 			return "DIRTY";
 		}
-		if (this == MISSING_FILE) {
+		if (this == MissingFile) {
 			return "MISSING_FILE";
 		}
 		return "FileSnapshot[modified: " + dateFmt.Format(lastModified) + ", read: " + dateFmt.Format(lastRead) + ", size:" + size + ", fileKey: " + fileKey + "]";
@@ -389,8 +389,8 @@ public class FileSnapshot {
 		racyThreshold = EffectiveRacyThreshold;
 		delta = Duration.Between(lastModified, read).ToNanos();
 		wasRacyClean = delta <= racyThreshold;
-		if (LOG.IsDebugEnabled()) {
-			LOG.Debug("file={}, isRacyClean={}, read={}, lastModified={}, delta={} ns, racy<={} ns", file, Boolean.ValueOf(wasRacyClean), dateFmt.Format(read), dateFmt.Format(lastModified), Long.ValueOf(delta), Long.ValueOf(racyThreshold));
+		if (Log.IsDebugEnabled()) {
+			Log.Debug("file={}, isRacyClean={}, read={}, lastModified={}, delta={} ns, racy<={} ns", file, Boolean.ValueOf(wasRacyClean), dateFmt.Format(read), dateFmt.Format(lastModified), Long.ValueOf(delta), Long.ValueOf(racyThreshold));
 		}
 		return wasRacyClean;
 	}
@@ -409,8 +409,8 @@ public class FileSnapshot {
 		// Any difference indicates the path was modified.
 		lastModifiedChanged = !lastModified.Equals(currLastModified);
 		if (lastModifiedChanged) {
-			if (LOG.IsDebugEnabled()) {
-				LOG.Debug("file={}, lastModified changed from {} to {}", file, dateFmt.Format(lastModified), dateFmt.Format(currLastModified));
+			if (Log.IsDebugEnabled()) {
+				Log.Debug("file={}, lastModified changed from {} to {}", file, dateFmt.Format(lastModified), dateFmt.Format(currLastModified));
 			}
 			return true;
 		}
@@ -418,7 +418,7 @@ public class FileSnapshot {
 		// after the last modification that any new modifications
 		// are certain to change the last modified time.
 		if (cannotBeRacilyClean) {
-			LOG.Debug("file={}, cannot be racily clean", file);
+			Log.Debug("file={}, cannot be racily clean", file);
 			//$NON-NLS-1$
 			return false;
 		}
@@ -426,37 +426,37 @@ public class FileSnapshot {
 			// Our last read should have marked cannotBeRacilyClean,
 			// but this thread may not have seen the change. The read
 			// of the volatile field lastRead should have fixed that.
-			LOG.Debug("file={}, is unmodified", file);
+			Log.Debug("file={}, is unmodified", file);
 			//$NON-NLS-1$
 			return false;
 		}
 		// We last read this path too close to its last observed
 		// modification time. We may have missed a modification.
 		// Scan again, to ensure we still see the same state.
-		LOG.Debug("file={}, is racily clean", file);
+		Log.Debug("file={}, is racily clean", file);
 		//$NON-NLS-1$
 		return true;
 	}
 
 	private bool IsFileKeyChanged(object currFileKey) {
-		bool changed = currFileKey != MISSING_FILEKEY && !currFileKey.Equals(fileKey);
+		bool changed = currFileKey != MissingFilekey && !currFileKey.Equals(fileKey);
 		if (changed) {
-			LOG.Debug("file={}, FileKey changed from {} to {}", file, fileKey, currFileKey);
+			Log.Debug("file={}, FileKey changed from {} to {}", file, fileKey, currFileKey);
 		}
 		return changed;
 	}
 
 	private bool IsSizeChanged(long currSize) {
-		bool changed = (currSize != UNKNOWN_SIZE) && (currSize != size);
+		bool changed = (currSize != UnknownSize) && (currSize != size);
 		if (changed) {
-			LOG.Debug("file={}, size changed from {} to {} bytes", file, Long.ValueOf(size), Long.ValueOf(currSize));
+			Log.Debug("file={}, size changed from {} to {} bytes", file, Long.ValueOf(size), Long.ValueOf(currSize));
 		}
 		return changed;
 	}
 
 	private FS.FileStoreAttributes FileStoreAttributeCache() {
 		if (fileStoreAttributeCache == null) {
-			fileStoreAttributeCache = useConfig ? FS.GetFileStoreAttributes(file.ToPath().GetParent()) : FS.FileStoreAttributes.FALLBACK_FILESTORE_ATTRIBUTES;
+			fileStoreAttributeCache = useConfig ? FS.GetFileStoreAttributes(file.ToPath().GetParent()) : FS.FileStoreAttributes.FallbackFilestoreAttributes;
 		}
 		return fileStoreAttributeCache;
 	}
@@ -464,7 +464,7 @@ public class FileSnapshot {
 	private static BasicFileAttributes GetFileAttributes(File path) {
 		try {
 			try {
-				return FS.DETECTED.FileAttributes(path);
+				return FS.Detected.FileAttributes(path);
 			}
 			catch (System.IO.IOException e) {
 				if (!FileUtils.IsStaleFileHandle(e)) {
@@ -479,11 +479,11 @@ public class FileSnapshot {
 			string msg = e.Message;
 			if (!msg.EndsWithOrdinal("Not a directory")) {
 				//$NON-NLS-1$
-				LOG.Error(msg, e);
+				Log.Error(msg, e);
 			}
 		}
 		catch (System.IO.IOException e) {
-			LOG.Error(e.Message, e);
+			Log.Error(e.Message, e);
 		}
 		throw new NoSuchElementException(path.ToString());
 	}

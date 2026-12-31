@@ -20,25 +20,25 @@ using TemporaryBuffer = NGit.Util.TemporaryBuffer;
 /// unified diff patch file
 /// </summary>
 public class Patch {
-	internal static readonly byte[] DIFF_GIT = Constants.EncodeASCII("diff --git ");
+	[Sharpen.JavaName("DIFF_GIT")] internal static readonly byte[] DiffGit = Constants.EncodeASCII("diff --git ");
 
 	//$NON-NLS-1$
-	private static readonly byte[] DIFF_CC = Constants.EncodeASCII("diff --cc ");
+	[Sharpen.JavaName("DIFF_CC")] private static readonly byte[] DiffCc = Constants.EncodeASCII("diff --cc ");
 
 	//$NON-NLS-1$
-	private static readonly byte[] DIFF_COMBINED = Constants.EncodeASCII("diff --combined ");
+	[Sharpen.JavaName("DIFF_COMBINED")] private static readonly byte[] DiffCombined = Constants.EncodeASCII("diff --combined ");
 
 	//$NON-NLS-1$
-	private static readonly byte[][] BIN_HEADERS = new byte[][] { Constants.EncodeASCII("Binary files "), Constants.EncodeASCII("Files ") };
+	[Sharpen.JavaName("BIN_HEADERS")] private static readonly byte[][] BinHeaders = new byte[][] { Constants.EncodeASCII("Binary files "), Constants.EncodeASCII("Files ") };
 
 	//$NON-NLS-1$ //$NON-NLS-2$
-	private static readonly byte[] BIN_TRAILER = Constants.EncodeASCII(" differ\n");
+	[Sharpen.JavaName("BIN_TRAILER")] private static readonly byte[] BinTrailer = Constants.EncodeASCII(" differ\n");
 
 	//$NON-NLS-1$
-	private static readonly byte[] GIT_BINARY = Constants.EncodeASCII("GIT binary patch\n");
+	[Sharpen.JavaName("GIT_BINARY")] private static readonly byte[] GitBinary = Constants.EncodeASCII("GIT binary patch\n");
 
 	//$NON-NLS-1$
-	internal static readonly byte[] SIG_FOOTER = Constants.EncodeASCII("-- \n");
+	[Sharpen.JavaName("SIG_FOOTER")] internal static readonly byte[] SigFooter = Constants.EncodeASCII("-- \n");
 
 	//$NON-NLS-1$
 	/// <summary>The files, in the order they were parsed out of the input.</summary>
@@ -132,14 +132,14 @@ public class Patch {
 			}
 			// Valid git style patch?
 			//
-			if (RawParseUtils.Match(buf, c, DIFF_GIT) >= 0) {
+			if (RawParseUtils.Match(buf, c, DiffGit) >= 0) {
 				return ParseDiffGit(buf, c, end);
 			}
-			if (RawParseUtils.Match(buf, c, DIFF_CC) >= 0) {
-				return ParseDiffCombined(DIFF_CC, buf, c, end);
+			if (RawParseUtils.Match(buf, c, DiffCc) >= 0) {
+				return ParseDiffCombined(DiffCc, buf, c, end);
 			}
-			if (RawParseUtils.Match(buf, c, DIFF_COMBINED) >= 0) {
-				return ParseDiffCombined(DIFF_COMBINED, buf, c, end);
+			if (RawParseUtils.Match(buf, c, DiffCombined) >= 0) {
+				return ParseDiffCombined(DiffCombined, buf, c, end);
 			}
 			// Junk between files? Leading junk? Traditional
 			// (non-git generated) patch?
@@ -158,7 +158,7 @@ public class Patch {
 				c = n;
 				continue;
 			}
-			if (RawParseUtils.Match(buf, c, FileHeader.OLD_NAME) >= 0 && RawParseUtils.Match(buf, n, FileHeader.NEW_NAME) >= 0) {
+			if (RawParseUtils.Match(buf, c, FileHeader.OldName) >= 0 && RawParseUtils.Match(buf, n, FileHeader.NewName) >= 0) {
 				// Probably a traditional patch. Ensure we have at least
 				// a "@@ -0,0" smelling line next. We only check the "@@ -".
 				//
@@ -177,7 +177,7 @@ public class Patch {
 
 	private int ParseDiffGit(byte[] buf, int start, int end) {
 		FileHeader fh = new FileHeader(buf, start);
-		int ptr = fh.ParseGitFileName(start + DIFF_GIT.Length, end);
+		int ptr = fh.ParseGitFileName(start + DiffGit.Length, end);
 		if (ptr < 0) {
 			return SkipFile(buf, start);
 		}
@@ -212,7 +212,7 @@ public class Patch {
 
 	private static int SkipFile(byte[] buf, int ptr) {
 		ptr = RawParseUtils.NextLF(buf, ptr);
-		if (RawParseUtils.Match(buf, ptr, FileHeader.OLD_NAME) >= 0) {
+		if (RawParseUtils.Match(buf, ptr, FileHeader.OldName) >= 0) {
 			ptr = RawParseUtils.NextLF(buf, ptr);
 		}
 		return ptr;
@@ -225,19 +225,19 @@ public class Patch {
 			// hunks for our current file. We should stop and report back
 			// with this position so it can be parsed again later.
 			//
-			if (RawParseUtils.Match(buf, c, DIFF_GIT) >= 0) {
+			if (RawParseUtils.Match(buf, c, DiffGit) >= 0) {
 				break;
 			}
-			if (RawParseUtils.Match(buf, c, DIFF_CC) >= 0) {
+			if (RawParseUtils.Match(buf, c, DiffCc) >= 0) {
 				break;
 			}
-			if (RawParseUtils.Match(buf, c, DIFF_COMBINED) >= 0) {
+			if (RawParseUtils.Match(buf, c, DiffCombined) >= 0) {
 				break;
 			}
-			if (RawParseUtils.Match(buf, c, FileHeader.OLD_NAME) >= 0) {
+			if (RawParseUtils.Match(buf, c, FileHeader.OldName) >= 0) {
 				break;
 			}
-			if (RawParseUtils.Match(buf, c, FileHeader.NEW_NAME) >= 0) {
+			if (RawParseUtils.Match(buf, c, FileHeader.NewName) >= 0) {
 				break;
 			}
 			if (FileHeader.IsHunkHdr(buf, c, end) == fh.ParentCount) {
@@ -253,7 +253,7 @@ public class Patch {
 					case unchecked((byte)('\n')):
 						break;
 					default:
-						if (RawParseUtils.Match(buf, c, SIG_FOOTER) < 0) {
+						if (RawParseUtils.Match(buf, c, SigFooter) < 0) {
 							Warn(buf, c, JGitText.Get().unexpectedHunkTrailer);
 						}
 						break;
@@ -262,14 +262,14 @@ public class Patch {
 				continue;
 			}
 			int eol = RawParseUtils.NextLF(buf, c);
-			if (fh.Hunks.IsEmpty() && RawParseUtils.Match(buf, c, GIT_BINARY) >= 0) {
-				fh.patchType = FileHeader.PatchType.GIT_BINARY;
+			if (fh.Hunks.IsEmpty() && RawParseUtils.Match(buf, c, GitBinary) >= 0) {
+				fh.patchType = FileHeader.PatchType.GitBinary;
 				return ParseGitBinary(fh, eol, end);
 			}
-			if (fh.Hunks.IsEmpty() && BIN_TRAILER.Length < eol - c && RawParseUtils.Match(buf, eol - BIN_TRAILER.Length, BIN_TRAILER) >= 0 && MatchAny(buf, c, BIN_HEADERS)) {
+			if (fh.Hunks.IsEmpty() && BinTrailer.Length < eol - c && RawParseUtils.Match(buf, eol - BinTrailer.Length, BinTrailer) >= 0 && MatchAny(buf, c, BinHeaders)) {
 				// The patch is a binary file diff, with no deltas.
 				//
-				fh.patchType = FileHeader.PatchType.BINARY;
+				fh.patchType = FileHeader.PatchType.Binary;
 				return eol;
 			}
 			// Skip this line and move to the next. Its probably garbage
@@ -277,11 +277,11 @@ public class Patch {
 			//
 			c = eol;
 		}
-		if (fh.Hunks.IsEmpty() && fh.GetPatchType() == FileHeader.PatchType.UNIFIED && !fh.HasMetaDataChanges()) {
+		if (fh.Hunks.IsEmpty() && fh.GetPatchType() == FileHeader.PatchType.Unified && !fh.HasMetaDataChanges()) {
 			// Hmm, an empty patch? If there is no metadata here we
 			// really have a binary patch that we didn't notice above.
 			//
-			fh.patchType = FileHeader.PatchType.BINARY;
+			fh.patchType = FileHeader.PatchType.Binary;
 		}
 		return c;
 	}
@@ -309,11 +309,11 @@ public class Patch {
 	}
 
 	internal virtual void Warn(byte[] buf, int ptr, string msg) {
-		AddError(new FormatError(buf, ptr, FormatError.Severity.WARNING, msg));
+		AddError(new FormatError(buf, ptr, FormatError.Severity.Warning, msg));
 	}
 
 	internal virtual void Error(byte[] buf, int ptr, string msg) {
-		AddError(new FormatError(buf, ptr, FormatError.Severity.ERROR, msg));
+		AddError(new FormatError(buf, ptr, FormatError.Severity.Error, msg));
 	}
 
 	private static bool MatchAny(byte[] buf, int c, byte[][] srcs) {

@@ -17,9 +17,9 @@ using PackedObjectInfo = NGit.Transport.PackedObjectInfo;
 /// <seealso cref="BasePackIndexWriter"/>
 /// <seealso cref="PackIndexV2"/>
 internal class PackIndexWriterV2 : BasePackIndexWriter {
-	private const int MAX_OFFSET_32 = 0x7fffffff;
+	[Sharpen.JavaName("MAX_OFFSET_32")] private const int MaxOffset32 = 0x7fffffff;
 
-	private const int IS_OFFSET_64 = unchecked((int)0x80000000);
+	[Sharpen.JavaName("IS_OFFSET_64")] private const int IsOffset64 = unchecked((int)0x80000000);
 
 	internal PackIndexWriterV2(OutputStream dst) : base(dst) {
 	}
@@ -51,11 +51,11 @@ internal class PackIndexWriterV2 : BasePackIndexWriter {
 		int o64 = 0;
 		foreach (PackedObjectInfo oe in entries) {
 			long o = oe.Offset;
-			if (o <= MAX_OFFSET_32) {
+			if (o <= MaxOffset32) {
 				NB.EncodeInt32(tmp, 0, (int)o);
 			}
 			else {
-				NB.EncodeInt32(tmp, 0, IS_OFFSET_64 | o64++);
+				NB.EncodeInt32(tmp, 0, IsOffset64 | o64++);
 			}
 			@out.Write(tmp, 0, 4);
 		}
@@ -64,7 +64,7 @@ internal class PackIndexWriterV2 : BasePackIndexWriter {
 	private void WriteOffset64() {
 		foreach (PackedObjectInfo oe in entries) {
 			long o = oe.Offset;
-			if (MAX_OFFSET_32 < o) {
+			if (MaxOffset32 < o) {
 				NB.EncodeInt64(tmp, 0, o);
 				@out.Write(tmp, 0, 8);
 			}

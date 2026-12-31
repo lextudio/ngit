@@ -111,7 +111,7 @@ public abstract class GitHook<T> : Callable<T> {
 		global::NGit.Repository repository = Repository;
 		FS fs = repository.FS;
 		if (fs == null) {
-			fs = FS.DETECTED;
+			fs = FS.Detected;
 		}
 		ProcessResult result = fs.RunHookIfPresent(repository, HookName, Parameters, OutputStream, stderrStream, StdinArgs);
 		if (result.IsExecutedWithError) {
@@ -140,7 +140,7 @@ public abstract class GitHook<T> : Callable<T> {
 		get {
 			FS fs = Repository.FS;
 			if (fs == null) {
-				fs = FS.DETECTED;
+				fs = FS.Detected;
 			}
 			return fs.FindHook(Repository, HookName) != null;
 		}
@@ -164,7 +164,7 @@ public static class GitHook {
 		if (gitDir == null || repository.IsBare) {
 			return null;
 		}
-		File file = new File(gitDir, Constants.COMMIT_EDITMSG);
+		File file = new File(gitDir, Constants.CommitEditmsg);
 		string path = global::NGit.Repository.StripWorkDir(repository.WorkTree, file);
 		if (path.IsEmpty()) {
 			path = file.GetAbsolutePath().Replace(File.separatorChar, '/');

@@ -324,7 +324,7 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 					// Put base directory into archive
 					if (pfx.EndsWithOrdinal("/")) {
 						//$NON-NLS-1$
-						fmt.PutEntry(outa, o, pfx.ReplaceAll("[/]+$", "/"), FileMode.TREE, null);
+						fmt.PutEntry(outa, o, pfx.ReplaceAll("[/]+$", "/"), FileMode.Tree, null);
 					}
 					while (walk.Next()) {
 						string name = pfx + walk.PathString;
@@ -332,12 +332,12 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 						if (walk.IsSubtree) {
 							walk.EnterSubtree();
 						}
-						if (mode == FileMode.GITLINK) {
+						if (mode == FileMode.Gitlink) {
 							// TODO(jrn): Take a callback to recurse
 							// into submodules.
-							mode = FileMode.TREE;
+							mode = FileMode.Tree;
 						}
-						if (mode == FileMode.TREE) {
+						if (mode == FileMode.Tree) {
 							fmt.PutEntry(outa, o, name + "/", mode, null);
 							//$NON-NLS-1$
 							continue;
@@ -463,7 +463,7 @@ public class ArchiveCommand : GitCommand<OutputStream> {
 			t = ((RevCommit)o).Tree;
 		}
 		else if (!(o is RevTree)) {
-			throw new IncorrectObjectTypeException(tree.ToObjectId(), Constants.TYPE_TREE);
+			throw new IncorrectObjectTypeException(tree.ToObjectId(), Constants.TypeTree);
 		}
 		else {
 			t = (RevTree)o;

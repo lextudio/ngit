@@ -108,17 +108,17 @@ public class CleanCommand : GitCommand<Set<string>> {
 		if (curFile.IsDirectory()) {
 			if (directories) {
 				// Is this directory a git repository?
-				if ((new File(curFile, Constants.DOT_GIT)).Exists()) {
+				if ((new File(curFile, Constants.DotGit)).Exists()) {
 					if (force) {
 						if (!dryRun) {
-							FileUtils.Delete(curFile, FileUtils.RECURSIVE | FileUtils.SKIP_MISSING);
+							FileUtils.Delete(curFile, FileUtils.Recursive | FileUtils.SkipMissing);
 						}
 						inFiles.Add(path + '/');
 					}
 				}
 				else {
 					if (!dryRun) {
-						FileUtils.Delete(curFile, FileUtils.RECURSIVE | FileUtils.SKIP_MISSING);
+						FileUtils.Delete(curFile, FileUtils.Recursive | FileUtils.SkipMissing);
 					}
 					inFiles.Add(path + '/');
 				}
@@ -126,7 +126,7 @@ public class CleanCommand : GitCommand<Set<string>> {
 		}
 		else {
 			if (!dryRun) {
-				FileUtils.Delete(curFile, FileUtils.SKIP_MISSING);
+				FileUtils.Delete(curFile, FileUtils.SkipMissing);
 			}
 			inFiles.Add(path);
 		}

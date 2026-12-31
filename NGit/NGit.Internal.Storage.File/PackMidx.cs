@@ -51,7 +51,7 @@ public class PackMidx : Pack {
 		// Maybe we could load only the packnames chunk at this point
 		SetPackChecksum(midxMeta.Checksum());
 		string[] packNames = midxMeta.PackNames().ToArray<string>(new string[0]);
-		Map<string, Pack> knownPacksByName = knownPacks.Stream().Collect<Map<string, Pack>, object>(Collectors.ToMap<Pack, string, Pack>(new FunctionLambda<Pack, string>((p) => p.PackFile.Create(PackExt.INDEX).GetName()), Function.Identity<Pack>()));
+		Map<string, Pack> knownPacksByName = knownPacks.Stream().Collect<Map<string, Pack>, object>(Collectors.ToMap<Pack, string, Pack>(new FunctionLambda<Pack, string>((p) => p.PackFile.Create(PackExt.Index).GetName()), Function.Identity<Pack>()));
 		packsInIdOrder = Arrays.Stream<string>(packNames).Map<Pack>(new FunctionLambda<string, Pack>((arg0) => knownPacksByName.Get(arg0))).Filter(new PredicateLambda<Pack>((a0_) => Objects.NonNull(a0_))).ToList();
 		if (packsInIdOrder.Size() != packNames.Length) {
 			throw new System.IO.IOException("Midx refers to packs not in the pack list");
@@ -59,7 +59,7 @@ public class PackMidx : Pack {
 		}
 		offsetCalculator = new PackMidx.OffsetCalculator(packsInIdOrder.Stream().MapToLong(new ToLongFunctionLambda<Pack>((p) => p.PackFile.Length())).ToArray());
 		ObjectId checksumHex = ObjectId.FromRaw(midxMeta.Checksum());
-		File midxBitmaps = new File(midxFile.GetParentFile(), Strings.Format("%s-%s.bitmap", Constants.MIDX_FILE, checksumHex.Name()));
+		File midxBitmaps = new File(midxFile.GetParentFile(), Strings.Format("%s-%s.bitmap", Constants.MidxFile, checksumHex.Name()));
 		if (midxBitmaps.Exists()) {
 			if (midxMeta.HasReverseIndex()) {
 				SetBitmapIndexFile(new global::NGit.Internal.Storage.File.PackFile(midxBitmaps));

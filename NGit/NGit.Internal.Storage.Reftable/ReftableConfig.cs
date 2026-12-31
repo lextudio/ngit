@@ -72,7 +72,7 @@ public class ReftableConfig {
 			return refBlockSize;
 		}
 		set {
-			if (value > ReftableConstants.MAX_BLOCK_SIZE) {
+			if (value > ReftableConstants.MaxBlockSize) {
 				throw new System.ArgumentException();
 			}
 			refBlockSize = JavaMath.Max(0, value);
@@ -89,7 +89,7 @@ public class ReftableConfig {
 			return logBlockSize;
 		}
 		set {
-			if (value > ReftableConstants.MAX_BLOCK_SIZE) {
+			if (value > ReftableConstants.MaxBlockSize) {
 				throw new System.ArgumentException();
 			}
 			logBlockSize = JavaMath.Max(0, value);

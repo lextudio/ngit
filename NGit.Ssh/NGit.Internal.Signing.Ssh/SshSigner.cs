@@ -48,14 +48,14 @@ using UnsupportedSigningFormatException = NGit.Api.Errors.UnsupportedSigningForm
 /// <summary>A <see cref="Signer"/> to create SSH signatures.</summary>
 /// <seealso href="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.sshsig"/>
 public class SshSigner : Signer {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshSigner));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(SshSigner));
 
-	private const string GIT_KEY_PREFIX = "key::";
+	[Sharpen.JavaName("GIT_KEY_PREFIX")] private const string GitKeyPrefix = "key::";
 
 	//$NON-NLS-1$
 	// Base64 encoded lines should not be longer than 75 characters, plus the
 	// newline.
-	private const int LINE_LENGTH = 75;
+	[Sharpen.JavaName("LINE_LENGTH")] private const int LineLength = 75;
 
 	public virtual GpgSignature Sign(Repository repository, GpgConfig config, byte[] data, PersonIdent committer, string signingKey, CredentialsProvider credentialsProvider) {
 		byte[] hash;
@@ -67,8 +67,8 @@ public class SshSigner : Signer {
 			throw new UnsupportedSigningFormatException(MessageFormat.Format(SshdText.Get().signUnknownHashAlgorithm, "SHA512"), e);
 		}
 		Buffer toSign = new ByteArrayBuffer();
-		toSign.PutRawBytes(SshSignatureConstants.MAGIC);
-		toSign.PutString(SshSignatureConstants.NAMESPACE);
+		toSign.PutRawBytes(SshSignatureConstants.Magic);
+		toSign.PutString(SshSignatureConstants.Namespace);
 		toSign.PutUInt(0);
 		// reserved: zero-length string
 		toSign.PutString("sha512");
@@ -94,14 +94,14 @@ public class SshSigner : Signer {
 		}
 		string algorithm = KeyUtils.GetKeyType(identity.KeyIdentity.GetPublic());
 		switch (algorithm) {
-		case KeyPairProvider.SSH_DSS:
-		case KeyPairProvider.SSH_DSS_CERT:
+		case KeyPairProvider.SshDss:
+		case KeyPairProvider.SshDssCert:
 			throw new UnsupportedSigningFormatException(SshdText.Get().signInvalidKeyDSA);
-		case KeyPairProvider.SSH_RSA:
-			algorithm = KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS;
+		case KeyPairProvider.SshRsa:
+			algorithm = KeyUtils.RsaSha512KeyTypeAlias;
 			break;
-		case KeyPairProvider.SSH_RSA_CERT:
-			algorithm = KeyUtils.RSA_SHA512_CERT_TYPE_ALIAS;
+		case KeyPairProvider.SshRsaCert:
+			algorithm = KeyUtils.RsaSha512CertTypeAlias;
 			break;
 		default:
 			break;
@@ -115,10 +115,10 @@ public class SshSigner : Signer {
 		}
 		algorithm = rawSignature.GetKey();
 		Buffer signature = new ByteArrayBuffer();
-		signature.PutRawBytes(SshSignatureConstants.MAGIC);
-		signature.PutUInt(SshSignatureConstants.VERSION);
+		signature.PutRawBytes(SshSignatureConstants.Magic);
+		signature.PutUInt(SshSignatureConstants.Version);
 		signature.PutPublicKey(identity.KeyIdentity.GetPublic());
-		signature.PutString(SshSignatureConstants.NAMESPACE);
+		signature.PutString(SshSignatureConstants.Namespace);
 		signature.PutUInt(0);
 		// reserved: zero-length string
 		signature.PutString("sha512");
@@ -137,7 +137,7 @@ public class SshSigner : Signer {
 		}
 		FS fileSystem = repository.FS;
 		if (fileSystem == null) {
-			fileSystem = FS.DETECTED;
+			fileSystem = FS.Detected;
 		}
 		ProcessBuilder builder = fileSystem.RunInShell(command, new string[] {  });
 		FS.ExecutionResult result = null;
@@ -184,7 +184,7 @@ public class SshSigner : Signer {
 				return Strings.New(b.ToByteArray(4000), SystemReader.GetInstance().DefaultCharset);
 			}
 			catch (System.IO.IOException e) {
-				LOG.Warn("{}", SshdText.Get().signStderr, e);
+				Log.Warn("{}", SshdText.Get().signStderr, e);
 				//$NON-NLS-1$
 			}
 		}
@@ -199,15 +199,15 @@ public class SshSigner : Signer {
 		PublicKey publicKey = null;
 		PrivateKey privateKey = null;
 		File keyFile = null;
-		if (signingKey.StartsWithOrdinal(GIT_KEY_PREFIX)) {
-			publicKey = PublicKeyEntry.ParsePublicKeyEntry(signingKey.Substring(GIT_KEY_PREFIX.Length)).ResolvePublicKey(null, Collections.EmptyMap<string, string>(), PublicKeyEntryResolver.FAILING);
+		if (signingKey.StartsWithOrdinal(GitKeyPrefix)) {
+			publicKey = PublicKeyEntry.ParsePublicKeyEntry(signingKey.Substring(GitKeyPrefix.Length)).ResolvePublicKey(null, Collections.EmptyMap<string, string>(), PublicKeyEntryResolver.Failing);
 		}
 		else if (signingKey.StartsWithOrdinal("~/") || signingKey.StartsWithOrdinal('~' + File.separator)) {
-			keyFile = new File(FS.DETECTED.UserHome(), signingKey.Substring(2));
+			keyFile = new File(FS.Detected.UserHome(), signingKey.Substring(2));
 		}
 		else {
 			try {
-				publicKey = PublicKeyEntry.ParsePublicKeyEntry(signingKey).ResolvePublicKey(null, Collections.EmptyMap<string, string>(), PublicKeyEntryResolver.FAILING);
+				publicKey = PublicKeyEntry.ParsePublicKeyEntry(signingKey).ResolvePublicKey(null, Collections.EmptyMap<string, string>(), PublicKeyEntryResolver.Failing);
 			}
 			catch (System.ArgumentException e) {
 				// Ignore and try to read as a file
@@ -334,7 +334,7 @@ public class SshSigner : Signer {
 	private static GpgSignature Armor(byte[] data) {
 		using (ByteArrayOutputStream b = new ByteArrayOutputStream())
 		{
-			b.Write(SshSignatureConstants.ARMOR_HEAD);
+			b.Write(SshSignatureConstants.ArmorHead);
 			b.Write('\n');
 			string encoded = Base64.EncodeBytes(data);
 			int length = encoded.Length;
@@ -342,7 +342,7 @@ public class SshSigner : Signer {
 			for (int i = 0; i < length; i++) {
 				b.Write(encoded[i]);
 				column++;
-				if (column == LINE_LENGTH) {
+				if (column == LineLength) {
 					b.Write('\n');
 					column = 0;
 				}
@@ -350,7 +350,7 @@ public class SshSigner : Signer {
 			if (column > 0) {
 				b.Write('\n');
 			}
-			b.Write(SshSignatureConstants.ARMOR_END);
+			b.Write(SshSignatureConstants.ArmorEnd);
 			b.Write('\n');
 			return new GpgSignature(b.ToByteArray());
 		}

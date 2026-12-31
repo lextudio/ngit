@@ -88,14 +88,14 @@ using UnsupportedSshPublicKey = SshdSharp.Common.Config.Keys.UnsupportedSshPubli
 public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 	// TODO: GlobalKnownHostsFile? May need some kind of LRU caching; these
 	// files may be large!
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(OpenSshServerKeyDatabase));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(OpenSshServerKeyDatabase));
 
 	/// <summary>Can be used to mark revoked known host lines.</summary>
-	private const string MARKER_REVOKED = "revoked";
+	[Sharpen.JavaName("MARKER_REVOKED")] private const string MarkerRevoked = "revoked";
 
 	//$NON-NLS-1$
 	/// <summary>Marks CA keys used for SSH certificates.</summary>
-	private const string MARKER_CA = "cert-authority";
+	[Sharpen.JavaName("MARKER_CA")] private const string MarkerCa = "cert-authority";
 
 	//$NON-NLS-1$
 	private readonly bool askAboutNewFile;
@@ -200,7 +200,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		if (modified[0] != null) {
 			// We found an entry, but with a different key.
 			OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling toDo = ask.AcceptModifiedServerKey(remoteAddress, modified[0].ServerKey, serverKey, path);
-			if (toDo == OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.ALLOW_AND_STORE) {
+			if (toDo == OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.AllowAndStore) {
 				if (modified[0].ServerKey is UnsupportedSshPublicKey) {
 					// Never update a line containing an unknown key type,
 					// always add.
@@ -212,11 +212,11 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 						knownHostsFiles.Get(path).ResetReloadAttributes();
 					}
 					catch (System.IO.IOException e) {
-						LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsCouldNotUpdate, path));
+						Log.Warn(MessageFormat.Format(SshdText.Get().knownHostsCouldNotUpdate, path));
 					}
 				}
 			}
-			if (toDo == OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.DENY) {
+			if (toDo == OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.Deny) {
 				return false;
 			}
 			// TODO: OpenSsh disables password and keyboard-interactive
@@ -238,11 +238,11 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 	}
 
 	private static bool IsRevoked(KnownHostEntry entry) {
-		return MARKER_REVOKED.Equals(entry.Marker);
+		return MarkerRevoked.Equals(entry.Marker);
 	}
 
 	private static bool IsCertificateAuthority(KnownHostEntry entry) {
-		return MARKER_CA.Equals(entry.Marker);
+		return MarkerCa.Equals(entry.Marker);
 	}
 
 	private static bool IsRevoked(InetSocketAddress remoteAddress, Collection<SshdSocketAddress> candidates, List<OpenSshServerKeyDatabase.HostKeyFile> filesToUse, PublicKey serverKey, OpenSshServerKeyDatabase.AskUser ask) {
@@ -348,7 +348,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 				userFiles.Add(file);
 			}
 			catch (InvalidPathException e) {
-				LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsInvalidPath, name));
+				Log.Warn(MessageFormat.Format(SshdText.Get().knownHostsInvalidPath, name));
 			}
 		}
 		return userFiles;
@@ -363,7 +363,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			}
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-			LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsCouldNotUpdate, path), e);
+			Log.Warn(MessageFormat.Format(SshdText.Get().knownHostsCouldNotUpdate, path), e);
 		}
 	}
 
@@ -389,7 +389,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			}
 		}
 		else {
-			LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsFileLockedUpdate, path));
+			Log.Warn(MessageFormat.Format(SshdText.Get().knownHostsFileLockedUpdate, path));
 		}
 	}
 
@@ -437,19 +437,19 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			}
 		}
 		else {
-			LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsFileLockedUpdate, path));
+			Log.Warn(MessageFormat.Format(SshdText.Get().knownHostsFileLockedUpdate, path));
 		}
 	}
 
 	internal class AskUser {
 		public class ModifiedKeyHandling : Sharpen.Enum {
-			public static readonly ModifiedKeyHandling DENY = (ModifiedKeyHandling)new ModifiedKeyHandling().Init("DENY", 0);
+			[Sharpen.JavaName("DENY")] public static readonly ModifiedKeyHandling Deny = (ModifiedKeyHandling)new ModifiedKeyHandling().Init("DENY", 0);
 
-			public static readonly ModifiedKeyHandling ALLOW = (ModifiedKeyHandling)new ModifiedKeyHandling().Init("ALLOW", 1);
+			[Sharpen.JavaName("ALLOW")] public static readonly ModifiedKeyHandling Allow = (ModifiedKeyHandling)new ModifiedKeyHandling().Init("ALLOW", 1);
 
-			public static readonly ModifiedKeyHandling ALLOW_AND_STORE = (ModifiedKeyHandling)new ModifiedKeyHandling().Init("ALLOW_AND_STORE", 2);
+			[Sharpen.JavaName("ALLOW_AND_STORE")] public static readonly ModifiedKeyHandling AllowAndStore = (ModifiedKeyHandling)new ModifiedKeyHandling().Init("ALLOW_AND_STORE", 2);
 
-			private static readonly ModifiedKeyHandling[] values_ = { DENY, ALLOW, ALLOW_AND_STORE };
+			private static readonly ModifiedKeyHandling[] values_ = { Deny, Allow, AllowAndStore };
 
 			public static ModifiedKeyHandling[] Values() {
 				return (ModifiedKeyHandling[])values_.Clone();
@@ -461,13 +461,13 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		}
 
 		internal class Check : Sharpen.Enum {
-			public static readonly Check ASK = (Check)new Check().Init("ASK", 0);
+			[Sharpen.JavaName("ASK")] public static readonly Check Ask = (Check)new Check().Init("ASK", 0);
 
-			public static readonly Check DENY = (Check)new Check().Init("DENY", 1);
+			[Sharpen.JavaName("DENY")] public static readonly Check Deny = (Check)new Check().Init("DENY", 1);
 
-			public static readonly Check ALLOW = (Check)new Check().Init("ALLOW", 2);
+			[Sharpen.JavaName("ALLOW")] public static readonly Check Allow = (Check)new Check().Init("ALLOW", 2);
 
-			private static readonly Check[] values_ = { ASK, DENY, ALLOW };
+			private static readonly Check[] values_ = { Ask, Deny, Allow };
 
 			public static Check[] Values() {
 				return (Check[])values_.Clone();
@@ -502,17 +502,17 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 
 		internal OpenSshServerKeyDatabase.AskUser.Check CheckMode(SocketAddress remoteAddress, bool changed) {
 			if (!(remoteAddress is InetSocketAddress)) {
-				return OpenSshServerKeyDatabase.AskUser.Check.DENY;
+				return OpenSshServerKeyDatabase.AskUser.Check.Deny;
 			}
 			switch (config.GetStrictHostKeyChecking().Ordinal()) {
 			case 1 /* REQUIRE_MATCH */:
-				return OpenSshServerKeyDatabase.AskUser.Check.DENY;
+				return OpenSshServerKeyDatabase.AskUser.Check.Deny;
 			case 2 /* ACCEPT_ANY */:
-				return OpenSshServerKeyDatabase.AskUser.Check.ALLOW;
+				return OpenSshServerKeyDatabase.AskUser.Check.Allow;
 			case 3 /* ACCEPT_NEW */:
-				return changed ? OpenSshServerKeyDatabase.AskUser.Check.DENY : OpenSshServerKeyDatabase.AskUser.Check.ALLOW;
+				return changed ? OpenSshServerKeyDatabase.AskUser.Check.Deny : OpenSshServerKeyDatabase.AskUser.Check.Allow;
 			default:
-				return provider == null ? OpenSshServerKeyDatabase.AskUser.Check.DENY : OpenSshServerKeyDatabase.AskUser.Check.ASK;
+				return provider == null ? OpenSshServerKeyDatabase.AskUser.Check.Deny : OpenSshServerKeyDatabase.AskUser.Check.Ask;
 			}
 		}
 
@@ -533,8 +533,8 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 
 		public virtual bool AcceptUnknownKey(SocketAddress remoteAddress, PublicKey serverKey) {
 			OpenSshServerKeyDatabase.AskUser.Check check = CheckMode(remoteAddress, false);
-			if (check != OpenSshServerKeyDatabase.AskUser.Check.ASK) {
-				return check == OpenSshServerKeyDatabase.AskUser.Check.ALLOW;
+			if (check != OpenSshServerKeyDatabase.AskUser.Check.Ask) {
+				return check == OpenSshServerKeyDatabase.AskUser.Check.Allow;
 			}
 			InetSocketAddress remote = (InetSocketAddress)remoteAddress;
 			// Ask the user
@@ -549,9 +549,9 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 
 		public virtual OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling AcceptModifiedServerKey(InetSocketAddress remoteAddress, PublicKey expected, PublicKey actual, Path path) {
 			OpenSshServerKeyDatabase.AskUser.Check check = CheckMode(remoteAddress, true);
-			if (check == OpenSshServerKeyDatabase.AskUser.Check.ALLOW) {
+			if (check == OpenSshServerKeyDatabase.AskUser.Check.Allow) {
 				// Never auto-store on CHECK.ALLOW
-				return OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.ALLOW;
+				return OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.Allow;
 			}
 			string keyAlgorithm = actual.GetAlgorithm();
 			string remoteHost = remoteAddress.GetHostString();
@@ -560,12 +560,12 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			string warning = MessageFormat.Format(SshdText.Get().knownHostsModifiedKeyWarning, keyAlgorithm, expected.GetAlgorithm(), remoteHost, KeyUtils.GetFingerPrint(BuiltinDigests.md5, expected), KeyUtils.GetFingerPrint(BuiltinDigests.sha256, expected), KeyUtils.GetFingerPrint(BuiltinDigests.md5, actual), KeyUtils.GetFingerPrint(BuiltinDigests.sha256, actual));
 			messages.AddAll(Arrays.AsList<string>(warning.SplitRegex("\n")));
 			//$NON-NLS-1$
-			if (check == OpenSshServerKeyDatabase.AskUser.Check.DENY) {
+			if (check == OpenSshServerKeyDatabase.AskUser.Check.Deny) {
 				if (provider != null) {
 					messages.Add(MessageFormat.Format(SshdText.Get().knownHostsModifiedKeyDenyMsg, path));
 					DoAskUser(provider, uri, null, messages.ToArray<string>(new string[0]));
 				}
-				return OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.DENY;
+				return OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.Deny;
 			}
 			// ASK -- two questions: procceed? and store?
 			List<CredentialItem> items = new ArrayList<CredentialItem>(messages.Size() + 2);
@@ -577,9 +577,9 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 			items.Add(proceed);
 			items.Add(store);
 			if (provider.Get(uri, items) && proceed.Value) {
-				return store.Value ? OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.ALLOW_AND_STORE : OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.ALLOW;
+				return store.Value ? OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.AllowAndStore : OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.Allow;
 			}
-			return OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.DENY;
+			return OpenSshServerKeyDatabase.AskUser.ModifiedKeyHandling.Deny;
 		}
 
 		public virtual bool CreateNewFile(Path path) {
@@ -607,7 +607,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 					}
 				}
 				catch (System.IO.IOException e) {
-					LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsFileReadFailed, path));
+					Log.Warn(MessageFormat.Format(SshdText.Get().knownHostsFileReadFailed, path));
 				}
 				return Collections.UnmodifiableList<KnownHostsServerKeyVerifier.HostEntryPair>(entries);
 			}
@@ -627,16 +627,16 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 						continue;
 					}
 					try {
-						PublicKey serverKey = keyPart.ResolvePublicKey(null, PublicKeyEntryResolver.UNSUPPORTED);
+						PublicKey serverKey = keyPart.ResolvePublicKey(null, PublicKeyEntryResolver.Unsupported);
 						if (serverKey == null) {
-							LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsUnknownKeyType, path, entry.ConfigLine));
+							Log.Warn(MessageFormat.Format(SshdText.Get().knownHostsUnknownKeyType, path, entry.ConfigLine));
 						}
 						else {
 							newEntries.Add(new KnownHostsServerKeyVerifier.HostEntryPair(entry, serverKey));
 						}
 					}
 					catch (GeneralSecurityException e) {
-						LOG.Warn(MessageFormat.Format(SshdText.Get().knownHostsInvalidLine, path, entry.ConfigLine));
+						Log.Warn(MessageFormat.Format(SshdText.Get().knownHostsInvalidLine, path, entry.ConfigLine));
 					}
 				}
 				return newEntries;
@@ -663,20 +663,20 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 
 	private SshdSocketAddress ToSshdSocketAddress(string address) {
 		string host = null;
-		int port = SshConstants.DEFAULT_PORT;
-		if (HostPatternsHolder.NON_STANDARD_PORT_PATTERN_ENCLOSURE_START_DELIM == address[0]) {
-			int end = address.IndexOfOrdinal(HostPatternsHolder.NON_STANDARD_PORT_PATTERN_ENCLOSURE_END_DELIM);
+		int port = SshConstants.DefaultPort;
+		if (HostPatternsHolder.NonStandardPortPatternEnclosureStartDelim == address[0]) {
+			int end = address.IndexOfOrdinal(HostPatternsHolder.NonStandardPortPatternEnclosureEndDelim);
 			if (end <= 1) {
 				return null;
 				// Invalid
 			}
 			host = address.SubstringTo(1, end);
-			if (end < address.Length - 1 && HostPatternsHolder.PORT_VALUE_DELIMITER == address[end + 1]) {
+			if (end < address.Length - 1 && HostPatternsHolder.PortValueDelimiter == address[end + 1]) {
 				port = ParsePort(address.Substring(end + 2));
 			}
 		}
 		else {
-			int i = address.LastIndexOfOrdinal(HostPatternsHolder.PORT_VALUE_DELIMITER);
+			int i = address.LastIndexOfOrdinal(HostPatternsHolder.PortValueDelimiter);
 			if (i > 0) {
 				port = ParsePort(address.Substring(i + 1));
 				host = address.SubstringTo(0, i);
@@ -692,7 +692,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 	}
 
 	private Collection<SshdSocketAddress> GetCandidates(string connectAddress, InetSocketAddress remoteAddress) {
-		Collection<SshdSocketAddress> candidates = new TreeSet<SshdSocketAddress>(SshdSocketAddress.BY_HOST_AND_PORT);
+		Collection<SshdSocketAddress> candidates = new TreeSet<SshdSocketAddress>(SshdSocketAddress.ByHostAndPort);
 		candidates.Add(SshdSocketAddress.ToSshdSocketAddress(remoteAddress));
 		SshdSocketAddress address = ToSshdSocketAddress(connectAddress);
 		if (address != null) {
@@ -715,7 +715,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 		if (config.HashKnownHosts) {
 			// SHA1 is the only algorithm for host name hashing known to OpenSSH
 			// or to Apache MINA sshd.
-			global::SshdSharp.Common.NamedFactory<Mac> digester = KnownHostDigest.SHA1;
+			global::SshdSharp.Common.NamedFactory<Mac> digester = KnownHostDigest.Sha1;
 			Mac mac = digester.Create();
 			if (prng == null) {
 				prng = new SecureRandom();
@@ -749,7 +749,7 @@ public class OpenSshServerKeyDatabase : ServerKeyDatabase {
 	private string UpdateHostKeyLine(string line, PublicKey newKey) {
 		// Replaces an existing public key by the new key
 		int pos = line.IndexOfOrdinal(' ');
-		if (pos > 0 && line[0] == KnownHostEntry.MARKER_INDICATOR) {
+		if (pos > 0 && line[0] == KnownHostEntry.MarkerIndicator) {
 			// We're at the end of the marker. Skip ahead to the next blank.
 			pos = line.IndexOfOrdinal(' ', pos + 1);
 		}

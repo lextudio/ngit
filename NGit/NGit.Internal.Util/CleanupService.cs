@@ -25,9 +25,9 @@ using JGitText = NGit.Internal.JGitText;
 /// will register the cleanup as a JVM shutdown hook.
 /// </remarks>
 public sealed class CleanupService {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(CleanupService));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(CleanupService));
 
-	private static readonly object LOCK = new object();
+	[Sharpen.JavaName("LOCK")] private static readonly object Lock = new object();
 
 	private static CleanupService INSTANCE;
 
@@ -52,7 +52,7 @@ public sealed class CleanupService {
 	}
 
 	private static void SetInstance(CleanupService service) {
-		lock (LOCK) {
+		lock (Lock) {
 			INSTANCE = service;
 		}
 	}
@@ -63,7 +63,7 @@ public sealed class CleanupService {
 	/// </summary>
 	/// <returns>the <see cref="CleanupService"/> singleton instance</returns>
 	public static CleanupService GetInstance() {
-		lock (LOCK) {
+		lock (Lock) {
 			if (INSTANCE == null) {
 				INSTANCE = new CleanupService(false);
 			}
@@ -114,7 +114,7 @@ public sealed class CleanupService {
 				r.Run();
 			}
 			catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
-				LOG.Error(JGitText.Get().shutdownCleanupFailed, e);
+				Log.Error(JGitText.Get().shutdownCleanupFailed, e);
 			}
 		}
 	}

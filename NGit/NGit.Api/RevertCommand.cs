@@ -53,9 +53,9 @@ public class RevertCommand : GitCommand<RevCommit> {
 
 	private List<string> unmergedPaths;
 
-	private MergeStrategy strategy = MergeStrategy.RECURSIVE;
+	private MergeStrategy strategy = MergeStrategy.Recursive;
 
-	private ProgressMonitor monitor = NullProgressMonitor.INSTANCE;
+	private ProgressMonitor monitor = NullProgressMonitor.Instance;
 
 	private MergeCommand.ConflictStyle conflictStyle;
 
@@ -77,7 +77,7 @@ public class RevertCommand : GitCommand<RevCommit> {
 			using (RevWalk revWalk = new RevWalk(repo))
 			{
 				// get the head commit
-				Ref headRef = repo.ExactRef(Constants.HEAD);
+				Ref headRef = repo.ExactRef(Constants.Head);
 				if (headRef == null) {
 					throw new NoHeadException(JGitText.Get().commitOnRepoWithoutHEADCurrentlyNotSupported);
 				}
@@ -99,7 +99,7 @@ public class RevertCommand : GitCommand<RevCommit> {
 					RevCommit srcParent = srcCommit.GetParent(0);
 					revWalk.ParseHeaders(srcParent);
 					string ourName = CalculateOurName(headRef);
-					string revertName = srcCommit.Id.Abbreviate(Constants.OBJECT_ID_ABBREV_STRING_LENGTH).Name() + ' ' + srcCommit.ShortMessage;
+					string revertName = srcCommit.Id.Abbreviate(Constants.ObjectIdAbbrevStringLength).Name() + ' ' + srcCommit.ShortMessage;
 					ResolveMerger merger = (ResolveMerger)strategy.NewMerger(repo);
 					merger.SetConflictStyle(GetConflictStyle());
 					merger.SetWorkingTreeIterator(new FileTreeIterator(repo));
@@ -131,13 +131,13 @@ public class RevertCommand : GitCommand<RevCommit> {
 						unmergedPaths = merger.UnmergedPaths;
 						Map<string, ResolveMerger.MergeFailureReason> failingPaths = merger.GetFailingPaths();
 						if (failingPaths != null) {
-							failingResult = new MergeResult(null, merger.BaseCommitId, new ObjectId[] { headCommit.Id, srcParent.Id }, MergeResult.MergeStatus.FAILED, strategy, merger.MergeResults, failingPaths, null);
+							failingResult = new MergeResult(null, merger.BaseCommitId, new ObjectId[] { headCommit.Id, srcParent.Id }, MergeResult.MergeStatus.Failed, strategy, merger.MergeResults, failingPaths, null);
 						}
 						else {
-							failingResult = new MergeResult(null, merger.BaseCommitId, new ObjectId[] { headCommit.Id, srcParent.Id }, MergeResult.MergeStatus.CONFLICTING, strategy, merger.MergeResults, failingPaths, null);
+							failingResult = new MergeResult(null, merger.BaseCommitId, new ObjectId[] { headCommit.Id, srcParent.Id }, MergeResult.MergeStatus.Conflicting, strategy, merger.MergeResults, failingPaths, null);
 						}
 						if (!merger.Failed() && !unmergedPaths.IsEmpty()) {
-							CommitConfig config = repo.GetConfig().Get<CommitConfig>(CommitConfig.KEY);
+							CommitConfig config = repo.GetConfig().Get<CommitConfig>(CommitConfig.Key);
 							char commentChar = config.GetCommentChar(newMessage);
 							string message = (new MergeMessageFormatter()).FormatWithConflicts(newMessage, merger.UnmergedPaths, commentChar);
 							repo.WriteRevertHead(srcCommit.Id);
@@ -175,7 +175,7 @@ public class RevertCommand : GitCommand<RevCommit> {
 	/// <param name="commit">the Id of a commit which is reverted into the current head</param>
 	/// <returns><c>this</c></returns>
 	public virtual RevertCommand Include(string name, AnyObjectId commit) {
-		return Include(new ObjectIdRef.Unpeeled(Ref.Storage.LOOSE, name, commit.Copy()));
+		return Include(new ObjectIdRef.Unpeeled(Ref.Storage.Loose, name, commit.Copy()));
 	}
 
 	/// <summary>Set the name to be used in the "OURS" place for conflict markers</summary>
@@ -234,7 +234,7 @@ public class RevertCommand : GitCommand<RevCommit> {
 	/// <returns><c>this</c></returns>
 	public virtual RevertCommand SetProgressMonitor(ProgressMonitor monitor) {
 		if (monitor == null) {
-			monitor = NullProgressMonitor.INSTANCE;
+			monitor = NullProgressMonitor.Instance;
 		}
 		this.monitor = monitor;
 		return this;
@@ -257,6 +257,6 @@ public class RevertCommand : GitCommand<RevCommit> {
 	}
 
 	private MergeCommand.ConflictStyle GetConflictStyle() {
-		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.CONFIG_MERGE_SECTION, null, ConfigConstants.CONFIG_KEY_CONFLICTSTYLE, MergeCommand.ConflictStyle.MERGE);
+		return conflictStyle != null ? conflictStyle : repo.GetConfig().GetEnum<MergeCommand.ConflictStyle>(ConfigConstants.ConfigMergeSection, null, ConfigConstants.ConfigKeyConflictstyle, MergeCommand.ConflictStyle.Merge);
 	}
 }

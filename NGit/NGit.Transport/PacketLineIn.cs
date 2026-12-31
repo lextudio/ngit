@@ -36,26 +36,26 @@ public class PacketLineIn {
 
 	/* must not string pool */
 	/// <summary>Magic return from <see cref="PacketLineIn.ReadString"/> when a delim packet is found.</summary>
-	private static readonly string DELIM = Strings.New();
+	[Sharpen.JavaName("DELIM")] private static readonly string Delim = Strings.New();
 
 	/* must not string pool */
 	internal class AckNackResult : Sharpen.Enum {
 		/// <summary>NAK</summary>
-		public static readonly AckNackResult NAK = (AckNackResult)new AckNackResult().Init("NAK", 0);
+		[Sharpen.JavaName("NAK")] public static readonly AckNackResult Nak = (AckNackResult)new AckNackResult().Init("NAK", 0);
 
 		/// <summary>ACK</summary>
-		public static readonly AckNackResult ACK = (AckNackResult)new AckNackResult().Init("ACK", 1);
+		[Sharpen.JavaName("ACK")] public static readonly AckNackResult Ack = (AckNackResult)new AckNackResult().Init("ACK", 1);
 
 		/// <summary>ACK + continue</summary>
-		public static readonly AckNackResult ACK_CONTINUE = (AckNackResult)new AckNackResult().Init("ACK_CONTINUE", 2);
+		[Sharpen.JavaName("ACK_CONTINUE")] public static readonly AckNackResult AckContinue = (AckNackResult)new AckNackResult().Init("ACK_CONTINUE", 2);
 
 		/// <summary>ACK + common</summary>
-		public static readonly AckNackResult ACK_COMMON = (AckNackResult)new AckNackResult().Init("ACK_COMMON", 3);
+		[Sharpen.JavaName("ACK_COMMON")] public static readonly AckNackResult AckCommon = (AckNackResult)new AckNackResult().Init("ACK_COMMON", 3);
 
 		/// <summary>ACK + ready</summary>
-		public static readonly AckNackResult ACK_READY = (AckNackResult)new AckNackResult().Init("ACK_READY", 4);
+		[Sharpen.JavaName("ACK_READY")] public static readonly AckNackResult AckReady = (AckNackResult)new AckNackResult().Init("ACK_READY", 4);
 
-		private static readonly AckNackResult[] values_ = { NAK, ACK, ACK_CONTINUE, ACK_COMMON, ACK_READY };
+		private static readonly AckNackResult[] values_ = { Nak, Ack, AckContinue, AckCommon, AckReady };
 
 		public static AckNackResult[] Values() {
 			return (AckNackResult[])values_.Clone();
@@ -66,7 +66,7 @@ public class PacketLineIn {
 		}
 	}
 
-	private readonly byte[] lineBuffer = new byte[SideBandOutputStream.SMALL_BUF];
+	private readonly byte[] lineBuffer = new byte[SideBandOutputStream.SmallBuf];
 
 	private readonly InputStream @in;
 
@@ -87,26 +87,26 @@ public class PacketLineIn {
 
 	/// <summary>Parses a ACK/NAK line in protocol V2.</summary>
 	/// <param name="line">to parse</param>
-	/// <param name="returnedId">in case of <see cref="PacketLineIn.AckNackResult.ACK_COMMON">ACK_COMMON</see></param>
+	/// <param name="returnedId">in case of <see cref="PacketLineIn.AckNackResult.AckCommon">ACK_COMMON</see></param>
 	/// <returns>
-	/// one of <see cref="PacketLineIn.AckNackResult.NAK">NAK</see>,
-	///         <see cref="PacketLineIn.AckNackResult.ACK_COMMON">ACK_COMMON</see>, or
-	///         <see cref="PacketLineIn.AckNackResult.ACK_READY">ACK_READY</see>
+	/// one of <see cref="PacketLineIn.AckNackResult.Nak">NAK</see>,
+	///         <see cref="PacketLineIn.AckNackResult.AckCommon">ACK_COMMON</see>, or
+	///         <see cref="PacketLineIn.AckNackResult.AckReady">ACK_READY</see>
 	/// </returns>
 	/// <exception cref="System.IO.IOException">on protocol or transport errors</exception>
 	internal static PacketLineIn.AckNackResult ParseACKv2(string line, MutableObjectId returnedId) {
 		if ("NAK".Equals(line)) {
 			//$NON-NLS-1$
-			return PacketLineIn.AckNackResult.NAK;
+			return PacketLineIn.AckNackResult.Nak;
 		}
 		if (line.StartsWithOrdinal("ACK ") && line.Length == 44) {
 			//$NON-NLS-1$
 			returnedId.FromString(line.SubstringTo(4, 44));
-			return PacketLineIn.AckNackResult.ACK_COMMON;
+			return PacketLineIn.AckNackResult.AckCommon;
 		}
 		if ("ready".Equals(line)) {
 			//$NON-NLS-1$
-			return PacketLineIn.AckNackResult.ACK_READY;
+			return PacketLineIn.AckNackResult.AckReady;
 		}
 		if (line.StartsWithOrdinal("ERR ")) {
 			//$NON-NLS-1$
@@ -121,25 +121,25 @@ public class PacketLineIn {
 			throw new PackProtocolException(JGitText.Get().expectedACKNAKFoundEOF);
 		}
 		if ("NAK".Equals(line)) {
-			return PacketLineIn.AckNackResult.NAK;
+			return PacketLineIn.AckNackResult.Nak;
 		}
 		if (line.StartsWithOrdinal("ACK ")) {
 			//$NON-NLS-1$
 			returnedId.FromString(line.SubstringTo(4, 44));
 			if (line.Length == 44) {
-				return PacketLineIn.AckNackResult.ACK;
+				return PacketLineIn.AckNackResult.Ack;
 			}
 			string arg = line.Substring(44);
 			switch (arg) {
 			case " continue":
 				//$NON-NLS-1$
-				return PacketLineIn.AckNackResult.ACK_CONTINUE;
+				return PacketLineIn.AckNackResult.AckContinue;
 			case " common":
 				//$NON-NLS-1$
-				return PacketLineIn.AckNackResult.ACK_COMMON;
+				return PacketLineIn.AckNackResult.AckCommon;
 			case " ready":
 				//$NON-NLS-1$
-				return PacketLineIn.AckNackResult.ACK_READY;
+				return PacketLineIn.AckNackResult.AckReady;
 			default:
 				break;
 			}
@@ -172,7 +172,7 @@ public class PacketLineIn {
 		if (len == 1) {
 			log.Debug("git< 0001");
 			//$NON-NLS-1$
-			return DELIM;
+			return Delim;
 		}
 		len -= 4;
 		// length header (4 bytes)
@@ -243,14 +243,14 @@ public class PacketLineIn {
 	/// <param name="s">the string to check</param>
 	/// <returns>true if the given string is <c>DELIM</c>, otherwise false.</returns>
 	public static bool IsDelimiter(string s) {
-		return ReferenceEquals(s, DELIM);
+		return ReferenceEquals(s, Delim);
 	}
 
 	/// <summary>Get the delimiter marker.</summary>
 	/// <returns>The delimiter marker.</returns>
 	/// <remarks>Intended for use only in tests.</remarks>
 	internal static string Delimiter() {
-		return DELIM;
+		return Delim;
 	}
 
 	/// <summary>Get the end marker.</summary>

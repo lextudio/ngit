@@ -16,21 +16,21 @@ using RawParseUtils = NGit.Util.RawParseUtils;
 
 /// <summary>Part of a "GIT binary patch" to describe the pre-image or post-image</summary>
 public class BinaryHunk {
-	private static readonly byte[] LITERAL = Constants.EncodeASCII("literal ");
+	[Sharpen.JavaName("LITERAL")] private static readonly byte[] Literal = Constants.EncodeASCII("literal ");
 
 	//$NON-NLS-1$
-	private static readonly byte[] DELTA = Constants.EncodeASCII("delta ");
+	[Sharpen.JavaName("DELTA")] private static readonly byte[] Delta = Constants.EncodeASCII("delta ");
 
 	//$NON-NLS-1$
 	/// <summary>Type of information stored in a binary hunk.</summary>
 	public class Type : Sharpen.Enum {
 		/// <summary>The full content is stored, deflated.</summary>
-		public static readonly Type LITERAL_DEFLATED = (Type)new Type().Init("LITERAL_DEFLATED", 0);
+		[Sharpen.JavaName("LITERAL_DEFLATED")] public static readonly Type LiteralDeflated = (Type)new Type().Init("LITERAL_DEFLATED", 0);
 
 		/// <summary>A Git pack-style delta is stored, deflated.</summary>
-		public static readonly Type DELTA_DEFLATED = (Type)new Type().Init("DELTA_DEFLATED", 1);
+		[Sharpen.JavaName("DELTA_DEFLATED")] public static readonly Type DeltaDeflated = (Type)new Type().Init("DELTA_DEFLATED", 1);
 
-		private static readonly Type[] values_ = { LITERAL_DEFLATED, DELTA_DEFLATED };
+		private static readonly Type[] values_ = { LiteralDeflated, DeltaDeflated };
 
 		public static Type[] Values() {
 			return (Type[])values_.Clone();
@@ -88,13 +88,13 @@ public class BinaryHunk {
 
 	internal virtual int ParseHunk(int ptr, int end) {
 		byte[] buf = file.buf;
-		if (RawParseUtils.Match(buf, ptr, LITERAL) >= 0) {
-			type = BinaryHunk.Type.LITERAL_DEFLATED;
-			length = RawParseUtils.ParseBase10(buf, ptr + LITERAL.Length, null);
+		if (RawParseUtils.Match(buf, ptr, Literal) >= 0) {
+			type = BinaryHunk.Type.LiteralDeflated;
+			length = RawParseUtils.ParseBase10(buf, ptr + Literal.Length, null);
 		}
-		else if (RawParseUtils.Match(buf, ptr, DELTA) >= 0) {
-			type = BinaryHunk.Type.DELTA_DEFLATED;
-			length = RawParseUtils.ParseBase10(buf, ptr + DELTA.Length, null);
+		else if (RawParseUtils.Match(buf, ptr, Delta) >= 0) {
+			type = BinaryHunk.Type.DeltaDeflated;
+			length = RawParseUtils.ParseBase10(buf, ptr + Delta.Length, null);
 		}
 		else {
 			// Not a valid binary hunk. Signal to the caller that

@@ -21,25 +21,25 @@ using StoredConfig = NGit.StoredConfig;
 public class FS_POSIX : FS {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(FS_POSIX));
 
-	private const string DEFAULT_GIT_LOCATION = "/usr/bin/git";
+	[Sharpen.JavaName("DEFAULT_GIT_LOCATION")] private const string DefaultGitLocation = "/usr/bin/git";
 
 	//$NON-NLS-1$
-	private const int DEFAULT_UMASK = 18;
+	[Sharpen.JavaName("DEFAULT_UMASK")] private const int DefaultUmask = 18;
 
 	private volatile int umask = -1;
 
-	private static readonly Map<FileStore, bool?> CAN_HARD_LINK = new ConcurrentHashMap<FileStore, bool?>();
+	[Sharpen.JavaName("CAN_HARD_LINK")] private static readonly Map<FileStore, bool?> CanHardLink = new ConcurrentHashMap<FileStore, bool?>();
 
-	private volatile FS_POSIX.AtomicFileCreation supportsAtomicFileCreation = FS_POSIX.AtomicFileCreation.UNDEFINED;
+	private volatile FS_POSIX.AtomicFileCreation supportsAtomicFileCreation = FS_POSIX.AtomicFileCreation.Undefined;
 
 	internal class AtomicFileCreation : Sharpen.Enum {
-		public static readonly AtomicFileCreation SUPPORTED = (AtomicFileCreation)new AtomicFileCreation().Init("SUPPORTED", 0);
+		[Sharpen.JavaName("SUPPORTED")] public static readonly AtomicFileCreation Supported = (AtomicFileCreation)new AtomicFileCreation().Init("SUPPORTED", 0);
 
-		public static readonly AtomicFileCreation NOT_SUPPORTED = (AtomicFileCreation)new AtomicFileCreation().Init("NOT_SUPPORTED", 1);
+		[Sharpen.JavaName("NOT_SUPPORTED")] public static readonly AtomicFileCreation NotSupported = (AtomicFileCreation)new AtomicFileCreation().Init("NOT_SUPPORTED", 1);
 
-		public static readonly AtomicFileCreation UNDEFINED = (AtomicFileCreation)new AtomicFileCreation().Init("UNDEFINED", 2);
+		[Sharpen.JavaName("UNDEFINED")] public static readonly AtomicFileCreation Undefined = (AtomicFileCreation)new AtomicFileCreation().Init("UNDEFINED", 2);
 
-		private static readonly AtomicFileCreation[] values_ = { SUPPORTED, NOT_SUPPORTED, UNDEFINED };
+		private static readonly AtomicFileCreation[] values_ = { Supported, NotSupported, Undefined };
 
 		public static AtomicFileCreation[] Values() {
 			return (AtomicFileCreation[])values_.Clone();
@@ -95,11 +95,11 @@ public class FS_POSIX : FS {
 						return Integer.ParseInt(s, 8);
 					}
 				}
-				return DEFAULT_UMASK;
+				return DefaultUmask;
 			}
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-			return DEFAULT_UMASK;
+			return DefaultUmask;
 		}
 	}
 
@@ -110,7 +110,7 @@ public class FS_POSIX : FS {
 		File gitExe = FS.SearchPath(path, "git");
 		//$NON-NLS-1$
 		if (SystemReader.GetInstance().IsMacOS) {
-			if (gitExe == null || DEFAULT_GIT_LOCATION.Equals(gitExe.GetPath())) {
+			if (gitExe == null || DefaultGitLocation.Equals(gitExe.GetPath())) {
 				if (FS.SearchPath(path, "bash") != null) {
 					//$NON-NLS-1$
 					// On MacOSX, PATH is shorter when Eclipse is launched from the
@@ -127,7 +127,7 @@ public class FS_POSIX : FS {
 					}
 				}
 			}
-			if (gitExe != null && DEFAULT_GIT_LOCATION.Equals(gitExe.GetPath())) {
+			if (gitExe != null && DefaultGitLocation.Equals(gitExe.GetPath())) {
 				// If we still have the default git exe, it's an XCode wrapper
 				// that may prompt the user to install the XCode command line
 				// tools if not already present. Avoid the prompt by returning
@@ -138,7 +138,7 @@ public class FS_POSIX : FS {
 						gitExe = null;
 					}
 					else {
-						File realGitExe = new File(new File(w), DEFAULT_GIT_LOCATION.Substring(1));
+						File realGitExe = new File(new File(w), DefaultGitLocation.Substring(1));
 						if (!realGitExe.Exists()) {
 							gitExe = null;
 						}
@@ -238,7 +238,7 @@ public class FS_POSIX : FS {
 	}
 
 	internal override string ShellQuote(string cmd) {
-		return QuotedString.BOURNE.Quote(cmd);
+		return QuotedString.Bourne.Quote(cmd);
 	}
 
 	/// <inheritdoc/>
@@ -273,27 +273,27 @@ public class FS_POSIX : FS {
 
 	/// <inheritdoc/>
 	public override bool SupportsAtomicCreateNewFile() {
-		if (supportsAtomicFileCreation == FS_POSIX.AtomicFileCreation.UNDEFINED) {
+		if (supportsAtomicFileCreation == FS_POSIX.AtomicFileCreation.Undefined) {
 			try {
 				StoredConfig config = SystemReader.GetInstance().UserConfig;
-				string value = config.GetString(ConfigConstants.CONFIG_CORE_SECTION, null, ConfigConstants.CONFIG_KEY_SUPPORTSATOMICFILECREATION);
+				string value = config.GetString(ConfigConstants.ConfigCoreSection, null, ConfigConstants.ConfigKeySupportsatomicfilecreation);
 				if (value != null) {
-					supportsAtomicFileCreation = StringUtils.ToBoolean(value) ? FS_POSIX.AtomicFileCreation.SUPPORTED : FS_POSIX.AtomicFileCreation.NOT_SUPPORTED;
+					supportsAtomicFileCreation = StringUtils.ToBoolean(value) ? FS_POSIX.AtomicFileCreation.Supported : FS_POSIX.AtomicFileCreation.NotSupported;
 				}
 				else {
-					supportsAtomicFileCreation = FS_POSIX.AtomicFileCreation.SUPPORTED;
+					supportsAtomicFileCreation = FS_POSIX.AtomicFileCreation.Supported;
 				}
 			}
 			catch (System.IO.IOException e) {
 				LOG.Warn(JGitText.Get().assumeAtomicCreateNewFile, e);
-				supportsAtomicFileCreation = FS_POSIX.AtomicFileCreation.SUPPORTED;
+				supportsAtomicFileCreation = FS_POSIX.AtomicFileCreation.Supported;
 			}
 			catch (ConfigInvalidException e) {
 				LOG.Warn(JGitText.Get().assumeAtomicCreateNewFile, e);
-				supportsAtomicFileCreation = FS_POSIX.AtomicFileCreation.SUPPORTED;
+				supportsAtomicFileCreation = FS_POSIX.AtomicFileCreation.Supported;
 			}
 		}
-		return supportsAtomicFileCreation == FS_POSIX.AtomicFileCreation.SUPPORTED;
+		return supportsAtomicFileCreation == FS_POSIX.AtomicFileCreation.Supported;
 	}
 
 	/// <summary>
@@ -341,7 +341,7 @@ public class FS_POSIX : FS {
 			return Token(true, null);
 		}
 		try {
-			bool? canLink = CAN_HARD_LINK.ComputeIfAbsent(store, new FunctionLambda<FileStore, bool?>((s) => Boolean.TRUE));
+			bool? canLink = CanHardLink.ComputeIfAbsent(store, new FunctionLambda<FileStore, bool?>((s) => Boolean.TRUE));
 			if (Boolean.FALSE.Equals(canLink)) {
 				return Token(true, null);
 			}
@@ -353,24 +353,24 @@ public class FS_POSIX : FS {
 				return Token(false, link);
 			}
 			else if (nlink.IntValue() < 2) {
-				CAN_HARD_LINK.Put(store, Boolean.FALSE);
+				CanHardLink.Put(store, Boolean.FALSE);
 			}
 			return Token(true, link);
 		}
 		catch (System.NotSupportedException e) {
-			CAN_HARD_LINK.Put(store, Boolean.FALSE);
+			CanHardLink.Put(store, Boolean.FALSE);
 			return Token(true, link);
 		}
 		catch (System.ArgumentException e) {
-			CAN_HARD_LINK.Put(store, Boolean.FALSE);
+			CanHardLink.Put(store, Boolean.FALSE);
 			return Token(true, link);
 		}
 		catch (FileSystemException e) {
-			CAN_HARD_LINK.Put(store, Boolean.FALSE);
+			CanHardLink.Put(store, Boolean.FALSE);
 			return Token(true, link);
 		}
 		catch (System.Security.SecurityException e) {
-			CAN_HARD_LINK.Put(store, Boolean.FALSE);
+			CanHardLink.Put(store, Boolean.FALSE);
 			return Token(true, link);
 		}
 	}

@@ -34,7 +34,7 @@ public class MergeResult {
 		}
 
 		/// <summary>Merge is a fast-forward</summary>
-		public static readonly MergeStatus FAST_FORWARD = (MergeStatus)new MergeStatus_1().Init("FAST_FORWARD", 0);
+		[Sharpen.JavaName("FAST_FORWARD")] public static readonly MergeStatus FastForward = (MergeStatus)new MergeStatus_1().Init("FAST_FORWARD", 0);
 
 		internal sealed class MergeStatus_2 : MergeResult.MergeStatus {
 			internal MergeStatus_2() {
@@ -49,7 +49,7 @@ public class MergeResult {
 		}
 
 		/// <summary>Merge is a fast-forward, squashed</summary>
-		public static readonly MergeStatus FAST_FORWARD_SQUASHED = (MergeStatus)new MergeStatus_2().Init("FAST_FORWARD_SQUASHED", 1);
+		[Sharpen.JavaName("FAST_FORWARD_SQUASHED")] public static readonly MergeStatus FastForwardSquashed = (MergeStatus)new MergeStatus_2().Init("FAST_FORWARD_SQUASHED", 1);
 
 		internal sealed class MergeStatus_3 : MergeResult.MergeStatus {
 			internal MergeStatus_3() {
@@ -64,7 +64,7 @@ public class MergeResult {
 		}
 
 		/// <summary>Already up to date, merge was a no-op</summary>
-		public static readonly MergeStatus ALREADY_UP_TO_DATE = (MergeStatus)new MergeStatus_3().Init("ALREADY_UP_TO_DATE", 2);
+		[Sharpen.JavaName("ALREADY_UP_TO_DATE")] public static readonly MergeStatus AlreadyUpToDate = (MergeStatus)new MergeStatus_3().Init("ALREADY_UP_TO_DATE", 2);
 
 		internal sealed class MergeStatus_4 : MergeResult.MergeStatus {
 			internal MergeStatus_4() {
@@ -79,7 +79,7 @@ public class MergeResult {
 		}
 
 		/// <summary>Merge failed</summary>
-		public static readonly MergeStatus FAILED = (MergeStatus)new MergeStatus_4().Init("FAILED", 3);
+		[Sharpen.JavaName("FAILED")] public static readonly MergeStatus Failed = (MergeStatus)new MergeStatus_4().Init("FAILED", 3);
 
 		internal sealed class MergeStatus_5 : MergeResult.MergeStatus {
 			internal MergeStatus_5() {
@@ -94,7 +94,7 @@ public class MergeResult {
 		}
 
 		/// <summary>Merged</summary>
-		public static readonly MergeStatus MERGED = (MergeStatus)new MergeStatus_5().Init("MERGED", 4);
+		[Sharpen.JavaName("MERGED")] public static readonly MergeStatus Merged = (MergeStatus)new MergeStatus_5().Init("MERGED", 4);
 
 		internal sealed class MergeStatus_6 : MergeResult.MergeStatus {
 			internal MergeStatus_6() {
@@ -109,7 +109,7 @@ public class MergeResult {
 		}
 
 		/// <summary>Merged, squashed, not updating HEAD</summary>
-		public static readonly MergeStatus MERGED_SQUASHED = (MergeStatus)new MergeStatus_6().Init("MERGED_SQUASHED", 5);
+		[Sharpen.JavaName("MERGED_SQUASHED")] public static readonly MergeStatus MergedSquashed = (MergeStatus)new MergeStatus_6().Init("MERGED_SQUASHED", 5);
 
 		internal sealed class MergeStatus_7 : MergeResult.MergeStatus {
 			internal MergeStatus_7() {
@@ -124,7 +124,7 @@ public class MergeResult {
 		}
 
 		/// <summary>Merged, squashed, not committed</summary>
-		public static readonly MergeStatus MERGED_SQUASHED_NOT_COMMITTED = (MergeStatus)new MergeStatus_7().Init("MERGED_SQUASHED_NOT_COMMITTED", 6);
+		[Sharpen.JavaName("MERGED_SQUASHED_NOT_COMMITTED")] public static readonly MergeStatus MergedSquashedNotCommitted = (MergeStatus)new MergeStatus_7().Init("MERGED_SQUASHED_NOT_COMMITTED", 6);
 
 		internal sealed class MergeStatus_8 : MergeResult.MergeStatus {
 			internal MergeStatus_8() {
@@ -139,7 +139,7 @@ public class MergeResult {
 		}
 
 		/// <summary>Merge raised conflicts to be resolved</summary>
-		public static readonly MergeStatus CONFLICTING = (MergeStatus)new MergeStatus_8().Init("CONFLICTING", 7);
+		[Sharpen.JavaName("CONFLICTING")] public static readonly MergeStatus Conflicting = (MergeStatus)new MergeStatus_8().Init("CONFLICTING", 7);
 
 		internal sealed class MergeStatus_9 : MergeResult.MergeStatus {
 			internal MergeStatus_9() {
@@ -154,7 +154,7 @@ public class MergeResult {
 		}
 
 		/// <summary>Merge was aborted</summary>
-		public static readonly MergeStatus ABORTED = (MergeStatus)new MergeStatus_9().Init("ABORTED", 8);
+		[Sharpen.JavaName("ABORTED")] public static readonly MergeStatus Aborted = (MergeStatus)new MergeStatus_9().Init("ABORTED", 8);
 
 		internal sealed class MergeStatus_10 : MergeResult.MergeStatus {
 			internal MergeStatus_10() {
@@ -169,7 +169,7 @@ public class MergeResult {
 		}
 
 		/// <summary>Merged, not committed</summary>
-		public static readonly MergeStatus MERGED_NOT_COMMITTED = (MergeStatus)new MergeStatus_10().Init("MERGED_NOT_COMMITTED", 9);
+		[Sharpen.JavaName("MERGED_NOT_COMMITTED")] public static readonly MergeStatus MergedNotCommitted = (MergeStatus)new MergeStatus_10().Init("MERGED_NOT_COMMITTED", 9);
 
 		internal sealed class MergeStatus_11 : MergeResult.MergeStatus {
 			internal MergeStatus_11() {
@@ -184,7 +184,7 @@ public class MergeResult {
 		}
 
 		/// <summary>Not yet supported</summary>
-		public static readonly MergeStatus NOT_SUPPORTED = (MergeStatus)new MergeStatus_11().Init("NOT_SUPPORTED", 10);
+		[Sharpen.JavaName("NOT_SUPPORTED")] public static readonly MergeStatus NotSupported = (MergeStatus)new MergeStatus_11().Init("NOT_SUPPORTED", 10);
 
 		internal sealed class MergeStatus_12 : MergeResult.MergeStatus {
 			internal MergeStatus_12() {
@@ -203,9 +203,9 @@ public class MergeResult {
 		/// be merged, as the pre-scan for the trees already failed for certain
 		/// files (i.e. local modifications prevent checkout of files).
 		/// </summary>
-		public static readonly MergeStatus CHECKOUT_CONFLICT = (MergeStatus)new MergeStatus_12().Init("CHECKOUT_CONFLICT", 11);
+		[Sharpen.JavaName("CHECKOUT_CONFLICT")] public static readonly MergeStatus CheckoutConflict = (MergeStatus)new MergeStatus_12().Init("CHECKOUT_CONFLICT", 11);
 
-		private static readonly MergeStatus[] values_ = { FAST_FORWARD, FAST_FORWARD_SQUASHED, ALREADY_UP_TO_DATE, FAILED, MERGED, MERGED_SQUASHED, MERGED_SQUASHED_NOT_COMMITTED, CONFLICTING, ABORTED, MERGED_NOT_COMMITTED, NOT_SUPPORTED, CHECKOUT_CONFLICT };
+		private static readonly MergeStatus[] values_ = { FastForward, FastForwardSquashed, AlreadyUpToDate, Failed, Merged, MergedSquashed, MergedSquashedNotCommitted, Conflicting, Aborted, MergedNotCommitted, NotSupported, CheckoutConflict };
 
 		public static MergeStatus[] Values() {
 			return (MergeStatus[])values_.Clone();
@@ -314,7 +314,7 @@ public class MergeResult {
 	/// <param name="checkoutConflicts">the conflicting files</param>
 	public MergeResult(List<string> checkoutConflicts) {
 		this.checkoutConflicts = checkoutConflicts;
-		this.mergeStatus = MergeResult.MergeStatus.CHECKOUT_CONFLICT;
+		this.mergeStatus = MergeResult.MergeStatus.CheckoutConflict;
 	}
 
 	/// <summary>Get the object the head points at after the merge</summary>
@@ -427,7 +427,7 @@ public class MergeResult {
 		int nrOfConflicts = 0;
 		// just counting
 		foreach (MergeChunk mergeChunk in lowLevelResult) {
-			if (mergeChunk.GetConflictState().Equals(MergeChunk.ConflictState.FIRST_CONFLICTING_RANGE)) {
+			if (mergeChunk.GetConflictState().Equals(MergeChunk.ConflictState.FirstConflictingRange)) {
 				nrOfConflicts++;
 			}
 		}
@@ -436,7 +436,7 @@ public class MergeResult {
 		foreach (MergeChunk mergeChunk in lowLevelResult) {
 			// to store the end of this chunk (end of the last conflicting range)
 			int endOfChunk = 0;
-			if (mergeChunk.GetConflictState().Equals(MergeChunk.ConflictState.FIRST_CONFLICTING_RANGE)) {
+			if (mergeChunk.GetConflictState().Equals(MergeChunk.ConflictState.FirstConflictingRange)) {
 				if (currentConflict > -1) {
 					// there was a previous conflicting range for which the end
 					// is not set yet - set it!
@@ -446,7 +446,7 @@ public class MergeResult {
 				endOfChunk = mergeChunk.End;
 				ret[currentConflict][mergeChunk.SequenceIndex] = mergeChunk.Begin;
 			}
-			if (mergeChunk.GetConflictState().Equals(MergeChunk.ConflictState.NEXT_CONFLICTING_RANGE)) {
+			if (mergeChunk.GetConflictState().Equals(MergeChunk.ConflictState.NextConflictingRange)) {
 				if (mergeChunk.End > endOfChunk) {
 					endOfChunk = mergeChunk.End;
 				}

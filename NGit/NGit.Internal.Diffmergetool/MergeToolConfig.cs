@@ -17,7 +17,7 @@ using ConfigConstants = NGit.ConfigConstants;
 /// <summary>Keeps track of merge tool related configuration options.</summary>
 public class MergeToolConfig {
 	/// <summary>Key for <see cref="Config.Get"/>.</summary>
-	public static readonly Config.SectionParser<MergeToolConfig> KEY = new Config.SectionParserLambda<MergeToolConfig>((a0_) => new MergeToolConfig(a0_));
+	[Sharpen.JavaName("KEY")] public static readonly Config.SectionParser<MergeToolConfig> Key = new Config.SectionParserLambda<MergeToolConfig>((a0_) => new MergeToolConfig(a0_));
 
 	private readonly string toolName;
 
@@ -34,24 +34,24 @@ public class MergeToolConfig {
 	private readonly Map<string, ExternalMergeTool> tools;
 
 	private MergeToolConfig(Config rc) {
-		toolName = rc.GetString(ConfigConstants.CONFIG_MERGE_SECTION, null, ConfigConstants.CONFIG_KEY_TOOL);
-		guiToolName = rc.GetString(ConfigConstants.CONFIG_MERGE_SECTION, null, ConfigConstants.CONFIG_KEY_GUITOOL);
-		prompt = rc.GetBoolean(ConfigConstants.CONFIG_MERGETOOL_SECTION, toolName, ConfigConstants.CONFIG_KEY_PROMPT, true);
-		keepBackup = rc.GetBoolean(ConfigConstants.CONFIG_MERGETOOL_SECTION, ConfigConstants.CONFIG_KEY_KEEP_BACKUP, true);
-		keepTemporaries = rc.GetBoolean(ConfigConstants.CONFIG_MERGETOOL_SECTION, ConfigConstants.CONFIG_KEY_KEEP_TEMPORARIES, false);
-		writeToTemp = rc.GetBoolean(ConfigConstants.CONFIG_MERGETOOL_SECTION, ConfigConstants.CONFIG_KEY_WRITE_TO_TEMP, false);
+		toolName = rc.GetString(ConfigConstants.ConfigMergeSection, null, ConfigConstants.ConfigKeyTool);
+		guiToolName = rc.GetString(ConfigConstants.ConfigMergeSection, null, ConfigConstants.ConfigKeyGuitool);
+		prompt = rc.GetBoolean(ConfigConstants.ConfigMergetoolSection, toolName, ConfigConstants.ConfigKeyPrompt, true);
+		keepBackup = rc.GetBoolean(ConfigConstants.ConfigMergetoolSection, ConfigConstants.ConfigKeyKeepBackup, true);
+		keepTemporaries = rc.GetBoolean(ConfigConstants.ConfigMergetoolSection, ConfigConstants.ConfigKeyKeepTemporaries, false);
+		writeToTemp = rc.GetBoolean(ConfigConstants.ConfigMergetoolSection, ConfigConstants.ConfigKeyWriteToTemp, false);
 		tools = new HashMap<string, ExternalMergeTool>();
-		Set<string> subsections = rc.GetSubsections(ConfigConstants.CONFIG_MERGETOOL_SECTION);
+		Set<string> subsections = rc.GetSubsections(ConfigConstants.ConfigMergetoolSection);
 		foreach (string name in subsections) {
-			string cmd = rc.GetString(ConfigConstants.CONFIG_MERGETOOL_SECTION, name, ConfigConstants.CONFIG_KEY_CMD);
-			string path = rc.GetString(ConfigConstants.CONFIG_MERGETOOL_SECTION, name, ConfigConstants.CONFIG_KEY_PATH);
-			BooleanTriState trustExitCode = BooleanTriState.FALSE;
-			string trustStr = rc.GetString(ConfigConstants.CONFIG_MERGETOOL_SECTION, name, ConfigConstants.CONFIG_KEY_TRUST_EXIT_CODE);
+			string cmd = rc.GetString(ConfigConstants.ConfigMergetoolSection, name, ConfigConstants.ConfigKeyCmd);
+			string path = rc.GetString(ConfigConstants.ConfigMergetoolSection, name, ConfigConstants.ConfigKeyPath);
+			BooleanTriState trustExitCode = BooleanTriState.False;
+			string trustStr = rc.GetString(ConfigConstants.ConfigMergetoolSection, name, ConfigConstants.ConfigKeyTrustExitCode);
 			if (trustStr != null) {
-				trustExitCode = Boolean.ValueOf(trustStr).BooleanValue() ? BooleanTriState.TRUE : BooleanTriState.FALSE;
+				trustExitCode = Boolean.ValueOf(trustStr).BooleanValue() ? BooleanTriState.True : BooleanTriState.False;
 			}
 			else {
-				trustExitCode = BooleanTriState.UNSET;
+				trustExitCode = BooleanTriState.Unset;
 			}
 			if ((cmd != null) || (path != null)) {
 				tools.Put(name, new UserDefinedMergeTool(name, path, cmd, trustExitCode));

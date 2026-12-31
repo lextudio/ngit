@@ -47,7 +47,7 @@ public class GraphCommits : Iterable<RevCommit> {
 	/// <exception cref="System.IO.IOException">if an error occurred</exception>
 	public static GraphCommits FromWalk<T0_>(ProgressMonitor pm, Set<T0_> wants, RevWalk walk) where T0_ : ObjectId {
 		walk.Reset();
-		walk.Sort(RevSort.NONE);
+		walk.Sort(RevSort.None);
 		walk.RetainBody = false;
 		foreach (ObjectId id in wants) {
 			RevObject o = walk.ParseAny(id);
@@ -57,7 +57,7 @@ public class GraphCommits : Iterable<RevCommit> {
 		}
 		List<RevCommit> commits = new global::NGit.Util.BlockList<RevCommit>();
 		RevCommit c;
-		pm.BeginTask(JGitText.Get().findingCommitsForCommitGraph, ProgressMonitor.UNKNOWN);
+		pm.BeginTask(JGitText.Get().findingCommitsForCommitGraph, ProgressMonitor.Unknown);
 		while ((c = walk.Next()) != null) {
 			pm.Update(1);
 			commits.Add(c);
@@ -97,7 +97,7 @@ public class GraphCommits : Iterable<RevCommit> {
 	internal virtual int GetOidPosition(RevCommit c) {
 		GraphCommits.CommitWithPosition commitWithPosition = commitPosMap.Get(c);
 		if (commitWithPosition == null) {
-			throw new MissingObjectException(c, Constants.OBJ_COMMIT);
+			throw new MissingObjectException(c, Constants.ObjCommit);
 		}
 		return commitWithPosition.position;
 	}

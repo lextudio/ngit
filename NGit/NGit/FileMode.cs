@@ -20,89 +20,87 @@ using Sharpen;
 /// </remarks>
 public abstract class FileMode {
 	/// <summary>Mask to apply to a file mode to obtain its type bits.</summary>
-	/// <seealso cref="FileMode.TYPE_TREE"/>
-	/// <seealso cref="FileMode.TYPE_SYMLINK"/>
-	/// <seealso cref="FileMode.TYPE_FILE"/>
-	/// <seealso cref="FileMode.TYPE_GITLINK"/>
-	/// <seealso cref="FileMode.TYPE_MISSING"/>
-	public const int TYPE_MASK = 61440;
+	/// <seealso cref="FileMode.TypeTree"/>
+	/// <seealso cref="FileMode.TypeSymlink"/>
+	/// <seealso cref="FileMode.TypeFile"/>
+	/// <seealso cref="FileMode.TypeGitlink"/>
+	/// <seealso cref="FileMode.TypeMissing"/>
+	[Sharpen.JavaName("TYPE_MASK")] public const int TypeMask = 61440;
 
-	/// <summary>Bit pattern for <see cref="FileMode.TYPE_MASK"/> matching <see cref="FileMode.TREE"/>.</summary>
-	public const int TYPE_TREE = 16384;
+	/// <summary>Bit pattern for <see cref="FileMode.TypeMask"/> matching <see cref="FileMode.Tree"/>.</summary>
+	[Sharpen.JavaName("TYPE_TREE")] public const int TypeTree = 16384;
 
-	/// <summary>Bit pattern for <see cref="FileMode.TYPE_MASK"/> matching <see cref="FileMode.SYMLINK"/>.</summary>
-	public const int TYPE_SYMLINK = 40960;
+	/// <summary>Bit pattern for <see cref="FileMode.TypeMask"/> matching <see cref="FileMode.Symlink"/>.</summary>
+	[Sharpen.JavaName("TYPE_SYMLINK")] public const int TypeSymlink = 40960;
 
-	/// <summary>
-	/// Bit pattern for <see cref="FileMode.TYPE_MASK"/> matching <see cref="FileMode.REGULAR_FILE"/>.
-	/// </summary>
-	public const int TYPE_FILE = 32768;
+	/// <summary>Bit pattern for <see cref="FileMode.TypeMask"/> matching <see cref="FileMode.RegularFile"/>.</summary>
+	[Sharpen.JavaName("TYPE_FILE")] public const int TypeFile = 32768;
 
-	/// <summary>Bit pattern for <see cref="FileMode.TYPE_MASK"/> matching <see cref="FileMode.GITLINK"/>.</summary>
-	public const int TYPE_GITLINK = 57344;
+	/// <summary>Bit pattern for <see cref="FileMode.TypeMask"/> matching <see cref="FileMode.Gitlink"/>.</summary>
+	[Sharpen.JavaName("TYPE_GITLINK")] public const int TypeGitlink = 57344;
 
-	/// <summary>Bit pattern for <see cref="FileMode.TYPE_MASK"/> matching <see cref="FileMode.MISSING"/>.</summary>
-	public const int TYPE_MISSING = 0;
+	/// <summary>Bit pattern for <see cref="FileMode.TypeMask"/> matching <see cref="FileMode.Missing"/>.</summary>
+	[Sharpen.JavaName("TYPE_MISSING")] public const int TypeMissing = 0;
 
 	internal sealed class FileMode_1 : FileMode {
 		internal FileMode_1(int base0_, int base1_) : base(base0_, base1_) {
 		}
 
 		public override bool Equals(int modeBits) {
-			return (modeBits & TYPE_MASK) == TYPE_TREE;
+			return (modeBits & TypeMask) == TypeTree;
 		}
 	}
 
 	/// <summary>Mode indicating an entry is a tree (aka directory).</summary>
-	public static readonly FileMode TREE = new FileMode_1(TYPE_TREE, Constants.OBJ_TREE);
+	[Sharpen.JavaName("TREE")] public static readonly FileMode Tree = new FileMode_1(TypeTree, Constants.ObjTree);
 
 	internal sealed class FileMode_2 : FileMode {
 		internal FileMode_2(int base0_, int base1_) : base(base0_, base1_) {
 		}
 
 		public override bool Equals(int modeBits) {
-			return (modeBits & TYPE_MASK) == TYPE_SYMLINK;
+			return (modeBits & TypeMask) == TypeSymlink;
 		}
 	}
 
 	/// <summary>Mode indicating an entry is a symbolic link.</summary>
-	public static readonly FileMode SYMLINK = new FileMode_2(TYPE_SYMLINK, Constants.OBJ_BLOB);
+	[Sharpen.JavaName("SYMLINK")] public static readonly FileMode Symlink = new FileMode_2(TypeSymlink, Constants.ObjBlob);
 
 	internal sealed class FileMode_3 : FileMode {
 		internal FileMode_3(int base0_, int base1_) : base(base0_, base1_) {
 		}
 
 		public override bool Equals(int modeBits) {
-			return (modeBits & TYPE_MASK) == TYPE_FILE && (modeBits & 73) == 0;
+			return (modeBits & TypeMask) == TypeFile && (modeBits & 73) == 0;
 		}
 	}
 
 	/// <summary>Mode indicating an entry is a non-executable file.</summary>
-	public static readonly FileMode REGULAR_FILE = new FileMode_3(33188, Constants.OBJ_BLOB);
+	[Sharpen.JavaName("REGULAR_FILE")] public static readonly FileMode RegularFile = new FileMode_3(33188, Constants.ObjBlob);
 
 	internal sealed class FileMode_4 : FileMode {
 		internal FileMode_4(int base0_, int base1_) : base(base0_, base1_) {
 		}
 
 		public override bool Equals(int modeBits) {
-			return (modeBits & TYPE_MASK) == TYPE_FILE && (modeBits & 73) != 0;
+			return (modeBits & TypeMask) == TypeFile && (modeBits & 73) != 0;
 		}
 	}
 
 	/// <summary>Mode indicating an entry is an executable file.</summary>
-	public static readonly FileMode EXECUTABLE_FILE = new FileMode_4(33261, Constants.OBJ_BLOB);
+	[Sharpen.JavaName("EXECUTABLE_FILE")] public static readonly FileMode ExecutableFile = new FileMode_4(33261, Constants.ObjBlob);
 
 	internal sealed class FileMode_5 : FileMode {
 		internal FileMode_5(int base0_, int base1_) : base(base0_, base1_) {
 		}
 
 		public override bool Equals(int modeBits) {
-			return (modeBits & TYPE_MASK) == TYPE_GITLINK;
+			return (modeBits & TypeMask) == TypeGitlink;
 		}
 	}
 
 	/// <summary>Mode indicating an entry is a submodule commit in another repository.</summary>
-	public static readonly FileMode GITLINK = new FileMode_5(TYPE_GITLINK, Constants.OBJ_COMMIT);
+	[Sharpen.JavaName("GITLINK")] public static readonly FileMode Gitlink = new FileMode_5(TypeGitlink, Constants.ObjCommit);
 
 	internal sealed class FileMode_6 : FileMode {
 		internal FileMode_6(int base0_, int base1_) : base(base0_, base1_) {
@@ -114,7 +112,7 @@ public abstract class FileMode {
 	}
 
 	/// <summary>Mode indicating an entry is missing during parallel walks.</summary>
-	public static readonly FileMode MISSING = new FileMode_6(TYPE_MISSING, Constants.OBJ_BAD);
+	[Sharpen.JavaName("MISSING")] public static readonly FileMode Missing = new FileMode_6(TypeMissing, Constants.ObjBad);
 
 	internal sealed class FileMode_7 : FileMode {
 		internal FileMode_7(int val_bits, int base0_, int base1_) : base(base0_, base1_) {
@@ -132,25 +130,25 @@ public abstract class FileMode {
 	/// <param name="bits">the mode bits the caller has somehow obtained.</param>
 	/// <returns>the FileMode instance that represents the given bits.</returns>
 	public static FileMode FromBits(int bits) {
-		switch (bits & TYPE_MASK) {
-		case TYPE_MISSING:
+		switch (bits & TypeMask) {
+		case TypeMissing:
 			if (bits == 0) {
-				return MISSING;
+				return Missing;
 			}
 			break;
-		case TYPE_TREE:
-			return TREE;
-		case TYPE_FILE:
+		case TypeTree:
+			return Tree;
+		case TypeFile:
 			if ((bits & 73) != 0) {
-				return EXECUTABLE_FILE;
+				return ExecutableFile;
 			}
-			return REGULAR_FILE;
-		case TYPE_SYMLINK:
-			return SYMLINK;
-		case TYPE_GITLINK:
-			return GITLINK;
+			return RegularFile;
+		case TypeSymlink:
+			return Symlink;
+		case TypeGitlink:
+			return Gitlink;
 		}
-		return new FileMode_7(bits, bits, Constants.OBJ_BAD);
+		return new FileMode_7(bits, bits, Constants.ObjBad);
 	}
 
 	private readonly byte[] octalBytes;

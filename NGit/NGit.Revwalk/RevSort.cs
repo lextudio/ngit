@@ -23,15 +23,15 @@ public class RevSort : Sharpen.Enum {
 	/// Any ordering in the output is caused by low level implementation details
 	/// and may change without notice.
 	/// </remarks>
-	public static readonly RevSort NONE = (RevSort)new RevSort().Init("NONE", 0);
+	[Sharpen.JavaName("NONE")] public static readonly RevSort None = (RevSort)new RevSort().Init("NONE", 0);
 
 	/// <summary>Sort by commit time, descending (newest first, oldest last).</summary>
-	/// <remarks>This strategy can be combined with <see cref="RevSort.TOPO"/>.</remarks>
-	public static readonly RevSort COMMIT_TIME_DESC = (RevSort)new RevSort().Init("COMMIT_TIME_DESC", 1);
+	/// <remarks>This strategy can be combined with <see cref="RevSort.Topo"/>.</remarks>
+	[Sharpen.JavaName("COMMIT_TIME_DESC")] public static readonly RevSort CommitTimeDesc = (RevSort)new RevSort().Init("COMMIT_TIME_DESC", 1);
 
 	/// <summary>Topological sorting (all children before parents).</summary>
-	/// <remarks>This strategy can be combined with <see cref="RevSort.COMMIT_TIME_DESC"/>.</remarks>
-	public static readonly RevSort TOPO = (RevSort)new RevSort().Init("TOPO", 2);
+	/// <remarks>This strategy can be combined with <see cref="RevSort.CommitTimeDesc"/>.</remarks>
+	[Sharpen.JavaName("TOPO")] public static readonly RevSort Topo = (RevSort)new RevSort().Init("TOPO", 2);
 
 	/// <summary>
 	/// Topological sorting (all children before parents) without intermixing
@@ -39,19 +39,19 @@ public class RevSort : Sharpen.Enum {
 	/// </summary>
 	/// <remarks>
 	/// This behavior more closely resembles C Git's git-log --topo-order than
-	/// <see cref="RevSort.TOPO"/>. See C Git's topo-order <see href="https://git-scm.com/docs/git-log#Documentation/git-log.txt---topo-order">description</see>.
+	/// <see cref="RevSort.Topo"/>. See C Git's topo-order <see href="https://git-scm.com/docs/git-log#Documentation/git-log.txt---topo-order">description</see>.
 	/// </remarks>
-	public static readonly RevSort TOPO_KEEP_BRANCH_TOGETHER = (RevSort)new RevSort().Init("TOPO_KEEP_BRANCH_TOGETHER", 3);
+	[Sharpen.JavaName("TOPO_KEEP_BRANCH_TOGETHER")] public static readonly RevSort TopoKeepBranchTogether = (RevSort)new RevSort().Init("TOPO_KEEP_BRANCH_TOGETHER", 3);
 
 	/// <summary>Flip the output into the reverse ordering.</summary>
 	/// <remarks>
 	/// This strategy can be combined with the others described by this type as
 	/// it is usually performed at the very end.
 	/// </remarks>
-	public static readonly RevSort REVERSE = (RevSort)new RevSort().Init("REVERSE", 4);
+	[Sharpen.JavaName("REVERSE")] public static readonly RevSort Reverse = (RevSort)new RevSort().Init("REVERSE", 4);
 
 	/// <summary>
-	/// Include <see cref="RevFlag.UNINTERESTING"/> boundary commits after all others.
+	/// Include <see cref="RevFlag.Uninteresting"/> boundary commits after all others.
 	/// In <see cref="ObjectWalk"/>, objects associated with such commits (trees,
 	/// blobs), and all other objects marked explicitly as UNINTERESTING are also
 	/// included.
@@ -60,9 +60,9 @@ public class RevSort : Sharpen.Enum {
 	/// A boundary commit is a UNINTERESTING parent of an interesting commit that
 	/// was previously output.
 	/// </remarks>
-	public static readonly RevSort BOUNDARY = (RevSort)new RevSort().Init("BOUNDARY", 5);
+	[Sharpen.JavaName("BOUNDARY")] public static readonly RevSort Boundary = (RevSort)new RevSort().Init("BOUNDARY", 5);
 
-	private static readonly RevSort[] values_ = { NONE, COMMIT_TIME_DESC, TOPO, TOPO_KEEP_BRANCH_TOGETHER, REVERSE, BOUNDARY };
+	private static readonly RevSort[] values_ = { None, CommitTimeDesc, Topo, TopoKeepBranchTogether, Reverse, Boundary };
 
 	public static RevSort[] Values() {
 		return (RevSort[])values_.Clone();

@@ -34,7 +34,7 @@ public class LfsBlobFilter {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">in case of an error</exception>
 	public static ObjectLoader SmudgeLfsBlob(Repository db, ObjectLoader loader) {
-		if (loader.Size > LfsPointer.FULL_SIZE_THRESHOLD) {
+		if (loader.Size > LfsPointer.FullSizeThreshold) {
 			return loader;
 		}
 		using (InputStream @is = loader.OpenStream())

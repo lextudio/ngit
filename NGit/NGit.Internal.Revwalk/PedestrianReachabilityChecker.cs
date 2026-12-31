@@ -35,7 +35,7 @@ public class PedestrianReachabilityChecker : ReachabilityChecker {
 	public virtual Optional<RevCommit> AreAllReachable(Collection<RevCommit> targets, Stream<RevCommit> starters) {
 		walk.Reset();
 		if (topoSort) {
-			walk.Sort(RevSort.TOPO);
+			walk.Sort(RevSort.Topo);
 		}
 		foreach (RevCommit target in targets) {
 			walk.MarkStart(target);

@@ -72,7 +72,7 @@ internal class InternalFetchConnection<C> : BasePackFetchConnection {
 
 		private void Init_() {
 			{
-				buffer = new byte[BasePackFetchConnection.MIN_CLIENT_BUFFER];
+				buffer = new byte[BasePackFetchConnection.MinClientBuffer];
 			}
 		}
 

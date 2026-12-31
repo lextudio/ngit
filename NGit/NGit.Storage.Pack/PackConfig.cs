@@ -27,87 +27,87 @@ using Repository = NGit.Repository;
 public class PackConfig {
 	/// <summary>Default value of deltas reuse option:</summary>
 	/// <seealso cref="PackConfig.IsReuseDeltas"/>
-	public const bool DEFAULT_REUSE_DELTAS = true;
+	[Sharpen.JavaName("DEFAULT_REUSE_DELTAS")] public const bool DefaultReuseDeltas = true;
 
 	/// <summary>Default value of objects reuse option:</summary>
 	/// <seealso cref="PackConfig.IsReuseObjects"/>
-	public const bool DEFAULT_REUSE_OBJECTS = true;
+	[Sharpen.JavaName("DEFAULT_REUSE_OBJECTS")] public const bool DefaultReuseObjects = true;
 
 	/// <summary>Default value of keep old packs option:</summary>
 	/// <seealso cref="PackConfig.IsPreserveOldPacks"/>
-	public const bool DEFAULT_PRESERVE_OLD_PACKS = false;
+	[Sharpen.JavaName("DEFAULT_PRESERVE_OLD_PACKS")] public const bool DefaultPreserveOldPacks = false;
 
 	/// <summary>Default value of prune old packs option:</summary>
 	/// <seealso cref="PackConfig.PrunePreserved"/>
-	public const bool DEFAULT_PRUNE_PRESERVED = false;
+	[Sharpen.JavaName("DEFAULT_PRUNE_PRESERVED")] public const bool DefaultPrunePreserved = false;
 
 	/// <summary>Default value of delta compress option:</summary>
 	/// <seealso cref="PackConfig.IsDeltaCompress"/>
-	public const bool DEFAULT_DELTA_COMPRESS = true;
+	[Sharpen.JavaName("DEFAULT_DELTA_COMPRESS")] public const bool DefaultDeltaCompress = true;
 
 	/// <summary>Default value of delta base as offset option:</summary>
 	/// <seealso cref="PackConfig.IsDeltaBaseAsOffset"/>
-	public const bool DEFAULT_DELTA_BASE_AS_OFFSET = false;
+	[Sharpen.JavaName("DEFAULT_DELTA_BASE_AS_OFFSET")] public const bool DefaultDeltaBaseAsOffset = false;
 
 	/// <summary>Default value of maximum delta chain depth:</summary>
 	/// <seealso cref="PackConfig.MaxDeltaDepth"/>
-	public const int DEFAULT_MAX_DELTA_DEPTH = 50;
+	[Sharpen.JavaName("DEFAULT_MAX_DELTA_DEPTH")] public const int DefaultMaxDeltaDepth = 50;
 
 	/// <summary>Default window size during packing:</summary>
 	/// <seealso cref="PackConfig.DeltaSearchWindowSize"/>
-	public const int DEFAULT_DELTA_SEARCH_WINDOW_SIZE = 10;
+	[Sharpen.JavaName("DEFAULT_DELTA_SEARCH_WINDOW_SIZE")] public const int DefaultDeltaSearchWindowSize = 10;
 
-	private const int MB = 1 << 20;
+	[Sharpen.JavaName("MB")] private const int Mb = 1 << 20;
 
 	/// <summary>Default big file threshold:</summary>
 	/// <seealso cref="PackConfig.BigFileThreshold"/>
-	public const int DEFAULT_BIG_FILE_THRESHOLD = 50 * MB;
+	[Sharpen.JavaName("DEFAULT_BIG_FILE_THRESHOLD")] public const int DefaultBigFileThreshold = 50 * Mb;
 
 	/// <summary>
 	/// Default if we wait before opening a newly written pack to prevent its
 	/// lastModified timestamp could be racy
 	/// </summary>
-	public const bool DEFAULT_WAIT_PREVENT_RACY_PACK = false;
+	[Sharpen.JavaName("DEFAULT_WAIT_PREVENT_RACY_PACK")] public const bool DefaultWaitPreventRacyPack = false;
 
 	/// <summary>
 	/// Default if we wait before opening a newly written pack to prevent its
 	/// lastModified timestamp could be racy
 	/// </summary>
-	public const long DEFAULT_MINSIZE_PREVENT_RACY_PACK = 100 * MB;
+	[Sharpen.JavaName("DEFAULT_MINSIZE_PREVENT_RACY_PACK")] public const long DefaultMinsizePreventRacyPack = 100 * Mb;
 
 	/// <summary>Default delta cache size:</summary>
 	/// <seealso cref="PackConfig.DeltaCacheSize"/>
-	public const long DEFAULT_DELTA_CACHE_SIZE = 50 * 1024 * 1024;
+	[Sharpen.JavaName("DEFAULT_DELTA_CACHE_SIZE")] public const long DefaultDeltaCacheSize = 50 * 1024 * 1024;
 
 	/// <summary>Default delta cache limit:</summary>
 	/// <seealso cref="PackConfig.DeltaCacheLimit"/>
-	public const int DEFAULT_DELTA_CACHE_LIMIT = 100;
+	[Sharpen.JavaName("DEFAULT_DELTA_CACHE_LIMIT")] public const int DefaultDeltaCacheLimit = 100;
 
 	/// <summary>Default index version:</summary>
 	/// <seealso cref="PackConfig.IndexVersion"/>
-	public const int DEFAULT_INDEX_VERSION = 2;
+	[Sharpen.JavaName("DEFAULT_INDEX_VERSION")] public const int DefaultIndexVersion = 2;
 
 	/// <summary>Default value of the write reverse index option:</summary>
 	/// <seealso cref="PackConfig.WriteReverseIndex"/>
-	public const bool DEFAULT_WRITE_REVERSE_INDEX = false;
+	[Sharpen.JavaName("DEFAULT_WRITE_REVERSE_INDEX")] public const bool DefaultWriteReverseIndex = false;
 
 	/// <summary>Default value of the build bitmaps option:</summary>
 	/// <seealso cref="PackConfig.BuildBitmaps"/>
-	public const bool DEFAULT_BUILD_BITMAPS = true;
+	[Sharpen.JavaName("DEFAULT_BUILD_BITMAPS")] public const bool DefaultBuildBitmaps = true;
 
 	/// <summary>
 	/// Default value for including objects in packs locked by .keep file when
 	/// repacking:
 	/// </summary>
 	/// <seealso cref="PackConfig.IsPackKeptObjects"/>
-	public const bool DEFAULT_PACK_KEPT_OBJECTS = false;
+	[Sharpen.JavaName("DEFAULT_PACK_KEPT_OBJECTS")] public const bool DefaultPackKeptObjects = false;
 
 	/// <summary>
 	/// Default count of most recent commits to select for bitmaps. Only applies
 	/// when bitmaps are enabled:
 	/// </summary>
 	/// <seealso cref="PackConfig.BitmapContiguousCommitCount"/>
-	public const int DEFAULT_BITMAP_CONTIGUOUS_COMMIT_COUNT = 100;
+	[Sharpen.JavaName("DEFAULT_BITMAP_CONTIGUOUS_COMMIT_COUNT")] public const int DefaultBitmapContiguousCommitCount = 100;
 
 	/// <summary>
 	/// Count at which the span between selected commits changes from
@@ -115,21 +115,21 @@ public class PackConfig {
 	/// bitmaps are enabled:
 	/// </summary>
 	/// <seealso cref="PackConfig.BitmapRecentCommitCount"/>
-	public const int DEFAULT_BITMAP_RECENT_COMMIT_COUNT = 20000;
+	[Sharpen.JavaName("DEFAULT_BITMAP_RECENT_COMMIT_COUNT")] public const int DefaultBitmapRecentCommitCount = 20000;
 
 	/// <summary>
 	/// Default spacing between commits in recent history when selecting commits
 	/// for bitmaps. Only applies when bitmaps are enabled:
 	/// </summary>
 	/// <seealso cref="PackConfig.BitmapRecentCommitSpan"/>
-	public const int DEFAULT_BITMAP_RECENT_COMMIT_SPAN = 100;
+	[Sharpen.JavaName("DEFAULT_BITMAP_RECENT_COMMIT_SPAN")] public const int DefaultBitmapRecentCommitSpan = 100;
 
 	/// <summary>
 	/// Default spacing between commits in distant history when selecting commits
 	/// for bitmaps. Only applies when bitmaps are enabled:
 	/// </summary>
 	/// <seealso cref="PackConfig.BitmapDistantCommitSpan"/>
-	public const int DEFAULT_BITMAP_DISTANT_COMMIT_SPAN = 5000;
+	[Sharpen.JavaName("DEFAULT_BITMAP_DISTANT_COMMIT_SPAN")] public const int DefaultBitmapDistantCommitSpan = 5000;
 
 	/// <summary>
 	/// Default count of branches required to activate inactive branch commit
@@ -139,7 +139,7 @@ public class PackConfig {
 	/// history:
 	/// </summary>
 	/// <seealso cref="PackConfig.BitmapExcessiveBranchCount"/>
-	public const int DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT = 100;
+	[Sharpen.JavaName("DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT")] public const int DefaultBitmapExcessiveBranchCount = 100;
 
 	/// <summary>
 	/// Default maxium count of branches to create tip bitmaps for. If the number
@@ -148,7 +148,7 @@ public class PackConfig {
 	/// 0 bitmaps: <c>#DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT</c>
 	/// </summary>
 	/// <seealso cref="PackConfig.BitmapExcessiveBranchTipCount"/>
-	public const int DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT = Integer.MAX_VALUE;
+	[Sharpen.JavaName("DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT")] public const int DefaultBitmapExcessiveBranchTipCount = Integer.MAX_VALUE;
 
 	/// <summary>
 	/// Default age at which a branch is considered inactive. Age is taken as the
@@ -157,15 +157,15 @@ public class PackConfig {
 	/// "excessive branch count" has been exceeded:
 	/// </summary>
 	/// <seealso cref="PackConfig.BitmapInactiveBranchAgeInDays"/>
-	public const int DEFAULT_BITMAP_INACTIVE_BRANCH_AGE_IN_DAYS = 90;
+	[Sharpen.JavaName("DEFAULT_BITMAP_INACTIVE_BRANCH_AGE_IN_DAYS")] public const int DefaultBitmapInactiveBranchAgeInDays = 90;
 
 	/// <summary>Default refs prefixes excluded from the calculation of pack bitmaps.</summary>
 	/// <seealso cref="PackConfig.BitmapExcludedRefsPrefixes"/>
-	public static readonly string[] DEFAULT_BITMAP_EXCLUDED_REFS_PREFIXES = new string[0];
+	[Sharpen.JavaName("DEFAULT_BITMAP_EXCLUDED_REFS_PREFIXES")] public static readonly string[] DefaultBitmapExcludedRefsPrefixes = new string[0];
 
 	/// <summary>Default minimum size for an object to be included in the size index:</summary>
 	/// <seealso cref="PackConfig.MinBytesForObjSizeIndex"/>
-	public const int DEFAULT_MIN_BYTES_FOR_OBJ_SIZE_INDEX = -1;
+	[Sharpen.JavaName("DEFAULT_MIN_BYTES_FOR_OBJ_SIZE_INDEX")] public const int DefaultMinBytesForObjSizeIndex = -1;
 
 	/// <summary>
 	/// Default max time to spend during the search for reuse phase.
@@ -173,73 +173,73 @@ public class PackConfig {
 	/// This optimization is disabled by default: <c>Integer.MAX_VALUE</c> seconds.
 	/// </summary>
 	/// <seealso cref="PackConfig.SearchForReuseTimeout"/>
-	public static readonly Duration DEFAULT_SEARCH_FOR_REUSE_TIMEOUT = Duration.OfSeconds(Integer.MAX_VALUE);
+	[Sharpen.JavaName("DEFAULT_SEARCH_FOR_REUSE_TIMEOUT")] public static readonly Duration DefaultSearchForReuseTimeout = Duration.OfSeconds(Integer.MAX_VALUE);
 
 	private int compressionLevel = Deflater.DEFAULT_COMPRESSION;
 
-	private bool reuseDeltas = DEFAULT_REUSE_DELTAS;
+	private bool reuseDeltas = DefaultReuseDeltas;
 
-	private bool reuseObjects = DEFAULT_REUSE_OBJECTS;
+	private bool reuseObjects = DefaultReuseObjects;
 
-	private bool preserveOldPacks = DEFAULT_PRESERVE_OLD_PACKS;
+	private bool preserveOldPacks = DefaultPreserveOldPacks;
 
-	private bool prunePreserved = DEFAULT_PRUNE_PRESERVED;
+	private bool prunePreserved = DefaultPrunePreserved;
 
-	private bool deltaBaseAsOffset = DEFAULT_DELTA_BASE_AS_OFFSET;
+	private bool deltaBaseAsOffset = DefaultDeltaBaseAsOffset;
 
-	private bool deltaCompress = DEFAULT_DELTA_COMPRESS;
+	private bool deltaCompress = DefaultDeltaCompress;
 
-	private int maxDeltaDepth = DEFAULT_MAX_DELTA_DEPTH;
+	private int maxDeltaDepth = DefaultMaxDeltaDepth;
 
-	private int deltaSearchWindowSize = DEFAULT_DELTA_SEARCH_WINDOW_SIZE;
+	private int deltaSearchWindowSize = DefaultDeltaSearchWindowSize;
 
 	private long deltaSearchMemoryLimit;
 
-	private long deltaCacheSize = DEFAULT_DELTA_CACHE_SIZE;
+	private long deltaCacheSize = DefaultDeltaCacheSize;
 
-	private int deltaCacheLimit = DEFAULT_DELTA_CACHE_LIMIT;
+	private int deltaCacheLimit = DefaultDeltaCacheLimit;
 
-	private int bigFileThreshold = DEFAULT_BIG_FILE_THRESHOLD;
+	private int bigFileThreshold = DefaultBigFileThreshold;
 
-	private bool waitPreventRacyPack = DEFAULT_WAIT_PREVENT_RACY_PACK;
+	private bool waitPreventRacyPack = DefaultWaitPreventRacyPack;
 
-	private long minSizePreventRacyPack = DEFAULT_MINSIZE_PREVENT_RACY_PACK;
+	private long minSizePreventRacyPack = DefaultMinsizePreventRacyPack;
 
 	private int threads;
 
 	private global::Sharpen.Executor executor;
 
-	private int indexVersion = DEFAULT_INDEX_VERSION;
+	private int indexVersion = DefaultIndexVersion;
 
-	private bool writeReverseIndex = DEFAULT_WRITE_REVERSE_INDEX;
+	private bool writeReverseIndex = DefaultWriteReverseIndex;
 
-	private bool buildBitmaps = DEFAULT_BUILD_BITMAPS;
+	private bool buildBitmaps = DefaultBuildBitmaps;
 
-	private bool packKeptObjects = DEFAULT_PACK_KEPT_OBJECTS;
+	private bool packKeptObjects = DefaultPackKeptObjects;
 
-	private int bitmapContiguousCommitCount = DEFAULT_BITMAP_CONTIGUOUS_COMMIT_COUNT;
+	private int bitmapContiguousCommitCount = DefaultBitmapContiguousCommitCount;
 
-	private int bitmapRecentCommitCount = DEFAULT_BITMAP_RECENT_COMMIT_COUNT;
+	private int bitmapRecentCommitCount = DefaultBitmapRecentCommitCount;
 
-	private int bitmapRecentCommitSpan = DEFAULT_BITMAP_RECENT_COMMIT_SPAN;
+	private int bitmapRecentCommitSpan = DefaultBitmapRecentCommitSpan;
 
-	private int bitmapDistantCommitSpan = DEFAULT_BITMAP_DISTANT_COMMIT_SPAN;
+	private int bitmapDistantCommitSpan = DefaultBitmapDistantCommitSpan;
 
-	private int bitmapExcessiveBranchCount = DEFAULT_BITMAP_EXCESSIVE_BRANCH_COUNT;
+	private int bitmapExcessiveBranchCount = DefaultBitmapExcessiveBranchCount;
 
-	private int bitmapExcessiveBranchTipCount = DEFAULT_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT;
+	private int bitmapExcessiveBranchTipCount = DefaultBitmapExcessiveBranchTipCount;
 
-	private int bitmapInactiveBranchAgeInDays = DEFAULT_BITMAP_INACTIVE_BRANCH_AGE_IN_DAYS;
+	private int bitmapInactiveBranchAgeInDays = DefaultBitmapInactiveBranchAgeInDays;
 
-	private string[] bitmapExcludedRefsPrefixes = DEFAULT_BITMAP_EXCLUDED_REFS_PREFIXES;
+	private string[] bitmapExcludedRefsPrefixes = DefaultBitmapExcludedRefsPrefixes;
 
-	private Duration searchForReuseTimeout = DEFAULT_SEARCH_FOR_REUSE_TIMEOUT;
+	private Duration searchForReuseTimeout = DefaultSearchForReuseTimeout;
 
 	private bool cutDeltaChains;
 
 	private bool singlePack;
 
-	private int minBytesForObjSizeIndex = DEFAULT_MIN_BYTES_FOR_OBJ_SIZE_INDEX;
+	private int minBytesForObjSizeIndex = DefaultMinBytesForObjSizeIndex;
 
 	/// <summary>Create a default configuration.</summary>
 	public PackConfig() {
@@ -844,7 +844,7 @@ public class PackConfig {
 	/// <summary>
 	/// Get the max time to spend during the search for reuse phase.
 	///
-	/// Default setting: <see cref="PackConfig.DEFAULT_SEARCH_FOR_REUSE_TIMEOUT"/>
+	/// Default setting: <see cref="PackConfig.DefaultSearchForReuseTimeout"/>
 	/// </summary>
 	/// <value>the maximum time to spend during the search for reuse phase.</value>
 	public virtual Duration SearchForReuseTimeout {
@@ -898,42 +898,42 @@ public class PackConfig {
 	/// </summary>
 	/// <param name="rc">configuration to read properties from.</param>
 	public virtual void FromConfig(Config rc) {
-		MaxDeltaDepth = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DEPTH, MaxDeltaDepth);
-		DeltaSearchWindowSize = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WINDOW, DeltaSearchWindowSize);
-		DeltaSearchMemoryLimit = rc.GetLong(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WINDOW_MEMORY, DeltaSearchMemoryLimit);
-		DeltaCacheSize = rc.GetLong(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DELTA_CACHE_SIZE, DeltaCacheSize);
-		DeltaCacheLimit = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DELTA_CACHE_LIMIT, DeltaCacheLimit);
-		CompressionLevel = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_COMPRESSION, rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_COMPRESSION, CompressionLevel));
-		IndexVersion = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_INDEXVERSION, IndexVersion);
-		BigFileThreshold = rc.GetInt(ConfigConstants.CONFIG_CORE_SECTION, ConfigConstants.CONFIG_KEY_BIGFILE_THRESHOLD, BigFileThreshold);
-		Threads = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_THREADS, Threads);
+		MaxDeltaDepth = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyDepth, MaxDeltaDepth);
+		DeltaSearchWindowSize = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyWindow, DeltaSearchWindowSize);
+		DeltaSearchMemoryLimit = rc.GetLong(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyWindowMemory, DeltaSearchMemoryLimit);
+		DeltaCacheSize = rc.GetLong(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyDeltaCacheSize, DeltaCacheSize);
+		DeltaCacheLimit = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyDeltaCacheLimit, DeltaCacheLimit);
+		CompressionLevel = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyCompression, rc.GetInt(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyCompression, CompressionLevel));
+		IndexVersion = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyIndexversion, IndexVersion);
+		BigFileThreshold = rc.GetInt(ConfigConstants.ConfigCoreSection, ConfigConstants.ConfigKeyBigfileThreshold, BigFileThreshold);
+		Threads = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyThreads, Threads);
 		// These variables aren't standardized
-		IsReuseDeltas = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_REUSE_DELTAS, IsReuseDeltas);
-		IsReuseObjects = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_REUSE_OBJECTS, IsReuseObjects);
-		IsDeltaCompress = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_DELTA_COMPRESSION, IsDeltaCompress);
-		CutDeltaChains = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_CUT_DELTACHAINS, CutDeltaChains);
-		SinglePack = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_SINGLE_PACK, SinglePack);
-		WriteReverseIndex = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WRITE_REVERSE_INDEX, WriteReverseIndex);
-		bool buildBitmapsFromConfig = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BUILD_BITMAPS, BuildBitmaps);
+		IsReuseDeltas = rc.GetBoolean(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyReuseDeltas, IsReuseDeltas);
+		IsReuseObjects = rc.GetBoolean(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyReuseObjects, IsReuseObjects);
+		IsDeltaCompress = rc.GetBoolean(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyDeltaCompression, IsDeltaCompress);
+		CutDeltaChains = rc.GetBoolean(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyCutDeltachains, CutDeltaChains);
+		SinglePack = rc.GetBoolean(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeySinglePack, SinglePack);
+		WriteReverseIndex = rc.GetBoolean(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyWriteReverseIndex, WriteReverseIndex);
+		bool buildBitmapsFromConfig = rc.GetBoolean(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyBuildBitmaps, BuildBitmaps);
 		BuildBitmaps = buildBitmapsFromConfig;
-		IsPackKeptObjects = rc.GetBoolean(ConfigConstants.CONFIG_REPACK_SECTION, ConfigConstants.CONFIG_KEY_PACK_KEPT_OBJECTS, buildBitmapsFromConfig || IsPackKeptObjects);
-		BitmapContiguousCommitCount = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_CONTIGUOUS_COMMIT_COUNT, BitmapContiguousCommitCount);
-		BitmapRecentCommitCount = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_RECENT_COMMIT_COUNT, BitmapRecentCommitCount);
-		BitmapRecentCommitSpan = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_RECENT_COMMIT_SPAN, BitmapRecentCommitSpan);
-		BitmapDistantCommitSpan = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_DISTANT_COMMIT_SPAN, BitmapDistantCommitSpan);
-		BitmapExcessiveBranchCount = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_EXCESSIVE_BRANCH_COUNT, BitmapExcessiveBranchCount);
-		BitmapExcessiveBranchTipCount = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_EXCESSIVE_BRANCH_TIP_COUNT, BitmapExcessiveBranchTipCount);
-		BitmapInactiveBranchAgeInDays = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_BITMAP_INACTIVE_BRANCH_AGE_INDAYS, BitmapInactiveBranchAgeInDays);
-		string[] excludedRefsPrefixesArray = rc.GetStringList(ConfigConstants.CONFIG_PACK_SECTION, null, ConfigConstants.CONFIG_KEY_BITMAP_EXCLUDED_REFS_PREFIXES);
+		IsPackKeptObjects = rc.GetBoolean(ConfigConstants.ConfigRepackSection, ConfigConstants.ConfigKeyPackKeptObjects, buildBitmapsFromConfig || IsPackKeptObjects);
+		BitmapContiguousCommitCount = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyBitmapContiguousCommitCount, BitmapContiguousCommitCount);
+		BitmapRecentCommitCount = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyBitmapRecentCommitCount, BitmapRecentCommitCount);
+		BitmapRecentCommitSpan = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyBitmapRecentCommitSpan, BitmapRecentCommitSpan);
+		BitmapDistantCommitSpan = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyBitmapDistantCommitSpan, BitmapDistantCommitSpan);
+		BitmapExcessiveBranchCount = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyBitmapExcessiveBranchCount, BitmapExcessiveBranchCount);
+		BitmapExcessiveBranchTipCount = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyBitmapExcessiveBranchTipCount, BitmapExcessiveBranchTipCount);
+		BitmapInactiveBranchAgeInDays = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyBitmapInactiveBranchAgeIndays, BitmapInactiveBranchAgeInDays);
+		string[] excludedRefsPrefixesArray = rc.GetStringList(ConfigConstants.ConfigPackSection, null, ConfigConstants.ConfigKeyBitmapExcludedRefsPrefixes);
 		if (excludedRefsPrefixesArray.Length > 0) {
 			BitmapExcludedRefsPrefixes = excludedRefsPrefixesArray;
 		}
-		SearchForReuseTimeout = Duration.OfSeconds(rc.GetTimeUnit(ConfigConstants.CONFIG_PACK_SECTION, null, ConfigConstants.CONFIG_KEY_SEARCH_FOR_REUSE_TIMEOUT, SearchForReuseTimeout.GetSeconds(), TimeUnit.SECONDS));
-		IsWaitPreventRacyPack = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_WAIT_PREVENT_RACYPACK, IsWaitPreventRacyPack);
-		MinSizePreventRacyPack = rc.GetLong(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_MIN_SIZE_PREVENT_RACYPACK, MinSizePreventRacyPack);
-		MinBytesForObjSizeIndex = rc.GetInt(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_MIN_BYTES_OBJ_SIZE_INDEX, DEFAULT_MIN_BYTES_FOR_OBJ_SIZE_INDEX);
-		IsPreserveOldPacks = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_PRESERVE_OLD_PACKS, DEFAULT_PRESERVE_OLD_PACKS);
-		PrunePreserved = rc.GetBoolean(ConfigConstants.CONFIG_PACK_SECTION, ConfigConstants.CONFIG_KEY_PRUNE_PRESERVED, DEFAULT_PRUNE_PRESERVED);
+		SearchForReuseTimeout = Duration.OfSeconds(rc.GetTimeUnit(ConfigConstants.ConfigPackSection, null, ConfigConstants.ConfigKeySearchForReuseTimeout, SearchForReuseTimeout.GetSeconds(), TimeUnit.SECONDS));
+		IsWaitPreventRacyPack = rc.GetBoolean(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyWaitPreventRacypack, IsWaitPreventRacyPack);
+		MinSizePreventRacyPack = rc.GetLong(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyMinSizePreventRacypack, MinSizePreventRacyPack);
+		MinBytesForObjSizeIndex = rc.GetInt(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyMinBytesObjSizeIndex, DefaultMinBytesForObjSizeIndex);
+		IsPreserveOldPacks = rc.GetBoolean(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyPreserveOldPacks, DefaultPreserveOldPacks);
+		PrunePreserved = rc.GetBoolean(ConfigConstants.ConfigPackSection, ConfigConstants.ConfigKeyPrunePreserved, DefaultPrunePreserved);
 	}
 
 	public override string ToString() {

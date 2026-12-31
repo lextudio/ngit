@@ -21,24 +21,24 @@ public class PushCertificate {
 	/// <summary>Verification result of the nonce returned during push.</summary>
 	public class NonceStatus : Sharpen.Enum {
 		/// <summary>Nonce was not expected, yet client sent one anyway.</summary>
-		public static readonly NonceStatus UNSOLICITED = (NonceStatus)new NonceStatus().Init("UNSOLICITED", 0);
+		[Sharpen.JavaName("UNSOLICITED")] public static readonly NonceStatus Unsolicited = (NonceStatus)new NonceStatus().Init("UNSOLICITED", 0);
 
 		/// <summary>Nonce is invalid and did not match server's expectations.</summary>
-		public static readonly NonceStatus BAD = (NonceStatus)new NonceStatus().Init("BAD", 1);
+		[Sharpen.JavaName("BAD")] public static readonly NonceStatus Bad = (NonceStatus)new NonceStatus().Init("BAD", 1);
 
 		/// <summary>Nonce is required, but was not sent by client.</summary>
-		public static readonly NonceStatus MISSING = (NonceStatus)new NonceStatus().Init("MISSING", 2);
+		[Sharpen.JavaName("MISSING")] public static readonly NonceStatus Missing = (NonceStatus)new NonceStatus().Init("MISSING", 2);
 
 		/// <summary>
 		/// Received nonce matches sent nonce, or is valid within the accepted slop
 		/// window.
 		/// </summary>
-		public static readonly NonceStatus OK = (NonceStatus)new NonceStatus().Init("OK", 3);
+		[Sharpen.JavaName("OK")] public static readonly NonceStatus Ok = (NonceStatus)new NonceStatus().Init("OK", 3);
 
 		/// <summary>Received nonce is valid, but outside the accepted slop window.</summary>
-		public static readonly NonceStatus SLOP = (NonceStatus)new NonceStatus().Init("SLOP", 4);
+		[Sharpen.JavaName("SLOP")] public static readonly NonceStatus Slop = (NonceStatus)new NonceStatus().Init("SLOP", 4);
 
-		private static readonly NonceStatus[] values_ = { UNSOLICITED, BAD, MISSING, OK, SLOP };
+		private static readonly NonceStatus[] values_ = { Unsolicited, Bad, Missing, Ok, Slop };
 
 		public static NonceStatus[] Values() {
 			return (NonceStatus[])values_.Clone();
@@ -67,13 +67,13 @@ public class PushCertificate {
 
 	internal PushCertificate(string version, PushCertificateIdent pusher, string pushee, string nonce, PushCertificate.NonceStatus nonceStatus, List<ReceiveCommand> commands, List<string> pushOptions, string signature) {
 		if (version == null || version.IsEmpty()) {
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().pushCertificateInvalidField, PushCertificateParser.VERSION));
+			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().pushCertificateInvalidField, PushCertificateParser.Version));
 		}
 		if (pusher == null) {
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().pushCertificateInvalidField, PushCertificateParser.PUSHER));
+			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().pushCertificateInvalidField, PushCertificateParser.Pusher));
 		}
 		if (nonce == null || nonce.IsEmpty()) {
-			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().pushCertificateInvalidField, PushCertificateParser.NONCE));
+			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().pushCertificateInvalidField, PushCertificateParser.Nonce));
 		}
 		if (nonceStatus == null) {
 			throw new System.ArgumentException(MessageFormat.Format(JGitText.Get().pushCertificateInvalidField, "nonce status"));
@@ -86,7 +86,7 @@ public class PushCertificate {
 		if (signature == null || signature.IsEmpty()) {
 			throw new System.ArgumentException(JGitText.Get().pushCertificateInvalidSignature);
 		}
-		if (!signature.StartsWithOrdinal(PushCertificateParser.BEGIN_SIGNATURE) || !signature.EndsWithOrdinal(PushCertificateParser.END_SIGNATURE + '\n')) {
+		if (!signature.StartsWithOrdinal(PushCertificateParser.BeginSignature) || !signature.EndsWithOrdinal(PushCertificateParser.EndSignature + '\n')) {
 			throw new System.ArgumentException(JGitText.Get().pushCertificateInvalidSignature);
 		}
 		this.version = version;
@@ -164,13 +164,13 @@ public class PushCertificate {
 	}
 
 	private StringBuilder ToStringBuilder() {
-		StringBuilder sb = (new StringBuilder()).Append(PushCertificateParser.VERSION).Append(' ').Append(version).Append('\n').Append(PushCertificateParser.PUSHER).Append(' ').Append(Pusher).Append('\n');
+		StringBuilder sb = (new StringBuilder()).Append(PushCertificateParser.Version).Append(' ').Append(version).Append('\n').Append(PushCertificateParser.Pusher).Append(' ').Append(Pusher).Append('\n');
 		if (pushee != null) {
-			sb.Append(PushCertificateParser.PUSHEE).Append(' ').Append(pushee).Append('\n');
+			sb.Append(PushCertificateParser.Pushee).Append(' ').Append(pushee).Append('\n');
 		}
-		sb.Append(PushCertificateParser.NONCE).Append(' ').Append(nonce).Append('\n');
+		sb.Append(PushCertificateParser.Nonce).Append(' ').Append(nonce).Append('\n');
 		foreach (string option in pushOptions) {
-			sb.Append(PushCertificateParser.PUSH_OPTION).Append(' ').Append(option).Append('\n');
+			sb.Append(PushCertificateParser.PushOption).Append(' ').Append(option).Append('\n');
 		}
 		sb.Append('\n');
 		foreach (ReceiveCommand cmd in commands) {

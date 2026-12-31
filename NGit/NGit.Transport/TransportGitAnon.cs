@@ -23,7 +23,7 @@ using TransportException = NGit.Errors.TransportException;
 /// source projects, as there are no authentication or authorization overheads.
 /// </remarks>
 internal class TransportGitAnon : TcpTransport, PackTransport {
-	internal const int GIT_PORT = Daemon.DEFAULT_PORT;
+	[Sharpen.JavaName("GIT_PORT")] internal const int GitPort = Daemon.DefaultPort;
 
 	internal sealed class TransportProtocol_1 : TransportProtocol {
 		internal TransportProtocol_1() {
@@ -38,11 +38,11 @@ internal class TransportGitAnon : TcpTransport, PackTransport {
 			}
 		}
 
-		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.HOST, TransportProtocol.URIishField.PATH));
+		public override Set<TransportProtocol.URIishField> RequiredFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.Host, TransportProtocol.URIishField.Path));
 
-		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.PORT));
+		public override Set<TransportProtocol.URIishField> OptionalFields => Collections.UnmodifiableSet<TransportProtocol.URIishField>(EnumSet.Of<TransportProtocol.URIishField>(TransportProtocol.URIishField.Port));
 
-		public override int DefaultPort => GIT_PORT;
+		public override int DefaultPort => GitPort;
 
 		public override Transport Open(URIish uri, Repository local, string remoteName) {
 			return new TransportGitAnon(local, uri);
@@ -53,7 +53,7 @@ internal class TransportGitAnon : TcpTransport, PackTransport {
 		}
 	}
 
-	internal static readonly TransportProtocol PROTO_GIT = new TransportProtocol_1();
+	[Sharpen.JavaName("PROTO_GIT")] internal static readonly TransportProtocol ProtoGit = new TransportProtocol_1();
 
 	internal TransportGitAnon(Repository local, URIish uri) : base(local, uri) {
 	}
@@ -79,7 +79,7 @@ internal class TransportGitAnon : TcpTransport, PackTransport {
 
 	internal virtual Socket OpenConnection() {
 		int tms = Timeout > 0 ? Timeout * 1000 : 0;
-		int port = uri.Port > 0 ? uri.Port : GIT_PORT;
+		int port = uri.Port > 0 ? uri.Port : GitPort;
 		Socket s = new Socket();
 		try {
 			InetAddress host = InetAddress.GetByName(uri.Host);
@@ -112,7 +112,7 @@ internal class TransportGitAnon : TcpTransport, PackTransport {
 		cmd.Append("host=");
 		//$NON-NLS-1$
 		cmd.Append(uri.Host);
-		if (uri.Port > 0 && uri.Port != GIT_PORT) {
+		if (uri.Port > 0 && uri.Port != GitPort) {
 			cmd.Append(":");
 			//$NON-NLS-1$
 			cmd.Append(uri.Port);
@@ -120,7 +120,7 @@ internal class TransportGitAnon : TcpTransport, PackTransport {
 		cmd.Append('\u0000');
 		if (TransferConfig.ProtocolVersion.V2.Equals(gitProtocol)) {
 			cmd.Append('\u0000');
-			cmd.Append(GitProtocolConstants.VERSION_2_REQUEST);
+			cmd.Append(GitProtocolConstants.Version2Request);
 			cmd.Append('\u0000');
 		}
 		pckOut.WriteString(cmd.ToString());

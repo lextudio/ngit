@@ -16,9 +16,9 @@ using InvalidPatternException = NGit.Errors.InvalidPatternException;
 /// <summary>Matcher built by patterns consists of multiple path segments.</summary>
 /// <remarks>This class is immutable and thread safe.</remarks>
 public class PathMatcher : AbstractMatcher {
-	private static readonly WildMatcher WILD_NO_DIRECTORY = new WildMatcher(false);
+	[Sharpen.JavaName("WILD_NO_DIRECTORY")] private static readonly WildMatcher WildNoDirectory = new WildMatcher(false);
 
-	private static readonly WildMatcher WILD_ONLY_DIRECTORY = new WildMatcher(true);
+	[Sharpen.JavaName("WILD_ONLY_DIRECTORY")] private static readonly WildMatcher WildOnlyDirectory = new WildMatcher(true);
 
 	private readonly List<IMatcher> matchers;
 
@@ -71,7 +71,7 @@ public class PathMatcher : AbstractMatcher {
 		if (IsEscape(pattern, pattern.Length - 1) && !dirOnly) {
 			// Last character is a backslash that is an escape: never matches or
 			// produces an error.
-			return IMatcher.NO_MATCH;
+			return IMatcher.NoMatch;
 			// Or throw an exception?
 		}
 		char slash = Strings.GetPathSeparator(pathSeparator);
@@ -122,8 +122,8 @@ public class PathMatcher : AbstractMatcher {
 
 	private static IMatcher CreateNameMatcher0(string segment, char? pathSeparator, bool dirOnly, bool lastSegment) {
 		// check if we see /** or ** segments => double star pattern
-		if (WildMatcher.WILDMATCH.Equals(segment) || WildMatcher.WILDMATCH2.Equals(segment)) {
-			return dirOnly && lastSegment ? WILD_ONLY_DIRECTORY : WILD_NO_DIRECTORY;
+		if (WildMatcher.Wildmatch.Equals(segment) || WildMatcher.Wildmatch2.Equals(segment)) {
+			return dirOnly && lastSegment ? WildOnlyDirectory : WildNoDirectory;
 		}
 		Strings.PatternState state = Strings.CheckWildCards(segment);
 		switch (state.Ordinal()) {
@@ -285,6 +285,6 @@ public class PathMatcher : AbstractMatcher {
 	}
 
 	private static bool IsWild(IMatcher matcher) {
-		return (object)matcher == (object)WILD_NO_DIRECTORY || (object)matcher == (object)WILD_ONLY_DIRECTORY;
+		return (object)matcher == (object)WildNoDirectory || (object)matcher == (object)WildOnlyDirectory;
 	}
 }

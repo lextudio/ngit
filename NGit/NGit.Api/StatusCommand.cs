@@ -91,7 +91,7 @@ public class StatusCommand : GitCommand<Status> {
 			workingTreeIt = new FileTreeIterator(repo);
 		}
 		try {
-			IndexDiff diff = new IndexDiff(repo, Constants.HEAD, workingTreeIt);
+			IndexDiff diff = new IndexDiff(repo, Constants.Head, workingTreeIt);
 			if (ignoreSubmoduleMode != null) {
 				diff.SetIgnoreSubmoduleMode(ignoreSubmoduleMode);
 			}
@@ -102,7 +102,7 @@ public class StatusCommand : GitCommand<Status> {
 				diff.Diff();
 			}
 			else {
-				diff.Diff(progressMonitor, ProgressMonitor.UNKNOWN, ProgressMonitor.UNKNOWN, "");
+				diff.Diff(progressMonitor, ProgressMonitor.Unknown, ProgressMonitor.Unknown, "");
 			}
 			//$NON-NLS-1$
 			return new Status(diff);

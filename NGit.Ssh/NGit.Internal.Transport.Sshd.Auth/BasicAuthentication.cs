@@ -81,7 +81,7 @@ public abstract class BasicAuthentication<ParameterType, TokenType> : AbstractAu
 	/// <summary>Asks for credentials via the global <c>Authenticator</c>.</summary>
 	protected internal virtual void AskCredentials() {
 		ClearPassword();
-		PasswordAuthentication auth = Authenticator.RequestPasswordAuthentication(proxy.GetHostString(), proxy.GetAddress(), proxy.GetPort(), SshConstants.SSH_SCHEME, SshdText.Get().proxyPasswordPrompt, "Basic", null, AuthenticatorRequestorType.PROXY);
+		PasswordAuthentication auth = Authenticator.RequestPasswordAuthentication(proxy.GetHostString(), proxy.GetAddress(), proxy.GetPort(), SshConstants.SshScheme, SshdText.Get().proxyPasswordPrompt, "Basic", null, AuthenticatorRequestorType.PROXY);
 		if (auth == null) {
 			user = "";
 			//$NON-NLS-1$

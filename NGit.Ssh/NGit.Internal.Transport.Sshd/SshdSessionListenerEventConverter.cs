@@ -20,7 +20,7 @@ using SshdSessionListener = NGit.Transport.Sshd.SshdSessionListener;
 /// without exposing Apache MINA sshd types.
 /// </summary>
 internal sealed class SshdSessionListenerEventConverter {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(SshdSessionListenerEventConverter));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(SshdSessionListenerEventConverter));
 
 	private SshdSessionListenerEventConverter() {
 		// No instantiation
@@ -29,16 +29,16 @@ internal sealed class SshdSessionListenerEventConverter {
 	internal static SshdSessionListener.Event FromApache(SessionListener.Event @event) {
 		switch (@event?.Ordinal()) {
 		case 0 /* KeyEstablished */:
-			return SshdSessionListener.Event.KEY_ESTABLISHED;
+			return SshdSessionListener.Event.KeyEstablished;
 		case 1 /* Authenticated */:
-			return SshdSessionListener.Event.AUTHENTICATED;
+			return SshdSessionListener.Event.Authenticated;
 		case 2 /* KexCompleted */:
-			return SshdSessionListener.Event.KEX_COMPLETED;
+			return SshdSessionListener.Event.KexCompleted;
 		case null:
 			return null;
 		default:
 			{
-				LOG.Warn("Unrecognized Apache SSHD session event: {}", @event);
+				Log.Warn("Unrecognized Apache SSHD session event: {}", @event);
 				//$NON-NLS-1$
 				return null;
 			}

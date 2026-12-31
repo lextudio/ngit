@@ -158,7 +158,7 @@ public class OpenSshConfigFile : SshConfigStore {
 
 	private OpenSshConfigFile.State Refresh() {
 		lock (this) {
-			Instant mtime = FS.DETECTED.LastModifiedInstant(configFile);
+			Instant mtime = FS.Detected.LastModifiedInstant(configFile);
 			if (!mtime.Equals(lastModified)) {
 				OpenSshConfigFile.State newState = new OpenSshConfigFile.State();
 				try {
@@ -227,7 +227,7 @@ public class OpenSshConfigFile : SshConfigStore {
 			// not crap out on missing arguments. See bug 444319.
 			string argValue = parts.Length > 1 ? parts[1].Strip() : "";
 			//$NON-NLS-1$
-			if (StringUtils.EqualsIgnoreCase(SshConstants.HOST, keyword)) {
+			if (StringUtils.EqualsIgnoreCase(SshConstants.Host, keyword)) {
 				current = new OpenSshConfigFile.HostEntry(ParseList(argValue));
 				entries.Add(current);
 				continue;
@@ -372,7 +372,7 @@ public class OpenSshConfigFile : SshConfigStore {
 	/// <param name="value">as read from the config file</param>
 	/// <returns>the validated and possibly sanitized value</returns>
 	protected internal virtual string Validate(string key, string value) {
-		if (SshConstants.PREFERRED_AUTHENTICATIONS.EqualsIgnoreCase(key)) {
+		if (SshConstants.PreferredAuthentications.EqualsIgnoreCase(key)) {
 			return StripWhitespace(value);
 		}
 		return value;
@@ -490,7 +490,7 @@ public class OpenSshConfigFile : SshConfigStore {
 		if (value == null) {
 			return false;
 		}
-		return SshConstants.YES.Equals(value) || SshConstants.ON.Equals(value) || SshConstants.TRUE.Equals(value);
+		return SshConstants.Yes.Equals(value) || SshConstants.On.Equals(value) || SshConstants.True.Equals(value);
 	}
 
 	/// <summary>
@@ -599,7 +599,7 @@ public class OpenSshConfigFile : SshConfigStore {
 		/// those are the keys that do not follow the general rule of "first
 		/// occurrence wins".)
 		/// </summary>
-		internal static readonly Set<string> MULTI_KEYS;
+		[Sharpen.JavaName("MULTI_KEYS")] internal static readonly Set<string> MultiKeys;
 
 		/// <summary>
 		/// Keys that take a whitespace-separated list of elements as argument.
@@ -609,13 +609,13 @@ public class OpenSshConfigFile : SshConfigStore {
 		/// that must be quoted if they contain whitespace, and taking them apart
 		/// is the responsibility of the user of those keys.
 		/// </summary>
-		internal static readonly Set<string> LIST_KEYS;
+		[Sharpen.JavaName("LIST_KEYS")] internal static readonly Set<string> ListKeys;
 
 		/// <summary>
 		/// OpenSSH has renamed some config keys. This maps old names to new
 		/// names.
 		/// </summary>
-		internal static readonly Map<string, string> ALIASES;
+		[Sharpen.JavaName("ALIASES")] internal static readonly Map<string, string> Aliases;
 
 		internal Map<string, string> options;
 
@@ -640,7 +640,7 @@ public class OpenSshConfigFile : SshConfigStore {
 		}
 
 		internal static string ToKey(string key) {
-			string k = ALIASES.Get(key);
+			string k = Aliases.Get(key);
 			return k != null ? k : key;
 		}
 
@@ -708,7 +708,7 @@ public class OpenSshConfigFile : SshConfigStore {
 				}
 				return;
 			}
-			if (MULTI_KEYS.Contains(k)) {
+			if (MultiKeys.Contains(k)) {
 				if (multiOptions == null) {
 					multiOptions = new TreeMap<string, List<string>>(Strings.CASE_INSENSITIVE_ORDER);
 				}
@@ -743,7 +743,7 @@ public class OpenSshConfigFile : SshConfigStore {
 			//
 			// Note that SendEnv is a multi-valued list-valued key. (It's
 			// rather immaterial for JGit, though.)
-			if (MULTI_KEYS.Contains(k)) {
+			if (MultiKeys.Contains(k)) {
 				if (multiOptions == null) {
 					multiOptions = new TreeMap<string, List<string>>(Strings.CASE_INSENSITIVE_ORDER);
 				}
@@ -770,7 +770,7 @@ public class OpenSshConfigFile : SshConfigStore {
 		/// <param name="key">to check</param>
 		/// <returns><c>true</c> if the key is a list-valued key.</returns>
 		public static bool IsListKey(string key) {
-			return LIST_KEYS.Contains(ToKey(key));
+			return ListKeys.Contains(ToKey(key));
 		}
 
 		internal virtual void Merge(OpenSshConfigFile.HostEntry entry) {
@@ -832,97 +832,97 @@ public class OpenSshConfigFile : SshConfigStore {
 		}
 
 		internal virtual void Substitute(string originalHostName, int port, string userName, string localUserName, File home, bool fillDefaults) {
-			int p = port > 0 ? port : OpenSshConfigFile.Positive(GetValue(SshConstants.PORT));
+			int p = port > 0 ? port : OpenSshConfigFile.Positive(GetValue(SshConstants.Port));
 			if (p <= 0) {
-				p = SshConstants.SSH_DEFAULT_PORT;
+				p = SshConstants.SshDefaultPort;
 			}
-			string u = !StringUtils.IsEmptyOrNull(userName) ? userName : GetValue(SshConstants.USER);
+			string u = !StringUtils.IsEmptyOrNull(userName) ? userName : GetValue(SshConstants.User);
 			if (u == null || u.IsEmpty()) {
 				u = localUserName;
 			}
 			OpenSshConfigFile.Replacer r = new OpenSshConfigFile.Replacer(originalHostName, p, u, localUserName, home);
 			if (options != null) {
 				// HOSTNAME first
-				string hostName = options.Get(SshConstants.HOST_NAME);
+				string hostName = options.Get(SshConstants.HostName);
 				if (hostName == null || hostName.IsEmpty()) {
-					options.Put(SshConstants.HOST_NAME, originalHostName);
+					options.Put(SshConstants.HostName, originalHostName);
 				}
 				else {
 					hostName = r.Substitute(hostName, "h", false);
 					//$NON-NLS-1$
-					options.Put(SshConstants.HOST_NAME, hostName);
+					options.Put(SshConstants.HostName, hostName);
 					r.Update('h', hostName);
 				}
 			}
 			else if (fillDefaults) {
-				SetValue(SshConstants.HOST_NAME, originalHostName);
+				SetValue(SshConstants.HostName, originalHostName);
 			}
 			if (multiOptions != null) {
-				List<string> values = multiOptions.Get(SshConstants.IDENTITY_FILE);
+				List<string> values = multiOptions.Get(SshConstants.IdentityFile);
 				if (values != null) {
-					values = Substitute(values, OpenSshConfigFile.Replacer.DEFAULT_TOKENS, r, true);
+					values = Substitute(values, OpenSshConfigFile.Replacer.DefaultTokens, r, true);
 					values = ReplaceTilde(values, home);
-					multiOptions.Put(SshConstants.IDENTITY_FILE, values);
+					multiOptions.Put(SshConstants.IdentityFile, values);
 				}
-				values = multiOptions.Get(SshConstants.CERTIFICATE_FILE);
+				values = multiOptions.Get(SshConstants.CertificateFile);
 				if (values != null) {
-					values = Substitute(values, OpenSshConfigFile.Replacer.DEFAULT_TOKENS, r, true);
+					values = Substitute(values, OpenSshConfigFile.Replacer.DefaultTokens, r, true);
 					values = ReplaceTilde(values, home);
-					multiOptions.Put(SshConstants.CERTIFICATE_FILE, values);
+					multiOptions.Put(SshConstants.CertificateFile, values);
 				}
 			}
 			if (listOptions != null) {
-				List<string> values = listOptions.Get(SshConstants.USER_KNOWN_HOSTS_FILE);
+				List<string> values = listOptions.Get(SshConstants.UserKnownHostsFile);
 				if (values != null) {
-					values = Substitute(values, OpenSshConfigFile.Replacer.DEFAULT_TOKENS, r, true);
+					values = Substitute(values, OpenSshConfigFile.Replacer.DefaultTokens, r, true);
 					values = ReplaceTilde(values, home);
-					listOptions.Put(SshConstants.USER_KNOWN_HOSTS_FILE, values);
+					listOptions.Put(SshConstants.UserKnownHostsFile, values);
 				}
 			}
 			if (options != null) {
 				// HOSTNAME already done above
-				string value = options.Get(SshConstants.IDENTITY_AGENT);
-				if (value != null && !SshConstants.NONE.Equals(value) && !SshConstants.ENV_SSH_AUTH_SOCKET.Equals(value)) {
-					value = r.Substitute(value, OpenSshConfigFile.Replacer.DEFAULT_TOKENS, true);
+				string value = options.Get(SshConstants.IdentityAgent);
+				if (value != null && !SshConstants.None.Equals(value) && !SshConstants.EnvSshAuthSocket.Equals(value)) {
+					value = r.Substitute(value, OpenSshConfigFile.Replacer.DefaultTokens, true);
 					value = OpenSshConfigFile.ToFile(value, home).GetPath();
-					options.Put(SshConstants.IDENTITY_AGENT, value);
+					options.Put(SshConstants.IdentityAgent, value);
 				}
-				value = options.Get(SshConstants.CONTROL_PATH);
+				value = options.Get(SshConstants.ControlPath);
 				if (value != null) {
-					value = r.Substitute(value, OpenSshConfigFile.Replacer.DEFAULT_TOKENS, true);
+					value = r.Substitute(value, OpenSshConfigFile.Replacer.DefaultTokens, true);
 					value = OpenSshConfigFile.ToFile(value, home).GetPath();
-					options.Put(SshConstants.CONTROL_PATH, value);
+					options.Put(SshConstants.ControlPath, value);
 				}
-				value = options.Get(SshConstants.LOCAL_COMMAND);
+				value = options.Get(SshConstants.LocalCommand);
 				if (value != null) {
 					value = r.Substitute(value, "CdhLlnprTu", false);
 					//$NON-NLS-1$
-					options.Put(SshConstants.LOCAL_COMMAND, value);
+					options.Put(SshConstants.LocalCommand, value);
 				}
-				value = options.Get(SshConstants.REMOTE_COMMAND);
+				value = options.Get(SshConstants.RemoteCommand);
 				if (value != null) {
-					value = r.Substitute(value, OpenSshConfigFile.Replacer.DEFAULT_TOKENS, false);
-					options.Put(SshConstants.REMOTE_COMMAND, value);
+					value = r.Substitute(value, OpenSshConfigFile.Replacer.DefaultTokens, false);
+					options.Put(SshConstants.RemoteCommand, value);
 				}
-				value = options.Get(SshConstants.PROXY_COMMAND);
+				value = options.Get(SshConstants.ProxyCommand);
 				if (value != null) {
 					value = r.Substitute(value, "hnpr", false);
 					//$NON-NLS-1$
-					options.Put(SshConstants.PROXY_COMMAND, value);
+					options.Put(SshConstants.ProxyCommand, value);
 				}
 			}
 			// Match is not implemented and would need to be done elsewhere
 			// anyway.
 			if (fillDefaults) {
-				string s = options.Get(SshConstants.USER);
+				string s = options.Get(SshConstants.User);
 				if (StringUtils.IsEmptyOrNull(s)) {
-					options.Put(SshConstants.USER, u);
+					options.Put(SshConstants.User, u);
 				}
-				if (OpenSshConfigFile.Positive(options.Get(SshConstants.PORT)) <= 0) {
-					options.Put(SshConstants.PORT, Integer.ToString(p));
+				if (OpenSshConfigFile.Positive(options.Get(SshConstants.Port)) <= 0) {
+					options.Put(SshConstants.Port, Integer.ToString(p));
 				}
-				if (OpenSshConfigFile.Positive(options.Get(SshConstants.CONNECTION_ATTEMPTS)) <= 0) {
-					options.Put(SshConstants.CONNECTION_ATTEMPTS, "1");
+				if (OpenSshConfigFile.Positive(options.Get(SshConstants.ConnectionAttempts)) <= 0) {
+					options.Put(SshConstants.ConnectionAttempts, "1");
 					//$NON-NLS-1$
 				}
 			}
@@ -968,27 +968,27 @@ public class OpenSshConfigFile : SshConfigStore {
 		}
 
 		static HostEntry() {
-			MULTI_KEYS = new TreeSet<string>(Strings.CASE_INSENSITIVE_ORDER);
+			MultiKeys = new TreeSet<string>(Strings.CASE_INSENSITIVE_ORDER);
 			{
-				MULTI_KEYS.Add(SshConstants.CERTIFICATE_FILE);
-				MULTI_KEYS.Add(SshConstants.IDENTITY_FILE);
-				MULTI_KEYS.Add(SshConstants.LOCAL_FORWARD);
-				MULTI_KEYS.Add(SshConstants.REMOTE_FORWARD);
-				MULTI_KEYS.Add(SshConstants.SEND_ENV);
+				MultiKeys.Add(SshConstants.CertificateFile);
+				MultiKeys.Add(SshConstants.IdentityFile);
+				MultiKeys.Add(SshConstants.LocalForward);
+				MultiKeys.Add(SshConstants.RemoteForward);
+				MultiKeys.Add(SshConstants.SendEnv);
 			}
-			LIST_KEYS = new TreeSet<string>(Strings.CASE_INSENSITIVE_ORDER);
+			ListKeys = new TreeSet<string>(Strings.CASE_INSENSITIVE_ORDER);
 			{
-				LIST_KEYS.Add(SshConstants.CANONICAL_DOMAINS);
-				LIST_KEYS.Add(SshConstants.GLOBAL_KNOWN_HOSTS_FILE);
-				LIST_KEYS.Add(SshConstants.SEND_ENV);
-				LIST_KEYS.Add(SshConstants.USER_KNOWN_HOSTS_FILE);
-				LIST_KEYS.Add(SshConstants.ADD_KEYS_TO_AGENT);
+				ListKeys.Add(SshConstants.CanonicalDomains);
+				ListKeys.Add(SshConstants.GlobalKnownHostsFile);
+				ListKeys.Add(SshConstants.SendEnv);
+				ListKeys.Add(SshConstants.UserKnownHostsFile);
+				ListKeys.Add(SshConstants.AddKeysToAgent);
 				// confirm timeSpec
 			}
-			ALIASES = new TreeMap<string, string>(Strings.CASE_INSENSITIVE_ORDER);
+			Aliases = new TreeMap<string, string>(Strings.CASE_INSENSITIVE_ORDER);
 			{
 				// See https://github.com/openssh/openssh-portable/commit/ee9c0da80
-				ALIASES.Put("PubkeyAcceptedKeyTypes", SshConstants.PUBKEY_ACCEPTED_ALGORITHMS);
+				Aliases.Put("PubkeyAcceptedKeyTypes", SshConstants.PubkeyAcceptedAlgorithms);
 			}
 		}
 	}
@@ -996,7 +996,7 @@ public class OpenSshConfigFile : SshConfigStore {
 	internal class Replacer {
 		/// <summary>Tokens applicable to most keys.</summary>
 		/// <seealso href="https://man.openbsd.org/ssh_config.5#TOKENS"/>
-		public const string DEFAULT_TOKENS = "CdhLlnpru";
+		[Sharpen.JavaName("DEFAULT_TOKENS")] public const string DefaultTokens = "CdhLlnpru";
 
 		//$NON-NLS-1$
 		internal readonly Map<char?, string> replacements = new HashMap<char?, string>();

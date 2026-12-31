@@ -14,7 +14,7 @@ using Sharpen;
 /// <summary>An OutputStream which ignores everything written to it.</summary>
 public class NullOutputStream : OutputStream {
 	/// <summary>The canonical instance.</summary>
-	public static readonly NullOutputStream INSTANCE = new NullOutputStream();
+	[Sharpen.JavaName("INSTANCE")] public static readonly NullOutputStream Instance = new NullOutputStream();
 
 	private NullOutputStream() {
 		// Do nothing, but we want to hide our constructor to prevent

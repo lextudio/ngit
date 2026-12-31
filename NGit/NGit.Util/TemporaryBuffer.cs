@@ -22,7 +22,7 @@ using ProgressMonitor = NGit.ProgressMonitor;
 /// </remarks>
 public abstract class TemporaryBuffer : OutputStream {
 	/// <summary>Default limit for in-core storage.</summary>
-	protected internal const int DEFAULT_IN_CORE_LIMIT = 1024 * 1024;
+	[Sharpen.JavaName("DEFAULT_IN_CORE_LIMIT")] protected internal const int DefaultInCoreLimit = 1024 * 1024;
 
 	/// <summary>Chain of data, if we are still completely in-core; otherwise null.</summary>
 	internal ArrayList<TemporaryBuffer.Block> blocks;
@@ -64,7 +64,7 @@ public abstract class TemporaryBuffer : OutputStream {
 			throw new System.ArgumentException();
 		}
 		this.inCoreLimit = limit;
-		this.initialBlocks = (estimatedSize - 1) / TemporaryBuffer.Block.SZ + 1;
+		this.initialBlocks = (estimatedSize - 1) / TemporaryBuffer.Block.Sz + 1;
 		Reset();
 	}
 
@@ -149,7 +149,7 @@ public abstract class TemporaryBuffer : OutputStream {
 				s.count += n;
 			}
 		}
-		byte[] tmp = new byte[TemporaryBuffer.Block.SZ];
+		byte[] tmp = new byte[TemporaryBuffer.Block.Sz];
 		int n_1;
 		while ((n_1 = @in.Read(tmp)) > 0) {
 			overflow.Write(tmp, 0, n_1);
@@ -166,7 +166,7 @@ public abstract class TemporaryBuffer : OutputStream {
 
 	private long InCoreLength() {
 		TemporaryBuffer.Block last = Last();
-		return ((long)blocks.Size() - 1) * TemporaryBuffer.Block.SZ + last.count;
+		return ((long)blocks.Size() - 1) * TemporaryBuffer.Block.Sz + last.count;
 	}
 
 	/// <summary>Convert this buffer's contents into a contiguous byte array.</summary>
@@ -252,7 +252,7 @@ public abstract class TemporaryBuffer : OutputStream {
 	public virtual void WriteTo(OutputStream os, ProgressMonitor pm) {
 		CheckDestroyed();
 		if (pm == null) {
-			pm = NullProgressMonitor.INSTANCE;
+			pm = NullProgressMonitor.Instance;
 		}
 		foreach (TemporaryBuffer.Block b in blocks) {
 			os.Write(b.buffer, 0, b.count);
@@ -314,7 +314,7 @@ public abstract class TemporaryBuffer : OutputStream {
 		else {
 			blocks = new ArrayList<TemporaryBuffer.Block>(initialBlocks);
 		}
-		blocks.Add(new TemporaryBuffer.Block(JavaMath.Min(inCoreLimit, TemporaryBuffer.Block.SZ)));
+		blocks.Add(new TemporaryBuffer.Block(JavaMath.Min(inCoreLimit, TemporaryBuffer.Block.Sz)));
 	}
 
 	/// <summary>Open the overflow output stream, so the remaining output can be stored.</summary>
@@ -344,7 +344,7 @@ public abstract class TemporaryBuffer : OutputStream {
 			overflow.Write(b.buffer, 0, b.count);
 		}
 		blocks = null;
-		overflow = new BufferedOutputStream(overflow, TemporaryBuffer.Block.SZ);
+		overflow = new BufferedOutputStream(overflow, TemporaryBuffer.Block.Sz);
 		overflow.Write(last.buffer, 0, last.count);
 	}
 
@@ -417,7 +417,7 @@ public abstract class TemporaryBuffer : OutputStream {
 		///            system default temporary directory (for example /tmp) will
 		///            be used instead.
 		/// </param>
-		public LocalFile(File directory) : this(directory, DEFAULT_IN_CORE_LIMIT) {
+		public LocalFile(File directory) : this(directory, DefaultInCoreLimit) {
 		}
 
 		/// <summary>Create a new temporary buffer, limiting memory usage.</summary>
@@ -494,12 +494,12 @@ public abstract class TemporaryBuffer : OutputStream {
 				return;
 			}
 			if (pm == null) {
-				pm = NullProgressMonitor.INSTANCE;
+				pm = NullProgressMonitor.Instance;
 			}
 			using (FileInputStream @in = new FileInputStream(onDiskFile))
 			{
 				int cnt;
-				byte[] buf = new byte[TemporaryBuffer.Block.SZ];
+				byte[] buf = new byte[TemporaryBuffer.Block.Sz];
 				while ((cnt = @in.Read(buf)) >= 0) {
 					os.Write(buf, 0, cnt);
 					pm.Update(cnt / 1024);
@@ -583,14 +583,14 @@ public abstract class TemporaryBuffer : OutputStream {
 	}
 
 	internal class Block {
-		internal const int SZ = 8 * 1024;
+		[Sharpen.JavaName("SZ")] internal const int Sz = 8 * 1024;
 
 		internal readonly byte[] buffer;
 
 		internal int count;
 
 		internal Block() {
-			buffer = new byte[SZ];
+			buffer = new byte[Sz];
 		}
 
 		internal Block(int sz) {
