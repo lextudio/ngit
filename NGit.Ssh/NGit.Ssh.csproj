@@ -2,7 +2,7 @@
   <!-- NGit.*/ and resources/ are made by gen/convert.ps1; change nothing there by hand. own/ is written in C#. -->
   <PropertyGroup>
     <PackageId>LeXtudio.NGit.Ssh</PackageId>
-    <Version>8.1.0-preview.4</Version>
+    <Version>8.1.0-preview.5</Version>
     <Authors>LeXtudio Inc., JGit contributors</Authors>
     <Description>SSH for LeXtudio.NGit: the SSH layer of Eclipse JGit over Apache MINA SSHD, both converted from Java to C#.</Description>
     <PackageTags>git jgit ngit ssh</PackageTags>
@@ -21,7 +21,7 @@
   </ItemGroup>
   <ItemGroup>
     <!-- From the checkout beside this one when it is there. -->
-    <PackageReference Include="LeXtudio.SshdSharp" Version="2.21.0-preview.2" Condition="!Exists('$(SshdRoot)')" />
+    <PackageReference Include="LeXtudio.SshdSharp" Version="2.21.0-preview.3" Condition="!Exists('$(SshdRoot)')" />
     <ProjectReference Include="$(SshdRoot)/SshdSharp/SshdSharp.csproj" Condition="Exists('$(SshdRoot)')" />
   </ItemGroup>
 </Project>
